@@ -6,6 +6,28 @@ import { doesDouzePlayBeforeMove, getDouzeSpec } from '@/douze/registry';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
+/** The last award a row saw, and how many 12s it has shown. */
+export type DouzeRun = { isDouze: boolean; key?: number; id: number };
+
+const INITIAL_RUN: DouzeRun = { isDouze: false, id: 0 };
+
+/**
+ * The run after this render's award: a new id for a new 12 (the flag going
+ * up, or another 12 while it's still up, seen as the total changing), the
+ * same object when nothing changed.
+ */
+export function nextDouzeRun(
+  run: DouzeRun,
+  isDouze: boolean,
+  key?: number,
+): DouzeRun {
+  if (run.isDouze === isDouze && run.key === key) return run;
+
+  const isNewDouze = isDouze && (!run.isDouze || key !== run.key);
+
+  return { isDouze, key, id: isNewDouze ? run.id + 1 : run.id };
+}
+
 const useDouzePointsAnimation = (
   isDouzePoints: boolean,
   countryCode: string,
@@ -27,24 +49,22 @@ const useDouzePointsAnimation = (
   const [shouldRender, setShouldRender] = useState(false);
   const [animationPoints, setAnimationPoints] = useState<number | null>(null);
   /**
-   * Bumped by every new 12. The overlay is keyed by it, so a country that
-   * gets 12 again before the previous overlay unmounted (the next jury, a
-   * fast presentation) plays it again instead of keeping the finished one.
+   * `id` is bumped by every new 12. The overlay is keyed by it, so a country
+   * that gets 12 again before the previous overlay unmounted (the next jury,
+   * a fast presentation) plays it again instead of keeping the finished one.
+   *
+   * Derived while rendering, not in an effect: an effect's update is one
+   * more commit, and in the flip board the 12 lands amid a run of commits
+   * (rows moving, the phone fit measuring) where React counts every one
+   * towards its 50 (minified error #185, the crash this used to throw).
    */
-  const [runId, setRunId] = useState(0);
-  const lastAwardRef = useRef<{ isDouze: boolean; key?: number }>({
-    isDouze: false,
-  });
+  const [run, setRun] = useState(INITIAL_RUN);
+  const nextRun = nextDouzeRun(run, isDouzePoints, awardKey);
+
+  if (nextRun !== run) setRun(nextRun);
+
+  const runId = nextRun.id;
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    const last = lastAwardRef.current;
-
-    if (isDouzePoints && (!last.isDouze || awardKey !== last.key)) {
-      setRunId((id) => id + 1);
-    }
-    lastAwardRef.current = { isDouze: isDouzePoints, key: awardKey };
-  }, [isDouzePoints, awardKey]);
 
   // Only track the board-wide teleport flag while this item's overlay is (or
   // is about to be) active — otherwise every item re-rendered twice per
@@ -71,20 +91,26 @@ const useDouzePointsAnimation = (
   // board waits for them instead (useBoardAnimations' move delay).
   const playsBeforeMove = doesDouzePlayBeforeMove(douzePointsAnimationMode);
 
+  const shouldDelayForTeleport =
+    !ignoreBoardTeleportDelay &&
+    !playsBeforeMove &&
+    boardAnimationMode === 'teleport' &&
+    isBoardTeleportAnimationRunning;
+  const showsNow = isDouzePoints && !shouldDelayForTeleport;
+
+  // The overlay goes up in the same render as the 12, for the reason above.
+  if (showsNow && (!shouldRender || animationPoints !== initialPoints)) {
+    setShouldRender(true);
+    setAnimationPoints(initialPoints);
+  }
+
+  // Timers only: taking the overlay down waits for the animation anyway.
   useEffect(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
 
-    const shouldDelayForTeleport =
-      !ignoreBoardTeleportDelay &&
-      !playsBeforeMove &&
-      boardAnimationMode === 'teleport' &&
-      isBoardTeleportAnimationRunning;
-
-    if (isDouzePoints && !shouldDelayForTeleport) {
-      setShouldRender(true);
-      setAnimationPoints(initialPoints);
+    if (showsNow) {
       timerRef.current = setTimeout(() => {
         hideDouzePointsAnimation(countryCode);
       }, ANIMATION_DURATION * slow);
@@ -101,15 +127,11 @@ const useDouzePointsAnimation = (
       }
     };
   }, [
-    isDouzePoints,
+    showsNow,
     shouldRender,
     hideDouzePointsAnimation,
     countryCode,
     initialPoints,
-    ignoreBoardTeleportDelay,
-    isBoardTeleportAnimationRunning,
-    boardAnimationMode,
-    playsBeforeMove,
     // A new 12 with the flag still up restarts the timers too.
     awardKey,
     slow,

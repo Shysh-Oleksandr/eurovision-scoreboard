@@ -9,8 +9,7 @@ import { Checkbox } from '@/components/common/Checkbox';
 import CustomSelect, {
   type Option,
 } from '@/components/common/customSelect/CustomSelect';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomCloseButton from '@/components/common/Modal/ModalBottomCloseButton';
+import FramedModal from '@/components/common/Modal/FramedModal';
 import { OfflineNotice } from '@/components/offline/OfflineNotice';
 import { EUROVISION_COUNTRIES } from '@/data/countries/common-countries';
 import { getFlagPath } from '@/helpers/getFlagPath';
@@ -187,21 +186,17 @@ export const GlobalLeaderboardModal: React.FC<GlobalLeaderboardModalProps> = ({
   }, [data?.computedAt]);
 
   return (
-    <Modal
+    <FramedModal
       isOpen={isOpen}
       onClose={onClose}
-      containerClassName="!w-[min(100%,960px)]"
-      fullScreenOnPhone
-      contentClassName="text-white sm:h-[75vh] h-[70vh] max-h-[70vh] narrow-scrollbar sm:!py-6 !py-4"
+      title={t('title')}
       overlayClassName="!z-[1003]"
       withBlur
-      bottomContent={<ModalBottomCloseButton onClose={onClose} />}
+      widthClassName="2cols:!w-[min(100%,1000px)] 2cols:!max-w-[1000px]"
+      heightClassName="2cols:!h-[calc(100dvh-170px)] 2cols:!max-h-[740px] 2cols:!min-h-[440px]"
     >
-      <div className="flex flex-col gap-4 px-1">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h2 className="text-lg sm:text-2xl font-bold text-white">
-            {t('title')}
-          </h2>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <label className="flex flex-col sm:flex-row sm:items-center gap-2 text-sm text-white/80 w-full sm:w-auto sm:min-w-0">
             <span className="shrink-0">{t('yearLabel')}</span>
             <CustomSelect
@@ -387,7 +382,7 @@ export const GlobalLeaderboardModal: React.FC<GlobalLeaderboardModalProps> = ({
           </>
         )}
       </div>
-    </Modal>
+    </FramedModal>
   );
 };
 

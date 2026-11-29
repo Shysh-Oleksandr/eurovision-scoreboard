@@ -29,3 +29,7 @@ Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
 - **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
 - **Claim**: set `Status: claimed` and save before any work.
 - **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
+
+## Production errors
+
+Crash and error triage lives in `.scratch/production-errors/`: `spec.md` holds how to check (the prod `errors` collection, source maps, Play vitals), which report kinds aren't crashes, and the latest ranked snapshot. Each crash group worth tracking is a ticket in `issues/`. On each check, add a new dated snapshot table to `spec.md` and a dated comment on the tickets whose numbers moved. Groups and fixes before 2026-11-17 are in the "DouzePoints recurring errors" Claude Doc linked from `spec.md`.

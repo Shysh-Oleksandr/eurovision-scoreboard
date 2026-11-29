@@ -7,6 +7,7 @@ import { ExportFormat, ExportScale, useEditorStore } from '../editorStore';
 import { Field, Hint, IconButton, Seg } from '../ui/controls';
 
 import Button from '@/components/common/Button';
+import { cappedExportScale } from '@/graphics/export/exportSize';
 
 interface Props {
   anchorRef: React.RefObject<HTMLButtonElement | null>;
@@ -39,8 +40,10 @@ const ExportPopover: React.FC<Props> = ({ anchorRef, onExport }) => {
   }, [open, anchorRef, setExport]);
 
   if (!open) return null;
-  const w = canvas.width * scale;
-  const h = canvas.height * scale;
+  // Phones export at a lower scale than asked (exportSize.ts).
+  const used = cappedExportScale(canvas.width, canvas.height, scale);
+  const w = Math.round(canvas.width * used);
+  const h = Math.round(canvas.height * used);
   const mb =
     Math.round(((w * h) / 1e6) * (format === 'png' ? 1.4 : 0.35) * 10) / 10;
 

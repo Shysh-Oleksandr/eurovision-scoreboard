@@ -11,6 +11,7 @@ import { PhoneBoardColumns, useSimViewStore } from './simViewStore';
 import TelevoteEntry from './TelevoteEntry';
 import { useQuickRandomAction } from './useRandomActions';
 import { useRoundProgress } from './useRoundProgress';
+import { useShownVoter } from './useShownVoter';
 import { useVoterInfo, VoterInfo } from './useVoterInfo';
 import { useOrdinalCaption } from './VoterWindow';
 import { ThemePointsStrip, VotingHint } from './VotingColumn';
@@ -20,13 +21,15 @@ import { useGeneralStore } from '@/state/generalStore';
 
 /** Flag, name and "17th of 37 countries": the peek's first line. */
 export const VoterLine = ({
-  voter,
+  voter: realVoter,
   trailing,
 }: {
   voter: VoterInfo;
   trailing?: React.ReactNode;
 }) => {
   const t = useTranslations('simulation');
+  // The jury that gave the 12 stays up until it's done (useShownVoter).
+  const voter = useShownVoter(realVoter);
   const ordinal = useOrdinalCaption(voter);
 
   return (

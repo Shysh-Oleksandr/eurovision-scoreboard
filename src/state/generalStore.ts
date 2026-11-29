@@ -136,6 +136,10 @@ const DEFAULT_SETTINGS: Settings = {
   winterSnowCaps: true,
   snowFallIntensity: 5, // 1-10
   winterToastSeason: null,
+  showCalendarRow: true,
+  calendarPinned: null,
+  calendarHidden: [],
+  calendarOfficialInRow: 'next',
   enableHaptics: true,
   hapticsStrength: 1,
   playBackgroundVideos: true,
@@ -296,6 +300,17 @@ export interface Settings {
    * device has shown. Device-local, not synced.
    */
   winterToastSeason: number | null;
+  /** The Calendar row under the library buttons in the setup (.scratch/calendar/spec.md). */
+  showCalendarRow: boolean;
+  /**
+   * Calendar events pinned to the front of the row, in pin order. `null`:
+   * never changed, so the events the admin pins for everyone lead.
+   */
+  calendarPinned: string[] | null;
+  /** Official events taken out of the row (they aren't saves). */
+  calendarHidden: string[];
+  /** How many official events the row adds: the next 5, all, or none. */
+  calendarOfficialInRow: 'next' | 'all' | 'none';
   /** Native apps only: haptics through the simulation (docs/haptics.md). */
   enableHaptics: boolean;
   /** Native apps only: scales every haptic, 0.3 (subtle) to 1 (as designed). */
@@ -380,6 +395,17 @@ export interface ImageCustomizationSettings {
 
 export type { PointsItem };
 
+/**
+ * A saved contest waiting to be loaded (`ContestLoadFlow`). `open` (the
+ * default) makes it the setup's contest; `copy` takes only the parts the
+ * user picks into the contest that's open now.
+ */
+export interface ContestLoadRequest {
+  contest: Contest;
+  snapshot: any;
+  mode?: 'open' | 'copy';
+}
+
 export interface GeneralState {
   lastSeenUpdate: string | null;
   shouldShowNewChangesIndicator: boolean;
@@ -451,8 +477,8 @@ export interface GeneralState {
   setSuppressActiveContestOnce: (value: boolean) => void;
   blockedActiveContestId: string | null;
   setBlockedActiveContestId: (id: string | null) => void;
-  contestToLoad: { contest: Contest; snapshot: any } | null;
-  setContestToLoad: (data: { contest: Contest; snapshot: any } | null) => void;
+  contestToLoad: ContestLoadRequest | null;
+  setContestToLoad: (data: ContestLoadRequest | null) => void;
   isContestsModalOpen: boolean;
   setIsContestsModalOpen: (open: boolean) => void;
   selectedProfileUser: ThemeCreator | null;
@@ -641,9 +667,7 @@ export const useGeneralStore = create<GeneralState>()(
         setBlockedActiveContestId: (id: string | null) => {
           set({ blockedActiveContestId: id });
         },
-        setContestToLoad: (
-          data: { contest: Contest; snapshot: any } | null,
-        ) => {
+        setContestToLoad: (data: ContestLoadRequest | null) => {
           set({ contestToLoad: data });
         },
         setIsContestsModalOpen: (open: boolean) => {

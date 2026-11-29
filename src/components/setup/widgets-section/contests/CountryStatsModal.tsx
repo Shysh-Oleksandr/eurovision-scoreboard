@@ -15,8 +15,7 @@ import {
 } from '@/api/contests';
 import { TrophyIcon } from '@/assets/icons/TrophyIcon';
 import Button from '@/components/common/Button';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomCloseButton from '@/components/common/Modal/ModalBottomCloseButton';
+import FramedModal from '@/components/common/Modal/FramedModal';
 import Tabs from '@/components/common/tabs/Tabs';
 import { OfflineNotice } from '@/components/offline/OfflineNotice';
 import {
@@ -251,35 +250,28 @@ const CountryStatsModal: React.FC<CountryStatsModalProps> = ({
   };
 
   return (
-    <Modal
+    <FramedModal
       isOpen={isOpen}
       onClose={onClose}
-      containerClassName="!w-[min(100%,800px)]"
-      fullScreenOnPhone
-      contentClassName="text-white sm:h-[75vh] h-[70vh] max-h-[70vh] narrow-scrollbar !py-4"
+      title={entryName}
+      titleStart={
+        <img
+          src={entryLogo}
+          alt=""
+          className={`flex-none rounded-sm ${
+            entryIsExisting ? 'w-8 h-8' : 'w-8 h-6 object-cover'
+          }`}
+          onError={(e) => {
+            e.currentTarget.src = getFlagPath('ww');
+          }}
+        />
+      }
       overlayClassName={overlayClassName}
       withBlur
-      bottomContent={<ModalBottomCloseButton onClose={onClose} />}
+      widthClassName="2cols:!w-[min(100%,860px)] 2cols:!max-w-[860px]"
+      heightClassName="2cols:!h-[calc(100dvh-170px)] 2cols:!max-h-[740px] 2cols:!min-h-[440px]"
     >
-      <div className="flex flex-col gap-4 px-1">
-        <div className="flex items-center gap-3">
-          <img
-            src={entryLogo}
-            alt=""
-            className={`flex-none rounded-sm ${
-              entryIsExisting ? 'w-10 h-10' : 'w-10 h-8 object-cover'
-            }`}
-            onError={(e) => {
-              e.currentTarget.src = getFlagPath('ww');
-            }}
-          />
-          <div className="min-w-0 flex-1">
-            <h2 className="text-lg sm:text-2xl font-bold text-white truncate">
-              {entryName}
-            </h2>
-          </div>
-        </div>
-
+      <div className="flex flex-col gap-4">
         {!isUserScope && contestGroups.length > 0 && (
           <WidgetResourceGroupBadges
             groups={contestGroups}
@@ -530,7 +522,7 @@ const CountryStatsModal: React.FC<CountryStatsModalProps> = ({
           </>
         )}
       </div>
-    </Modal>
+    </FramedModal>
   );
 };
 

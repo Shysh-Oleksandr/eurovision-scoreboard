@@ -1171,7 +1171,11 @@ report:
   screen;
 - a record still `visible` and sessionStorage shows that the same WebView
   loaded the page again: `App crash: web content process ended on screen`.
-  That is Capacitor's reload on iOS (untested on a device);
+  That is Capacitor's reload on iOS. Not when the page came back on another
+  bundle: `CapacitorUpdater.set()` reloads the WebView without a `pagehide`
+  the record sees, so every live-update switch used to look like this
+  (316 of 397 iOS reports, 2026-11-17 to 11-29, all 0 s into the old
+  bundle);
 - otherwise nothing.
 
 A live update the plugin rolled back (§11, step 3) goes through the same

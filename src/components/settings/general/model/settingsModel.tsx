@@ -284,6 +284,13 @@ export const CATEGORIES: Category[] = [
         })),
       },
       {
+        kind: 'switch',
+        id: 'showCalendarRow',
+        settingKey: 'showCalendarRow',
+        labelKey: 'calendar.settings.showRow',
+        tipKey: 'calendar.settings.showRowTip',
+      },
+      {
         kind: 'subhead',
         id: 'sh-flags',
         labelKey: 'settings.general2.subhead.flagsRankings',

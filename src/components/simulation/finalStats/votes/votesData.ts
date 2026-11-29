@@ -71,7 +71,7 @@ interface Cell {
 const add = (a: number, b: number) => toFixedIfDecimalFloat(a + b);
 
 /** The channels a stage's points are counted in. */
-const countedChannels = (mode: StageVotingMode): Channel[] => {
+export const countedChannels = (mode: StageVotingMode): Channel[] => {
   switch (mode) {
     case StageVotingMode.JURY_ONLY:
       return ['jury'];

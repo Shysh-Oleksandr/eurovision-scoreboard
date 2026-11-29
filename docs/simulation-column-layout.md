@@ -59,6 +59,23 @@ SimulationColumnLayout          usePresentationLoop(), the Share shortcut
 - **Who votes** comes from `useVoterInfo()`: phase (`jury` / `televote` /
   `reveal` for lowest-to-highest televote), the voter or the country receiving
   televote, `index` of `total`, progress and the next value.
+- **The `reveal` window** has no voter to show, so `VoterWindow` fills it
+  with `WaitingFlagsMosaic`: the flags of the countries still waiting for
+  their televote (`!isVotingFinished`), board order, laid out by
+  `planFlagMosaic` (the leaders' flags biggest). The flag that just got its
+  points fades out in place (`.dp-sim-tile-out`, kept in state for
+  `LEAVE_MS`) while the rest glide into the new mosaic
+  (`.dp-sim-tile-glide`, switched on one frame after mount so the first
+  measured re-plan doesn't animate). The value is only in the caption ("21
+  points go to…"); the phone peek keeps its small value chip.
+- **Who is shown** can lag behind it by one 12: the store moves to the next
+  jury the moment the 12 lands, but the window (`VoterWindow`) and the voter
+  line (`VoterLine`, sheet peek and stripe) pass it through
+  `useShownVoter()`, which keeps the jury that gave the 12 up while any
+  country's `showDouzePointsAnimation` is set (jury → jury, forwards only,
+  capped at `MAX_HOLD_MS`). Display only: controls, hints, shortcuts and the
+  progress line use the real voter, and the next award clears the 12, so a
+  click during the hold ends it.
 - **Random actions** come from `useRandomActions(voter)`: jury → next value,
   the voter's whole vote (grouped when `useGroupedJuryPoints`), all juries;
   televote → this country, all countries. Their keyboard shortcuts (Space,

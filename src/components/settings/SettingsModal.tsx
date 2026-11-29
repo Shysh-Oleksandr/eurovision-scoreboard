@@ -12,8 +12,10 @@ import { GeneralSettings } from './GeneralSettings';
 import { useGlobalOddsController } from './useGlobalOddsController';
 
 import { useEffectOnce } from '@/hooks/useEffectOnce';
+import { useScrollMemory } from '@/hooks/useScrollMemory';
 import { BaseCountry } from '@/models';
 import { SettingsModalTab, useGeneralStore } from '@/state/generalStore';
+import { useSettingsModalStore } from '@/state/settingsModalStore';
 
 const TabLoader = () => (
   <div className="text-center py-6">
@@ -51,11 +53,50 @@ interface SettingsModalProps {
   onLoaded: () => void;
 }
 
+interface SettingsPanelProps {
+  id: string;
+  ariaLabelledBy: string;
+  active: boolean;
+  /** A new one starts the panel at its top. */
+  resetKey?: number;
+  children: React.ReactNode;
+}
+
+/** One tab's scrolling panel; shown again, it's scrolled where it was. */
+const SettingsPanel: React.FC<SettingsPanelProps> = ({
+  id,
+  ariaLabelledBy,
+  active,
+  resetKey,
+  children,
+}) => {
+  const scrollMemoryRef = useScrollMemory(active, resetKey);
+
+  return (
+    <div
+      ref={scrollMemoryRef}
+      id={id}
+      role="tabpanel"
+      aria-labelledby={ariaLabelledBy}
+      hidden={!active}
+      className={
+        active
+          ? 'min-h-0 flex-1 overflow-y-auto overscroll-none narrow-scrollbar'
+          : undefined
+      }
+    >
+      {children}
+    </div>
+  );
+};
+
 /**
  * Settings in the libraries' frame: the title with General / Odds /
  * Relations beside it and × in the header; on phones the three tabs move to
  * a bar under the thumb. Each tab scrolls on its own, mounts on its first
- * visit and then stays (the last one is remembered).
+ * visit and then stays (the last one is remembered). The whole modal stays
+ * after the first open (`keepMounted`): reopened, the search, the tab and
+ * each tab's scroll are as they were, unless a shortcut opens a category.
  */
 const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
@@ -78,6 +119,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const setActiveTab = (tab: SettingsTab) => {
     setSettings({ lastOpenedSettingsTab: tab as SettingsModalTab });
   };
+
+  const jumps = useSettingsModalStore((state) => state.jumps);
 
   const oddsController = useGlobalOddsController();
 
@@ -116,7 +159,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         );
       default:
         return (
-          <div className="px-2">
+          // A shortcut's jump to a category starts afresh (no old search).
+          <div key={jumps} className="px-2">
             <div className="py-4 px-2">
               <GeneralSettings />
             </div>
@@ -129,6 +173,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      keepMounted
       unstyledSurface
       fullScreenOnPhone
       ariaLabelledBy={titleId}
@@ -176,20 +221,15 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       }
     >
       {SETTINGS_TABS.map((tab) => (
-        <div
+        <SettingsPanel
           key={tab}
           id={panelId(tab)}
-          role="tabpanel"
-          aria-labelledby={tabId(tab)}
-          hidden={tab !== activeTab}
-          className={
-            tab === activeTab
-              ? 'min-h-0 flex-1 overflow-y-auto overscroll-none narrow-scrollbar'
-              : undefined
-          }
+          ariaLabelledBy={tabId(tab)}
+          active={tab === activeTab}
+          resetKey={tab === SettingsTab.GENERAL ? jumps : undefined}
         >
           {visited.includes(tab) && renderTab(tab)}
-        </div>
+        </SettingsPanel>
       ))}
     </Modal>
   );

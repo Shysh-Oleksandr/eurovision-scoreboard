@@ -57,6 +57,8 @@ export type PublicContestsQueryParams = {
   year?: number;
   startDate?: string;
   endDate?: string;
+  /** Real shows' lineups or fictional contests only. */
+  kind?: 'real' | 'fictional';
   enabled?: boolean;
 };
 
@@ -290,6 +292,7 @@ export function usePublicContestsQuery({
   sortOrder = 'desc',
   startDate,
   endDate,
+  kind,
   enabled = true,
 }: PublicContestsQueryParams) {
   return useQuery<ContestListResponse>({
@@ -300,6 +303,7 @@ export function usePublicContestsQuery({
       sortOrder,
       startDate,
       endDate,
+      kind,
     }),
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -311,6 +315,7 @@ export function usePublicContestsQuery({
       params.append('sortDir', sortOrder);
       if (startDate) params.append('startDate', startDate);
       if (endDate) params.append('endDate', endDate);
+      if (kind) params.append('kind', kind);
 
       const { data } = await api.get(`/contests/public?${params.toString()}`);
 
@@ -333,10 +338,12 @@ export function useContestSnapshotQuery(id: string, enabled = true) {
   });
 }
 
-export function useMyLeaderboardQuery(opts: {
-  enabled?: boolean;
-  groupId?: string | null;
-} = {}) {
+export function useMyLeaderboardQuery(
+  opts: {
+    enabled?: boolean;
+    groupId?: string | null;
+  } = {},
+) {
   const { enabled = true, groupId } = opts;
 
   return useQuery<MyLeaderboardResponse>({
@@ -391,9 +398,7 @@ export function useUserLeaderboardQuery(
   return useQuery<MyLeaderboardResponse>({
     queryKey: queryKeys.public.userLeaderboard(userId ?? ''),
     queryFn: async () => {
-      const { data } = await api.get(
-        `/contests/users/${userId}/leaderboard`,
-      );
+      const { data } = await api.get(`/contests/users/${userId}/leaderboard`);
 
       return data as MyLeaderboardResponse;
     },

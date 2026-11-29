@@ -49,9 +49,8 @@ import Button from '@/components/common/Button';
 import { Checkbox } from '@/components/common/Checkbox';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import { InputField } from '@/components/common/InputField';
-import Modal from '@/components/common/Modal/Modal';
+import FramedModal from '@/components/common/Modal/FramedModal';
 import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
-import Tabs from '@/components/common/tabs/Tabs';
 import { TextareaField } from '@/components/common/TextareaField';
 import { Tooltip } from '@/components/common/Tooltip';
 import { Input } from '@/components/Input';
@@ -80,12 +79,19 @@ import {
   type ThemeSoundEventId,
 } from '@/theme/themeSoundEvents';
 import {
+  canShowLastPointsOverFlag,
   DOUZE_POINTS_ANIMATION_MODES,
+  LAST_POINTS_POSITIONS,
   resolveThemeSpecificsForBaseThemeYear,
   resolveThemeSpecificsForCustomTheme,
 } from '@/theme/themeSpecifics';
 import { applyCustomTheme, getDefaultThemeColors } from '@/theme/themeUtils';
-import { FlagShape, PointsContainerShape, ThemeSpecifics } from '@/theme/types';
+import {
+  FlagShape,
+  LastPointsPosition,
+  PointsContainerShape,
+  ThemeSpecifics,
+} from '@/theme/types';
 import { useThemeColor } from '@/theme/useThemeColor';
 import {
   BoardAnimationMode,
@@ -189,6 +195,8 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   const [uppercaseEntryName, setUppercaseEntryName] = useState(true);
   const [pointsContainerShape, setPointsContainerShape] =
     useState<PointsContainerShape>('triangle');
+  const [lastPointsPosition, setLastPointsPosition] =
+    useState<LastPointsPosition>('total');
   const [flagShape, setFlagShape] = useState<FlagShape>('big-rectangle');
   const [juryActivePointsUnderline, setJuryActivePointsUnderline] =
     useState(true);
@@ -320,6 +328,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   const applyThemeSpecificsFormState = useCallback(
     (specifics: ThemeSpecifics) => {
       setPointsContainerShape(specifics.pointsContainerShape);
+      setLastPointsPosition(specifics.lastPointsPosition);
       setUppercaseEntryName(specifics.uppercaseEntryName);
       setJuryActivePointsUnderline(specifics.juryActivePointsUnderline);
       setIsJuryPointsPanelRounded(specifics.isJuryPointsPanelRounded);
@@ -502,6 +511,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       createdAt: PREVIEW_TIMESTAMP,
       updatedAt: PREVIEW_TIMESTAMP,
       pointsContainerShape,
+      lastPointsPosition,
       uppercaseEntryName,
       juryActivePointsUnderline,
       isJuryPointsPanelRounded,
@@ -541,6 +551,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     backgroundImageUrl,
     debouncedOverrides,
     pointsContainerShape,
+    lastPointsPosition,
     uppercaseEntryName,
     juryActivePointsUnderline,
     isJuryPointsPanelRounded,
@@ -762,6 +773,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         background: uploadedFile ? '__file__' : backgroundImageUrl,
         backgroundVideo: videoFile ? '__file__' : backgroundVideoUrl.trim(),
         pointsContainerShape,
+        lastPointsPosition,
         uppercaseEntryName,
         juryActivePointsUnderline,
         isJuryPointsPanelRounded,
@@ -785,6 +797,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         background: initialTheme.backgroundImageUrl || '',
         backgroundVideo: initialTheme.backgroundVideoUrl || '',
         pointsContainerShape: srcSpecifics.pointsContainerShape,
+        lastPointsPosition: srcSpecifics.lastPointsPosition,
         uppercaseEntryName: srcSpecifics.uppercaseEntryName,
         juryActivePointsUnderline: srcSpecifics.juryActivePointsUnderline,
         isJuryPointsPanelRounded: srcSpecifics.isJuryPointsPanelRounded,
@@ -879,6 +892,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
             initialTheme.pointsContainerShape !== null) ||
           (initialTheme.themeSpecifics?.pointsContainerShape !== undefined &&
             initialTheme.themeSpecifics?.pointsContainerShape !== null);
+        const hasCustomLastPointsPosition =
+          (initialTheme.lastPointsPosition !== undefined &&
+            initialTheme.lastPointsPosition !== null) ||
+          (initialTheme.themeSpecifics?.lastPointsPosition !== undefined &&
+            initialTheme.themeSpecifics?.lastPointsPosition !== null);
         const hasCustomUppercaseEntryName =
           (initialTheme.uppercaseEntryName !== undefined &&
             initialTheme.uppercaseEntryName !== null) ||
@@ -934,6 +952,17 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           pointsContainerShape !== defaultThemeSpecifics.pointsContainerShape
         ) {
           payload.pointsContainerShape = pointsContainerShape;
+        }
+
+        if (
+          hasCustomLastPointsPosition &&
+          lastPointsPosition === defaultThemeSpecifics.lastPointsPosition
+        ) {
+          payload.lastPointsPosition = null;
+        } else if (
+          lastPointsPosition !== defaultThemeSpecifics.lastPointsPosition
+        ) {
+          payload.lastPointsPosition = lastPointsPosition;
         }
 
         if (
@@ -1042,6 +1071,9 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           pointsContainerShape !== defaultThemeSpecifics.pointsContainerShape
         ) {
           payload.pointsContainerShape = pointsContainerShape;
+        }
+        if (lastPointsPosition !== defaultThemeSpecifics.lastPointsPosition) {
+          payload.lastPointsPosition = lastPointsPosition;
         }
         if (uppercaseEntryName !== defaultThemeSpecifics.uppercaseEntryName) {
           payload.uppercaseEntryName = uppercaseEntryName;
@@ -1342,12 +1374,12 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     if (isOpen) setActiveTab('identity');
   }, [isOpen]);
 
-  const changeTab = (value: string) => {
+  const changeTab = (value: ThemeTab) => {
     if (value === activeTab) return;
     // Stop any in-flight sound preview when leaving the Sound tab (its controls
     // unmount, so the audio would otherwise keep playing with no way to pause).
     if (activeTab === 'sound') stopSoundPreview();
-    setActiveTab(value as ThemeTab);
+    setActiveTab(value);
   };
 
   const tabItems = useMemo(
@@ -1383,6 +1415,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       uppercaseEntryName={uppercaseEntryName}
       juryActivePointsUnderline={juryActivePointsUnderline}
       pointsContainerShape={pointsContainerShape}
+      lastPointsPosition={lastPointsPosition}
       flagShape={flagShape}
       isJuryPointsPanelRounded={isJuryPointsPanelRounded}
       usePointsCountUpAnimation={usePointsCountUpAnimation}
@@ -1394,47 +1427,36 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   );
 
   return (
-    <Modal
+    <FramedModal
       dataTheme="custom-preview"
       isOpen={isOpen}
       onClose={onClickOutside}
-      containerClassName="!w-[min(100%,950px)]"
-      fullScreenOnPhone
-      contentClassName="text-white sm:!h-[calc(90vh-50px)] h-[72vh] max-h-[72vh] sm:!pb-0 !pb-3"
-      overlayClassName="!z-[1002]"
-      bottomContent={
+      title={
+        isEditMode
+          ? t('widgets.themes.editTheme')
+          : t('widgets.themes.createTheme')
+      }
+      tabs={{
+        items: tabItems,
+        value: activeTab,
+        onChange: changeTab,
+        placement: 'stack',
+      }}
+      bodyScrolls={false}
+      footer={
         <ModalBottomContent
+          className="dp-frame-foot"
           onClose={onClose}
           onSave={handleSave}
           isSaving={isSaving}
           saveButtonDisabled={offline}
         />
       }
+      overlayClassName="!z-[1002]"
+      widthClassName="2cols:!w-[min(100%,1000px)] 2cols:!max-w-[1000px]"
+      heightClassName="2cols:!h-[calc(100dvh-240px)] 2cols:!max-h-[720px] 2cols:!min-h-[400px]"
     >
-      <div className="flex flex-col h-full">
-        {/* Header: title + step counter + tab strip */}
-        <div className="flex-shrink-0 mb-3">
-          <div className="flex items-baseline justify-between gap-2 mb-3">
-            <h2 className="text-xl font-bold text-white">
-              {isEditMode
-                ? t('widgets.themes.editTheme')
-                : t('widgets.themes.createTheme')}
-            </h2>
-            <span className="text-sm font-medium text-white/40 shrink-0">
-              {t('widgets.themes.stepOf', {
-                current: activeTabIndex + 1,
-                total: TAB_ORDER.length,
-              })}
-            </span>
-          </div>
-          <Tabs
-            tabs={tabItems}
-            activeTab={activeTab}
-            setActiveTab={changeTab}
-            buttonClassName="!px-2 !py-2 !text-[13px]"
-          />
-        </div>
-
+      <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 2cols:px-[22px] 2cols:pt-4">
         {/* Body */}
         <div className="flex flex-col sm:flex-row sm:gap-6 gap-2 flex-1 min-h-0">
           {/* Mobile preview strip (collapsible) */}
@@ -1854,6 +1876,31 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     dataTheme="custom-preview"
                     withIndicator={false}
                   />
+                  {/* Over the flag needs a flag and square rows. */}
+                  {canShowLastPointsOverFlag(
+                    flagShape,
+                    roundedCountryContainer,
+                  ) && (
+                    <CustomSelect
+                      options={LAST_POINTS_POSITIONS.map((position) => ({
+                        label: t(
+                          `widgets.themes.visualDetails.lastPointsPositions.${position}`,
+                        ),
+                        value: position,
+                      }))}
+                      value={lastPointsPosition}
+                      labelClassName="!text-base !font-medium mb-1"
+                      onChange={(value) =>
+                        setLastPointsPosition(value as LastPointsPosition)
+                      }
+                      id="last-points-position-select"
+                      label={t(
+                        'widgets.themes.visualDetails.lastPointsPositions.title',
+                      )}
+                      dataTheme="custom-preview"
+                      withIndicator={false}
+                    />
+                  )}
                 </div>
 
                 <DouzeOptionsSection
@@ -1929,7 +1976,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           </div>
         </div>
       </div>
-    </Modal>
+    </FramedModal>
   );
 };
 

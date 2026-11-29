@@ -32,13 +32,23 @@ export const SHARE_PARAM_KEYS = [
   'design',
 ] as const;
 
-export type ShareParamKey = (typeof SHARE_PARAM_KEYS)[number];
+/**
+ * Share links the website and the apps open but that don't open the apps
+ * from outside yet: a key joins `SHARE_PARAM_KEYS` (and the two app link
+ * lists) with the next store build, since changing AndroidManifest.xml
+ * changes the Android runtime fingerprint. Calendar events (`?event=`).
+ */
+export const WEB_ONLY_SHARE_PARAM_KEYS = ['event'] as const;
+
+export type ShareParamKey =
+  | (typeof SHARE_PARAM_KEYS)[number]
+  | (typeof WEB_ONLY_SHARE_PARAM_KEYS)[number];
 
 /** The share parameter of a link (`?contest=…`, …), if it has one. */
 export function findShareParam(
   url: URL,
 ): { key: ShareParamKey; value: string } | null {
-  for (const key of SHARE_PARAM_KEYS) {
+  for (const key of [...SHARE_PARAM_KEYS, ...WEB_ONLY_SHARE_PARAM_KEYS]) {
     const value = url.searchParams.get(key);
 
     if (value) return { key, value };

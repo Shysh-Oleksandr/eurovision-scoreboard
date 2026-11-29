@@ -195,7 +195,10 @@ describe('flags of overridden countries', () => {
     expect(getFlagPath({ ...mk, flag: '/flags/earth.svg' }, 'round')).toBe(
       '/flags/earth.svg',
     );
-    expect(getFlagPath(mk, 'round')).toBe('/flags/mk.svg');
+    expect(getFlagPath(mk, 'round')).toBe('/flags-shapes/1x1/mk.svg');
+    expect(getFlagPath({ ...mk, flag: '/flags/yu.svg' }, 'round')).toBe(
+      '/flags/yu.svg',
+    );
   });
 
   it('gives an own flag no heart and another country its heart', () => {

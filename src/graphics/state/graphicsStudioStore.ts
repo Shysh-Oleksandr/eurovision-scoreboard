@@ -33,12 +33,15 @@ export interface TemplateSheetRequest {
   source: TemplateSheetSource;
 }
 
+/** The Graphics modal's places, as the libraries' (Yours / Saved / Community). */
+export type GraphicsGalleryTab = 'yours' | 'saved' | 'community';
+
 interface GraphicsStudioState {
   editorRequest: OpenEditorRequest | null;
   editorOpen: boolean;
   isGraphicsModalOpen: boolean;
   /** Tab the Graphics modal opens on next. */
-  galleryTab: 'my-designs' | 'explore' | 'saved';
+  galleryTab: GraphicsGalleryTab;
   sheetRequest: TemplateSheetRequest | null;
   /** Bumped whenever a draft is saved/deleted so lists refetch. */
   draftsVersion: number;
@@ -58,7 +61,7 @@ export const useGraphicsStudioStore = create<GraphicsStudioState>()((set) => ({
   editorRequest: null,
   editorOpen: false,
   isGraphicsModalOpen: false,
-  galleryTab: 'my-designs',
+  galleryTab: 'yours',
   sheetRequest: null,
   draftsVersion: 0,
 
@@ -68,7 +71,8 @@ export const useGraphicsStudioStore = create<GraphicsStudioState>()((set) => ({
   setGraphicsModalOpen: (open, tab) =>
     set((s) => ({
       isGraphicsModalOpen: open,
-      galleryTab: tab ?? (open ? s.galleryTab : 'my-designs'),
+      // Closing keeps the tab: the gallery reopens where it was left.
+      galleryTab: tab ?? s.galleryTab,
     })),
   openSheet: (request) => set({ sheetRequest: request }),
   closeSheet: () => set({ sheetRequest: null }),

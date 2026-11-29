@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 
 type Props = {
   isJuryVoting: boolean;
+  /** Holding points from the current jury: the total takes the "received" colours. */
+  hasReceivedPoints?: boolean;
   isCountryVotingFinished: boolean;
   isActive: boolean;
   isUnqualified: boolean;
@@ -9,6 +11,7 @@ type Props = {
 
 export const useCountryItemColors = ({
   isJuryVoting,
+  hasReceivedPoints = false,
   isCountryVotingFinished,
   isActive,
   isUnqualified,
@@ -17,24 +20,41 @@ export const useCountryItemColors = ({
     if (isUnqualified)
       return 'bg-countryItem-unqualifiedPointsBg text-countryItem-unqualifiedPointsBg';
     if (isJuryVoting)
-      return 'bg-countryItem-juryPointsBg text-countryItem-juryPointsBg';
+      return hasReceivedPoints
+        ? 'bg-countryItem-juryReceivedPointsBg text-countryItem-juryReceivedPointsBg'
+        : 'bg-countryItem-juryPointsBg text-countryItem-juryPointsBg';
     if (isCountryVotingFinished)
       return 'bg-countryItem-televoteFinishedPointsBg text-countryItem-televoteFinishedPointsBg';
     if (isActive)
       return 'bg-countryItem-televoteActivePointsBg text-countryItem-televoteActivePointsBg';
 
     return 'bg-countryItem-televoteUnfinishedPointsBg text-countryItem-televoteUnfinishedPointsBg';
-  }, [isUnqualified, isJuryVoting, isCountryVotingFinished, isActive]);
+  }, [
+    isUnqualified,
+    isJuryVoting,
+    hasReceivedPoints,
+    isCountryVotingFinished,
+    isActive,
+  ]);
 
   const pointsTextClass = useMemo(() => {
     if (isUnqualified) return 'text-countryItem-unqualifiedPointsText';
-    if (isJuryVoting) return 'text-countryItem-juryPointsText';
+    if (isJuryVoting)
+      return hasReceivedPoints
+        ? 'text-countryItem-juryReceivedPointsText'
+        : 'text-countryItem-juryPointsText';
     if (isCountryVotingFinished)
       return 'text-countryItem-televoteFinishedPointsText';
     if (isActive) return 'text-countryItem-televoteActivePointsText';
 
     return 'text-countryItem-televoteUnfinishedPointsText';
-  }, [isUnqualified, isJuryVoting, isCountryVotingFinished, isActive]);
+  }, [
+    isUnqualified,
+    isJuryVoting,
+    hasReceivedPoints,
+    isCountryVotingFinished,
+    isActive,
+  ]);
 
   let lastPointsBgClass: string;
   if (isUnqualified) {

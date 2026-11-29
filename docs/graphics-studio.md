@@ -24,7 +24,9 @@ while still being an ordinary design the editor can open.
 Data-bound elements (the country grid, the stats tables) do not carry data.
 They read it from `DesignDataContext`, which the owner resolves from the
 design's `data` binding (`live` = the scoreboard store, `provided` = rows
-handed in by the caller, `manual` = rows in the document).
+handed in by the caller, `manual` = rows in the document). A scoreboard can
+override that with rows of its own (`ScoreboardElement.data`, §9 "Own
+rows"), so one design can show several groups.
 
 A **template** is, for now, a function `settings → Design` (`templates/`).
 `templateFields` (dot paths exposed as a form) exist in the schema but are
@@ -91,8 +93,9 @@ Renderers receive only their element. Everything else comes from context:
   scoreboard slot via `fontSlot`.
 
 `ScoreboardElement` reuses `ShareCountryItem` and `useReorderCountries`
-(column-major fill). `statusMode: 'uniform'` is the running-order / podium
-look (every row the neutral surface, `withConsistentCountryStatus`);
+(column-major fill). Its rows come from `useDesignData()`, which
+`ElementView` scopes to the element's own `data` when it has one.
+`statusMode: 'uniform'` is the running-order / podium look (every row the neutral surface, `withConsistentCountryStatus`);
 `'live'` colours rows by jury / finished / NQ state.
 
 `StatsElement` renders `StatsTable` / `SplitStats` / `SummaryStats` from the
@@ -218,6 +221,13 @@ pixel ratio (capped at 2); stats = device pixel ratio (capped at 3). Those
 multipliers were an accident of html-to-image's defaults; Phase 2 should
 replace them with explicit export sizes.
 
+On phones and tablets (the apps, or a `pointer: coarse` browser) `exportNode`
+lowers `scale` until the image fits 8 MP (`export/exportSize.ts`,
+`cappedExportScale`): crash reports showed iPhones dying mid-export at
+10–27 MP (a 3× editor export, a big stats table at 2×). `ExportResult.scale`
+is the scale used; anything that shows an export's size reads the result or
+`cappedExportScale`, not design size × the scale asked for.
+
 ## 5. Auto-sized canvases (stats)
 
 `canvas.autoSize: true` lets the content decide the size: the stage renders
@@ -296,8 +306,8 @@ JSON keeps drafts small and stops the undo history from copying image bytes.
 ## 8. Editor (Phase 2)
 
 Entry points: the **Graphics** widget on the Hub (third card, teal, with a
-Beta pill) opens `GraphicsModal` (My designs = IndexedDB drafts · Explore =
-starters + community · Saved);
+Beta pill) opens `GraphicsModal` (Yours = IndexedDB drafts · Saved · Community =
+starters + community designs);
 "Open in editor" in the Share results / running order modal converts the
 share design with `toEditableDesign` (running-order `provided` rows become a
 manual list) and opens it with the scoreboard selected. Both go through
@@ -446,7 +456,34 @@ The inspector's Layout switch freezes the fitted values when going to
 Fixed.
 The Data panel offers Live (stage select), Saved contest (search, yours /
 public, stage select) and Manual (`components/ContestPicker.tsx`,
-`components/DataSourceControl.tsx`).
+`components/DataSourceControl.tsx`); its body is
+`editor/panels/DataSourceEditor.tsx`, which the scoreboard inspector reuses.
+
+**Own rows (2026-11-29).** `design.data` is one source for the whole design,
+so two scoreboards used to show the same rows: duplicating one to make a
+second group and changing a country changed both (a user's 4 quarter-finals
++ second chance image). A scoreboard may now carry `data`
+(`elementDataBindingSchema`: live, manual or contest, never `provided`);
+absent = the design's. `ElementView` wraps such a scoreboard in
+`ElementDataScope`, a nested `DesignDataProvider`, so the renderer is
+unchanged; the inspector wraps the scoreboard's Data / Rows / Size sections
+in the same scope so counts and stage pickers describe its own rows. The
+Data section is "Rows from: Design's data | Own rows"; switching to Own rows
+starts from a copy of the design's source (`provided` → live), so nothing
+moves, and says how many other scoreboards share the design's rows.
+Duplicating copies `data` (JSON clone). `readsDesignData` /
+`countDesignDataReaders` / `usesStageData` (model/elements.ts) skip
+scoreboards with their own rows, so the canvas count, the Data panel's
+stage select and the `data` template field only appear while something
+reads the design's data. A scoreboard with own rows offers an
+`el.<id>.data` field (`kind: 'data'`; `TemplateFieldsForm` scopes its stage
+picker and takes the shipped manual rows from `baseDesign`). The editor's
+"contest you can't open" dialog still covers only the design's binding; a
+scoreboard's own inaccessible contest shows the note in its Data section.
+Stats and participants elements still read the design's data only.
+`DesignThumb` resolves a manual design's own rows (the gallery otherwise
+renders every card against live data). The backend stores the document
+as-is; older bundles drop the unknown key and show the design's rows.
 
 **Template fields** (`templates/fields.ts`). A published design exposes a
 few properties as a short form. A field is `{ path, label }`; the control is
@@ -462,7 +499,7 @@ your own a local copy that keeps `cloudId` so Publish updates the record.
 Built-ins (`templates/editor.ts`: results, running order, qualifiers, top
 10, announcement poster, stats) declare their fields and are validated in
 `templates/fields.test.ts`. Qualifiers, Top 10 and the poster carry
-`hidden: true` (pending a redesign): they are offered neither in Explore nor
+`hidden: true` (pending a redesign): they are offered neither in Community nor
 in the editor's Starters panel, but the builders and their field tests stay.
 In the UI they are "starters"; the word
 "template" is gone from the UI (code identifiers keep it).
@@ -480,7 +517,7 @@ contests). Frontend: `api/designs.ts`, `types/design.ts`.
 object: every published design can be used and remixed, and fillable fields
 are an optional extra. **Publish design** (`editor/chrome/PublishDialog.tsx`,
 handoff §8): name, description, visibility (**Public** by default, listed in
-Explore; **Private** keeps it to your gallery), and "Fillable fields ·
+Community; **Private** keeps it to your gallery), and "Fillable fields ·
 optional" — the `defaultOn` candidates are pre-ticked and hidden behind "Edit
 fields", so publishing with zero configuration still yields a working form;
 designs that already carry hand-picked fields open the list. The form
@@ -502,19 +539,28 @@ the editor forgets the id and says so. The top-bar button then reads
 Publish stay separate on purpose: Save is local and instant, Publish needs
 an account and uploads.
 
-**Gallery.** *My designs*: local drafts; a draft with a `cloudId` shows a
+**Gallery.** The modal uses the libraries' frame (`FramedModal` with `placement: 'bar'`, as
+Themes / Contests / Settings): "Graphics" with its Beta pill, Yours /
+Saved / Community (the libraries' places; store values `yours` / `saved` /
+`community`) as the segmented well beside it, × to close; the well moves
+to a bar at the bottom on phones, and also when it doesn't fit beside the
+title (`useFitStep`, Greek or German near 600px). It keeps its tree after
+the first open (`keepMounted`); each place mounts on its first visit and
+remembers its scroll (`useScrollMemory`, reset by a new page). *Yours*
+opens with a fitted toolbar: the "kept in this browser" note beside Import
+and New blank design, else above them. *Yours*: local drafts; a draft with a `cloudId` shows a
 Public / Private chip from `useMyDesignsQuery` (fallback "Published" when
 signed out) and its menu gains "Make private/public" and "Copy link"; below
 the drafts, "Published by you" lists cloud designs with no local draft
 (published from another browser) — "Open" makes a local copy that keeps
-the cloud id. *Explore*: Starters (built-ins) and Community (every public
+the cloud id. *Community*: Starters (built-ins) and Community (every public
 design: search, sort, size and content filters; like / save / report; owner
 cards get make public/private + unpublish). Starters are a horizontal strip
 of compact tiles (`.gfx-gstrip` / `.gfx-gtile`) so Community starts right
 below. Card timestamps use the shared `hooks/useFormatItemTime.ts` (also used by
 theme and contest cards): relative under 24 h, then absolute; community cards show `createdAt`
 with `updatedAt` in the tooltip. *Saved*: saved community
-designs. `?design=<id>` share links open the sheet over Explore
+designs. `?design=<id>` share links open the sheet over Community
 (`useShareLinks`). Profile feeds and the following feed show designs as
 "Designs"; the profile summary carries `designsCount`,
 `publicDesignsCount` and `savedDesignsCount`, and the Graphics widget shows

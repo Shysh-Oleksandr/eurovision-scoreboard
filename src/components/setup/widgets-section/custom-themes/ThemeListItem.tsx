@@ -347,6 +347,7 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
             previewCountryCode={theme.creator?.country}
             uppercaseEntryName={themeSpecifics.uppercaseEntryName}
             pointsContainerShape={themeSpecifics.pointsContainerShape}
+            lastPointsPosition={themeSpecifics.lastPointsPosition}
             flagShape={themeSpecifics.flagShape}
             isJuryPointsPanelRounded={themeSpecifics.isJuryPointsPanelRounded}
             juryActivePointsUnderline={themeSpecifics.juryActivePointsUnderline}

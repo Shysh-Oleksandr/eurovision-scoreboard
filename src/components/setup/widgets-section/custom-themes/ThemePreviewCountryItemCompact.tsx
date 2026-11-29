@@ -14,6 +14,7 @@ import {
   DouzePointsAnimationMode,
   FlagShape,
   ItemState,
+  LastPointsPosition,
   PointsContainerShape,
 } from '@/theme/types';
 
@@ -56,6 +57,7 @@ type ThemePreviewCountryItemCompactProps = {
   uppercaseEntryName?: boolean;
   juryActivePointsUnderline?: boolean;
   pointsContainerShape?: PointsContainerShape;
+  lastPointsPosition?: LastPointsPosition;
   flagShape?: FlagShape;
   isJuryPointsPanelRounded?: boolean;
   usePointsCountUpAnimation?: boolean;
@@ -87,6 +89,7 @@ const ThemePreviewCountryItemCompact: React.FC<
   uppercaseEntryName = true,
   juryActivePointsUnderline = true,
   pointsContainerShape = 'triangle',
+  lastPointsPosition = 'total',
   flagShape = 'big-rectangle',
   isJuryPointsPanelRounded = false,
   usePointsCountUpAnimation = true,
@@ -151,6 +154,7 @@ const ThemePreviewCountryItemCompact: React.FC<
         previewCountryCode={previewCountryCode}
         uppercaseEntryName={uppercaseEntryName}
         pointsContainerShape={pointsContainerShape}
+        lastPointsPosition={lastPointsPosition}
         flagShape={flagShape}
         usePointsCountUpAnimation={usePointsCountUpAnimation}
         roundedCountryContainer={roundedCountryContainer}

@@ -10,6 +10,7 @@ import { type DouzeOptions, douzeDurationScale } from '@/douze/options';
 import {
   DouzePointsAnimationMode,
   FlagShape,
+  LastPointsPosition,
   PointsContainerShape,
 } from '@/theme/types';
 
@@ -22,6 +23,7 @@ type ThemePreviewCountryItemProps = {
   uppercaseEntryName?: boolean;
   juryActivePointsUnderline?: boolean;
   pointsContainerShape?: PointsContainerShape;
+  lastPointsPosition?: LastPointsPosition;
   flagShape?: FlagShape;
   isJuryPointsPanelRounded?: boolean;
   usePointsCountUpAnimation?: boolean;
@@ -41,6 +43,7 @@ const ThemePreviewCountryItem: React.FC<ThemePreviewCountryItemProps> = ({
   uppercaseEntryName = true,
   juryActivePointsUnderline = true,
   pointsContainerShape = 'triangle',
+  lastPointsPosition = 'total',
   flagShape = 'big-rectangle',
   isJuryPointsPanelRounded = false,
   usePointsCountUpAnimation = true,
@@ -119,6 +122,7 @@ const ThemePreviewCountryItem: React.FC<ThemePreviewCountryItemProps> = ({
         uppercaseEntryName={uppercaseEntryName}
         juryActivePointsUnderline={juryActivePointsUnderline}
         pointsContainerShape={pointsContainerShape}
+        lastPointsPosition={lastPointsPosition}
         flagShape={flagShape}
         isJuryPointsPanelRounded={isJuryPointsPanelRounded}
         usePointsCountUpAnimation={usePointsCountUpAnimation}

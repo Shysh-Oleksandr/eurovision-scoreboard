@@ -76,3 +76,29 @@ _Avoid_: animated background, video wallpaper, live background
 **Background music**:
 The looping audio a custom theme can play while the simulation runs.
 _Avoid_: background sound, simulation background
+
+## Calendar
+
+**Calendar event**:
+A dated moment fans count down to: a national final, a song reveal, the
+Eurovision final, a fan contest's results show. Called just "event" in the
+interface; in code always `CalendarEvent`, since "event" also names the
+contest being simulated.
+_Avoid_: countdown (that's what the row shows), show (stages are shows)
+
+**Official**:
+An admin's label for the one event fans should follow for a real show. Only
+real, public events get it, and an owner's change to the date, time,
+lineup or visibility takes it away.
+_Avoid_: verified, checked, confirmed
+
+**Real show / Fictional**:
+Whether an event (or a contest's lineup) belongs to a show that happens in
+the real world, or to a fan contest or something made up.
+_Avoid_: official (that's the admin's label)
+
+**Official layer**:
+The upcoming official events the setup's row adds by itself, beside the
+fan's own saves: the next five, all, or none.
+_Avoid_: defaults, suggestions
+

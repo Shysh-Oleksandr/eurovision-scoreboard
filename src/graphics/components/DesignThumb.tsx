@@ -2,11 +2,14 @@
 import React, { useCallback, useState } from 'react';
 
 import { Design } from '../model/design';
+import { DesignDataProvider } from '../render/DesignDataContext';
 import { DesignStage } from '../render/DesignStage';
 
 /**
  * A design scaled into a fixed box (template rows, gallery cards). Must be
- * rendered inside a `DesignDataProvider` so bound elements have rows.
+ * rendered inside a `DesignDataProvider` so bound elements have rows; a
+ * design with manual rows shows its own (they are in the document, so no
+ * fetch), anything else the surrounding provider's.
  * Content-sized designs (stats) are measured first so the whole table fits.
  */
 const DesignThumb: React.FC<{
@@ -33,6 +36,13 @@ const DesignThumb: React.FC<{
   const ch =
     design.canvas.autoSize && measured ? measured.height : design.canvas.height;
   const k = Math.min(width / cw, height / ch);
+  const stage = (
+    <DesignStage
+      design={design}
+      zoom={k}
+      onMeasured={design.canvas.autoSize ? onMeasured : undefined}
+    />
+  );
 
   return (
     <div
@@ -47,11 +57,11 @@ const DesignThumb: React.FC<{
           height: Math.round(ch * k),
         }}
       >
-        <DesignStage
-          design={design}
-          zoom={k}
-          onMeasured={design.canvas.autoSize ? onMeasured : undefined}
-        />
+        {design.data.source === 'manual' ? (
+          <DesignDataProvider binding={design.data}>{stage}</DesignDataProvider>
+        ) : (
+          stage
+        )}
       </div>
     </div>
   );

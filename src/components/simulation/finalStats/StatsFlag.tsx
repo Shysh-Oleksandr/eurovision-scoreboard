@@ -42,13 +42,17 @@ const StatsFlag = ({ country, settings, size = 'md' }: StatsFlagProps) => {
   const heartSize = size === 'sm' ? 'size-[24px]' : 'size-[28px]';
   const rectSize = size === 'sm' ? 'w-[24px] h-[16px]' : 'w-[28px] h-[19px]';
 
+  // `max-w-none` undoes the preflight's `img { max-width: 100% }`: with it,
+  // Safari counts the flag as 0px wide when it sizes a table column, so the
+  // Breakdown's frozen column came out a flag short and the points spilled
+  // into the first voter's cells.
   return (
     <img
       loading="lazy"
       src={logo}
       alt=""
       aria-hidden="true"
-      className={`flex-none ${
+      className={`flex-none max-w-none ${
         isExisting ? heartSize : `${rectSize} object-cover rounded-[3px]`
       }`}
       width={28}

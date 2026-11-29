@@ -4,13 +4,16 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import { getFlagPath, handleFlagError } from '../../helpers/getFlagPath';
-import useAnimatePoints from '../../hooks/useAnimatePoints';
+import useAnimatePoints, {
+  lastPointsAnimationFor,
+} from '../../hooks/useAnimatePoints';
 import { Country } from '../../models';
 import { useScoreboardStore } from '../../state/scoreboardStore';
 
 import CountryItemBase from './CountryItemBase';
 import CountryPlaceNumber from './CountryPlaceNumber';
 import DouzePointsAnimation from './DouzePointsAnimation';
+import FlagWithLastPoints from './FlagWithLastPoints';
 import { useCountryItemColors } from './hooks/useCountryItemColors';
 import useDouzePointsAnimation from './hooks/useDouzePointsAnimation';
 import useFlagClassName from './hooks/useFlagClassName';
@@ -33,9 +36,11 @@ import {
 } from '@/components/countryItem/utils/roundedCountryItemGlow';
 import DouzeRowOverlay from '@/douze/DouzeRowOverlay';
 import { getDouzeSpec } from '@/douze/registry';
+import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useEntryColors } from '@/hooks/useEntryColors';
 import { useIsLowPerfDevice } from '@/hooks/useIsLowPerfDevice';
 import { ScoreboardMobileLayout, useGeneralStore } from '@/state/generalStore';
+import { resolveLastPointsPosition } from '@/theme/themeSpecifics';
 import { ItemState } from '@/theme/types';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
@@ -149,6 +154,7 @@ const CountryItem = ({
     lastPointsTextClass,
   } = useCountryItemColors({
     isJuryVoting,
+    hasReceivedPoints: country.lastReceivedPoints !== null,
     isCountryVotingFinished: !!country.isVotingFinished,
     isActive,
     isUnqualified: shouldShowAsNonQualified,
@@ -165,17 +171,25 @@ const CountryItem = ({
     roundedCountryContainer,
     douzePointsAnimationMode,
     douzeOptions,
+    lastPointsPosition: themeLastPointsPosition,
   } = useThemeSpecifics();
   const hasDouzeSpec = !!getDouzeSpec(douzePointsAnimationMode);
+  const lastPointsPosition = resolveLastPointsPosition({
+    lastPointsPosition: themeLastPointsPosition,
+    flagShape,
+    roundedCountryContainer,
+  });
+  const isLastPointsOverFlag = lastPointsPosition !== 'total';
 
   const { lastPointsContainerRef, lastPointsTextRef } = useAnimatePoints({
     shouldShowLastPoints:
       country.lastReceivedPoints !== null && !isVotingFinished,
     isDouzePoints: !!country.showDouzePointsAnimation,
     douzePointsRefs,
-    lastPointsAnimationDirection: roundedCountryContainer
-      ? 'left-to-right'
-      : 'right-to-left',
+    lastPointsAnimation: lastPointsAnimationFor(
+      lastPointsPosition,
+      roundedCountryContainer,
+    ),
     pointsLayoutKey: themeLayoutKey,
   });
 
@@ -349,20 +363,41 @@ const CountryItem = ({
       }
       renderFlag={
         flagShape !== 'none'
-          ? () => (
-              <img
-                data-douze-anchor="flag"
-                src={getFlagPath(country, flagShape, enableMinimalisticFlags)}
-                onError={(e) =>
-                  handleFlagError(e.currentTarget, country, flagShape)
-                }
-                alt={`${country.name} flag`}
-                width={48}
-                height={36}
-                loading="lazy"
-                className={`object-cover bg-countryItem-juryBg ${flagClassName}`}
-              />
-            )
+          ? () => {
+              const flag = (
+                <img
+                  data-douze-anchor="flag"
+                  src={getFlagPath(country, flagShape, enableMinimalisticFlags)}
+                  onError={(e) =>
+                    handleFlagError(e.currentTarget, country, flagShape)
+                  }
+                  alt={`${country.name} flag`}
+                  width={48}
+                  height={36}
+                  loading="lazy"
+                  className={`object-cover bg-countryItem-juryBg ${flagClassName}`}
+                />
+              );
+
+              return isLastPointsOverFlag ? (
+                <FlagWithLastPoints
+                  flag={flag}
+                  flagClassName={flagClassName}
+                  label={
+                    country.lastReceivedPoints !== null
+                      ? toFixedIfDecimalFloat(country.lastReceivedPoints)
+                      : ''
+                  }
+                  lastPointsBgClass={lastPointsBgClass}
+                  lastPointsTextClass={lastPointsTextClass}
+                  containerRef={lastPointsContainerRef}
+                  textRef={lastPointsTextRef}
+                  isTwoColumnLayout={isTwoColumnLayout}
+                />
+              ) : (
+                flag
+              );
+            }
           : undefined
       }
       renderName={() => (
@@ -388,7 +423,7 @@ const CountryItem = ({
           pointsBgClass={pointsBgClass}
           pointsTextClass={pointsTextClass}
           shouldShowNQLabel={shouldShowNQLabel}
-          showLastPoints
+          showLastPoints={!isLastPointsOverFlag}
           isFinished={
             !!('isVotingFinished' in country && country.isVotingFinished)
           }

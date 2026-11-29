@@ -24,10 +24,11 @@ export function useSaveOpenContest() {
   const [isSaving, setIsSaving] = useState(false);
   const savingRef = useRef(false);
 
-  const save = useCallback(async () => {
+  /** Resolves to whether the contest was saved. */
+  const save = useCallback(async (): Promise<boolean> => {
     const { activeContest, settings } = useGeneralStore.getState();
 
-    if (!activeContest || savingRef.current) return;
+    if (!activeContest || savingRef.current) return false;
     savingRef.current = true;
     setIsSaving(true);
 
@@ -62,8 +63,12 @@ export function useSaveOpenContest() {
           name: [contest.name, contest.year].filter(Boolean).join(' '),
         }),
       );
+
+      return true;
     } catch (error) {
       toastContestSaveError(error, t);
+
+      return false;
     } finally {
       savingRef.current = false;
       setIsSaving(false);

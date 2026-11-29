@@ -83,6 +83,15 @@ const ColorOverridesSection: React.FC<ColorOverridesSectionProps> = ({
     },
     { key: 'juryLastPointsText', label: t('juryLastPointsText') },
     {
+      key: 'juryReceivedBg',
+      label: t('juryReceivedBg'),
+      enableGradient: true,
+      enableOpacity: true,
+    },
+    { key: 'juryReceivedText', label: t('juryReceivedText') },
+    { key: 'juryReceivedPointsBg', label: t('juryReceivedPointsBg') },
+    { key: 'juryReceivedPointsText', label: t('juryReceivedPointsText') },
+    {
       key: 'juryPlaceContainerBg',
       label: t('juryPlaceContainerBg'),
       enableGradient: true,

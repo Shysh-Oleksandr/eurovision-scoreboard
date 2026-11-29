@@ -1869,7 +1869,7 @@ button.gfx-chip:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px 12px;
 }
 
 .gfx-gallery-act {
@@ -1881,19 +1881,27 @@ button.gfx-chip:hover {
   flex: none;
 }
 
-@media (width < 576px) {
-  .gfx-gallery-act {
-    flex: 1 1 auto;
-    justify-content: center;
-  }
+/* Fitted (useFitStep): the note beside Import and New blank design, else
+   the note on its own row and the two buttons sharing the next one. */
+.gfx-gallery-head[data-layout='row'] {
+  flex-wrap: nowrap;
 }
 
-.gfx-gallery-head h2 {
-  margin: 0;
+.gfx-gallery-head[data-layout='stack'] > .gfx-gallery-sub {
+  flex: 1 1 100%;
+}
+
+.gfx-gallery-head[data-layout='stack'] > .gfx-gallery-act {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.gfx-gallery-head[data-fit-measuring] > * {
   flex: none;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+}
+
+.gfx-gallery-head[data-fit-measuring] > .gfx-gallery-sub {
+  white-space: nowrap;
 }
 
 .gfx-gsec-h {
@@ -2805,14 +2813,6 @@ button.gfx-chip:hover {
   -webkit-box-orient: vertical;
 }
 
-.gfx-gallery-ht {
-  display: flex;
-  flex: 1 1 260px;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
 .gfx-gstrip {
   display: flex;
   gap: 10px;
@@ -2885,14 +2885,10 @@ button.gfx-chip:hover {
   margin-left: auto;
 }
 
-.gfx-gallery-hrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .gfx-gallery-sub {
   display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
   align-items: flex-start;
   gap: 5px;
   line-height: 1.35;

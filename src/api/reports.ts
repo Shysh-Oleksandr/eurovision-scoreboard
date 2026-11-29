@@ -12,7 +12,8 @@ export type ReportTargetType =
   | 'theme'
   | 'contest'
   | 'font'
-  | 'profile';
+  | 'profile'
+  | 'event';
 export type ReportReason = 'spam' | 'offensive' | 'copyright' | 'other';
 export const REPORT_REASONS: ReportReason[] = [
   'spam',

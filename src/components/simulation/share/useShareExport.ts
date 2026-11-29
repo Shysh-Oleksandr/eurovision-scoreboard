@@ -68,7 +68,7 @@ export function useShareExport({
   active: boolean;
   onMeasured?: (size: Size) => void;
 }) {
-  const { nodeRef, generate } = useDesignExport(exportOptions);
+  const { nodeRef, generate, lastResult } = useDesignExport(exportOptions);
   const scale = exportOptions.scale ?? 1;
 
   // The stage's node, as state too: nothing exports before it exists.
@@ -160,8 +160,9 @@ export function useShareExport({
       }
       const stamped: Stamped = {
         dataUrl,
-        width: Math.round(size.width * scale),
-        height: Math.round(size.height * scale),
+        // Phones export at a lower scale than asked (exportSize.ts).
+        width: lastResult.current?.width ?? Math.round(size.width * scale),
+        height: lastResult.current?.height ?? Math.round(size.height * scale),
         design: d,
         contentKey: k,
       };
@@ -176,7 +177,7 @@ export function useShareExport({
     inFlight.current = job;
 
     return job;
-  }, [generate, scale]);
+  }, [generate, scale, lastResult]);
 
   const isCurrent = matches(image, design, contentKey);
   const hasFailed = matches(failed, design, contentKey);

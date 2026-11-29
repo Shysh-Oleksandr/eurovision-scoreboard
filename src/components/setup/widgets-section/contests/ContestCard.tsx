@@ -2,6 +2,7 @@
 import {
   Check,
   CopyCheck,
+  CalendarPlus,
   CopyPlus,
   Dices,
   Globe,
@@ -23,6 +24,7 @@ import { ArrowDownAndUpIcon } from '@/assets/icons/ArrowDownAndUpIcon';
 import { ListPlusIcon } from '@/assets/icons/ListPlusIcon';
 import { RestartIcon } from '@/assets/icons/RestartIcon';
 import { SaveIcon } from '@/assets/icons/SaveIcon';
+import { openEventFromContest } from '@/calendar/openEventFromContest';
 import AnchoredMenu, {
   AnchoredMenuEntry,
 } from '@/components/common/AnchoredMenu';
@@ -189,6 +191,18 @@ const ContestCard: React.FC<ContestCardProps> = ({
           description: offline ? t('offline.needsConnection') : undefined,
           disabled: offline,
           onClick: () => openSaveDialog('new'),
+        },
+        // A countdown to the real show, with this contest as its lineup.
+        {
+          label: t('calendar.addEventFromContest'),
+          icon: <CalendarPlus className="size-4" />,
+          description: !activeContest?.isPublic
+            ? t('calendar.contestMustBePublic')
+            : offline
+            ? t('offline.needsConnection')
+            : undefined,
+          disabled: offline || !activeContest?.isPublic,
+          onClick: () => activeContest && openEventFromContest(activeContest),
         },
       ]
     : [];

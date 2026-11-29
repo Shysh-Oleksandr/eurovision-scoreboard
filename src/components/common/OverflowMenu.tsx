@@ -9,6 +9,9 @@ import { useBackHandler } from '@/hooks/useBackHandler';
 export interface OverflowMenuItem {
   icon?: React.ReactNode;
   label: string;
+  /** A quiet second line: what the item does, or why it's unavailable. */
+  description?: string;
+  disabled?: boolean;
   onClick?: () => void;
   variant?: 'default' | 'danger';
 }
@@ -165,12 +168,18 @@ const OverflowMenu: React.FC<OverflowMenuProps> = ({ items, className }) => {
                 <button
                   key={item.label}
                   type="button"
+                  aria-disabled={item.disabled || undefined}
                   onClick={() => {
+                    if (item.disabled) return;
                     item.onClick?.();
                     setOpen(false);
                   }}
-                  className={`flex items-center gap-[11px] w-full text-left text-[13.5px] font-semibold px-3 py-2.5 rounded-lg transition-colors hover:bg-white/[0.07] ${
+                  className={`flex items-center gap-[11px] w-full text-left text-[13.5px] font-semibold px-3 py-2.5 rounded-lg transition-colors ${
                     item.variant === 'danger' ? 'text-red-400' : 'text-white'
+                  } ${
+                    item.disabled
+                      ? 'opacity-45 cursor-not-allowed'
+                      : 'hover:bg-white/[0.07]'
                   }`}
                 >
                   {item.icon && (
@@ -184,7 +193,16 @@ const OverflowMenu: React.FC<OverflowMenuProps> = ({ items, className }) => {
                       {item.icon}
                     </span>
                   )}
-                  {item.label}
+                  {item.description ? (
+                    <span className="flex min-w-0 flex-col gap-px">
+                      <span>{item.label}</span>
+                      <span className="max-w-[220px] text-[11.5px] font-semibold text-white/55">
+                        {item.description}
+                      </span>
+                    </span>
+                  ) : (
+                    item.label
+                  )}
                 </button>
               );
             })}

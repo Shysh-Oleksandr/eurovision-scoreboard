@@ -96,6 +96,14 @@ export const queryKeys = {
       ['user', 'saved-designs', filters] as const,
     designsState: (ids: string[]) =>
       ['user', 'designs-state', { ids: [...ids].sort() }] as const,
+    /** Prefix for the current user's calendar event lists (Yours, Saved). */
+    calendarEvents: () => ['user', 'calendar-events'] as const,
+    calendarEventsMe: (filters: Record<string, unknown>) =>
+      ['user', 'calendar-events', 'me', filters] as const,
+    calendarEventsSaved: (filters: Record<string, unknown>) =>
+      ['user', 'calendar-events', 'saved', filters] as const,
+    calendarEventsState: (ids: string[]) =>
+      ['user', 'calendar-events-state', { ids: [...ids].sort() }] as const,
     reportsStateAll: () => ['user', 'reports-state'] as const,
     blockedUsers: () => ['user', 'blocked-users'] as const,
     reportsState: (targetType: string, ids: string[]) =>
@@ -162,9 +170,21 @@ export const queryKeys = {
       sortOrder?: string;
       startDate?: string;
       endDate?: string;
+      kind?: string;
     }) => ['public', 'contests', filters] as const,
     designs: (filters: Record<string, unknown>) =>
       ['public', 'designs', filters] as const,
+    /** Prefix for Community calendar events. */
+    calendarEvents: () => ['public', 'calendar-events'] as const,
+    calendarEventsList: (filters: Record<string, unknown>) =>
+      ['public', 'calendar-events', 'list', filters] as const,
+    calendarEvent: (id: string) =>
+      ['public', 'calendar-events', 'one', id] as const,
+    /** The setup's calendar row; keyed by viewer so a sign-in refetches it. */
+    calendarRow: (params: Record<string, unknown>) =>
+      ['public', 'calendar-events', 'row', params] as const,
+    calendarMatches: (params: Record<string, unknown>) =>
+      ['public', 'calendar-events', 'matches', params] as const,
     leaderboard: (year: number | 'global') =>
       ['public', 'leaderboard', year] as const,
     userContent: (
@@ -233,6 +253,8 @@ export const getUserQueryKeyPrefixes = () => [
   queryKeys.user.contestGroups(),
   queryKeys.user.designs(),
   queryKeys.user.savedDesigns(),
+  queryKeys.user.calendarEvents(),
+  ['user', 'calendar-events-state'] as const,
   queryKeys.user.reportsStateAll(),
   queryKeys.user.blockedUsers(),
   queryKeys.user.preferences(),

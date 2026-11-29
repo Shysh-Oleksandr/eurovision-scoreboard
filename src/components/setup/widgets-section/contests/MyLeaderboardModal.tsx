@@ -11,8 +11,7 @@ import {
   useUserLeaderboardQuery,
 } from '@/api/contests';
 import { Checkbox } from '@/components/common/Checkbox';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomCloseButton from '@/components/common/Modal/ModalBottomCloseButton';
+import FramedModal from '@/components/common/Modal/FramedModal';
 import { Input } from '@/components/Input';
 import { OfflineNotice } from '@/components/offline/OfflineNotice';
 import SearchInputIcon from '@/components/setup/SearchInputIcon';
@@ -260,25 +259,21 @@ export const MyLeaderboardModal: React.FC<MyLeaderboardModalProps> = ({
   };
 
   return (
-    <Modal
+    <FramedModal
       isOpen={isOpen}
       onClose={onClose}
-      containerClassName="!w-[min(100%,960px)]"
-      fullScreenOnPhone
-      contentClassName="text-white sm:h-[75vh] h-[70vh] max-h-[70vh] narrow-scrollbar sm:!py-6 !py-4"
+      title={
+        isUserScope ? t('title', { name: userName || 'User' }) : t('title')
+      }
       overlayClassName={overlayClassName}
       withBlur
-      bottomContent={<ModalBottomCloseButton onClose={onClose} />}
+      widthClassName="2cols:!w-[min(100%,1000px)] 2cols:!max-w-[1000px]"
+      heightClassName="2cols:!h-[calc(100dvh-170px)] 2cols:!max-h-[740px] 2cols:!min-h-[440px]"
     >
-      <div className="flex flex-col gap-4 px-1">
-        <div>
-          <h2 className="text-lg sm:text-2xl font-bold text-white">
-            {isUserScope
-              ? t('title', { name: userName || 'User' })
-              : t('title')}
-          </h2>
-          <p className="text-sm text-white/60 mt-1">{t('subtitle')}</p>
-        </div>
+      <div className="flex flex-col gap-4">
+        <p className="text-[13px] font-semibold text-white/70">
+          {t('subtitle')}
+        </p>
 
         {!isUserScope && contestGroups.length > 0 && (
           <WidgetResourceGroupBadges
@@ -471,7 +466,7 @@ export const MyLeaderboardModal: React.FC<MyLeaderboardModalProps> = ({
           </>
         )}
       </div>
-    </Modal>
+    </FramedModal>
   );
 };
 

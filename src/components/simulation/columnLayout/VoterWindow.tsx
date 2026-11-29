@@ -4,14 +4,16 @@ import React from 'react';
 
 import CrossfadeFlag from './CrossfadeFlag';
 import { useRoundProgress } from './useRoundProgress';
+import { useShownVoter } from './useShownVoter';
 import { VoterInfo } from './useVoterInfo';
+import WaitingFlagsMosaic from './WaitingFlagsMosaic';
 
 import { VotingCountry } from '@/models';
 
 interface WindowFrameProps {
   /** Flag shown full-bleed where the broadcast shows the spokesperson. */
   country?: VotingCountry;
-  /** Replaces the flag (the televote reveal shows the value instead). */
+  /** Replaces the flag (the televote reveal shows the countries waiting). */
   feature?: React.ReactNode;
   title: React.ReactNode;
   /** A sentence ("Semi-Final 1 is over"), not a name: no capitals. */
@@ -92,20 +94,18 @@ const VoterWindow = ({
 }: VoterWindowProps) => {
   const t = useTranslations('simulation');
   const progress = useRoundProgress(voter);
-  const ordinal = useOrdinalCaption(voter);
+  // The jury that gave the 12 stays up until it's done; the line moves on.
+  const shown = useShownVoter(voter);
+  const ordinal = useOrdinalCaption(shown);
 
+  // Lowest to highest: no voter to show, so the window shows who the value
+  // could go to, the countries still waiting; the caption names the value.
   if (voter.phase === 'reveal') {
     return (
       <WindowFrame
         className={className}
         windowClassName={windowClassName}
-        feature={
-          <div className="absolute inset-0 grid place-items-center">
-            <span className="text-[64px] font-black leading-none tracking-[-0.03em] text-white tabular-nums">
-              {voter.points}
-            </span>
-          </div>
-        }
+        feature={<WaitingFlagsMosaic className="absolute inset-0" />}
         title={t('pointsGoTo', { count: voter.points })}
         caption={ordinal}
         progress={progress}
@@ -117,8 +117,8 @@ const VoterWindow = ({
     <WindowFrame
       className={className}
       windowClassName={windowClassName}
-      country={voter.country}
-      title={voter.country?.name ?? ''}
+      country={shown.country}
+      title={shown.country?.name ?? ''}
       caption={ordinal}
       progress={progress}
     />

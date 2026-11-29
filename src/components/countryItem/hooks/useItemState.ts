@@ -49,6 +49,8 @@ export const useItemState = ({
     !isJuryVoting &&
     !revealTelevoteLowestToHighest;
 
+  const hasReceivedPoints = country.lastReceivedPoints !== null;
+
   const isVoted = useMemo(
     () => country.lastReceivedPoints !== null || country.isVotingFinished,
     [country.lastReceivedPoints, country.isVotingFinished],
@@ -105,7 +107,13 @@ export const useItemState = ({
     }
 
     if (isJuryVoting) {
-      return `bg-countryItem-juryBg text-countryItem-juryCountryText ${
+      // A row holding this jury's points takes the "received" colours (the
+      // ESC 2016–2019 boards light those rows up; other themes repeat juryBg).
+      return `${
+        hasReceivedPoints
+          ? 'bg-countryItem-juryReceivedBg text-countryItem-juryReceivedText'
+          : 'bg-countryItem-juryBg text-countryItem-juryCountryText'
+      } ${
         isDisabled
           ? ''
           : roundedCountryContainer
@@ -134,6 +142,7 @@ export const useItemState = ({
   }, [
     shouldShowAsNonQualified,
     isJuryVoting,
+    hasReceivedPoints,
     isActive,
     isCountryVotingFinished,
     isVotingOver,

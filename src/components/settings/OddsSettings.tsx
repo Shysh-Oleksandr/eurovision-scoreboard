@@ -101,6 +101,17 @@ const OddsSettings: React.FC<OddsSettingsProps> = ({
   const [liveRandomness, setLiveRandomness] = useState(randomnessLevel);
   const [liveSpread, setLiveSpread] = useState(pointsSpread);
 
+  // Settings stays mounted while closed: the Undo is for this visit only
+  // (the odds may change before the next one, a contest loaded).
+  useEffect(
+    () => () => {
+      setLastAction(null);
+      setMenuOpen(false);
+      setOpenSlider(null);
+    },
+    [],
+  );
+
   useEffect(() => setLiveRandomness(randomnessLevel), [randomnessLevel]);
   useEffect(() => setLiveSpread(pointsSpread), [pointsSpread]);
 

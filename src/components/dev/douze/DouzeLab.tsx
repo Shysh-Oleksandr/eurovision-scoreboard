@@ -9,6 +9,10 @@ import {
   sanitizeDouzeOptions,
   withDouzeOptions,
 } from '@/douze/options';
+import { year2016Douze } from '@/douze/specs/year2016';
+import { year2017Douze } from '@/douze/specs/year2017';
+import { year2018Douze } from '@/douze/specs/year2018';
+import { year2019Douze } from '@/douze/specs/year2019';
 import { year2021Douze } from '@/douze/specs/year2021';
 import { year2022Douze } from '@/douze/specs/year2022';
 import { year2023Douze } from '@/douze/specs/year2023';
@@ -17,9 +21,17 @@ import { year2026Douze } from '@/douze/specs/year2026';
 import { hexToHsl, hslToString } from '@/helpers/colorConversion';
 import { getThemeBackground } from '@/theme/themes';
 import { resolveThemeSpecificsForBaseThemeYear } from '@/theme/themeSpecifics';
-import type { FlagShape, PointsContainerShape } from '@/theme/types';
+import type {
+  FlagShape,
+  LastPointsPosition,
+  PointsContainerShape,
+} from '@/theme/types';
 
 const SPECS: { label: string; year: string; spec: DouzeAnimationSpec }[] = [
+  { label: '2016', year: '2016', spec: year2016Douze },
+  { label: '2017', year: '2017', spec: year2017Douze },
+  { label: '2018', year: '2018', spec: year2018Douze },
+  { label: '2019', year: '2019', spec: year2019Douze },
   { label: '2021', year: '2021', spec: year2021Douze },
   { label: '2022', year: '2022', spec: year2022Douze },
   { label: '2023', year: '2023', spec: year2023Douze },
@@ -28,7 +40,18 @@ const SPECS: { label: string; year: string; spec: DouzeAnimationSpec }[] = [
 ];
 
 /** Base themes to try a spec on (2026: rounded pill rows). */
-const BASE_YEARS = ['2021', '2022', '2023', '2024', '2025', '2026'];
+const BASE_YEARS = [
+  '2016',
+  '2017',
+  '2018',
+  '2019',
+  '2021',
+  '2022',
+  '2023',
+  '2024',
+  '2025',
+  '2026',
+];
 
 const COUNTRIES = [
   'UA',
@@ -79,6 +102,8 @@ type RowLook = {
   flagShape: FlagShape | null;
   rounded: boolean | null;
   pointsShape: PointsContainerShape | null;
+  /** Where the 12 box sits (`flagFlip` stays over the flag here, below). */
+  lastPoints: LastPointsPosition | null;
   /** `#rrggbb`. */
   pointsColor: string | null;
 };
@@ -141,6 +166,13 @@ const LabRow: React.FC<{
           pointsContainerShape={
             look.pointsShape ?? specifics.pointsContainerShape
           }
+          // The box over the flag stays put here: folding it back (2017)
+          // is the row's own, on a clock the held strip doesn't follow.
+          lastPointsPosition={
+            (look.lastPoints ?? specifics.lastPointsPosition) === 'flagFlip'
+              ? 'flag'
+              : look.lastPoints ?? specifics.lastPointsPosition
+          }
           roundedCountryContainer={
             look.rounded ?? specifics.roundedCountryContainer
           }
@@ -172,12 +204,13 @@ const DouzeLab: React.FC = () => {
     null,
   );
   const [pointsColor, setPointsColor] = useState<string | null>(null);
+  const [lastPoints, setLastPoints] = useState<LastPointsPosition | null>(null);
   const look = useMemo<RowLook>(
-    () => ({ flagShape, rounded, pointsShape, pointsColor }),
-    [flagShape, rounded, pointsShape, pointsColor],
+    () => ({ flagShape, rounded, pointsShape, pointsColor, lastPoints }),
+    [flagShape, rounded, pointsShape, pointsColor, lastPoints],
   );
   // Rows are measured once per run: a new look remounts them.
-  const lookKey = `${flagShape}-${rounded}-${pointsShape}-${pointsColor}`;
+  const lookKey = `${flagShape}-${rounded}-${pointsShape}-${pointsColor}-${lastPoints}`;
   const [options, setOptions] = useState<DouzeOptions | null>(null);
   const [zoom, setZoom] = useState(1.5);
   const [stepMs, setStepMs] = useState(100);
@@ -335,6 +368,18 @@ const DouzeLab: React.FC = () => {
           {POINTS_SHAPES.map((shape) => (
             <option key={shape}>{shape}</option>
           ))}
+        </select>
+        <select
+          className="rounded bg-black/50 px-2 py-1"
+          data-lab-last-points=""
+          value={lastPoints ?? ''}
+          onChange={(e) =>
+            setLastPoints((e.target.value || null) as LastPointsPosition | null)
+          }
+        >
+          <option value="">Theme's 12 box</option>
+          <option value="total">Beside the total</option>
+          <option value="flag">Over the flag</option>
         </select>
         <label className="flex items-center gap-1">
           <input

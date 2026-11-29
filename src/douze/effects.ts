@@ -9,7 +9,7 @@ import type { DouzeEffect } from './model';
  */
 
 /** Small deterministic PRNG (mulberry32). */
-const random = (seed: number) => {
+export const seededRandom = (seed: number) => {
   let a = seed >>> 0;
 
   return () => {
@@ -37,7 +37,7 @@ const svg = (w: number, h: number, body: string, clip = false) =>
   };display:block">${body}</svg>`;
 
 const tornBar = (w: number, h: number, color: string, seed: number) => {
-  const rand = random(seed);
+  const rand = seededRandom(seed);
   const steps = 14;
   const left: string[] = [];
   const right: string[] = [];
@@ -153,7 +153,7 @@ const rays = (
   gap: number,
   seed: number,
 ) => {
-  const rand = random(seed);
+  const rand = seededRandom(seed);
   const top = uid('ray-t');
   const bottom = uid('ray-b');
   const edge = (h * (1 - gap)) / 2;
@@ -222,7 +222,7 @@ const strands = (
   pinch: number,
   glow: boolean,
 ) => {
-  const rand = random(seed);
+  const rand = seededRandom(seed);
   const maxAmplitude = h * 0.47;
   const halfWaves = w / Math.max(1, spacing * h);
   // The second family is shorter and shifted, so its lines cut across the

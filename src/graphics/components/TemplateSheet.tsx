@@ -235,8 +235,8 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
         setResult({
           kind: 'done',
           dataUrl: out.dataUrl,
-          width: width * SCALE,
-          height: height * SCALE,
+          width: out.width,
+          height: out.height,
         });
       } catch (err) {
         console.error('Template export failed', err);
@@ -313,9 +313,9 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     });
   };
 
-  const backToExplore = () => {
+  const backToCommunity = () => {
     onClose();
-    setGalleryOpen(true, 'explore');
+    setGalleryOpen(true, 'community');
   };
 
   const editorButton = (
@@ -332,9 +332,9 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const header = (
     <div className="gfx-tsheet-h">
       <div className="gfx-tsheet-ht">
-        <button type="button" className="gfx-back" onClick={backToExplore}>
+        <button type="button" className="gfx-back" onClick={backToCommunity}>
           <ChevronLeft className="size-4" />
-          {t('explore')}
+          {t('community')}
         </button>
         <div className="gfx-tsheet-tl">
           <h2>{title}</h2>
@@ -518,6 +518,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
                 design={design}
                 onField={setField}
                 manualRows={baseManualRows}
+                baseDesign={request.design}
               />
             </section>
           )}

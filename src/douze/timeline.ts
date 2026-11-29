@@ -34,10 +34,14 @@ export const resolveBox = (
     (box.h ?? (box.hRh !== undefined ? 0 : 1)) * anchorY.h +
     (box.hRh ?? 0) * rh;
 
+  const x = anchor.x + (box.x ?? 0) * anchor.w + (box.xRh ?? 0) * rh;
+  const left =
+    box.left === undefined ? x : row.x + resolvePosition(box.left, anchors);
+
   return {
-    x: anchor.x + (box.x ?? 0) * anchor.w + (box.xRh ?? 0) * rh,
+    x: left,
     y: anchorY.y + (box.y ?? 0) * anchorY.h + (box.yRh ?? 0) * rh,
-    w: Math.max(0, w),
+    w: Math.max(0, x + w - left),
     h: Math.max(0, h),
   };
 };
@@ -139,6 +143,26 @@ export const fillKeyframes = (keyframes: DouzeKeyframe[]): FilledKeyframe[] => {
 const edgeOf = (rect: PxRect, edge: 'left' | 'centre' | 'right' = 'left') =>
   rect.x + (edge === 'left' ? 0 : edge === 'right' ? rect.w : rect.w / 2);
 
+/**
+ * The part edge a placement is on, in px: its `on` edge, or a share of the
+ * way from there to its `toward` edge. Null when the part isn't on the row.
+ */
+const placementEdge = (
+  x: Exclude<DouzeX, number>,
+  anchors: AnchorRects,
+): number | null => {
+  const target = anchors[x.on];
+
+  if (!target) return null;
+
+  const from = edgeOf(target, x.at ?? 'left');
+  const toward = x.toward && anchors[x.toward.on];
+
+  if (!x.toward || !toward) return from;
+
+  return from + (x.share ?? 0) * (edgeOf(toward, x.toward.at ?? 'left') - from);
+};
+
 /** A move in px. */
 const resolveX = (
   x: DouzeX,
@@ -149,12 +173,12 @@ const resolveX = (
 
   if (typeof x === 'number') return x * rowW;
 
-  const target = anchors[x.on];
+  const edge = placementEdge(x, anchors);
 
-  if (!target) return 0;
+  if (edge === null) return 0;
 
   return (
-    edgeOf(target, x.at ?? 'left') -
+    edge -
     edgeOf(layerBox, x.align ?? 'left') +
     (x.offset ?? 0) * rowW +
     (x.offsetRh ?? 0) * (anchors.row?.h ?? 0)
@@ -168,16 +192,11 @@ const resolvePosition = (x: DouzeX, anchors: AnchorRects): number => {
   if (!row) return 0;
   if (typeof x === 'number') return x * row.w;
 
-  const target = anchors[x.on];
+  const edge = placementEdge(x, anchors);
 
-  if (!target) return 0;
+  if (edge === null) return 0;
 
-  return (
-    edgeOf(target, x.at ?? 'left') -
-    row.x +
-    (x.offset ?? 0) * row.w +
-    (x.offsetRh ?? 0) * row.h
-  );
+  return edge - row.x + (x.offset ?? 0) * row.w + (x.offsetRh ?? 0) * row.h;
 };
 
 /** The state a canvas painter needs at time `t` (linear between keyframes). */

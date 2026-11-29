@@ -22,7 +22,9 @@ The facts every answer below rests on:
 - **Content saved to the account.** Contests (setup, results, name,
   description, logo), custom themes with uploaded images, sounds and fonts,
   designs with uploaded images, the font library, custom entries and their
-  flags, flags uploaded for a contest's own country flags, folders,
+  flags, flags uploaded for a contest's own country flags, calendar events
+  (name, date and time zone, flag or uploaded image, linked contest) and
+  which events the user saved, folders,
   quick-select pins, synced preferences (including the user's own country
   names and flags for new contests).
 - **Activity.** Follows, likes, saves, remix origins, reports (reason and
@@ -112,7 +114,7 @@ location, and Device or other IDs is the nearest type.
 in July 2026 (required for submissions since September 2026). A social
 media capability is "the ability to redistribute, amplify, or interact with
 user-generated content through a social feed or similar discovery method";
-Graphics → Explore and the Community lists of Contests and Themes, with
+the Community lists of Graphics, Contests and Themes, with
 likes, saves, remixes and follows, are that. Answers:
 
 - User-generated content: **Yes.** Social media capabilities: **Yes**
@@ -227,7 +229,7 @@ Signing in saves contests, themes and designs to an account and lets users publi
 * Account deletion: tap the profile button at the top of Event Setup → Account → Delete account.
 
 4. USER-GENERATED CONTENT AND MODERATION
-Users' public content appears under Themes → Community, Contests → Community, Graphics → Explore, and Public fonts in the theme editor's font picker.
+Users' public content appears under Themes → Community, Contests → Community, Graphics → Community, and Public fonts in the theme editor's font picker.
 * Every item has Report in its "…" menu, and other users' profiles have Report user and Block user in theirs.
 * Blocking hides both users' content from each other.
 * The Terms of Use, linked under the sign-in buttons, forbid objectionable content.

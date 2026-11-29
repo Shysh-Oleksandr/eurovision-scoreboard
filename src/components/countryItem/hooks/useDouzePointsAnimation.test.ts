@@ -1,8 +1,11 @@
+import { useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { act, renderHook } from '@testing-library/react';
 
-import useDouzePointsAnimation from './useDouzePointsAnimation';
+import useDouzePointsAnimation, {
+  nextDouzeRun,
+} from './useDouzePointsAnimation';
 
 import { getDouzeSpec } from '@/douze/registry';
 
@@ -60,6 +63,51 @@ describe('useDouzePointsAnimation run id', () => {
 
     rerender({ isDouze: true, total: 12 });
     rerender({ isDouze: true, total: 12 });
+    expect(result.current.runId).toBe(1);
+  });
+});
+
+describe('nextDouzeRun', () => {
+  it('keeps the same object while nothing changed', () => {
+    const run = { isDouze: true, key: 12, id: 1 };
+
+    expect(nextDouzeRun(run, true, 12)).toBe(run);
+  });
+
+  it('keeps the id when the flag drops', () => {
+    expect(nextDouzeRun({ isDouze: true, key: 12, id: 1 }, false, 12)).toEqual({
+      isDouze: false,
+      key: 12,
+      id: 1,
+    });
+  });
+});
+
+describe('useDouzePointsAnimation commits', () => {
+  // React counts commits that follow each other with work still pending
+  // and throws minified error #185 after 50. The 12 lands amid the flip
+  // board's own run of commits, so it must not add one of its own.
+  it('shows the overlay and the new run in the commit that brings the 12', () => {
+    let commits = 0;
+    const { result, rerender } = renderHook(
+      ({ isDouze, total }: Props) => {
+        const value = useDouzePointsAnimation(isDouze, 'XX', 12, true, total);
+
+        useEffect(() => {
+          commits += 1;
+        });
+
+        return value;
+      },
+      { initialProps: { isDouze: false, total: 0 } },
+    );
+
+    commits = 0;
+    rerender({ isDouze: true, total: 12 });
+
+    expect(commits).toBe(1);
+    expect(result.current.shouldRender).toBe(true);
+    expect(result.current.points).toBe(12);
     expect(result.current.runId).toBe(1);
   });
 });

@@ -13,7 +13,7 @@ import {
   SAMPLE_VOTERS,
   SAMPLE_VOTES,
 } from '../data/sampleRows';
-import { DataBinding, ManualRow } from '../model/design';
+import { DataBinding, ElementDataBinding, ManualRow } from '../model/design';
 
 import { useContestSnapshotQuery } from '@/api/contests';
 import { useCountryDisplay, useCountrySorter } from '@/components/board/hooks';
@@ -339,3 +339,19 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
     </DesignDataContext.Provider>
   );
 };
+
+/**
+ * Scopes an element to its own data source (`ScoreboardElement.data`):
+ * a nested provider resolves it exactly like a design binding. Without one
+ * the element reads the design's data. Used by the renderer and by the
+ * inspector, so row counts and stage pickers describe the element's rows.
+ */
+export const ElementDataScope: React.FC<{
+  binding?: ElementDataBinding;
+  children: React.ReactNode;
+}> = ({ binding, children }) =>
+  binding ? (
+    <DesignDataProvider binding={binding}>{children}</DesignDataProvider>
+  ) : (
+    <>{children}</>
+  );

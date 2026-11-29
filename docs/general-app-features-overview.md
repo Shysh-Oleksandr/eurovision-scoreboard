@@ -116,15 +116,15 @@ avatar, name and followers count; "Sign in" when signed out).
   - Hosting country selection
   - Theme association
   - Public/private toggle
-- **Load Contest modal**: Load a contest's general info, setup, or full simulation
+- **Loading a contest** (`ContestLoadFlow`, `LoadContestModal`): Load opens the whole contest in one tap. The dialog shows only when there's a choice: for a simulated contest, Show the results / Watch the vote again (presentation from the first jury) / Start a new vote (same line-up, no votes), and a warning (with Save first on your own contest) when the open contest has unsaved changes. **Copy parts into my contest** (card ⋯ menu, or "Copy only some parts" in the dialog) takes the name and details, theme, line-up and rules, and votes (only with the line-up) into the open contest without making the other contest the open one, so Save never writes one contest's parts over another
 - **Contest sharing** (`ContestShareModal`): Share by link
 - **Global Country Leaderboard** (`GlobalLeaderboardModal`): Aggregated country rankings across all users' completed public contests with sortable columns, year range filtering
 - **My Leaderboard** (`MyLeaderboardModal`): Personal country statistics from your own completed contests
 - **Country Stats** (`CountryStatsModal`/`CountryStatsPickerModal`): Per-country performance stats across contests
 
 #### Graphics Widget (beta)
-- **Graphics modal** with tabs: **My designs** (drafts kept in this browser, with the published copy's Public/Private chip), **Explore** (built-in starters + every public community design), **Saved**
-- **Design editor** and **Publish**: public by default (listed in Explore for everyone to use and remix) or private; fillable fields are optional — see `graphics-studio.md`
+- **Graphics modal** with the libraries' places: **Yours** (drafts kept in this browser, with the published copy's Public/Private chip), **Saved**, **Community** (built-in starters + every public community design)
+- **Design editor** and **Publish**: public by default (listed in Community for everyone to use and remix) or private; fillable fields are optional — see `graphics-studio.md`
 
 ### 3. Simulation (`components/simulation/`)
 

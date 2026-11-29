@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { api } from '@/api/client';
 import { fetchDesignById } from '@/api/designs';
 import { fetchProfileById } from '@/api/profiles';
+import { useCalendarStore } from '@/calendar/calendarStore';
 import { parseDesign } from '@/graphics/model/design';
 import { useGraphicsStudioStore } from '@/graphics/state/graphicsStudioStore';
 import {
@@ -52,12 +53,19 @@ async function showSharedItem(key: ShareParamKey, value: string) {
       return;
     }
 
+    if (key === 'event') {
+      // The event view fetches it and says so if it's gone.
+      useCalendarStore.getState().showEvent(value);
+
+      return;
+    }
+
     // A published graphics design: open the Graphics modal on Explore with
     // the design sheet over it.
     const record = await fetchDesignById(value);
     const studio = useGraphicsStudioStore.getState();
 
-    studio.setGraphicsModalOpen(true, 'explore');
+    studio.setGraphicsModalOpen(true, 'community');
     studio.openSheet({
       design: parseDesign(record.design),
       source: { kind: 'cloud', record },
@@ -74,7 +82,8 @@ async function showSharedItem(key: ShareParamKey, value: string) {
 }
 
 /**
- * Opens what a share link (`?profile=`, `?contest=`, `?theme=`, `?design=`)
+ * Opens what a share link (`?profile=`, `?contest=`, `?theme=`, `?design=`,
+ * `?event=`)
  * points to, over Event Setup. Returns false for a link without a share
  * parameter. The website calls it for the URL it loaded with; the apps for
  * every universal link / App Link that opens them (`src/native/appLinks.ts`).

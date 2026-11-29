@@ -4,6 +4,7 @@ import {
   BoardAnimationMode,
   DouzePointsAnimationMode,
   FlagShape,
+  LastPointsPosition,
   PointsContainerShape,
   ThemeSpecifics,
 } from '@/theme/types';
@@ -49,6 +50,7 @@ export interface CustomTheme {
   >;
   hasCustomAudio?: boolean;
   pointsContainerShape?: PointsContainerShape;
+  lastPointsPosition?: LastPointsPosition;
   uppercaseEntryName?: boolean;
   juryActivePointsUnderline?: boolean;
   isJuryPointsPanelRounded?: boolean;

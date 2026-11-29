@@ -61,8 +61,28 @@ const PublicContests: React.FC<PublicContestsProps> = ({ onEdit, onLoad }) => {
     },
     { remixable: false },
   );
-  const narrowed = isFilterSet(createdFilter);
-  const clearFilters = () => resetFilter(createdFilter);
+  const [kind, setKind] = useState<'all' | 'real' | 'fictional'>('all');
+  const kindFilter = {
+    kind: 'select' as const,
+    id: 'kind',
+    caption: t('widgets.contests.kindFilter.caption'),
+    value: kind,
+    defaultValue: 'all',
+    options: [
+      { value: 'all', label: t('widgets.contests.kindFilter.all') },
+      { value: 'real', label: t('widgets.contests.kindFilter.real') },
+      { value: 'fictional', label: t('widgets.contests.kindFilter.fictional') },
+    ],
+    onChange: (value: string) => {
+      setKind(value as 'all' | 'real' | 'fictional');
+      setPage(1);
+    },
+  };
+  const narrowed = isFilterSet(createdFilter) || kind !== 'all';
+  const clearFilters = () => {
+    resetFilter(createdFilter);
+    setKind('all');
+  };
 
   const publicContestsQuery = usePublicContestsQuery({
     page,
@@ -71,6 +91,7 @@ const PublicContests: React.FC<PublicContestsProps> = ({ onEdit, onLoad }) => {
     sortOrder,
     startDate: range?.startDate,
     endDate: range?.endDate,
+    kind: kind === 'all' ? undefined : kind,
   });
   const { data } = publicContestsQuery;
   const view = useQueryView(publicContestsQuery);
@@ -104,7 +125,7 @@ const PublicContests: React.FC<PublicContestsProps> = ({ onEdit, onLoad }) => {
             }}
             searchPlaceholder={t('widgets.contests.searchCommunity')}
             shortSearchPlaceholder={t('widgets.library.search')}
-            filters={[sortFilter, createdFilter]}
+            filters={[sortFilter, kindFilter, createdFilter]}
           />
         }
       >

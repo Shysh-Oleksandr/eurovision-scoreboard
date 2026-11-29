@@ -225,14 +225,27 @@ const atSpeed = (layer: DouzeLayer, speed: number): DouzeLayer => {
     t: frame.t / speed,
   }));
 
-  return layer.kind === 'canvas' && layer.painter.type === 'waveFlow'
-    ? {
-        ...layer,
-        keyframes,
-        // The waves cover the same ground in the shorter time.
-        painter: { ...layer.painter, speed: layer.painter.speed * speed },
-      }
-    : { ...layer, keyframes };
+  if (layer.kind === 'canvas' && layer.painter.type === 'waveFlow') {
+    return {
+      ...layer,
+      keyframes,
+      // The waves cover the same ground in the shorter time.
+      painter: { ...layer.painter, speed: layer.painter.speed * speed },
+    };
+  }
+  if (layer.kind === 'canvas' && layer.painter.type === 'glitter') {
+    return {
+      ...layer,
+      keyframes,
+      // Twinkles keep pace with the rest.
+      painter: {
+        ...layer.painter,
+        twinkleMs: layer.painter.twinkleMs / speed,
+      },
+    };
+  }
+
+  return { ...layer, keyframes };
 };
 
 /**

@@ -1,10 +1,11 @@
-import { Flag, Link2, Share2 } from 'lucide-react';
+import { CalendarPlus, CopyPlus, Flag, Link2, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
 import Image from 'next/image';
 
 import { useHandleShare } from '../../hooks/useHandleShare';
+import { useLoadContest } from '../../hooks/useLoadContest';
 
 import { useToggleContestQuickSelectMutation } from '@/api/quickSelect';
 import { BookmarkCheckIcon } from '@/assets/icons/BookmarkCheckIcon';
@@ -18,6 +19,7 @@ import { ThumbsUpIcon } from '@/assets/icons/ThumbsUpIcon';
 import { ThumbsUpSolidIcon } from '@/assets/icons/ThumbsUpSolidIcon';
 import { TrashIcon } from '@/assets/icons/TrashIcon';
 import { TrophyIcon } from '@/assets/icons/TrophyIcon';
+import { openEventFromContest } from '@/calendar/openEventFromContest';
 import Button from '@/components/common/Button';
 import OverflowMenu, {
   type OverflowMenuEntry,
@@ -70,6 +72,7 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
     (state) => state.getCanonicalCountries,
   );
   const handleShare = useHandleShare();
+  const requestLoad = useLoadContest();
   const t = useTranslations();
   const { confirm } = useConfirmation();
   const user = useAuthStore((state) => state.user);
@@ -166,6 +169,18 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
       label: t('simulation.header.share'),
       onClick: () => handleShare('contest', contest._id, contest.name),
     },
+    // Take some parts (the name, the theme, the line-up) into the open
+    // contest instead of opening this one.
+    ...(!isActive && !offline
+      ? [
+          'hr',
+          {
+            icon: <CopyPlus className="size-4" />,
+            label: t('widgets.contests.loadDialog.menuCopy'),
+            onClick: () => void requestLoad(contest, 'copy'),
+          },
+        ]
+      : []),
     user ? 'hr' : null,
     ...(user
       ? [
@@ -179,6 +194,23 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
             onClick: handleQuickSelect,
           },
         ]
+      : []),
+    // A countdown to the real show, with this contest as its lineup.
+    ...(isMyContest && user
+      ? ([
+          'hr',
+          {
+            icon: <CalendarPlus className="size-4" />,
+            label: t('calendar.addEventFromContest'),
+            description: !contest.isPublic
+              ? t('calendar.contestMustBePublic')
+              : offline
+              ? t('offline.needsConnection')
+              : undefined,
+            disabled: offline || !contest.isPublic,
+            onClick: () => openEventFromContest(contest),
+          },
+        ] as OverflowMenuEntry[])
       : []),
     ...(isMyContest
       ? ([

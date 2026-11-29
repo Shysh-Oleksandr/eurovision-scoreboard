@@ -1,4 +1,10 @@
-import { DesignElement, ElementType, isStack, StackElement } from './design';
+import {
+  DesignElement,
+  ElementType,
+  isStack,
+  ScoreboardElement,
+  StackElement,
+} from './design';
 
 /**
  * Pure helpers over the element tree (stacks nest children). The editor
@@ -197,6 +203,42 @@ export const hasElementOfType = (
       (isStack(el) && hasElementOfType(el.children, types)),
   );
 
-/** Scoreboards and stats read one stage of the data source. */
+/** The element reads the design's `data` (not a source of its own). */
+export const readsDesignData = (el: DesignElement): boolean =>
+  el.type === 'stats' ||
+  el.type === 'participants' ||
+  (el.type === 'scoreboard' && !el.data);
+
+/** Elements reading the design's data, stacks included. */
+export const countDesignDataReaders = (elements: DesignElement[]): number =>
+  elements.reduce(
+    (n, el) =>
+      n +
+      (readsDesignData(el) ? 1 : 0) +
+      (isStack(el) ? countDesignDataReaders(el.children) : 0),
+    0,
+  );
+
+/** Every scoreboard in the tree, stacks included. */
+export const collectScoreboards = (
+  elements: DesignElement[],
+): ScoreboardElement[] =>
+  elements.flatMap((el) =>
+    el.type === 'scoreboard'
+      ? [el]
+      : isStack(el)
+      ? collectScoreboards(el.children)
+      : [],
+  );
+
+/**
+ * Scoreboards and stats on the design's data read one stage of it
+ * (scoreboards with their own rows pick their own stage).
+ */
 export const usesStageData = (elements: DesignElement[]): boolean =>
-  hasElementOfType(elements, ['scoreboard', 'stats']);
+  elements.some(
+    (el) =>
+      el.type === 'stats' ||
+      (el.type === 'scoreboard' && !el.data) ||
+      (isStack(el) && usesStageData(el.children)),
+  );

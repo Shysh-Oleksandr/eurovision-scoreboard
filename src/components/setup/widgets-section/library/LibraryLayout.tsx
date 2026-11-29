@@ -1,10 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React, { useLayoutEffect, useRef } from 'react';
+import React from 'react';
 
 import Button from '@/components/common/Button';
 import SignInButtons from '@/components/common/SignInButtons';
+import { useScrollMemory } from '@/hooks/useScrollMemory';
 
 interface LibraryPlaceLayoutProps {
   /** Search, sort, filters, action. */
@@ -30,15 +31,13 @@ export const LibraryPlaceLayout: React.FC<LibraryPlaceLayoutProps> = ({
   children,
   scrollKey,
 }) => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [scrollKey]);
+  // Shown again (another place picked, the modal reopened: `LibraryModal`
+  // hides it in an `<Activity>`), the same list is scrolled where it was.
+  const scrollMemoryRef = useScrollMemory(true, scrollKey);
 
   return (
     <div
-      ref={scrollRef}
+      ref={scrollMemoryRef}
       className="narrow-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-6 2cols:px-5"
     >
       <div className="flex flex-col gap-2.5 pt-1">

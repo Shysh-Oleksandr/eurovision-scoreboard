@@ -1,3 +1,4 @@
+import { seededRandom } from './effects';
 import type { DouzePainter, DouzeSlabLine } from './model';
 
 /**
@@ -375,6 +376,110 @@ const paintWaveFlow = (
   ctx.globalCompositeOperation = 'source-over';
 };
 
+type GlitterPainter = Extract<DouzePainter, { type: 'glitter' }>;
+
+/** One glitter dot, in the canvas's px. */
+export interface GlitterDot {
+  x: number;
+  y: number;
+  r: number;
+  /** Where in its twinkle it starts, 0–1. */
+  phase: number;
+  /** Index into the painter's colours. */
+  color: number;
+}
+
+/** The painter's dots for a canvas of this size: the same every frame. */
+export const glitterDots = (
+  painter: GlitterPainter,
+  w: number,
+  h: number,
+  rowH: number,
+): GlitterDot[] => {
+  const rand = seededRandom(painter.seed);
+  const count = Math.round(
+    (painter.density * w * h) / Math.max(1, rowH * rowH),
+  );
+
+  return Array.from({ length: count }, () => ({
+    x: rand() * w,
+    y: rand() * h,
+    r: painter.size * rowH * (0.3 + 0.7 * rand() ** 2),
+    phase: rand(),
+    color: Math.floor(rand() * painter.colors.length),
+  }));
+};
+
+/** A dot's brightness at `t`: dim most of the time, flaring now and then. */
+export const twinkle = (phase: number, t: number, twinkleMs: number) => {
+  const wave = 0.5 + 0.5 * Math.sin(Math.PI * 2 * (t / twinkleMs + phase));
+
+  return 0.2 + 0.8 * wave * wave;
+};
+
+/** A soft dot in a colour, white at its core, drawn once and stamped. */
+const dotSprites = new Map<string, HTMLCanvasElement>();
+const dotSprite = (doc: Document, color: string): HTMLCanvasElement | null => {
+  const cached = dotSprites.get(color);
+
+  if (cached) return cached;
+
+  const sprite = doc.createElement('canvas');
+  const ctx = sprite.getContext('2d');
+
+  if (!ctx) return null;
+
+  sprite.width = 32;
+  sprite.height = 32;
+
+  // A soft round mask, tinted (gradient stops into a transparent black
+  // would grey the dot's rim), then a small white core over it.
+  const mask = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+
+  mask.addColorStop(0, 'rgba(255,255,255,1)');
+  mask.addColorStop(0.4, 'rgba(255,255,255,0.55)');
+  mask.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = mask;
+  ctx.fillRect(0, 0, 32, 32);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 32, 32);
+  ctx.globalCompositeOperation = 'source-over';
+
+  const core = ctx.createRadialGradient(16, 16, 0, 16, 16, 6);
+
+  core.addColorStop(0, 'rgba(255,255,255,0.9)');
+  core.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = core;
+  ctx.fillRect(0, 0, 32, 32);
+  dotSprites.set(color, sprite);
+
+  return sprite;
+};
+
+const paintGlitter = (
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  painter: GlitterPainter,
+  frame: PainterFrame,
+  colors: string[],
+) => {
+  const sprites = colors.map((color) =>
+    dotSprite(ctx.canvas.ownerDocument, color),
+  );
+
+  glitterDots(painter, w, h, frame.rowH).forEach((dot) => {
+    const sprite = sprites[dot.color];
+
+    if (!sprite) return;
+
+    ctx.globalAlpha = twinkle(dot.phase, frame.t, painter.twinkleMs);
+    ctx.drawImage(sprite, dot.x - dot.r, dot.y - dot.r, dot.r * 2, dot.r * 2);
+  });
+  ctx.globalAlpha = 1;
+};
+
 export const paint = (
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -393,6 +498,9 @@ export const paint = (
       break;
     case 'slabSides':
       if (frame.slab) paintSlabSides(ctx, frame.slab, colors);
+      break;
+    case 'glitter':
+      paintGlitter(ctx, w, h, painter, frame, colors);
       break;
     case 'slabLines':
       if (frame.slab) {

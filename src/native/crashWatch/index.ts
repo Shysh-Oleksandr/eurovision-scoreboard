@@ -242,7 +242,12 @@ async function reportPreviousSession(
   sameWebView: boolean,
 ): Promise<void> {
   const exit = await takeLastExit();
-  const message = assessPreviousSession(previous, exit, sameWebView);
+  const message = assessPreviousSession(
+    previous,
+    exit,
+    sameWebView,
+    LIVE_BUNDLE_VERSION || 'built-in',
+  );
 
   debugLog('previous session', { previous, exit, sameWebView, message });
 

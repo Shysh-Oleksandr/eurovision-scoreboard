@@ -5,6 +5,7 @@ import {
   DesignElement,
   StackElement as StackElementModel,
 } from '../model/design';
+import { ElementDataScope } from '../render/DesignDataContext';
 
 import BrandingElement from './BrandingElement';
 import DrawElement from './DrawElement';
@@ -18,7 +19,8 @@ import TextElement from './TextElement';
 
 /**
  * Element registry: one renderer per element type. Renderers get only their
- * element; data comes from `DesignDataContext`, theme from the document.
+ * element; data comes from `DesignDataContext` (the design's, or a
+ * scoreboard's own `data`), theme from the document.
  * The stack is defined here (not in its own file) because it and the
  * generic view are mutually recursive.
  */
@@ -122,7 +124,13 @@ export const ElementView: React.FC<{ el: DesignElement }> = ({ el }) => {
     case 'flag':
       return <FlagElement el={el} />;
     case 'scoreboard':
-      return <ScoreboardElement el={el} />;
+      // A scoreboard with its own rows resolves them in a nested provider;
+      // everything else reads the design's data.
+      return (
+        <ElementDataScope binding={el.data}>
+          <ScoreboardElement el={el} />
+        </ElementDataScope>
+      );
     case 'stats':
       return <StatsElement el={el} />;
     case 'branding':

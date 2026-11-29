@@ -11,7 +11,11 @@ import { queryKeys } from './queryKeys';
 
 import type { DouzeOptions } from '@/douze/options';
 import type { ThemeSoundEventId } from '@/theme/themeSoundEvents';
-import { FlagShape, PointsContainerShape } from '@/theme/types';
+import {
+  FlagShape,
+  LastPointsPosition,
+  PointsContainerShape,
+} from '@/theme/types';
 import type {
   BoardAnimationMode,
   CustomTheme,
@@ -33,6 +37,7 @@ export type CreateThemeInput = {
   backgroundVideoUrl?: string;
   isPublic?: boolean;
   pointsContainerShape?: PointsContainerShape;
+  lastPointsPosition?: LastPointsPosition;
   uppercaseEntryName?: boolean;
   juryActivePointsUnderline?: boolean;
   isJuryPointsPanelRounded?: boolean;
@@ -66,6 +71,7 @@ export type UpdateThemeInput = {
   backgroundVideoUrl?: string;
   isPublic?: boolean;
   pointsContainerShape?: PointsContainerShape | null;
+  lastPointsPosition?: LastPointsPosition | null;
   uppercaseEntryName?: boolean | null;
   juryActivePointsUnderline?: boolean | null;
   isJuryPointsPanelRounded?: boolean | null;

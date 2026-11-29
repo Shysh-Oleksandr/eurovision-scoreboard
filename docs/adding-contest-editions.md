@@ -61,7 +61,7 @@ Order the array by the **official running order** when it is known, otherwise al
 Every `code` used in the file needs:
 
 - an entry in `COMMON_COUNTRIES` (`src/data/countries/common-countries.ts`). Check with `grep -n "code: 'XX'"`.
-- a flag at `public/flags/<code lowercase>.svg`. If the country is in the list of supported round or square flags in `src/helpers/getFlagPath.ts`, it also needs a flag in `public/flags-shapes/{round,square}/`.
+- a flag at `public/flags/<code lowercase>.svg`, and its square version at `public/flags-shapes/1x1/<code lowercase>.svg` for round and square flag shapes (from flag-icons, `scripts/square-flags.mjs`). If the country is in the list of supported minimalistic round or square flags in `src/helpers/getFlagPath.ts`, it also needs a flag in `public/flags-shapes/{round,square}/`.
 
 If a country is missing, see §4.4.
 
@@ -125,7 +125,7 @@ Edit the JSON file and **bump `COUNTRIES_DATA_VERSION`** in every case.
 ### 4.4 A country that isn't in `COMMON_COUNTRIES`
 
 1. Add `Name: { name, code, category }` to `COMMON_COUNTRIES` (`src/data/countries/common-countries.ts`). Use the continent category, or `'All-Time Participants'` only for countries that have taken part in ESC.
-2. Add `public/flags/<code>.svg`. Round and square variants are needed only if the code is added to the supported lists in `getFlagPath.ts`.
+2. Add `public/flags/<code>.svg`, then its square flag: rerun `node scripts/square-flags.mjs <flag-icons flags/1x1>` (usage in the script), or add the code to `NO_SQUARE_FLAG` in `getFlagPath.ts` if flag-icons has none (round and square shapes then crop the rectangle). Minimalistic round and square variants are needed only if the code is added to the supported lists in `getFlagPath.ts`.
 3. For a hosting country, add a logo (§3 step 4), or add a `countryDefaultHostingLogos` override in `hosting.ts`.
 4. A new `countryDefaultHostingLogos` code also needs its white-outline 2026 heart (the "2026 heart flags with a white outline" setting): run `node scripts/white-hearts-2026.mjs <CODE>`. It takes the country's heart from Wikimedia Commons when there is one (and records the credit in `src/data/whiteHearts2026Credits.json`, listed on `/about#credits`), otherwise it generates one from `public/flags/<code>.svg`. Without the file the setting shows a broken image for that country.
 

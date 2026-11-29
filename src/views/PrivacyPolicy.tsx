@@ -39,8 +39,8 @@ const PrivacyPolicy = () => (
           you save to your account.
         </li>
         <li>
-          What you publish (your profile, public contests, themes, designs and
-          fonts) is visible to everyone.
+          What you publish (your profile, public contests, themes, designs,
+          fonts and calendar events) is visible to everyone.
         </li>
         <li>
           We don&apos;t sell your data and there are no ads. The iOS and Android
@@ -99,8 +99,9 @@ const PrivacyPolicy = () => (
       (their setup, results, name, description and logo), custom themes
       (including the images, videos, sounds and fonts you upload), graphics
       designs (including uploaded images), fonts in your font library, custom
-      entries and their flags, folders, quick-select pins and the preferences
-      you choose to sync to your account.
+      entries and their flags, calendar events (their name, date, flag or image
+      and linked contest) and the events you save, folders, quick-select pins
+      and the preferences you choose to sync to your account.
     </p>
 
     <H3>Activity</H3>
@@ -181,10 +182,10 @@ const PrivacyPolicy = () => (
       </li>
       <li>
         <Strong>Content you make public</Strong> (public contests, themes,
-        designs and fonts, including the files you uploaded for them) can be
-        seen, used and remixed by anyone, including people without an account,
-        and shared with links. Completed public contests also count towards the
-        global leaderboard.
+        designs, fonts and calendar events, including the files you uploaded for
+        them) can be seen, used and remixed by anyone, including people without
+        an account, and shared with links. Completed public contests also count
+        towards the global leaderboard.
       </li>
       <li>
         <Strong>Uploaded files</Strong> (images, videos, sounds and fonts) are

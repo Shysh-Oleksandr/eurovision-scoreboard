@@ -97,6 +97,32 @@ describe('assessPreviousSession', () => {
     );
   });
 
+  it('ignores a reload into another bundle (a live-update switch)', () => {
+    const previous = record({
+      bundle: '20261114.184129',
+      updatedAt: 1_000_000,
+    });
+
+    expect(
+      assessPreviousSession(previous, NO_LAST_EXIT, true, '20261117.133153'),
+    ).toBeNull();
+    // The same bundle again is the web content process dying.
+    expect(
+      assessPreviousSession(previous, NO_LAST_EXIT, true, '20261114.184129'),
+    ).toBe('App crash: web content process ended on screen');
+  });
+
+  it('still reports an Android renderer crash across a switch', () => {
+    expect(
+      assessPreviousSession(
+        record({ bundle: 'a' }),
+        exit({ renderer: renderer() }),
+        true,
+        'b',
+      ),
+    ).toBe('App crash: Android renderer crashed on screen');
+  });
+
   it('ignores sessions that went to the background or unloaded', () => {
     const foreground = exit({ foreground: true });
 

@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useId, useRef, useState } from 'react';
+import React, { Activity, useId, useRef, useState } from 'react';
 
 import Modal from '@/components/common/Modal/Modal';
 import { playHaptic } from '@/native/haptics';
@@ -20,7 +20,11 @@ interface LibraryModalProps {
   onPlaceChange: (place: LibraryPlace) => void;
   /** Width from `2cols` (`2cols:!w-[min(100%,850px)]`). */
   widthClassName: string;
-  /** A place's content; each mounts on its first visit and then stays. */
+  /**
+   * A place's content; each mounts on its first visit and then stays, hidden
+   * in an `<Activity>` while another place (or the closed modal) is shown, so
+   * its page, search, filters and scroll offset are there when it's back.
+   */
   renderPlace: (place: LibraryPlace) => React.ReactNode;
 }
 
@@ -29,6 +33,9 @@ interface LibraryModalProps {
  * places (Yours, Saved, Community) beside it and × in the header; on phones
  * the places move to a bar under the thumb, where Close used to be. Each
  * place lays out its own toolbar and list (`LibraryPlaceLayout`).
+ *
+ * The modal keeps its tree after the first open (`keepMounted`): reopened,
+ * it's where it was left (the Community's page 3, scrolled halfway).
  */
 const LibraryModal: React.FC<LibraryModalProps> = ({
   isOpen,
@@ -59,6 +66,7 @@ const LibraryModal: React.FC<LibraryModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      keepMounted
       unstyledSurface
       fullScreenOnPhone
       ariaLabelledBy={titleId}
@@ -114,7 +122,11 @@ const LibraryModal: React.FC<LibraryModalProps> = ({
           hidden={p !== place}
           className={p === place ? 'flex min-h-0 flex-1 flex-col' : undefined}
         >
-          {visited.includes(p) && renderPlace(p)}
+          {visited.includes(p) && (
+            <Activity mode={p === place ? 'visible' : 'hidden'}>
+              {renderPlace(p)}
+            </Activity>
+          )}
         </div>
       ))}
     </Modal>

@@ -29,6 +29,10 @@ import {
   TextElement,
 } from '../../model/design';
 import {
+  collectScoreboards,
+  countDesignDataReaders,
+} from '../../model/elements';
+import {
   buildGradient,
   CANVAS_PRESETS,
   DEFAULT_COLOR_FILL,
@@ -37,8 +41,12 @@ import {
   parseGradient,
 } from '../../model/presets';
 import { fitScoreboard, rowsHeightIn } from '../../model/scoreboardFit';
-import { useDesignData } from '../../render/DesignDataContext';
+import {
+  ElementDataScope,
+  useDesignData,
+} from '../../render/DesignDataContext';
 import { useEditorStore } from '../editorStore';
+import DataSourceEditor from '../panels/DataSourceEditor';
 import {
   Chip,
   ColorField,
@@ -153,6 +161,70 @@ const DataSection: React.FC<{ openDataPanel: () => void }> = ({
         </button>
       </div>
       <Hint>{t('elementsUseDesignData')}</Hint>
+    </>
+  );
+};
+
+type ScoreboardModel = Extract<DesignElement, { type: 'scoreboard' }>;
+
+/**
+ * A scoreboard's rows: the design's data (shared with every other element
+ * on it) or rows of its own, edited right here. Going to "Own rows" starts
+ * from a copy of the design's source, so nothing on the canvas jumps.
+ */
+const ScoreboardDataSection: React.FC<{
+  el: ScoreboardModel;
+  openDataPanel: () => void;
+}> = ({ el, openDataPanel }) => {
+  const t = useTranslations('graphics.inspector.data');
+  const update = useEditorStore((s) => s.updateElement);
+  const designData = useEditorStore((s) => s.design.data);
+  const othersSharing = useEditorStore(
+    (s) =>
+      collectScoreboards(s.design.elements).filter(
+        (other) => other.id !== el.id && !other.data,
+      ).length,
+  );
+  const own = !!el.data;
+
+  return (
+    <>
+      <Field label={t('rowsFrom')}>
+        <Seg<'design' | 'own'>
+          value={own ? 'own' : 'design'}
+          onChange={(next) => {
+            if (next === 'own' && !el.data) {
+              update(el.id, {
+                data:
+                  designData.source === 'provided'
+                    ? { source: 'live' }
+                    : designData,
+              });
+            }
+            if (next === 'design' && el.data)
+              update(el.id, { data: undefined });
+          }}
+          options={[
+            { value: 'design', label: t('designData') },
+            { value: 'own', label: t('ownRows') },
+          ]}
+        />
+      </Field>
+      {own && el.data ? (
+        <DataSourceEditor
+          value={el.data}
+          onChange={(data) => update(el.id, { data })}
+          readsStage
+          hints={<Hint>{t('ownRowsHint')}</Hint>}
+        />
+      ) : (
+        <>
+          <DataSection openDataPanel={openDataPanel} />
+          {othersSharing > 0 && (
+            <Hint>{t('sharedWithOthers', { count: othersSharing })}</Hint>
+          )}
+        </>
+      )}
     </>
   );
 };
@@ -585,8 +657,6 @@ const ShapeStyle: React.FC<{
     </>
   );
 };
-
-type ScoreboardModel = Extract<DesignElement, { type: 'scoreboard' }>;
 
 /** Columns and row size an auto-fit scoreboard resolves to in `box`. */
 const resolvedFit = (el: ScoreboardModel, box: ElementBox, rows: number) =>
@@ -1126,20 +1196,33 @@ export function useElementSections(
       });
       break;
     case 'scoreboard':
+      // Sections that count rows read the scoreboard's own data, if any.
       out.push({
         id: 'data',
         title: t('sections.data'),
-        content: <DataSection openDataPanel={ctx.openDataPanel} />,
+        content: (
+          <ElementDataScope binding={el.data}>
+            <ScoreboardDataSection el={el} openDataPanel={ctx.openDataPanel} />
+          </ElementDataScope>
+        ),
       });
       out.push({
         id: 'rows',
         title: t('sections.rows'),
-        content: <ScoreboardRows el={el} box={ctx.box} />,
+        content: (
+          <ElementDataScope binding={el.data}>
+            <ScoreboardRows el={el} box={ctx.box} />
+          </ElementDataScope>
+        ),
       });
       out.push({
         id: 'size',
         title: t('sections.size'),
-        content: <ScoreboardSize el={el} box={ctx.box} />,
+        content: (
+          <ElementDataScope binding={el.data}>
+            <ScoreboardSize el={el} box={ctx.box} />
+          </ElementDataScope>
+        ),
       });
       out.push({
         id: 'rowstyle',
@@ -1378,24 +1461,9 @@ const CanvasData: React.FC<{ openDataPanel: () => void }> = ({
 }) => {
   const t = useTranslations('graphics.inspector.data');
   const data = useEditorStore((s) => s.design.data);
-  const boundCount = useEditorStore((s) => {
-    let n = 0;
-    const walk = (els: DesignElement[]) =>
-      els.forEach((el) => {
-        if (
-          el.type === 'scoreboard' ||
-          el.type === 'stats' ||
-          el.type === 'participants'
-        ) {
-          n += 1;
-        }
-        if (el.type === 'stack') walk(el.children);
-      });
-
-    walk(s.design.elements);
-
-    return n;
-  });
+  const boundCount = useEditorStore((s) =>
+    countDesignDataReaders(s.design.elements),
+  );
   const label = useDataLabel(data);
 
   return (

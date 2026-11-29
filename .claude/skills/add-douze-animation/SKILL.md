@@ -40,6 +40,9 @@ $F ref <clip> --crop W:H:X:Y --t0 <n> --step 50 --from <mid> --to <end> $S/ref50
 t0 is the first frame where anything changes (2022's Serbia clip: n = 3). Read every sheet frame by frame; for small details, crop a frame tighter and scale it 2× with ffmpeg (`scale=iw*2:-1:flags=lanczos`).
 
 For an edge that sweeps (a fill, a wipe), measure it instead of eyeballing: read one pixel line through the row from each frame (`ffmpeg … -vf "select=…,format=rgb24,crop=W:1:X:Y" -f rawvideo -`), find the edge by colour, and fit a `cubic-bezier` to the first frame of each new position (2026's fill and exit are fitted that way).
+- **Use each frame's real time** (n / 60 s in the constant-rate copy), not 40 ms steps. A 25 fps broadcast's frames land 2–3 copy frames apart, and 2017's first fit was a frame off at its start for that reason.
+- **Let the fit's start time be free.** A sweep rarely starts on the landing frame (2018's starts 75 ms after it).
+- **One curve can be wrong.** 2016's flash fits as three stretches: across the box, across the row, and off the end.
 
 Done when, for every element you can see, you've written down its start and end time, its place as a share of the row's width (flag, name, last-points box, total), where its colour comes from, and how it moves: direction, speed, ease, whether it stops.
 
@@ -68,6 +71,9 @@ Register first, so the lab and the tests see it:
 Build in the order the clip plays, comparing as you go (step 5). The **lessons** from 2022:
 - **Motion never stops until the end.** Holding a layer in place while it fades reads as the animation slowing down. That was the owner's main reason to reject 2022's v1. Hand the movement on: waves drain into the box while their trailing edge sweeps after them.
 - **Explicit opacity.** A layer that starts hidden needs `opacity: 0` at its first keyframe. Each property holds its first value back to t = 0, which showed 2022's strands early and hid its wash.
+- **One eased stretch, one thing moving.** A keyframe carries every property: those it leaves out are filled in linearly in time, and its `ease` applies to all of them.
+  - A keyframe set inside another track's eased stretch bends that track's course. Give a layer's tracks shared times (2018's `nameTrack`).
+  - Or sample the curve every 20 ms and keep the segments linear (2019). Points between two parts are placements with `toward` and `share`.
 - **Shape follows the row.** Put everything inside the row in `clipTo: 'row'`, and use `radius: 'anchor'` for fills shaped like the row. When another part draws over a part you copy, use `cutBy` (2022's box sits under the total's curved edge). Check base 2026, where rows are pills.
 - **Relative sizes only.** Use shares of anchors plus `…Rh` row heights, never px, so one spec fits phone, board and the zoomed column layout.
 - **Deterministic.** Effects are seeded (`mulberry32` in `effects.ts`) and painters are pure functions of the clock, so a held frame matches the playing one.

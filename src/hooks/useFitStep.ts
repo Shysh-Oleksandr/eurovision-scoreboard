@@ -24,6 +24,9 @@ const measureFitStep = (
   const saved = new Map<string, string | null>();
 
   keys.forEach((key) => saved.set(key, el.getAttribute(`data-${key}`)));
+  // A step may scroll (a tab strip): trying the others resets it.
+  const { scrollLeft } = el;
+
   el.setAttribute(MEASURING_ATTRIBUTE, '');
 
   let fit = steps.length - 1;
@@ -49,6 +52,7 @@ const measureFitStep = (
     else el.setAttribute(`data-${key}`, value);
   });
   el.removeAttribute(MEASURING_ATTRIBUTE);
+  if (el.scrollLeft !== scrollLeft) el.scrollLeft = scrollLeft;
 
   return fit;
 };

@@ -2,12 +2,19 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
-import { DataBinding, Design, ManualRow } from '../model/design';
+import {
+  DataBinding,
+  Design,
+  ElementDataBinding,
+  ManualRow,
+} from '../model/design';
 import { usesStageData } from '../model/elements';
 import { CANVAS_PRESETS } from '../model/presets';
+import { ElementDataScope } from '../render/DesignDataContext';
 import {
   applyTemplateField,
   FieldControl,
+  getFieldValue,
   ResolvedField,
   resolveTemplateFields,
 } from '../templates/fields';
@@ -37,6 +44,11 @@ interface Props {
   compact?: boolean;
   /** The rows the template shipped with, so "Manual" stays reachable. */
   manualRows?: { source: 'manual'; rows: ManualRow[] } | null;
+  /**
+   * The design before any field was applied: a scoreboard's own manual
+   * rows come from here so "Manual" stays reachable for it too.
+   */
+  baseDesign?: Design;
   onTooLarge?: (info: { fileName: string; size: number }) => void;
 }
 
@@ -56,8 +68,9 @@ const FieldInput: React.FC<{
   design: Design;
   set: (value: unknown) => void;
   manualRows?: Props['manualRows'];
+  baseDesign?: Design;
   onTooLarge?: Props['onTooLarge'];
-}> = ({ field, design, set, manualRows, onTooLarge }) => {
+}> = ({ field, design, set, manualRows, baseDesign, onTooLarge }) => {
   const t = useTranslations('graphics.fields');
   const countries = useCountryOptions();
   const { control } = field;
@@ -136,17 +149,42 @@ const FieldInput: React.FC<{
           onTooLarge={onTooLarge ?? (() => undefined)}
         />
       );
-    case 'data':
+    case 'data': {
+      if (field.path === 'data') {
+        return (
+          <DataSourceControl
+            value={design.data}
+            onChange={(binding: DataBinding) => set(binding)}
+            manualRows={
+              manualRows ??
+              (design.data.source === 'manual' ? design.data : null)
+            }
+            stagePicker={usesStageData(design.elements)}
+          />
+        );
+      }
+      // A scoreboard's own rows: its stage picker reads its own source.
+      const binding = field.value as ElementDataBinding;
+      const shipped = getFieldValue(baseDesign ?? design, field.path) as
+        | ElementDataBinding
+        | undefined;
+
       return (
-        <DataSourceControl
-          value={design.data}
-          onChange={(binding: DataBinding) => set(binding)}
-          manualRows={
-            manualRows ?? (design.data.source === 'manual' ? design.data : null)
-          }
-          stagePicker={usesStageData(design.elements)}
-        />
+        <ElementDataScope binding={binding}>
+          <DataSourceControl
+            value={binding}
+            onChange={(next: DataBinding) => set(next)}
+            manualRows={
+              shipped?.source === 'manual'
+                ? shipped
+                : binding.source === 'manual'
+                ? binding
+                : null
+            }
+          />
+        </ElementDataScope>
       );
+    }
     default:
       return null;
   }
@@ -163,6 +201,7 @@ const TemplateFieldsForm: React.FC<Props> = ({
   fields,
   compact,
   manualRows,
+  baseDesign,
   onTooLarge,
 }) => {
   const resolved = useMemo(
@@ -184,6 +223,7 @@ const TemplateFieldsForm: React.FC<Props> = ({
             field={field}
             design={design}
             manualRows={manualRows}
+            baseDesign={baseDesign}
             onTooLarge={onTooLarge}
             set={(value) => {
               onField?.(field.path, value);

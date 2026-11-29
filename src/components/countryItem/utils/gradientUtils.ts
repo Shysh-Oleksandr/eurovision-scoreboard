@@ -8,6 +8,7 @@ import React from 'react';
  */
 const BG_CLASS_TO_OVERRIDE_KEY: Record<string, string> = {
   'bg-countryItem-juryBg': 'countryItem.juryBg',
+  'bg-countryItem-juryReceivedBg': 'countryItem.juryReceivedBg',
   'bg-countryItem-televoteUnfinishedBg': 'countryItem.televoteUnfinishedBg',
   'bg-countryItem-televoteActiveBg': 'countryItem.televoteActiveBg',
   'bg-countryItem-televoteFinishedBg': 'countryItem.televoteFinishedBg',

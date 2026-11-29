@@ -81,3 +81,37 @@ describe('applyTemplateField', () => {
     expect(applyTemplateField(design, 'bogus', 'x')).toBe(design);
   });
 });
+
+describe('scoreboards with their own rows', () => {
+  const base = EDITOR_TEMPLATES.find((t) => t.id === 'results')!.build(ctx);
+  const ownRows = {
+    source: 'manual' as const,
+    rows: [{ code: 'AT', name: 'Austria', points: 0 }],
+  };
+  const withOwn = applyTemplateField(base, 'el.scoreboard.data', ownRows);
+  const paths = (design: typeof base) =>
+    templateFieldCandidates(design)
+      .flatMap((g) => g.items)
+      .map((c) => c.path);
+
+  it('round-trips through the schema', () => {
+    const parsed = parseDesign(JSON.parse(JSON.stringify(withOwn)));
+
+    expect(getFieldValue(parsed, 'el.scoreboard.data')).toEqual(ownRows);
+  });
+
+  it('rejects `provided` as an element source', () => {
+    const bad = applyTemplateField(base, 'el.scoreboard.data', {
+      source: 'provided',
+    });
+
+    expect(() => parseDesign(JSON.parse(JSON.stringify(bad)))).toThrow();
+  });
+
+  it('offers the scoreboard’s data and drops the unused design data', () => {
+    expect(paths(base)).not.toContain('el.scoreboard.data');
+    expect(paths(withOwn)).toContain('el.scoreboard.data');
+    // Nothing else in the results starter reads the design's data.
+    expect(paths(withOwn)).not.toContain('data');
+  });
+});

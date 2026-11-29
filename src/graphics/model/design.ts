@@ -40,6 +40,64 @@ export const fillSchema = z.discriminatedUnion('kind', [
 export type Fill = z.infer<typeof fillSchema>;
 
 /* ------------------------------------------------------------------ */
+/* Data binding                                                        */
+/* ------------------------------------------------------------------ */
+
+export const manualRowSchema = z.object({
+  code: z.string().min(2),
+  name: z.string().min(1),
+  points: z.number().int().default(0),
+  juryPoints: z.number().int().optional(),
+  televotePoints: z.number().int().optional(),
+  flag: z.string().optional(),
+});
+export type ManualRow = z.infer<typeof manualRowSchema>;
+
+/**
+ * The scoreboard store: the viewed stage, sorted like the board, or
+ * `stageId` when set and that stage exists in the running event.
+ */
+const liveBindingSchema = z.object({
+  source: z.literal('live'),
+  stageId: z.string().optional(),
+});
+const manualBindingSchema = z.object({
+  source: z.literal('manual'),
+  rows: z.array(manualRowSchema),
+});
+/**
+ * A saved contest (cloud). `contestName` is denormalised so chips and
+ * notes can name it before (or without) the snapshot loading; `stageId`
+ * picks a stage of the snapshot, else the last stage with results.
+ */
+const contestBindingSchema = z.object({
+  source: z.literal('contest'),
+  contestId: z.string().min(1),
+  contestName: z.string().optional(),
+  stageId: z.string().optional(),
+});
+
+export const dataBindingSchema = z.discriminatedUnion('source', [
+  liveBindingSchema,
+  /** Rows handed in by the caller (running order, podium…); not serialisable. */
+  z.object({ source: z.literal('provided') }),
+  manualBindingSchema,
+  contestBindingSchema,
+]);
+export type DataBinding = z.infer<typeof dataBindingSchema>;
+
+/**
+ * A scoreboard's own data source (`ScoreboardElement.data`): the design's
+ * bindings minus `provided`, which only the share modals hand in.
+ */
+export const elementDataBindingSchema = z.discriminatedUnion('source', [
+  liveBindingSchema,
+  manualBindingSchema,
+  contestBindingSchema,
+]);
+export type ElementDataBinding = z.infer<typeof elementDataBindingSchema>;
+
+/* ------------------------------------------------------------------ */
 /* Elements                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -177,6 +235,12 @@ export const scoreboardElementSchema = z.object({
    * flow); `columns` / `itemSize` are then ignored. See scoreboardFit.ts.
    */
   fit: z.enum(['fixed', 'auto']).default('fixed'),
+  /**
+   * The scoreboard's own rows (live stage, saved contest or a manual list);
+   * absent = the design's `data`. Lets one design show several groups
+   * (semi-finals, heats), each with its own countries.
+   */
+  data: elementDataBindingSchema.optional(),
 });
 
 export const statsElementSchema = z.object({
@@ -328,43 +392,6 @@ export type BrandingElement = z.infer<typeof brandingElementSchema>;
 export type DrawElement = z.infer<typeof drawElementSchema>;
 export type ParticipantsElement = z.infer<typeof participantsElementSchema>;
 export type ElementType = DesignElement['type'];
-
-/* ------------------------------------------------------------------ */
-/* Data binding                                                        */
-/* ------------------------------------------------------------------ */
-
-export const manualRowSchema = z.object({
-  code: z.string().min(2),
-  name: z.string().min(1),
-  points: z.number().int().default(0),
-  juryPoints: z.number().int().optional(),
-  televotePoints: z.number().int().optional(),
-  flag: z.string().optional(),
-});
-export type ManualRow = z.infer<typeof manualRowSchema>;
-
-export const dataBindingSchema = z.discriminatedUnion('source', [
-  /**
-   * The scoreboard store: the viewed stage, sorted like the board, or
-   * `stageId` when set and that stage exists in the running event.
-   */
-  z.object({ source: z.literal('live'), stageId: z.string().optional() }),
-  /** Rows handed in by the caller (running order, podium…); not serialisable. */
-  z.object({ source: z.literal('provided') }),
-  z.object({ source: z.literal('manual'), rows: z.array(manualRowSchema) }),
-  /**
-   * A saved contest (cloud). `contestName` is denormalised so chips and
-   * notes can name it before (or without) the snapshot loading; `stageId`
-   * picks a stage of the snapshot, else the last stage with results.
-   */
-  z.object({
-    source: z.literal('contest'),
-    contestId: z.string().min(1),
-    contestName: z.string().optional(),
-    stageId: z.string().optional(),
-  }),
-]);
-export type DataBinding = z.infer<typeof dataBindingSchema>;
 
 /* ------------------------------------------------------------------ */
 /* Canvas + design                                                     */

@@ -6,7 +6,12 @@ import {
   ITEM_SIZES,
   TemplateField,
 } from '../model/design';
-import { elementLabel, findElement, updateElementIn } from '../model/elements';
+import {
+  countDesignDataReaders,
+  elementLabel,
+  findElement,
+  updateElementIn,
+} from '../model/elements';
 import { resizeCanvas } from '../model/resizeCanvas';
 
 /**
@@ -16,6 +21,8 @@ import { resizeCanvas } from '../model/resizeCanvas';
  * the form can't drift from the document.
  *
  * Paths: `el.<elementId>.<prop>`, `data`, `canvas.size`, `canvas.bgOpacity`.
+ * A scoreboard with rows of its own offers `el.<id>.data` (a data control
+ * like the design's `data`).
  */
 
 export type FieldControl =
@@ -98,6 +105,16 @@ const elementCandidates = (el: DesignElement): FieldCandidate[] => {
           defaultOn: false,
           labelKey: 'rowLimit',
         },
+        ...(el.data
+          ? [
+              {
+                path: `el.${el.id}.data`,
+                control: { kind: 'data' } as FieldControl,
+                defaultOn: true,
+                labelKey: 'dataSource',
+              },
+            ]
+          : []),
       ];
     case 'stats':
       return [
@@ -190,12 +207,18 @@ export function templateFieldCandidates(design: Design): FieldGroup[] {
     type: 'canvas',
     name: '',
     items: [
-      {
-        path: 'data',
-        control: { kind: 'data' },
-        defaultOn: true,
-        labelKey: 'dataSource',
-      },
+      // The design's data, while something reads it (scoreboards with rows
+      // of their own offer their own field).
+      ...(countDesignDataReaders(design.elements) > 0
+        ? [
+            {
+              path: 'data',
+              control: { kind: 'data' } as FieldControl,
+              defaultOn: true,
+              labelKey: 'dataSource',
+            },
+          ]
+        : []),
       ...(design.canvas.autoSize
         ? []
         : [

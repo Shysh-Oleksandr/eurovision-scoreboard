@@ -174,6 +174,19 @@ const About = () => {
                     ))}
                   </ul>
                 </details>
+                <p className="text-primary-200 leading-relaxed mt-4">
+                  Most round and square flags, and the flags of Malta and
+                  Liechtenstein, come from{' '}
+                  <a
+                    href="https://github.com/lipis/flag-icons"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary-300 hover:text-white underline transition-colors"
+                  >
+                    flag-icons
+                  </a>{' '}
+                  by Panayiotis Lipiridis (MIT licence).
+                </p>
               </section>
 
               <section className="mb-8">

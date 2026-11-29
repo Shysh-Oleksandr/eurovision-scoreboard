@@ -39,18 +39,12 @@ import { SyncCustomEntries } from './SyncCustomEntries';
 import { buildEventStagesFromAssignments } from './utils/buildEventStagesFromAssignments';
 import { validateEventSetup } from './utils/eventValidation';
 import ContestCard from './widgets-section/contests/ContestCard';
-import { useApplyContestTheme } from './widgets-section/contests/hooks/useApplyContestTheme';
+import ContestLoadFlow from './widgets-section/contests/ContestLoadFlow';
 import WidgetsSection from './widgets-section/WidgetsSection';
 
-import { useApplyContestMutation } from '@/api/contests';
 import { useCustomEntryGroupsQuery } from '@/api/customEntries';
 import { getContestKey } from '@/data/contestTypes';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
-import { markContestSetupClean } from '@/helpers/contestFingerprint';
-import {
-  applyContestSnapshotToStores,
-  LoadContestOptions,
-} from '@/helpers/contestSnapshot';
 import { toast } from '@/helpers/toast';
 import { importPostSetupModal } from '@/hooks/simulationChunkImports';
 import { useConfirmation } from '@/hooks/useConfirmation';
@@ -90,12 +84,6 @@ const StageReorderModal = dynamic(() => import('./StageReorderModal'), {
 const AllocationDrawModal = dynamic(
   () => import('./allocation-draw/AllocationDrawModal'),
   { ssr: false },
-);
-const LoadContestModal = dynamic(
-  () => import('./widgets-section/contests/LoadContestModal'),
-  {
-    ssr: false,
-  },
 );
 const UserProfileModal = dynamic(
   () => import('./widgets-section/user-profile/UserProfileModal'),
@@ -173,8 +161,6 @@ const EventSetupModal = () => {
     (state) => state.setIsContestsModalOpen,
   );
 
-  const contestToLoad = useGeneralStore((state) => state.contestToLoad);
-  const setContestToLoad = useGeneralStore((state) => state.setContestToLoad);
   const selectedProfileUser = useGeneralStore(
     (state) => state.selectedProfileUser,
   );
@@ -320,8 +306,6 @@ const EventSetupModal = () => {
 
   const { onSaveContinue, nextSetupStage } = useContinueToNextPhase();
   const { confirm } = useConfirmation();
-  const { mutateAsync: applyContestToProfile } = useApplyContestMutation();
-  const applyTheme = useApplyContestTheme();
 
   const handleProfileLoadContest = useLoadContest();
 
@@ -509,50 +493,6 @@ const EventSetupModal = () => {
     setPredefModalOpen(false);
   };
 
-  const handleConfirmLoadContest = useCallback(
-    async (options: LoadContestOptions) => {
-      if (!contestToLoad) return;
-
-      try {
-        const { contest, snapshot } = contestToLoad;
-
-        if (options.theme) {
-          await applyTheme(contest.themeId, contest.standardThemeId);
-        }
-
-        setIsContestsModalOpen(false);
-
-        await applyContestSnapshotToStores(snapshot, contest, false, options);
-
-        // Set as active contest (immediate)
-        useGeneralStore.getState().setActiveContest(contest);
-        markContestSetupClean();
-
-        // Save to profile (sync across devices)
-        if (user) {
-          await applyContestToProfile(contest._id);
-        }
-
-        setContestToLoad(null);
-        toast.success(t('widgets.contests.contestLoaded'));
-      } catch (e: any) {
-        toast.error(
-          e?.response?.data?.message ||
-            t('widgets.contests.failedToLoadContest'),
-        );
-      }
-    },
-    [
-      contestToLoad,
-      setIsContestsModalOpen,
-      user,
-      setContestToLoad,
-      t,
-      applyTheme,
-      applyContestToProfile,
-    ],
-  );
-
   useEffect(() => {
     if (restartCounter > 0) {
       handleStartEvent();
@@ -707,22 +647,8 @@ const EventSetupModal = () => {
         </div>
       </Modal>
 
-      {/* Load Contest Modal */}
-      {contestToLoad && (
-        <LoadContestModal
-          isOpen
-          isSimulationStarted={contestToLoad.contest.isSimulationStarted}
-          themeDescription={
-            contestToLoad.contest.themeId
-              ? t('common.custom')
-              : contestToLoad.contest.standardThemeId?.replace('-', ' ')
-          }
-          onClose={() => {
-            setContestToLoad(null);
-          }}
-          onLoad={handleConfirmLoadContest}
-        />
-      )}
+      {/* Loads a picked contest: one tap, or the dialog when there's a choice */}
+      <ContestLoadFlow />
 
       {/* User Profile Modal (global so LoadContestModal can show when loading from profile) */}
       {selectedProfileUser && (

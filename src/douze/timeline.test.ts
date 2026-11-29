@@ -47,6 +47,40 @@ describe('resolveBox', () => {
     ).toEqual({ x: 44, y: -10, w: 30, h: 80 });
   });
 
+  it("can start at a part's edge and keep its right edge", () => {
+    expect(
+      resolveBox(
+        { anchor: 'row', left: { on: 'flag', at: 'right', offsetRh: -0.1 } },
+        anchors,
+      ),
+    ).toEqual({ x: 86, y: 10, w: 354, h: 40 });
+    // No flag on the row: from the row's own left edge.
+    expect(
+      resolveBox({ anchor: 'row', left: { on: 'name', at: 'right' } }, anchors),
+    ).toEqual({ x: 40, y: 10, w: 400, h: 40 });
+  });
+
+  it('takes a share of the way between two parts', () => {
+    const between = (share: number) =>
+      resolveBox(
+        {
+          anchor: 'row',
+          left: {
+            on: 'flag',
+            at: 'right',
+            toward: { on: 'row', at: 'right' },
+            share,
+          },
+        },
+        anchors,
+      );
+
+    // The flag's edge at 90, the row's end at 440.
+    expect(between(0)?.x).toBe(90);
+    expect(between(0.5)).toEqual({ x: 265, y: 10, w: 175, h: 40 });
+    expect(between(1)?.x).toBe(440);
+  });
+
   it('skips layers whose part is not on the row', () => {
     expect(resolveBox({ anchor: 'name' }, anchors)).toBeNull();
   });

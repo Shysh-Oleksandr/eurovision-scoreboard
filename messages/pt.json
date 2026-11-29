@@ -937,6 +937,21 @@
       "cellSelf": "{country} não vota em si",
       "columnFrom": "Votos: {voter}",
       "votesTab": "Votos",
+      "topPoints": {
+        "tab": "Pontuação máxima",
+        "points": "{points, plural, one {# ponto} other {# pontos}}",
+        "noBallots": "Não há boletins para contar: esta votação só tem os totais.",
+        "rowLabel": "{country}: {count, plural, one {# vez} other {# vezes}}",
+        "open": "Ver em Votos",
+        "from": "Dados por",
+        "without": "Nenhum:",
+        "allScores": "Todas as pontuações",
+        "mode": "Pontuações mostradas",
+        "countries": "Países",
+        "countriesHint": "Quantos países lhe deram pontos",
+        "allHint": "Quantas vezes cada canção recebeu cada pontuação",
+        "tieNote": "Contornado: onde canções empatadas em pontos foram separadas, primeiro por mais países, depois por mais pontuações altas"
+      },
       "votes": {
         "received": "Recebidos",
         "given": "Dados",
@@ -1238,16 +1253,6 @@
       "failedToLoadContest": "Falha ao carregar concurso",
       "contestDeleted": "Concurso eliminado",
       "deleteFailed": "Não foi possível eliminar o concurso. Tente de novo.",
-      "loadContestOptions": "Opções de Carregamento do Concurso",
-      "loadContestDescription": "Escolha quais as partes do concurso que deseja carregar:",
-      "generalInfo": "Informações Gerais",
-      "generalInfoDescription": "Nome, país anfitrião, descrição, ano",
-      "setup": "Configuração",
-      "setupDescription": "Fases, participantes, odds, países votantes",
-      "simulation": "Simulação",
-      "simulationDescription": "Progresso da votação, pontos, estatísticas",
-      "loadContestResults": "Resultados",
-      "loadContestPresentation": "Apresentação",
       "confirmResetContestTitle": "Repor o concurso?",
       "confirmResetContestDescription": "Isto irá repor o concurso para a última versão guardada. Perderá todas as alterações desde o último guardamento.",
       "contestReset": "Concurso reposto com sucesso!",
@@ -1371,7 +1376,11 @@
         "savedToast": "«{name}» guardado",
         "detailsSavedToast": "Detalhes de «{name}» guardados",
         "menuEditDetails": "Editar detalhes",
-        "menuSaveAsNew": "Guardar como novo concurso"
+        "menuSaveAsNew": "Guardar como novo concurso",
+        "kind": "Real ou fictício",
+        "kindReal": "Real",
+        "kindFictional": "Fictício",
+        "kindHint": "Opcional. Real: uma final nacional ou os participantes de outro programa real. Fictício: um concurso de fãs ou uma lista inventada. Na Comunidade é possível filtrar por isto."
       },
       "saveErrors": {
         "dailyLimit": "Atingiu o limite de hoje de {limit} concursos novos. Poderá guardar mais amanhã.",
@@ -1383,7 +1392,40 @@
       "searchCommunity": "Pesquisar concursos da comunidade",
       "saveCurrentContest": "Guardar o concurso atual",
       "noContestsYet": "Os concursos que guardar aparecem aqui.",
-      "savedEmpty": "Os concursos que guardar da comunidade aparecem aqui."
+      "savedEmpty": "Os concursos que guardar da comunidade aparecem aqui.",
+      "kindFilter": {
+        "caption": "Mostrar",
+        "all": "Todos os concursos",
+        "real": "Reais",
+        "fictional": "Fictícios"
+      },
+      "loadDialog": {
+        "nStages": "{count, plural, =1 {# fase} other {# fases}}",
+        "howToOpen": "Como queres abri-lo?",
+        "results": "Ver os resultados",
+        "resultsHint": "O placar onde a votação parou",
+        "replay": "Ver a votação outra vez",
+        "replayHint": "Os mesmos votos, revelados desde o início",
+        "fresh": "Começar uma nova votação",
+        "freshHint": "Os mesmos participantes, ainda sem votos",
+        "unsavedChanges": "«{name}» tem alterações por guardar. Ao carregar, são substituídas.",
+        "saveFirst": "Guardar primeiro",
+        "copyInstead": "Copiar só algumas partes para o teu concurso",
+        "openInstead": "Abrir antes o concurso completo",
+        "copyTitle": "Copiar para o teu concurso",
+        "copyHint": "O teu concurso continua aberto. Só muda o que marcares.",
+        "partDetails": "Nome e detalhes",
+        "partDetailsHint": "Nome, ano, país anfitrião, descrição",
+        "partLineup": "Participantes e regras",
+        "partLineupHint": "Fases, participantes, votantes, odds, pontos",
+        "partVotes": "Votos",
+        "partVotesHint": "Tudo o que foi votado até agora",
+        "partVotesNeedsLineup": "Precisa dos participantes",
+        "copyAction": "Copiar",
+        "copied": "Copiado para o teu concurso",
+        "menuCopy": "Copiar partes para o meu concurso",
+        "loadFailed": "Não foi possível carregar o concurso. Verifica a ligação e tenta outra vez."
+      }
     },
     "themes": {
       "title": "Temas",
@@ -1399,7 +1441,6 @@
         "colors": "Cores",
         "sound": "Som"
       },
-      "stepOf": "Passo {current} de {total}",
       "editingColor": "A editar cor",
       "baseThemeCascadeHint": "Alterar o tema base repõe as opções de Visuais.",
       "makeThemePublic": "Tornar o tema público",
@@ -1500,6 +1541,10 @@
         "juryPointsText": "Texto dos Pontos do Júri",
         "juryLastPointsBg": "Fundo dos Últimos Pontos do Júri",
         "juryLastPointsText": "Texto dos Últimos Pontos do Júri",
+        "juryReceivedBg": "Fundo do Júri (Pontos Recebidos)",
+        "juryReceivedText": "Texto do Júri (Pontos Recebidos)",
+        "juryReceivedPointsBg": "Fundo dos Pontos do Júri (Pontos Recebidos)",
+        "juryReceivedPointsText": "Texto dos Pontos do Júri (Pontos Recebidos)",
         "juryPlaceContainerBg": "Fundo da Posição do Júri",
         "juryPlaceText": "Texto da Posição do Júri",
         "douzePointsBg": "Fundo de Douze Points",
@@ -1567,6 +1612,10 @@
         "douzePointsAnimations": {
           "parallelograms": "Paralelogramos (ESC 2023)",
           "heartsGrid": "Grelha de corações (ESC 2025)",
+          "year2016": "Varrimento cintilante (ESC 2016)",
+          "year2017": "Preenchimento de cor (ESC 2017)",
+          "year2018": "Preenchimento com brilhos (ESC 2018)",
+          "year2019": "Varrimento luminoso (ESC 2019)",
           "year2021": "Linha em relevo (ESC 2021)",
           "year2022": "Ondas sonoras (ESC 2022)",
           "year2023": "Círculos e palavras (ESC 2023)",
@@ -1612,7 +1661,9 @@
             "label": "Texto dos pontos",
             "flashText": "Texto intermitente",
             "points": "Pontos dourados",
-            "lines": "Linhas de luz"
+            "lines": "Linhas de luz",
+            "sparkles": "Brilhos",
+            "halo": "Halo"
           },
           "coverFlag": "Corações sobre a bandeira",
           "glow": "Intensidade do brilho",
@@ -1624,6 +1675,12 @@
           "curvedEdge": "Borda curva",
           "square": "Quadrado",
           "transparent": "Transparente"
+        },
+        "lastPointsPositions": {
+          "title": "Posição dos últimos pontos",
+          "total": "Ao lado do total",
+          "flag": "Sobre a bandeira",
+          "flagFlip": "Sobre a bandeira, depois vira"
         },
         "flagShapes": {
           "title": "Forma da bandeira",
@@ -1640,6 +1697,7 @@
         "sameAsInterface": "Usar também a fonte da interface no marcador",
         "scoreboardHint": "Aplica-se ao painel, às revelações e aos ecrãs de apurados e vencedor. Os menus e controlos mantêm a fonte da interface.",
         "customChip": "Personalizada",
+        "pickerTitle": "Tipos de letra",
         "pickForUi": "Escolha a fonte dos menus, painéis e do marcador (salvo se o marcador tiver a sua própria).",
         "pickForScoreboard": "Escolha a fonte do painel, das revelações e do ecrã do vencedor.",
         "tabs": {
@@ -1779,6 +1837,7 @@
     }
   },
   "feedbackInfo": {
+    "title": "Feedback e novidades",
     "buttonTooltip": "Feedback e Funcionalidades",
     "feedback": "Feedback",
     "whatsNew": "Novidades",
@@ -2000,7 +2059,7 @@
       },
       "graphics": {
         "title": "Gráficos (Beta)",
-        "content": "Abra o widget de Gráficos para criar as suas próprias imagens: cartões de resultados, tops 10, cartazes, tabelas de estatísticas e mais.<list><item><strong>Comece</strong> a partir de um modelo, de um design da comunidade em Explorar ou de uma tela em branco. «Abrir no editor» na janela da imagem de partilha também leva a imagem atual para o editor.</item><item><strong>Edite</strong>: adicione texto, imagens, formas, bandeiras, painéis e tabelas de estatísticas, depois mova, redimensione e rode-os. Defina o tamanho da tela, o fundo e o tema. Em Dados, escolha o que os painéis mostram: o painel em direto, um concurso guardado ou uma lista manual.</item><item><strong>Exporte</strong> a imagem em PNG ou JPEG para descarregar, partilhar ou copiar.</item><item><strong>Publique</strong> (requer sessão iniciada) como público, listado em Explorar, ou privado, partilhado por link. Pode escolher campos editáveis para que outros alterem só esses num formulário curto antes de gerar a imagem. Dê gosto e guarde designs de outros utilizadores para os encontrar em Guardados.</item></list>Os designs ficam guardados neste navegador, por isso use «Exportar (.json)» em Os meus designs para manter uma cópia de segurança."
+        "content": "Abra o widget de Gráficos para criar as suas próprias imagens: cartões de resultados, tops 10, cartazes, tabelas de estatísticas e mais.<list><item><strong>Comece</strong> a partir de um modelo, de um design de Comunidade ou de uma tela em branco. «Abrir no editor» na janela da imagem de partilha também leva a imagem atual para o editor.</item><item><strong>Edite</strong>: adicione texto, imagens, formas, bandeiras, painéis e tabelas de estatísticas, depois mova, redimensione e rode-os. Defina o tamanho da tela, o fundo e o tema. Em Dados, escolha o que os painéis mostram: o painel em direto, um concurso guardado ou uma lista manual.</item><item><strong>Exporte</strong> a imagem em PNG ou JPEG para descarregar, partilhar ou copiar.</item><item><strong>Publique</strong> (requer sessão iniciada) como público, listado em Comunidade, ou privado, partilhado por link. Pode escolher campos editáveis para que outros alterem só esses num formulário curto antes de gerar a imagem. Dê gosto e guarde designs de outros utilizadores para os encontrar em Guardados.</item></list>Os designs ficam guardados neste navegador, por isso use «Exportar (.json)» em Os seus para manter uma cópia de segurança."
       },
       "leaderboard": {
         "title": "Tabela de Classificação Global por País",
@@ -2422,11 +2481,6 @@
     },
     "gallery": {
       "title": "Gráficos",
-      "tabs": {
-        "myDesigns": "Os meus designs",
-        "explore": "Explorar",
-        "saved": "Guardados"
-      },
       "newBlank": "Novo design em branco",
       "openInEditor": "Abrir no editor",
       "duplicate": "Duplicar",
@@ -2441,8 +2495,7 @@
       "use": "Usar",
       "empty": {
         "title": "Ainda não há designs",
-        "body": "Comece a partir de um modelo, de um design da comunidade ou de uma tela em branco. Os designs ficam guardados neste navegador.",
-        "explore": "Explorar designs"
+        "body": "Comece a partir de um modelo, de um design da comunidade ou de uma tela em branco. Os designs ficam guardados neste navegador."
       },
       "renamePrompt": "Nome do design",
       "deleteTitle": "Eliminar «{name}»?",
@@ -2458,7 +2511,7 @@
         "unreadable": "Este design não pode ser aberto nesta versão da aplicação.",
         "imported": "«{name}» importado",
         "importFailed": "Esse ficheiro não é um design do DouzePoints.",
-        "madePublic": "Agora é público · listado em Explorar",
+        "madePublic": "Agora é público, listado em Comunidade",
         "madePrivate": "Agora é privado · só você o vê"
       },
       "templates": {
@@ -2752,7 +2805,9 @@
       "pickContestHint": "Escolha um concurso abaixo. Até lá, o design mantém a fonte de dados atual.",
       "statsNeedLiveHint": "Dados → Em direto no editor",
       "sampleHint": "Não há nenhum concurso a decorrer, por isso os painéis e as estatísticas mostram resultados de exemplo (Grande Final da Eurovisão 2026, votos inventados). Inicie um concurso para usar os seus.",
-      "participantsHint": "Participantes mostra todos os países do alinhamento do concurso, seja qual for a fase, de A a Z. Ao vivo é o concurso que está a preparar, incluindo os países à espera do sorteio."
+      "participantsHint": "Participantes mostra todos os países do alinhamento do concurso, seja qual for a fase, de A a Z. Ao vivo é o concurso que está a preparar, incluindo os países à espera do sorteio.",
+      "sharedScoreboards": "{count} painéis mostram estas mesmas linhas. Para dar a um os seus próprios países (um grupo, uma semifinal), seleciona-o e escolhe Linhas próprias em Dados.",
+      "ownRowsScoreboards": "{count, plural, =1 {Um painel tem linhas próprias} other {# painéis têm linhas próprias}}, definidas na sua secção Dados."
     },
     "inspector": {
       "properties": "Propriedades",
@@ -2945,7 +3000,12 @@
       "data": {
         "change": "Alterar…",
         "elementsUseDesignData": "Os elementos de painel e de estatísticas usam a fonte de dados do design.",
-        "nElementsUseThisData": "{count, plural, =1 {# elemento usa} other {# elementos usam}} estes dados."
+        "nElementsUseThisData": "{count, plural, =1 {# elemento usa} other {# elementos usam}} estes dados.",
+        "rowsFrom": "Linhas de",
+        "designData": "Dados do design",
+        "ownRows": "Linhas próprias",
+        "sharedWithOthers": "{count, plural, =1 {Outro painel mostra} other {Outros # painéis mostram}} as mesmas linhas. Escolhe Linhas próprias para dar a este os seus próprios países.",
+        "ownRowsHint": "Só este painel mostra estas linhas. Tudo o resto mantém os dados do design."
       },
       "rowStyle": {
         "rowsFollowTheme": "As linhas seguem o tema do design <b>«{name}»</b>.",
@@ -3081,7 +3141,7 @@
       }
     },
     "sheet": {
-      "explore": "Explorar",
+      "community": "Comunidade",
       "close": "Fechar",
       "inaccessible": "Este design usa {name}, que não pode abrir.",
       "showingLive": "Em vez disso, mostra o seu painel em direto.",
@@ -3121,12 +3181,12 @@
       "publish": "Publicar",
       "update": "Guardar alterações",
       "toast": {
-        "published": "Publicado · está em Explorar → Comunidade",
+        "published": "Publicado, está em Comunidade",
         "private": "Publicado em privado · só você o vê; partilhe-o com o respetivo link",
         "failed": "Falha ao publicar",
         "missingAsset": "Uma imagem deste design já não está neste navegador. Substitua-a e publique novamente."
       },
-      "visibilityHint": "Os designs públicos são listados em Explorar para todos usarem e fazerem remix. Os privados só aparecem na sua galeria; qualquer pessoa com o link pode abri-los na mesma.",
+      "visibilityHint": "Os designs públicos são listados em Comunidade para todos usarem e fazerem remix. Os privados só aparecem na sua galeria; qualquer pessoa com o link pode abri-los na mesma.",
       "optional": "opcional",
       "editFields": "Editar campos",
       "hideFields": "Ocultar campos"
@@ -3273,5 +3333,213 @@
     "start": "Começar {year}",
     "saveAndStart": "Guardar e começar {year}",
     "startFallback": "Começar o ano seguinte"
+  },
+  "calendar": {
+    "title": "Calendário",
+    "rowLabel": "O seu calendário",
+    "savedStat": "{count, plural, one {# guardado} other {# guardados}}",
+    "earlier": "Eventos anteriores",
+    "later": "Eventos seguintes",
+    "emptyRow": "Os eventos que guardar aparecem aqui. Encontre alguns na Comunidade.",
+    "card": {
+      "days": "{count, plural, one {dia} other {dias}}",
+      "hours": "{count} h",
+      "minutes": "{count} min",
+      "min": "min",
+      "live": "Em direto",
+      "today": "Hoje",
+      "label": "{name}, {when}, {left}"
+    },
+    "when": {
+      "today": "Hoje, {time}",
+      "tomorrow": "Amanhã, {time}",
+      "date": "{date}, {time}",
+      "todayNoTime": "Hoje, hora por confirmar",
+      "tomorrowNoTime": "Amanhã, hora por confirmar",
+      "dateNoTime": "{date}, hora por confirmar",
+      "startedAt": "Começou às {time}",
+      "long": "{date} às {time}",
+      "longOwnZone": "{date} às {time} ({ownTime} em {city})",
+      "longNoTime": "{date}, hora ainda não anunciada",
+      "endsAt": "Até às {time}"
+    },
+    "left": {
+      "days": "daqui a {count, plural, one {# dia} other {# dias}}",
+      "hours": "daqui a {count, plural, one {# hora} other {# horas}}",
+      "minutes": "daqui a {count, plural, one {# minuto} other {# minutos}}",
+      "live": "Em direto agora",
+      "today": "Hoje",
+      "ended": "Terminado"
+    },
+    "units": {
+      "days": "{count, plural, one {dia} other {dias}}",
+      "hours": "{count, plural, one {hora} other {horas}}",
+      "minutes": "{count, plural, one {minuto} other {minutos}}",
+      "seconds": "{count, plural, one {segundo} other {segundos}}"
+    },
+    "view": {
+      "liveNow": "Em direto agora",
+      "today": "Hoje",
+      "ended": "Este evento já terminou",
+      "official": "Oficial",
+      "officialReal": "um evento real",
+      "real": "Um evento real",
+      "fictional": "Fictício",
+      "private": "Privado: só quem tem o link o pode abrir",
+      "addedBy": "Adicionado por <user>@{username}</user>, guardado por {count}",
+      "savedBy": "Guardado por {count}",
+      "lostOfficial": {
+        "date": "Perdeu a etiqueta Oficial quando a data mudou",
+        "lineup": "Perdeu a etiqueta Oficial quando os participantes mudaram",
+        "private": "Perdeu a etiqueta Oficial ao tornar-se privado",
+        "fictional": "Perdeu a etiqueta Oficial ao tornar-se fictício"
+      },
+      "save": "Guardar",
+      "saved": "Guardado",
+      "pin": "Fixar no início",
+      "unpin": "Desafixar",
+      "hide": "Ocultar do meu calendário",
+      "unhide": "Mostrar no meu calendário",
+      "share": "Partilhar",
+      "more": "Mais",
+      "copyLink": "Copiar link",
+      "linkCopied": "Link copiado",
+      "report": "Denunciar",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "deleteTitle": "Eliminar este evento?",
+      "deleteText": "Sai do calendário de toda a gente e o link deixa de funcionar.",
+      "deleted": "Evento eliminado",
+      "notFound": "Este evento já não existe.",
+      "loadFailed": "Não foi possível carregar este evento.",
+      "adminOnly": "Só os administradores veem isto",
+      "markOfficial": "Marcar como oficial",
+      "officialOn": "Oficial",
+      "pinForEveryone": "Fixar para todos",
+      "officialOnlyReal": "Só eventos reais e públicos podem ser oficiais."
+    },
+    "lineup": {
+      "title": "Participantes",
+      "fromContest": "De «{contest}», por @{username}",
+      "entries": "{count, plural, one {# participante} other {# participantes}}",
+      "qualifiers": "{count, plural, one {+ # qualificado} other {+ # qualificados}}",
+      "simulate": "Simular",
+      "simulateHint": "Abre esta lista na configuração.",
+      "gone": "Esta lista de participantes já não está disponível.",
+      "loading": "A carregar os participantes…"
+    },
+    "library": {
+      "searchPlaceholder": "Pesquisar eventos",
+      "searchShort": "Pesquisar",
+      "sort": "Ordenar por",
+      "soonest": "Mais próximos",
+      "mostSaved": "Mais guardados",
+      "newest": "Mais recentes",
+      "show": "Mostrar",
+      "allEvents": "Todos os eventos",
+      "officialOnly": "Só oficiais",
+      "realShows": "Reais",
+      "fictional": "Fictícios",
+      "lostOfficial": "Etiqueta Oficial perdida",
+      "withLineup": "Com participantes",
+      "newEvent": "Novo evento",
+      "upcoming": "{count, plural, one {# evento futuro} other {# eventos futuros}}",
+      "yoursCount": "{count, plural, one {# evento} other {# eventos}}",
+      "ended": "Terminados",
+      "pinned": "Fixados",
+      "savedGroup": "Guardados",
+      "fromOfficial": "Dos eventos oficiais",
+      "hiddenGroup": "Eventos oficiais ocultos",
+      "officialInRow": "Eventos oficiais na minha fila",
+      "officialNext": "Os 5 próximos",
+      "officialAll": "Todos",
+      "officialNone": "Nenhum",
+      "facts": {
+        "official": "Oficial",
+        "fictional": "Fictício",
+        "lineup": "Participantes",
+        "saved": "Guardado por {count}",
+        "public": "Público",
+        "private": "Privado"
+      },
+      "yoursEmpty": "Os eventos que criar aparecem aqui: uma final nacional, a revelação de uma canção, a gala de resultados do seu concurso de fãs.",
+      "savedEmpty": "Ainda não há nada no seu calendário. Guarde eventos da Comunidade e eles aparecem aqui e na configuração.",
+      "communityEmpty": "Ainda não há eventos futuros aqui.",
+      "searchEmpty": "Nenhum evento corresponde.",
+      "signInToMake": "Inicie sessão para criar os seus próprios eventos e ter o calendário em todos os dispositivos.",
+      "endedNote": "Os eventos terminados ficam aqui até os eliminar, para poder copiar um no ano seguinte.",
+      "browseCommunity": "Explorar a comunidade"
+    },
+    "form": {
+      "newTitle": "Novo evento",
+      "editTitle": "Editar evento",
+      "previewNote": "É assim que aparece num calendário. Cada pessoa vê-o no seu próprio tema e na sua hora.",
+      "name": "Nome",
+      "namePlaceholder": "Vidbir 2027: final",
+      "matchesTitle": "Já na Comunidade",
+      "saveThisOne": "Guardar este",
+      "savedThisOne": "Guardado",
+      "matchesFoot": "Guardar um põe-no no seu calendário sem criar outra cópia.",
+      "matchOfficial": "Oficial, {date}, guardado por {count}",
+      "matchBy": "{date}, por @{username}, guardado por {count}",
+      "kind": "O que é",
+      "real": "Real",
+      "fictional": "Fictício",
+      "kindHint": "Real: uma final nacional, a revelação de uma canção, tudo o que acontece na TV ou online. Fictício: o seu concurso de fãs ou qualquer coisa inventada.",
+      "flag": "Bandeira",
+      "image": "Imagem",
+      "uploadImage": "Carregar imagem",
+      "uploading": "A carregar…",
+      "useFlag": "Usar a bandeira de um país",
+      "uploadHint": "PNG, JPG, WebP ou SVG, até 500 KB.",
+      "uploadFailed": "Não foi possível carregar a imagem.",
+      "country": "País (opcional)",
+      "noCountry": "Nenhum país",
+      "countryHint": "O país a que se refere. Também define o fuso horário.",
+      "date": "Data",
+      "time": "Hora",
+      "noTime": "Hora ainda não anunciada",
+      "timeZone": "Fuso horário",
+      "timeZoneHint": "Cada pessoa vê-o na sua hora; para si, é às {time}.",
+      "timeZoneHintSame": "Cada pessoa vê-o na sua hora.",
+      "hasEnd": "Definir hora de fim",
+      "endDate": "Termina a",
+      "endTime": "Termina às",
+      "endHint": "Sem ela, aparece em direto durante três horas.",
+      "lineup": "Participantes (opcional)",
+      "noLineup": "Sem participantes",
+      "lineupHint": "Um dos seus concursos públicos. Outras pessoas podem simulá-lo a partir do evento.",
+      "noPublicContests": "Guarde um concurso como público para o ligar aqui.",
+      "visibility": "Quem pode ver",
+      "public": "Público",
+      "private": "Privado",
+      "publicHint": "Qualquer pessoa pode encontrar um evento público na Comunidade e guardá-lo.",
+      "privateHint": "Só quem tem o link o pode abrir.",
+      "cancel": "Cancelar",
+      "save": "Guardar evento",
+      "saving": "A guardar…",
+      "errorName": "Dê um nome ao evento.",
+      "errorDate": "Escolha uma data.",
+      "errorTime": "Escolha uma hora ou marque «Hora ainda não anunciada».",
+      "errorPast": "Essa data já passou.",
+      "errorEnd": "O fim tem de ser depois do início.",
+      "errorFlag": "Escolha uma bandeira ou carregue uma imagem.",
+      "saveFailed": "Não foi possível guardar o evento.",
+      "dailyLimit": "Já criou muitos eventos hoje. Tente novamente amanhã.",
+      "accountLimit": "Atingiu o limite de eventos por conta. Elimine alguns para criar novos.",
+      "created": "Evento guardado no seu calendário",
+      "updated": "Evento atualizado",
+      "officialWarning": "Este evento é oficial. Alterar a data, a hora, os participantes ou a visibilidade remove a etiqueta até um administrador o voltar a marcar.",
+      "signInToCreate": "Inicie sessão para criar um evento."
+    },
+    "needsConnection": "Para guardar, precisa de ligação.",
+    "saveFailed": "Não foi possível guardar. Tente novamente.",
+    "settings": {
+      "showRow": "Mostrar o calendário na configuração",
+      "showRowTip": "A fila de eventos guardados e oficiais por baixo de Temas, Concursos e Gráficos."
+    },
+    "addEvents": "Encontrar eventos para adicionar",
+    "addEventFromContest": "Adicionar um evento",
+    "contestMustBePublic": "Torne primeiro o concurso público, para que outros o possam simular."
   }
 }

@@ -9,11 +9,23 @@ import { TriangleAlertIcon } from '@/assets/icons/TriangleAlertIcon';
 import Button from '@/components/common/Button';
 import type { ErrorWithComponentStack } from '@/components/common/ComponentStackBoundary';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
+import {
+  CHUNK_RELOAD_KEY,
+  shouldReloadForChunkError,
+} from '@/helpers/chunkReloadGuard';
+import { storeTrail } from '@/helpers/storeUpdateTrail';
 import type { EventStage } from '@/models';
 import { LIVE_BUNDLE_VERSION } from '@/native/liveUpdate';
 import { noteReviewSetback } from '@/native/review';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+
+// The trail of store writes goes into the report (React's #185 names only
+// the last update). Started when this module loads, with the app.
+if (typeof window !== 'undefined') {
+  storeTrail.watch('scoreboard', useScoreboardStore);
+  storeTrail.watch('general', useGeneralStore);
+}
 
 // Read lazily: this module is a client component, but it can still be
 // *evaluated* during SSR/prerender, where `navigator` does not exist.
@@ -109,6 +121,8 @@ export default function Error({
       : generalState.settingsPointsSystem,
     settings: generalState.settings,
     theme: generalState.customTheme || generalState.themeYear,
+    // [ms before the last write, store, changed keys], oldest first.
+    recentStoreUpdates: storeTrail.read(),
   };
 
   const scoreboardInfo = {
@@ -144,20 +158,17 @@ export default function Error({
     const isFailedToLoadChunkError = error.message.includes(
       'Failed to load chunk ',
     );
-    const didErrorOccurWithinLastMinute =
-      localStorage.getItem('failedToLoadChunkErrorAt') &&
-      new Date(
-        localStorage.getItem('failedToLoadChunkErrorAt') || 0,
-      ).getTime() >
-        new Date().getTime() - 1 * 60 * 1000;
 
-    if (isFailedToLoadChunkError && !didErrorOccurWithinLastMinute) {
+    if (
+      isFailedToLoadChunkError &&
+      shouldReloadForChunkError(
+        localStorage.getItem(CHUNK_RELOAD_KEY),
+        Date.now(),
+      )
+    ) {
       // A full localStorage throws here; the error page must not.
       try {
-        localStorage.setItem(
-          'failedToLoadChunkErrorAt',
-          new Date().getTime().toString(),
-        );
+        localStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
       } catch {
         // Reload anyway.
       }

@@ -43,9 +43,7 @@ import AnchoredMenu, {
 } from '@/components/common/AnchoredMenu';
 import BetaBadge from '@/components/common/BetaBadge';
 import Button from '@/components/common/Button';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomCloseButton from '@/components/common/Modal/ModalBottomCloseButton';
-import Tabs, { TabContent } from '@/components/common/tabs/Tabs';
+import FramedModal from '@/components/common/Modal/FramedModal';
 import {
   CloudGrid,
   useCommunityActions,
@@ -57,7 +55,10 @@ import { Design, parseDesign } from '@/graphics/model/design';
 import { SizeClass, sizeClassOf } from '@/graphics/model/presets';
 import { newElementId } from '@/graphics/model/serialize';
 import { DesignDataProvider } from '@/graphics/render/DesignDataContext';
-import { useGraphicsStudioStore } from '@/graphics/state/graphicsStudioStore';
+import {
+  GraphicsGalleryTab,
+  useGraphicsStudioStore,
+} from '@/graphics/state/graphicsStudioStore';
 import {
   deleteDesignRecord,
   DesignRecord,
@@ -73,6 +74,7 @@ import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
+import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { useFormatItemTime } from '@/hooks/useFormatItemTime';
 import { queryView } from '@/hooks/useQueryView';
 import { useConnectivityStatus } from '@/state/connectivityStore';
@@ -81,7 +83,11 @@ import type { CloudDesign } from '@/types/design';
 
 import '@/graphics/editor/editor.css';
 
-type GalleryTab = 'my-designs' | 'explore' | 'saved';
+/** The libraries' places: your drafts, saved designs, starters + community. */
+type GalleryTab = GraphicsGalleryTab;
+
+/** My designs' toolbar: the note beside the buttons, else above them. */
+const TOOLBAR_STEPS = [{ layout: 'row' }, { layout: 'stack' }] as const;
 
 /** Stable reference so every thumbnail does not re-resolve its data. */
 const LIVE_BINDING = { source: 'live' } as const;
@@ -380,6 +386,62 @@ const StarterTile: React.FC<{
   );
 };
 
+/**
+ * My designs' toolbar: where drafts live, Import and New blank design.
+ * Fitted: the note beside the buttons, else on a row above them.
+ */
+const MyDesignsToolbar: React.FC<{
+  onImport: (file: File | undefined) => void;
+  onNewBlank: () => void;
+}> = ({ onImport, onNewBlank }) => {
+  const t = useTranslations('graphics.gallery');
+  const rowRef = useRef<HTMLDivElement>(null);
+  const step = useFitStep(rowRef, TOOLBAR_STEPS);
+  const importRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div
+      ref={rowRef}
+      className="gfx-gallery-head"
+      {...fitStepAttributes(TOOLBAR_STEPS[step])}
+    >
+      <span className="gfx-gallery-sub">
+        <HardDrive className="size-[13px]" />
+        {t('keptInBrowser')}
+      </span>
+      <input
+        ref={importRef}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        onChange={(e) => {
+          onImport(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      <Button
+        variant="surface"
+        size="md"
+        className="gfx-gallery-act"
+        title={t('importJson')}
+        Icon={<FolderInput className="size-4" />}
+        onClick={() => importRef.current?.click()}
+      >
+        {t('importJson')}
+      </Button>
+      <Button
+        variant="surface"
+        size="md"
+        className="gfx-gallery-act"
+        Icon={<FilePlus className="size-4" />}
+        onClick={onNewBlank}
+      >
+        {t('newBlank')}
+      </Button>
+    </div>
+  );
+};
+
 /* ---------------- modal ---------------- */
 
 interface Props {
@@ -389,15 +451,22 @@ interface Props {
 }
 
 /**
- * Hub → Graphics (handoff §2). My designs: local drafts (with the published
+ * Hub → Graphics (handoff §2). Yours: local drafts (with the published
  * copy's visibility) plus, signed in, the designs you published from another
- * browser. Explore: built-in starters and every public design (search /
+ * browser. Community: built-in starters and every public design (search /
  * sort / size / content filters). Saved: your saved community designs. "Use"
  * and "Open" go through the design sheet.
+ *
+ * The libraries' frame (`FramedModal`): the title with the three places
+ * beside it and ×; on phones the places sit in a bar at the bottom. Each
+ * place scrolls on its own, mounts on its first visit and stays; the modal
+ * keeps its tree after the first open, so it reopens where it was left
+ * (the place, its filters, page and scroll).
  */
 const GraphicsModal: React.FC<Props> = ({ isOpen, onClose, onLoaded }) => {
   const t = useTranslations('graphics.gallery');
   const tc = useTranslations('common');
+  const tl = useTranslations();
   const savedTo = useCallback(
     (folder: string) => tc('savedTo', { folder }),
     [tc],
@@ -405,13 +474,12 @@ const GraphicsModal: React.FC<Props> = ({ isOpen, onClose, onLoaded }) => {
   const tab = useGraphicsStudioStore((s) => s.galleryTab);
   const setOpen = useGraphicsStudioStore((s) => s.setGraphicsModalOpen);
   const setTab = useCallback(
-    (next: string) => setOpen(true, next as GalleryTab),
+    (next: GalleryTab) => setOpen(true, next),
     [setOpen],
   );
   const [records, setRecords] = useState<DesignRecord[] | null>(null);
   const [unreadable, setUnreadable] = useState<UnreadableRecord[]>([]);
   const [renaming, setRenaming] = useState<DesignRecord | null>(null);
-  const importRef = useRef<HTMLInputElement>(null);
   const openEditor = useGraphicsStudioStore((s) => s.openEditor);
   const openSheet = useGraphicsStudioStore((s) => s.openSheet);
   const editorOpen = useGraphicsStudioStore((s) => s.editorOpen);
@@ -459,7 +527,7 @@ const GraphicsModal: React.FC<Props> = ({ isOpen, onClose, onLoaded }) => {
   const community = usePublicDesignsQuery({
     ...filters,
     page,
-    enabled: isOpen && tab === 'explore',
+    enabled: isOpen && tab === 'community',
   });
   // Everything you published (public and private): visibility badges on the
   // drafts, and the "Published by you" list for copies from another browser.
@@ -636,11 +704,11 @@ const GraphicsModal: React.FC<Props> = ({ isOpen, onClose, onLoaded }) => {
 
   const tabs = useMemo(
     () => [
-      { value: 'my-designs', label: t('tabs.myDesigns') },
-      { value: 'explore', label: t('tabs.explore') },
-      { value: 'saved', label: t('tabs.saved') },
+      { value: 'yours' as const, label: tl('widgets.library.yours') },
+      { value: 'saved' as const, label: tl('widgets.library.saved') },
+      { value: 'community' as const, label: tl('widgets.community') },
     ],
-    [t],
+    [tl],
   );
 
   const clearFilters = () => {
@@ -655,47 +723,7 @@ const GraphicsModal: React.FC<Props> = ({ isOpen, onClose, onLoaded }) => {
 
   const myDesigns = (
     <div className="gfx-gallery">
-      <div className="gfx-gallery-head">
-        <div className="gfx-gallery-ht">
-          <div className="gfx-gallery-hrow">
-            <h2>{t('title')}</h2>
-            <BetaBadge feedback />
-          </div>
-          <span className="gfx-gallery-sub">
-            <HardDrive className="size-[13px]" />
-            {t('keptInBrowser')}
-          </span>
-        </div>
-        <input
-          ref={importRef}
-          type="file"
-          accept="application/json,.json"
-          className="hidden"
-          onChange={(e) => {
-            importJson(e.target.files?.[0]);
-            e.target.value = '';
-          }}
-        />
-        <Button
-          variant="surface"
-          size="md"
-          className="gfx-gallery-act"
-          title={t('importJson')}
-          Icon={<FolderInput className="size-4" />}
-          onClick={() => importRef.current?.click()}
-        >
-          {t('importJson')}
-        </Button>
-        <Button
-          variant="surface"
-          size="md"
-          className="gfx-gallery-act"
-          Icon={<FilePlus className="size-4" />}
-          onClick={newBlank}
-        >
-          {t('newBlank')}
-        </Button>
-      </div>
+      <MyDesignsToolbar onImport={importJson} onNewBlank={newBlank} />
       {records &&
       records.length === 0 &&
       unreadable.length === 0 &&
@@ -711,9 +739,9 @@ const GraphicsModal: React.FC<Props> = ({ isOpen, onClose, onLoaded }) => {
               variant="cta"
               size="md"
               Icon={<Compass className="size-4" />}
-              onClick={() => setTab('explore')}
+              onClick={() => setTab('community')}
             >
-              {t('empty.explore')}
+              {tl('widgets.library.browseCommunity')}
             </Button>
             <Button variant="surface" size="md" onClick={newBlank}>
               {t('newBlank')}
@@ -956,53 +984,53 @@ const GraphicsModal: React.FC<Props> = ({ isOpen, onClose, onLoaded }) => {
             variant="cta"
             size="md"
             Icon={<Compass className="size-4" />}
-            onClick={() => setTab('explore')}
+            onClick={() => setTab('community')}
           >
-            {t('empty.explore')}
+            {tl('widgets.library.browseCommunity')}
           </Button>
         </div>
       )}
     </div>
   );
 
+  const panels: Record<GalleryTab, React.ReactNode> = {
+    yours: (
+      <>
+        <PromptDialog
+          open={!!renaming}
+          title={t('renameTitle')}
+          label={t('renamePrompt')}
+          value={renaming?.name ?? ''}
+          confirmLabel={t('rename')}
+          onConfirm={(name) => renaming && rename(renaming, name)}
+          onClose={() => setRenaming(null)}
+        />
+        {myDesigns}
+      </>
+    ),
+    saved: savedTab,
+    community: exploreTab,
+  };
+
   return (
-    <Modal
+    <FramedModal
       isOpen={isOpen}
       onClose={onClose}
-      containerClassName="!w-[min(100%,1000px)]"
-      fullScreenOnPhone
-      contentClassName="text-white sm:h-[75vh] h-[72vh] max-h-[72vh]"
-      overlayClassName="!z-[1001]"
-      bottomContent={<ModalBottomCloseButton onClose={onClose} />}
-      topContent={
-        <Tabs
-          tabs={tabs}
-          activeTab={tab}
-          setActiveTab={setTab}
-          containerClassName="!rounded-none"
-        />
+      keepMounted
+      title={t('title')}
+      titleEnd={<BetaBadge feedback />}
+      tabs={{ items: tabs, value: tab, onChange: setTab, placement: 'bar' }}
+      renderPanel={(value) => (
+        <DesignDataProvider binding={LIVE_BINDING}>
+          {panels[value]}
+        </DesignDataProvider>
+      )}
+      panelResetKey={(value) =>
+        value === 'community' ? page : value === 'saved' ? savedPage : undefined
       }
-    >
-      <PromptDialog
-        open={!!renaming}
-        title={t('renameTitle')}
-        label={t('renamePrompt')}
-        value={renaming?.name ?? ''}
-        confirmLabel={t('rename')}
-        onConfirm={(name) => renaming && rename(renaming, name)}
-        onClose={() => setRenaming(null)}
-      />
-      <DesignDataProvider binding={LIVE_BINDING}>
-        <TabContent
-          tabs={[
-            { ...tabs[0], content: myDesigns },
-            { ...tabs[1], content: exploreTab },
-            { ...tabs[2], content: savedTab },
-          ]}
-          activeTab={tab}
-        />
-      </DesignDataProvider>
-    </Modal>
+      widthClassName="2cols:!w-[min(100%,1040px)] 2cols:!max-w-[1040px]"
+      heightClassName="2cols:!h-[calc(100dvh-170px)] 2cols:!max-h-[740px] 2cols:!min-h-[440px]"
+    />
   );
 };
 

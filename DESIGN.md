@@ -503,6 +503,27 @@ visit and keeps its search, sort and page.
 - Counts drop the locale's no-break space ("21 903 теми"): Gotham draws it
   25em wide.
 
+### Modal frame (`common/Modal/FramedModal.tsx`, `.dp-frame-*`)
+
+**The libraries' frame for every other modal.** A flat `--p-950` surface,
+the title (with a flag or a Beta pill beside it when the modal has one),
+the tabs as the simulation's segmented well beside it, × to close. No Close
+bar, no in-content title, no old pill tabs. Phones get the whole screen.
+Each tab mounts on its first visit, scrolls on its own and keeps its scroll.
+Used by Graphics, the Guide, Feedback, the font picker, the theme editor,
+country stats and both leaderboards.
+
+- **Places go to the bottom** (`placement: 'bar'`: Graphics' Yours / Saved /
+  Community, Feedback, the font picker): beside the title when they fit,
+  else in a bar at the bottom, always on phones. Never truncated.
+- **Sections stack** (`placement: 'stack'`: the theme editor with its
+  Cancel / Save footer, the Guide's five tabs): beside the title, else on a
+  row under it (always on phones), then with less padding.
+- Graphics' Yours has a fitted toolbar: the note on where drafts live beside
+  Import and New blank design, else the note on its own row and the buttons
+  sharing the next. Its cards, Community's search and filter chips are
+  still the studio's own (`gfx-*`), next in line for the libraries' toolbar.
+
 ### Settings modal and Odds (`settings/`, `.dp-settings-*`, `.dp-odds-*`)
 
 **The libraries' frame, the simulation's layout.** Settings uses the
@@ -700,6 +721,55 @@ snow is the only decoration; the interface stays as it is.
 - **Not:** snowflake icons or emoji, frosted-glass panels, icy gradients,
   sparkles, holiday banners.
 
+### Calendar (`src/calendar/`, `.dp-cal-*`)
+
+**Dates in the viewer's theme.** An event brings only its flag heart or an
+uploaded image; everything else is the active theme. Mechanics in
+`docs/calendar.md`.
+
+- **The setup's row** sits under the library buttons and scrolls sideways
+  (edge to edge on phones, ‹ › over a fade for a mouse). The first tile is
+  the Calendar library, styled like Themes / Contests / Graphics; event
+  cards are the same quiet tile with a count box on the right that works
+  like the board's points box (days, hours and minutes, minutes, a Live
+  dot). A dashed + closes the row. Numbers change once a minute; only the
+  Live dot moves. No card menus: a card opens its event.
+- **An event** is the spokesperson window: the flag full-bleed over a flat
+  caption bar, then the countdown as the screen's one loud thing (digits
+  roll up as they change; the units spread across the width with clear
+  gaps, smaller on phones, so they never read as one number). Save is the
+  only filled button until saved; with a lineup, Simulate is. The lineup
+  lists every entry, stage by stage, scrolling inside the event's own
+  height (on phones, Simulate stays at the bottom edge); no "Show all".
+  Admin tools sit in a dashed "Only admins see this" strip, never in the
+  lists.
+- **The library** is an agenda: month headings, the day on the left, one
+  row each, facts as small icons (Official in the accent, Fictional,
+  Lineup, saves). Each row's end button undoes what put the event there.
+- **The form** shows the event as the row draws it on top; matches already
+  in Community sit right under the name.
+
+### Load contest dialog (`LoadContestModal`, `ContestLoadFlow`, `.dp-load-*`)
+
+**Loading takes one tap; the dialog is for a real choice.** It opens only
+for a simulated contest (how to open it) or when the open contest has
+unsaved changes, and always for Copy parts. The save dialog's frame
+(`dp-dialog`, 480px): the hosting heart, the contest's name and year, one
+line of facts ("3 stages, 37 participants"); never the winner, which would
+spoil Watch the vote again.
+
+- **Choices are whole rows** (`.dp-load-row`, 56px+): a radio or `dp-check`,
+  the title (14px 800), a one-line hint (12.5px, 75%). The picked row gets
+  the picker's selection ring (`--p-750`, 1px accent). A part that needs
+  another (Votes needs the line-up) is indented under it and disabled with
+  the reason as its hint.
+- **Unsaved changes** are one line with the accent dot, as on the contest
+  card, and a quiet Save first only on your own contest.
+- **Opening and copying are two views of one dialog**, switched by a
+  chevron link (chevron first, so a wrapped label keeps it). Copy starts
+  with nothing ticked and the CTA waits for a pick.
+- A failed load keeps the dialog open with the error under the choices.
+
 ### Menus (`AnchoredMenu`)
 
 No entrance animation (a fade reads as a slow click). Section headers in
@@ -831,16 +901,19 @@ by the theme and never restyled here, only sized.
 
 ### Stats modal (`simulation/finalStats/`, `.dp-stats-*`)
 
-**Tables that keep their labels.** A finished stage's stats in four views:
-Summary (the one it opens on), Split, Breakdown and Votes (the voting
-graphic). One flat `--p-950` surface; the views are the modal's own
-components (`SummaryView`, `SplitView`, `BreakdownView`, `VotesView`), and
-the share image keeps drawing its own tables (`SummaryStats`, `SplitStats`,
-`StatsTable`), so changing one never changes the other. Votes has no share
-image yet: Share opens on the Summary there.
+**Tables that keep their labels.** A finished stage's stats in five views:
+Summary (the one it opens on), Split, 12 points (Top points), Breakdown and
+Votes (the voting graphic). One flat `--p-950` surface; the views are the
+modal's own components (`SummaryView`, `SplitView`, `TopPointsView`,
+`BreakdownView`, `VotesView`), and the share image keeps drawing its own
+tables (`SummaryStats`, `SplitStats`, `StatsTable`), so changing one never
+changes the other. 12 points and Votes have no share image yet: Share opens
+on the Summary there.
 
 - **Header:** the views as the simulation's segmented well (`dp-sim-seg`),
-  Share (`cta`) and × on the right from `2cols`. Phones move Close and Share
+  Share (`cta`) and × on the right from `2cols`. The tabs are fitted by
+  `useFitStep`: stretched, then tighter (7px sides, 13.5px), then a strip
+  that scrolls and keeps the active tab in sight. Phones move Close and Share
   to a bottom bar under the thumb.
 - **Controls row** under it, fitted by `useFitStep`: the stage's name as a
   title (a combo with a "Stage" caption and a menu once two stages have
@@ -866,6 +939,30 @@ image yet: Share opens on the Summary there.
   cell lights its row and column, outlines the cell in the accent and says
   the vote in the line above the table ("Croatia gave Israel 16 points: jury
   8, televote 8"); a ramp on that line's right reads the shading.
+- **12 points** (`TopPointsView`, `topPointsData.ts`) lists who got the
+  stage's top score and from whom, the Wikipedia table done as rows. The
+  top score is read off the ballots (a 12, or a custom system's top), so
+  the tab says "12 points" when every channel shares it, else "Top points".
+  Jury and televote sit side by side (the swatches in their headers, the
+  top score on the right), one by a Jury / Televote switch below 720px.
+  A row is the count (once per group of equal counts, a stronger rule
+  above each group), the entry's flag and name (a button: it opens the
+  Votes tab on that entry) and its givers as chips (flag + name, sorted by
+  name; flag + code below 560px; "×2" when one voter gave it twice). Rows
+  tie by final place. Entries with none close the list in one muted
+  "Got none:" line. Pointing at or tapping any country lights it
+  everywhere, the chip in an accent tint. A channel whose ballots don't
+  add up to the board (a televote typed in by hand) says so instead of
+  listing anything.
+  A "12 points / All scores" switch beside the stage swaps the rows for
+  the countback (`ScoreTableView`, `scoreTableData.ts`): the Breakdown's
+  matrix with a Countries column (how many gave it points) and one column
+  per score on the ballots (12, 10 … 1), counts shaded white by the
+  highest count, the top score's column in the accent. One vote at a
+  time (the Jury / Televote switch stays at every width), ranked by
+  points, then countries, then more of the highest scores. Where entries
+  level on points split, the deciding cells are outlined in the accent
+  and the line above the table says what the outline means.
 - **Votes** (`votes/`) is the one graphic among the tables, so it gets the
   boldness: one country in the middle, a ring of round flags around it
   (everyone who gave it points, or every entry it gave points to), sized

@@ -83,6 +83,11 @@ interface VotesViewProps {
   voters: readonly VotingCountry[];
   votes: Partial<StageVotes> | null | undefined;
   getPoints: (country: Country) => number;
+  /**
+   * A country picked in another view to open on (its points received); a
+   * new `token` opens it again.
+   */
+  focus?: { code: string; token: number } | null;
 }
 
 /**
@@ -98,6 +103,7 @@ const VotesView: React.FC<VotesViewProps> = ({
   voters,
   votes,
   getPoints,
+  focus,
 }) => {
   const t = useTranslations('simulation.finalStats.votes');
   const statusText = useStatusText();
@@ -112,7 +118,7 @@ const VotesView: React.FC<VotesViewProps> = ({
   );
 
   const firstCode = data.entries[0]?.code ?? data.votersOnly[0]?.code ?? '';
-  const [centerCode, setCenterCode] = useState(firstCode);
+  const [centerCode, setCenterCode] = useState(focus?.code ?? firstCode);
   const [wanted, setWanted] = useState<VotesDirection>('received');
   // The pills show unless the ring is too crowded for them, until the
   // toggle says otherwise.
@@ -166,6 +172,19 @@ const VotesView: React.FC<VotesViewProps> = ({
     setPickerOpen(false);
     setReplayToken((value) => value + 1);
   };
+
+  // A pick from another view: received, with the entrance (the first one
+  // comes with mounting).
+  const focusTokenRef = useRef(focus?.token);
+
+  useEffect(() => {
+    if (!focus || focus.token === focusTokenRef.current) return;
+    focusTokenRef.current = focus.token;
+    setCenterCode(focus.code);
+    setWanted('received');
+    setPickerOpen(false);
+    setReplayToken((value) => value + 1);
+  }, [focus]);
 
   const closePicker = useCallback(() => setPickerOpen(false), []);
   const exitFullscreen = useCallback(() => setFullscreen(false), []);

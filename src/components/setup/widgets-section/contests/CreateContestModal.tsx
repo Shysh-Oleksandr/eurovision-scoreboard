@@ -137,6 +137,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
           kind === 'details' || kind === 'saveAsNew'
             ? !!source?.isPublic
             : chain?.isPublic ?? true,
+        contestKind: (source?.kind ?? '') as '' | 'real' | 'fictional',
         groupId:
           kind === 'details' || kind === 'saveAsNew'
             ? source?.groupId ?? ''
@@ -156,6 +157,9 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
   const [venue, setVenue] = useState(setup.form.venue);
   const [hosts, setHosts] = useState(setup.form.hosts);
   const [isPublic, setIsPublic] = useState(setup.form.isPublic);
+  const [contestKind, setContestKind] = useState<'' | 'real' | 'fictional'>(
+    setup.form.contestKind,
+  );
   const [groupChoice, setGroupId] = useState(setup.form.groupId);
   const [logoUrl, setLogoUrl] = useState(setup.form.logoUrl);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -329,6 +333,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
         hosts: hosts.trim(),
         isPublic,
         hostingCountryCode,
+        ...(contestKind ? { kind: contestKind } : {}),
       };
       let saved: Contest;
 
@@ -600,6 +605,23 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
             />
             <p className="mt-1.5 px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
               {isPublic ? tDialog('publicHint') : tDialog('privateHint')}
+            </p>
+          </div>
+
+          <div className="mt-1">
+            <Segmented
+              ariaLabel={tDialog('kind')}
+              value={contestKind}
+              onChange={(value) =>
+                setContestKind(value as 'real' | 'fictional')
+              }
+              options={[
+                { value: 'real', label: tDialog('kindReal') },
+                { value: 'fictional', label: tDialog('kindFictional') },
+              ]}
+            />
+            <p className="mt-1.5 px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
+              {tDialog('kindHint')}
             </p>
           </div>
 

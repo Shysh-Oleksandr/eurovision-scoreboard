@@ -25,6 +25,8 @@ export interface Contest {
   hosts?: string;
   logoUrl?: string;
   isPublic: boolean;
+  /** A real show's lineup (a national final) or a fictional contest; unset for older contests. */
+  kind?: 'real' | 'fictional';
   year?: number;
   hostingCountryCode: string;
   likes: number;

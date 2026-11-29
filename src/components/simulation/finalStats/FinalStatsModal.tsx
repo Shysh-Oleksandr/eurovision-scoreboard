@@ -14,11 +14,15 @@ import dynamic from 'next/dynamic';
 import Modal from '../../common/Modal/Modal';
 
 import BreakdownView from './BreakdownView';
+import { buildScoreTable } from './scoreTableData';
+import ScoreTableView from './ScoreTableView';
 import SplitView, { SplitList } from './SplitView';
 import { buildStageRankings } from './statsRankings';
 import StatsSegmented from './StatsSegmented';
 import StatsStagePicker from './StatsStagePicker';
 import SummaryView from './SummaryView';
+import { buildTopPointsData } from './topPointsData';
+import TopPointsView, { TopPointsShow } from './TopPointsView';
 import { useFinalStats } from './useFinalStats';
 import VotesView from './votes/VotesView';
 
@@ -44,6 +48,7 @@ const ShareStatsModal = dynamic(() => import('../share/ShareStatsModal'), {
 enum FinalStatsTab {
   SUMMARY = 'Summary',
   SPLIT = 'Split',
+  TOP_POINTS = 'TopPoints',
   BREAKDOWN = 'Breakdown',
   VOTES = 'Votes',
 }
@@ -51,6 +56,7 @@ enum FinalStatsTab {
 const TAB_ORDER = [
   FinalStatsTab.SUMMARY,
   FinalStatsTab.SPLIT,
+  FinalStatsTab.TOP_POINTS,
   FinalStatsTab.BREAKDOWN,
   FinalStatsTab.VOTES,
 ];
@@ -62,16 +68,24 @@ const TABLE_TABS = [
   FinalStatsTab.BREAKDOWN,
 ] as const;
 
-// The Votes graphic has no share image yet: Share opens on the Summary.
+// Votes and Top points have no share image yet: Share opens on the Summary.
 const TABLE_TYPES: Record<FinalStatsTab, StatsTableType> = {
   [FinalStatsTab.SUMMARY]: StatsTableType.SUMMARY,
   [FinalStatsTab.SPLIT]: StatsTableType.SPLIT,
+  [FinalStatsTab.TOP_POINTS]: StatsTableType.SUMMARY,
   [FinalStatsTab.BREAKDOWN]: StatsTableType.BREAKDOWN,
   [FinalStatsTab.VOTES]: StatsTableType.SUMMARY,
 };
 
 /** The controls row: everything on one line, else the switch on its own. */
 const CONTROL_STEPS = [{ layout: 'row' }, { layout: 'stack' }] as const;
+
+/** The views' tabs: stretched, then tighter, then a strip that scrolls. */
+const TAB_STEPS = [
+  { tabs: 'fill' },
+  { tabs: 'tight' },
+  { tabs: 'scroll' },
+] as const;
 
 interface FinalStatsModalProps {
   isOpen: boolean;
@@ -82,8 +96,10 @@ interface FinalStatsModalProps {
 /**
  * A finished stage's stats: Summary (the result with its jury and televote
  * split, the view it opens on), Split (the three rankings side by side),
- * Breakdown (every voter's points to every entry) and Votes (one country's
- * points as a ring of flags, `votes/`). The views are the modal's own; the
+ * Top points (who got the 12s and from whom, `TopPointsView`, or every
+ * score's count, the countback, `ScoreTableView`), Breakdown
+ * (every voter's points to every entry) and Votes (one country's points as
+ * a ring of flags, `votes/`). The views are the modal's own; the
  * share image draws the tables with `SummaryStats`, `SplitStats` and
  * `StatsTable` (graphics `StatsElement`).
  */
@@ -109,6 +125,14 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     () => new Set([FinalStatsTab.SUMMARY]),
   );
   const [splitList, setSplitList] = useState<SplitList>('total');
+  const [topList, setTopList] = useState<TopPointsShow>('jury');
+  // Top points: who got the top score, or how many of every score.
+  const [topMode, setTopMode] = useState<'top' | 'all'>('top');
+  // A country picked elsewhere (Top points) for the Votes tab to open on.
+  const [votesFocus, setVotesFocus] = useState<{
+    code: string;
+    token: number;
+  } | null>(null);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isShareModalLoaded, setIsShareModalLoaded] = useState(false);
 
@@ -153,9 +177,43 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     [getPoints],
   );
 
+  const stageVotes = selectedStageId ? predefinedVotes[selectedStageId] : null;
+  const topPoints = useMemo(
+    () =>
+      selectedStage
+        ? buildTopPointsData({
+            stage: selectedStage,
+            ranked: rankings.byTotal,
+            voters: stageVoters,
+            votes: stageVotes,
+          })
+        : null,
+    [selectedStage, rankings.byTotal, stageVoters, stageVotes],
+  );
+  // All scores: one vote at a time (the switch picks it on a split stage).
+  const scoreChannel =
+    topPoints && topPoints.lists.length > 1
+      ? topList
+      : topPoints?.lists[0]?.channel;
+  const scoreTable = useMemo(
+    () =>
+      scoreChannel
+        ? buildScoreTable({
+            ranked: rankings.byTotal,
+            votes: stageVotes,
+            channel: scoreChannel,
+          })
+        : null,
+    [scoreChannel, rankings.byTotal, stageVotes],
+  );
+
   const tabLabels: Record<FinalStatsTab, string> = {
     [FinalStatsTab.SUMMARY]: t('summary'),
     [FinalStatsTab.SPLIT]: t('split'),
+    [FinalStatsTab.TOP_POINTS]:
+      topPoints && topPoints.sharedTop !== null
+        ? t('topPoints.points', { points: topPoints.sharedTop })
+        : t('topPoints.tab'),
     [FinalStatsTab.BREAKDOWN]: t('breakdown'),
     [FinalStatsTab.VOTES]: t('votesTab'),
   };
@@ -176,7 +234,33 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
   const isViewMounted = (tab: FinalStatsTab) =>
     tab === activeTab || visitedTabs.has(tab);
 
+  const openInVotes = (code: string) => {
+    setVotesFocus((focus) => ({ code, token: (focus?.token ?? 0) + 1 }));
+    selectTab(FinalStatsTab.VOTES);
+  };
+
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const tabStep = useFitStep(tabListRef, TAB_STEPS);
+
+  // A strip that scrolls keeps the active tab in sight.
+  useEffect(() => {
+    const list = tabListRef.current;
+    const tab = tabRefs.current[TAB_ORDER.indexOf(activeTab)];
+
+    if (!list || !tab || TAB_STEPS[tabStep].tabs !== 'scroll') return;
+    const left =
+      tab.getBoundingClientRect().left -
+      list.getBoundingClientRect().left +
+      list.scrollLeft;
+    const right = left + tab.offsetWidth;
+
+    if (left < list.scrollLeft) {
+      list.scrollTo({ left: left - 8 });
+    } else if (right > list.scrollLeft + list.clientWidth) {
+      list.scrollTo({ left: right - list.clientWidth + 8 });
+    }
+  }, [activeTab, tabStep]);
   const handleTabKeyDown = (event: React.KeyboardEvent) => {
     const step =
       event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
@@ -268,10 +352,12 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
   const topBar = (
     <header className="dp-stats-head flex items-center gap-2 2cols:gap-3 px-3 py-2.5 2cols:px-4 2cols:py-3">
       <div
+        ref={tabListRef}
         role="tablist"
         aria-label={t('statsViews')}
         onKeyDown={handleTabKeyDown}
-        className="dp-sim-seg flex flex-1 2cols:flex-none 2cols:w-[min(100%,440px)] gap-0.5 rounded-xl p-[3px]"
+        {...fitStepAttributes(TAB_STEPS[tabStep])}
+        className="dp-sim-seg dp-stats-tabs flex flex-1 min-w-0 2cols:flex-none 2cols:w-[min(100%,560px)] gap-0.5 rounded-xl p-[3px]"
       >
         {TAB_ORDER.map((tab, index) => {
           const isOn = tab === activeTab;
@@ -390,6 +476,39 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
                 className="dp-stats-switch dp-stats-split-switch"
               />
             )}
+            {activeTab === FinalStatsTab.TOP_POINTS && (
+              <StatsSegmented
+                value={topMode}
+                options={[
+                  {
+                    value: 'top',
+                    label: tabLabels[FinalStatsTab.TOP_POINTS],
+                  },
+                  { value: 'all', label: t('topPoints.allScores') },
+                ]}
+                onChange={setTopMode}
+                ariaLabel={t('topPoints.mode')}
+                className="dp-stats-mode"
+              />
+            )}
+            {activeTab === FinalStatsTab.TOP_POINTS &&
+              (topPoints?.lists.length ?? 0) > 1 && (
+                <StatsSegmented
+                  value={topList}
+                  options={[
+                    { value: 'jury', label: t('jury') },
+                    { value: 'televote', label: t('televote') },
+                  ]}
+                  onChange={setTopList}
+                  ariaLabel={t('channel')}
+                  // Side by side from 720px, but All scores shows one.
+                  className={
+                    topMode === 'top'
+                      ? 'dp-stats-switch dp-stats-top-switch'
+                      : 'dp-stats-switch'
+                  }
+                />
+              )}
             {/* Spreadsheet export is website-only (no native file download). */}
             {activeTab === FinalStatsTab.BREAKDOWN && !IS_NATIVE_APP && (
               <VoteSpreadsheetButtons
@@ -417,6 +536,20 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
                 />
               </div>
             )}
+            {isViewMounted(FinalStatsTab.TOP_POINTS) && topPoints && (
+              <div className={viewClass(FinalStatsTab.TOP_POINTS)}>
+                <div className={topMode === 'top' ? 'h-full' : 'hidden'}>
+                  <TopPointsView
+                    data={topPoints}
+                    ranked={rankings.byTotal}
+                    voters={stageVoters}
+                    show={topList}
+                    onOpen={openInVotes}
+                  />
+                </div>
+                {topMode === 'all' && <ScoreTableView table={scoreTable} />}
+              </div>
+            )}
             {isViewMounted(FinalStatsTab.VOTES) && (
               <div className={viewClass(FinalStatsTab.VOTES)}>
                 <div className="h-full px-3 2cols:px-4 pb-3 2cols:pb-4">
@@ -425,10 +558,9 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
                     stages={eventStages}
                     ranked={rankings.byTotal}
                     voters={stageVoters}
-                    votes={
-                      selectedStageId ? predefinedVotes[selectedStageId] : null
-                    }
+                    votes={stageVotes}
                     getPoints={getTotalPoints}
+                    focus={votesFocus}
                   />
                 </div>
               </div>

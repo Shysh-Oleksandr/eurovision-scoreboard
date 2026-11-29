@@ -1,6 +1,11 @@
 import { normalizeFontAlias } from './fontAliases';
 import { getThemeForYear } from './themes';
-import { DouzePointsAnimationMode, ThemeSpecifics } from './types';
+import {
+  DouzePointsAnimationMode,
+  FlagShape,
+  LastPointsPosition,
+  ThemeSpecifics,
+} from './types';
 
 import { sanitizeDouzeOptions } from '@/douze/options';
 import { CustomTheme } from '@/types/customTheme';
@@ -8,6 +13,7 @@ import { CustomTheme } from '@/types/customTheme';
 export const DEFAULT_THEME_SPECIFICS: ThemeSpecifics = {
   flagShape: 'big-rectangle',
   pointsContainerShape: 'triangle',
+  lastPointsPosition: 'total',
   boardAnimationMode: 'teleport',
   douzePointsAnimationMode: 'heartsGrid',
   uppercaseEntryName: true,
@@ -19,6 +25,40 @@ export const DEFAULT_THEME_SPECIFICS: ThemeSpecifics = {
 
 const BOARD_ANIMATION_MODES = ['flip', 'teleport'] as const;
 
+/** In the custom-theme editor's order. Mirrored by the backend's THEME_LAST_POINTS_POSITIONS. */
+export const LAST_POINTS_POSITIONS = [
+  'total',
+  'flag',
+  'flagFlip',
+] as const satisfies readonly LastPointsPosition[];
+
+const isLastPointsPosition = (value: unknown): value is LastPointsPosition =>
+  typeof value === 'string' &&
+  (LAST_POINTS_POSITIONS as readonly string[]).includes(value);
+
+/**
+ * Last points can sit over the flag only on square rows with a flag: a pill
+ * row (2026) keeps a column for them beside the total. The theme editor
+ * offers the choice only then.
+ */
+export const canShowLastPointsOverFlag = (
+  flagShape: FlagShape,
+  roundedCountryContainer: boolean,
+) => flagShape !== 'none' && !roundedCountryContainer;
+
+/** Where a row actually shows its last points. */
+export const resolveLastPointsPosition = ({
+  lastPointsPosition,
+  flagShape,
+  roundedCountryContainer,
+}: Pick<
+  ThemeSpecifics,
+  'lastPointsPosition' | 'flagShape' | 'roundedCountryContainer'
+>): LastPointsPosition =>
+  canShowLastPointsOverFlag(flagShape, roundedCountryContainer)
+    ? lastPointsPosition
+    : 'total';
+
 /**
  * Douze animations a theme may use, in the custom-theme editor's order: by
  * the year of the show each recreates (its label's "(ESC 2024)"; a test
@@ -26,6 +66,10 @@ const BOARD_ANIMATION_MODES = ['flip', 'teleport'] as const;
  * THEME_DOUZE_POINTS_ANIMATION_MODES.
  */
 export const DOUZE_POINTS_ANIMATION_MODES = [
+  'year2016',
+  'year2017',
+  'year2018',
+  'year2019',
   'year2021',
   'year2022',
   'parallelograms',
@@ -67,6 +111,10 @@ const sanitizeThemeSpecifics = (
 
   if (specifics.pointsContainerShape) {
     sanitized.pointsContainerShape = specifics.pointsContainerShape;
+  }
+
+  if (isLastPointsPosition(specifics.lastPointsPosition)) {
+    sanitized.lastPointsPosition = specifics.lastPointsPosition;
   }
 
   if (isBoardAnimationMode(specifics.boardAnimationMode)) {
@@ -126,6 +174,7 @@ const mapLegacyCustomThemeSpecifics = (
   return {
     flagShape: customTheme.flagShape,
     pointsContainerShape: customTheme.pointsContainerShape,
+    lastPointsPosition: customTheme.lastPointsPosition,
     boardAnimationMode: customTheme.boardAnimationMode,
     douzePointsAnimationMode: customTheme.douzePointsAnimationMode,
     uppercaseEntryName: customTheme.uppercaseEntryName,

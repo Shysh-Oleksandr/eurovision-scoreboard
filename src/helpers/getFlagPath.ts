@@ -412,6 +412,9 @@ const supportedSquareFlags = [
   'GB-WLS',
 ];
 
+/** Codes in public/flags/ with no square flag in public/flags-shapes/1x1/. */
+const NO_SQUARE_FLAG = ['YU', 'CS', 'WW'];
+
 export const getFlagPath = (
   country: BaseCountry | string,
   shape: FlagShape = 'big-rectangle',
@@ -432,6 +435,16 @@ export const getFlagPath = (
         : minimalSupportedSquareFlags.includes(country.toUpperCase()))
     ) {
       return `/flags-shapes/square/${country.toLowerCase()}.svg`;
+    }
+
+    // Round and square shapes without a minimalistic flag: the country's
+    // square flag (scripts/square-flags.mjs), drawn for 1:1 so emblems near
+    // the hoist stay whole, instead of the rectangle cropped.
+    if (
+      (shape === 'round' || shape === 'round-border' || shape === 'square') &&
+      !NO_SQUARE_FLAG.includes(country.toUpperCase())
+    ) {
+      return `/flags-shapes/1x1/${country.toLowerCase()}.svg`;
     }
 
     return `/flags/${country.toLowerCase()}.svg`;

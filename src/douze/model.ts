@@ -41,6 +41,14 @@ export interface DouzeBox {
   yRh?: number;
   wRh?: number;
   hRh?: number;
+  /**
+   * The box's left edge at a position in the row (row widths from its left
+   * edge, or a part's edge; `align` doesn't apply), its right edge staying
+   * where `x`/`w` put it: the 2017 fill runs from the flag's edge to the
+   * row's end. Without that part on the row, it starts at the row's left
+   * edge.
+   */
+  left?: DouzeX;
 }
 
 /**
@@ -60,6 +68,13 @@ export type DouzeX =
       align?: 'left' | 'centre' | 'right';
       offset?: number;
       offsetRh?: number;
+      /**
+       * A share of the way from `on`'s `at` edge to this part's edge: a
+       * course sampled along a curve stays between the same two parts on
+       * any row (2019's sweep, from the flag's edge to the row's end).
+       */
+      toward?: { on: DouzeAnchor; at?: 'left' | 'centre' | 'right' };
+      share?: number;
     };
 
 export interface DouzeKeyframe {
@@ -286,7 +301,25 @@ export type DouzePainter =
       /** In row heights. */
       width: number;
     }
-  | DouzeWaveFlowPainter;
+  | DouzeWaveFlowPainter
+  | {
+      /**
+       * Glitter: soft round dots scattered over the canvas that twinkle,
+       * seeded, so a held frame matches the playing one (the 2018 fill's
+       * sparkles and the cyan ones round its row). Its rise and fall come
+       * from the layer's opacity.
+       */
+      type: 'glitter';
+      /** Dot colours, cycled (CSS colours or `var(--douze-…)`). */
+      colors: string[];
+      /** Dots per square row height of the canvas. */
+      density: number;
+      /** The largest dot's radius, in row heights; each is 30–100 % of it. */
+      size: number;
+      /** One twinkle, in ms. */
+      twinkleMs: number;
+      seed: number;
+    };
 
 /** The 2022 mesh (see `DouzePainter`). */
 export type DouzeWaveFlowPainter = {

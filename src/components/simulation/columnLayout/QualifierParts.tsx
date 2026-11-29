@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 
 import { CountryQualificationItem } from '../qualification/CountryQualificationItem';
 
-import { mosaicTiles, useFlagMosaic } from './flagMosaic';
+import { mosaicTiles, seamed, useFlagMosaic } from './flagMosaic';
 import Popover from './Popover';
 import { HostingLogo } from './SimHeader';
 import { useSimViewStore } from './simViewStore';
@@ -144,24 +144,6 @@ export const SplitTiles = ({
       ))}
     </div>
   );
-};
-
-/** The dark seam between two flags, as in the split screen's tiles. */
-const SEAM = 2;
-
-/**
- * One axis of a tile, in CSS: its fractions of the box, less half a seam on
- * every side that meets another flag (none along the box's edges).
- */
-const seamed = (start: number, size: number) => {
-  const half = SEAM / 2;
-  const before = start > 0.0001 ? half : 0;
-  const after = start + size < 0.9999 ? half : 0;
-
-  return {
-    start: `calc(${start * 100}% + ${before}px)`,
-    size: `calc(${size * 100}% - ${before + after}px)`,
-  };
 };
 
 /**

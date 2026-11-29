@@ -937,6 +937,21 @@
       "cellSelf": "{country} can’t vote for itself",
       "columnFrom": "Points from {voter}",
       "votesTab": "Votes",
+      "topPoints": {
+        "tab": "Top points",
+        "points": "{points, plural, one {# point} other {# points}}",
+        "noBallots": "No ballots to count: this vote has only its totals.",
+        "rowLabel": "{country}: {count, plural, one {# time} other {# times}}",
+        "open": "Show in Votes",
+        "from": "Given by",
+        "without": "Got none:",
+        "allScores": "All scores",
+        "mode": "Scores shown",
+        "countries": "Countries",
+        "countriesHint": "How many countries gave it points",
+        "allHint": "How many of each score every entry got",
+        "tieNote": "Outlined: where entries level on points were split, first by more countries, then by more of the highest scores"
+      },
       "votes": {
         "received": "Received",
         "given": "Given",
@@ -1238,16 +1253,6 @@
       "failedToLoadContest": "Failed to load contest",
       "contestDeleted": "Contest deleted",
       "deleteFailed": "Couldn’t delete the contest. Try again.",
-      "loadContestOptions": "Load Contest Options",
-      "loadContestDescription": "Choose which parts of the contest you want to load:",
-      "generalInfo": "General Info",
-      "generalInfoDescription": "Name, hosting country, description, year",
-      "setup": "Setup",
-      "setupDescription": "Stages, participants, odds, voting countries",
-      "simulation": "Simulation",
-      "simulationDescription": "Voting progress, points, statistics",
-      "loadContestResults": "Results",
-      "loadContestPresentation": "Presentation",
       "confirmResetContestTitle": "Reset the contest?",
       "confirmResetContestDescription": "This will reset the contest to the last saved version. You will lose all your changes since the last save.",
       "contestReset": "Contest reset successfully!",
@@ -1371,7 +1376,11 @@
         "savedToast": "Saved “{name}”",
         "detailsSavedToast": "Saved the details of “{name}”",
         "menuEditDetails": "Edit details",
-        "menuSaveAsNew": "Save as a new contest"
+        "menuSaveAsNew": "Save as a new contest",
+        "kind": "Real show or fictional",
+        "kindReal": "Real show",
+        "kindFictional": "Fictional",
+        "kindHint": "Optional. Real: a national final or another real show's lineup. Fictional: a fan contest or a made-up lineup. Community can filter by it."
       },
       "saveErrors": {
         "dailyLimit": "You've reached today's limit of {limit} new contests. You can save more tomorrow.",
@@ -1383,7 +1392,40 @@
       "searchCommunity": "Search community contests",
       "saveCurrentContest": "Save current contest",
       "noContestsYet": "Contests you save show up here.",
-      "savedEmpty": "Contests you save from the community show up here."
+      "savedEmpty": "Contests you save from the community show up here.",
+      "kindFilter": {
+        "caption": "Show",
+        "all": "All contests",
+        "real": "Real shows",
+        "fictional": "Fictional"
+      },
+      "loadDialog": {
+        "nStages": "{count, plural, =1 {# stage} other {# stages}}",
+        "howToOpen": "How do you want to open it?",
+        "results": "Show the results",
+        "resultsHint": "The board where the voting stopped",
+        "replay": "Watch the vote again",
+        "replayHint": "The same votes, revealed from the start",
+        "fresh": "Start a new vote",
+        "freshHint": "The same line-up, nothing voted yet",
+        "unsavedChanges": "“{name}” has unsaved changes. Loading replaces them.",
+        "saveFirst": "Save first",
+        "copyInstead": "Copy only some parts into your contest",
+        "openInstead": "Open the whole contest instead",
+        "copyTitle": "Copy into your contest",
+        "copyHint": "Your contest stays open. Only what you tick changes.",
+        "partDetails": "Name and details",
+        "partDetailsHint": "Name, year, hosting country, description",
+        "partLineup": "Line-up and rules",
+        "partLineupHint": "Stages, participants, voters, odds, points",
+        "partVotes": "Votes",
+        "partVotesHint": "Everything voted so far",
+        "partVotesNeedsLineup": "Needs the line-up",
+        "copyAction": "Copy",
+        "copied": "Copied into your contest",
+        "menuCopy": "Copy parts into my contest",
+        "loadFailed": "Couldn’t load the contest. Check your connection and try again."
+      }
     },
     "themes": {
       "title": "Themes",
@@ -1399,7 +1441,6 @@
         "colors": "Colors",
         "sound": "Sound"
       },
-      "stepOf": "Step {current} of {total}",
       "editingColor": "Editing color",
       "baseThemeCascadeHint": "Changing the base theme resets the Visuals options.",
       "makeThemePublic": "Make theme public",
@@ -1500,6 +1541,10 @@
         "juryPointsText": "Jury Points Text",
         "juryLastPointsBg": "Jury Last Points Background",
         "juryLastPointsText": "Jury Last Points Text",
+        "juryReceivedBg": "Jury Background (Received Points)",
+        "juryReceivedText": "Jury Text (Received Points)",
+        "juryReceivedPointsBg": "Jury Points Background (Received Points)",
+        "juryReceivedPointsText": "Jury Points Text (Received Points)",
         "juryPlaceContainerBg": "Jury Place Background",
         "juryPlaceText": "Jury Place Text",
         "douzePointsBg": "Douze Points Background",
@@ -1567,6 +1612,10 @@
         "douzePointsAnimations": {
           "parallelograms": "Parallelograms (ESC 2023)",
           "heartsGrid": "Hearts grid (ESC 2025)",
+          "year2016": "Sparkle sweep (ESC 2016)",
+          "year2017": "Color fill (ESC 2017)",
+          "year2018": "Glitter fill (ESC 2018)",
+          "year2019": "Glow sweep (ESC 2019)",
           "year2021": "Pop-out row (ESC 2021)",
           "year2022": "Sound waves (ESC 2022)",
           "year2023": "Circles and words (ESC 2023)",
@@ -1612,7 +1661,9 @@
             "label": "Points text",
             "flashText": "Flashing text",
             "points": "Gold points",
-            "lines": "Light lines"
+            "lines": "Light lines",
+            "sparkles": "Sparkles",
+            "halo": "Halo"
           },
           "coverFlag": "Hearts over the flag",
           "glow": "Glow strength",
@@ -1624,6 +1675,12 @@
           "curvedEdge": "Curved edge",
           "square": "Square",
           "transparent": "Transparent"
+        },
+        "lastPointsPositions": {
+          "title": "Last points position",
+          "total": "Next to the total",
+          "flag": "Over the flag",
+          "flagFlip": "Over the flag, then flip back"
         },
         "flagShapes": {
           "title": "Flag shape",
@@ -1640,6 +1697,7 @@
         "sameAsInterface": "Use the interface font on the scoreboard too",
         "scoreboardHint": "Applies to the country rows on the scoreboard (including shared images and previews). Headers, controls and menus keep the interface font.",
         "customChip": "Custom",
+        "pickerTitle": "Fonts",
         "pickForUi": "Pick the font for menus, panels and headers (and for the scoreboard rows unless they have their own).",
         "pickForScoreboard": "Pick the font for the country rows on the scoreboard.",
         "tabs": {
@@ -1779,6 +1837,7 @@
     }
   },
   "feedbackInfo": {
+    "title": "Feedback and updates",
     "buttonTooltip": "Feedback & Features",
     "feedback": "Feedback",
     "whatsNew": "What's New",
@@ -2000,7 +2059,7 @@
       },
       "graphics": {
         "title": "Graphics (Beta)",
-        "content": "Open the Graphics widget to make your own images: results cards, top 10s, posters, stats tables and more.<list><item><strong>Start</strong> from a starter, a community design in Explore, or a blank canvas. 'Open in editor' in the share image window also takes the current image into the editor.</item><item><strong>Edit</strong>: add text, images, shapes, flags, scoreboards and stats tables, then move, resize and rotate them. Set the canvas size, background and theme. In Data, choose what the scoreboards show: the live scoreboard, a saved contest, or a manual list.</item><item><strong>Export</strong> the image as PNG or JPEG to download, share or copy.</item><item><strong>Publish</strong> (requires sign-in) as public, listed in Explore, or private, shared by link. You can pick fillable fields so others change just those in a short form before generating the image. Like and save other users' designs to find them in Saved.</item></list>Designs are kept in this browser, so use 'Export (.json)' in My designs to keep a backup."
+        "content": "Open the Graphics widget to make your own images: results cards, top 10s, posters, stats tables and more.<list><item><strong>Start</strong> from a starter, a design from Community, or a blank canvas. 'Open in editor' in the share image window also takes the current image into the editor.</item><item><strong>Edit</strong>: add text, images, shapes, flags, scoreboards and stats tables, then move, resize and rotate them. Set the canvas size, background and theme. In Data, choose what the scoreboards show: the live scoreboard, a saved contest, or a manual list.</item><item><strong>Export</strong> the image as PNG or JPEG to download, share or copy.</item><item><strong>Publish</strong> (requires sign-in) as public, listed in Community, or private, shared by link. You can pick fillable fields so others change just those in a short form before generating the image. Like and save other users' designs to find them in Saved.</item></list>Designs are kept in this browser, so use 'Export (.json)' in Yours to keep a backup."
       },
       "leaderboard": {
         "title": "Global Country Leaderboard",
@@ -2422,11 +2481,6 @@
     },
     "gallery": {
       "title": "Graphics",
-      "tabs": {
-        "myDesigns": "My designs",
-        "explore": "Explore",
-        "saved": "Saved"
-      },
       "newBlank": "New blank design",
       "openInEditor": "Open in editor",
       "duplicate": "Duplicate",
@@ -2441,8 +2495,7 @@
       "use": "Use",
       "empty": {
         "title": "No designs yet",
-        "body": "Start from a starter, a community design or a blank canvas. Designs are kept in this browser.",
-        "explore": "Explore designs"
+        "body": "Start from a starter, a community design or a blank canvas. Designs are kept in this browser."
       },
       "renamePrompt": "Design name",
       "deleteTitle": "Delete “{name}”?",
@@ -2458,7 +2511,7 @@
         "unreadable": "This design can’t be opened in this version of the app.",
         "imported": "Imported “{name}”",
         "importFailed": "That file isn’t a DouzePoints design.",
-        "madePublic": "Now public · listed in Explore",
+        "madePublic": "Now public, listed in Community",
         "madePrivate": "Now private · only you see it"
       },
       "templates": {
@@ -2752,7 +2805,9 @@
       "pickContestHint": "Pick a contest below. Until then the design keeps its current data source.",
       "statsNeedLiveHint": "Data → Live in the editor",
       "sampleHint": "No contest is running, so scoreboards and stats show sample results (Eurovision 2026 Grand Final, made-up votes). Start a contest to use your own.",
-      "participantsHint": "Participants list every country in the contest’s line-up, whatever its stage, A–Z. Live is the contest you’re setting up, countries waiting for the draw included."
+      "participantsHint": "Participants list every country in the contest’s line-up, whatever its stage, A–Z. Live is the contest you’re setting up, countries waiting for the draw included.",
+      "sharedScoreboards": "{count} scoreboards show these same rows. To give one its own countries (a group, a semi-final), select it and choose Own rows under Data.",
+      "ownRowsScoreboards": "{count, plural, =1 {One scoreboard has rows of its own} other {# scoreboards have rows of their own}}, set in its Data section."
     },
     "inspector": {
       "properties": "Properties",
@@ -2945,7 +3000,12 @@
       "data": {
         "change": "Change…",
         "elementsUseDesignData": "Scoreboard and stats elements use the design’s data source.",
-        "nElementsUseThisData": "{count, plural, =1 {# element uses} other {# elements use}} this data."
+        "nElementsUseThisData": "{count, plural, =1 {# element uses} other {# elements use}} this data.",
+        "rowsFrom": "Rows from",
+        "designData": "Design’s data",
+        "ownRows": "Own rows",
+        "sharedWithOthers": "{count, plural, =1 {One other scoreboard shows} other {# other scoreboards show}} the same rows. Choose Own rows to give this one its own countries.",
+        "ownRowsHint": "Only this scoreboard shows these rows. Everything else keeps the design’s data."
       },
       "rowStyle": {
         "rowsFollowTheme": "Rows follow the design theme <b>“{name}”</b>.",
@@ -3081,7 +3141,7 @@
       }
     },
     "sheet": {
-      "explore": "Explore",
+      "community": "Community",
       "close": "Close",
       "inaccessible": "This design uses {name}, which you can’t open.",
       "showingLive": "Showing your live scoreboard instead.",
@@ -3121,12 +3181,12 @@
       "publish": "Publish",
       "update": "Save changes",
       "toast": {
-        "published": "Published · it’s in Explore → Community",
+        "published": "Published, it’s in Community",
         "private": "Published privately · only you see it, share it with its link",
         "failed": "Publishing failed",
         "missingAsset": "An image in this design is no longer in this browser. Replace it and publish again."
       },
-      "visibilityHint": "Public designs are listed in Explore for everyone to use and remix. Private ones show only in your gallery; anyone with the link can still open them.",
+      "visibilityHint": "Public designs are listed in Community for everyone to use and remix. Private ones show only in your gallery; anyone with the link can still open them.",
       "optional": "optional",
       "editFields": "Edit fields",
       "hideFields": "Hide fields"
@@ -3273,5 +3333,213 @@
     "start": "Start {year}",
     "saveAndStart": "Save and start {year}",
     "startFallback": "Start next year"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "rowLabel": "Your calendar",
+    "savedStat": "{count, plural, =1 {# saved} other {# saved}}",
+    "earlier": "Earlier events",
+    "later": "Later events",
+    "emptyRow": "Events you save show up here. Find some in Community.",
+    "card": {
+      "days": "{count, plural, =1 {day} other {days}}",
+      "hours": "{count} h",
+      "minutes": "{count} min",
+      "min": "min",
+      "live": "Live",
+      "today": "Today",
+      "label": "{name}, {when}, {left}"
+    },
+    "when": {
+      "today": "Today, {time}",
+      "tomorrow": "Tomorrow, {time}",
+      "date": "{date}, {time}",
+      "todayNoTime": "Today, no time yet",
+      "tomorrowNoTime": "Tomorrow, no time yet",
+      "dateNoTime": "{date}, no time yet",
+      "startedAt": "Started at {time}",
+      "long": "{date} at {time}",
+      "longOwnZone": "{date} at {time} ({ownTime} in {city})",
+      "longNoTime": "{date}, time not announced yet",
+      "endsAt": "Until {time}"
+    },
+    "left": {
+      "days": "in {count, plural, =1 {# day} other {# days}}",
+      "hours": "in {count, plural, =1 {# hour} other {# hours}}",
+      "minutes": "in {count, plural, =1 {# minute} other {# minutes}}",
+      "live": "Live now",
+      "today": "Today",
+      "ended": "Ended"
+    },
+    "units": {
+      "days": "{count, plural, =1 {day} other {days}}",
+      "hours": "{count, plural, =1 {hour} other {hours}}",
+      "minutes": "{count, plural, =1 {minute} other {minutes}}",
+      "seconds": "{count, plural, =1 {second} other {seconds}}"
+    },
+    "view": {
+      "liveNow": "Live now",
+      "today": "Today",
+      "ended": "This event has ended",
+      "official": "Official",
+      "officialReal": "a real show",
+      "real": "A real show",
+      "fictional": "Fictional",
+      "private": "Private: only people with the link can open it",
+      "addedBy": "Added by <user>@{username}</user>, saved by {count}",
+      "savedBy": "Saved by {count}",
+      "lostOfficial": {
+        "date": "Lost the Official label when its date changed",
+        "lineup": "Lost the Official label when its lineup changed",
+        "private": "Lost the Official label when it became private",
+        "fictional": "Lost the Official label when it became fictional"
+      },
+      "save": "Save",
+      "saved": "Saved",
+      "pin": "Pin to the front",
+      "unpin": "Unpin",
+      "hide": "Hide from my calendar",
+      "unhide": "Show in my calendar",
+      "share": "Share",
+      "more": "More",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "report": "Report",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteTitle": "Delete this event?",
+      "deleteText": "It leaves everyone's calendar, and the link stops working.",
+      "deleted": "Event deleted",
+      "notFound": "This event doesn't exist any more.",
+      "loadFailed": "Couldn't load this event.",
+      "adminOnly": "Only admins see this",
+      "markOfficial": "Mark official",
+      "officialOn": "Official",
+      "pinForEveryone": "Pin for everyone",
+      "officialOnlyReal": "Only real, public events can be official."
+    },
+    "lineup": {
+      "title": "Lineup",
+      "fromContest": "From “{contest}” by @{username}",
+      "entries": "{count, plural, =1 {# entry} other {# entries}}",
+      "qualifiers": "{count, plural, one {+ # qualifier} other {+ # qualifiers}}",
+      "simulate": "Simulate",
+      "simulateHint": "Opens this lineup in the setup.",
+      "gone": "This lineup isn't available any more.",
+      "loading": "Loading the lineup…"
+    },
+    "library": {
+      "searchPlaceholder": "Search events",
+      "searchShort": "Search",
+      "sort": "Sort by",
+      "soonest": "Soonest",
+      "mostSaved": "Most saved",
+      "newest": "Newest",
+      "show": "Show",
+      "allEvents": "All events",
+      "officialOnly": "Official only",
+      "realShows": "Real shows",
+      "fictional": "Fictional",
+      "lostOfficial": "Lost the Official label",
+      "withLineup": "With a lineup",
+      "newEvent": "New event",
+      "upcoming": "{count, plural, =1 {# upcoming event} other {# upcoming events}}",
+      "yoursCount": "{count, plural, =1 {# event} other {# events}}",
+      "ended": "Ended",
+      "pinned": "Pinned",
+      "savedGroup": "Saved",
+      "fromOfficial": "From official events",
+      "hiddenGroup": "Hidden official events",
+      "officialInRow": "Official events in my row",
+      "officialNext": "Next 5",
+      "officialAll": "All",
+      "officialNone": "None",
+      "facts": {
+        "official": "Official",
+        "fictional": "Fictional",
+        "lineup": "Lineup",
+        "saved": "{count} saved",
+        "public": "Public",
+        "private": "Private"
+      },
+      "yoursEmpty": "Events you make show up here: a national final, a song reveal, your fan contest's results show.",
+      "savedEmpty": "Nothing in your calendar yet. Save events from Community and they show up here and in the setup.",
+      "communityEmpty": "No upcoming events here yet.",
+      "searchEmpty": "No events match.",
+      "signInToMake": "Sign in to make your own events and keep your calendar on every device.",
+      "endedNote": "Ended events stay here until you delete them, so you can copy one for next year.",
+      "browseCommunity": "Browse Community"
+    },
+    "form": {
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "previewNote": "How it shows in a calendar. Everyone sees it in their own theme and time.",
+      "name": "Name",
+      "namePlaceholder": "Vidbir 2027: final",
+      "matchesTitle": "Already in Community",
+      "saveThisOne": "Save this one",
+      "savedThisOne": "Saved",
+      "matchesFoot": "Saving one puts it in your calendar without making another copy.",
+      "matchOfficial": "Official, {date}, {count} saved",
+      "matchBy": "{date}, by @{username}, {count} saved",
+      "kind": "What is it",
+      "real": "Real show",
+      "fictional": "Fictional",
+      "kindHint": "Real: a national final, a song reveal, anything that happens on TV or online. Fictional: your fan contest or anything made up.",
+      "flag": "Flag",
+      "image": "Image",
+      "uploadImage": "Upload image",
+      "uploading": "Uploading…",
+      "useFlag": "Use a country flag",
+      "uploadHint": "PNG, JPG, WebP or SVG, up to 500 KB.",
+      "uploadFailed": "Couldn't upload the image.",
+      "country": "Country, optional",
+      "noCountry": "No country",
+      "countryHint": "Which country it's for. It also sets the time zone.",
+      "date": "Date",
+      "time": "Time",
+      "noTime": "Time not announced yet",
+      "timeZone": "Time zone",
+      "timeZoneHint": "Everyone sees it in their own time; for you it's {time}.",
+      "timeZoneHintSame": "Everyone sees it in their own time.",
+      "hasEnd": "Set an end time",
+      "endDate": "Ends on",
+      "endTime": "Ends at",
+      "endHint": "Without one, it shows as live for three hours.",
+      "lineup": "Lineup, optional",
+      "noLineup": "No lineup",
+      "lineupHint": "One of your public contests. People can simulate it from the event.",
+      "noPublicContests": "Save a contest as public to link it here.",
+      "visibility": "Who can see it",
+      "public": "Public",
+      "private": "Private",
+      "publicHint": "Anyone can find a public event in Community and save it.",
+      "privateHint": "Only people with the link can open it.",
+      "cancel": "Cancel",
+      "save": "Save event",
+      "saving": "Saving…",
+      "errorName": "Give the event a name.",
+      "errorDate": "Pick a date.",
+      "errorTime": "Pick a time, or tick “Time not announced yet”.",
+      "errorPast": "That date has already passed.",
+      "errorEnd": "The end must come after the start.",
+      "errorFlag": "Pick a flag or upload an image.",
+      "saveFailed": "Couldn't save the event.",
+      "dailyLimit": "You've made a lot of events today. Try again tomorrow.",
+      "accountLimit": "You've reached the limit of events on one account. Delete some to make new ones.",
+      "created": "Event saved to your calendar",
+      "updated": "Event updated",
+      "officialWarning": "This event is official. Changing its date, time, lineup or visibility removes the label until an admin marks it again.",
+      "signInToCreate": "Sign in to make an event."
+    },
+    "needsConnection": "Saving needs a connection.",
+    "saveFailed": "Couldn't save. Try again.",
+    "settings": {
+      "showRow": "Show the calendar in the setup",
+      "showRowTip": "The row of saved and official events under Themes, Contests and Graphics."
+    },
+    "addEvents": "Find events to add",
+    "addEventFromContest": "Add an event",
+    "contestMustBePublic": "Make the contest public first, so others can simulate it."
   }
 }

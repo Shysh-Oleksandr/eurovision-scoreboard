@@ -4,7 +4,7 @@ import React, { useCallback, useRef, useState } from 'react';
 
 import { ExportEngine, exportNode } from '../export/exportNode';
 
-import { ExportFormat, ExportScale, useEditorStore } from './editorStore';
+import { ExportFormat, useEditorStore } from './editorStore';
 
 import { saveFile, shareFile } from '@/helpers/fileActions';
 import { toast } from '@/helpers/toast';
@@ -15,7 +15,8 @@ export interface ExportResultState {
   width: number;
   height: number;
   format: ExportFormat;
-  scale: ExportScale;
+  /** The scale used: below the one picked when a phone capped the size. */
+  scale: number;
 }
 
 export type ExportStatus =
@@ -81,10 +82,11 @@ export function useEditorExport(
           kind: 'done',
           result: {
             dataUrl: result.dataUrl,
-            width: design.canvas.width * exportScale,
-            height: design.canvas.height * exportScale,
+            // Phones export at a lower scale than asked (exportSize.ts).
+            width: result.width,
+            height: result.height,
             format: exportFormat,
-            scale: exportScale,
+            scale: result.scale,
           },
         });
       } catch (error) {

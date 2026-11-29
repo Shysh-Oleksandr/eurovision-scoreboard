@@ -71,7 +71,7 @@ const TemplatesPanel: React.FC<Props> = ({ onApplied }) => {
         Icon={<Globe className="size-4" />}
         onClick={() => {
           closeEditor();
-          setGalleryOpen(true, 'explore');
+          setGalleryOpen(true, 'community');
         }}
       >
         {t('browseCommunity')}

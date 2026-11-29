@@ -14,6 +14,8 @@
  * docs/plans/graphics-poc-results.md.
  */
 
+import { cappedExportScale } from './exportSize';
+
 import { noteCrumb } from '@/native/crashWatch/crumbs';
 import { IS_NATIVE_APP } from '@/native/platform';
 
@@ -37,6 +39,8 @@ export interface ExportResult {
   dataUrl: string;
   width: number;
   height: number;
+  /** The scale used: the one asked for, or less on a phone (./exportSize.ts). */
+  scale: number;
   engine: ExportEngine;
   /** Verified retries (snapdom `image-fallback` → one re-capture). */
   retries: number;
@@ -257,8 +261,8 @@ async function captureHtmlToImage(
   const canvas: HTMLCanvasElement = await toCanvas(node, {
     width,
     height,
-    canvasWidth: width * scale,
-    canvasHeight: height * scale,
+    canvasWidth: Math.round(width * scale),
+    canvasHeight: Math.round(height * scale),
     pixelRatio: 1,
     style: { transform: 'none' },
     includeQueryParams: true,
@@ -328,7 +332,7 @@ export async function exportNode(
   const {
     width,
     height,
-    scale = 1,
+    scale: requestedScale = 1,
     format = 'png',
     quality = 0.92,
     engine = DEFAULT_ENGINE,
@@ -336,9 +340,14 @@ export async function exportNode(
   } = options;
   const warnings: string[] = [];
   const t0 = performance.now();
+  const scale = cappedExportScale(width, height, requestedScale);
 
   // The apps' crash reports (an export is the most memory a page asks for).
-  noteCrumb(`export:${width}x${height}@${scale}`);
+  noteCrumb(
+    `export:${width}x${height}@${scale}${
+      scale !== requestedScale ? ` (asked ${requestedScale})` : ''
+    }`,
+  );
 
   const restore = await inlineResources(node, warnings);
 
@@ -374,6 +383,7 @@ export async function exportNode(
       dataUrl,
       width: canvas.width,
       height: canvas.height,
+      scale,
       engine: usedEngine,
       retries: capture.retries,
       usedFallback,

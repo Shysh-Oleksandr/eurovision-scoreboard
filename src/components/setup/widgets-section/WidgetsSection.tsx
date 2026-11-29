@@ -7,6 +7,8 @@ import ThemesWidget from './custom-themes/ThemesWidget';
 import GraphicsWidget from './graphics/GraphicsWidget';
 
 import { useMyProfileSummaryQuery } from '@/api/profiles';
+import CalendarHost from '@/calendar/components/CalendarHost';
+import CalendarRow from '@/calendar/components/CalendarRow';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -20,7 +22,8 @@ const LIBRARY_STEPS = [{ icons: 'inline' }, { icons: 'top' }] as const;
 /**
  * Widget row: the three content libraries (themes, contests, graphics) with
  * live counts for signed-in users; signed out they show just their names.
- * Profile lives in the header cluster.
+ * Profile lives in the header cluster. Under it, the Calendar row
+ * (`.scratch/calendar/spec.md`).
  */
 const WidgetsSection = () => {
   const t = useTranslations('widgets');
@@ -36,53 +39,57 @@ const WidgetsSection = () => {
     : undefined;
 
   return (
-    <div
-      ref={rowRef}
-      className="dp-lib-row grid grid-cols-3 gap-2 w-full"
-      {...fitStepAttributes(LIBRARY_STEPS[step])}
-    >
-      <ThemesWidget
-        statLoading={statLoading}
-        stat={
-          summary
-            ? `${themesFirst}, ${t('themes.savedCount', {
-                count: summary.savedThemesCount,
-              })}`
-            : undefined
-        }
-        shortStat={themesFirst}
-      />
-      <ContestsWidget
-        statLoading={statLoading}
-        stat={
-          summary
-            ? `${t('contests.privateCount', {
-                count: summary.privateContestsCount,
-              })}, ${t('contests.publicCount', {
-                count: summary.publicContestsCount,
-              })}`
-            : undefined
-        }
-        // Phones: one number, all of the user's contests.
-        shortStat={
-          summary
-            ? t('contests.totalCount', {
-                count:
-                  summary.privateContestsCount + summary.publicContestsCount,
-              })
-            : undefined
-        }
-      />
-      <GraphicsWidget
-        signedIn={!!user}
-        statLoading={statLoading}
-        cloudStat={
-          summary && summary.savedDesignsCount !== undefined
-            ? t('graphics.savedCount', { count: summary.savedDesignsCount })
-            : undefined
-        }
-      />
-    </div>
+    <>
+      <div
+        ref={rowRef}
+        className="dp-lib-row grid grid-cols-3 gap-2 w-full"
+        {...fitStepAttributes(LIBRARY_STEPS[step])}
+      >
+        <ThemesWidget
+          statLoading={statLoading}
+          stat={
+            summary
+              ? `${themesFirst}, ${t('themes.savedCount', {
+                  count: summary.savedThemesCount,
+                })}`
+              : undefined
+          }
+          shortStat={themesFirst}
+        />
+        <ContestsWidget
+          statLoading={statLoading}
+          stat={
+            summary
+              ? `${t('contests.privateCount', {
+                  count: summary.privateContestsCount,
+                })}, ${t('contests.publicCount', {
+                  count: summary.publicContestsCount,
+                })}`
+              : undefined
+          }
+          // Phones: one number, all of the user's contests.
+          shortStat={
+            summary
+              ? t('contests.totalCount', {
+                  count:
+                    summary.privateContestsCount + summary.publicContestsCount,
+                })
+              : undefined
+          }
+        />
+        <GraphicsWidget
+          signedIn={!!user}
+          statLoading={statLoading}
+          cloudStat={
+            summary && summary.savedDesignsCount !== undefined
+              ? t('graphics.savedCount', { count: summary.savedDesignsCount })
+              : undefined
+          }
+        />
+      </div>
+      <CalendarRow />
+      <CalendarHost />
+    </>
   );
 };
 

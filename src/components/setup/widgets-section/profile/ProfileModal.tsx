@@ -246,6 +246,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      // Reopened, the lists are where they were left (filters, page, scroll).
+      keepMounted
+      rememberScroll
       containerClassName={
         isAuthenticated ? PROFILE_MODAL_CONTAINER : '!w-[min(100%,750px)]'
       }

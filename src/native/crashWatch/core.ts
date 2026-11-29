@@ -103,11 +103,17 @@ export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
  * ended cleanly or there's no native evidence of a crash. A renderer killed
  * in the background is Android freeing memory, not a crash.
  * `sameWebView`: this page load found the previous one's sessionStorage.
+ * `bundle`: this page's live-update bundle. The same WebView on another
+ * bundle is a live-update switch (`CapacitorUpdater.set()` reloads the
+ * WebView without a `pagehide` the record sees), not a crash: a dead web
+ * content process is reloaded into the bundle it was running. Those
+ * switches were 316 of the 397 iOS crash reports, 2026-11-17 to 11-29.
  */
 export function assessPreviousSession(
   previous: SessionRecord | null,
   exit: LastExit,
   sameWebView: boolean,
+  bundle?: string,
 ): string | null {
   const { renderer } = exit;
 
@@ -120,7 +126,11 @@ export function assessPreviousSession(
   }
 
   if (previous?.state !== 'visible') return null;
-  if (sameWebView) return 'App crash: web content process ended on screen';
+  if (sameWebView) {
+    if (bundle !== undefined && previous.bundle !== bundle) return null;
+
+    return 'App crash: web content process ended on screen';
+  }
   if (exit.foreground === true) return 'App crash: app ended on screen';
 
   return null;

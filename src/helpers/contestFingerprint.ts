@@ -88,6 +88,19 @@ export const markContestSetupClean = (): void => {
 };
 
 /**
+ * Whether the open saved contest has setup changes it wasn't saved with: the
+ * same test as `useContestDirtyState`, read once (no subscription).
+ */
+export const isOpenContestDirty = (): boolean => {
+  const { activeContest, loadedContestFingerprint } =
+    useGeneralStore.getState();
+
+  if (!activeContest || !loadedContestFingerprint) return false;
+
+  return computeCurrentSetupFingerprint() !== loadedContestFingerprint;
+};
+
+/**
  * After a details-only save of the loaded contest (name, year, host,
  * description; no snapshot): move those fields of the saved baseline to their
  * new values, so "Unsaved changes" keeps tracking the setup edits that were

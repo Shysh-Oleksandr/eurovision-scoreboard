@@ -10,11 +10,21 @@ export type FlagShape =
   | 'round'
   | 'round-border'
   | 'none';
+/**
+ * Where a row shows the points it was just given: in a box beside the total,
+ * or in a box over the flag (ESC 2016–2019). `flagFlip` covers the flag,
+ * then flips back to it after about a second (ESC 2017).
+ */
+export type LastPointsPosition = 'total' | 'flag' | 'flagFlip';
 export type BoardAnimationMode = 'flip' | 'teleport';
 /** `year2021` and later year modes are played from specs in src/douze/. */
 export type DouzePointsAnimationMode =
   | 'parallelograms'
   | 'heartsGrid'
+  | 'year2016'
+  | 'year2017'
+  | 'year2018'
+  | 'year2019'
   | 'year2021'
   | 'year2022'
   | 'year2023'
@@ -24,6 +34,8 @@ export type DouzePointsAnimationMode =
 export interface ThemeSpecifics {
   flagShape: FlagShape;
   pointsContainerShape: PointsContainerShape;
+  /** Square rows with a flag only; others keep the box beside the total (`resolveLastPointsPosition`). */
+  lastPointsPosition: LastPointsPosition;
   boardAnimationMode: BoardAnimationMode;
   douzePointsAnimationMode: DouzePointsAnimationMode;
   uppercaseEntryName: boolean;
@@ -68,6 +80,14 @@ export interface ThemeColors {
     juryPointsText: string;
     juryLastPointsBg: string;
     juryLastPointsText: string;
+    /**
+     * A row holding points from the current jury (ESC 2016–2019 light
+     * them up). The other themes repeat their plain jury colours.
+     */
+    juryReceivedBg: string;
+    juryReceivedText: string;
+    juryReceivedPointsBg: string;
+    juryReceivedPointsText: string;
     juryPlaceContainerBg: string;
     juryPlaceText: string;
 

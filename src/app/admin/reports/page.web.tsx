@@ -24,6 +24,7 @@ const TYPE_LABELS: Record<ReportTargetType, string> = {
   design: 'Design',
   font: 'Font',
   profile: 'User',
+  event: 'Calendar event',
 };
 
 /** Share-link query key per type; fonts have no page of their own. */
@@ -32,6 +33,7 @@ const LINK_PARAM: Partial<Record<ReportTargetType, string>> = {
   contest: 'contest',
   design: 'design',
   profile: 'profile',
+  event: 'event',
 };
 
 const formatDate = (iso?: string) =>

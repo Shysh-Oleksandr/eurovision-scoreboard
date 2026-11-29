@@ -10,7 +10,7 @@ to `douze-points-backend/`.
 
 ## 1. Reports
 
-Users can report themes, contests, designs, fonts and profiles.
+Users can report themes, contests, designs, fonts, calendar events and profiles.
 
 - **Opening the dialog.** Any component calls
   `openReportDialog({ type, id, name, creator })`
@@ -120,6 +120,8 @@ same local cleanup as logout (`clearSignedInState`).
      `forkedFromUserId` is cleared on forks);
    - contests (snapshots, logos, groups, pins, likes and saves);
    - designs (uploads, likes, saves, duplicate markers, remix provenance);
+   - calendar events (everyone's saves of them, and the user's saves of
+     other events with their counts decremented; [calendar.md](calendar.md));
    - custom entries and their groups (flags no other entry uses), then the
      flags uploaded for contests' own country flags (`EntryFlagsService`,
      [entry-overrides.md](entry-overrides.md) §5).

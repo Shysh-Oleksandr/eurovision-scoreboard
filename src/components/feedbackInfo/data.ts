@@ -413,6 +413,11 @@ const OLD_WHATS_NEW = [
 
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
+    date: '2026-11-29',
+    title:
+      '<list><item>Added four more douze points animations: ESC 2016 (sparkle sweep), ESC 2017 (colour fill), ESC 2018 (glitter fill) and ESC 2019 (glow sweep), each in its year’s theme. In these themes the last points show over the flag, like in the broadcast. Custom themes can use both, in the theme editor’s Visuals tab</item><item>Added the Calendar: count down to national finals, song reveals and fan contests. Save events from Community or make your own, and simulate an event’s lineup in one tap. Your saved and official events show in the setup, under Themes, Contests and Graphics</item><item>Winter effects are back: snow falls over the app and settles on panels and buttons, from 1 December until spring. Turn them on or off, or choose only the falling snow, in Settings → Effects & motion</item><item>Added a Top points tab to the stats: who got the 12 points from the juries and from the televote. Switch to "All scores" to see how many of each score every entry got</item><item>Ties are now broken the official way: after the televote, the entry with points from more countries goes first, then the one with more 12s, 10s and so on</item><item>Load a contest in one tap. If it has votes, choose to show the results, watch the vote again or start a new vote. To take only some parts, choose "Copy parts into my contest" in its menu</item><item>Mark your contest as a real show or fictional, and filter Community contests by it</item><item>Give each scoreboard in a design its own countries (e.g., four quarter-finals in one image): select it and choose "Own rows" under Data. Graphics now has Yours, Saved and Community, like the libraries</item><item>In the lowest-to-highest televote reveal, the voter’s window shows the flags still waiting for their points. A jury that gives the 12 stays on screen until the animation ends</item><item>In the ESC Asia winner reveal, a country that can’t win shows the points it got from the audience</item><item>Round and square flags are drawn square, so emblems like Malta’s cross are no longer cut in half</item><item>Bug fixes & small improvements</item></list>',
+  },
+  {
     date: '2026-11-24',
     title:
       '<list><item>Added a Votes tab to the stats: pick a country and see its points as a ring of flags, received or given</item><item>Redesigned the contest and theme pickers in the setup: Latest, a tab for each series and a year grid, plus search and Quick select. Default themes show a preview of their background</item></list>',
@@ -585,9 +590,5 @@ export const UPCOMING_FEATURES: UpdateItem[] = [
   {
     approximateDates: { start: '2026-10-10', end: '2026-10-18' },
     title: 'Graphics improvements',
-  },
-  {
-    approximateDates: { start: '2026-07-12', end: '2026-07-13' },
-    title: 'Redesign some parts of the app',
   },
 ];

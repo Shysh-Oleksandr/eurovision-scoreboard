@@ -3405,6 +3405,44 @@ html .dp-toast-out {
     font-weight: 600;
   }
 
+  /* --- Load contest dialog (LoadContestModal): each way to open the
+     contest, and each part to copy, is a whole row with its radio or
+     checkbox. The picked row gets the selection ring, as a picker tile. --- */
+  .dp-load-row {
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid var(--hair);
+    transition: background 0.14s, box-shadow 0.14s;
+  }
+
+  .dp-load-row:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-load-row:not(.is-disabled):hover {
+    background: rgb(255 255 255 / 11%);
+  }
+
+  .dp-load-row.is-on {
+    background: var(--p-750);
+    border-color: transparent;
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .dp-load-row.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .dp-load-radio {
+    border: 1.5px solid var(--ink-40);
+    transition: border-color 0.13s, border-width 0.13s;
+  }
+
+  .dp-load-row.is-on .dp-load-radio {
+    border: 5px solid var(--accent);
+  }
+
   .dp-choice {
     background: rgb(255 255 255 / 6%);
     border: 1px solid var(--hair-2);
@@ -3891,6 +3929,18 @@ html .dp-toast-out {
     animation: dp-sim-tile-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
+  /* The televote reveal's waiting flags (WaitingFlagsMosaic): the rest glide
+     into the new mosaic while the flag that got its points fades out. */
+  .dp-sim-tile-glide {
+    transition-property: left, top, width, height;
+    transition-duration: 0.45s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dp-sim-tile-out {
+    animation: dp-sim-tile-out 0.36s ease-in forwards;
+  }
+
   .dp-sim-chip {
     box-shadow: 0 0 0 1px rgb(255 255 255 / 20%);
   }
@@ -3984,6 +4034,13 @@ html .dp-toast-out {
     }
   }
 
+  @keyframes dp-sim-tile-out {
+    to {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+
   @keyframes dp-sim-flag-in {
     from {
       opacity: 0;
@@ -4019,6 +4076,15 @@ html .dp-toast-out {
       visibility: hidden;
     }
 
+    .dp-sim-tile-glide {
+      transition: none;
+    }
+
+    .dp-sim-tile-out {
+      animation: none;
+      visibility: hidden;
+    }
+
     .dp-sim-sheet,
     .dp-sim-sheet-body,
     .dp-sim-col,
@@ -4041,6 +4107,157 @@ html .dp-toast-out {
   .dp-lib-foot {
     background: var(--p-900);
     border-top: 1px solid var(--hair);
+  }
+
+  /* ---------- Modal frame (common/Modal/FramedModal.tsx) ----------
+     The libraries' frame for any modal: a flat --p-950 surface, the title
+     with its tabs as the segmented well and × in the header, no Close bar.
+     The header's row is fitted (useFitStep, data-layout / data-tabs):
+     - data-mode='bar' (places): the tabs beside the title, else in the
+       bottom bar (.dp-frame-foot), where phones always have them;
+     - data-mode='stack' (sections, the modal has its own footer): the tabs
+       beside the title, else on a row of their own under it (always on
+       phones), then with less padding. */
+  .dp-frame-surface {
+    background: var(--p-950);
+    border: 1px solid var(--hair-2);
+  }
+
+  .dp-frame-head {
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .dp-frame-foot {
+    background: var(--p-900);
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-frame-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 16px;
+    min-height: 56px;
+  }
+
+  .dp-frame-title {
+    order: 1;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 0;
+  }
+
+  .dp-frame-title > * {
+    flex: none;
+  }
+
+  /* Titles never truncate to a stub: two balanced lines first. */
+  .dp-frame-title > .dp-frame-h {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .dp-frame-close {
+    order: 2;
+    margin-left: auto;
+  }
+
+  /* Stacked: the tabs share a row of their own, each sized to its label. */
+  .dp-frame-tabs {
+    display: flex;
+    order: 3;
+    flex: 1 1 100%;
+    margin: 0 6px 10px 0;
+  }
+
+  .dp-frame-tabs > [role='tab'] {
+    flex: 1 1 auto;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .dp-frame-row[data-tabs='tight'] .dp-frame-tabs > [role='tab'] {
+    padding: 0 7px;
+  }
+
+  .dp-frame-row[data-fit-measuring] .dp-frame-tabs > [role='tab'] {
+    flex: none;
+  }
+
+  /* A near fit counts as overflow: useFitStep forgives 4px, and the
+     labels would truncate to share them. */
+  .dp-frame-row[data-fit-measuring] .dp-frame-tabs::after {
+    content: '';
+    flex: none;
+    width: 16px;
+  }
+
+  /* Places live in the bottom bar unless they fit beside the title. */
+  .dp-frame-row[data-mode='bar'] .dp-frame-tabs {
+    display: none;
+  }
+
+  @media (width >= 576px) {
+    .dp-frame-row {
+      min-height: 66px;
+    }
+
+    .dp-frame-tabs {
+      margin-right: 10px;
+    }
+
+    .dp-frame-tabs > [role='tab'] {
+      height: 36px;
+      padding: 0 16px;
+      font-size: 13.5px;
+    }
+
+    .dp-frame-row[data-layout='row'] {
+      flex-wrap: nowrap;
+    }
+
+    .dp-frame-row[data-layout='row'] .dp-frame-title {
+      flex: 0 1 auto;
+    }
+
+    .dp-frame-row[data-layout='row'] .dp-frame-h {
+      display: block;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .dp-frame-row[data-layout='row'] .dp-frame-tabs {
+      order: 2;
+      flex: none;
+      margin: 0;
+    }
+
+    .dp-frame-row[data-mode='bar'][data-layout='row'] .dp-frame-tabs {
+      display: flex;
+    }
+
+    .dp-frame-row[data-layout='row'] .dp-frame-tabs > [role='tab'] {
+      flex: none;
+    }
+
+    .dp-frame-row[data-layout='row'] .dp-frame-close {
+      order: 3;
+    }
+
+    .dp-frame-row[data-fit-measuring] .dp-frame-title,
+    .dp-frame-row[data-fit-measuring] .dp-frame-h {
+      flex: none;
+    }
   }
 
   /* Search: a recessed frame; the focus ring goes on the frame. */
@@ -5243,6 +5460,28 @@ html .dp-toast-out {
     border-bottom: 1px solid var(--hair);
   }
 
+  /* The views (useFitStep): every tab stretched, then tighter tabs, then a
+     strip that scrolls. Measuring gives each tab its natural width. */
+  .dp-stats-tabs[data-fit-measuring] > [role='tab'],
+  .dp-stats-tabs[data-tabs='scroll'] > [role='tab'] {
+    flex: none;
+  }
+
+  .dp-stats-tabs:is([data-tabs='tight'], [data-tabs='scroll'])
+    > [role='tab'] {
+    padding-inline: 7px;
+    font-size: 13.5px;
+  }
+
+  .dp-stats-tabs[data-tabs='scroll'] {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dp-stats-tabs[data-tabs='scroll']::-webkit-scrollbar {
+    display: none;
+  }
+
   .dp-stats-foot {
     background: var(--p-950);
     border-top: 1px solid var(--hair);
@@ -5266,7 +5505,7 @@ html .dp-toast-out {
   }
 
   .dp-stats-controls[data-fit-measuring]
-    > :is(.dp-stats-stage, .dp-stats-switch, .dp-stats-export) {
+    > :is(.dp-stats-stage, .dp-stats-mode, .dp-stats-switch, .dp-stats-export) {
     flex: none;
   }
 
@@ -5707,6 +5946,263 @@ html .dp-toast-out {
 
     .dp-stats-sub {
       display: none;
+    }
+  }
+
+  /* ---------- Stats modal: Top points (TopPointsView) ----------
+     Who got the top score and from whom: jury and televote side by side
+     (one, by the switch, below 720px). A row is the count (once per
+     group), the entry, and its givers as flag chips; names on the chips
+     from 560px, codes below. The entry beside its givers once the column
+     is wide enough, under it before. */
+  .dp-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    column-gap: 32px;
+    min-height: 100%;
+  }
+
+  .dp-top-col {
+    container: dp-top-col / inline-size;
+    min-width: 0;
+  }
+
+  .dp-top-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 14px 8px;
+    background: var(--p-950);
+    border-bottom: 1px solid var(--hair-2);
+    color: var(--ink-70);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .dp-top-head-top {
+    color: var(--ink-55);
+    font-weight: 600;
+  }
+
+  .dp-top-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dp-top-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 10px;
+    padding: 9px 14px 11px 10px;
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-top-row:first-child {
+    border-top: 0;
+  }
+
+  /* A new count: a stronger rule above the group. */
+  .dp-top-row[data-group-start]:not(:first-child) {
+    border-top-color: var(--hair-2);
+  }
+
+  .dp-top-count {
+    grid-row: span 2;
+    padding-top: 5px;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-top-who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 28px;
+    border-radius: 6px;
+    text-align: left;
+  }
+
+  .dp-top-who:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .dp-top-who:hover .dp-stats-name {
+      text-decoration: underline;
+      text-decoration-color: var(--ink-55);
+      text-underline-offset: 3px;
+    }
+  }
+
+  .dp-top-who.is-hl .dp-stats-name {
+    color: color-mix(in oklch, var(--accent) 70%, white);
+  }
+
+  .dp-top-givers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dp-top-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 9px 0 5px;
+    border-radius: 7px;
+    background: rgb(255 255 255 / 6%);
+    color: var(--ink-70);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .dp-top-chip.is-hl {
+    background: color-mix(in oklch, var(--accent) 30%, transparent);
+    color: var(--ink);
+  }
+
+  .dp-top-chip-code {
+    display: none;
+  }
+
+  .dp-top-times {
+    color: var(--ink-55);
+    font-size: 12px;
+  }
+
+  .dp-top-note,
+  .dp-top-without {
+    margin: 0;
+    padding: 12px 14px 14px 50px;
+    color: var(--ink-55);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .dp-top-note {
+    padding-left: 14px;
+  }
+
+  .dp-top-without {
+    border-top: 1px solid var(--hair-2);
+  }
+
+  .dp-top-without-label {
+    color: var(--ink-70);
+    font-weight: 700;
+  }
+
+  /* All scores (ScoreTableView): the Breakdown's matrix with score columns
+     (12, 10 … 1) after a "Countries" column; outlined cells split a tie. */
+  .dp-stats-table .dp-stats-scores-value {
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+
+  .dp-stats-table .dp-stats-scores-value.is-top {
+    color: color-mix(in oklch, var(--accent) 70%, white);
+  }
+
+  .dp-stats-table .dp-stats-scores-voters {
+    width: 76px;
+    min-width: 76px;
+    padding-inline: 6px;
+    box-shadow: inset -1px 0 0 var(--hair-2);
+    text-align: center;
+  }
+
+  .dp-stats-table thead .dp-stats-scores-voters {
+    vertical-align: middle;
+    white-space: normal;
+  }
+
+  .dp-stats-scores td.is-decider {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) {
+    .dp-stats-scores tbody tr:hover > :is(th, td) {
+      box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 5%);
+    }
+
+    .dp-stats-scores tbody tr:hover > .dp-stats-rowhead,
+    .dp-stats-scores tbody tr:hover > .dp-stats-scores-voters {
+      box-shadow: inset -1px 0 0 var(--hair-2),
+        inset 0 0 0 100vmax rgb(255 255 255 / 5%);
+    }
+  }
+
+  @container dp-top-col (width >= 520px) {
+    .dp-top-row {
+      grid-template-columns: 30px 150px minmax(0, 1fr);
+    }
+
+    .dp-top-count {
+      grid-row: auto;
+    }
+  }
+
+  @container dp-stats (width >= 720px) {
+    /* Beats the switch's own `flex` utility. */
+    .dp-stats-controls > .dp-stats-top-switch {
+      display: none;
+    }
+
+    .dp-top[data-cols='2'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container dp-stats (width < 720px) {
+    .dp-top[data-show='jury'] > [data-g='televote'],
+    .dp-top[data-show='televote'] > [data-g='jury'] {
+      display: none;
+    }
+  }
+
+  @container dp-stats (width < 560px) {
+    .dp-top-row {
+      padding-right: 10px;
+    }
+
+    .dp-top-chip {
+      padding-right: 8px;
+    }
+
+    .dp-top-chip-name {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .dp-top-chip-code {
+      display: inline;
     }
   }
 
@@ -7588,6 +8084,377 @@ html .dp-toast-out {
     .dp-profile-note {
       margin-top: 10px;
     }
+  }
+
+
+  /* ---------- Calendar (.scratch/calendar/spec.md) ----------
+     The setup's row: the Calendar library tile, then event cards that
+     scroll sideways. Cards are the library buttons' quiet tile; the box on
+     the right counts down like the board's points box. */
+  .dp-cal-row {
+    position: relative;
+    display: flex;
+  }
+
+  .dp-cal-scroll {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+    margin: -2px;
+    padding: 2px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  .dp-cal-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dp-cal-scroll[data-fade-end] {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+  }
+
+  .dp-cal-scroll[data-fade-start] {
+    mask-image: linear-gradient(90deg, transparent, #000 44px);
+  }
+
+  .dp-cal-scroll[data-fade-start][data-fade-end] {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 44px,
+      #000 calc(100% - 44px),
+      transparent
+    );
+  }
+
+  /* Phones: edge to edge, so the next card peeks in at the screen's edge. */
+  @media (width < 576px) {
+    .dp-cal-scroll {
+      margin: -2px -12.25px;
+      padding: 2px 12.25px;
+    }
+
+    .dp-cal-scroll[data-fade-start],
+    .dp-cal-scroll[data-fade-end],
+    .dp-cal-scroll[data-fade-start][data-fade-end] {
+      mask-image: none;
+    }
+  }
+
+  /* ‹ › only for a mouse; touch and trackpads just scroll. */
+  .dp-cal-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
+    border: 1px solid var(--hair-2);
+    border-radius: 999px;
+    background: var(--p-750);
+    color: var(--ink);
+    transition: opacity 0.15s;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (width >= 576px) {
+    .dp-cal-nav {
+      display: grid;
+    }
+  }
+
+  .dp-cal-nav[data-side='start'] {
+    left: -6px;
+  }
+
+  .dp-cal-nav[data-side='end'] {
+    right: -6px;
+  }
+
+  .dp-cal-nav[aria-hidden='true'] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dp-cal-tile,
+  .dp-cal-card {
+    flex: none;
+    height: 64px;
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 6%);
+    transition: background 0.14s, transform 0.14s;
+  }
+
+  .dp-cal-tile:hover,
+  .dp-cal-card:hover {
+    background: rgb(255 255 255 / 11%);
+  }
+
+  .dp-cal-tile:active,
+  .dp-cal-card:active {
+    transform: scale(0.985);
+  }
+
+  .dp-cal-tile:focus-visible,
+  .dp-cal-card:focus-visible,
+  .dp-cal-nav:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-cal-card {
+    display: flex;
+    align-items: stretch;
+    width: 236px;
+    overflow: hidden;
+    text-align: left;
+  }
+
+  @media (width >= 576px) {
+    .dp-cal-tile,
+    .dp-cal-card {
+      height: 68px;
+    }
+
+    .dp-cal-card {
+      width: 280px;
+    }
+  }
+
+  .dp-cal-name {
+    display: -webkit-box;
+    overflow: hidden;
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .dp-cal-count {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    border-left: 1px solid var(--hair);
+    background: rgb(0 0 0 / 16%);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width >= 576px) {
+    .dp-cal-count {
+      width: 62px;
+    }
+  }
+
+  .dp-cal-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    animation: dp-cal-pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes dp-cal-pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-cal-live-dot {
+      animation: none;
+    }
+  }
+
+  /* An event: the flag window over a flat caption bar (the spokesperson
+     window's idea), then the countdown, the one loud thing. */
+  .dp-cal-window {
+    position: relative;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .dp-cal-window > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .dp-cal-caption {
+    border-bottom: 1px solid var(--hair);
+    background: var(--p-900);
+  }
+
+  .dp-cal-digit {
+    position: relative;
+    display: inline-block;
+    height: 1.06em;
+    overflow: hidden;
+  }
+
+  .dp-cal-digit > span {
+    display: block;
+  }
+
+  .dp-cal-digit > span[data-roll='out'] {
+    position: absolute;
+    inset: 0 0 auto;
+    animation: dp-cal-roll-out 0.34s cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
+  }
+
+  .dp-cal-digit > span[data-roll='in'] {
+    animation: dp-cal-roll-in 0.34s cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
+
+  @keyframes dp-cal-roll-out {
+    to {
+      opacity: 0;
+      filter: blur(1.5px);
+      transform: translateY(-62%);
+    }
+  }
+
+  @keyframes dp-cal-roll-in {
+    from {
+      opacity: 0;
+      filter: blur(1.5px);
+      transform: translateY(62%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-cal-digit > span[data-roll='in'] {
+      animation: none;
+    }
+
+    .dp-cal-digit > span[data-roll='out'] {
+      display: none;
+    }
+  }
+
+  .dp-cal-admin {
+    border: 1px dashed var(--hair-2);
+    border-radius: 12px;
+  }
+
+  /* The library's agenda: months over flat groups of rows. */
+  .dp-cal-group {
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    background: var(--p-900);
+  }
+
+  .dp-cal-group > * + * {
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-cal-agenda-row:hover {
+    background: rgb(255 255 255 / 3.5%);
+  }
+
+  .dp-cal-agenda-row > button:first-child:focus-visible {
+    border-radius: 12px;
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .dp-cal-toggle {
+    border: 1px solid var(--hair);
+    background: rgb(255 255 255 / 6%);
+    color: var(--ink-70);
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-cal-toggle:hover:not(:disabled) {
+    background: rgb(255 255 255 / 11%);
+    color: var(--ink);
+  }
+
+  .dp-cal-toggle[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--p-750);
+    color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .dp-cal-toggle.is-quiet {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  /* The form: the event as the row will draw it, in a dark well. */
+  .dp-cal-preview {
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    background: rgb(0 0 0 / 25%);
+  }
+
+  .dp-cal-field {
+    border: 1px solid var(--hair-2);
+    border-radius: 12px;
+    background: rgb(0 0 0 / 28%);
+  }
+
+  .dp-cal-field:focus-within {
+    border-color: transparent;
+    outline: 2px solid var(--accent);
+  }
+
+  /* Native date and time pickers: a light icon at the ink's quiet tone. */
+  .dp-cal-field input {
+    color-scheme: dark;
+  }
+
+  .dp-cal-field input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
+  }
+
+  .dp-cal-field input::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+
+  /* The row's last tile: a quiet way to find more events. */
+  .dp-cal-add {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 64px;
+    border: 1px dashed var(--hair-2);
+    border-radius: 12px;
+    color: var(--ink-55);
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-cal-add:hover {
+    background: rgb(255 255 255 / 6%);
+    color: var(--ink);
+  }
+
+  .dp-cal-add:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (width >= 576px) {
+    .dp-cal-add {
+      height: 68px;
+    }
+  }
+
+  .dp-cal-matches {
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 4%);
   }
 
   /* stylelint-enable no-descending-specificity */

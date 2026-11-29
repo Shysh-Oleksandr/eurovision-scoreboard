@@ -5,6 +5,10 @@ import {
   type DouzeThemeColorField,
   withDouzeOptions,
 } from './options';
+import { year2016Douze } from './specs/year2016';
+import { year2017Douze } from './specs/year2017';
+import { year2018Douze } from './specs/year2018';
+import { year2019Douze } from './specs/year2019';
 import { year2021Douze } from './specs/year2021';
 import { year2022Douze } from './specs/year2022';
 import { year2023Douze } from './specs/year2023';
@@ -19,6 +23,10 @@ import type {
 
 /** Douze modes played from a spec (the rest are the hand-written variants). */
 const SPECS: Partial<Record<DouzePointsAnimationMode, DouzeAnimationSpec>> = {
+  year2016: year2016Douze,
+  year2017: year2017Douze,
+  year2018: year2018Douze,
+  year2019: year2019Douze,
   year2021: year2021Douze,
   year2022: year2022Douze,
   year2023: year2023Douze,

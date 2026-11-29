@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import {
   convexHull,
+  glitterDots,
   type RoundedBox,
   slabChains,
   slabLineColor,
+  twinkle,
 } from './painters';
 
 const square = (x: number, y: number, w = 100, h = 20): RoundedBox => ({
@@ -87,5 +89,39 @@ describe('slabLineColor', () => {
     expect(lightness(slabLineColor('#ee0000'))).toBeLessThan(46);
     expect(lightness(slabLineColor('#fdb913'))).toBeLessThan(53);
     expect(slabLineColor('var(--x)')).toBe('var(--x)');
+  });
+});
+
+describe('glitter', () => {
+  const glitter = {
+    type: 'glitter' as const,
+    colors: ['#fff', '#0ff'],
+    density: 2,
+    size: 0.1,
+    twinkleMs: 400,
+    seed: 7,
+  };
+
+  it('scatters the same dots every frame, as many as the area asks', () => {
+    const dots = glitterDots(glitter, 400, 40, 40);
+
+    expect(dots).toHaveLength(20);
+    expect(glitterDots(glitter, 400, 40, 40)).toEqual(dots);
+    dots.forEach((dot) => {
+      expect(dot.x).toBeGreaterThanOrEqual(0);
+      expect(dot.x).toBeLessThan(400);
+      expect(dot.r).toBeGreaterThanOrEqual(0.3 * 4);
+      expect(dot.r).toBeLessThanOrEqual(4);
+      expect([0, 1]).toContain(dot.color);
+    });
+  });
+
+  it('twinkles between dim and full, once a period', () => {
+    const at = (t: number) => twinkle(0, t, 400);
+
+    expect(at(0)).toBeCloseTo(0.4);
+    expect(at(100)).toBeCloseTo(1);
+    expect(at(300)).toBeCloseTo(0.2);
+    expect(at(400)).toBeCloseTo(at(0));
   });
 });

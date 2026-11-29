@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { ModalSnowCap } from '@/components/effects/snow/ModalSnowCap';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useScrollMemory } from '@/hooks/useScrollMemory';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { hideSplashWhenPainted } from '@/native/splash';
 import { useGeneralStore } from '@/state/generalStore';
@@ -65,6 +66,12 @@ interface ModalProps {
    */
   keepMounted?: boolean;
   /**
+   * With `keepMounted`: reopened, every list inside is scrolled where it was
+   * left (hiding the tree drops the offsets). For screens people browse and
+   * come back to (the libraries, Settings, Profile, Graphics).
+   */
+  rememberScroll?: boolean;
+  /**
    * Marks the box as a modal dialog for assistive tech (`role="dialog"`,
    * `aria-modal`), named by this element id (usually the title). The box is
    * then focusable (`tabIndex=-1`) so the caller can move focus into it.
@@ -99,6 +106,7 @@ const Modal: React.FC<ModalProps> = ({
   unstyledSurface = false,
   fullScreenOnPhone = false,
   keepMounted = false,
+  rememberScroll = false,
   ariaLabelledBy,
   ariaDescribedBy,
   snowSeed,
@@ -119,6 +127,7 @@ const Modal: React.FC<ModalProps> = ({
   const [isMounted, setIsMounted] = useState(false);
   const [hasBeenMounted, setHasBeenMounted] = useState(false);
   const [isActive, setIsActive] = useState(false);
+  const scrollMemoryRef = useScrollMemory(isMounted);
 
   // Android back closes the modal like a backdrop tap; one without `onClose`
   // swallows the press so it can't close whatever is underneath.
@@ -187,6 +196,7 @@ const Modal: React.FC<ModalProps> = ({
 
   const modalContent = (
     <div
+      ref={keepMounted && rememberScroll ? scrollMemoryRef : undefined}
       className={`fixed inset-0 flex items-center justify-center pl-[var(--safe-left)] pr-[var(--safe-right)] z-[100] transition-colors duration-[200ms] ${
         isActive
           ? `bg-black bg-opacity-60 ${

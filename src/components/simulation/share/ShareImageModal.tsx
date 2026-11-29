@@ -19,6 +19,7 @@ import { useShareExport } from './useShareExport';
 
 import Button from '@/components/common/Button';
 import Modal from '@/components/common/Modal/Modal';
+import { cappedExportScale } from '@/graphics/export/exportSize';
 import { canCopyImages, copyImageFrom } from '@/graphics/export/imageActions';
 import { DesignExportOptions } from '@/graphics/export/useDesignExport';
 import { Design } from '@/graphics/model/design';
@@ -331,7 +332,12 @@ const ShareImageModal: React.FC<ShareImageModalProps> = ({
     </header>
   );
 
-  const scale = exportOptions.scale ?? 1;
+  // What the export will make (phones cap the size, exportSize.ts).
+  const scale = cappedExportScale(
+    canvas.width,
+    canvas.height,
+    exportOptions.scale ?? 1,
+  );
   const fileInfo = stable
     ? `${exportOptions.format === 'png' ? 'PNG' : 'JPG'}, ${Math.round(
         canvas.width * scale,

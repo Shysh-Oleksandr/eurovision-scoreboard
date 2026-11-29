@@ -19,6 +19,7 @@ export interface ThemeContentInput {
   /** Background video URL/key marker; empty string when none. */
   backgroundVideo?: string;
   pointsContainerShape?: string;
+  lastPointsPosition?: string;
   uppercaseEntryName?: boolean;
   juryActivePointsUnderline?: boolean;
   isJuryPointsPanelRounded?: boolean;
@@ -98,6 +99,9 @@ export const themeContentFingerprint = (input: ThemeContentInput): string =>
       ? { backgroundVideo: input.backgroundVideo }
       : {}),
     ...douzeOptionsEntry(input.douzeOptions),
+    ...(input.lastPointsPosition
+      ? { lastPointsPosition: input.lastPointsPosition }
+      : {}),
   });
 
 /**

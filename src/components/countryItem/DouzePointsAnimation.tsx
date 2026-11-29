@@ -222,16 +222,21 @@ const HeartsGridAnimation: React.FC<BaseVariantProps> = ({
     // they stay right when an ancestor is zoomed (the scaled board).
     const read = () => {
       const computed = getComputedStyle(sourceNameEl);
+      const width =
+        parseFloat(computed.width) ||
+        sourceNameEl.getBoundingClientRect().width;
+      const { fontSize, lineHeight } = computed;
 
-      setSourceName({
-        width:
-          parseFloat(computed.width) ||
-          sourceNameEl.getBoundingClientRect().width,
-        style: {
-          fontSize: computed.fontSize,
-          lineHeight: computed.lineHeight,
-        },
-      });
+      // Unchanged reads keep the state: a new object would re-render the
+      // overlay on every resize of the row (each pass of the phone fit).
+      setSourceName((prev) =>
+        prev &&
+        prev.width === width &&
+        prev.style.fontSize === fontSize &&
+        prev.style.lineHeight === lineHeight
+          ? prev
+          : { width, style: { fontSize, lineHeight } },
+      );
     };
 
     read();

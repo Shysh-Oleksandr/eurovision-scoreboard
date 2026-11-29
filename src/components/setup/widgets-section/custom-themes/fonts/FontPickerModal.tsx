@@ -9,9 +9,7 @@ import MyFontsTab from './MyFontsTab';
 import PublicFontsTab from './PublicFontsTab';
 import UploadFontTab from './UploadFontTab';
 
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomCloseButton from '@/components/common/Modal/ModalBottomCloseButton';
-import Tabs from '@/components/common/tabs/Tabs';
+import FramedModal from '@/components/common/Modal/FramedModal';
 
 const PICKER_TABS = ['builtin', 'mine', 'public', 'upload'] as const;
 
@@ -28,6 +26,11 @@ interface FontPickerModalProps {
   overlayClassName?: string;
 }
 
+/**
+ * The font picker in the modal frame: "Fonts" with Built-in / My fonts /
+ * Public fonts / Upload beside it, else (and on phones) in the bar at the
+ * bottom. Each tab keeps its search and scroll.
+ */
 const FontPickerModal: React.FC<FontPickerModalProps> = ({
   isOpen,
   onClose,
@@ -46,50 +49,52 @@ const FontPickerModal: React.FC<FontPickerModalProps> = ({
     [t],
   );
 
+  const hint = (
+    <p className="text-white/60 text-xs">
+      {slot === 'scoreboard'
+        ? t('pickForScoreboard')
+        : slot === 'element'
+        ? t('pickForElement')
+        : t('pickForUi')}
+    </p>
+  );
+
+  const renderTab = (tab: PickerTab) => (
+    <div className="flex flex-col gap-3">
+      {hint}
+      {tab === 'builtin' && (
+        <BuiltinFontsTab value={value} onSelect={onSelect} />
+      )}
+      {tab === 'mine' && (
+        <MyFontsTab
+          value={value}
+          onSelect={onSelect}
+          onGoToUpload={() => setActiveTab('upload')}
+        />
+      )}
+      {tab === 'public' && <PublicFontsTab value={value} onSelect={onSelect} />}
+      {tab === 'upload' && <UploadFontTab onSelect={onSelect} />}
+    </div>
+  );
+
   return (
-    <Modal
+    <FramedModal
       dataTheme="custom-preview"
       isOpen={isOpen}
       onClose={onClose}
-      containerClassName="!w-[min(100%,820px)]"
-      fullScreenOnPhone
-      contentClassName="text-white sm:h-[72vh] h-[70vh] max-h-[72vh]"
+      title={t('pickerTitle')}
+      tabs={{
+        items: tabs,
+        value: activeTab,
+        onChange: setActiveTab,
+        placement: 'bar',
+      }}
+      renderPanel={renderTab}
       // Above the theme editor (1002) so it can be opened from inside it.
       overlayClassName={overlayClassName}
-      topContent={
-        <Tabs
-          tabs={tabs}
-          activeTab={activeTab}
-          setActiveTab={(tab) => setActiveTab(tab as PickerTab)}
-          containerClassName="!rounded-none"
-        />
-      }
-      bottomContent={<ModalBottomCloseButton onClose={onClose} />}
-    >
-      <div className="flex flex-col gap-3">
-        <p className="text-white/60 text-xs">
-          {slot === 'scoreboard'
-            ? t('pickForScoreboard')
-            : slot === 'element'
-            ? t('pickForElement')
-            : t('pickForUi')}
-        </p>
-        {activeTab === 'builtin' && (
-          <BuiltinFontsTab value={value} onSelect={onSelect} />
-        )}
-        {activeTab === 'mine' && (
-          <MyFontsTab
-            value={value}
-            onSelect={onSelect}
-            onGoToUpload={() => setActiveTab('upload')}
-          />
-        )}
-        {activeTab === 'public' && (
-          <PublicFontsTab value={value} onSelect={onSelect} />
-        )}
-        {activeTab === 'upload' && <UploadFontTab onSelect={onSelect} />}
-      </div>
-    </Modal>
+      widthClassName="2cols:!w-[min(100%,860px)] 2cols:!max-w-[860px]"
+      heightClassName="2cols:!h-[calc(100dvh-170px)] 2cols:!max-h-[740px] 2cols:!min-h-[440px]"
+    />
   );
 };
 

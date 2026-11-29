@@ -3,6 +3,7 @@ import React, { useMemo, useRef } from 'react';
 import CountryItemBase from '@/components/countryItem/CountryItemBase';
 import CountryPlaceNumber from '@/components/countryItem/CountryPlaceNumber';
 import DouzePointsAnimation from '@/components/countryItem/DouzePointsAnimation';
+import FlagWithLastPoints from '@/components/countryItem/FlagWithLastPoints';
 import useDouzePointsAnimation from '@/components/countryItem/hooks/useDouzePointsAnimation';
 import useFlagClassName from '@/components/countryItem/hooks/useFlagClassName';
 import PointsSection from '@/components/countryItem/PointsSection';
@@ -21,15 +22,22 @@ import type { DouzeOptions } from '@/douze/options';
 import { getDouzeSpec } from '@/douze/registry';
 import { getSpecialColorStyle } from '@/helpers/colorConversion';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
-import useAnimatePoints from '@/hooks/useAnimatePoints';
+import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
+import useAnimatePoints, {
+  lastPointsAnimationFor,
+} from '@/hooks/useAnimatePoints';
 import { Country } from '@/models';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
+import { getThemeForYear } from '@/theme/themes';
+import { resolveLastPointsPosition } from '@/theme/themeSpecifics';
 import {
   DouzePointsAnimationMode,
   FlagShape,
   ItemState,
+  LastPointsPosition,
   PointsContainerShape,
+  ThemeColors,
 } from '@/theme/types';
 
 // Determine colors based on state
@@ -54,6 +62,7 @@ type ThemePreviewCountryItemUIProps = {
   previewCountryCode?: string;
   uppercaseEntryName?: boolean;
   pointsContainerShape?: PointsContainerShape;
+  lastPointsPosition?: LastPointsPosition;
   flagShape?: FlagShape;
   usePointsCountUpAnimation?: boolean;
   roundedCountryContainer?: boolean;
@@ -71,6 +80,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
   previewCountryCode,
   uppercaseEntryName = true,
   pointsContainerShape = 'triangle',
+  lastPointsPosition: themeLastPointsPosition = 'total',
   flagShape = 'big-rectangle',
   usePointsCountUpAnimation = true,
   roundedCountryContainer = false,
@@ -156,18 +166,25 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
     ],
   );
 
+  const hasLastPoints = lastPoints !== null && lastPoints > 0;
+  const lastPointsPosition = resolveLastPointsPosition({
+    lastPointsPosition: themeLastPointsPosition,
+    flagShape,
+    roundedCountryContainer,
+  });
+  const isLastPointsOverFlag = lastPointsPosition !== 'total';
+
   const { lastPointsContainerRef, lastPointsTextRef } = useAnimatePoints({
-    shouldShowLastPoints:
-      mockCountry.lastReceivedPoints !== null &&
-      mockCountry.lastReceivedPoints > 0,
+    shouldShowLastPoints: hasLastPoints,
     isDouzePoints: showDouzePointsAnimation,
     douzePointsRefs,
     douzePointsAnimationModeOverride: douzePointsAnimationMode,
     douzeOptionsOverride: douzeOptions ?? null,
     isThemePreview: true,
-    lastPointsAnimationDirection: roundedCountryContainer
-      ? 'left-to-right'
-      : 'right-to-left',
+    lastPointsAnimation: lastPointsAnimationFor(
+      lastPointsPosition,
+      roundedCountryContainer,
+    ),
   });
 
   const {
@@ -188,7 +205,8 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
     let lastPointsText = 'text-countryItem-televoteLastPointsText';
 
     let buttonBgStyle: React.CSSProperties | undefined;
-    let bgOverride: string | undefined;
+    /** The row's background colour key, for gradients the class can't paint. */
+    let bgKey: keyof ThemeColors['countryItem'] | undefined;
 
     if (state === 'unqualified') {
       buttonBg = 'bg-countryItem-unqualifiedBg opacity-70 !opacity-70';
@@ -200,10 +218,22 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
         'bg-countryItem-unqualifiedLastPointsBg text-countryItem-unqualifiedLastPointsBg';
       lastPointsText = 'text-countryItem-unqualifiedLastPointsText';
 
-      bgOverride = overrides['countryItem.unqualifiedBg'];
+      bgKey = 'unqualifiedBg';
     }
 
-    if (state === 'jury') {
+    if (state === 'jury' && hasLastPoints) {
+      // Holding this jury's points, as on the board (useItemState).
+      buttonBg = 'bg-countryItem-juryReceivedBg';
+      buttonText = 'text-countryItem-juryReceivedText';
+      pointsBg =
+        'bg-countryItem-juryReceivedPointsBg text-countryItem-juryReceivedPointsBg';
+      pointsText = 'text-countryItem-juryReceivedPointsText';
+      lastPointsBg =
+        'bg-countryItem-juryLastPointsBg text-countryItem-juryLastPointsBg';
+      lastPointsText = 'text-countryItem-juryLastPointsText';
+
+      bgKey = 'juryReceivedBg';
+    } else if (state === 'jury') {
       buttonBg = 'bg-countryItem-juryBg';
       buttonText = 'text-countryItem-juryCountryText';
       pointsBg = 'bg-countryItem-juryPointsBg text-countryItem-juryPointsBg';
@@ -212,7 +242,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
         'bg-countryItem-juryLastPointsBg text-countryItem-juryLastPointsBg';
       lastPointsText = 'text-countryItem-juryLastPointsText';
 
-      bgOverride = overrides['countryItem.juryBg'];
+      bgKey = 'juryBg';
     }
 
     if (state === 'televoteUnfinished') {
@@ -226,7 +256,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
         'bg-countryItem-televoteLastPointsBg text-countryItem-televoteLastPointsBg';
       lastPointsText = 'text-countryItem-televoteLastPointsText';
 
-      bgOverride = overrides['countryItem.televoteUnfinishedBg'];
+      bgKey = 'televoteUnfinishedBg';
     }
 
     if (state === 'televoteActive') {
@@ -241,7 +271,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
         'bg-countryItem-televoteActiveLastPointsBg text-countryItem-televoteActiveLastPointsBg';
       lastPointsText = 'text-countryItem-televoteActiveLastPointsText';
 
-      bgOverride = overrides['countryItem.televoteActiveBg'];
+      bgKey = 'televoteActiveBg';
     }
     if (state === 'televoteFinished') {
       buttonBg = 'bg-countryItem-televoteFinishedBg';
@@ -253,11 +283,17 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
         'bg-countryItem-televoteFinishedLastPointsBg text-countryItem-televoteFinishedLastPointsBg';
       lastPointsText = 'text-countryItem-televoteFinishedLastPointsText';
 
-      bgOverride = overrides['countryItem.televoteFinishedBg'];
+      bgKey = 'televoteFinishedBg';
     }
 
+    // An override, else the base theme's own value (a built-in gradient, as
+    // the board paints it through getSpecialBackgroundStyle).
+    const bgValue = bgKey
+      ? overrides[`countryItem.${bgKey}`] ??
+        getThemeForYear(baseThemeYear).colors.countryItem[bgKey]
+      : undefined;
     const { className: specialClassName, style: specialStyle } =
-      getSpecialColorStyle(bgOverride);
+      getSpecialColorStyle(bgValue);
 
     if (specialStyle) {
       buttonBg = specialClassName;
@@ -277,7 +313,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
       lastPointsText,
       buttonBgStyle,
     };
-  }, [state, overrides, roundedCountryContainer]);
+  }, [state, hasLastPoints, overrides, baseThemeYear, roundedCountryContainer]);
 
   const televoteOutlineColor = useMemo(
     () => resolveTelevoteOutlineColor(baseThemeYear, overrides),
@@ -381,20 +417,40 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
       renderFlag={
         flagShape === 'none'
           ? undefined
-          : () => (
-              <img
-                data-douze-anchor="flag"
-                loading="lazy"
-                src={mockCountry.flag || '/flags/ww.svg'}
-                alt={`${mockCountry.name} flag`}
-                width={48}
-                height={36}
-                className={`${flagClassName} bg-countryItem-juryBg object-cover`}
-                onError={(e) =>
-                  handleFlagError(e.currentTarget, mockCountry, flagShape)
-                }
-              />
-            )
+          : () => {
+              const flag = (
+                <img
+                  data-douze-anchor="flag"
+                  loading="lazy"
+                  src={mockCountry.flag || '/flags/ww.svg'}
+                  alt={`${mockCountry.name} flag`}
+                  width={48}
+                  height={36}
+                  className={`${flagClassName} bg-countryItem-juryBg object-cover`}
+                  onError={(e) =>
+                    handleFlagError(e.currentTarget, mockCountry, flagShape)
+                  }
+                />
+              );
+
+              return isLastPointsOverFlag ? (
+                <FlagWithLastPoints
+                  flag={flag}
+                  flagClassName={flagClassName}
+                  label={
+                    lastPoints !== null && lastPoints > 0
+                      ? toFixedIfDecimalFloat(lastPoints)
+                      : ''
+                  }
+                  lastPointsBgClass={lastPointsBg}
+                  lastPointsTextClass={lastPointsText}
+                  containerRef={lastPointsContainerRef}
+                  textRef={lastPointsTextRef}
+                />
+              ) : (
+                flag
+              );
+            }
       }
       renderName={() => (
         <h4 ref={nameRef} className={nameClassName} data-douze-anchor="name">
@@ -408,7 +464,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
           pointsTextClass={pointsText}
           shouldShowNQLabel={state === 'unqualified'}
           showLastPoints={
-            roundedCountryContainer || (lastPoints !== null && lastPoints > 0)
+            !isLastPointsOverFlag && (roundedCountryContainer || hasLastPoints)
           }
           lastPointsBgClass={lastPointsBg}
           lastPointsTextClass={lastPointsText}
@@ -420,7 +476,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
           }
           usePointsCountUpAnimationOverride={usePointsCountUpAnimation}
           roundedCountryLayout={roundedCountryContainer}
-          lastReceivedPointsActive={lastPoints !== null && lastPoints > 0}
+          lastReceivedPointsActive={hasLastPoints}
         />
       )}
     />
