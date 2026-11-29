@@ -35,7 +35,7 @@ import {
   FinalRevealPlaces,
   placeAtPoints,
 } from '@/state/scoreboard/finalRevealPlaces';
-import { createCountriesComparator } from '@/state/scoreboard/helpers';
+import { createStageComparator } from '@/state/scoreboard/helpers';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 /**
@@ -88,6 +88,8 @@ interface Options {
   rootRef: RefObject<HTMLDivElement | null>;
   trackRef: RefObject<HTMLDivElement | null>;
   toWinNumRef: RefObject<HTMLSpanElement | null>;
+  /** The number in the last country's FROM THE AUDIENCE tag. */
+  audienceNumRef: RefObject<HTMLSpanElement | null>;
   leader: LadderSideRefs;
   last: LadderSideRefs;
   places: FinalRevealPlaces;
@@ -113,6 +115,7 @@ export const useLadderRevealAnimation = ({
   rootRef,
   trackRef,
   toWinNumRef,
+  audienceNumRef,
   leader,
   last,
   places,
@@ -211,12 +214,13 @@ export const useLadderRevealAnimation = ({
 
   /** Places in the committed standings (the board's own order). */
   const committedPlaces = () => {
-    const stage = useScoreboardStore.getState().getCurrentStage();
+    const state = useScoreboardStore.getState();
+    const stage = state.getCurrentStage();
 
     if (!stage) return null;
     const order = stage.countries
       .slice()
-      .sort(createCountriesComparator(stage.runningOrder))
+      .sort(createStageComparator(stage, state.predefinedVotes[stage.id]))
       .map((c) => c.code);
 
     return {
@@ -401,12 +405,30 @@ export const useLadderRevealAnimation = ({
     }
   });
 
-  /** The last country stops short (or ties and loses): §6.8. */
-  const resolveNoWin = contextSafe(() => {
+  /**
+   * The last country stops short (or ties and loses): §6.8. As in the
+   * broadcast, its TO WIN tag gives way to the televote it got.
+   */
+  const resolveNoWin = contextSafe((finalPoints: number) => {
     stopHeartbeat();
     retractToWin(0);
     reconcile();
     fadeLeaderTag(micro(0.1));
+    setText(
+      audienceNumRef.current,
+      String(Math.max(0, finalPoints - places.startPoints)),
+    );
+    gsap.fromTo(
+      last.audienceTag.current,
+      { yPercent: TAG_HIDDEN },
+      {
+        yPercent: 0,
+        duration: micro(WINNER_TAG_RISE_S),
+        ease: 'power3.out',
+        // Once TO WIN has sunk out of the same slot.
+        delay: micro(TAG_SINK_S + 0.05),
+      },
+    );
     gsap.fromTo(
       leader.winnerTag.current,
       { yPercent: TAG_HIDDEN },
@@ -528,7 +550,7 @@ export const useLadderRevealAnimation = ({
       tl.call(
         () => {
           showCount(finalPoints);
-          resolveNoWin();
+          resolveNoWin(finalPoints);
         },
         undefined,
         plan.verdictAt,
@@ -656,9 +678,14 @@ export const useLadderRevealAnimation = ({
         gsap.set(flag, { x: s * flagOffset });
         gsap.set(chars, { opacity: 0 });
         gsap.set(refs.points.current, { opacity: 0 });
-        gsap.set([refs.tag.current, refs.winnerTag.current], {
-          yPercent: TAG_HIDDEN,
-        });
+        gsap.set(
+          [
+            refs.tag.current,
+            refs.winnerTag.current,
+            refs.audienceTag.current,
+          ].filter(Boolean),
+          { yPercent: TAG_HIDDEN },
+        );
 
         // The ring pops around the place, the dot beside it 33 ms later.
         tl.to(

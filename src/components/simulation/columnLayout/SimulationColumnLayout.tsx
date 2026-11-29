@@ -24,6 +24,7 @@ import { useIsDesktopLayout } from './useSimLayout';
 import VotingColumn from './VotingColumn';
 import VotingSheet from './VotingSheet';
 
+import { SnowCap } from '@/components/effects/snow/SnowCap';
 import { usePresentationLoop } from '@/components/presentationPanel/usePresentationLoop';
 import { useShortcut } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
@@ -312,7 +313,7 @@ const SimulationColumnLayout = ({
           // the results.
           <div
             ref={columnRef}
-            className={`dp-sim-col flex flex-none flex-col self-start overflow-hidden ${
+            className={`dp-sim-col flex flex-none flex-col self-start ${
               controlsHidden ? 'is-folded' : ''
             }`}
             aria-hidden={controlsHidden || undefined}
@@ -324,7 +325,10 @@ const SimulationColumnLayout = ({
               } as React.CSSProperties
             }
           >
-            <div className="flex min-h-0 w-[var(--sim-col-w)] flex-1 flex-col">
+            <div className="relative flex min-h-0 w-[var(--sim-col-w)] flex-1 flex-col">
+              {!controlsHidden && (
+                <SnowCap seed="sim:column" depth={12} lip={4} radius={16} />
+              )}
               {controlsHidden ? (
                 <div className="dp-sim-panel flex-1 rounded-[16px]" />
               ) : isQualifiers ? (

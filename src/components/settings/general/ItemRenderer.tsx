@@ -1,6 +1,11 @@
 import React from 'react';
 
-import { SettingsEnv, SettingsItem, SwitchItem } from './model/types';
+import {
+  SegmentedItem,
+  SettingsEnv,
+  SettingsItem,
+  SwitchItem,
+} from './model/types';
 import { FieldRow } from './rows/FieldRow';
 import { Note } from './rows/Note';
 import { SegmentedRow } from './rows/SegmentedRow';
@@ -43,6 +48,37 @@ export const ItemControl: React.FC<ItemProps> = ({ item, query }) => {
   }
 };
 
+const ChildItems: React.FC<{
+  items: SettingsItem[];
+  env: SettingsEnv;
+  query?: string;
+}> = ({ items, env, query }) => (
+  <div className="ml-3 flex flex-col border-l-2 border-solid border-primary-700 pl-3.5">
+    {items.map((child) => (
+      // eslint-disable-next-line @typescript-eslint/no-use-before-define
+      <ItemNode key={child.id} item={child} env={env} query={query} />
+    ))}
+  </div>
+);
+
+const SegmentedWithChildren: React.FC<{
+  item: SegmentedItem;
+  env: SettingsEnv;
+  query?: string;
+}> = ({ item, env, query }) => {
+  const value = useGeneralStore((s) => s.settings[item.settingKey]) as string;
+  const showChildren = item.childrenWhen ? item.childrenWhen(value) : true;
+
+  return (
+    <>
+      <SegmentedRow item={item} />
+      {showChildren && item.children && item.children.length > 0 && (
+        <ChildItems items={item.children} env={env} query={query} />
+      )}
+    </>
+  );
+};
+
 const SwitchWithChildren: React.FC<{
   item: SwitchItem;
   env: SettingsEnv;
@@ -54,11 +90,7 @@ const SwitchWithChildren: React.FC<{
     <>
       <SwitchRow item={item} query={query} />
       {on && item.children && item.children.length > 0 && (
-        <div className="ml-3 flex flex-col border-l-2 border-solid border-primary-700 pl-3.5">
-          {item.children.map((child) => (
-            <ItemNode key={child.id} item={child} env={env} query={query} />
-          ))}
-        </div>
+        <ChildItems items={item.children} env={env} query={query} />
       )}
     </>
   );
@@ -79,6 +111,9 @@ export const ItemNode: React.FC<ItemNodeProps> = ({ item, env, query }) => {
 
   if (item.kind === 'switch' && item.children && item.children.length > 0) {
     return <SwitchWithChildren item={item} env={env} query={query} />;
+  }
+  if (item.kind === 'segmented' && item.children && item.children.length > 0) {
+    return <SegmentedWithChildren item={item} env={env} query={query} />;
   }
 
   return <ItemControl item={item} query={query} />;

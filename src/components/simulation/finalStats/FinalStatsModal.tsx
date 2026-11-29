@@ -122,14 +122,21 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     voteTypeOptions,
     totalBadgeLabel,
     rankedCountries,
+    compareTotal,
     getPoints,
     getCellPoints,
     getCellClassName,
   } = useFinalStats();
 
   const rankings = useMemo(
-    () => buildStageRankings(selectedStage, rankedCountries, getPoints),
-    [selectedStage, rankedCountries, getPoints],
+    () =>
+      buildStageRankings(
+        selectedStage,
+        rankedCountries,
+        getPoints,
+        compareTotal,
+      ),
+    [selectedStage, rankedCountries, getPoints, compareTotal],
   );
 
   // The Votes graphic: every voter of the stage, and totals that don't
@@ -462,6 +469,7 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
             )
           }
           rankedCountries={rankedCountries}
+          compareTotal={compareTotal}
           selectedStageId={selectedStageId}
           selectedVoteType={selectedVoteType}
           getCellPoints={getCellPoints}

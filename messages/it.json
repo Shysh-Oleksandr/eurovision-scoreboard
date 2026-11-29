@@ -902,7 +902,8 @@
       "receivedPointsFromPublic": "Ha ricevuto <span>{count, plural, =1 {# punto} other {# punti}}</span> dal pubblico",
       "ladder": {
         "pointsToWin": "+ <num>{points}</num> P per vincere",
-        "winner": "Vincitore"
+        "winner": "Vincitore",
+        "fromAudience": "<num>{points}</num> dal pubblico"
       }
     },
     "finalStats": {
@@ -2079,7 +2080,7 @@
         "targetStages": "Mostrare a quale fase avanza ogni qualificato.",
         "blurModal": "Sfocare il tabellone dietro i modali aperti per maggiore concentrazione.",
         "overrideFont": "Ignorare i font di ogni tema (inclusi quelli caricati) e usare sempre quello scelto qui sotto, sia per l’interfaccia sia per il tabellone.",
-        "winter": "Aggiungere neve che cade e tocchi festivi in tutta l’app.",
+        "winter": "La neve cade sull’app e si posa sui suoi bordi. Automatico: dal 1° dicembre fino alla primavera.",
         "confettiColors": "Arcobaleno è il mix classico. Tema usa i colori di accento del tuo tema, Bandiera quelli della bandiera del vincitore.",
         "finalReveal": "Rivelare i punteggi finali del televoto un paese alla volta con un’animazione drammatica.",
         "predictableReveal": "Rivelare i punteggi del televoto in un ordine fluido e deterministico, senza suspense casuale.",
@@ -2283,7 +2284,12 @@
       "showJuryVotingProgressBar": "Mostra barra avanzamento votazione giuria",
       "language": "Lingua",
       "enableMinimalisticFlags": "Abilita bandiere minimaliste",
-      "enableWinterEffects": "Abilita effetti invernali",
+      "winterEffects": "Effetti invernali",
+      "winterEffectsAuto": "Automatico",
+      "winterEffectsOn": "Attivi",
+      "winterEffectsOff": "Disattivati",
+      "winterSnowfall": "Neve che cade",
+      "winterSnowCaps": "Neve su pannelli e pulsanti",
       "snowFallIntensity": "Intensità neve",
       "hideVotingHints": "Nascondi indicazioni di votazione",
       "enableIconButtonTooltips": "Mostra i tooltip dei pulsanti con icona",
@@ -2391,6 +2397,14 @@
         "startStage": "Avvia la fase (nella sua finestra)",
         "shortcutsHelp": "Apri queste impostazioni"
       }
+    },
+    "winterToast": {
+      "backMessage": "Gli effetti invernali tornano fino alla primavera.",
+      "turnOn": "Attiva",
+      "turnedOn": "Attivati",
+      "autoMessage": "Nevica fino alla primavera.",
+      "turnOff": "Disattiva",
+      "turnedOff": "Disattivati"
     }
   },
   "graphics": {

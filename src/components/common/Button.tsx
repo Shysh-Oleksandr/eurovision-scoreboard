@@ -2,7 +2,7 @@
 import React, { ReactNode } from 'react';
 
 import { useGeneralStore } from '../../state/generalStore';
-import SnowPileEffect from '../effects/SnowPileEffect';
+import { SnowCap } from '../effects/snow/SnowCap';
 
 import IconButtonTooltip from './IconButtonTooltip';
 
@@ -39,8 +39,13 @@ type Props = {
   disabled?: boolean;
   Icon?: React.ReactNode;
   isLoading?: boolean;
-  snowEffect?: 'left' | 'right' | 'middle' | 'none';
-  snowEffectClassName?: string;
+  /**
+   * Winter effects: snow on top of the button, named by this string (the
+   * same name draws the same drift). Only for the buttons that move the show
+   * forward (Start, Present, Continue to …), one per screen
+   * (docs/winter-effects.md).
+   */
+  snowCap?: string;
   style?: React.CSSProperties;
   animatedBorder?: boolean;
   'aria-label'?: string;
@@ -53,6 +58,9 @@ type Props = {
    */
   shortcut?: ShortcutId;
 };
+
+/** A short drift, not a frosting: about half the button's top. */
+const SNOW_CAP_COVERAGE = [0.3, 0.6] as const;
 
 type BaseProps = Omit<Props, 'shortcut'> & {
   hint?: string | null;
@@ -70,8 +78,7 @@ const ButtonBase = ({
   disabled,
   Icon,
   isLoading,
-  snowEffect = 'none',
-  snowEffectClassName = '',
+  snowCap,
   style,
   animatedBorder = false,
   'aria-label': ariaLabel,
@@ -162,7 +169,16 @@ const ButtonBase = ({
       {animatedBorder && (
         <span className="animated-border-spin" aria-hidden="true" />
       )}
-      <SnowPileEffect snowEffect={snowEffect} className={snowEffectClassName} />
+      {snowCap && (
+        <SnowCap
+          seed={`button:${snowCap}`}
+          depth={size === 'md' || size === 'sm' ? 6 : 8}
+          lip={size === 'md' || size === 'sm' ? 2.4 : 3}
+          segments={1}
+          coverage={SNOW_CAP_COVERAGE}
+          minWidth={96}
+        />
+      )}
       {/* While loading, the content stays in layout (invisible) so the button
           keeps its width and the spinner overlays it — no layout shift. */}
       <span className={isLoading ? 'contents invisible' : 'contents'}>

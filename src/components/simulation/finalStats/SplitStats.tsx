@@ -15,6 +15,8 @@ import {
 
 interface SplitStatsProps {
   rankedCountries: (Country & { rank: number })[];
+  /** The stage's result order (the board's); without it, the order below. */
+  compareTotal?: (a: Country, b: Country) => number;
   selectedStage: EventStage | undefined;
   getPoints: (
     country: Country,
@@ -27,6 +29,7 @@ interface SplitStatsProps {
 
 const SplitStats: React.FC<SplitStatsProps> = ({
   rankedCountries,
+  compareTotal,
   selectedStage,
   getPoints,
   enableHover = true,
@@ -112,6 +115,8 @@ const SplitStats: React.FC<SplitStatsProps> = ({
 
   // Sort countries by different criteria for each column
   const countriesByTotal = [...rankedCountries].sort((a, b) => {
+    if (compareTotal) return compareTotal(a, b);
+
     const totalComparison = getPoints(b, 'combined') - getPoints(a, 'combined');
 
     if (totalComparison === 0) {

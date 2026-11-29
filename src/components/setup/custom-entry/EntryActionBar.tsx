@@ -47,7 +47,6 @@ const EntryActionBar: React.FC<EntryActionBarProps> = ({
             size="lg"
             className="dp-entry-bar-btn px-[18px]"
             onClick={onCancel}
-            snowEffect="middle"
           >
             {tCommon('cancel')}
           </Button>
@@ -58,7 +57,6 @@ const EntryActionBar: React.FC<EntryActionBarProps> = ({
             onClick={onSave}
             isLoading={isSaving}
             disabled={isSaving || saveDisabled}
-            snowEffect="right"
           >
             {tCommon('save')}
           </Button>

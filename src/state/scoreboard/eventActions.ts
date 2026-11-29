@@ -7,6 +7,7 @@ import { useGeneralStore } from '../generalStore';
 import { ensureScoreboardEngine } from './engineLoader';
 import {
   createCountriesComparator,
+  createStageComparator,
   getLastCountryCodeByPoints,
   getLastCountryIndexByPoints,
   getRemainingCountries,
@@ -183,7 +184,12 @@ export const createEventActions: StateCreator<
           ...c,
           totalPoints: c.points,
         }))
-        .sort(createCountriesComparator(currentStage.runningOrder));
+        .sort(
+          createStageComparator(
+            currentStage,
+            state.predefinedVotes[currentStage.id],
+          ),
+        );
 
       // Distribute qualifiers to target stages based on qualifiesTo
       if (

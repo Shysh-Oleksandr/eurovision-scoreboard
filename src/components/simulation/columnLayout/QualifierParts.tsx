@@ -789,6 +789,7 @@ export const QualifierResultsActions = ({
         <Button
           variant="cta"
           size="xl"
+          snowCap="qualifiers-continue"
           className="w-full justify-center gap-2"
           onClick={handleContinue}
           shortcut="continue"

@@ -181,6 +181,7 @@ export const useLadderLayout = (
           tag('tag-leader'),
           tag('tag-towin'),
           tag('tag-winner'),
+          tag('tag-audience'),
         );
       };
       const fitU = (mode: 'name' | 'code') =>

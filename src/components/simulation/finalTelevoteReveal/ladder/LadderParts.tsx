@@ -43,6 +43,8 @@ export interface LadderSideRefs {
   group: RefObject<HTMLDivElement | null>;
   tag: RefObject<HTMLDivElement | null>;
   winnerTag: RefObject<HTMLDivElement | null>;
+  /** "87 FROM THE AUDIENCE": the last country's pill only. */
+  audienceTag: RefObject<HTMLDivElement | null>;
   connector: RefObject<HTMLDivElement | null>;
   bodyClip: RefObject<HTMLDivElement | null>;
   nameSeg: RefObject<HTMLDivElement | null>;
@@ -79,6 +81,9 @@ export const ACCENT_TAG_CLASSES =
   'bg-countryItem-douzePointsBg text-countryItem-douzePointsText';
 export const TO_WIN_TAG_CLASSES =
   'bg-countryItem-televoteUnfinishedPointsBg text-countryItem-televoteUnfinishedPointsText';
+/** The row that just got its televote on the board: white on ESC Asia 2026. */
+export const AUDIENCE_TAG_CLASSES =
+  'bg-countryItem-televoteActiveBg text-countryItem-televoteActiveText';
 
 /** One grapheme per span, so the name can resolve letter by letter. */
 type GraphemeSegmenter = new (
@@ -147,6 +152,9 @@ interface LadderPillProps {
   tagStyle?: CSSProperties;
   winnerLabel: string;
   winnerStyle?: CSSProperties;
+  /** The televote it got, shown when it falls short (last country only). */
+  audienceTag?: ReactNode;
+  audienceStyle?: CSSProperties;
   blurId: string;
 }
 
@@ -170,6 +178,8 @@ export const LadderPill = ({
   tagStyle,
   winnerLabel,
   winnerStyle,
+  audienceTag,
+  audienceStyle,
   blurId,
 }: LadderPillProps) => {
   // The leader sits left of the ladder, so its ladder side is its right.
@@ -258,6 +268,16 @@ export const LadderPill = ({
         >
           {winnerLabel}
         </LadderTag>
+        {audienceTag && (
+          <LadderTag
+            tagRef={refs.audienceTag}
+            className={AUDIENCE_TAG_CLASSES}
+            style={audienceStyle}
+            inner={inner}
+          >
+            {audienceTag}
+          </LadderTag>
+        )}
       </div>
 
       <div className="relative" style={{ height: U(PILL_H) }}>

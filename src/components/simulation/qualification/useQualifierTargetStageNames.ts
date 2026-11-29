@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { buildQualifierTargetStageNameMap } from '@/helpers/qualifierTargetResolution';
 import { EventStage } from '@/models';
-import { createCountriesComparator } from '@/state/scoreboard/helpers';
+import { createStageComparator } from '@/state/scoreboard/helpers';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 export const useQualifierTargetStageNames = (
@@ -10,6 +10,9 @@ export const useQualifierTargetStageNames = (
   qualifiedCountryCodes: string[],
 ): Map<string, string> => {
   const eventStages = useScoreboardStore((state) => state.eventStages);
+  const stageVotes = useScoreboardStore((state) =>
+    stage ? state.predefinedVotes[stage.id] : undefined,
+  );
 
   return useMemo(() => {
     if (!stage?.qualifiesTo?.length || !stage.countries?.length) {
@@ -17,7 +20,7 @@ export const useQualifierTargetStageNames = (
     }
 
     const rankedCountryCodes = [...stage.countries]
-      .sort(createCountriesComparator(stage.runningOrder))
+      .sort(createStageComparator(stage, stageVotes))
       .map((country) => country.code);
 
     return buildQualifierTargetStageNameMap(
@@ -26,5 +29,5 @@ export const useQualifierTargetStageNames = (
       rankedCountryCodes,
       eventStages,
     );
-  }, [stage, qualifiedCountryCodes, eventStages]);
+  }, [stage, stageVotes, qualifiedCountryCodes, eventStages]);
 };

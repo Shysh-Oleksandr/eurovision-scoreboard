@@ -1,6 +1,7 @@
 import { Country } from '../../models';
 
 import { createCountriesComparator } from './helpers';
+import type { StageTiebreak } from './tiebreak';
 
 type RankedCountry = Pick<
   Country,
@@ -13,8 +14,16 @@ type RankedCountry = Pick<
  *
  * While the last country's televote counts up, its running total `n` stands
  * for "`n − startPoints` televote points so far", so every comparison uses the
- * scoreboard's own tiebreak (points → televote → running order → name). A
- * tie on points is therefore won or lost exactly as the board would rank it.
+ * scoreboard's own tiebreak (points → televote → ballots → running order →
+ * name). A tie on points is therefore won or lost exactly as the board would
+ * rank it.
+ *
+ * Level with someone on points and televote (same jury points), the board
+ * looks at the ballots, and the last country's only count at its real total:
+ * any other total stands for a televote nobody cast. So a full tie at any
+ * other total goes to the running order, and at the real total to the
+ * ballots, exactly as the board will rank it once the televote lands. The
+ * reveal's verdict and places can never disagree with the board.
  */
 export interface FinalRevealPlaces {
   /** Countries in the stage: the number of places. */
@@ -69,16 +78,14 @@ export const getFinalRevealPlaces = (
   countries: readonly RankedCountry[],
   lastCode: string,
   runningOrder?: string[],
+  tiebreak?: StageTiebreak | null,
 ): FinalRevealPlaces | null => {
   const last = countries.find((c) => c.code === lastCode);
   const others = countries.filter((c) => c.code !== lastCode);
 
   if (!last || others.length === 0) return null;
 
-  const compare = createCountriesComparator(runningOrder) as (
-    a: RankedCountry,
-    b: RankedCountry,
-  ) => number;
+  const compare = createCountriesComparator(runningOrder, tiebreak);
   const [leader] = others.slice().sort(compare);
   const thresholds = others
     .map((other) => passThreshold(last, other, compare))

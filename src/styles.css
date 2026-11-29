@@ -2105,6 +2105,26 @@ html .dp-toast-out {
     transform: scale(0.985);
   }
 
+  /* --- Winter effects: snow on top edges (effects/snow/SnowCap.tsx) ---
+     The snow takes the theme's light: a near-white top, the overhang shaded
+     with the theme's hue, a soft contact shade under it. No outline. See
+     docs/winter-effects.md. */
+  .dp-snow {
+    --snow-hue: var(--prim-hue, 290);
+  }
+
+  .dp-snow-lit {
+    fill: oklch(98.5% 0.008 var(--snow-hue));
+  }
+
+  .dp-snow-shade {
+    fill: oklch(89% 0.03 var(--snow-hue));
+  }
+
+  .dp-snow-contact {
+    fill: oklch(20% 0.07 var(--snow-hue) / 50%);
+  }
+
   /* --- Filled action buttons --- */
   .dp-act {
     background: linear-gradient(180deg, var(--p-750), var(--p-800));
@@ -3058,7 +3078,7 @@ html .dp-toast-out {
     justify-content: center;
   }
 
-  /* Decorations that may poke out (the winter snow pile) don't count. */
+  /* Decorations that may poke out (the winter snow, SnowCap) don't count. */
   [data-fit-measuring] .dp-fit-ignore {
     display: none !important;
   }
@@ -3721,8 +3741,17 @@ html .dp-toast-out {
   .dp-sim-col {
     width: var(--sim-col-w);
     margin-left: 1.5rem;
+    overflow: hidden;
     transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1),
       margin-left 0.5s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s ease-out;
+  }
+
+  /* Clipped sideways only (the fold), so the winter snow on the panel's
+     top can rise above the column (effects/snow/SnowCap.tsx). */
+  @supports (overflow: clip) {
+    .dp-sim-col {
+      overflow: clip visible;
+    }
   }
 
   .dp-sim-col.is-folded {

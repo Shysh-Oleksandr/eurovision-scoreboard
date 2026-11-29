@@ -10,7 +10,7 @@ This document summarizes the **running order selection** feature added to the si
 - It is stored on the stage as `EventStage.runningOrder?: string[]` (array of country codes).
 - It is used as:
   - **initial display order** before points are awarded (so the board is stable and matches the user’s chosen order)
-  - the **last-resort tie-break** when totals and televote points are tied
+  - the **last tie-break step** when totals, televote points and the ballots are level
 
 Key model:
 
@@ -36,23 +36,58 @@ Notes:
 
 #### Primary ranking (high → low)
 
-The base comparator is now:
+The official ESC tie-break (applied to every place since 2008, the current
+order since 2016), used by the board, the winner, qualification, the stats and
+the final reveal:
 
 1. **Total points** (descending)
 2. **Televote points** (descending)
-3. **Running order** (ascending; earlier in running order wins)
-4. **Alphabetical name** (safety fallback only if running order is missing/unknown)
+3. **Points from more countries** (the ballots: how many voters gave the entry
+   points; the Rest of the World is one country, a voter that gave one entry
+   several scores counts once)
+4. **Countback** (the ballots: more 12s, then more 10s, 8s … down to 1s; with a
+   custom points system, the highest scores first)
+5. **Running order** (ascending; earlier in running order wins)
+6. **Alphabetical name** (safety fallback only if running order is missing/unknown)
+
+Sources: Wikipedia's "Voting at the Eurovision Song Contest" and "Rules of the
+Eurovision Song Contest" (citing eurovision.tv). The EBU's public summary of
+the rules (eurovision.com, 2026 and 2027) only states step 2 ("the highest
+overall rank from all the National Audiences and the RoW Audience").
+
+Steps 3 and 4 count the **televote**, as the official rules do. A stage without
+a televote counts its only vote: the jury (`JURY_ONLY`) or the combined vote
+(`COMBINED`), which is how the rules read before 2016.
 
 Implemented as:
 
-- `src/state/scoreboard/helpers.ts` → `createCountriesComparator(runningOrder?: string[])`
+- `src/state/scoreboard/tiebreak.ts` (+ test) → `buildStageTiebreak(votingMode, stageVotes)` reads the stage's ballots (`predefinedVotes[stage.id]`) into one record per entry (`total`, `voters`, `scores` highest first); `createTiebreakComparator` runs steps 3–4.
+- `src/state/scoreboard/helpers.ts` → `createCountriesComparator(runningOrder?, tiebreak?)`, and `createStageComparator(stage, stageVotes)` which builds both from a stage. `getWinnerCountry(countries, stage, stageVotes)` and `handleStageEnd(countries, stage, stageVotes)` take the ballots too.
+
+**Only ballots that are on the board count.** An entry's record is used only
+when its ballot total equals its points in that channel on the board
+(`televotePoints`, `juryPoints`, or `points` for combined). So:
+
+- a televote not revealed yet (0 on the board, ballots ready in the store), or a
+  jury still voting, never decides a tie: it goes on to the running order;
+- televote points typed by hand have no ballots behind them, so they never
+  match and the running order decides, as before;
+- a stage without ballots (`predefinedVotes[stage.id]` missing) ranks exactly
+  as before.
+
+Without the ballots, ties fell straight to the running order. That rule still
+covers everything above; the ballots only come first when they're known.
+
+Cost: building the records is one pass over the ballots (~40 voters × 10
+scores), done once per sort; the extra comparisons only run on ties of
+total and televote.
 
 Board usage:
 
-- `src/components/board/hooks/useCountrySorter.ts` uses `createCountriesComparator(currentStage.runningOrder)` for normal sorting.
-- The special `showAllParticipants` path also uses running order as tie-break (with alphabetical fallback).
+- `src/components/board/hooks/useCountrySorter.ts` sorts with `createStageComparator` for the stage the rows come from (the viewed stage, like `useCountryDisplay`, or the stage the graphics studio picked).
+- The special `showAllParticipants` path ranks the final's entries with the same comparator; non-qualifiers still sort by semi-final points, televote, then name.
 
-Why: this prevents large “tie blocks” (e.g. many countries on 0 points) from snapping to A–Z after the first score event.
+Why the running order at all: it prevents large “tie blocks” (e.g. many countries on 0 points) from snapping to A–Z after the first score event.
 
 ---
 
@@ -61,11 +96,15 @@ Why: this prevents large “tie blocks” (e.g. many countries on 0 points) from
 To ensure the entire app resolves ties the same way:
 
 - Winner:
-  - `src/state/scoreboard/helpers.ts` → `getWinnerCountry(countries, runningOrder?)`
-  - `src/components/board/BoardHeader.tsx` passes `viewedStage.runningOrder`
+  - `src/state/scoreboard/helpers.ts` → `getWinnerCountry(countries, stage, stageVotes)`
+  - `src/components/board/BoardHeader.tsx` and `usePhaseResults` pass the viewed stage and its ballots
+  - Loading a saved contest (`applyContestSnapshotToStores`) re-ranks the final: when the saved winner and the board's first are level on points and televote and the ballots put the other one first, the board's first becomes the winner. Contests saved before the ballots counted follow today's rule.
 - Qualification and qualification previews:
-  - `src/state/scoreboard/eventActions.ts` uses `createCountriesComparator(currentStage.runningOrder)` when selecting qualifiers
-  - `src/components/simulation/qualification/QualificationResultsModal.tsx` sorts qualified countries with `createCountriesComparator(currentStage.runningOrder)`
+  - `handleStageEnd` and `src/state/scoreboard/eventActions.ts` (handing qualifiers to their target stages) both use `createStageComparator(currentStage, predefinedVotes[currentStage.id])`
+  - Pick qualifiers mode ranks with the same comparator (`getRankedCountriesWithPoints`), after any vote swap
+  - `QualificationResultsModal`, `useQualifierSections` and `useQualifierTargetStageNames` sort with `createStageComparator` too
+  - A contest saved before the ballots counted keeps who qualified (it's history); in the rare full tie at the cut-off its board can now show a non-qualifier above a qualifier.
+- Final reveal: `getFinalRevealInfo(stage, enableFinalReveal, stageVotes)` and `getFinalRevealPlaces(countries, lastCode, runningOrder, tiebreak)` use the board's comparator (`docs/final-televote-reveal.md`, "Places and ties").
 
 ---
 
@@ -74,16 +113,27 @@ To ensure the entire app resolves ties the same way:
 The final stats modal has multiple sorts:
 
 - Main `rankedCountries` is produced in:
-  - `src/components/simulation/finalStats/useFinalStats.ts`
-  - It uses `createCountriesComparator(selectedStage.runningOrder)`
+  - `src/components/simulation/finalStats/statsAccessors.ts` (`buildStatsAccessors`, via `useFinalStats`)
+  - On **Total** it uses `createStageComparator(stage, votes)`, returned as `compareTotal`; on Jury or Televote it ranks by that channel, then televote, then running order
 
 Additional sorts inside tables were updated to match Eurovision-style expectations:
 
-- `statsRankings.ts` (`buildStageRankings`, the modal's Summary and Split views): total ties go to the **televote**, then running order (fallback to name); jury/televote rankings use running order for ties (fallback to name). Independent of the Breakdown's Total / Jury / Televote switch.
+- `statsRankings.ts` (`buildStageRankings`, the modal's Summary and Split views): by total with `compareTotal` (the board's order); jury/televote rankings use running order for ties (fallback to name). Independent of the Breakdown's Total / Jury / Televote switch.
 - `SummaryStats.tsx` (share image): jury/televote placement tie-break uses running order (fallback to name)
 - `SplitStats.tsx` (share image):
-  - “Total” column breaks total ties by **televote**, then running order (fallback to name)
+  - “Total” column uses the `compareTotal` prop (the stats modal and the graphics stats element pass it, the predefinition modal passes `buildCompareTotalFromVotes` for its matrix); without it, televote then running order
   - jury/televote columns use running order for ties (fallback to name)
+- `votesShareHelpers.ts` (`buildRankedCountriesFromVotes`, the predefinition modal's share) ranks the matrix totals with the same steps. Typed totals (`manualShareTotalsHelpers.ts`) have no ballots: televote, then running order.
+
+### Backend stats
+
+`douze-points-backend/src/contests/stats-extract.ts` saves each stage's board
+order for entry stats and leaderboards (`gfResults`, `semiResults`). It
+mirrors the steps in `src/contests/ballot-tiebreak.ts`, decoding the snapshot's
+compact ballots (`[countryCode, pointsId]`) with the contest's points systems
+as `applyContestSnapshotToStores` does. Stats version 3; see
+`contest-snapshot-compression-and-stats-denormalization.md` §7b for the
+backfill.
 
 ---
 
@@ -154,7 +204,7 @@ Files:
 
 ### Common pitfalls (fixed)
 
-- **Tie blocks re-sorting to A–Z after first points**: resolved by using running order as last-resort tie-break in the core comparator.
+- **Tie blocks re-sorting to A–Z after first points**: resolved by using running order as a late tie-break step in the core comparator.
 - **Saving contest resets order**: resolved by snapshot build/load always using `runningOrder`/participants ordering consistently (including simulation + countriesStateByStage).
 - **Grand Final with qualifiers**: resolved by preferring simulation participants for `runningOrder` (both in scoreboard stages and configured setup stages).
 - **Maximum update depth** in Voters tab: resolved by preventing form initialization effects from depending on watched values that they also update.

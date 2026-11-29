@@ -5,7 +5,6 @@ import { useShallow } from 'zustand/shallow';
 
 import Button from '../../common/Button';
 import CountryInfo from '../../controlsPanel/CountryInfo';
-import SnowPileEffect from '../../effects/SnowPileEffect';
 
 import { StageVotingMode } from '@/models';
 import { useShortcut } from '@/shortcuts/registry';
@@ -69,8 +68,6 @@ const RevealControls = ({
       } lg:px-4 px-3 lg:py-4 py-3 flex flex-col xs:flex-row xs:items-center gap-3`}
       style={roundedPanelGlowStyle}
     >
-      <SnowPileEffect snowEffect="middle" className="!w-full" />
-
       <div className="flex-1 min-w-0">
         {isAwaitingFinish || isScalePhase ? (
           <>
@@ -103,7 +100,6 @@ const RevealControls = ({
             }
             onClick={advance}
             animatedBorder
-            snowEffect="middle"
             shortcut="continue"
           />
         ) : (
@@ -112,7 +108,6 @@ const RevealControls = ({
               variant="tertiary"
               label={t('random')}
               onClick={advance}
-              snowEffect="middle"
               shortcut="random"
             />
             <Button

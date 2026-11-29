@@ -88,6 +88,7 @@ const StatsElement: React.FC<{ el: StatsElementModel }> = ({ el }) => {
       return (
         <SplitStats
           rankedCountries={stats.rankedCountries}
+          compareTotal={stats.compareTotal}
           selectedStage={stats.selectedStage}
           getPoints={stats.getPoints}
           enableHover={false}

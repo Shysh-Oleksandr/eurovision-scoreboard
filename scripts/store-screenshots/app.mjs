@@ -285,6 +285,8 @@ const applySettings = async ({ page, button, t }, { themeYear }) => {
     data.state.settings.enablePredefinedVotes = true;
     data.state.settings.useGroupedJuryPoints = true;
     data.state.settings.syncThemeWithContest = false;
+    // No winter snow in the store screenshots, whatever the date.
+    data.state.settings.winterEffects = 'off';
     data.state.themeYear = year;
     localStorage.setItem('general-storage', JSON.stringify(data));
   }, themeYear);

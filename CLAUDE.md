@@ -43,7 +43,7 @@ Zustand stores are the source of truth for all client-side state:
 - `countriesStore.ts` — countries list and filtering
 - `useAuthStore.ts` — JWT tokens with automatic refresh
 
-**Voting logic** lives in `state/scoreboard/votingActions.ts` (the largest file). Tiebreaker order: total points → televote → running order → alphabetical.
+**Voting logic** lives in `state/scoreboard/votingActions.ts` (the largest file). Tiebreaker order: total points → televote → points from more countries → most 12s, 10s … (the televote's ballots, only once on the board) → running order → alphabetical (`tiebreak.ts`, `docs/running-order-and-tiebreaking.md`).
 
 ### API Layer
 
@@ -97,6 +97,7 @@ Read `docs/` before touching non-obvious subsystems:
 - `store-builds.md` — the iOS and Android store builds with fastlane (`fastlane/Fastfile`, `yarn fastlane …`: credentials wizard `scripts/fastlane-credentials.sh`, `release`, TestFlight / Play internal uploads, submit / promote, listing texts and screenshot uploads per language) and the same steps by hand; what a later update needs
 - `store-submission.md` — what the apps collect and the matching App Store privacy labels and Play Data safety answers, age rating and content forms, trademark rules for the listings, review notes and the demo account, the store screenshots (`yarn store-screenshots`: sizes, scenes, upload slots); update it with the privacy policy whenever data collection changes
 - `offline-mode.md` — the offline mode (apps and website): the connectivity store (`@capacitor/network`, API probes, `offline` vs `unreachable`), `NetworkError` and request timeouts, sessions kept unverified offline, the offline strip and `--offline-strip-h`, `useQueryView` + `QueryNotice` for lists, what's disabled offline, the IndexedDB copy of the account's lists (allow-list, gcTime limit), preferences and custom entries changed offline; read before adding a list, an account action or a full-screen surface
+- `winter-effects.md` — winter effects: the `auto`/`on`/`off` setting (1 December until spring, old switch → on/off, synced) and its two parts (falling snow, snow on panels and buttons), the intensity scale (7 = the old 10, 8–10 a blizzard), the once-a-winter toast, snow drawn on edges (`SnowCap`, where it settles, `ModalSnowCap` outside the clipped box, depth building during a show), the two snowfall canvases and their z-indexes (99 under modal backdrops, 1250 above modals), a new leader sweeping the snow; read before touching the snow, adding a full-screen layer or a show-forward button
 - `USER_DATA_CLEARING.md`
 
 ## Releasing to the apps (live updates)

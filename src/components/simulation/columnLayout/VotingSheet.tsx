@@ -244,6 +244,7 @@ export const PresentButton = ({ onPresent }: { onPresent: () => void }) => {
     <Button
       variant="cta"
       size="xl"
+      snowCap="present-sheet"
       className="w-full justify-center"
       Icon={<Play className="size-[18px]" fill="currentColor" />}
       onClick={() => {

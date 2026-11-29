@@ -5,6 +5,12 @@ import {
   DiasporaSettings,
 } from './scoreboard/diasporaSettings';
 
+import {
+  isPreModesWinterSettings,
+  rescaleOldSnowfallIntensity,
+  resolveWinterEffectsMode,
+} from '@/components/effects/snow/season';
+
 /*
  * The slice of client state that round-trips to the user's account
  * (`GET/PATCH /profiles/me/preferences`), loaded on login and debounced-saved on
@@ -48,7 +54,9 @@ export const SYNCED_SETTINGS_KEYS = [
   'enableKeyboardShortcuts',
   'showShortcutHints',
   'keyboardShortcuts',
-  'enableWinterEffects',
+  'winterEffects',
+  'winterSnowfall',
+  'winterSnowCaps',
   'snowFallIntensity',
   'overrideThemeFont',
   'overrideThemeFontAlias',
@@ -147,9 +155,31 @@ export const applyUserPreferences = (
   actions: ApplyPreferencesActions,
 ): void => {
   if (prefs.settings) {
-    const { diaspora, ...rest } = prefs.settings;
+    // Accounts saved before the winter switch became a mode (or by an app
+    // build that still has the switch) carry `enableWinterEffects`.
+    const { diaspora, enableWinterEffects, ...rest } =
+      prefs.settings as SyncedSettings & { enableWinterEffects?: boolean };
     const next: Partial<Settings> = { ...rest };
     const mergedDiaspora = mergeDiasporaPreference(diaspora);
+    const winterEffects = resolveWinterEffectsMode({
+      winterEffects: rest.winterEffects,
+      enableWinterEffects,
+    });
+
+    if (winterEffects) next.winterEffects = winterEffects;
+    else delete next.winterEffects;
+    // Saved on the old intensity scale (its 10 is the new 7).
+    if (
+      isPreModesWinterSettings({
+        winterEffects: rest.winterEffects,
+        enableWinterEffects,
+      }) &&
+      typeof rest.snowFallIntensity === 'number'
+    ) {
+      next.snowFallIntensity = rescaleOldSnowfallIntensity(
+        rest.snowFallIntensity,
+      );
+    }
 
     if (mergedDiaspora) next.diaspora = mergedDiaspora;
     // setSettings shallow-merges, so contest-bound / device-local fields are

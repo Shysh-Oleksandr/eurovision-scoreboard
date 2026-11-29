@@ -6,7 +6,7 @@ import {
   QualifierSection,
 } from '@/helpers/qualifierTargetResolution';
 import { EventStage } from '@/models';
-import { createCountriesComparator } from '@/state/scoreboard/helpers';
+import { createStageComparator } from '@/state/scoreboard/helpers';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 export type QualifierSectionGroup<T> = QualifierSection & {
@@ -26,6 +26,9 @@ export const useQualifierSections = <T extends { code: string }>(
   byPickOrder: boolean,
 ): QualifierSectionGroup<T>[] => {
   const eventStages = useScoreboardStore((state) => state.eventStages);
+  const stageVotes = useScoreboardStore((state) =>
+    stage ? state.predefinedVotes[stage.id] : undefined,
+  );
 
   return useMemo(() => {
     const sections = getQualifierSections(stage?.qualifiesTo, eventStages);
@@ -36,7 +39,7 @@ export const useQualifierSections = <T extends { code: string }>(
 
     if (!byPickOrder) {
       const ranked = [...stage.countries]
-        .sort(createCountriesComparator(stage.runningOrder))
+        .sort(createStageComparator(stage, stageVotes))
         .map((country) => country.code);
 
       placeOf = (qualifier, index) => {
@@ -52,5 +55,5 @@ export const useQualifierSections = <T extends { code: string }>(
       ...section,
       qualifiers: groups[index],
     }));
-  }, [stage, qualifiers, byPickOrder, eventStages]);
+  }, [stage, stageVotes, qualifiers, byPickOrder, eventStages]);
 };

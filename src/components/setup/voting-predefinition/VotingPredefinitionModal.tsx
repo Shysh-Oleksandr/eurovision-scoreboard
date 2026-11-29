@@ -96,6 +96,7 @@ import {
 } from '@/state/scoreboard/manualShareTotalsHelpers';
 import type { ManualShareTotalsRow } from '@/state/scoreboard/types';
 import {
+  buildCompareTotalFromVotes,
   buildCountriesOverrideForPodiumFromVotes,
   buildGetCellPointsFromVotes,
   buildGetPointsFromVotes,
@@ -715,6 +716,10 @@ const VotingPredefinitionModal = ({
   // Detailed/Rank sharing, and always by the breakdown grid.
   const votesRankedCountries = useMemo(
     () => buildRankedCountriesFromVotes(stage, votes, stage.votingMode),
+    [stage, votes],
+  );
+  const votesCompareTotal = useMemo(
+    () => buildCompareTotalFromVotes(stage, votes, stage.votingMode),
     [stage, votes],
   );
   const votesGetPoints = useMemo(
@@ -1683,6 +1688,9 @@ const VotingPredefinitionModal = ({
                 ]}
                 onTableChange={setShareStatsOpen}
                 rankedCountries={shareRankedCountries}
+                compareTotal={
+                  useVotesShareSource ? votesCompareTotal : undefined
+                }
                 selectedStageId={stage.id}
                 selectedVoteType="Total"
                 getCellPoints={votesGetCellPoints}

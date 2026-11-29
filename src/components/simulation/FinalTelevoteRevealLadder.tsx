@@ -47,6 +47,7 @@ import {
   FinalRevealPlaces,
   getFinalRevealPlaces,
 } from '@/state/scoreboard/finalRevealPlaces';
+import { buildStageTiebreak } from '@/state/scoreboard/tiebreak';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
@@ -64,7 +65,8 @@ interface LadderSnapshot {
  * before that televote.
  */
 const takeSnapshot = (lastCode: string): LadderSnapshot | null => {
-  const stage = useScoreboardStore.getState().getCurrentStage();
+  const state = useScoreboardStore.getState();
+  const stage = state.getCurrentStage();
   const lastNow = stage?.countries.find((c) => c.code === lastCode);
 
   if (!stage || !lastNow) return null;
@@ -79,7 +81,12 @@ const takeSnapshot = (lastCode: string): LadderSnapshot | null => {
   const countries = stage.countries.map((c) =>
     c.code === lastCode ? last : c,
   );
-  const places = getFinalRevealPlaces(countries, lastCode, stage.runningOrder);
+  const places = getFinalRevealPlaces(
+    countries,
+    lastCode,
+    stage.runningOrder,
+    buildStageTiebreak(stage.votingMode, state.predefinedVotes[stage.id]),
+  );
   const leader = countries.find((c) => c.code === places?.leaderCode);
 
   if (!places || !leader) return null;
@@ -99,6 +106,7 @@ const createSideRefs = (): LadderSideRefs => ({
   group: createRef(),
   tag: createRef(),
   winnerTag: createRef(),
+  audienceTag: createRef(),
   connector: createRef(),
   bodyClip: createRef(),
   nameSeg: createRef(),
@@ -156,6 +164,7 @@ const LadderPanel = ({
   const measureRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const toWinNumRef = useRef<HTMLSpanElement>(null);
+  const audienceNumRef = useRef<HTMLSpanElement>(null);
   const [leaderRefs] = useState(createSideRefs);
   const [lastRefs] = useState(createSideRefs);
   const [useBlur] = useState(() => canUseBlur(fit));
@@ -185,6 +194,16 @@ const LadderPanel = ({
       </span>
     ),
   });
+  // Shown only when the last country falls short; the animation writes its
+  // televote into the number once the count stops.
+  const audienceTag = t.rich('ladder.fromAudience', {
+    points: 0,
+    num: (chunks) => (
+      <span ref={audienceNumRef} className="tabular-nums">
+        {chunks}
+      </span>
+    ),
+  });
   const codeOf = (country: Country) =>
     shortCodes[country.code] ?? country.code.toUpperCase();
 
@@ -207,6 +226,7 @@ const LadderPanel = ({
     rootRef,
     trackRef,
     toWinNumRef,
+    audienceNumRef,
     leader: leaderRefs,
     last: lastRefs,
     places,
@@ -247,6 +267,10 @@ const LadderPanel = ({
           'tag-leader': currentLeaderLabel,
           'tag-winner': winnerLabel,
           'tag-towin': t.rich('ladder.pointsToWin', {
+            points: 888,
+            num: (chunks) => <span>{chunks}</span>,
+          }),
+          'tag-audience': t.rich('ladder.fromAudience', {
             points: 888,
             num: (chunks) => <span>{chunks}</span>,
           }),
@@ -321,6 +345,8 @@ const LadderPanel = ({
         tagClassName={TO_WIN_TAG_CLASSES}
         winnerLabel={winnerLabel}
         winnerStyle={styles.accentTag}
+        audienceTag={audienceTag}
+        audienceStyle={styles.audienceTag}
         blurId={lastBlurId}
       />
     </div>

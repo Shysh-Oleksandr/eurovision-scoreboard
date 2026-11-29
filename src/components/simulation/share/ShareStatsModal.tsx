@@ -30,6 +30,8 @@ interface ShareStatsModalProps {
   tableOptions?: StatsTableType[];
   onTableChange?: (table: StatsTableType) => void;
   rankedCountries: (Country & { rank: number })[];
+  /** The stage's result order (the board's, ties included). */
+  compareTotal?: (a: Country, b: Country) => number;
   selectedStageId: string | null;
   selectedVoteType: StageVotingType | 'Total';
   getCellPoints: (
@@ -72,6 +74,7 @@ const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
   tableOptions,
   onTableChange,
   rankedCountries,
+  compareTotal,
   selectedStageId,
   selectedVoteType,
   getCellPoints,
@@ -124,6 +127,7 @@ const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
   const statsSource = useMemo<StatsSource>(
     () => ({
       rankedCountries,
+      compareTotal,
       selectedStage,
       selectedStageId,
       selectedVoteType,
@@ -134,6 +138,7 @@ const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
     }),
     [
       rankedCountries,
+      compareTotal,
       selectedStage,
       selectedStageId,
       selectedVoteType,

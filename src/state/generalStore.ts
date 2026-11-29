@@ -26,6 +26,12 @@ import {
 import { useScoreboardStore } from './scoreboardStore';
 
 import { api } from '@/api/client';
+import {
+  isPreModesWinterSettings,
+  rescaleOldSnowfallIntensity,
+  resolveWinterEffectsMode,
+  type WinterEffectsMode,
+} from '@/components/effects/snow/season';
 import { ContestType, resolveContestType } from '@/data/contestTypes';
 import type { EntryOverrides } from '@/data/countries/entryOverrides';
 import { deleteLegacyCustomBgImage } from '@/helpers/indexedDB';
@@ -125,8 +131,11 @@ const DEFAULT_SETTINGS: Settings = {
   keepJuryScaleRevealAwards: true,
   autoStartPresentation: false,
   enablePredefinedVotes: false,
-  enableWinterEffects: false,
+  winterEffects: 'auto',
+  winterSnowfall: true,
+  winterSnowCaps: true,
   snowFallIntensity: 5, // 1-10
+  winterToastSeason: null,
   enableHaptics: true,
   hapticsStrength: 1,
   playBackgroundVideos: true,
@@ -271,8 +280,22 @@ export interface Settings {
   keepJuryScaleRevealAwards: boolean;
   autoStartPresentation: boolean;
   enablePredefinedVotes: boolean;
-  enableWinterEffects: boolean;
+  /**
+   * Snow on the edges and falling over the app (docs/winter-effects.md):
+   * `auto` from 1 December until spring, or always on or off.
+   */
+  winterEffects: WinterEffectsMode;
+  /** While winter effects show: the falling snow (`SnowfallAnimation`). */
+  winterSnowfall: boolean;
+  /** While winter effects show: the snow on panels and buttons (`SnowCap`). */
+  winterSnowCaps: boolean;
+  /** Falling snow, 1–10; 7 is as heavy as 10 was before 2026-11-25. */
   snowFallIntensity: number;
+  /**
+   * The winter (named by its December's year) whose one-time toast this
+   * device has shown. Device-local, not synced.
+   */
+  winterToastSeason: number | null;
   /** Native apps only: haptics through the simulation (docs/haptics.md). */
   enableHaptics: boolean;
   /** Native apps only: scales every haptic, 0.3 (subtle) to 1 (as designed). */
@@ -960,6 +983,7 @@ export const useGeneralStore = create<GeneralState>()(
                 isJuniorContest?: boolean;
                 shouldUseCustomBgImage?: boolean;
                 customBgImage?: string | null;
+                enableWinterEffects?: boolean;
               })
             | undefined;
           const isLegacyContestType =
@@ -980,6 +1004,9 @@ export const useGeneralStore = create<GeneralState>()(
           }
           delete persistedSettings.shouldUseCustomBgImage;
           delete persistedSettings.customBgImage;
+          // The winter switch became a mode: an old `true`/`false` keeps
+          // its choice as `on`/`off`; a new install starts on `auto`.
+          delete persistedSettings.enableWinterEffects;
 
           const settings = {
             ...persistedSettings,
@@ -996,6 +1023,13 @@ export const useGeneralStore = create<GeneralState>()(
               persistedSettings.lastOpenedSettingsTab ?? 'General',
             lastOpenedGeneralSettingsCategory:
               persistedSettings.lastOpenedGeneralSettingsCategory ?? 'contest',
+            winterEffects:
+              resolveWinterEffectsMode(legacySettings ?? {}) ??
+              currentState.settings.winterEffects,
+            // The intensity scale grew a blizzard above the old maximum.
+            snowFallIntensity: isPreModesWinterSettings(legacySettings ?? {})
+              ? rescaleOldSnowfallIntensity(persistedSettings.snowFallIntensity)
+              : persistedSettings.snowFallIntensity,
           };
 
           // Merge imageCustomization, keeping only aspectRatio from persistence

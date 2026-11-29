@@ -30,6 +30,11 @@ import {
 import { CountryOdds, useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { ensureScoreboardEngine } from '@/state/scoreboard/engineLoader';
+import { getWinnerCountry } from '@/state/scoreboard/helpers';
+import {
+  buildStageTiebreak,
+  createTiebreakComparator,
+} from '@/state/scoreboard/tiebreak';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { Contest } from '@/types/contest';
 import type {
@@ -1254,6 +1259,39 @@ export async function applyContestSnapshotToStores(
       decodedPredefinedVotes,
     );
 
+    // A contest saved before the ballots broke ties may have another winner
+    // of a full tie today (docs/running-order-and-tiebreaking.md): the board
+    // ranks it first, so the winner follows. Only a tie the ballots settle
+    // changes it; anything else keeps the saved winner.
+    const savedWinnerCode = snapshot.simulation!.results.winnerCountryCode;
+    const finalStage = scoreboardStages[scoreboardStages.length - 1];
+    const finalStageVotes = finalStage
+      ? decodedPredefinedVotes[finalStage.id]
+      : undefined;
+    const savedWinner = savedWinnerCode
+      ? finalStage?.countries.find((c) => c.code === savedWinnerCode) ??
+        scoreboardStages
+          .flatMap((s) => s.countries)
+          .find((c) => c.code === savedWinnerCode) ??
+        null
+      : null;
+    const rankedWinner =
+      savedWinner && finalStage?.countries.includes(savedWinner)
+        ? getWinnerCountry(finalStage.countries, finalStage, finalStageVotes)
+        : null;
+    const compareBallots = createTiebreakComparator(
+      buildStageTiebreak(finalStage?.votingMode, finalStageVotes),
+    );
+    const loadedWinner =
+      rankedWinner &&
+      savedWinner &&
+      rankedWinner !== savedWinner &&
+      rankedWinner.points === savedWinner.points &&
+      rankedWinner.televotePoints === savedWinner.televotePoints &&
+      (compareBallots?.(rankedWinner, savedWinner) ?? 0) < 0
+        ? rankedWinner
+        : savedWinner;
+
     // For presentation mode, set everything to the starting state
     const firstStage = scoreboardStages[0];
     const presentationModeStages = isPresentationMode
@@ -1297,15 +1335,7 @@ export async function applyContestSnapshotToStores(
       // predefinition modal prefills from them when the user has it enabled).
       isReplayingSavedVotes: isPresentationMode,
       countryPoints: countryPoints, // TODO: we used to clear country points for fresh presentation(`isPresentationMode ? {} : countryPoints`), but it caused a bug when presenting a contest with no-points semis, so we keep the country points for now, but needs to check if it doesn't cause any other bugs later
-      winnerCountry: isPresentationMode
-        ? null
-        : snapshot.simulation!.results.winnerCountryCode
-        ? (scoreboardStages
-            .flatMap((s) => s.countries)
-            .find(
-              (c) => c.code === snapshot.simulation!.results.winnerCountryCode,
-            ) as any) ?? null
-        : null,
+      winnerCountry: isPresentationMode ? null : loadedWinner,
       showQualificationResults: false,
     } as any);
   } else {

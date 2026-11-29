@@ -96,9 +96,9 @@ Adding new snapshot fields in the future only requires the frontend serializer t
 | `semiResults` | Every other stage in `countriesStateByStage`, in stage `order`: `{ stageId, name, results: { code, points }[] }`, results in board order. `[]` for a final-only contest |
 | `gfVotingMode` | The GF stage's `votingMode` (`JURY_AND_TELEVOTE` when the snapshot omits it). Jury/televote stats only use contests with `JURY_AND_TELEVOTE` |
 | `customEntries` | Copy of `customEntriesUsed` (`code`, `name`, `flag`) |
-| `statsVersion` | `CONTEST_STATS_VERSION` the fields were extracted with (currently **2**) |
+| `statsVersion` | `CONTEST_STATS_VERSION` the fields were extracted with (currently **3**) |
 
-**Board order** mirrors the scoreboard (`createCountriesComparator`): total points desc, then (GF only) the recorded `winnerCountryCode` first among equal totals, then televote desc, then running order. Stage rows are saved in running order (`getOrderedStageParticipantCodes`), so the row index stands in for it. Before stats version 2 the GF was sorted points desc then code asc, so on a points tie the winner could show as #2.
+**Board order** mirrors the scoreboard (`createCountriesComparator`): total points desc, then (GF only) the recorded `winnerCountryCode` first among equal totals, then televote desc, then the ballots (points from more countries, then more 12s, 10s …: `ballot-tiebreak.ts`, reading `simulation.results.predefinedVotes` with the contest's points systems; `docs/running-order-and-tiebreaking.md`), then running order. Stage rows are saved in running order (`getOrderedStageParticipantCodes`), so the row index stands in for it. Before stats version 2 the GF was sorted points desc then code asc, so on a points tie the winner could show as #2; before version 3 the ballots weren't read.
 
 Stage names, order and voting mode come from `simulation.stages`, falling back to `setup.stages` (simulation stages identical to setup are saved as `{ id, isSameAsSetup }`; the setup omits `votingMode` when it is the default).
 
@@ -149,7 +149,7 @@ gfResults         { code, points, jury?, televote? }[]   (jury/televote from v2)
 semiResults       { stageId, name, results: { code, points }[] }[]   (v2; absent before)
 gfVotingMode      string   (v2)
 customEntries     { code, name, flag }[]
-statsVersion      number   (v2; absent before)
+statsVersion      number   (v2+; absent before)
 ```
 
 Existing derived fields (`stageNames`, `winner`, `totalParticipants`, etc.) are unchanged.
@@ -200,7 +200,8 @@ npm run backfill:contest-stats -- --apply
 - The update filter repeats the version check, so a contest its owner re-saves mid-run (which writes current stats) is left alone. Idempotent: a second run only finds contests whose snapshot is missing.
 - `gfOrderChanged` in the report counts contests whose GF ranking changes with the board-order tie-break.
 - Leaderboard snapshots pick the new ranking up on their next refresh (6 h global and recent years, 24 h older years).
-- Deploy the backend first: new saves write version 2 immediately, and entry stats fall back to the snapshot for older contests until the backfill is done.
+- Deploy the backend first: new saves write the current version immediately, and entry stats fall back to the snapshot for older contests until the backfill is done.
+- **Stats version 3 (2026-11-25):** ties on points and televote go to the ballots before the running order. The backfill's projection (`SNAPSHOT_PROJECTION`, and the leaderboard's `SNAPSHOT_STATS_PROJECTION`) now also reads `simulation.results.predefinedVotes` and the points-system fields, which v1 snapshots keep at the top level. `gfOrderChanged` counts the contests whose GF order the ballots change. Run it again right after deploying v3: every contest is below the version until then, so each entry-stats request decompresses its contests' snapshots.
 
 ---
 

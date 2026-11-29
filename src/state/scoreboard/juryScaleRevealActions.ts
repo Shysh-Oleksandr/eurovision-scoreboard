@@ -159,7 +159,11 @@ export const createJuryScaleRevealActions: StateCreator<
   ) => {
     if (isJuryTerminalStage(currentStage)) {
       const { winnerCountry, showQualificationResults, countries } =
-        handleStageEnd(updatedCountries, currentStage);
+        handleStageEnd(
+          updatedCountries,
+          currentStage,
+          get().predefinedVotes[currentStage.id],
+        );
 
       notifyThemeSoundStageFinished(currentStage, winnerCountry);
 

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { getFinalRevealPlaces, placeAtPoints } from './finalRevealPlaces';
-import { getFinalRevealInfo } from './helpers';
+import { createCountriesComparator, getFinalRevealInfo } from './helpers';
+import { buildStageTiebreak } from './tiebreak';
+import type { Vote } from './types';
 
 import { Country, EventStage, StageVotingMode } from '@/models';
 
@@ -99,6 +101,74 @@ describe('getFinalRevealPlaces', () => {
     expect(getFinalRevealPlaces(countries, 'ph', ['th', 'ph'])!.winAt).toBe(51);
   });
 
+  describe('level on points and televote (same jury points)', () => {
+    // th: 30 jury + 20 televote from three countries. ph: 30 jury.
+    const countries = [country('th', 50, 20), country('ph', 30, 0, false)];
+    const thBallots: [string, string, number][] = [
+      ['x1', 'th', 12],
+      ['x2', 'th', 6],
+      ['x3', 'th', 2],
+    ];
+    const tiebreakWith = (phBallots: [string, string, number][]) => {
+      const televote: Record<string, Vote[]> = {};
+
+      [...thBallots, ...phBallots].forEach(([voter, code, points]) => {
+        (televote[voter] ??= []).push({
+          countryCode: code,
+          points,
+          pointsId: points,
+          showDouzePointsAnimation: false,
+        });
+      });
+
+      return buildStageTiebreak(StageVotingMode.JURY_AND_TELEVOTE, {
+        televote,
+      });
+    };
+
+    it('settles a tie at the real total with the ballots, as the board will', () => {
+      // ph's real televote is 20 from four countries: a tie it wins, though
+      // it performed later.
+      const tiebreak = tiebreakWith([
+        ['x1', 'ph', 8],
+        ['x2', 'ph', 6],
+        ['x3', 'ph', 4],
+        ['ww', 'ph', 2],
+      ]);
+      const runningOrder = ['th', 'ph'];
+      const places = getFinalRevealPlaces(
+        countries,
+        'ph',
+        runningOrder,
+        tiebreak,
+      )!;
+
+      expect(places.winAt).toBe(50);
+
+      const landed = [countries[0], country('ph', 50, 20)];
+
+      expect(
+        landed.sort(createCountriesComparator(runningOrder, tiebreak))[0].code,
+      ).toBe('ph');
+    });
+
+    it('leaves a tie at any other total to the running order', () => {
+      // ph's real televote is 30: on 50 it would hold 20 points nobody gave.
+      const tiebreak = tiebreakWith([
+        ['x1', 'ph', 12],
+        ['x2', 'ph', 10],
+        ['x3', 'ph', 8],
+      ]);
+
+      expect(
+        getFinalRevealPlaces(countries, 'ph', ['th', 'ph'], tiebreak)!.winAt,
+      ).toBe(51);
+      expect(
+        getFinalRevealPlaces(countries, 'ph', ['ph', 'th'], tiebreak)!.winAt,
+      ).toBe(50);
+    });
+  });
+
   it('collapses countries passed on the same total into one move', () => {
     const countries = [
       country('l', 200, 100),
@@ -148,7 +218,7 @@ describe('getFinalRevealInfo', () => {
       country('ph', 93, 0, false),
     ];
 
-    expect(getFinalRevealInfo(stageOf(countries), true)).toEqual({
+    expect(getFinalRevealInfo(stageOf(countries), true, undefined)).toEqual({
       leaderCode: 'x',
       lastCode: 'ph',
       pointsNeeded: 78,
@@ -158,12 +228,14 @@ describe('getFinalRevealInfo', () => {
   it('asks for one point less when a tie would win', () => {
     const countries = [country('th', 170, 50), country('ph', 93, 0, false)];
 
-    expect(getFinalRevealInfo(stageOf(countries), true)?.pointsNeeded).toBe(77);
+    expect(
+      getFinalRevealInfo(stageOf(countries), true, undefined)?.pointsNeeded,
+    ).toBe(77);
   });
 
   it('skips the reveal when the last country already leads', () => {
     const countries = [country('th', 90, 50), country('ph', 93, 0, false)];
 
-    expect(getFinalRevealInfo(stageOf(countries), true)).toBeNull();
+    expect(getFinalRevealInfo(stageOf(countries), true, undefined)).toBeNull();
   });
 });

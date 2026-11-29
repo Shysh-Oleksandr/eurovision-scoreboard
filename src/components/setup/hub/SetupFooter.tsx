@@ -42,7 +42,6 @@ const SetupFooter = ({
           size="xl"
           className="px-[22px] text-[13.5px]"
           onClick={onClose}
-          snowEffect="middle"
         >
           {closeLabel}
         </Button>
@@ -65,10 +64,10 @@ const SetupFooter = ({
       {toDraw ? (
         <Button
           variant="cta"
+          snowCap="setup-draw"
           size="xl"
           className={ctaClassName}
           onClick={onOpenDraw}
-          snowEffect="right"
           Icon={<Dices className="size-5" />}
         >
           <span className="flex items-center gap-2.5 min-w-0">
@@ -83,10 +82,10 @@ const SetupFooter = ({
       ) : (
         <Button
           variant="cta"
+          snowCap="setup-start"
           size="xl"
           className={ctaClassName}
           onClick={onStart}
-          snowEffect="right"
           Icon={<PlayIcon className="size-[19px]" />}
         >
           {t('common.start')}

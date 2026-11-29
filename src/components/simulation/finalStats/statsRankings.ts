@@ -23,15 +23,17 @@ export const stageHasSplit = (stage: EventStage | undefined): boolean =>
     stage.votingMode === StageVotingMode.COMBINED);
 
 /**
- * The stage's rankings for the Summary and Split views: by total (ties go to
- * the televote, then the running order), and by jury and by televote alone
- * (ties go to the running order). Independent of the Breakdown's channel
- * switch, which re-ranks `useFinalStats`'s `rankedCountries`.
+ * The stage's rankings for the Summary and Split views: by total (the
+ * board's order, `compareTotal`; without it ties go to the televote, then the
+ * running order), and by jury and by televote alone (ties go to the running
+ * order). Independent of the Breakdown's channel switch, which re-ranks
+ * `useFinalStats`'s `rankedCountries`.
  */
 export function buildStageRankings(
   stage: EventStage | undefined,
   countries: readonly Country[],
   getPoints: GetPoints,
+  compareTotal?: (a: Country, b: Country) => number,
 ): StageRankings {
   const runningOrder = stage?.runningOrder ?? [];
   const order = new Map(runningOrder.map((code, index) => [code, index]));
@@ -53,10 +55,11 @@ export function buildStageRankings(
     );
 
   const byTotal = [...countries].sort(
-    (a, b) =>
-      getPoints(b, 'combined') - getPoints(a, 'combined') ||
-      getPoints(b, 'televote') - getPoints(a, 'televote') ||
-      byRunningOrder(a, b),
+    compareTotal ??
+      ((a, b) =>
+        getPoints(b, 'combined') - getPoints(a, 'combined') ||
+        getPoints(b, 'televote') - getPoints(a, 'televote') ||
+        byRunningOrder(a, b)),
   );
 
   const hasSplit = stageHasSplit(stage);

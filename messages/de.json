@@ -902,7 +902,8 @@
       "receivedPointsFromPublic": "Erhielt <span>{count, plural, =1 {# Punkt} other {# Punkte}}</span> vom Publikum",
       "ladder": {
         "pointsToWin": "+ <num>{points}</num> P zum Sieg",
-        "winner": "Sieger"
+        "winner": "Sieger",
+        "fromAudience": "<num>{points}</num> vom Publikum"
       }
     },
     "finalStats": {
@@ -2079,7 +2080,7 @@
         "targetStages": "Anzeigen, in welche Phase jeder Qualifikant weiterkommt.",
         "blurModal": "Das Scoreboard hinter geöffneten Modals verwischen für mehr Fokus.",
         "overrideFont": "Die Schriftarten jedes Themes ignorieren (auch hochgeladene) und immer die unten gewählte für Interface und Scoreboard verwenden.",
-        "winter": "Fallenden Schnee und festliche Akzente in der gesamten App hinzufügen.",
+        "winter": "Schnee fällt über die App und bleibt an ihren Kanten liegen. Automatisch: vom 1. Dezember bis zum Frühling.",
         "confettiColors": "Regenbogen ist die klassische Mischung. Theme nutzt die Akzentfarben deines Themes, Flagge die Farben der Siegerflagge.",
         "finalReveal": "Die finalen Televote-Punkte ein Land nach dem anderen mit dramatischer Animation enthüllen.",
         "predictableReveal": "Televote-Punkte in einer gleichmäßigen, deterministischen Reihenfolge ohne zufällige Spannung enthüllen.",
@@ -2283,7 +2284,12 @@
       "showJuryVotingProgressBar": "Jury-Fortschrittsbalken anzeigen",
       "language": "Sprache",
       "enableMinimalisticFlags": "Minimalistische Flaggen aktivieren",
-      "enableWinterEffects": "Winter-Effekte aktivieren",
+      "winterEffects": "Winter-Effekte",
+      "winterEffectsAuto": "Automatisch",
+      "winterEffectsOn": "An",
+      "winterEffectsOff": "Aus",
+      "winterSnowfall": "Fallender Schnee",
+      "winterSnowCaps": "Schnee auf Fenstern und Buttons",
       "snowFallIntensity": "Schneefall-Intensität",
       "hideVotingHints": "Voting-Hinweise verstecken",
       "enableIconButtonTooltips": "Tooltips für Symbol-Schaltflächen anzeigen",
@@ -2391,6 +2397,14 @@
         "startStage": "Runde starten (in ihrem Fenster)",
         "shortcutsHelp": "Diese Einstellungen öffnen"
       }
+    },
+    "winterToast": {
+      "backMessage": "Die Winter-Effekte sind zurück, bis zum Frühling.",
+      "turnOn": "Einschalten",
+      "turnedOn": "Eingeschaltet",
+      "autoMessage": "Bis zum Frühling fällt Schnee.",
+      "turnOff": "Ausschalten",
+      "turnedOff": "Ausgeschaltet"
     }
   },
   "graphics": {

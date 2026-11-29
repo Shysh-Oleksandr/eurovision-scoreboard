@@ -381,8 +381,6 @@ const ContestCard: React.FC<ContestCardProps> = ({
                 size="md"
                 title={offline ? t('offline.needsConnection') : undefined}
                 Icon={<SaveIcon className="size-[17px]" />}
-                snowEffect="right"
-                snowEffectClassName="dp-fit-ignore"
                 disabled={offline}
                 isLoading={isSaving}
                 className={TOOL_CLASS}

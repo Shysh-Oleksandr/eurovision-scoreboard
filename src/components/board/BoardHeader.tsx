@@ -52,6 +52,11 @@ const BoardHeader = ({
     })),
   );
   const revealStyle = useScoreboardStore((state) => state.revealData?.style);
+  const viewedStageVotes = useScoreboardStore((state) =>
+    state.viewedStageId
+      ? state.predefinedVotes[state.viewedStageId]
+      : undefined,
+  );
   const contestYear = useGeneralStore((state) => state.settings.contestYear);
   const contestName = useGeneralStore((state) => state.settings.contestName);
   const revealTelevoteLowestToHighest = useGeneralStore(
@@ -67,7 +72,8 @@ const BoardHeader = ({
   const viewedStage = eventStages.find((s) => s.id === viewedStageId);
   const winnerCountryFromStage = getWinnerCountry(
     viewedStage?.countries ?? [],
-    viewedStage?.runningOrder,
+    viewedStage,
+    viewedStageVotes,
   );
 
   const getVotingCountry = useCountriesStore((state) => state.getVotingCountry);
@@ -237,7 +243,6 @@ const BoardHeader = ({
           variant="tertiary"
           label={t('random')}
           onClick={chooseRandomly}
-          snowEffect="middle"
         />
       ) : null}
     </div>

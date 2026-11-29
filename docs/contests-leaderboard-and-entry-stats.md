@@ -151,9 +151,10 @@ For both systems, GF rank is the position in the stored `gfResults`, which `extr
 1. **Total points** (jury + televote) **descending**.
 2. If tied, the contest's recorded **winner** first (so rank 1 always matches `Contest.winner`).
 3. Then **televote points** descending.
-4. Then **running order** (the order the stage's rows are saved in).
+4. Then the **ballots**: points from more countries, then more 12s, 10s … (the televote; the jury or combined vote on stages without one). See `running-order-and-tiebreaking.md`.
+5. Then **running order** (the order the stage's rows are saved in).
 
-Semi-final ranks use the same order without step 2. Contests whose stats predate stats version 2 still have the old points desc / `code` asc order until `npm run backfill:contest-stats -- --apply` runs (see `contest-snapshot-compression-and-stats-denormalization.md` §7b).
+Semi-final ranks use the same order without step 2. Contests whose stats predate stats version 2 still have the old points desc / `code` asc order, and those before version 3 skip step 4, until `npm run backfill:contest-stats -- --apply` runs (see `contest-snapshot-compression-and-stats-denormalization.md` §7b).
 
 ---
 

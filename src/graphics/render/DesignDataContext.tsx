@@ -34,6 +34,8 @@ import { useScoreboardStore } from '@/state/scoreboardStore';
  */
 export interface StatsSource {
   rankedCountries: (Country & { rank: number })[];
+  /** The stage's result order (the board's, ties included). */
+  compareTotal?: (a: Country, b: Country) => number;
   selectedStage: EventStage | undefined;
   selectedStageId: string | null;
   selectedVoteType: StageVotingType | 'Total';
@@ -174,7 +176,10 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
     liveStageId && liveStage?.id === liveStageId
       ? liveStage.countries
       : viewedCountries;
-  const sortedLive = useCountrySorter(pickedCountries ?? EMPTY);
+  const sortedLive = useCountrySorter(
+    pickedCountries ?? EMPTY,
+    liveStageId && liveStage?.id === liveStageId ? liveStage : undefined,
+  );
 
   // The contest's line-up (Event Setup), countries waiting for the draw
   // included: the "participating countries" of the live contest.

@@ -5,7 +5,6 @@ import { useShallow } from 'zustand/shallow';
 
 import { StageVotingMode } from '../../models';
 import { useScoreboardStore } from '../../state/scoreboardStore';
-import SnowPileEffect from '../effects/SnowPileEffect';
 
 import CountryInfo from './CountryInfo';
 import VotingButtons from './VotingButtons';
@@ -76,7 +75,6 @@ const ControlsPanel = (): JSX.Element | null => {
         } relative`}
         style={roundedPanelGlowStyle}
       >
-        <SnowPileEffect snowEffect="middle" className="!w-full" />
         {isJuryVoting && (
           <CountryInfo votingCountryIndex={votingCountryIndex} />
         )}

@@ -277,6 +277,7 @@ export const PresentRow = ({
       <Button
         variant="cta"
         size={size}
+        snowCap="present"
         className="flex-1 justify-center"
         Icon={
           isPresenting ? (

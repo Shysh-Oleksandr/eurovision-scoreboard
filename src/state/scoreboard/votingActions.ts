@@ -10,7 +10,7 @@ import { useCountriesStore } from '../countriesStore';
 import { useGeneralStore } from '../generalStore';
 
 import {
-  createCountriesComparator,
+  createStageComparator,
   getFinalRevealInfo,
   getLastCountryCodeByPoints,
   getLastCountryIndexByPoints,
@@ -21,6 +21,7 @@ import {
   stabilizeCountries,
 } from './helpers';
 import { resolveStagePointsSystem } from './stageOverrides';
+import type { StageVotesLike } from './tiebreak';
 import { ScoreboardState, SplitScreenQualifierCandidate, Vote } from './types';
 import {
   hapticJuryAward,
@@ -215,7 +216,8 @@ const getCountryTotalPoints = (
  */
 const getRankedCountriesWithPoints = (
   stage: EventStage,
-  stageCountryPoints?: Record<string, any>,
+  stageCountryPoints: Record<string, any> | undefined,
+  stageVotes: StageVotesLike,
 ): (Country & { totalPoints: number })[] =>
   stage.countries
     .map((country) => ({
@@ -226,7 +228,7 @@ const getRankedCountriesWithPoints = (
       ),
       totalPoints: getCountryTotalPoints(stage, country, stageCountryPoints),
     }))
-    .sort(createCountriesComparator(stage.runningOrder));
+    .sort(createStageComparator(stage, stageVotes));
 
 /**
  * Who would take the open places of the target stage being filled: the best
@@ -237,11 +239,13 @@ const getRankedCountriesWithPoints = (
  */
 const getEntriesForOpenPlaces = (
   stage: EventStage,
-  stageCountryPoints?: Record<string, any>,
+  stageCountryPoints: Record<string, any> | undefined,
+  stageVotes: StageVotesLike,
 ) => {
   const remaining = getRankedCountriesWithPoints(
     stage,
     stageCountryPoints,
+    stageVotes,
   ).filter((country) => !hasQualifiedFromStage(country, stage.id));
   const openPlaces = getOpenPlacesInActiveSection(
     stage.qualifiesTo,
@@ -350,6 +354,7 @@ const pickSplitScreenCandidates = (
   const rankedRemainingCountries = getRankedCountriesWithPoints(
     currentStage,
     stageCountryPoints,
+    state.predefinedVotes[currentStage.id],
   ).filter((country) => !hasQualifiedFromStage(country, currentStage.id));
 
   if (rankedRemainingCountries.length === 0) return [];
@@ -684,8 +689,20 @@ export const createVotingActions: StateCreator<
       (currentStage.votingMode === StageVotingMode.JURY_ONLY ||
         currentStage.votingMode === StageVotingMode.COMBINED)
     ) {
+      // The ballots with this award in them: they break ties on the stage.
+      const stageVotes = state.predefinedVotes[currentStage.id];
       const { winnerCountry, showQualificationResults, countries } =
-        handleStageEnd(updatedCountries, currentStage);
+        handleStageEnd(
+          updatedCountries,
+          currentStage,
+          newPredefinedJuryVotes
+            ? {
+                ...stageVotes,
+                [isCombinedVoting ? 'combined' : 'jury']:
+                  newPredefinedJuryVotes,
+              }
+            : stageVotes,
+        );
 
       playThemeSoundPointsAwardedIfNonDouze(votingPointsItem.showDouzePoints);
       hapticJuryAward(
@@ -719,7 +736,8 @@ export const createVotingActions: StateCreator<
               ...s.predefinedVotes,
               [currentStage.id]: {
                 ...s.predefinedVotes[currentStage.id],
-                jury: newPredefinedJuryVotes,
+                [isCombinedVoting ? 'combined' : 'jury']:
+                  newPredefinedJuryVotes,
               },
             }
           : s.predefinedVotes,
@@ -923,7 +941,11 @@ export const createVotingActions: StateCreator<
         currentStage.votingMode === StageVotingMode.COMBINED)
     ) {
       const { winnerCountry, showQualificationResults, countries } =
-        handleStageEnd(updatedCountries, currentStage);
+        handleStageEnd(
+          updatedCountries,
+          currentStage,
+          state.predefinedVotes[currentStage.id],
+        );
 
       notifyThemeSoundStageFinished(currentStage, winnerCountry);
 
@@ -994,6 +1016,7 @@ export const createVotingActions: StateCreator<
       const revealInfo = getFinalRevealInfo(
         currentStage,
         useGeneralStore.getState().settings.enableFinalReveal,
+        state.predefinedVotes[currentStage.id],
       );
 
       if (revealInfo && revealInfo.lastCode === countryCode) {
@@ -1038,7 +1061,11 @@ export const createVotingActions: StateCreator<
         winnerCountry,
         showQualificationResults,
         countries: updatedCountries,
-      } = handleStageEnd(updatedCountries, currentStage));
+      } = handleStageEnd(
+        updatedCountries,
+        currentStage,
+        state.predefinedVotes[currentStage.id],
+      ));
     }
 
     if ((votingPoints ?? 0) > 0) {
@@ -1354,7 +1381,11 @@ export const createVotingActions: StateCreator<
         currentStage.votingMode === StageVotingMode.COMBINED)
     ) {
       const { winnerCountry, showQualificationResults, countries } =
-        handleStageEnd(updatedCountries, currentStage);
+        handleStageEnd(
+          updatedCountries,
+          currentStage,
+          state.predefinedVotes[currentStage.id],
+        );
 
       notifyThemeSoundStageFinished(currentStage, winnerCountry);
 
@@ -1538,7 +1569,11 @@ export const createVotingActions: StateCreator<
 
     if (isStageOver) {
       const { winnerCountry, showQualificationResults, countries } =
-        handleStageEnd(updatedCountries, currentStage);
+        handleStageEnd(
+          updatedCountries,
+          currentStage,
+          state.predefinedVotes[currentStage.id],
+        );
 
       notifyThemeSoundStageFinished(currentStage, winnerCountry);
 
@@ -1649,7 +1684,11 @@ export const createVotingActions: StateCreator<
       winnerCountry,
       showQualificationResults,
       countries: finalCountries,
-    } = handleStageEnd(updatedCountries, currentStage);
+    } = handleStageEnd(
+      updatedCountries,
+      currentStage,
+      state.predefinedVotes[currentStage.id],
+    );
 
     notifyThemeSoundStageFinished(currentStage, winnerCountry);
 
@@ -1784,9 +1823,11 @@ export const createVotingActions: StateCreator<
 
     if (currentStage && stageCountryPoints) {
       const rankByCode = new Map(
-        getRankedCountriesWithPoints(currentStage, stageCountryPoints).map(
-          (country, index) => [country.code, index],
-        ),
+        getRankedCountriesWithPoints(
+          currentStage,
+          stageCountryPoints,
+          state.predefinedVotes[currentStage.id],
+        ).map((country, index) => [country.code, index]),
       );
 
       const sortedByRank = [...state.splitScreenQualifierCandidates].sort(
@@ -1858,6 +1899,7 @@ export const createVotingActions: StateCreator<
     const topCountries = getEntriesForOpenPlaces(
       currentStage,
       stageCountryPoints,
+      predefinedVotes,
     );
 
     // Check if the selected country would have qualified by predefined votes
@@ -1977,7 +2019,11 @@ export const createVotingActions: StateCreator<
           finalUpdatedEventStages.find((st) => st.id === currentStage.id)
             ?.countries ?? [];
         const winner = currentStage.isLastStage
-          ? getWinnerCountry(stageCountries, currentStage.runningOrder)
+          ? getWinnerCountry(
+              stageCountries,
+              currentStage,
+              updatedPredefinedVotes,
+            )
           : null;
 
         queueMicrotask(() =>
@@ -2041,6 +2087,7 @@ export const createVotingActions: StateCreator<
     const topCountries = getEntriesForOpenPlaces(
       currentStage,
       stageCountryPoints,
+      predefinedVotes,
     );
 
     if (topCountries.length === 0) return;
@@ -2122,7 +2169,7 @@ export const createVotingActions: StateCreator<
           finalUpdatedEventStages.find((st) => st.id === currentStage.id)
             ?.countries ?? [];
         const winner = currentStage.isLastStage
-          ? getWinnerCountry(stageCountries, currentStage.runningOrder)
+          ? getWinnerCountry(stageCountries, currentStage, predefinedVotes)
           : null;
 
         queueMicrotask(() =>

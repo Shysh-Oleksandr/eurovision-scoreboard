@@ -178,7 +178,8 @@ export const useRevealColumns = (): RevealModel => {
     );
     const leaderCode =
       maxPoints > 0
-        ? getWinnerCountry(stage.countries, stage.runningOrder)?.code ?? null
+        ? getWinnerCountry(stage.countries, stage, predefinedVotes[stage.id])
+            ?.code ?? null
         : null;
 
     /*

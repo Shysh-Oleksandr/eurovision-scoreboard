@@ -902,7 +902,8 @@
       "receivedPointsFromPublic": "Received <span>{count, plural, =1 {# point} other {# points}}</span> from the public",
       "ladder": {
         "pointsToWin": "+ <num>{points}</num> P to win",
-        "winner": "Winner"
+        "winner": "Winner",
+        "fromAudience": "<num>{points}</num> from the audience"
       }
     },
     "finalStats": {
@@ -2079,7 +2080,7 @@
         "targetStages": "Show which stage each qualifier advances to.",
         "blurModal": "Blur the scoreboard behind open modals for extra focus.",
         "overrideFont": "Ignore each theme’s fonts (including uploaded ones) and always use the font you pick below, on both the interface and the scoreboard.",
-        "winter": "Add falling snow and festive touches across the app.",
+        "winter": "Snow falls over the app and settles on its edges. Automatic: from 1 December until spring.",
         "confettiColors": "Rainbow is the classic mix. Theme uses your theme’s accent colours, Flag the colours of the winner’s flag.",
         "finalReveal": "Reveal the final televote scores one country at a time with a dramatic animation.",
         "predictableReveal": "Reveal televote scores in a smooth, deterministic order with no random suspense.",
@@ -2283,10 +2284,15 @@
       "showJuryVotingProgressBar": "Show jury voting progress bar",
       "language": "Language",
       "enableMinimalisticFlags": "Minimalistic round and square flags",
-      "enableWinterEffects": "Enable winter effects",
+      "winterEffects": "Winter effects",
+      "winterEffectsAuto": "Automatic",
+      "winterEffectsOn": "On",
+      "winterEffectsOff": "Off",
+      "winterSnowfall": "Falling snow",
+      "winterSnowCaps": "Snow on panels and buttons",
       "hideVotingHints": "Hide voting hints",
       "enableIconButtonTooltips": "Show icon button tooltips",
-      "snowFallIntensity": "Snow fall intensity",
+      "snowFallIntensity": "Snowfall intensity",
       "low": "Low",
       "high": "High",
       "blurModalBackground": "Blur modal background",
@@ -2391,6 +2397,14 @@
         "startStage": "Start the stage (in its window)",
         "shortcutsHelp": "Open these settings"
       }
+    },
+    "winterToast": {
+      "backMessage": "Winter effects are back until spring.",
+      "turnOn": "Turn on",
+      "turnedOn": "Turned on",
+      "autoMessage": "Snow is falling until spring.",
+      "turnOff": "Turn off",
+      "turnedOff": "Turned off"
     }
   },
   "graphics": {

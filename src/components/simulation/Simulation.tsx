@@ -187,8 +187,12 @@ const Simulation = () => {
   // Derive the single pending country code when we should show the reveal panel.
   // `getFinalRevealInfo` is the shared source of truth (also used by the
   // `giveTelevotePoints` guard) so the trigger and the guard never disagree.
+  const currentStageVotes = useScoreboardStore((state) =>
+    currentStage ? state.predefinedVotes[currentStage.id] : undefined,
+  );
   const lastPendingCountryCode =
-    getFinalRevealInfo(currentStage, enableFinalReveal)?.lastCode ?? null;
+    getFinalRevealInfo(currentStage, enableFinalReveal, currentStageVotes)
+      ?.lastCode ?? null;
 
   const revealData = useScoreboardStore((state) => state.revealData);
   const isRevealAnimationComplete = useScoreboardStore(
@@ -207,8 +211,13 @@ const Simulation = () => {
     triggerTimerRef.current = setTimeout(() => {
       // Re-check against fresh state before committing: the condition may have
       // changed during the delay (e.g. the stage advanced).
-      const stage = useScoreboardStore.getState().getCurrentStage();
-      const info = getFinalRevealInfo(stage, enableFinalReveal);
+      const state = useScoreboardStore.getState();
+      const stage = state.getCurrentStage();
+      const info = getFinalRevealInfo(
+        stage,
+        enableFinalReveal,
+        stage ? state.predefinedVotes[stage.id] : undefined,
+      );
 
       if (!info) return;
 

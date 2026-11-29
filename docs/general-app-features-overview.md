@@ -234,7 +234,7 @@ Three tabs: **General**, **Odds** and **Relations**, in the libraries' frame: th
 - Blur modal background
 - Minimalistic flags (round/square)
 - Hide voting hints
-- Winter effects (snowfall) with intensity slider
+- Winter effects: Automatic (1 December until spring), On or Off, with a snowfall intensity slider (docs/winter-effects.md)
 - Override theme font + font selector
 - **Audio preferences**:
   - Disable all theme audio
@@ -269,8 +269,7 @@ Three tabs: **General**, **Odds** and **Relations**, in the libraries' frame: th
   - **More**: Final stats, split stats, share scoreboard, share stats, leaderboard, my stats, following, UI preferences, confirmations, language, feedback
 
 ### 6. Effects (`components/effects/`)
-- **SnowfallAnimation**: Falling snow particles
-- **SnowPileEffect**: Decorative snow accumulation on UI elements
+- **snow/**: winter effects (docs/winter-effects.md): `SnowfallAnimation` (falling snow on two canvases, behind and in front of modals), `SnowCap` (snow drawn on modal tops, the spokesperson column and show-forward buttons), the once-a-winter toast
 
 ### 7. Floating UI (`components/floating/`)
 - **ThemeSoundVolumeHud**: Floating volume control that appears when custom theme sounds are active

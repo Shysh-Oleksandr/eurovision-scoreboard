@@ -44,7 +44,6 @@ const ModalBottomContent: React.FC<ModalBottomContentProps> = ({
           variant="destructive"
           size="lg"
           onClick={onDelete}
-          snowEffect="left"
           Icon={<Trash2 className="size-[18px]" />}
         >
           <span className="xs:block hidden">{t('delete')}</span>
@@ -56,7 +55,6 @@ const ModalBottomContent: React.FC<ModalBottomContentProps> = ({
           size="lg"
           className="px-[18px]"
           onClick={onClose}
-          snowEffect="middle"
         >
           {t('cancel')}
         </Button>
@@ -67,7 +65,6 @@ const ModalBottomContent: React.FC<ModalBottomContentProps> = ({
           onClick={onSave}
           isLoading={isSaving}
           disabled={isSaving || saveButtonDisabled}
-          snowEffect="right"
           Icon={saveButtonIcon}
           shortcut={saveButtonShortcut}
         >

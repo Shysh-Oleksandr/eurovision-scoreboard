@@ -1,10 +1,16 @@
 'use client';
 
-import React, { Activity, useEffect, useMemo, useState } from 'react';
+import React, {
+  Activity,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 
-import Image from 'next/image';
-
+import { ModalSnowCap } from '@/components/effects/snow/ModalSnowCap';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { IS_NATIVE_APP } from '@/native/platform';
@@ -65,6 +71,12 @@ interface ModalProps {
    */
   ariaLabelledBy?: string;
   ariaDescribedBy?: string;
+  /**
+   * Names the modal for its winter snow, so it draws the same snow every time
+   * (docs/winter-effects.md). Defaults to `ariaLabelledBy`, else the modal's
+   * place in the tree.
+   */
+  snowSeed?: string;
   ref?: React.RefObject<HTMLDivElement | null>;
 }
 
@@ -89,9 +101,17 @@ const Modal: React.FC<ModalProps> = ({
   keepMounted = false,
   ariaLabelledBy,
   ariaDescribedBy,
+  snowSeed,
 }) => {
-  const enableWinterEffects = useGeneralStore(
-    (state) => state.settings.enableWinterEffects,
+  const treeId = useId();
+  // The box, for the snow on its top edge; the caller's ref gets it too.
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  const panelRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setPanel(node);
+      if (ref) ref.current = node;
+    },
+    [ref],
   );
   const blurModalBackground = useGeneralStore(
     (state) => state.settings.blurModalBackground,
@@ -161,8 +181,6 @@ const Modal: React.FC<ModalProps> = ({
       : 'md:!max-h-[calc(90vh-50px)] sm:!max-h-[calc(90vh-70px)] !max-h-[calc(90vh-110px)]';
   }, [isMobileInLandscape, topContent, fixedHeight]);
 
-  const hasWinterTopPadding = !!topContent && enableWinterEffects;
-
   if (!isMounted && !(keepMounted && hasBeenMounted)) {
     return null;
   }
@@ -187,22 +205,16 @@ const Modal: React.FC<ModalProps> = ({
           unstyledSurface
             ? ''
             : 'bg-primary-950 bg-gradient-to-bl from-primary-950 to-primary-900'
-        } rounded-lg lg:max-w-5xl md:max-w-4xl md:mx-10 xs:mx-6 mx-3 w-full transition-all duration-[200ms] ${
-          enableWinterEffects ? '' : 'overflow-hidden'
-        } ${isActive ? 'scale-100 opacity-100' : 'scale-95 opacity-0'} ${
-          hasWinterTopPadding ? 'pt-1' : ''
+        } rounded-lg lg:max-w-5xl md:max-w-4xl md:mx-10 xs:mx-6 mx-3 w-full overflow-hidden transition-all duration-[200ms] ${
+          isActive ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         } ${
           fullScreenOnPhone
-            ? `${FULL_SCREEN_CONTAINER} ${
-                // The offline strip's height (styles.css) joins the inset.
-                hasWinterTopPadding
-                  ? 'max-2cols:pt-[calc(var(--safe-top)+var(--offline-strip-h,0px)+0.25rem)]'
-                  : 'max-2cols:pt-[calc(var(--safe-top)+var(--offline-strip-h,0px))]'
-              }`
+            ? // The offline strip's height (styles.css) joins the inset.
+              `${FULL_SCREEN_CONTAINER} max-2cols:pt-[calc(var(--safe-top)+var(--offline-strip-h,0px))]`
             : ''
         } ${containerClassName}`}
         onClick={(e) => e.stopPropagation()}
-        ref={ref}
+        ref={panelRef}
         role={ariaLabelledBy ? 'dialog' : undefined}
         aria-modal={ariaLabelledBy ? true : undefined}
         aria-labelledby={ariaLabelledBy}
@@ -218,42 +230,16 @@ const Modal: React.FC<ModalProps> = ({
             fullScreenOnPhone ? FULL_SCREEN_CONTENT : ''
           } ${contentClassName}`}
         >
-          {enableWinterEffects && (
-            <>
-              <Image
-                src="/effects/SnowMiddle.png"
-                alt="Snow pile"
-                className="absolute -top-3.5 z-50 left-1/2 -translate-x-1/2 object-fill h-10 xs:w-[290px] w-[470px] pointer-events-none"
-                width={
-                  typeof window !== 'undefined' && window.innerWidth > 480
-                    ? 290
-                    : 470
-                }
-                height={35}
-                loading="eager"
-              />
-              <Image
-                src="/effects/SnowRight.png"
-                alt="Snow pile"
-                className="absolute rotate-6 -right-3.5 -top-3.5 z-50 object-fill h-10 xs:block hidden pointer-events-none w-20"
-                width={80}
-                height={40}
-                loading="eager"
-              />
-              <Image
-                src="/effects/SnowLeft.png"
-                alt="Snow pile"
-                className="absolute -left-2.5 -rotate-2 -top-3.5 z-50 object-fill h-10 xs:block hidden pointer-events-none w-20"
-                width={80}
-                height={40}
-                loading="eager"
-              />
-            </>
-          )}
           {children}
         </div>
         {bottomContent}
       </div>
+      <ModalSnowCap
+        panel={panel}
+        isActive={isActive}
+        seed={snowSeed ?? ariaLabelledBy ?? treeId}
+        dataTheme={dataTheme}
+      />
     </div>
   );
 

@@ -98,7 +98,6 @@ export const PhaseActions = ({ onBackToScoreboard }: PhaseActionsProps) => {
             variant="tertiary"
             onClick={() => setShowFinalStatsModal(true)}
             className="ml-auto xs:!px-4"
-            snowEffect="middle"
             Icon={<ChartBar className="w-5 h-5" />}
           >
             {t('viewStats')}
@@ -149,9 +148,9 @@ export const PhaseActions = ({ onBackToScoreboard }: PhaseActionsProps) => {
         {isVotingOver && !isLastStage && (
           <Button
             onClick={handleContinue}
+            snowCap="classic-continue"
             animatedBorder
             className="!flex flex-row-reverse"
-            snowEffect="right"
             Icon={<ArrowRightIcon className="w-5 h-5" />}
           >
             {t('continueTo', { nextPhase: nextPhase ?? '' })}

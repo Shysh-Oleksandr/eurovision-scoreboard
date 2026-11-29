@@ -92,11 +92,16 @@ export const useFinalStats = () => {
 
   // Ranking and point lookups are pure (statsAccessors.ts) so the graphics
   // studio can compute the same tables for its stats element.
-  const { rankedCountries, getPoints, getCellPoints, getCellClassName } =
-    useMemo(
-      () => buildStatsAccessors(selectedStage, selectedVoteType, votesForStage),
-      [selectedStage, selectedVoteType, votesForStage],
-    );
+  const {
+    rankedCountries,
+    compareTotal,
+    getPoints,
+    getCellPoints,
+    getCellClassName,
+  } = useMemo(
+    () => buildStatsAccessors(selectedStage, selectedVoteType, votesForStage),
+    [selectedStage, selectedVoteType, votesForStage],
+  );
 
   return {
     finishedStages,
@@ -108,6 +113,7 @@ export const useFinalStats = () => {
     voteTypeOptions,
     totalBadgeLabel,
     rankedCountries,
+    compareTotal,
     getPoints,
     getCellPoints,
     getCellClassName,

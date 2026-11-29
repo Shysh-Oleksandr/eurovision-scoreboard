@@ -902,7 +902,8 @@
       "receivedPointsFromPublic": "A reçu <span>{count, plural, =1 {# point} other {# points}}</span> du public",
       "ladder": {
         "pointsToWin": "+ <num>{points}</num> P pour gagner",
-        "winner": "Vainqueur"
+        "winner": "Vainqueur",
+        "fromAudience": "<num>{points}</num> du public"
       }
     },
     "finalStats": {
@@ -2079,7 +2080,7 @@
         "targetStages": "Afficher l’étape vers laquelle chaque qualifié se dirige.",
         "blurModal": "Flouter le tableau de scores derrière les modales ouvertes pour plus de concentration.",
         "overrideFont": "Ignorer les polices de chaque thème (y compris celles téléversées) et toujours utiliser celle choisie ci-dessous, à la fois pour l’interface et le tableau de scores.",
-        "winter": "Ajouter de la neige qui tombe et des touches festives dans toute l’app.",
+        "winter": "La neige tombe sur l’app et se pose sur ses bords. Automatique : du 1er décembre jusqu’au printemps.",
         "confettiColors": "Arc-en-ciel est le mélange classique. Thème reprend les couleurs d’accent de votre thème, Drapeau celles du drapeau du gagnant.",
         "finalReveal": "Révéler les scores finaux du télévote pays par pays avec une animation dramatique.",
         "predictableReveal": "Révéler les scores du télévote dans un ordre fluide et déterministe, sans suspense aléatoire.",
@@ -2283,7 +2284,12 @@
       "showJuryVotingProgressBar": "Afficher la barre de progression du jury",
       "language": "Langue",
       "enableMinimalisticFlags": "Activer les drapeaux minimistes",
-      "enableWinterEffects": "Activer les effets de l’hiver",
+      "winterEffects": "Effets d’hiver",
+      "winterEffectsAuto": "Automatique",
+      "winterEffectsOn": "Activés",
+      "winterEffectsOff": "Désactivés",
+      "winterSnowfall": "Neige qui tombe",
+      "winterSnowCaps": "Neige sur les panneaux et les boutons",
       "snowFallIntensity": "Intensité de la neige",
       "hideVotingHints": "Masquer les indications de vote",
       "enableIconButtonTooltips": "Afficher les infobulles des boutons à icônes",
@@ -2391,6 +2397,14 @@
         "startStage": "Lancer l’étape (dans sa fenêtre)",
         "shortcutsHelp": "Ouvrir ces réglages"
       }
+    },
+    "winterToast": {
+      "backMessage": "Les effets d’hiver sont de retour jusqu’au printemps.",
+      "turnOn": "Activer",
+      "turnedOn": "Activés",
+      "autoMessage": "Il neige jusqu’au printemps.",
+      "turnOff": "Désactiver",
+      "turnedOff": "Désactivés"
     }
   },
   "graphics": {

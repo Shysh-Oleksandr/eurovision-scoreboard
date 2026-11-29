@@ -4,12 +4,13 @@ import { useDeferredValue } from 'react';
 
 import dynamic from 'next/dynamic';
 
-import SnowfallAnimation from '../components/effects/SnowfallAnimation';
 import EventSetupModal from '../components/setup/EventSetupModal';
 import { PageWrapper } from '../components/simulation/PageWrapper';
 
 import { SlidersIcon } from '@/assets/icons/SlidersIcon';
 import Button from '@/components/common/Button';
+import SnowfallAnimation from '@/components/effects/snow/SnowfallAnimation';
+import WinterSeasonToast from '@/components/effects/snow/WinterSeasonToast';
 import GraphicsEditorHost from '@/graphics/components/GraphicsEditorHost';
 import { importSimulation } from '@/hooks/simulationChunkImports';
 import { useSimulationChunksPreload } from '@/hooks/useSimulationChunksPreload';
@@ -42,7 +43,8 @@ const Main = () => {
       <KeyboardShortcuts />
       <EventSetupModal />
       <GraphicsEditorHost />
-      <SnowfallAnimation />
+      <SnowfallAnimation showRunning={hasStages && !eventSetupModalOpen} />
+      <WinterSeasonToast />
 
       {deferredHasStages ? (
         <Simulation />

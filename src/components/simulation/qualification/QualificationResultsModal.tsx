@@ -15,7 +15,7 @@ import { useQualifierSections } from './useQualifierSections';
 
 import { shouldShowQualifierTargetLabels } from '@/helpers/qualifierTargetResolution';
 import { useGeneralStore } from '@/state/generalStore';
-import { createCountriesComparator } from '@/state/scoreboard/helpers';
+import { createStageComparator } from '@/state/scoreboard/helpers';
 
 const QualificationResultsModal = () => {
   const t = useTranslations();
@@ -35,6 +35,11 @@ const QualificationResultsModal = () => {
   );
   const qualificationOrder = useScoreboardStore(
     (state) => state.qualificationOrder,
+  );
+  const currentStageVotes = useScoreboardStore((state) =>
+    state.currentStageId
+      ? state.predefinedVotes[state.currentStageId]
+      : undefined,
   );
 
   const shouldShowQualificationModal =
@@ -59,8 +64,8 @@ const QualificationResultsModal = () => {
 
           return country.qualifiedFromStageIds?.includes(stageId);
         })
-        .sort(createCountriesComparator(currentStage?.runningOrder)),
-    [countries, stageId, currentStage?.runningOrder],
+        .sort(createStageComparator(currentStage, currentStageVotes)),
+    [countries, stageId, currentStage, currentStageVotes],
   );
 
   const countriesContainerRef = useRef<HTMLDivElement>(null);
@@ -202,6 +207,7 @@ const QualificationResultsModal = () => {
             }}
             variant="cta"
             size="lg"
+            snowCap="qualification-continue"
             className="flex-1 min-w-0 flex-row-reverse justify-center !uppercase !font-bold"
             Icon={<ArrowRightIcon className="size-[18px]" />}
           >

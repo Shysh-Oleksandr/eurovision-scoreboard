@@ -3,6 +3,13 @@ import { shallow } from 'zustand/shallow';
 import { Country, EventStage, StageVotingMode } from '../../models';
 
 import { getFinalRevealPlaces } from './finalRevealPlaces';
+import {
+  buildStageTiebreak,
+  createTiebreakComparator,
+  StageTiebreak,
+  StageVotesLike,
+  TiebreakEntry,
+} from './tiebreak';
 
 /**
  * Reuses the previous country objects (and the previous array, when nothing
@@ -37,13 +44,27 @@ export const stabilizeCountries = (
   return changed ? stabilized : previous;
 };
 
-export const createCountriesComparator = (runningOrder?: string[]) => {
+/** What the board's ranking reads of an entry. */
+export type RankedEntry = TiebreakEntry & { name: string };
+
+/**
+ * The board's ranking, used everywhere an order or a place is shown (board,
+ * winner, qualifiers, stats, final reveal): total points, then televote
+ * points, then the ballots (`tiebreak.ts`: points from more countries, then
+ * more 12s, 10s …), then the running order (earlier wins). The name only
+ * settles entries missing from the running order.
+ */
+export const createCountriesComparator = (
+  runningOrder?: string[],
+  tiebreak?: StageTiebreak | null,
+) => {
   const orderMap =
     runningOrder && runningOrder.length > 0
       ? new Map(runningOrder.map((code, idx) => [code, idx]))
       : null;
+  const compareBallots = createTiebreakComparator(tiebreak);
 
-  return (a: Country, b: Country) => {
+  return (a: RankedEntry, b: RankedEntry) => {
     const pointsComparison = b.points - a.points;
 
     if (pointsComparison !== 0) {
@@ -54,6 +75,12 @@ export const createCountriesComparator = (runningOrder?: string[]) => {
 
     if (televoteComparison !== 0) {
       return televoteComparison;
+    }
+
+    const ballotsComparison = compareBallots ? compareBallots(a, b) : 0;
+
+    if (ballotsComparison !== 0) {
+      return ballotsComparison;
     }
 
     if (orderMap) {
@@ -70,6 +97,22 @@ export const createCountriesComparator = (runningOrder?: string[]) => {
     return a.name.localeCompare(b.name);
   };
 };
+
+/** The stage's fields the ranking needs. */
+export type RankedStage = Pick<EventStage, 'runningOrder' | 'votingMode'>;
+
+/**
+ * The board's ranking for one stage, with its ballots
+ * (`predefinedVotes[stage.id]`) for the tie-break.
+ */
+export const createStageComparator = (
+  stage: RankedStage | null | undefined,
+  stageVotes: StageVotesLike,
+) =>
+  createCountriesComparator(
+    stage?.runningOrder,
+    buildStageTiebreak(stage?.votingMode, stageVotes),
+  );
 
 export const compareCountriesByPoints = (a: Country, b: Country) => {
   return createCountriesComparator()(a, b);
@@ -114,6 +157,7 @@ export const isVotingOver = (lastCountryIndexByPoints: number) =>
 export const getFinalRevealInfo = (
   stage: EventStage | undefined | null,
   enableFinalReveal: boolean,
+  stageVotes: StageVotesLike,
 ): { leaderCode: string; lastCode: string; pointsNeeded: number } | null => {
   if (!enableFinalReveal) return null;
   if (!stage || !stage.isLastStage || stage.isJuryVoting || stage.isOver) {
@@ -140,6 +184,7 @@ export const getFinalRevealInfo = (
     stage.countries,
     lastCountry.code,
     stage.runningOrder,
+    buildStageTiebreak(stage.votingMode, stageVotes),
   );
 
   if (!places) return null;
@@ -157,13 +202,14 @@ export const getFinalRevealInfo = (
 
 export const getWinnerCountry = (
   countries: Country[],
-  runningOrder?: string[],
+  stage: RankedStage | null | undefined,
+  stageVotes: StageVotesLike,
 ) => {
   if (countries.length === 0) {
     return null;
   }
 
-  const comparator = createCountriesComparator(runningOrder);
+  const comparator = createStageComparator(stage, stageVotes);
 
   return countries.slice().sort(comparator)[0] ?? null;
 };
@@ -171,6 +217,8 @@ export const getWinnerCountry = (
 export const handleStageEnd = (
   countries: Country[],
   currentStage: EventStage,
+  /** The stage's ballots (`predefinedVotes[stage.id]`), for the tie-break. */
+  stageVotes: StageVotesLike,
   isEventEnded = true,
 ): {
   winnerCountry: Country | null;
@@ -194,13 +242,14 @@ export const handleStageEnd = (
     }));
     winnerCountry = getWinnerCountry(
       updatedCountries,
-      currentStage.runningOrder,
+      currentStage,
+      stageVotes,
     );
   }
 
   if (showQualificationResults) {
     const sortedCountries = [...updatedCountries].sort(
-      createCountriesComparator(currentStage.runningOrder),
+      createStageComparator(currentStage, stageVotes),
     );
     const qualifiersAmount =
       currentStage.qualifiesTo?.reduce((sum, target) => {

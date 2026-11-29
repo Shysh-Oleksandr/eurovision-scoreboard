@@ -17,6 +17,15 @@ The small gray text on a button, menu row or tooltip that names the button's
 keyboard shortcut. Only shown on the website with a mouse or trackpad.
 _Avoid_: key label, keycap, badge
 
+## Results
+
+**Tie-break**:
+How the scoreboard ranks entries level on points: more televote points,
+then points from more countries, then more 12s, 10s … down to 1s (both
+counted in the televote, or the stage's only vote), then earlier in the
+running order. The ballots only count once they're on the board.
+_Avoid_: tiebreaker order, countback (for the whole chain)
+
 ## Final reveal
 
 **Final reveal**:

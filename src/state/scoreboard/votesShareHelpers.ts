@@ -1,5 +1,7 @@
 import { Country, EventStage, StageVotingMode } from '../../models';
 
+import { createCountriesComparator } from './helpers';
+import { buildStageTiebreak } from './tiebreak';
 import type { StageVotes } from './types';
 
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
@@ -109,17 +111,23 @@ export const buildGetCellPointsFromVotes = (
   };
 };
 
+/** The board's order over the matrix totals, ties included. */
+export const buildCompareTotalFromVotes = (
+  stage: EventStage,
+  votes: Partial<StageVotes> | null,
+  votingMode: StageVotingMode,
+) =>
+  createCountriesComparator(
+    stage.runningOrder,
+    buildStageTiebreak(votingMode, votes),
+  );
+
 /** Stage countries ranked by the matrix totals, with the app's tiebreakers. */
 export const buildRankedCountriesFromVotes = (
   stage: EventStage,
   votes: Partial<StageVotes> | null,
   votingMode: StageVotingMode,
 ): (Country & { rank: number })[] => {
-  const orderMap =
-    stage.runningOrder && stage.runningOrder.length > 0
-      ? new Map(stage.runningOrder.map((code, idx) => [code, idx]))
-      : null;
-
   const withPoints = stage.countries.map((c) => ({
     ...c,
     juryPoints: channelTotal(votes, 'jury', c.code),
@@ -127,26 +135,9 @@ export const buildRankedCountriesFromVotes = (
     points: displayTotal(votingMode, votes, c.code),
   }));
 
-  const sorted = [...withPoints].sort((a, b) => {
-    const pointsComparison = b.points - a.points;
-
-    if (pointsComparison !== 0) return pointsComparison;
-
-    const televoteComparison = b.televotePoints - a.televotePoints;
-
-    if (televoteComparison !== 0) return televoteComparison;
-
-    if (orderMap) {
-      const aIdx = orderMap.get(a.code);
-      const bIdx = orderMap.get(b.code);
-
-      if (aIdx !== undefined && bIdx !== undefined && aIdx !== bIdx) {
-        return aIdx - bIdx;
-      }
-    }
-
-    return a.name.localeCompare(b.name);
-  });
+  const sorted = [...withPoints].sort(
+    buildCompareTotalFromVotes(stage, votes, votingMode),
+  );
 
   return sorted.map((c, i) => ({ ...c, rank: i + 1 }));
 };

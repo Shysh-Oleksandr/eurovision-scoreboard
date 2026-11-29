@@ -168,6 +168,7 @@ const ResultsPanel = ({
     <Button
       variant="cta"
       size={variant === 'stripe' ? 'md' : 'xl'}
+      snowCap={variant === 'stripe' ? undefined : 'continue'}
       className="w-full justify-center gap-2"
       onClick={handleContinue}
       shortcut={onBackToScoreboard ? undefined : 'continue'}

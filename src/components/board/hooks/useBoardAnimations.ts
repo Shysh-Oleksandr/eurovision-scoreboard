@@ -19,10 +19,28 @@ import {
   isBoardMoveHapticAllowed,
 } from './boardMoveHaptics';
 
+import { sweepSnow } from '@/components/effects/snow/snowSweep';
 import { playHaptic } from '@/native/haptics';
 import { useGeneralStore } from '@/state/generalStore';
 
 export type BoardItemAnimationMode = 'flip' | 'teleport';
+
+/**
+ * Winter effects: a new leader climbs through the snow, sweeping the flakes
+ * on its way from its row to the top one (docs/winter-effects.md). Read
+ * before the rows move. A no-op while no snow falls.
+ */
+const sweepSnowForNewLeader = (
+  nodes: Map<string, HTMLElement>,
+  previousOrder: string[],
+  newOrder: string[],
+) => {
+  const leader = nodes.get(newOrder[0]);
+  const top = nodes.get(previousOrder[0]);
+
+  if (!leader || !top || leader === top) return;
+  sweepSnow(leader.getBoundingClientRect(), top.getBoundingClientRect());
+};
 
 type TeleportAnimationPhase = 'outStart' | 'out' | 'inStart' | 'in';
 type TeleportDirection = 'up' | 'down';
@@ -429,7 +447,15 @@ export const useBoardAnimations = (
         timeline.call(
           () => {
             if (runId !== animationRunIdRef.current) return;
-            if (isBoardMoveHapticAllowed()) playHaptic(climbCue);
+            if (!isBoardMoveHapticAllowed()) return;
+            playHaptic(climbCue);
+            if (climbCue.lead) {
+              sweepSnowForNewLeader(
+                itemNodesRef.current,
+                previousOrder,
+                newOrder,
+              );
+            }
           },
           undefined,
           0,
@@ -607,8 +633,14 @@ export const useBoardAnimations = (
       );
 
       timeoutRef.current = setTimeout(() => {
+        const isMoveFelt = !!climbCue && isBoardMoveHapticAllowed();
+
+        // Before the rows move, while they're still at their old places.
+        if (isMoveFelt && climbCue.lead) {
+          sweepSnowForNewLeader(itemNodesRef.current, currentOrder, newOrder);
+        }
         setDisplayOrder(newOrder);
-        if (climbCue && isBoardMoveHapticAllowed()) playHaptic(climbCue);
+        if (isMoveFelt) playHaptic(climbCue);
       }, flipMoveDelay);
 
       return;

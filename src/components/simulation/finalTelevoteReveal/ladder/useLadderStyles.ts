@@ -16,6 +16,7 @@ export interface LadderStyles {
   leaderName?: CSSProperties;
   lastName?: CSSProperties;
   accentTag?: CSSProperties;
+  audienceTag?: CSSProperties;
 }
 
 /**
@@ -95,6 +96,11 @@ export const useLadderStyles = (): LadderStyles => {
       ),
       accentTag: getSpecialBackgroundStyle(
         'bg-countryItem-douzePointsBg',
+        overrides,
+        themeYear,
+      ),
+      audienceTag: getSpecialBackgroundStyle(
+        'bg-countryItem-televoteActiveBg',
         overrides,
         themeYear,
       ),

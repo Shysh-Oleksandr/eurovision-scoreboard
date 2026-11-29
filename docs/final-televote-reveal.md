@@ -395,8 +395,10 @@ winner gating, resets) is shared. Only the panel differs.
 
 At mount the panel snapshots the stage (everyone but the last country is final). While the
 count runs, a running total `n` stands for "`n − startPoints` televote points so far", and
-every comparison uses `createCountriesComparator(stage.runningOrder)` — points, then
-televote, then running order. So:
+every comparison uses the board's comparator, `createCountriesComparator(stage.runningOrder,
+buildStageTiebreak(stage.votingMode, predefinedVotes[stage.id]))`: points, televote, the
+ballots (points from more countries, then more 12s …), then running order
+(`docs/running-order-and-tiebreaking.md`). So:
 
 - `passes`: the totals at which the last country passes someone, with the place it lands
   on. Several countries passed on the same total collapse into one move.
@@ -404,6 +406,16 @@ televote, then running order. So:
   running televote beats the leader's). `getFinalRevealInfo` uses the same function, so
   `pointsNeeded = winAt − lastPoints` for both styles, and the leader is the comparator's
   first, not just the most points.
+- **Level on points and televote** (only when the last country's jury points equal the
+  other country's): the ballots decide on the board, and the last country's ballots only
+  count at its real total, the one its televote lands on. At any other total `n` they'd
+  stand for a televote nobody cast, so the tie goes to the running order there. This is
+  the board's own rule (ballots count only when they match the points shown), not a
+  special case, so the verdict, the places and the board after the reveal always agree.
+  Trade-off, chosen over an "outright" Points to win that the verdict would then have to
+  contradict on an exact tie: in that rare case Points to win depends on whether the
+  televote lands exactly on the tie, which someone who knows the rules and the running
+  order could read.
 
 If the panel mounts after the last country's televote already landed (a remount), the
 snapshot counts from before it (`points − televotePoints`).
@@ -454,6 +466,7 @@ reproduce the broadcast.
 | Last country's pill | name `televoteUnfinishedBg`/`Text`, cap `televoteUnfinishedPointsBg`/`Text` |
 | CURRENT LEADER, WINNER | `douzePointsBg`/`Text` |
 | + X P TO WIN | `televoteUnfinishedPointsBg`/`Text` |
+| N FROM THE AUDIENCE (no win) | `televoteActiveBg`/`Text`, the row that just got its televote (white on ASIA-2026; gradients allowed) |
 
 Each pill keeps its colours after a swap (as in the broadcast). Text uses the scoreboard
 font (`dp-scoreboard-font`); names follow `uppercaseEntryName`; tags are always uppercase
@@ -491,8 +504,10 @@ climb and only settles at its total in the last moment, then holds longer than a
   `back.out(1.4)`), CURRENT LEADER fades, rings hop, WINNER rises out of the winner's
   pill. `onRevealComplete` after the count and the swap have both landed.
 - **No win** (incl. a tie that loses): after the verdict hold the heartbeat stops, TO WIN
-  sinks, CURRENT LEADER fades, WINNER rises on the leader, its ring pops; complete 0.8 s
-  later.
+  sinks, CURRENT LEADER fades, WINNER rises on the leader, its ring pops, and once TO WIN
+  is gone "N FROM THE AUDIENCE" rises on the last country (its televote, `final −
+  startPoints`, written into the tag's number like the TO WIN count; as in the broadcast,
+  a winner gets WINNER instead); complete 0.8 s later.
 - The final place is reconciled with the committed standings, so the ladder never ends
   on a wrong place.
 

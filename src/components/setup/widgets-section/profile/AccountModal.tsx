@@ -105,7 +105,6 @@ const AccountModal: React.FC<AccountModalProps> = ({
             onClick={handleLogout}
             isLoading={busy === 'logout'}
             disabled={isBusy}
-            snowEffect="left"
           >
             {t('widgets.profile.logout')}
           </Button>
@@ -114,7 +113,6 @@ const AccountModal: React.FC<AccountModalProps> = ({
             size="lg"
             className="flex-1 min-w-0 justify-center"
             onClick={onClose}
-            snowEffect="right"
           >
             {t('common.close')}
           </Button>

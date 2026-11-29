@@ -7,7 +7,6 @@ import Button from '../common/Button';
 import { Checkbox } from '../common/Checkbox';
 import { RangeSlider } from '../common/RangeSlider';
 import Tabs from '../common/tabs/Tabs';
-import SnowPileEffect from '../effects/SnowPileEffect';
 
 import {
   MAX_SPEED_SECONDS,
@@ -120,8 +119,6 @@ const PresentationPanel = (): JSX.Element | null => {
         } lg:px-4 px-3 gap-2 flex flex-col`}
         style={roundedPanelGlowStyle}
       >
-        <SnowPileEffect snowEffect="middle" className="!w-full" />
-
         <div className="flex items-center justify-between gap-4">
           <h3 className="lg:text-[1.35rem] text-lg text-white">
             {t('simulation.presentation.title')}

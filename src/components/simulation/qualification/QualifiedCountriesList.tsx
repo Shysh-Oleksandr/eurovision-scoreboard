@@ -6,7 +6,6 @@ import { useScoreboardStore } from '../../../state/scoreboardStore';
 import { CountryQualificationItem } from './CountryQualificationItem';
 import { useQualifierTargetStageNames } from './useQualifierTargetStageNames';
 
-import SnowPileEffect from '@/components/effects/SnowPileEffect';
 import {
   getQualifierTargetStageNames,
   getTotalQualifiersAmount,
@@ -123,7 +122,6 @@ const QualifiedCountriesList = () => {
 
   const panelContent = (
     <>
-      <SnowPileEffect snowEffect="middle" className="!w-full" />
       <h2 className="lg:text-2xl xs:text-xl text-lg text-center font-semibold uppercase break-words mb-4 tracking-wid text-white">
         {headerContent}
       </h2>

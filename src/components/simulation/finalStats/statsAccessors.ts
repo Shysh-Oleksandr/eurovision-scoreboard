@@ -5,12 +5,15 @@ import {
   StageVotingMode,
   StageVotingType,
 } from '@/models';
+import { createStageComparator } from '@/state/scoreboard/helpers';
 import type { StageVotes } from '@/state/scoreboard/types';
 
 export type StatsVoteType = 'Total' | StageVotingType;
 
 export interface StatsAccessors {
   rankedCountries: (Country & { rank: number })[];
+  /** The stage's result order, the board's (ties included). */
+  compareTotal: (a: Country, b: Country) => number;
   getPoints: (
     country: Country,
     type?: 'jury' | 'televote' | 'combined',
@@ -92,9 +95,14 @@ export function buildStatsAccessors(
     stage?.runningOrder && stage.runningOrder.length > 0
       ? new Map(stage.runningOrder.map((code, idx) => [code, idx]))
       : null;
+  const compareTotal = createStageComparator(stage, votes);
 
+  // Total is the stage's result, in the board's order. A single channel
+  // ranks by its own points, then the televote and the running order.
   const rankedCountries = [...participating]
     .sort((a, b) => {
+      if (voteType === 'Total') return compareTotal(a, b);
+
       const pointsComparison = getPoints(b) - getPoints(a);
 
       if (pointsComparison !== 0) return pointsComparison;
@@ -162,5 +170,11 @@ export function buildStatsAccessors(
     return 'font-medium';
   };
 
-  return { rankedCountries, getPoints, getCellPoints, getCellClassName };
+  return {
+    rankedCountries,
+    compareTotal,
+    getPoints,
+    getCellPoints,
+    getCellClassName,
+  };
 }

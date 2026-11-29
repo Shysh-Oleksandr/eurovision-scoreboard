@@ -160,7 +160,6 @@ const SplitScreenQualifierModal = () => {
                 pickQualifierFromSplitScreenCandidatesRandomly();
               }, CLOSE_ANIMATION_DELAY_MS);
             }}
-            snowEffect="middle"
             className="ml-auto"
           />
         </div>

@@ -393,7 +393,9 @@ The first time `n > L`, wait 50 ms, then `tag y: 0 → 63u` (sinks into the pill
 ### 6.8 No-win resolution (extrapolated, not in the reference)
 The count decelerates into `F` and holds for `HOLD` with the heartbeat still running. This is deliberately identical to
 the win path up to this point, so the pacing doesn't give the result away. Then:
-1. Stop the heartbeat. The TO WIN tag retracts (§6.7).
+1. Stop the heartbeat. The TO WIN tag retracts (§6.7). Once it's gone (+220 ms), the last country's
+   "N FROM THE AUDIENCE" tag (its televote) rises in the same slot (§4.4, 270 ms). This one is from the
+   broadcast: a user sent a still of a losing last country with it (white tag, navy text).
 2. +100 ms: the leader's CURRENT LEADER fades out (as in §6.6). At +180 ms the leader's WINNER tag rises (§4.4, 270 ms).
 3. +100 ms: the leader ring does a confirmation pop: `scale 1 → 1.12 → 1`, 300 ms, `back.out(2)`.
 4. +800 ms: `complete()`.

@@ -35,6 +35,11 @@ export const usePhaseResults = () => {
   const setViewedStageId = useScoreboardStore(
     (state) => state.setViewedStageId,
   );
+  const viewedStageVotes = useScoreboardStore((state) =>
+    state.viewedStageId
+      ? state.predefinedVotes[state.viewedStageId]
+      : undefined,
+  );
 
   const { nextPhase } = useNextEventName();
   const { handleContinue } = useContinueToNextPhase();
@@ -61,7 +66,11 @@ export const usePhaseResults = () => {
 
   const viewedWinner =
     isAnotherStageDisplayed && viewedStage
-      ? getWinnerCountry(viewedStage.countries ?? [], viewedStage.runningOrder)
+      ? getWinnerCountry(
+          viewedStage.countries ?? [],
+          viewedStage,
+          viewedStageVotes,
+        )
       : winnerCountry;
 
   const selectStage = (stageId: string) => {
