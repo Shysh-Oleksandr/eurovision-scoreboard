@@ -1,6 +1,11 @@
 import { BaseCountry, Country, EventStage } from '../../models';
 import type { FinalRevealStyle } from '../generalStore';
 
+import type { WhatIf } from '@/data/history/realShowSnapshot';
+
+/** A real show being replayed, and its what-if (`realShowSnapshot.ts`). */
+export type RealShow = { year: number; whatIf?: WhatIf };
+
 export type Vote = {
   countryCode: string;
   points: number;
@@ -99,6 +104,13 @@ export type ScoreboardState = {
   // stage transitions must not regenerate votes, and the predefinition modal
   // (when the user has enablePredefinedVotes on) prefills from them.
   isReplayingSavedVotes: boolean;
+  /**
+   * The real show being replayed (`startRealShow`, docs/edition-history.md
+   * §6–7), with its what-if if it has one, or null. Its votes are the real
+   * ballots (`isReplayingSavedVotes` is set too), its final already holds the
+   * real finalists, and Restart replays it again.
+   */
+  realShow: RealShow | null;
   showAllParticipants: boolean;
   televotingProgress: number;
   predefinedVotes: Record<string, Partial<StageVotes>>;

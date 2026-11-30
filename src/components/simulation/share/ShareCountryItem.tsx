@@ -8,6 +8,11 @@ import PointsSection from '@/components/countryItem/PointsSection';
 import { getSpecialBackgroundStyle } from '@/components/countryItem/utils/gradientUtils';
 import { splitRoundedCountryItemSurfaceClasses } from '@/components/countryItem/utils/roundedCountryItemGlow';
 import {
+  SONG_FONT_PX,
+  SONG_GAP,
+  SONG_LINE_HEIGHT,
+} from '@/graphics/model/scoreboardFit';
+import {
   getFlagPathForImageGeneration,
   handleFlagError,
 } from '@/helpers/getFlagPath';
@@ -27,6 +32,13 @@ type Props = {
   shortCountryNames?: boolean;
   isVotingOver?: boolean;
   withConsistentCountryStatus?: boolean;
+  /**
+   * A line under the row (the artist and song). Every row of a grid gets
+   * one when any does (`withCaption`), so rows stay aligned across columns;
+   * `caption` may be empty.
+   */
+  withCaption?: boolean;
+  caption?: React.ReactNode;
 };
 
 const ShareCountryItem: React.FC<Props> = ({
@@ -38,6 +50,8 @@ const ShareCountryItem: React.FC<Props> = ({
   shortCountryNames = false,
   isVotingOver = false,
   withConsistentCountryStatus = false,
+  withCaption = false,
+  caption,
 }) => {
   const { shouldShowAsNonQualified, shouldShowNQLabel } =
     useQualificationStatus(country, isVotingOver);
@@ -141,9 +155,15 @@ const ShareCountryItem: React.FC<Props> = ({
   };
 
   const currentSize = sizeStyles[size];
+  // With a caption, the row's bottom margin goes under the caption instead.
+  const rowMargin = currentSize.button.match(/mb-\S+/)?.[0] ?? '';
   const buttonClassName = `relative flex justify-between shadow-md w-full overflow-hidden rounded-[1px] ${
     roundedCountryContainer ? 'rounded-full' : ''
-  } ${currentSize.button} ${buttonColors}`;
+  } ${
+    withCaption
+      ? currentSize.button.replace(rowMargin, '').trim()
+      : currentSize.button
+  } ${buttonColors}`;
 
   const buttonSpecialStyle = getSpecialBackgroundStyle(
     buttonClassName,
@@ -278,6 +298,25 @@ const ShareCountryItem: React.FC<Props> = ({
           : undefined
       }
       as="div"
+      renderBelow={
+        withCaption
+          ? () => (
+              <p
+                className={`${rowMargin} truncate px-1`}
+                style={{
+                  marginTop: SONG_GAP,
+                  height: Math.ceil(SONG_FONT_PX[size] * SONG_LINE_HEIGHT),
+                  fontSize: SONG_FONT_PX[size],
+                  lineHeight: SONG_LINE_HEIGHT,
+                  color: 'rgba(255, 255, 255, 0.85)',
+                  textShadow: '0 0 8px rgba(0, 0, 0, 0.3)',
+                }}
+              >
+                {caption}
+              </p>
+            )
+          : undefined
+      }
       showPlaceNumber={showRankings}
       renderPlaceNumber={(country, index) => {
         // Determine the current state for rank colors

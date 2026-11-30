@@ -2,6 +2,8 @@
   {
     "name": "France",
     "code": "FR",
+    "artist": "Zoé Clauzure",
+    "song": "Cœur",
     "category": "All-Time Participants",
     "juryOdds": 99,
     "televoteOdds": 99,
@@ -12,6 +14,8 @@
   {
     "name": "Spain",
     "code": "ES",
+    "artist": "Sandra Valero",
+    "song": "Loviu",
     "category": "All-Time Participants",
     "juryOdds": 84,
     "televoteOdds": 89.5,
@@ -22,6 +26,8 @@
   {
     "name": "Armenia",
     "code": "AM",
+    "artist": "Yan Girls",
+    "song": "Do It My Way",
     "category": "All-Time Participants",
     "juryOdds": 84.5,
     "televoteOdds": 53.5,
@@ -32,6 +38,8 @@
   {
     "name": "United Kingdom",
     "code": "GB",
+    "artist": "Stand Uniqu3",
+    "song": "Back To Life",
     "category": "All-Time Participants",
     "juryOdds": 74.5,
     "televoteOdds": 44,
@@ -42,6 +50,8 @@
   {
     "name": "Ukraine",
     "code": "UA",
+    "artist": "Anastasia Dymyd",
+    "song": "Kvitka",
     "category": "All-Time Participants",
     "juryOdds": 33,
     "televoteOdds": 84.5,
@@ -52,6 +62,8 @@
   {
     "name": "Netherlands",
     "code": "NL",
+    "artist": "Sep & Jasmijn",
+    "song": "Holding On To You",
     "category": "All-Time Participants",
     "juryOdds": 38.5,
     "televoteOdds": 63.5,
@@ -62,6 +74,8 @@
   {
     "name": "Germany",
     "code": "DE",
+    "artist": "Fia",
+    "song": "Ohne Worte",
     "category": "All-Time Participants",
     "juryOdds": 24.5,
     "televoteOdds": 70,
@@ -72,6 +86,8 @@
   {
     "name": "Poland",
     "code": "PL",
+    "artist": "Maja Krzyżewska",
+    "song": "I Just Need A Friend",
     "category": "All-Time Participants",
     "juryOdds": 50.5,
     "televoteOdds": 39,
@@ -82,6 +98,8 @@
   {
     "name": "Albania",
     "code": "AL",
+    "artist": "Viola Gjyzeli",
+    "song": "Bota Ime",
     "category": "All-Time Participants",
     "juryOdds": 51.5,
     "televoteOdds": 23,
@@ -92,6 +110,8 @@
   {
     "name": "Malta",
     "code": "MT",
+    "artist": "Yulan",
+    "song": "Stronger",
     "category": "All-Time Participants",
     "juryOdds": 37.5,
     "televoteOdds": 19.5,
@@ -102,6 +122,8 @@
   {
     "name": "Georgia",
     "code": "GE",
+    "artist": "Anastasia & Ranina",
+    "song": "Over The Sky",
     "category": "All-Time Participants",
     "juryOdds": 16,
     "televoteOdds": 36,
@@ -112,6 +134,8 @@
   {
     "name": "Italy",
     "code": "IT",
+    "artist": "Melissa & Ranya",
+    "song": "Un Mondo Giusto",
     "category": "All-Time Participants",
     "juryOdds": 27.5,
     "televoteOdds": 21,
@@ -122,6 +146,8 @@
   {
     "name": "Portugal",
     "code": "PT",
+    "artist": "Júlia Machado",
+    "song": "Where I Belong",
     "category": "All-Time Participants",
     "juryOdds": 22.5,
     "televoteOdds": 23,
@@ -132,6 +158,8 @@
   {
     "name": "North Macedonia",
     "code": "MK",
+    "artist": "Tamara Grujeska",
+    "song": "Kaži mi, kaži mi koj",
     "category": "All-Time Participants",
     "juryOdds": 27.5,
     "televoteOdds": 13,
@@ -142,6 +170,8 @@
   {
     "name": "Estonia",
     "code": "EE",
+    "artist": "Arhanna",
+    "song": "Hoiame kokku",
     "category": "All-Time Participants",
     "juryOdds": 5,
     "televoteOdds": 19.5,
@@ -152,6 +182,8 @@
   {
     "name": "Ireland",
     "code": "IE",
+    "artist": "Jessica McKean",
+    "song": "Aisling",
     "category": "All-Time Participants",
     "juryOdds": 6.5,
     "televoteOdds": 5,

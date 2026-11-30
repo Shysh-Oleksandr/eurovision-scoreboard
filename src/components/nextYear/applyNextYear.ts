@@ -1,6 +1,7 @@
 import { enterDrawMode } from '@/components/setup/allocation-draw/drawMode';
 import { useDrawUiStore } from '@/components/setup/allocation-draw/drawUiStore';
 import { historicalNamesFor } from '@/data/countries/entryOverrides';
+import type { ContestSongs } from '@/data/countries/entrySongs';
 import { useAllocationDrawStore } from '@/state/allocationDrawStore';
 import { CountryOdds, useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -15,6 +16,11 @@ interface ApplyNextYearArgs {
   openDraw: boolean;
   /** "New songs": the participants' new odds (`drawNewSongOdds`). */
   odds?: CountryOdds;
+  /**
+   * The participants' artists and songs next year: made up with New songs,
+   * this year's otherwise (`state/contestSongs.ts`).
+   */
+  songs: ContestSongs;
 }
 
 /**
@@ -29,6 +35,7 @@ export const applyNextYear = ({
   hostingCountryCode,
   openDraw,
   odds,
+  songs,
 }: ApplyNextYearArgs): void => {
   const draw = useAllocationDrawStore.getState();
   const { eventAssignments: before, setEventAssignments } =
@@ -60,6 +67,9 @@ export const applyNextYear = ({
       );
     }
   }
+
+  // Before the year moves on: the songs are the contest's own from now.
+  useCountriesStore.getState().setContestSongs(songs);
 
   if (plan.usesDraw && plan.waitingCount > 0) {
     draw.clearWaitingFrom();

@@ -29,6 +29,7 @@ Notes:
 
 - Default list ordering (when there is no saved running order yet) is **by country name (A–Z)**, not by code.
 - Quick-sort actions `A–Z` / `Z–A` also sort **by country name**.
+- **The year's real running order** (first in the Order menu) puts the stage in the real show's order, from the edition's history file (`realRunningOrder.ts`: `useRealRunningOrder` matches the stage by id, SF1 / SF2 / GF; docs/edition-history.md). Countries that weren't in that show, like a simulated finalist that didn't really qualify, go last in the order they had. It drops drawn halves, since the real order is the whole order. It is disabled ("No running order for this show") outside Eurovision, for editions without results (2020, 2027, Next year), for stages the real show didn't have, and when fewer than two of the stage's countries sang in it.
 
 ---
 
@@ -77,6 +78,12 @@ when its ballot total equals its points in that channel on the board
 
 Without the ballots, ties fell straight to the running order. That rule still
 covers everything above; the ballots only come first when they're known.
+
+**Checked against reality.** `src/data/history/editionHistory.test.ts` ranks
+the real ballots of every round from 2004 to 2026 with this comparator and
+expects the real places. That includes all 46 real ties since 2008, and each
+step (televote, countries, countback) decides at least one of them
+(`docs/edition-history.md` §4).
 
 Cost: building the records is one pass over the ballots (~40 voters × 10
 scores), done once per sort; the extra comparisons only run on ties of

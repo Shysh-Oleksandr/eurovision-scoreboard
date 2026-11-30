@@ -2,6 +2,8 @@
   {
     "name": "Albania",
     "code": "AL",
+    "artist": "Anjeza Shahini",
+    "song": "The Image Of You",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -13,6 +15,8 @@
   {
     "name": "Andorra",
     "code": "AD",
+    "artist": "Marta Roure",
+    "song": "Jugarem A Estimar-nos",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -24,6 +28,8 @@
   {
     "name": "Austria",
     "code": "AT",
+    "artist": "Tie Break",
+    "song": "Du Bist",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -35,6 +41,8 @@
   {
     "name": "Belarus",
     "code": "BY",
+    "artist": "Aleksandra & Konstantin",
+    "song": "My Galileo",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -46,6 +54,8 @@
   {
     "name": "Belgium",
     "code": "BE",
+    "artist": "Xandee",
+    "song": "1 Life",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -57,6 +67,8 @@
   {
     "name": "Bosnia & Herzegovina",
     "code": "BA",
+    "artist": "Deen",
+    "song": "In The Disco",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -68,6 +80,8 @@
   {
     "name": "Croatia",
     "code": "HR",
+    "artist": "Ivan Mikulic",
+    "song": "You Are The Only One",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -79,6 +93,8 @@
   {
     "name": "Cyprus",
     "code": "CY",
+    "artist": "Lisa Andreas",
+    "song": "Stronger Every Minute",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -90,6 +106,8 @@
   {
     "name": "Denmark",
     "code": "DK",
+    "artist": "Tomas Thordarson",
+    "song": "Shame On You",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -101,6 +119,8 @@
   {
     "name": "Estonia",
     "code": "EE",
+    "artist": "Neiokõsõ",
+    "song": "Tii",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -112,6 +132,8 @@
   {
     "name": "Finland",
     "code": "FI",
+    "artist": "Jari Sillanpää",
+    "song": "Takes 2 To Tango",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -123,6 +145,8 @@
   {
     "name": "France",
     "code": "FR",
+    "artist": "Jonatan Cerrada",
+    "song": "A Chaque Pas",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -133,6 +157,8 @@
   {
     "name": "Germany",
     "code": "DE",
+    "artist": "Max",
+    "song": "Can't Wait Until Tonight",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -144,6 +170,8 @@
   {
     "name": "Greece",
     "code": "GR",
+    "artist": "Sakis Rouvas",
+    "song": "Shake It",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -155,6 +183,8 @@
   {
     "name": "Iceland",
     "code": "IS",
+    "artist": "Jónsi",
+    "song": "Heaven",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -166,6 +196,8 @@
   {
     "name": "Ireland",
     "code": "IE",
+    "artist": "Chris Doran",
+    "song": "If My World Stopped Turning",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -177,6 +209,8 @@
   {
     "name": "Israel",
     "code": "IL",
+    "artist": "David D'or",
+    "song": "Le'ha'amin",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -188,6 +222,8 @@
   {
     "name": "Latvia",
     "code": "LV",
+    "artist": "Fomins & Kleins",
+    "song": "Dziesma par laimi",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -199,6 +235,8 @@
   {
     "name": "Lithuania",
     "code": "LT",
+    "artist": "Linas ir Simona",
+    "song": "What's Happened To Your Love",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -210,6 +248,8 @@
   {
     "name": "Malta",
     "code": "MT",
+    "artist": "Julie & Ludwig",
+    "song": "On again... off again",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -221,6 +261,8 @@
   {
     "name": "Monaco",
     "code": "MC",
+    "artist": "Maryon",
+    "song": "Notre Planète",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -232,6 +274,8 @@
   {
     "name": "Netherlands",
     "code": "NL",
+    "artist": "Re-union",
+    "song": "Without You",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -243,6 +287,8 @@
   {
     "name": "North Macedonia",
     "code": "MK",
+    "artist": "Toše Proeski",
+    "song": "Life",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -254,6 +300,8 @@
   {
     "name": "Norway",
     "code": "NO",
+    "artist": "Knut Anders Sørum",
+    "song": "High",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -265,6 +313,8 @@
   {
     "name": "Poland",
     "code": "PL",
+    "artist": "Blue Cafe",
+    "song": "Love Song",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -275,6 +325,8 @@
   {
     "name": "Portugal",
     "code": "PT",
+    "artist": "Sofia Vitória",
+    "song": "Foi magia",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -286,6 +338,8 @@
   {
     "name": "Romania",
     "code": "RO",
+    "artist": "Sanda Ladosi",
+    "song": "I Admit",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -297,6 +351,8 @@
   {
     "name": "Russia",
     "code": "RU",
+    "artist": "Julia Savicheva",
+    "song": "Believe Me",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -307,6 +363,8 @@
   {
     "name": "Serbia & Montenegro",
     "code": "CS",
+    "artist": "Željko Joksimović",
+    "song": "Lane moje",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -318,6 +376,8 @@
   {
     "name": "Slovenia",
     "code": "SI",
+    "artist": "Platin",
+    "song": "Stay Forever",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -329,16 +389,21 @@
   {
     "name": "Spain",
     "code": "ES",
+    "artist": "Ramón",
+    "song": "Para llenarme de ti",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
     "juryOdds": 44,
     "televoteOdds": 44,
-    "spokespersonOrder": 12
+    "spokespersonOrder": 12,
+    "aqSemiFinalGroup": "SF1"
   },
   {
     "name": "Sweden",
     "code": "SE",
+    "artist": "Lena Philipsson",
+    "song": "It Hurts",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -350,6 +415,8 @@
   {
     "name": "Switzerland",
     "code": "CH",
+    "artist": "Piero Esteriore & the MusicStars",
+    "song": "Celebrate",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -361,6 +428,8 @@
   {
     "name": "Turkey",
     "code": "TR",
+    "artist": "Athena",
+    "song": "For Real",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
@@ -372,6 +441,8 @@
   {
     "name": "Ukraine",
     "code": "UA",
+    "artist": "Ruslana",
+    "song": "Wild Dances",
     "category": "All-Time Participants",
     "semiFinalGroup": "SF1",
     "isAutoQualified": false,
@@ -383,11 +454,14 @@
   {
     "name": "United Kingdom",
     "code": "GB",
+    "artist": "James Fox",
+    "song": "Hold On To Our Love",
     "category": "All-Time Participants",
     "isAutoQualified": true,
     "isQualified": true,
     "juryOdds": 27.5,
     "televoteOdds": 27.5,
-    "spokespersonOrder": 15
+    "spokespersonOrder": 15,
+    "aqSemiFinalGroup": "SF1"
   }
 ]

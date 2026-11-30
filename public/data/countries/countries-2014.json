@@ -4,6 +4,8 @@
     {
       "name": "Armenia",
       "code": "AM",
+      "artist": "Aram MP3",
+      "song": "Not Alone",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF1",
@@ -14,6 +16,8 @@
     {
       "name": "Austria",
       "code": "AT",
+      "artist": "Conchita Wurst",
+      "song": "Rise Like a Phoenix",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF2",
@@ -24,6 +28,8 @@
     {
       "name": "Azerbaijan",
       "code": "AZ",
+      "artist": "Dilara Kazimova",
+      "song": "Start A Fire",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF1",
@@ -34,6 +40,8 @@
     {
       "name": "Belarus",
       "code": "BY",
+      "artist": "Teo",
+      "song": "Cheesecake",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF2",
@@ -44,6 +52,8 @@
     {
       "name": "Denmark",
       "code": "DK",
+      "artist": "Basim",
+      "song": "Cliche Love Song",
       "category": "All-Time Participants",
       "isQualified": true,
       "isAutoQualified": true,
@@ -55,6 +65,8 @@
     {
       "name": "Finland",
       "code": "FI",
+      "artist": "Softengine",
+      "song": "Something Better",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF2",
@@ -65,6 +77,8 @@
     {
       "name": "France",
       "code": "FR",
+      "artist": "Twin Twin",
+      "song": "Moustache",
       "category": "All-Time Participants",
       "isQualified": true,
       "isAutoQualified": true,
@@ -76,6 +90,8 @@
     {
       "name": "Germany",
       "code": "DE",
+      "artist": "Elaiza",
+      "song": "Is It Right",
       "category": "All-Time Participants",
       "isQualified": true,
       "isAutoQualified": true,
@@ -87,6 +103,8 @@
     {
       "name": "Greece",
       "code": "GR",
+      "artist": "Freaky Fortune feat. RiskyKidd",
+      "song": "Rise Up",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF2",
@@ -97,6 +115,8 @@
     {
       "name": "Hungary",
       "code": "HU",
+      "artist": "András Kállay-Saunders",
+      "song": "Running",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF1",
@@ -107,6 +127,8 @@
     {
       "name": "Iceland",
       "code": "IS",
+      "artist": "Pollapönk",
+      "song": "No Prejudice",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF1",
@@ -117,6 +139,8 @@
     {
       "name": "Italy",
       "code": "IT",
+      "artist": "Emma",
+      "song": "La Mia Città",
       "category": "All-Time Participants",
       "isQualified": true,
       "isAutoQualified": true,
@@ -128,6 +152,8 @@
     {
       "name": "Malta",
       "code": "MT",
+      "artist": "Firelight",
+      "song": "Coming Home",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF2",
@@ -138,6 +164,8 @@
     {
       "name": "Montenegro",
       "code": "ME",
+      "artist": "Sergej Ćetković",
+      "song": "Moj Svijet",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF1",
@@ -148,6 +176,8 @@
     {
       "name": "Netherlands",
       "code": "NL",
+      "artist": "The Common Linnets",
+      "song": "Calm After The Storm",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF1",
@@ -158,6 +188,8 @@
     {
       "name": "Norway",
       "code": "NO",
+      "artist": "Carl Espen",
+      "song": "Silent Storm",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF2",
@@ -168,6 +200,8 @@
     {
       "name": "Poland",
       "code": "PL",
+      "artist": "Donatan & Cleo",
+      "song": "My Słowianie - We Are Slavic",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF2",
@@ -178,6 +212,8 @@
     {
       "name": "Romania",
       "code": "RO",
+      "artist": "Paula Seling & OVI",
+      "song": "Miracle",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF2",
@@ -188,6 +224,8 @@
     {
       "name": "Russia",
       "code": "RU",
+      "artist": "Tolmachevy Sisters",
+      "song": "Shine",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF1",
@@ -198,6 +236,8 @@
     {
       "name": "San Marino",
       "code": "SM",
+      "artist": "Valentina Monetta",
+      "song": "Maybe (Forse)",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF1",
@@ -208,6 +248,8 @@
     {
       "name": "Slovenia",
       "code": "SI",
+      "artist": "Tinkara Kovač",
+      "song": "Round and Round",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF2",
@@ -218,6 +260,8 @@
     {
       "name": "Spain",
       "code": "ES",
+      "artist": "Ruth Lorenzo",
+      "song": "Dancing in the rain",
       "category": "All-Time Participants",
       "isQualified": true,
       "isAutoQualified": true,
@@ -229,6 +273,8 @@
     {
       "name": "Sweden",
       "code": "SE",
+      "artist": "Sanna Nielsen",
+      "song": "Undo",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF1",
@@ -239,6 +285,8 @@
     {
       "name": "Switzerland",
       "code": "CH",
+      "artist": "Sebalter",
+      "song": "Hunter Of Stars",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF2",
@@ -249,6 +297,8 @@
     {
       "name": "Ukraine",
       "code": "UA",
+      "artist": "Mariya Yaremchuk",
+      "song": "Tick - Tock",
       "category": "All-Time Participants",
       "isQualified": true,
       "semiFinalGroup": "SF1",
@@ -259,6 +309,8 @@
     {
       "name": "United Kingdom",
       "code": "GB",
+      "artist": "Molly",
+      "song": "Children of the Universe",
       "category": "All-Time Participants",
       "isQualified": true,
       "isAutoQualified": true,
@@ -270,6 +322,8 @@
     {
       "name": "Albania",
       "code": "AL",
+      "artist": "Hersi",
+      "song": "One Night's Anger",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF1",
@@ -280,6 +334,8 @@
     {
       "name": "Belgium",
       "code": "BE",
+      "artist": "Axel Hirsoux",
+      "song": "Mother",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF1",
@@ -290,6 +346,8 @@
     {
       "name": "Estonia",
       "code": "EE",
+      "artist": "Tanja",
+      "song": "Amazing",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF1",
@@ -300,6 +358,8 @@
     {
       "name": "Georgia",
       "code": "GE",
+      "artist": "The Shin and Mariko",
+      "song": "Three Minutes To Earth",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF2",
@@ -310,6 +370,8 @@
     {
       "name": "Ireland",
       "code": "IE",
+      "artist": "Can-Linn feat. Kasey Smith",
+      "song": "Heartbeat",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF2",
@@ -320,6 +382,8 @@
     {
       "name": "Israel",
       "code": "IL",
+      "artist": "Mei Finegold",
+      "song": "Same Heart",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF2",
@@ -330,6 +394,8 @@
     {
       "name": "Latvia",
       "code": "LV",
+      "artist": "Aarzemnieki",
+      "song": "Cake To Bake",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF1",
@@ -340,6 +406,8 @@
     {
       "name": "Lithuania",
       "code": "LT",
+      "artist": "Vilija Matačiūnaitė",
+      "song": "Attention",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF2",
@@ -350,6 +418,8 @@
     {
       "name": "Moldova",
       "code": "MD",
+      "artist": "Cristina Scarlat",
+      "song": "Wild Soul",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF1",
@@ -360,6 +430,8 @@
     {
       "name": "North Macedonia",
       "code": "MK",
+      "artist": "Tijana",
+      "song": "To the Sky",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF2",
@@ -370,6 +442,8 @@
     {
       "name": "Portugal",
       "code": "PT",
+      "artist": "Suzy",
+      "song": "Quero Ser Tua",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "SF1",

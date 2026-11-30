@@ -7,6 +7,7 @@ import { Year } from '@/config';
 import { resolveContestType } from '@/data/contestTypes';
 import { sanitizeEntryColors } from '@/data/countries/entryColors';
 import { sanitizeEntryOverrides } from '@/data/countries/entryOverrides';
+import { sanitizeContestSongs } from '@/data/countries/entrySongs';
 import { POINTS_ARRAY } from '@/data/data';
 import {
   BaseCountry,
@@ -562,6 +563,10 @@ export function buildContestSnapshotFromStores() {
       ...(Object.keys(countriesStore.entryOverrides).length > 0
         ? { entryOverrides: countriesStore.entryOverrides }
         : {}),
+      // Only what differs from the base edition's songs (docs/entry-songs.md).
+      ...(Object.keys(countriesStore.contestSongs).length > 0
+        ? { entrySongs: countriesStore.contestSongs }
+        : {}),
     },
     ...(customEntriesUsed.length > 0 ? { customEntriesUsed } : {}),
   };
@@ -780,6 +785,10 @@ export async function applyContestSnapshotToStores(
       .replaceEntryOverrides(
         sanitizeEntryOverrides(snapshot.setup.entryOverrides),
       );
+    // Its own artists and songs too (none saved: the edition's, if any).
+    useCountriesStore
+      .getState()
+      .setContestSongs(sanitizeContestSongs(snapshot.setup.entrySongs));
   }
 
   const allCountries = countriesStore.getAllCountries(true);
@@ -920,6 +929,16 @@ export async function applyContestSnapshotToStores(
           force: true,
           contestType,
         });
+
+      // The app is now on the contest's edition. Saving writes `year` and
+      // `contestType` back as the contest's base, and the odds are saved as
+      // differences from that edition's line-up: left on the previous one, a
+      // re-save would read them against the wrong line-up on the next load.
+      // `setYear` would also reset the setup, so only the fields move.
+      useGeneralStore.setState((state) => ({
+        year: baseYear.toString() as Year,
+        settings: { ...state.settings, contestType },
+      }));
 
       const baseYearCountries =
         useCountriesStore.getState().allCountriesForYear;
@@ -1334,6 +1353,8 @@ export async function applyContestSnapshotToStores(
       // stage; flag it so stage transitions don't regenerate them (and so the
       // predefinition modal prefills from them when the user has it enabled).
       isReplayingSavedVotes: isPresentationMode,
+      // A contest is never the real show; `startRealShow` sets it after this.
+      realShow: null,
       countryPoints: countryPoints, // TODO: we used to clear country points for fresh presentation(`isPresentationMode ? {} : countryPoints`), but it caused a bug when presenting a contest with no-points semis, so we keep the country points for now, but needs to check if it doesn't cause any other bugs later
       winnerCountry: isPresentationMode ? null : loadedWinner,
       showQualificationResults: false,
@@ -1351,6 +1372,7 @@ export async function applyContestSnapshotToStores(
       winnerCountry: null,
       showQualificationResults: false,
       isReplayingSavedVotes: false,
+      realShow: null,
     } as any);
   }
 

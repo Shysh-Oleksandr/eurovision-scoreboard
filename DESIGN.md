@@ -358,7 +358,9 @@ Hosting heart, title, then one line of facts: where the contest lives
 (icon + "On this device" / "Private" / "Public" / "Community") and its save
 state ("Saved Oct 25, 14:05", or an accent dot + "Unsaved changes"). Draw
 and participant counts are not repeated here; the stage list shows them.
-Actions follow the fit steps above.
+Actions follow the fit steps above. The ⋯ menu is there at every step: it
+always holds Artists and songs, then, for a past Eurovision, Replay the real
+show and What if… (docs/edition-history.md §6–7).
 
 ### Stage cards and board rows (`StageCard`, `CountryTile`)
 
@@ -627,6 +629,20 @@ names switch, then "Your names and flags", the account's defaults as plain
 rows (28×20 flag, name, what it replaces, a quiet ✕), like the keyboard
 shortcuts list.
 
+### Artists and songs editor (`EntrySongsModal`, `setup/entry-songs/`, `.dp-songs-*`)
+
+**A table to type in, like Odds' Numbers.** The libraries' frame with Cancel
+and Save, opened from the contest card's ⋯, a tile's menu (on that entry,
+its artist field focused) or the running order's Songs (at that stage).
+"35 entries" over the Set all menu, then one line: the help ("For this
+contest only…") or the last bulk change with Undo. The entries by stage
+under quiet stage captions, A–Z: flag and name, Artist and Song as fields,
+a die (`Dice5`) that makes up both. From 620px (a container query) one row
+per entry under sticky column names; narrower, the name and die on top and
+the two fields side by side under them. Fields are 16px on phones so iOS
+doesn't zoom. Set all names outcomes, as in Odds: make up the empty ones,
+make up new ones for all, the real {year} songs, Clear all in red text.
+
 ### Stage editor (`EventStageModal`, `setup/event-stage/`)
 
 **Say where everyone goes, in places.** A stage ends as a ranking, so "Who
@@ -671,8 +687,8 @@ to the start counts as nothing). Each tab mounts on its first visit and
 scrolls on its own.
 
 - **Bulk changes are one menu that names outcomes**, as in Odds: the running
-  order's Order (A to Z, Z to A, Shuffle, Draw halves with its explanation,
-  Remove halves, Back to the saved order) and the voters' Set voters
+  order's Order (The year's real running order, A to Z, Z to A, Shuffle,
+  Draw halves with its explanation, Remove halves, Back to the saved order) and the voters' Set voters
   ("Replace the list with": the year's real voters, this stage's entries,
   entries from other stages, every entry; then the sorts, then Clear all in
   red text). Each leaves a line under the toolbar with Undo; the line is the
@@ -681,7 +697,10 @@ scrolls on its own.
   rows (`useBoardRowLook`, `BoardFlag`, `BoardCap`), numbered outside the row,
   in two columns that read down from 600px (one on phones). Drawn halves are
   the two columns; the points box of each row moves it to the other half.
-  Share is a surface button in the toolbar.
+  Songs and Share are surface buttons in the toolbar (icons only on phones).
+  When the contest has songs, each row has a quiet line under it ("Loreen –
+  Tattoo", 12.5px, the song a step brighter), never inside the row
+  (docs/entry-songs.md).
 - **Voters are numbered**, because the order is the spokespersons' order, as
   quiet tiles with a quiet line under the name only for exceptions (Auto-Q,
   the stage a voter performs in, Jury only); one column on phones so names
@@ -855,6 +874,20 @@ by the theme and never restyled here, only sized.
 - **Televote count** ("Awarded: n / x") is secondary: a quiet "265 / 1044"
   inside the field everywhere; its share is the round's progress line. An
   over-the-limit error floats above the stripe rather than growing it.
+- **Real votes label:** while a real show replays, the header's contest
+  line says so in words, in its own font and colour: "Eurovision 2008, real
+  votes". A what-if names what it changed instead ("Eurovision 2023, juries
+  only"). Never a pill or chip after the title: the first version had one and
+  read as AI-made. A what-if's winner caption carries the same words ("wins
+  Eurovision 2023, juries only").
+- **What if…** sits above Next year in the results panel after a real final
+  (a surface button; an icon in the stripe). Its dialog is the load dialog's
+  frame and rows (`ChoiceRow`, now in `common/`): radio rows for whose votes
+  count, a check row for the Rest of the World, and a captioned country
+  field ("Leave out the votes of", flags, "Nobody" with no swatch) that adds
+  one country at a time, the ones left out listed under it as quiet tiles
+  (flag, name, × to count it again; two columns from `2cols`); Replay the
+  final waits for a change.
 - **Header actions** are 46px (`lg`) on every screen size. The ⋯ menu adds
   "Enable fullscreen mode" (the Settings switch) where the browser has the
   Fullscreen API: not in the apps, not on iPhone Safari.
@@ -869,7 +902,9 @@ by the theme and never restyled here, only sized.
   runs the one picked.
 - **Results** take the controls' place (column, sheet or stripe): the
   winner's window or "Semi-Final 1 is over", with Continue the only filled
-  button. The final televote reveal keeps the controls until the last
+  button. A winner with a song gets it as a line of its own under the name
+  ("Loreen – Tattoo", the song in white); the stripe leaves it out to keep
+  its height. The final televote reveal keeps the controls until the last
   points are given (they are how the viewer gives them), then gets the stage
   to itself: the controls step aside while the bar runs (the results would
   give the winner away) and come back 1.4s after it ends, with "View
@@ -970,8 +1005,10 @@ on the Summary there.
   least, each joined to the middle by a spoke (white, stronger with the
   points; an arrowhead past its middle shows the way). It sits in a dark
   well (the share picture slot's) under the controls row: a band with the
-  middle's name (20px / 17px, 800), one plain line ("Winner, 576 points
-  from 36 countries") and the key to the pills with the view's totals
+  middle's name (20px / 17px, 800), its artist and song when it has one
+  ("Loreen – Tattoo", 13px, the song white; the flags' hover cards repeat
+  it under the name), one plain line
+  ("Winner, 576 points from 36 countries") and the key to the pills with the view's totals
   ("289 Jury, 287 Televote" as pills), Received / Given on the right; a
   toolbar with Countries, the "Jury and televote" toggle (a check and the
   two swatches; the label goes before the swatches do), and Replay / Full
@@ -1066,7 +1103,10 @@ The mechanics are in docs/graphics-studio.md §6.
   outline above its name. Text fields carry their name as a caption inside the
   frame (16px values for iOS). On/off options are pressed buttons with a check
   (`dp-share-toggle`); numbers are steppers. Pixel sizes and paddings belong
-  to the graphics editor, reached by the last row.
+  to the graphics editor, reached by the last row. Show has Places, Points
+  and Short names, plus Songs once a shown row has an artist and song (then
+  two columns on phones, four from 576px); a song sits on a line under its
+  row, in the row's font at 85% white.
 - **The action bar replaces the Close bar**: Save image (`cta`), Share where
   the device can share, Copy image on desktop browsers, all 46px. On desktop
   the file's format and size sit on the left ("JPG, 2400 × 1260"). Save turns

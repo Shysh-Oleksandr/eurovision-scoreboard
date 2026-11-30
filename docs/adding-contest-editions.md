@@ -47,6 +47,7 @@ Country entry (`BaseCountry` in `src/models/index.ts`; only the preset fields ar
 | --- | --- | --- |
 | `name` | yes | **Must match** the `name` in `src/data/countries/common-countries.ts`, for example `"North Macedonia"` or `"South Korea"`. |
 | `code` | yes | ISO-like code from `common-countries.ts`, for example `"MK"`. |
+| `artist`, `song` | optional | The entry's artist and song, after `code`, shown on the winner screens and in the running order (`docs/entry-songs.md`). Filled by `yarn import:songs` for every edition the dataset has; type them by hand for one it hasn't reached yet (a rerun keeps them). Plain text: no NBSP or zero-width characters (`entrySongs.test.ts` checks). Leave out what isn't known yet. |
 | `category` | yes | Copy it from `common-countries.ts`, for example `"All-Time Participants"` or `"Asia"`. |
 | `semiFinalGroup` | ESC with semis | `"SF1"` or `"SF2"`. The semi-final stages are created only when at least one country has this field. Leave it out for single-show contests (JESC, ESC Asia). Before the allocation draw (usually late January), use `"TO_BE_DRAWN"` for every semi-finalist: the app then creates SF1 + SF2, puts those countries in the allocation draw's "To be drawn" bucket and turns draw mode on (`useInitialLineup`, `useCountryAssignments`). Leaving the draw with "Put them back where they were" splits them A–Z between the semis (`enterPendingDraw` in `drawMode.ts`). See ESC 2027. |
 | `isAutoQualified` | AQs | `true` for countries that go straight to the final: the Big Five plus the host in ESC, and **every** entry in single-show contests. |
@@ -74,7 +75,7 @@ Generate the file with a small script (for example Python) that looks up `name` 
 Example: JESC 2027 (single show).
 
 1. **Collect facts** from Wikipedia ("Junior Eurovision Song Contest 2027") or eurovisionworld.com. Check each one against a second source when it matters:
-   - the participating countries (artists and songs are **not** stored)
+   - the participating countries, and their artists and songs once chosen
    - the host country
    - the format: semi-finals or a single show, and whether the semi-finals have a jury
    - the running order and spokesperson order, if known
@@ -120,6 +121,8 @@ Edit the JSON file and **bump `COUNTRIES_DATA_VERSION`** in every case.
   3. Run it and copy each `juryOdds` / `televoteOdds` into the JSON. The scale is ESC finalists 20–99, JESC finalists 5–99, non-finalists 1–20, rounded to 0.5. There is no separate Asia scale: use `IS_JESC = true` (single show, no non-finalists).
   4. Revert the script's pasted data afterwards, unless the user wants it kept.
   5. Run `yarn gen:odds-history`: Next year's "New songs" draws each country's odds from its past editions (`src/state/nextYear/oddsHistory.generated.json`), and `oddsHistory.test.ts` fails until the file matches the data.
+- **Once the dataset has the results** (ESC only): run `yarn import:history <dataset>/data`, bump `HISTORY_DATA_VERSION` and add the year to the coverage check in `src/data/history/editionHistory.test.ts` (`docs/edition-history.md` §5). The test then checks this file's `semiFinalGroup`, `aqSemiFinalGroup`, `isAutoQualified` and `isQualified` against the real show, and the app's ranking against the real places.
+- **Artists and songs chosen** (national finals, internal selections, January to March): add `artist` and `song` to the entry by hand. Once the dataset (https://github.com/EurovisionAPI/dataset) has the edition, download it and run `yarn import:songs <dataset>/data` instead: it fills every entry it has and prints the ones still missing. Then `yarn gen:song-pools <dataset>/data`, so the made-up name generator knows the new performers and never makes up their names or titles (`docs/entry-songs.md` §6).
 - **A country withdraws or joins:** remove or add its entry, following §2.
 
 ### 4.4 A country that isn't in `COMMON_COUNTRIES`

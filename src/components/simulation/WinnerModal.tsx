@@ -5,9 +5,11 @@ import { createPortal } from 'react-dom';
 
 import AppPromoReminder from '../appPromo/AppPromoReminder';
 import Button from '../common/Button';
+import EntrySongText from '../common/EntrySongText';
 
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
+import { useEntrySong } from '@/hooks/useEntrySongs';
 import { playHaptic } from '@/native/haptics';
 import { askForReviewSoon } from '@/native/review';
 import { useCountriesStore } from '@/state/countriesStore';
@@ -70,6 +72,7 @@ const WinnerModal = () => {
   const t = useTranslations('simulation.winnerModal');
   const tNextYear = useTranslations('nextYear');
   const winnerCountry = useScoreboardStore((state) => state.winnerCountry);
+  const winnerSong = useEntrySong(winnerCountry?.code);
   const isWinnerAnimationAlreadyDisplayed = useScoreboardStore(
     (state) => state.isWinnerAnimationAlreadyDisplayed,
   );
@@ -318,7 +321,7 @@ const WinnerModal = () => {
             fontSize: '18px',
             fontWeight: 500,
             color: 'rgba(255,255,255,0.82)',
-            marginBottom: '28px',
+            marginBottom: winnerSong ? '6px' : '28px',
             lineHeight: 1.5,
             opacity: 0,
             animation: 'winner-slide-up 0.45s ease 1.1s both',
@@ -357,6 +360,23 @@ const WinnerModal = () => {
             ),
           })}
         </p>
+
+        {/* The winning entry, as the broadcast names it */}
+        {winnerSong && (
+          <p
+            className="text-balance text-[15px] font-semibold leading-snug text-white/70"
+            style={{
+              marginBottom: '26px',
+              opacity: 0,
+              animation: 'winner-slide-up 0.45s ease 1.2s both',
+            }}
+          >
+            <EntrySongText
+              entry={winnerSong}
+              songClassName="font-bold text-white"
+            />
+          </p>
+        )}
 
         {/* Start over, and Next year from this contest */}
         <div

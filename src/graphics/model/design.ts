@@ -218,6 +218,11 @@ export const scoreboardElementSchema = z.object({
   showPoints: z.boolean().default(true),
   showRankings: z.boolean().default(true),
   shortNames: z.boolean().default(false),
+  /**
+   * Each row's artist and song on a line under it, for rows that have one
+   * (docs/entry-songs.md). The rows' pitch grows by `songPitch`.
+   */
+  showSongs: z.boolean().default(false),
   /** Take the first N rows of the resolved ranking; 0/absent = all. */
   limit: z.number().int().min(0).default(0),
   /**

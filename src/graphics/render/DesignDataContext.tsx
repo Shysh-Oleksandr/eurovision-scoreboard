@@ -4,8 +4,10 @@ import React, { createContext, useContext, useMemo } from 'react';
 import {
   resolveSnapshotCountries,
   resolveSnapshotParticipants,
+  snapshotSongLookup,
   snapshotStages,
 } from '../data/contestRows';
+import { useEditionSongsQuery } from '../data/editionSongs';
 import {
   SAMPLE_COUNTRIES,
   SAMPLE_RUNNING_ORDER,
@@ -15,8 +17,11 @@ import {
 } from '../data/sampleRows';
 import { DataBinding, ElementDataBinding, ManualRow } from '../model/design';
 
-import { useContestSnapshotQuery } from '@/api/contests';
+import { useContestByIdQuery, useContestSnapshotQuery } from '@/api/contests';
 import { useCountryDisplay, useCountrySorter } from '@/components/board/hooks';
+import { resolveContestType } from '@/data/contestTypes';
+import type { EntrySong } from '@/data/countries/entrySongs';
+import { useEntrySongs } from '@/hooks/useEntrySongs';
 import {
   Country,
   EventStage,
@@ -104,6 +109,12 @@ export interface ResolvedDesignData {
   inaccessible?: ContestAccessProblem;
   /** No contest is running: the live rows are the sample ones (sampleRows). */
   isSample?: boolean;
+  /**
+   * The artist and song the source shows for an entry
+   * (docs/entry-songs.md): the open contest's for live and provided rows,
+   * the saved contest's for `contest`; none for manual rows.
+   */
+  songOf?: (code: string) => EntrySong | undefined;
 }
 
 const DesignDataContext = createContext<ResolvedDesignData>({
@@ -204,6 +215,30 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
   const contestId = binding.source === 'contest' ? binding.contestId : '';
   const snapshotQuery = useContestSnapshotQuery(contestId, !!contestId);
   const snapshot = snapshotQuery.data;
+
+  // Songs: the open contest's, or the saved contest's own on top of its
+  // base edition's while it is that edition's year.
+  const liveSongOf = useEntrySongs();
+  const contestYear = useContestByIdQuery(contestId, !!contestId).data?.year;
+  const baseYear = snapshot?.setup.baseYear
+    ? String(snapshot.setup.baseYear)
+    : undefined;
+  const editionSongs = useEditionSongsQuery(
+    baseYear,
+    snapshot ? resolveContestType(snapshot.setup) : 'esc',
+    !!snapshot && contestYear !== undefined && String(contestYear) === baseYear,
+  ).data;
+  const contestSongOf = useMemo(
+    () =>
+      snapshot
+        ? snapshotSongLookup(
+            snapshot,
+            contestYear !== undefined ? String(contestYear) : undefined,
+            editionSongs,
+          )
+        : undefined,
+    [snapshot, contestYear, editionSongs],
+  );
   const snapshotError = snapshotQuery.error as {
     response?: { status?: number };
   } | null;
@@ -224,6 +259,7 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
           },
           isSample: true,
           participants: liveParticipants,
+          songOf: liveSongOf,
         }
       : {
           countries: sortedLive,
@@ -238,6 +274,7 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
           statsStage: liveStage
             ? { stage: liveStage, votes: liveVotes }
             : undefined,
+          songOf: liveSongOf,
         };
 
     switch (binding.source) {
@@ -249,6 +286,7 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
           stageName: liveStage?.name ?? '',
           status: 'ready',
           stats,
+          songOf: liveSongOf,
         };
       case 'manual':
         return {
@@ -287,6 +325,7 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
             status: 'ready',
             stats,
             contestStages: snapshotStages(snapshot),
+            songOf: contestSongOf,
           };
         }
         if (snapshotQuery.isError) {
@@ -331,6 +370,8 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
     snapshotQuery.isError,
     snapshotError,
     liveParticipants,
+    liveSongOf,
+    contestSongOf,
   ]);
 
   return (

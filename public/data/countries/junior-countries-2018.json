@@ -2,6 +2,8 @@
   {
     "name": "Poland",
     "code": "PL",
+    "artist": "Roksana Węgiel",
+    "song": "Anyone I Want to Be",
     "category": "All-Time Participants",
     "juryOdds": 55,
     "televoteOdds": 99,
@@ -12,6 +14,8 @@
   {
     "name": "France",
     "code": "FR",
+    "artist": "Angélina",
+    "song": "Jamais Sans Toi",
     "category": "All-Time Participants",
     "juryOdds": 59.5,
     "televoteOdds": 82.5,
@@ -22,6 +26,8 @@
   {
     "name": "Australia",
     "code": "AU",
+    "artist": "Jael",
+    "song": "Champion",
     "category": "All-Time Participants",
     "juryOdds": 99,
     "televoteOdds": 27,
@@ -32,6 +38,8 @@
   {
     "name": "Ukraine",
     "code": "UA",
+    "artist": "Darina Krasnovetska",
+    "song": "Say Love",
     "category": "All-Time Participants",
     "juryOdds": 71,
     "televoteOdds": 48.5,
@@ -42,6 +50,8 @@
   {
     "name": "Kazakhstan",
     "code": "KZ",
+    "artist": "Daneliya Tuleshova",
+    "song": "Òzińe Sen",
     "category": "Asia",
     "juryOdds": 48,
     "televoteOdds": 70.5,
@@ -52,6 +62,8 @@
   {
     "name": "Malta",
     "code": "MT",
+    "artist": "Ela",
+    "song": "Marchin' On",
     "category": "All-Time Participants",
     "juryOdds": 92.5,
     "televoteOdds": 18,
@@ -62,6 +74,8 @@
   {
     "name": "Italy",
     "code": "IT",
+    "artist": "Melissa & Marco",
+    "song": "What Is Love",
     "category": "All-Time Participants",
     "juryOdds": 64.5,
     "televoteOdds": 30,
@@ -72,6 +86,8 @@
   {
     "name": "Georgia",
     "code": "GE",
+    "artist": "Tamar Edilashvili",
+    "song": "Your Voice",
     "category": "All-Time Participants",
     "juryOdds": 71.5,
     "televoteOdds": 14.5,
@@ -82,6 +98,8 @@
   {
     "name": "Armenia",
     "code": "AM",
+    "artist": "L.E.V.O.N",
+    "song": "L.E.V.O.N",
     "category": "All-Time Participants",
     "juryOdds": 40,
     "televoteOdds": 41.5,
@@ -92,6 +110,8 @@
   {
     "name": "Russia",
     "code": "RU",
+    "artist": "Anna Filipchuk",
+    "song": "Unbreakable",
     "category": "All-Time Participants",
     "juryOdds": 43,
     "televoteOdds": 34.5,
@@ -102,6 +122,8 @@
   {
     "name": "Belarus",
     "code": "BY",
+    "artist": "Daniel Yastremski",
+    "song": "Time",
     "category": "All-Time Participants",
     "juryOdds": 43.5,
     "televoteOdds": 27,
@@ -112,6 +134,8 @@
   {
     "name": "Netherlands",
     "code": "NL",
+    "artist": "Max & Anne",
+    "song": "Samen",
     "category": "All-Time Participants",
     "juryOdds": 19.5,
     "televoteOdds": 40,
@@ -122,6 +146,8 @@
   {
     "name": "North Macedonia",
     "code": "MK",
+    "artist": "Marija Spasovska",
+    "song": "Doma",
     "category": "All-Time Participants",
     "juryOdds": 45.5,
     "televoteOdds": 11,
@@ -132,6 +158,8 @@
   {
     "name": "Israel",
     "code": "IL",
+    "artist": "Noam Dadon",
+    "song": "Children Like These",
     "category": "All-Time Participants",
     "juryOdds": 26.5,
     "televoteOdds": 21.5,
@@ -142,6 +170,8 @@
   {
     "name": "Ireland",
     "code": "IE",
+    "artist": "Taylor Hynes",
+    "song": "IOU",
     "category": "All-Time Participants",
     "juryOdds": 12.5,
     "televoteOdds": 12,
@@ -152,6 +182,8 @@
   {
     "name": "Azerbaijan",
     "code": "AZ",
+    "artist": "Fidan Huseynova",
+    "song": "I Wanna Be Like You",
     "category": "All-Time Participants",
     "juryOdds": 16,
     "televoteOdds": 6.5,
@@ -162,6 +194,8 @@
   {
     "name": "Portugal",
     "code": "PT",
+    "artist": "Rita Laranjeira",
+    "song": "Gosto de Tudo (Já Não Gosto de Nada)",
     "category": "All-Time Participants",
     "juryOdds": 5,
     "televoteOdds": 17,
@@ -172,6 +206,8 @@
   {
     "name": "Albania",
     "code": "AL",
+    "artist": "Efi Gjika",
+    "song": "Barbie",
     "category": "All-Time Participants",
     "juryOdds": 11.5,
     "televoteOdds": 10,
@@ -182,6 +218,8 @@
   {
     "name": "Serbia",
     "code": "RS",
+    "artist": "Bojana Radovanović",
+    "song": "Svet",
     "category": "All-Time Participants",
     "juryOdds": 6.5,
     "televoteOdds": 5,
@@ -192,6 +230,8 @@
   {
     "name": "Wales",
     "code": "GB-WLS",
+    "artist": "Manw",
+    "song": "Perta",
     "category": "Rest of Europe",
     "juryOdds": 5,
     "televoteOdds": 6,

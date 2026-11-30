@@ -91,6 +91,12 @@ export interface ContestSnapshot {
      * (`data/countries/entryOverrides.ts`). Only saved when there are any.
      */
     entryOverrides?: Record<string, { name?: string; flag?: string }>;
+    /**
+     * The contest's own artists and songs, by code: only those that differ
+     * from the base edition's; `null` hides the edition's
+     * (`data/countries/entrySongs.ts`). Only saved when there are any.
+     */
+    entrySongs?: Record<string, { artist?: string; song?: string } | null>;
     /** Allocation draw: rules that differ from official and what a draw left on each stage. */
     allocationDraw?: {
       rules?: Record<string, unknown>;

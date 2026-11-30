@@ -15,6 +15,8 @@ export const ROOT_PX = 14;
 interface SizeMetrics {
   /** Row height + bottom margin. */
   pitch: number;
+  /** What a line with the artist and song adds under a row (`showSongs`). */
+  songPitch: number;
   /** Column gap (`gap-x-*`). */
   gap: number;
   /** Narrowest column that still fits a long name and the points. */
@@ -25,28 +27,55 @@ interface SizeMetrics {
 
 const rem = (n: number) => n * ROOT_PX;
 
+/**
+ * The artist and song line under a row (`ShareCountryItem` `caption`): its
+ * font size in px, one line at `SONG_LINE_HEIGHT`, after `SONG_GAP` px.
+ */
+export const SONG_FONT_PX: Record<ItemSize, number> = {
+  sm: 10,
+  md: 11,
+  lg: 12.5,
+  xl: 14,
+  '2xl': 16,
+};
+export const SONG_LINE_HEIGHT = 1.25;
+export const SONG_GAP = 2;
+
+const songPitch = (size: ItemSize) =>
+  Math.ceil(SONG_FONT_PX[size] * SONG_LINE_HEIGHT) + SONG_GAP;
+
 export const SIZE_METRICS: Record<ItemSize, SizeMetrics> = {
-  sm: { pitch: rem(2), gap: rem(0.5), minWidth: rem(12), maxWidth: rem(20) },
+  sm: {
+    pitch: rem(2),
+    songPitch: songPitch('sm'),
+    gap: rem(0.5),
+    minWidth: rem(12),
+    maxWidth: rem(20),
+  },
   md: {
     pitch: rem(2.25),
+    songPitch: songPitch('md'),
     gap: rem(0.75),
     minWidth: rem(13.5),
     maxWidth: rem(22),
   },
   lg: {
     pitch: rem(2.5) + 6,
+    songPitch: songPitch('lg'),
     gap: rem(1.25),
     minWidth: rem(16),
     maxWidth: rem(26),
   },
   xl: {
     pitch: rem(3) + 6,
+    songPitch: songPitch('xl'),
     gap: rem(1.25),
     minWidth: rem(19),
     maxWidth: rem(30),
   },
   '2xl': {
     pitch: rem(4),
+    songPitch: songPitch('2xl'),
     gap: rem(1.25),
     minWidth: rem(22),
     maxWidth: rem(34),
@@ -66,8 +95,14 @@ export interface ScoreboardFit {
 }
 
 /** Rendered height of a grid (rows only, no margins / padding). */
-export const gridHeight = (count: number, columns: number, size: ItemSize) =>
-  Math.ceil(count / columns) * SIZE_METRICS[size].pitch;
+export const gridHeight = (
+  count: number,
+  columns: number,
+  size: ItemSize,
+  songs = false,
+) =>
+  Math.ceil(count / columns) *
+  (SIZE_METRICS[size].pitch + (songs ? SIZE_METRICS[size].songPitch : 0));
 
 const columnWidth = (width: number, columns: number, size: ItemSize) =>
   (width - SIZE_METRICS[size].gap * (columns - 1)) / columns;
@@ -76,12 +111,14 @@ const columnWidth = (width: number, columns: number, size: ItemSize) =>
  * Largest row size first, then the fewest columns whose rows fit `height`
  * and whose columns are at least `minWidth` wide. When nothing fits, the
  * smallest size with as many columns as the width allows (rows overflow).
- * `height` is the space for the rows themselves.
+ * `height` is the space for the rows themselves; `songs`: the rows carry
+ * their artist and song line.
  */
 export function fitScoreboard(
   count: number,
   width: number,
   height: number,
+  songs = false,
 ): ScoreboardFit {
   const sizes = [...ITEM_SIZES].reverse();
   const n = Math.max(1, count);
@@ -99,7 +136,7 @@ export function fitScoreboard(
       if (columnWidth(width, columns, size) < SIZE_METRICS[size].minWidth) {
         break;
       }
-      if (gridHeight(n, columns, size) <= height + tolerance) {
+      if (gridHeight(n, columns, size, songs) <= height + tolerance) {
         return { columns, itemSize: size, width: widthFor(columns, size) };
       }
     }

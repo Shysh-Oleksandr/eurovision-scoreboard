@@ -2,6 +2,8 @@
   {
     "name": "Albania",
     "code": "AL",
+    "artist": "Kroni Pula",
+    "song": "Fruta perime",
     "category": "All-Time Participants",
     "juryOdds": 41,
     "televoteOdds": 78.5,
@@ -12,6 +14,8 @@
   {
     "name": "Armenia",
     "code": "AM",
+    "artist": "Albert",
+    "song": "Brave Heart",
     "category": "All-Time Participants",
     "juryOdds": 77,
     "televoteOdds": 36.5,
@@ -22,6 +26,8 @@
   {
     "name": "Azerbaijan",
     "code": "AZ",
+    "artist": "Yağmur",
+    "song": "Miau Miau",
     "category": "All-Time Participants",
     "juryOdds": 10.5,
     "televoteOdds": 30,
@@ -32,6 +38,8 @@
   {
     "name": "Croatia",
     "code": "HR",
+    "artist": "Marino Vrgoč",
+    "song": "Snovi",
     "category": "All-Time Participants",
     "juryOdds": 21,
     "televoteOdds": 11.5,
@@ -42,6 +50,8 @@
   {
     "name": "Cyprus",
     "code": "CY",
+    "artist": "Rafaella & Christos",
+    "song": "Away",
     "category": "All-Time Participants",
     "juryOdds": 5,
     "televoteOdds": 19,
@@ -52,6 +62,8 @@
   {
     "name": "France",
     "code": "FR",
+    "artist": "Lou Deleuze",
+    "song": "Ce monde",
     "category": "All-Time Participants",
     "juryOdds": 99,
     "televoteOdds": 96,
@@ -62,6 +74,8 @@
   {
     "name": "Georgia",
     "code": "GE",
+    "artist": "Anita Abgariani",
+    "song": "Shine Like a Star",
     "category": "All-Time Participants",
     "juryOdds": 79.5,
     "televoteOdds": 31.5,
@@ -72,6 +86,8 @@
   {
     "name": "Ireland",
     "code": "IE",
+    "artist": "Lottie O'Driscoll Murray",
+    "song": "Rúin",
     "category": "All-Time Participants",
     "juryOdds": 5,
     "televoteOdds": 9.5,
@@ -82,6 +98,8 @@
   {
     "name": "Italy",
     "code": "IT",
+    "artist": "Leonardo Giovannangeli",
+    "song": "Rockstar",
     "category": "All-Time Participants",
     "juryOdds": 19.5,
     "televoteOdds": 19,
@@ -92,6 +110,8 @@
   {
     "name": "Malta",
     "code": "MT",
+    "artist": "Eliza Borg",
+    "song": "I Believe",
     "category": "All-Time Participants",
     "juryOdds": 37,
     "televoteOdds": 5,
@@ -102,6 +122,8 @@
   {
     "name": "Montenegro",
     "code": "ME",
+    "artist": "Asja Džogović",
+    "song": "I tužna i srećna priča",
     "category": "All-Time Participants",
     "juryOdds": 9.5,
     "televoteOdds": 6.5,
@@ -112,6 +134,8 @@
   {
     "name": "Netherlands",
     "code": "NL",
+    "artist": "Meadow",
+    "song": "Freeze",
     "category": "All-Time Participants",
     "juryOdds": 33,
     "televoteOdds": 17.5,
@@ -122,6 +146,8 @@
   {
     "name": "North Macedonia",
     "code": "MK",
+    "artist": "Nela Mančeska",
+    "song": "Miracle",
     "category": "All-Time Participants",
     "juryOdds": 61,
     "televoteOdds": 22,
@@ -132,6 +158,8 @@
   {
     "name": "Poland",
     "code": "PL",
+    "artist": "Marianna Kłos",
+    "song": "Brightest Light",
     "category": "All-Time Participants",
     "juryOdds": 48.5,
     "televoteOdds": 50.5,
@@ -142,6 +170,8 @@
   {
     "name": "Portugal",
     "code": "PT",
+    "artist": "Inês Gonçalves",
+    "song": "Para onde vai o amor?",
     "category": "All-Time Participants",
     "juryOdds": 23.5,
     "televoteOdds": 9.5,
@@ -152,6 +182,8 @@
   {
     "name": "San Marino",
     "code": "SM",
+    "artist": "Martina CRV",
+    "song": "Beyond the Stars",
     "category": "All-Time Participants",
     "juryOdds": 27,
     "televoteOdds": 82,
@@ -162,6 +194,8 @@
   {
     "name": "Spain",
     "code": "ES",
+    "artist": "Gonzalo Pinillos",
+    "song": "Érase una vez (Once Upon a Time)",
     "category": "All-Time Participants",
     "juryOdds": 65,
     "televoteOdds": 30,
@@ -172,6 +206,8 @@
   {
     "name": "Ukraine",
     "code": "UA",
+    "artist": "Sofia Nersesian",
+    "song": "Motanka",
     "category": "All-Time Participants",
     "juryOdds": 53,
     "televoteOdds": 99,

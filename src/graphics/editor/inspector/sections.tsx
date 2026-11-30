@@ -741,6 +741,11 @@ const ScoreboardRows: React.FC<{
         checked={el.shortNames}
         onChange={(shortNames) => set({ shortNames })}
       />
+      <Toggle
+        label={t('showSongs')}
+        checked={!!el.showSongs}
+        onChange={(showSongs) => set({ showSongs })}
+      />
       <Field
         label={t('rowLimit')}
         hint={

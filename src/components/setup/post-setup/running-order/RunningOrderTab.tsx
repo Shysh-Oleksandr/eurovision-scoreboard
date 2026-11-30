@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ArrowUp,
   ChevronDown,
+  Music,
   Share,
   Shuffle,
 } from 'lucide-react';
@@ -17,18 +18,24 @@ import React, { useState } from 'react';
 
 import { noDrag } from '../noDrag';
 
+import {
+  orderByRealRunningOrder,
+  useRealRunningOrder,
+} from './realRunningOrder';
 import { useRunningOrder } from './useRunningOrder';
 
 import AnchoredMenu, {
   AnchoredMenuEntry,
 } from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
+import EntrySongText from '@/components/common/EntrySongText';
 import {
   SortableItem,
   SortableList,
 } from '@/components/common/sort/SortableList';
 import { BoardCap, BoardFlag } from '@/components/setup/hub/lineup/CountryTile';
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
+import { useEntrySongs } from '@/hooks/useEntrySongs';
 import { playHaptic } from '@/native/haptics';
 
 type RunningOrder = ReturnType<typeof useRunningOrder>;
@@ -43,9 +50,13 @@ interface LastAction {
 
 interface RunningOrderTabProps {
   ro: RunningOrder;
+  /** SF1, SF2 or GF: which real show's order the Order menu offers. */
+  stageId: string;
   /** Called before any change, so the modal can tell it was edited. */
   onTouch: () => void;
   onShare: () => void;
+  /** Opens the Artists and songs editor at this stage. */
+  onEditSongs: () => void;
 }
 
 /** Grid placement for the two-column layout (styles.css `.dp-ss-ro-list`). */
@@ -61,13 +72,17 @@ const place = (col: number, row: number) =>
  */
 export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
   ro,
+  stageId,
   onTouch,
   onShare,
+  onEditSongs,
 }) => {
   const t = useTranslations('setup.stageSetup');
   const tDraw = useTranslations('setup.allocationDraw');
   const tStage = useTranslations('setup.eventStageModal');
+  const tSongs = useTranslations('setup.entrySongs');
   const look = useBoardRowLook();
+  const songOf = useEntrySongs();
   const {
     orderedCodes,
     orderedCountries,
@@ -76,16 +91,20 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
     setFirstHalfSize,
     handleRunningOrderSortEnd,
     handleQuickSort,
+    handleRealOrder,
     handleDrawHalves,
     handleRemoveHalves,
     handleMoveToOtherHalf,
   } = ro;
+  const real = useRealRunningOrder(stageId);
 
   const [last, setLast] = useState<LastAction | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
 
   const count = orderedCountries.length;
+  // Songs under the rows: more air between entries than inside one.
+  const hasSongs = orderedCountries.some((country) => songOf(country.code));
   const hasHalves =
     firstHalfSize !== null &&
     firstHalfSize >= 0 &&
@@ -160,7 +179,35 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
     );
   };
 
+  // The real show's order, when at least two of the stage's countries sang
+  // in it (docs/edition-history.md).
+  const realCodes =
+    real.codes &&
+    orderedCodes.filter((code) => real.codes?.includes(code)).length > 1
+      ? real.codes
+      : null;
+  const setRealOrder = () => {
+    if (!realCodes) return;
+    const { notInShow } = orderByRealRunningOrder(orderedCodes, realCodes);
+
+    run(
+      notInShow > 0
+        ? t('roDoneRealExtra', { year: real.year, count: notInShow })
+        : t('roDoneReal', { year: real.year }),
+      () => handleRealOrder(realCodes),
+    );
+  };
+
   const menuItems: AnchoredMenuEntry[] = [
+    {
+      label: t('roReal'),
+      description: realCodes
+        ? t('roRealHint', { year: real.year })
+        : t('roRealNone'),
+      disabled: !realCodes,
+      onClick: setRealOrder,
+    },
+    'hr',
     {
       label: t('sortAZ'),
       icon: <ArrowDownAZ className="size-[17px]" />,
@@ -252,11 +299,14 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
       ? tDraw('roMoveToSecondHalf')
       : tDraw('roMoveToFirstHalf');
     const moved = last?.movedCode === country.code;
+    const song = songOf(country.code);
 
     rows.push(
       <SortableItem key={country.code}>
         <div
-          className={`dp-ss-ro-item ${moved ? 'is-moved' : ''}`}
+          className={`dp-ss-ro-item ${song ? 'gap-y-[3px]' : ''} ${
+            moved ? 'is-moved' : ''
+          }`}
           style={cellFor(index)}
         >
           <span className="dp-ss-ro-num">
@@ -309,6 +359,12 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
               </button>
             )}
           </div>
+          {/* Under the row, like the broadcast's running order card. */}
+          {song && (
+            <span className="col-start-2 truncate px-2 text-[12.5px] font-semibold leading-tight text-white/55">
+              <EntrySongText entry={song} songClassName="text-white/80" />
+            </span>
+          )}
         </div>
       </SortableItem>,
     );
@@ -345,6 +401,17 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
           variant="surface"
           size="md"
           className="flex-none"
+          Icon={<Music className="size-[17px]" />}
+          onClick={onEditSongs}
+          aria-label={tSongs('title')}
+          title={tSongs('title')}
+        >
+          <span className="hidden 2cols:inline">{tSongs('button')}</span>
+        </Button>
+        <Button
+          variant="surface"
+          size="md"
+          className="flex-none"
           Icon={<Share className="size-[17px]" />}
           onClick={onShare}
           aria-label={tStage('shareRunningOrder')}
@@ -374,7 +441,7 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
       <SortableList
         onSortEnd={onSortEnd}
         hapticBoundary={hasHalves ? half : null}
-        className="dp-ss-ro-list"
+        className={`dp-ss-ro-list ${hasSongs ? 'gap-y-[12px]' : ''}`}
         draggedItemClassName="dp-ss-dragged"
       >
         {rows}

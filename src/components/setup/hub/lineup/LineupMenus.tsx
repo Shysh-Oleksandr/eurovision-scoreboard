@@ -5,6 +5,7 @@ import {
   Folder,
   Globe,
   Layers,
+  Music,
   Pencil,
   RotateCcw,
   Trash2,
@@ -34,6 +35,7 @@ import { useConfirmation } from '@/hooks/useConfirmation';
 import { CountryAssignmentGroup } from '@/models';
 import { useAllocationDrawStore } from '@/state/allocationDrawStore';
 import { useCountriesStore } from '@/state/countriesStore';
+import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 
 interface LineupMenusProps {
   isSignedIn: boolean;
@@ -185,6 +187,21 @@ const LineupMenus: React.FC<LineupMenusProps> = ({ isSignedIn }) => {
             useCountriesStore.getState().setEntryOverride(code, null),
         });
       }
+    }
+
+    // An entry's artist and song in this contest (the songs editor, on it).
+    if (
+      activeMenu.kind === 'tile' &&
+      currentGroup !== CountryAssignmentGroup.NOT_PARTICIPATING
+    ) {
+      const { code } = activeMenu;
+
+      if (!canOverrideEntry(code)) entries.push('hr');
+      entries.push({
+        label: t('setup.entrySongs.tileMenu'),
+        icon: <Music className="size-4" />,
+        onClick: () => openEntrySongsEditor({ code }),
+      });
     }
 
     // Custom-entry extras: regroup / delete / edit.

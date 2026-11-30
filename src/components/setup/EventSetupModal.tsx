@@ -23,6 +23,7 @@ import { useCountryAssignments } from './hooks/useCountryAssignments';
 import { useCustomCountryModal } from './hooks/useCustomCountryModal';
 import { useInitialLineup } from './hooks/useInitialLineup';
 import { useLoadContest } from './hooks/useLoadContest';
+import { useReplayRealShow } from './hooks/useReplayRealShow';
 import { useStageModalActions } from './hooks/useStageModalActions';
 import CountryPool from './hub/lineup/CountryPool';
 import LineupDndBoundary from './hub/lineup/dnd/LineupDndBoundary';
@@ -49,11 +50,13 @@ import { toast } from '@/helpers/toast';
 import { importPostSetupModal } from '@/hooks/simulationChunkImports';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useDebounce } from '@/hooks/useDebounce';
+import { useEntrySongsEditorStore } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openNextYear } from '@/state/nextYearStore';
 import { StageVotes } from '@/state/scoreboard/types';
 import { useSettingsModalStore } from '@/state/settingsModalStore';
 import { useAuthStore } from '@/state/useAuthStore';
+import { useWhatIfStore } from '@/state/whatIfStore';
 import { stripCopySuffix } from '@/theme/themeFingerprint';
 
 const EventStageModal = dynamic(() => import('./event-stage/EventStageModal'), {
@@ -66,6 +69,12 @@ const EntryOverrideModal = dynamic(
   () => import('./entry-override/EntryOverrideModal'),
   { ssr: false },
 );
+const WhatIfModal = dynamic(() => import('../realShow/WhatIfModal'), {
+  ssr: false,
+});
+const EntrySongsModal = dynamic(() => import('./entry-songs/EntrySongsModal'), {
+  ssr: false,
+});
 const SettingsModal = dynamic(() => import('../settings/SettingsModal'), {
   ssr: false,
 });
@@ -100,6 +109,7 @@ const ContestShareModal = dynamic(
 
 const EventSetupModal = () => {
   const t = useTranslations();
+  const isEntrySongsOpen = useEntrySongsEditorStore((state) => state.isOpen);
 
   const {
     eventSetupModalOpen,
@@ -308,6 +318,8 @@ const EventSetupModal = () => {
   const { confirm } = useConfirmation();
 
   const handleProfileLoadContest = useLoadContest();
+  const { restart: restartRealShow } = useReplayRealShow();
+  const isWhatIfOpen = useWhatIfStore((state) => state.isOpen);
 
   const isInitialSetupStage = currentSetupStageType === 'initial';
   const currentSetupStage = isInitialSetupStage
@@ -495,7 +507,14 @@ const EventSetupModal = () => {
 
   useEffect(() => {
     if (restartCounter > 0) {
-      handleStartEvent();
+      // A real show starts over as the real show, not as a simulation.
+      const { realShow } = useScoreboardStore.getState();
+
+      if (realShow !== null) {
+        void restartRealShow(realShow);
+      } else {
+        handleStartEvent();
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restartCounter]);
@@ -538,6 +557,9 @@ const EventSetupModal = () => {
           onSave={onPostSetupSave}
         />
       )}
+
+      {/* Opened from the setup and from the stage setup's running order. */}
+      {isEntrySongsOpen && <EntrySongsModal />}
 
       {/* Outside the setup modal: the ? shortcut opens it over the board. */}
       {(isSettingsModalOpen || isSettingsModalLoaded) && (
@@ -649,6 +671,9 @@ const EventSetupModal = () => {
 
       {/* Loads a picked contest: one tap, or the dialog when there's a choice */}
       <ContestLoadFlow />
+
+      {/* What if… for a real final: from the contest card and the results. */}
+      {isWhatIfOpen && <WhatIfModal />}
 
       {/* User Profile Modal (global so LoadContestModal can show when loading from profile) */}
       {selectedProfileUser && (

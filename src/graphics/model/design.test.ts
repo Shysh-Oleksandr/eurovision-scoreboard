@@ -29,6 +29,7 @@ const resultsDesign = () =>
       maxCountries: 10,
     },
     showPoints: true,
+    showSongs: false,
     statusMode: 'live',
     dataSource: 'live',
   });
@@ -60,6 +61,7 @@ describe('design model', () => {
     const design = buildResultsDesign({
       settings: { ...DEFAULT_IMAGE_CUSTOMIZATION, title: '', subtitle: '' },
       showPoints: false,
+      showSongs: false,
       statusMode: 'uniform',
       dataSource: 'provided',
     });

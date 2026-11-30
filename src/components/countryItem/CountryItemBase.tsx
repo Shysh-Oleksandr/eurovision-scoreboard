@@ -33,6 +33,11 @@ export interface CountryItemBaseProps {
    * clips): spec-driven douze animations (src/douze/) reach past the row.
    */
   renderOverlay?: () => React.ReactNode;
+  /**
+   * Under the main container, beside the place number (the share image's
+   * artist and song line). The container and it then share one column.
+   */
+  renderBelow?: () => React.ReactNode;
 
   // Container options
   as?: 'button' | 'div';
@@ -61,6 +66,7 @@ const CountryItemBase: React.FC<CountryItemBaseProps> = ({
   renderPoints,
   renderDouzePointsAnimation,
   renderOverlay,
+  renderBelow,
   as = 'div',
   showPlaceNumber = false,
   useInlineContentLayout = false,
@@ -74,6 +80,55 @@ const CountryItemBase: React.FC<CountryItemBaseProps> = ({
       onClick(country.code);
     }
   };
+
+  const mainContainer = (
+    <Container
+      data-douze-anchor="row"
+      // Douze specs place some layers by it (douze/model.ts `layout`).
+      data-douze-layout={useInlineContentLayout ? 'rounded' : 'square'}
+      className={`relative ${
+        useInlineContentLayout ? 'flex flex-row items-stretch min-h-0 ' : ''
+      }${containerClassName}`}
+      style={style}
+      disabled={disabled}
+      onClick={handleClick}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
+      {/* Douze Points Animation */}
+      {renderDouzePointsAnimation && renderDouzePointsAnimation(country)}
+
+      {/* Content: the flag and name's strip */}
+      <div
+        data-douze-anchor="strip"
+        className={
+          useInlineContentLayout
+            ? `flex items-center overflow-hidden flex-1 min-w-0 h-full relative ${
+                contentClassName || ''
+              }`
+            : `flex items-center overflow-hidden flex-1 absolute w-full h-full ${
+                contentClassName || ''
+              }`
+        }
+        style={useInlineContentLayout ? contentStyle : undefined}
+      >
+        {/* Flag */}
+        {renderFlag && renderFlag(country)}
+
+        {/* Name */}
+        {renderName && renderName(country)}
+      </div>
+
+      {/* Points */}
+      <div
+        className={`flex h-full flex-shrink-0 ${
+          useInlineContentLayout ? '' : 'ml-auto'
+        }`}
+      >
+        {renderPoints && renderPoints(country)}
+      </div>
+    </Container>
+  );
 
   return (
     // `dp-scoreboard-font`: the theme's scoreboard font applies to country rows
@@ -89,53 +144,15 @@ const CountryItemBase: React.FC<CountryItemBaseProps> = ({
         renderPlaceNumber &&
         renderPlaceNumber(country, index)}
 
-      {/* Main Container */}
-      <Container
-        data-douze-anchor="row"
-        // Douze specs place some layers by it (douze/model.ts `layout`).
-        data-douze-layout={useInlineContentLayout ? 'rounded' : 'square'}
-        className={`relative ${
-          useInlineContentLayout ? 'flex flex-row items-stretch min-h-0 ' : ''
-        }${containerClassName}`}
-        style={style}
-        disabled={disabled}
-        onClick={handleClick}
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
-      >
-        {/* Douze Points Animation */}
-        {renderDouzePointsAnimation && renderDouzePointsAnimation(country)}
-
-        {/* Content: the flag and name's strip */}
-        <div
-          data-douze-anchor="strip"
-          className={
-            useInlineContentLayout
-              ? `flex items-center overflow-hidden flex-1 min-w-0 h-full relative ${
-                  contentClassName || ''
-                }`
-              : `flex items-center overflow-hidden flex-1 absolute w-full h-full ${
-                  contentClassName || ''
-                }`
-          }
-          style={useInlineContentLayout ? contentStyle : undefined}
-        >
-          {/* Flag */}
-          {renderFlag && renderFlag(country)}
-
-          {/* Name */}
-          {renderName && renderName(country)}
+      {/* Main Container (and what goes under it) */}
+      {renderBelow ? (
+        <div className="flex flex-col flex-1 min-w-0">
+          {mainContainer}
+          {renderBelow()}
         </div>
-
-        {/* Points */}
-        <div
-          className={`flex h-full flex-shrink-0 ${
-            useInlineContentLayout ? '' : 'ml-auto'
-          }`}
-        >
-          {renderPoints && renderPoints(country)}
-        </div>
-      </Container>
+      ) : (
+        mainContainer
+      )}
 
       {renderOverlay?.()}
     </div>

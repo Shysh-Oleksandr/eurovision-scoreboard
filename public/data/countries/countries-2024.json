@@ -2,6 +2,8 @@
   {
     "name": "Albania",
     "code": "AL",
+    "artist": "Besa",
+    "song": "Titan",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -13,6 +15,8 @@
   {
     "name": "Armenia",
     "code": "AM",
+    "artist": "Ladaniva",
+    "song": "Jako",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -24,6 +28,8 @@
   {
     "name": "Australia",
     "code": "AU",
+    "artist": "Electric Fields",
+    "song": "One Milkali (One Blood)",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -35,6 +41,8 @@
   {
     "name": "Austria",
     "code": "AT",
+    "artist": "Kaleen",
+    "song": "We Will Rave",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -46,6 +54,8 @@
   {
     "name": "Azerbaijan",
     "code": "AZ",
+    "artist": "Fahree feat. Ilkin Dovlatov",
+    "song": "Özünlə apar",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -57,6 +67,8 @@
   {
     "name": "Belgium",
     "code": "BE",
+    "artist": "Mustii",
+    "song": "Before the Party's Over",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -68,6 +80,8 @@
   {
     "name": "Croatia",
     "code": "HR",
+    "artist": "Baby Lasagna",
+    "song": "Rim Tim Tagi Dim",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -79,6 +93,8 @@
   {
     "name": "Cyprus",
     "code": "CY",
+    "artist": "Silia Kapsis",
+    "song": "Liar",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -90,6 +106,8 @@
   {
     "name": "Czechia",
     "code": "CZ",
+    "artist": "Aiko",
+    "song": "Pedestal",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -101,6 +119,8 @@
   {
     "name": "Denmark",
     "code": "DK",
+    "artist": "Saba",
+    "song": "Sand",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -112,6 +132,8 @@
   {
     "name": "Estonia",
     "code": "EE",
+    "artist": "5miinust & Puuluup",
+    "song": "(nendest) narkootikumidest ei tea me (küll) midagi",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -123,6 +145,8 @@
   {
     "name": "Finland",
     "code": "FI",
+    "artist": "Windows95man",
+    "song": "No Rules!",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -134,6 +158,8 @@
   {
     "name": "France",
     "code": "FR",
+    "artist": "Slimane",
+    "song": "Mon amour",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,
@@ -145,6 +171,8 @@
   {
     "name": "Georgia",
     "code": "GE",
+    "artist": "Nutsa Buzaladze",
+    "song": "Firefighter",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -156,6 +184,8 @@
   {
     "name": "Germany",
     "code": "DE",
+    "artist": "Isaak",
+    "song": "Always on the Run",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,
@@ -167,6 +197,8 @@
   {
     "name": "Greece",
     "code": "GR",
+    "artist": "Marina Satti",
+    "song": "Zari",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -178,6 +210,8 @@
   {
     "name": "Iceland",
     "code": "IS",
+    "artist": "Hera Björk",
+    "song": "Scared of Heights",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -189,6 +223,8 @@
   {
     "name": "Ireland",
     "code": "IE",
+    "artist": "Bambie Thug",
+    "song": "Doomsday Blue",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -200,6 +236,8 @@
   {
     "name": "Israel",
     "code": "IL",
+    "artist": "Eden Golan",
+    "song": "Hurricane",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -211,6 +249,8 @@
   {
     "name": "Italy",
     "code": "IT",
+    "artist": "Angelina Mango",
+    "song": "La noia",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,
@@ -222,6 +262,8 @@
   {
     "name": "Latvia",
     "code": "LV",
+    "artist": "Dons",
+    "song": "Hollow",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -233,6 +275,8 @@
   {
     "name": "Lithuania",
     "code": "LT",
+    "artist": "Silvester Belt",
+    "song": "Luktelk",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -244,6 +288,8 @@
   {
     "name": "Luxembourg",
     "code": "LU",
+    "artist": "Tali",
+    "song": "Fighter",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -255,6 +301,8 @@
   {
     "name": "Malta",
     "code": "MT",
+    "artist": "Sarah Bonnici",
+    "song": "Loop",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -266,6 +314,8 @@
   {
     "name": "Moldova",
     "code": "MD",
+    "artist": "Natalia Barbu",
+    "song": "In the Middle",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -277,6 +327,8 @@
   {
     "name": "Netherlands",
     "code": "NL",
+    "artist": "Joost Klein",
+    "song": "Europapa",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -288,6 +340,8 @@
   {
     "name": "Norway",
     "code": "NO",
+    "artist": "Gåte",
+    "song": "Ulveham",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -299,6 +353,8 @@
   {
     "name": "Poland",
     "code": "PL",
+    "artist": "Luna",
+    "song": "The Tower",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -310,6 +366,8 @@
   {
     "name": "Portugal",
     "code": "PT",
+    "artist": "Iolanda",
+    "song": "Grito",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -321,6 +379,8 @@
   {
     "name": "San Marino",
     "code": "SM",
+    "artist": "Megara",
+    "song": "11:11",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -332,6 +392,8 @@
   {
     "name": "Serbia",
     "code": "RS",
+    "artist": "Teya Dora",
+    "song": "Ramonda",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -343,6 +405,8 @@
   {
     "name": "Slovenia",
     "code": "SI",
+    "artist": "Raiven",
+    "song": "Veronika",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -354,6 +418,8 @@
   {
     "name": "Spain",
     "code": "ES",
+    "artist": "Nebulossa",
+    "song": "Zorra",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,
@@ -365,6 +431,8 @@
   {
     "name": "Sweden",
     "code": "SE",
+    "artist": "Marcus & Martinus",
+    "song": "Unforgettable",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,
@@ -376,6 +444,8 @@
   {
     "name": "Switzerland",
     "code": "CH",
+    "artist": "Nemo",
+    "song": "The Code",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -387,6 +457,8 @@
   {
     "name": "Ukraine",
     "code": "UA",
+    "artist": "alyona alyona & Jerry Heil",
+    "song": "Teresa & Maria",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -398,6 +470,8 @@
   {
     "name": "United Kingdom",
     "code": "GB",
+    "artist": "Olly Alexander",
+    "song": "Dizzy",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,

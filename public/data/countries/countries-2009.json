@@ -2,6 +2,8 @@
   {
     "name": "Albania",
     "code": "AL",
+    "artist": "Kejsi Tola",
+    "song": "Carry Me In Your Dreams",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -12,6 +14,8 @@
   {
     "name": "Andorra",
     "code": "AD",
+    "artist": "Susanne Georgi",
+    "song": "La teva decisió (Get A Life)",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -22,6 +26,8 @@
   {
     "name": "Armenia",
     "code": "AM",
+    "artist": "Inga & Anush",
+    "song": "Jan Jan",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -32,6 +38,8 @@
   {
     "name": "Azerbaijan",
     "code": "AZ",
+    "artist": "AySel & Arash",
+    "song": "Always",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -42,6 +50,8 @@
   {
     "name": "Belarus",
     "code": "BY",
+    "artist": "Petr Elfimov",
+    "song": "Eyes That Never Lie",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -52,6 +62,8 @@
   {
     "name": "Belgium",
     "code": "BE",
+    "artist": "Copycat",
+    "song": "Copycat",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -62,6 +74,8 @@
   {
     "name": "Bosnia & Herzegovina",
     "code": "BA",
+    "artist": "Regina",
+    "song": "Bistra voda",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -72,6 +86,8 @@
   {
     "name": "Bulgaria",
     "code": "BG",
+    "artist": "Krassimir Avramov",
+    "song": "Illusion",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -82,6 +98,8 @@
   {
     "name": "Croatia",
     "code": "HR",
+    "artist": "Igor Cukrov feat. Andrea",
+    "song": "Lijepa Tena",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -92,6 +110,8 @@
   {
     "name": "Cyprus",
     "code": "CY",
+    "artist": "Christina Metaxa",
+    "song": "Firefly",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -102,6 +122,8 @@
   {
     "name": "Czechia",
     "code": "CZ",
+    "artist": "Gipsy.cz",
+    "song": "Aven Romale",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -112,6 +134,8 @@
   {
     "name": "Denmark",
     "code": "DK",
+    "artist": "Brinck",
+    "song": "Believe Again",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -122,6 +146,8 @@
   {
     "name": "Estonia",
     "code": "EE",
+    "artist": "Urban Symphony",
+    "song": "Rändajad",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -132,6 +158,8 @@
   {
     "name": "Finland",
     "code": "FI",
+    "artist": "Waldo's People",
+    "song": "Lose Control",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -142,28 +170,34 @@
   {
     "name": "France",
     "code": "FR",
+    "artist": "Patricia Kaas",
+    "song": "Et s'il fallait le faire",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,
     "juryOdds": 38.5,
     "televoteOdds": 38.5,
     "spokespersonOrder": 8,
-    "aqSemiFinalGroup": "SF1"
+    "aqSemiFinalGroup": "SF2"
   },
   {
     "name": "Germany",
     "code": "DE",
+    "artist": "Alex Swings Oscar Sings!",
+    "song": "Miss Kiss Kiss Bang",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,
     "juryOdds": 23,
     "televoteOdds": 23,
     "spokespersonOrder": 4,
-    "aqSemiFinalGroup": "SF2"
+    "aqSemiFinalGroup": "SF1"
   },
   {
     "name": "Greece",
     "code": "GR",
+    "artist": "Sakis Rouvas",
+    "song": "This Is Our Night",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -174,6 +208,8 @@
   {
     "name": "Hungary",
     "code": "HU",
+    "artist": "Zoli Ádok",
+    "song": "Dance With Me",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -184,6 +220,8 @@
   {
     "name": "Iceland",
     "code": "IS",
+    "artist": "Yohanna",
+    "song": "Is It True?",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -194,6 +232,8 @@
   {
     "name": "Ireland",
     "code": "IE",
+    "artist": "Sinéad Mulvey & Black Daisy",
+    "song": "Et Cetera",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -204,6 +244,8 @@
   {
     "name": "Israel",
     "code": "IL",
+    "artist": "Noa & Mira Awad",
+    "song": "There Must Be Another Way",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -214,6 +256,8 @@
   {
     "name": "Latvia",
     "code": "LV",
+    "artist": "Intars Busulis",
+    "song": "Probka",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -224,6 +268,8 @@
   {
     "name": "Lithuania",
     "code": "LT",
+    "artist": "Sasha Son",
+    "song": "Love",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -234,6 +280,8 @@
   {
     "name": "Malta",
     "code": "MT",
+    "artist": "Chiara",
+    "song": "What If We",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -244,6 +292,8 @@
   {
     "name": "Moldova",
     "code": "MD",
+    "artist": "Nelly Ciobanu",
+    "song": "Hora din Moldova",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -254,6 +304,8 @@
   {
     "name": "Montenegro",
     "code": "ME",
+    "artist": "Andrea Demirović",
+    "song": "Just Get Out of My Life",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -264,6 +316,8 @@
   {
     "name": "Netherlands",
     "code": "NL",
+    "artist": "The Toppers",
+    "song": "Shine",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -274,6 +328,8 @@
   {
     "name": "North Macedonia",
     "code": "MK",
+    "artist": "Next Time",
+    "song": "Neshto Shto Ke Ostane",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -284,6 +340,8 @@
   {
     "name": "Norway",
     "code": "NO",
+    "artist": "Alexander Rybak",
+    "song": "Fairytale",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -294,6 +352,8 @@
   {
     "name": "Poland",
     "code": "PL",
+    "artist": "Lidia Kopania",
+    "song": "I Don't Wanna Leave",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -304,6 +364,8 @@
   {
     "name": "Portugal",
     "code": "PT",
+    "artist": "Flor-de-lis",
+    "song": "Todas As Ruas Do Amor",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -314,6 +376,8 @@
   {
     "name": "Romania",
     "code": "RO",
+    "artist": "Elena",
+    "song": "The Balkan Girls",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -324,17 +388,21 @@
   {
     "name": "Russia",
     "code": "RU",
+    "artist": "Anastasia Prikhodko",
+    "song": "Mamo",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,
     "juryOdds": 35,
     "televoteOdds": 35,
     "spokespersonOrder": 10,
-    "aqSemiFinalGroup": "SF1"
+    "aqSemiFinalGroup": "SF2"
   },
   {
     "name": "Serbia",
     "code": "RS",
+    "artist": "Marko Kon & Milaan",
+    "song": "Cipela",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -345,6 +413,8 @@
   {
     "name": "Slovakia",
     "code": "SK",
+    "artist": "Kamil Mikulčík & Nela Pocisková",
+    "song": "Leť tmou",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -355,6 +425,8 @@
   {
     "name": "Slovenia",
     "code": "SI",
+    "artist": "Quartissimo feat. Martina",
+    "song": "Love Symphony",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF2",
@@ -365,17 +437,21 @@
   {
     "name": "Spain",
     "code": "ES",
+    "artist": "Soraya",
+    "song": "La noche es para mí",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,
     "juryOdds": 20,
     "televoteOdds": 20,
     "spokespersonOrder": 0,
-    "aqSemiFinalGroup": "SF1"
+    "aqSemiFinalGroup": "SF2"
   },
   {
     "name": "Sweden",
     "code": "SE",
+    "artist": "Malena Ernman",
+    "song": "La Voix",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -386,6 +462,8 @@
   {
     "name": "Switzerland",
     "code": "CH",
+    "artist": "Lovebugs",
+    "song": "The Highest Heights",
     "category": "All-Time Participants",
     "isQualified": false,
     "semiFinalGroup": "SF1",
@@ -396,6 +474,8 @@
   {
     "name": "Turkey",
     "code": "TR",
+    "artist": "Hadise",
+    "song": "Düm Tek Tek",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF1",
@@ -406,6 +486,8 @@
   {
     "name": "Ukraine",
     "code": "UA",
+    "artist": "Svetlana Loboda",
+    "song": "Be my Valentine! (Anti-crisis Girl)",
     "category": "All-Time Participants",
     "isQualified": true,
     "semiFinalGroup": "SF2",
@@ -416,12 +498,14 @@
   {
     "name": "United Kingdom",
     "code": "GB",
+    "artist": "Jade Ewen",
+    "song": "It's My Time",
     "category": "All-Time Participants",
     "isQualified": true,
     "isAutoQualified": true,
     "juryOdds": 52.5,
     "televoteOdds": 52.5,
     "spokespersonOrder": 18,
-    "aqSemiFinalGroup": "SF2"
+    "aqSemiFinalGroup": "SF1"
   }
 ]

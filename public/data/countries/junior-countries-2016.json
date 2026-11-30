@@ -2,6 +2,8 @@
   {
     "name": "Georgia",
     "code": "GE",
+    "artist": "Mariam Mamadashvili",
+    "song": "Mzeo",
     "category": "All-Time Participants",
     "juryOdds": 99,
     "televoteOdds": 74,
@@ -12,6 +14,8 @@
   {
     "name": "Armenia",
     "code": "AM",
+    "artist": "Anahit & Mary",
+    "song": "Tarber",
     "category": "All-Time Participants",
     "juryOdds": 68.5,
     "televoteOdds": 99,
@@ -22,6 +26,8 @@
   {
     "name": "Italy",
     "code": "IT",
+    "artist": "Fiamma Boccia",
+    "song": "Cara Mamma",
     "category": "All-Time Participants",
     "juryOdds": 58.5,
     "televoteOdds": 92.5,
@@ -32,6 +38,8 @@
   {
     "name": "Malta",
     "code": "MT",
+    "artist": "Christina Magrin",
+    "song": "Parachute",
     "category": "All-Time Participants",
     "juryOdds": 55.5,
     "televoteOdds": 94.5,
@@ -42,6 +50,8 @@
   {
     "name": "Australia",
     "code": "AU",
+    "artist": "Alexa Curtis",
+    "song": "We Are",
     "category": "All-Time Participants",
     "juryOdds": 60,
     "televoteOdds": 89,
@@ -52,6 +62,8 @@
   {
     "name": "Russia",
     "code": "RU",
+    "artist": "The Water of Life Project",
+    "song": "Water of Life",
     "category": "All-Time Participants",
     "juryOdds": 47.5,
     "televoteOdds": 94.5,
@@ -62,6 +74,8 @@
   {
     "name": "Netherlands",
     "code": "NL",
+    "artist": "Kisses",
+    "song": "Kisses and Dancin'",
     "category": "All-Time Participants",
     "juryOdds": 65,
     "televoteOdds": 57,
@@ -72,6 +86,8 @@
   {
     "name": "Belarus",
     "code": "BY",
+    "artist": "Alexander Minyonok",
+    "song": "Musyka moikh pobed",
     "category": "All-Time Participants",
     "juryOdds": 64,
     "televoteOdds": 57,
@@ -82,6 +98,8 @@
   {
     "name": "Bulgaria",
     "code": "BG",
+    "artist": "Lidia Ganeva",
+    "song": "Magical Day",
     "category": "All-Time Participants",
     "juryOdds": 54.5,
     "televoteOdds": 60,
@@ -92,6 +110,8 @@
   {
     "name": "Ireland",
     "code": "IE",
+    "artist": "Zena Donnelly",
+    "song": "Bríce ar Bhríce",
     "category": "All-Time Participants",
     "juryOdds": 39.5,
     "televoteOdds": 49.5,
@@ -102,6 +122,8 @@
   {
     "name": "Poland",
     "code": "PL",
+    "artist": "Olivia Wieczorek",
+    "song": "Nie zapomnij",
     "category": "All-Time Participants",
     "juryOdds": 16,
     "televoteOdds": 30,
@@ -112,6 +134,8 @@
   {
     "name": "North Macedonia",
     "code": "MK",
+    "artist": "Martija Stanojković",
+    "song": "Love Will Lead Our Way",
     "category": "All-Time Participants",
     "juryOdds": 13,
     "televoteOdds": 19,
@@ -122,6 +146,8 @@
   {
     "name": "Albania",
     "code": "AL",
+    "artist": "Klesta Qehaja",
+    "song": "Besoj",
     "category": "All-Time Participants",
     "juryOdds": 17,
     "televoteOdds": 8.5,
@@ -132,6 +158,8 @@
   {
     "name": "Ukraine",
     "code": "UA",
+    "artist": "Sofia Rol",
+    "song": "Planet Craves for Love",
     "category": "All-Time Participants",
     "juryOdds": 14,
     "televoteOdds": 8,
@@ -142,6 +170,8 @@
   {
     "name": "Israel",
     "code": "IL",
+    "artist": "Shir & Tim",
+    "song": "Follow My Heart",
     "category": "All-Time Participants",
     "juryOdds": 5.5,
     "televoteOdds": 15,
@@ -152,6 +182,8 @@
   {
     "name": "Cyprus",
     "code": "CY",
+    "artist": "George Michaelides",
+    "song": "Dance Floor",
     "category": "All-Time Participants",
     "juryOdds": 12,
     "televoteOdds": 8,
@@ -162,6 +194,8 @@
   {
     "name": "Serbia",
     "code": "RS",
+    "artist": "Dunja Jeličić",
+    "song": "U la la la",
     "category": "All-Time Participants",
     "juryOdds": 5,
     "televoteOdds": 5,

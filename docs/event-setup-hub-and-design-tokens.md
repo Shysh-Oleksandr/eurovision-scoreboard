@@ -488,7 +488,11 @@ applies and moving the host in or out doesn't reshuffle the rest. The preview
 would spoil next year's likely top three, so it stays behind "Show the
 favourites" every time the dialog opens; once shown, the reroll button draws a
 new seed and the eye button hides it again. Applying merges the odds into `countryOdds` and
-clears stages' odds overrides, which belonged to the old songs.
+clears stages' odds overrides, which belonged to the old songs. New songs
+also give every performer a made-up artist and song, seeded with the same
+seed (`makeUpNextYearSongs`); without it, each keeps the song it has
+(`keepEntrySongs`). Either way they become the contest's own songs, since the
+edition's stop showing once the year moves on (`docs/entry-songs.md` §6).
 
 **Applying it** (`components/nextYear/applyNextYear.ts`) writes the
 assignments, drops "Votes in" pins of countries that moved, turns draw mode on

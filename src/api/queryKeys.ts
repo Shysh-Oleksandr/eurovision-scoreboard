@@ -143,6 +143,9 @@ export const queryKeys = {
 
   // Public queries
   public: {
+    /** An edition's real artists and songs, from its lineup file (graphics). */
+    editionSongs: (contestType: string, year: string) =>
+      ['public', 'edition-songs', contestType, year] as const,
     themes: (filters: {
       page?: number;
       search?: string;

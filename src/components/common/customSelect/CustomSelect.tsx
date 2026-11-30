@@ -18,6 +18,8 @@ export type Option = {
   imageUrl?: string;
   isExisting?: boolean;
   color?: string;
+  /** The field shows no flag or swatch while this is picked ("Nobody"). */
+  noIndicator?: boolean;
 };
 
 export type OptionGroup = {
@@ -114,6 +116,7 @@ const SelectDisplay: React.FC<{
     return (
       <div className={`${COMBO_TRIGGER_CLASSES} ${selectClassName ?? ''}`}>
         {withIndicator &&
+          !selectedOption?.noIndicator &&
           (selectedOption?.imageUrl ? (
             <img
               loading="lazy"
@@ -167,6 +170,7 @@ const SelectDisplay: React.FC<{
     >
       <div className="flex items-center truncate mr-8">
         {withIndicator &&
+          !selectedOption?.noIndicator &&
           (selectedOption?.imageUrl ? (
             <img
               loading="lazy"

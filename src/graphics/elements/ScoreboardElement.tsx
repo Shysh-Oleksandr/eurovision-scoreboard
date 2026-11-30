@@ -16,7 +16,9 @@ import { useDesignData } from '../render/DesignDataContext';
 import { FitArea, measureFitArea } from '../render/fitArea';
 import { useLayoutSignal } from '../render/layoutSignal';
 
+import EntrySongText from '@/components/common/EntrySongText';
 import ShareCountryItem from '@/components/simulation/share/ShareCountryItem';
+import type { EntrySong } from '@/data/countries/entrySongs';
 import { useReorderCountries } from '@/hooks/useReorderCountries';
 
 const COLUMN_CLASS: Record<number, string> = {
@@ -39,17 +41,26 @@ const GAP_CLASS: Record<ItemSize, string> = {
   '2xl': 'gap-x-5',
 };
 
+const SongCaption: React.FC<{ entry: EntrySong | undefined }> = ({ entry }) =>
+  entry ? <EntrySongText entry={entry} songClassName="font-bold" /> : null;
+
 /**
  * The share-image country grid: rows are the real `ShareCountryItem`, filled
  * column by column (`useReorderCountries`) so rank order reads top-to-bottom
  * in each column. `fit: 'auto'` measures the space it has (measureFitArea)
  * and picks columns and row size with `fitScoreboard`; until measured it
  * renders with the stored ones and marks itself `data-fit-pending`.
+ * `showSongs` adds each row's artist and song on a line under it.
  */
 const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
   el,
 }) => {
-  const { countries: ranked, isVotingOver, runningOrder } = useDesignData();
+  const {
+    countries: ranked,
+    isVotingOver,
+    runningOrder,
+    songOf,
+  } = useDesignData();
   // Running order: the stage's draw order, unknown codes last (still ranked).
   const countries = useMemo(() => {
     if (el.rowOrder !== 'runningOrder' || !runningOrder?.length) return ranked;
@@ -65,6 +76,11 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
     () => (el.limit > 0 ? countries.slice(0, el.limit) : countries),
     [countries, el.limit],
   );
+  // Songs take a line under every row, as soon as one shown row has one.
+  const withSongs =
+    !!el.showSongs &&
+    !!songOf &&
+    limited.some((country) => !!songOf(country.code));
   const auto = el.fit === 'auto';
   const hasHeight = el.h !== undefined;
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -115,9 +131,10 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
             limited.length,
             area.w,
             rowsHeightIn(area.h, el.paddingY),
+            withSongs,
           )
         : null,
-    [auto, area, limited.length, el.paddingY],
+    [auto, area, limited.length, el.paddingY, withSongs],
   );
   const columns = fit?.columns ?? el.columns;
   const itemSize = fit?.itemSize ?? el.itemSize;
@@ -154,6 +171,12 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
           shortCountryNames={el.shortNames}
           isVotingOver={uniform ? false : isVotingOver}
           withConsistentCountryStatus={uniform}
+          withCaption={withSongs}
+          caption={
+            withSongs && songOf ? (
+              <SongCaption entry={songOf(country.code)} />
+            ) : undefined
+          }
         />
       ))}
     </div>

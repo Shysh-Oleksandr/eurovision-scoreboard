@@ -104,6 +104,7 @@ export function createElement(
         showPoints: true,
         showRankings: true,
         shortNames: false,
+        showSongs: false,
         limit: 10,
         statusMode: 'live',
         rowOrder: 'ranked',

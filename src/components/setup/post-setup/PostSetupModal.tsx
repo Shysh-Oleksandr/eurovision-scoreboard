@@ -36,6 +36,7 @@ import { useEffectOnce } from '@/hooks/useEffectOnce';
 import { EventStage, StageOverrides, StageVotingMode } from '@/models';
 import { useShortcut } from '@/shortcuts/registry';
 import { useCountriesStore } from '@/state/countriesStore';
+import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { createCountriesComparator } from '@/state/scoreboard/helpers';
 import {
@@ -422,8 +423,10 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
               <RunningOrderTab
                 key={openCount}
                 ro={ro}
+                stageId={stage.id}
                 onTouch={touch}
                 onShare={() => setIsShareModalOpen(true)}
+                onEditSongs={() => openEntrySongsEditor({ stageId: stage.id })}
               />
             </div>
           </div>

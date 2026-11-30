@@ -31,6 +31,7 @@ export const useContinueToNextPhase = () => {
 
   const nextSetupStage = useMemo(() => {
     const current = getCurrentStage();
+
     if (!current) return undefined;
     const currentIndex = eventStages.findIndex((s) => s.id === current.id);
 
@@ -42,6 +43,13 @@ export const useContinueToNextPhase = () => {
 
     if (nextSetupStage && !nextSetupStage.isPreparedForNextStage) {
       prepareForNextStage();
+    }
+
+    // A real show has nothing to set up: its next stage starts as it was.
+    if (useScoreboardStore.getState().realShow !== null) {
+      void continueToNextPhase();
+
+      return;
     }
 
     setPostSetupModalOpen(true);

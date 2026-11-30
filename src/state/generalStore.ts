@@ -193,6 +193,10 @@ export const DEFAULT_IMAGE_CUSTOMIZATION: ImageCustomizationSettings = {
   showRankings: true,
   showPoints: true,
   showPointsForRunningOrder: false,
+  // Artists and songs under the rows: on for a running order (the running
+  // order card), off for results. Only offered when a row has one.
+  showSongs: false,
+  showSongsForRunningOrder: true,
   shortCountryNames: false,
   aspectRatio: getInitialAspectRatio(),
   itemSize: 'lg' as 'sm' | 'md' | 'lg' | 'xl' | '2xl',
@@ -383,6 +387,8 @@ export interface ImageCustomizationSettings {
   showRankings: boolean;
   showPoints: boolean;
   showPointsForRunningOrder: boolean;
+  showSongs: boolean;
+  showSongsForRunningOrder: boolean;
   shortCountryNames: boolean;
   aspectRatio: ShareImageAspectRatio;
   itemSize: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
@@ -424,7 +430,8 @@ export interface GeneralState {
   setLastSeenUpdate: (update: string) => void;
   setShouldShowNewChangesIndicator: (show: boolean) => void;
   checkForNewUpdates: () => void;
-  setYear: (year: Year) => void;
+  /** Resolves once the edition's lineup is loaded. */
+  setYear: (year: Year) => Promise<void>;
   setIsGfOnly: (isGfOnly: boolean) => void;
   setTheme: (year: string, isJuniorTheme?: boolean) => void;
   applyCustomTheme: (theme: CustomTheme) => void;
@@ -568,8 +575,13 @@ export const useGeneralStore = create<GeneralState>()(
             importedCustomEntries: [],
           });
 
-          useCountriesStore.getState().updateCountriesForYear(year);
+          const lineupLoaded = useCountriesStore
+            .getState()
+            .updateCountriesForYear(year);
+
           useScoreboardStore.getState().leaveEvent();
+
+          return lineupLoaded;
         },
         setIsGfOnly: (isGfOnly: boolean) => {
           set({ isGfOnly });

@@ -15,6 +15,7 @@ export const initialScoreboardState: Partial<ScoreboardState> = {
   restartCounter: 0,
   startCounter: 0,
   isReplayingSavedVotes: false,
+  realShow: null,
   showAllParticipants: false,
   televotingProgress: 0,
   predefinedVotes: {

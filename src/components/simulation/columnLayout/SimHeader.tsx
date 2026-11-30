@@ -29,6 +29,7 @@ import AnchoredMenu, {
 } from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
 import { useCanStartNextYear } from '@/components/nextYear/useCanStartNextYear';
+import { useRealShowLabel } from '@/components/realShow/useRealShowLabel';
 import { useContestSave } from '@/components/setup/widgets-section/contests/useContestSave';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useBackHandler } from '@/hooks/useBackHandler';
@@ -265,9 +266,13 @@ export const SimHeaderTitle = React.memo(
     );
     const contestYear = useGeneralStore((state) => state.settings.contestYear);
     const contestName = useGeneralStore((state) => state.settings.contestName);
-    const contestLabel = `${contestName || 'Eurovision'} ${
-      contestYear || ''
-    }`.trim();
+    const realShowLabel = useRealShowLabel(contestYear);
+    const contestLabel = [
+      `${contestName || 'Eurovision'} ${contestYear || ''}`.trim(),
+      realShowLabel,
+    ]
+      .filter(Boolean)
+      .join(', ');
 
     return (
       <div

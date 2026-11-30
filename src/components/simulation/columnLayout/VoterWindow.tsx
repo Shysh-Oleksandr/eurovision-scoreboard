@@ -19,6 +19,8 @@ interface WindowFrameProps {
   /** A sentence ("Semi-Final 1 is over"), not a name: no capitals. */
   sentenceTitle?: boolean;
   caption?: React.ReactNode;
+  /** A line of its own under the title and caption (the winner's song). */
+  detail?: React.ReactNode;
   /** 0-1; omitted hides the line. */
   progress?: number;
   className?: string;
@@ -37,6 +39,7 @@ export const WindowFrame = ({
   title,
   sentenceTitle = false,
   caption,
+  detail,
   progress,
   className = '',
   windowClassName = 'flex-1 min-h-[150px]',
@@ -58,6 +61,11 @@ export const WindowFrame = ({
       {caption && (
         <span className="text-[14px] font-semibold leading-tight text-white/75">
           {caption}
+        </span>
+      )}
+      {detail && (
+        <span className="mt-0.5 basis-full text-[14px] font-semibold leading-snug text-white/75 [overflow-wrap:anywhere]">
+          {detail}
         </span>
       )}
     </div>

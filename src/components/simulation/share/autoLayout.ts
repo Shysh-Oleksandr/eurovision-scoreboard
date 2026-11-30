@@ -157,3 +157,13 @@ export const getAutoShareLayout = (
     horizontalPadding: isPortrait ? 20 : 40,
   };
 };
+
+/**
+ * A line with the artist and song makes each row about this much taller;
+ * the auto layout plans for that many more rows.
+ */
+const SONG_ROW_SHARE = 1.45;
+
+/** The row count the auto layout plans for, songs counted in. */
+export const layoutRowCount = (count: number, withSongs: boolean) =>
+  withSongs ? Math.ceil(count * SONG_ROW_SHARE) : count;

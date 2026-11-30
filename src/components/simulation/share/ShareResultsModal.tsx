@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AutoShareLayout,
   getAutoShareLayout,
+  layoutRowCount,
   SHARE_ITEM_SIZES,
   SHARE_MAX_COLUMNS,
 } from './autoLayout';
@@ -24,6 +25,7 @@ import { useGraphicsStudioStore } from '@/graphics/state/graphicsStudioStore';
 import { toEditableDesign } from '@/graphics/templates/editor';
 import { buildResultsDesign } from '@/graphics/templates/results';
 import { buildShareUrl } from '@/helpers/shareUrl';
+import { useEntrySongs } from '@/hooks/useEntrySongs';
 import { Country, StageId, StageVotingMode } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
 import { ShareImageAspectRatio, useGeneralStore } from '@/state/generalStore';
@@ -183,7 +185,22 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
       ? maxCountries
       : 0;
   const shownCount = limit || total;
-  const auto = getAutoShareLayout(shownCount, aspectRatio);
+  // Artists and songs: offered once a shown row has one.
+  const songOf = useEntrySongs();
+  const hasSongs = sortedCountries
+    .slice(0, shownCount)
+    .some((country) => !!songOf(country.code));
+  const wantsSongs = isRunningOrder
+    ? imageCustomization.showSongsForRunningOrder
+    : imageCustomization.showSongs;
+  const showSongs = hasSongs && wantsSongs;
+  /** The auto layout for `count` rows, their song lines counted in. */
+  const autoLayoutFor = (
+    count: number,
+    ratio: ShareImageAspectRatio,
+    songs = showSongs,
+  ) => getAutoShareLayout(layoutRowCount(count, songs), ratio);
+  const auto = autoLayoutFor(shownCount, aspectRatio);
   const isAutoLayout = layout === auto.layout && itemSize === auto.itemSize;
 
   // The share image as a design document (docs/graphics-studio.md). Keyed
@@ -217,6 +234,7 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
           maxCountries: limit,
         },
         showPoints,
+        showSongs,
         statusMode: countriesOverride ? 'uniform' : 'live',
         dataSource: countriesOverride ? 'provided' : 'live',
       }),
@@ -235,6 +253,7 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
       shortCountryNames,
       limit,
       showPoints,
+      showSongs,
       countriesOverride,
     ],
   );
@@ -250,7 +269,7 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
         title: defaultTitle,
         subtitle: defaultSubtitle,
         maxCountries: 0,
-        ...getAutoShareLayout(
+        ...autoLayoutFor(
           total,
           useGeneralStore.getState().imageCustomization.aspectRatio,
         ),
@@ -263,13 +282,25 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
   const setFormat = (ratio: ShareImageAspectRatio) =>
     setImageCustomization({
       aspectRatio: ratio,
-      ...getAutoShareLayout(shownCount, ratio),
+      ...autoLayoutFor(shownCount, ratio),
     });
+
+  /** Songs on or off keep a manual layout, else re-fit it. */
+  const setShowSongs = (on: boolean) => {
+    const nextAuto = autoLayoutFor(shownCount, aspectRatio, on && hasSongs);
+
+    setImageCustomization({
+      ...(isRunningOrder
+        ? { showSongsForRunningOrder: on }
+        : { showSongs: on }),
+      ...(isAutoLayout ? nextAuto : withoutLayout(nextAuto)),
+    });
+  };
 
   /** A new number of rows keeps a manual layout, else re-fits it. */
   const setLimit = (next: number, custom: boolean) => {
     const nextLimit = next > 0 && next < total ? next : 0;
-    const nextAuto = getAutoShareLayout(nextLimit || total, aspectRatio);
+    const nextAuto = autoLayoutFor(nextLimit || total, aspectRatio);
 
     setCustomCountries(custom);
     setImageCustomization({
@@ -396,7 +427,11 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
       )}
 
       <ShareGroup label={t('show')}>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div
+          className={`grid gap-1.5 ${
+            hasSongs ? 'grid-cols-2 2cols:grid-cols-4' : 'grid-cols-3'
+          }`}
+        >
           <ShareToggle
             label={t('places')}
             pressed={showRankings}
@@ -418,6 +453,13 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
             pressed={shortCountryNames}
             onChange={(on) => setImageCustomization({ shortCountryNames: on })}
           />
+          {hasSongs && (
+            <ShareToggle
+              label={t('songs')}
+              pressed={wantsSongs}
+              onChange={setShowSongs}
+            />
+          )}
         </div>
       </ShareGroup>
 

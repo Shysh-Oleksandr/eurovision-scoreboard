@@ -50,6 +50,12 @@ export const createEventActions: StateCreator<
     // Also covers Restart, which routes back through EventSetupModal.
     get().resetJuryScaleReveal();
 
+    // Start from the setup is always a new show with its own votes, even
+    // after replaying a saved contest or a real show (a real show's Restart
+    // goes through `startRealShow` instead). Left on, the flag would keep the
+    // votes cleared below from being drawn again.
+    set({ isReplayingSavedVotes: false, realShow: null });
+
     const enablePredefined =
       useGeneralStore.getState().settings.enablePredefinedVotes;
 
@@ -174,9 +180,12 @@ export const createEventActions: StateCreator<
     // continueToNextPhase after handleContinue) should not re-append qualifiers.
     const currentStageQualifiesTo = currentStage.qualifiesTo || [];
 
+    // A real show's final already holds the real finalists, the jury's
+    // picks of 2008 and 2009 included (docs/edition-history.md §6).
     if (
       currentStageQualifiesTo.length > 0 &&
-      !nextStage.isPreparedForNextStage
+      !nextStage.isPreparedForNextStage &&
+      state.realShow === null
     ) {
       // Get all countries from current stage, sorted by total points (descending)
       const countriesWithPoints = currentStage.countries
@@ -420,6 +429,7 @@ export const createEventActions: StateCreator<
       // Leaving the event ends any saved-contest replay; a subsequent fresh
       // simulation must be free to generate its own votes.
       isReplayingSavedVotes: false,
+      realShow: null,
       isLastSimulationAnimationFinished: true,
       splitScreenQualifierModalOpen: false,
       splitScreenQualifierCandidates: [],

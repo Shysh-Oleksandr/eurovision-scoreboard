@@ -45,6 +45,7 @@ export const useContestDirtyState = (): boolean => {
       countryOdds: state.countryOdds,
       customCountries: state.customCountries,
       entryOverrides: state.entryOverrides,
+      contestSongs: state.contestSongs,
     })),
   );
 

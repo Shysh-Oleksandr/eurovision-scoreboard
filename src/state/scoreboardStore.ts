@@ -48,6 +48,10 @@ export const useScoreboardStore = create<ScoreboardState>()(
             showAllParticipants: state.showAllParticipants,
             televotingProgress: state.televotingProgress,
             predefinedVotes: state.predefinedVotes,
+            // A replay reloaded mid-show must keep its votes at the next
+            // stage, not draw new ones.
+            isReplayingSavedVotes: state.isReplayingSavedVotes,
+            realShow: state.realShow,
             countryPoints: state.countryPoints,
             qualificationOrder: state.qualificationOrder,
             currentRevealTelevotePoints: state.currentRevealTelevotePoints,

@@ -10,6 +10,8 @@ export interface ResultsTemplateInput {
   settings: ImageCustomizationSettings;
   /** Resolved by the caller (running-order shares use a separate toggle). */
   showPoints: boolean;
+  /** Artists and songs under the rows; resolved like `showPoints`. */
+  showSongs: boolean;
   /** `uniform` for running-order / podium shares, `live` for the scoreboard. */
   statusMode: 'live' | 'uniform';
   /** `provided` when the caller hands in the rows. */
@@ -24,6 +26,7 @@ export interface ResultsTemplateInput {
 export function buildResultsDesign({
   settings,
   showPoints,
+  showSongs,
   statusMode,
   dataSource,
 }: ResultsTemplateInput): Design {
@@ -118,6 +121,7 @@ export function buildResultsDesign({
             showPoints,
             showRankings: settings.showRankings,
             shortNames: settings.shortCountryNames,
+            showSongs,
             limit: settings.maxCountries > 0 ? settings.maxCountries : 0,
             statusMode,
             rowOrder: 'ranked',

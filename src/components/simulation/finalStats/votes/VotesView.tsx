@@ -22,8 +22,10 @@ import {
 import VotesPicker, { VotesPickerOrder } from './VotesPicker';
 import VotesRing from './VotesRing';
 
+import EntrySongText from '@/components/common/EntrySongText';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { useEntrySong } from '@/hooks/useEntrySongs';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { Country, EventStage, VotingCountry } from '@/models';
 import { playHaptic } from '@/native/haptics';
@@ -133,6 +135,8 @@ const VotesView: React.FC<VotesViewProps> = ({
   // Another stage: keep the country when it's there too, else its winner.
   const activeCode = data.countries.has(centerCode) ? centerCode : firstCode;
   const center = data.countries.get(activeCode);
+  // Its artist and song under its name, also when it only votes here.
+  const centerSong = useEntrySong(center?.code);
 
   useEffect(() => {
     if (activeCode !== centerCode) setCenterCode(activeCode);
@@ -248,6 +252,14 @@ const VotesView: React.FC<VotesViewProps> = ({
         <>
           <div className="dp-votes-heading">
             <h3 className="dp-votes-title">{center.name}</h3>
+            {centerSong && (
+              <p className="dp-votes-song">
+                <EntrySongText
+                  entry={centerSong}
+                  songClassName="font-bold text-white"
+                />
+              </p>
+            )}
             <p className="dp-votes-sub" aria-live="polite">
               {sub}
             </p>

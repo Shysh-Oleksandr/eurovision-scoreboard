@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { orderByRealRunningOrder } from './realRunningOrder';
+
 import type { Country } from '@/models';
 import { playHaptic } from '@/native/haptics';
 import { shuffle } from '@/state/allocationDraw/rng';
@@ -163,6 +165,16 @@ export const useRunningOrder = ({
     return toSecond ? 2 : 1;
   };
 
+  /**
+   * The real show's running order (`useRealRunningOrder`). It replaces the
+   * halves: the real order is the whole order.
+   */
+  const handleRealOrder = (realCodes: string[]) => {
+    playHaptic({ id: 'sortSweep' });
+    setOrderedCodes((prev) => orderByRealRunningOrder(prev, realCodes).codes);
+    setFirstHalfSize(null);
+  };
+
   const handleQuickSort = (sort: 'az' | 'za' | 'shuffle' | 'reset') => {
     playHaptic({ id: sort === 'shuffle' ? 'shuffle' : 'sortSweep' });
 
@@ -207,6 +219,7 @@ export const useRunningOrder = ({
     setFirstHalfSize,
     handleRunningOrderSortEnd,
     handleQuickSort,
+    handleRealOrder,
     handleDrawHalves,
     handleRemoveHalves,
     handleMoveToOtherHalf,

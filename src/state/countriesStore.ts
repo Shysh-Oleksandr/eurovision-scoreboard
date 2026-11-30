@@ -34,6 +34,14 @@ import {
   sanitizeEntryOverrides,
   withEntryOverrides,
 } from '@/data/countries/entryOverrides';
+import {
+  ContestSongs,
+  EntrySongs,
+  LineupSongs,
+  NO_LINEUP_SONGS,
+  sanitizeContestSongs,
+  splitLineupSongs,
+} from '@/data/countries/entrySongs';
 import { safeLocalStorage } from '@/state/safeLocalStorage';
 import {
   filterVotersByChannel,
@@ -95,6 +103,17 @@ interface CountriesState {
    * lists apply them; saved with the contest.
    */
   entryOverrides: EntryOverrides;
+  /**
+   * The artists and songs in the lineup file `allCountriesForYear` came
+   * from, and its year (`data/countries/entrySongs.ts`: shown only while
+   * the contest is that year's). Not persisted: refetched with the lineup.
+   */
+  lineupSongs: LineupSongs;
+  /**
+   * The contest's own artists and songs (`ContestSongs`: only what differs
+   * from the lineup's). Saved with the contest, reset by a new edition.
+   */
+  contestSongs: ContestSongs;
 
   // Actions
   setEventSetupModalOpen: (open: boolean) => void;
@@ -139,6 +158,8 @@ interface CountriesState {
     code: string,
     override: { name?: string; flag?: string } | null,
   ) => void;
+  /** Replaces the contest's songs (the songs editor, a loaded contest, Next year). */
+  setContestSongs: (songs: ContestSongs) => void;
   /** Swaps the whole map (a loaded contest, a new edition) and redraws the copies. */
   replaceEntryOverrides: (overrides: EntryOverrides) => void;
   /**
@@ -253,22 +274,26 @@ export const useCountriesStore = create<CountriesState>()(
         };
 
         // Helpers (internal to store factory)
-        const parseCountriesJson = (json: unknown): CountriesPreset => {
-          if (Array.isArray(json)) {
-            return { countries: json };
-          }
-          const preset = json as CountriesPreset;
+        // The songs come out of the countries (`splitLineupSongs`).
+        const parseCountriesJson = (
+          json: unknown,
+        ): CountriesPreset & { songs: EntrySongs } => {
+          const preset = (
+            Array.isArray(json) ? { countries: json } : json
+          ) as CountriesPreset;
+          const { countries, songs } = splitLineupSongs(preset.countries);
 
           return {
             semiFinalVotingMode: preset.semiFinalVotingMode,
-            countries: preset.countries,
+            countries,
+            songs,
           };
         };
 
         const loadCountriesByPreset = async (
           year: Year,
           contestType: ContestType,
-        ): Promise<CountriesPreset> => {
+        ): Promise<CountriesPreset & { songs: EntrySongs }> => {
           const url = buildCountriesUrl(year, contestType);
 
           const toAbsolute = (path: string) => {
@@ -295,7 +320,10 @@ export const useCountriesStore = create<CountriesState>()(
               },
             );
 
-            if (escRes.ok) return parseCountriesJson(await escRes.json());
+            // Eurovision's lineup stands in; its songs don't.
+            if (escRes.ok) {
+              return { ...parseCountriesJson(await escRes.json()), songs: {} };
+            }
           }
 
           throw new Error(
@@ -316,6 +344,8 @@ export const useCountriesStore = create<CountriesState>()(
           semiFinalVotingMode: StageVotingMode.TELEVOTE_ONLY,
           currentSetupStageType: 'initial',
           entryOverrides: {},
+          lineupSongs: NO_LINEUP_SONGS,
+          contestSongs: {},
           // Actions
           setEventSetupModalOpen: (open: boolean) => {
             set({
@@ -492,6 +522,9 @@ export const useCountriesStore = create<CountriesState>()(
 
             set({
               allCountriesForYear: preset.countries,
+              lineupSongs: { year, songs: preset.songs },
+              // A new edition sings its own songs.
+              contestSongs: {},
               semiFinalVotingMode:
                 preset.semiFinalVotingMode ?? StageVotingMode.TELEVOTE_ONLY,
               configuredEventStages: [],
@@ -557,6 +590,7 @@ export const useCountriesStore = create<CountriesState>()(
 
             set({
               allCountriesForYear: preset.countries,
+              lineupSongs: { year, songs: preset.songs },
               semiFinalVotingMode:
                 preset.semiFinalVotingMode ?? StageVotingMode.TELEVOTE_ONLY,
               countryOdds: initialOdds,
@@ -578,6 +612,10 @@ export const useCountriesStore = create<CountriesState>()(
             return includeCustomCountries
               ? [...ALL_COUNTRIES, ...customCountries]
               : ALL_COUNTRIES;
+          },
+
+          setContestSongs: (songs) => {
+            set({ contestSongs: songs });
           },
 
           setEntryOverride: (code, override) => {
@@ -656,6 +694,7 @@ export const useCountriesStore = create<CountriesState>()(
           // (SyncCustomEntries replaces them once the account's list loads).
           customCountries: state.customCountries,
           entryOverrides: state.entryOverrides,
+          contestSongs: state.contestSongs,
         }),
         merge: (persistedState, currentState) => {
           const m = deepMerge(currentState, persistedState);
@@ -665,6 +704,10 @@ export const useCountriesStore = create<CountriesState>()(
             entryOverrides: sanitizeEntryOverrides(
               (persistedState as Partial<CountriesState> | undefined)
                 ?.entryOverrides,
+            ),
+            contestSongs: sanitizeContestSongs(
+              (persistedState as Partial<CountriesState> | undefined)
+                ?.contestSongs,
             ),
           };
         },

@@ -6,6 +6,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 
+import { formatList } from '@/helpers/formatList';
 import { languageTag } from '@/i18n/catalog';
 import { splitEvenly } from '@/state/allocationDraw/engine';
 import type {
@@ -51,28 +52,7 @@ export const useDrawCopy = (
   const locale = useLocale();
 
   const listNames = useCallback(
-    (names: string[]) => {
-      // Intl.ListFormat is not in the TS lib target but is everywhere we run.
-      const { ListFormat } = Intl as unknown as {
-        ListFormat?: new (
-          locales: string,
-          options: { style: string; type: string },
-        ) => { format: (items: string[]) => string };
-      };
-
-      try {
-        if (ListFormat) {
-          return new ListFormat(languageTag(locale), {
-            style: 'long',
-            type: 'conjunction',
-          }).format(names);
-        }
-      } catch {
-        // fall through
-      }
-
-      return names.join(', ');
-    },
+    (names: string[]) => formatList(names, languageTag(locale)),
     [locale],
   );
 

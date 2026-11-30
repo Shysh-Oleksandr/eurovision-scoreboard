@@ -2,6 +2,8 @@
   {
     "name": "Armenia",
     "code": "AM",
+    "artist": "Maléna",
+    "song": "Qami Qami",
     "category": "All-Time Participants",
     "juryOdds": 95,
     "televoteOdds": 99,
@@ -12,6 +14,8 @@
   {
     "name": "Poland",
     "code": "PL",
+    "artist": "Sara James",
+    "song": "Somebody",
     "category": "All-Time Participants",
     "juryOdds": 95.5,
     "televoteOdds": 90,
@@ -22,6 +26,8 @@
   {
     "name": "France",
     "code": "FR",
+    "artist": "Enzo",
+    "song": "Tic Tac",
     "category": "All-Time Participants",
     "juryOdds": 99,
     "televoteOdds": 46.5,
@@ -32,6 +38,8 @@
   {
     "name": "Georgia",
     "code": "GE",
+    "artist": "Niko Kajaia",
+    "song": "Let's Count The Smiles",
     "category": "All-Time Participants",
     "juryOdds": 86,
     "televoteOdds": 36.5,
@@ -42,6 +50,8 @@
   {
     "name": "Azerbaijan",
     "code": "AZ",
+    "artist": "Sona Azizova",
+    "song": "One Of Those Days",
     "category": "All-Time Participants",
     "juryOdds": 90,
     "televoteOdds": 15,
@@ -52,6 +62,8 @@
   {
     "name": "Ukraine",
     "code": "UA",
+    "artist": "Olena Usenko",
+    "song": "Vazhil",
     "category": "All-Time Participants",
     "juryOdds": 51.5,
     "televoteOdds": 41.5,
@@ -62,6 +74,8 @@
   {
     "name": "Kazakhstan",
     "code": "KZ",
+    "artist": "Alinur Khamzin & Beknur Zhanibekuly",
+    "song": "Ertegı älemı",
     "category": "Asia",
     "juryOdds": 53,
     "televoteOdds": 34,
@@ -72,6 +86,8 @@
   {
     "name": "Russia",
     "code": "RU",
+    "artist": "Tanya Mezhentseva",
+    "song": "Mon Ami",
     "category": "All-Time Participants",
     "juryOdds": 61.5,
     "televoteOdds": 25,
@@ -82,6 +98,8 @@
   {
     "name": "Portugal",
     "code": "PT",
+    "artist": "Simão Oliveira",
+    "song": "O Rapaz",
     "category": "All-Time Participants",
     "juryOdds": 8.5,
     "televoteOdds": 77.5,
@@ -92,6 +110,8 @@
   {
     "name": "North Macedonia",
     "code": "MK",
+    "artist": "Dajte Muzika",
+    "song": "Green Forces",
     "category": "All-Time Participants",
     "juryOdds": 46,
     "televoteOdds": 36.5,
@@ -102,6 +122,8 @@
   {
     "name": "Italy",
     "code": "IT",
+    "artist": "Elisabetta Lizza",
+    "song": "Specchio",
     "category": "All-Time Participants",
     "juryOdds": 50,
     "televoteOdds": 21.5,
@@ -112,6 +134,8 @@
   {
     "name": "Malta",
     "code": "MT",
+    "artist": "Ike & Kaya",
+    "song": "My Home",
     "category": "All-Time Participants",
     "juryOdds": 39.5,
     "televoteOdds": 25,
@@ -122,6 +146,8 @@
   {
     "name": "Serbia",
     "code": "RS",
+    "artist": "Jovana & Dunja",
+    "song": "Oči Deteta",
     "category": "All-Time Participants",
     "juryOdds": 20.5,
     "televoteOdds": 40,
@@ -132,6 +158,8 @@
   {
     "name": "Albania",
     "code": "AL",
+    "artist": "Anna Gjebrea",
+    "song": "Stand By You",
     "category": "All-Time Participants",
     "juryOdds": 37.5,
     "televoteOdds": 11.5,
@@ -142,6 +170,8 @@
   {
     "name": "Spain",
     "code": "ES",
+    "artist": "Levi Díaz",
+    "song": "Reír",
     "category": "All-Time Participants",
     "juryOdds": 25.5,
     "televoteOdds": 21.5,
@@ -152,6 +182,8 @@
   {
     "name": "Bulgaria",
     "code": "BG",
+    "artist": "Denislava & Martin",
+    "song": "Voice Of Love",
     "category": "All-Time Participants",
     "juryOdds": 33,
     "televoteOdds": 10,
@@ -162,6 +194,8 @@
   {
     "name": "Germany",
     "code": "DE",
+    "artist": "Pauline",
+    "song": "Imagine Us",
     "category": "All-Time Participants",
     "juryOdds": 13,
     "televoteOdds": 20,
@@ -172,6 +206,8 @@
   {
     "name": "Ireland",
     "code": "IE",
+    "artist": "Maiú Levi Lawlor",
+    "song": "Saor",
     "category": "All-Time Participants",
     "juryOdds": 5,
     "televoteOdds": 11.5,
@@ -182,6 +218,8 @@
   {
     "name": "Netherlands",
     "code": "NL",
+    "artist": "Ayana",
+    "song": "Mata Sugu Aō Ne",
     "category": "All-Time Participants",
     "juryOdds": 8.5,
     "televoteOdds": 5,

@@ -187,6 +187,18 @@ const About = () => {
                   </a>{' '}
                   by Panayiotis Lipiridis (MIT licence).
                 </p>
+                <p className="text-primary-200 leading-relaxed mt-4">
+                  Artists and songs of the official contests come from the{' '}
+                  <a
+                    href="https://github.com/EurovisionAPI/dataset"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary-300 hover:text-white underline transition-colors"
+                  >
+                    Unofficial Eurovision Song Contest Dataset
+                  </a>{' '}
+                  by EurovisionAPI.
+                </p>
               </section>
 
               <section className="mb-8">

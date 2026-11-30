@@ -1,5 +1,11 @@
 import { ALL_COUNTRIES } from '@/data/countries/common-countries';
 import { sanitizeEntryOverrides } from '@/data/countries/entryOverrides';
+import {
+  EntrySong,
+  EntrySongs,
+  effectiveEntrySong,
+  sanitizeContestSongs,
+} from '@/data/countries/entrySongs';
 import { Country } from '@/models';
 import type { ContestSnapshot } from '@/types/contestSnapshot';
 
@@ -104,4 +110,24 @@ export function resolveSnapshotParticipants(
       ...(flag ? { flag } : {}),
     };
   });
+}
+
+/**
+ * The artist and song a saved contest shows for an entry: its own
+ * (`setup.entrySongs`), else its base edition's (`editionSongs`, the lineup
+ * file's) while the contest is still that edition's year
+ * (docs/entry-songs.md §3).
+ */
+export function snapshotSongLookup(
+  snapshot: ContestSnapshot,
+  contestYear: string | undefined,
+  editionSongs: EntrySongs | undefined,
+): (code: string) => EntrySong | undefined {
+  const lineup = {
+    year: String(snapshot.setup.baseYear ?? ''),
+    songs: editionSongs ?? {},
+  };
+  const contestSongs = sanitizeContestSongs(snapshot.setup.entrySongs);
+
+  return (code) => effectiveEntrySong(lineup, contestSongs, contestYear, code);
 }

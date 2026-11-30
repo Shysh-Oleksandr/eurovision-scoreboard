@@ -130,6 +130,7 @@ const results = (ctx: TemplateContext): Design =>
           verticalPadding: 16,
         },
         showPoints: true,
+        showSongs: false,
         statusMode: 'live',
         dataSource: 'live',
       }),
@@ -155,6 +156,8 @@ const runningOrder = (ctx: TemplateContext): Design => {
       verticalPadding: 16,
     },
     showPoints: false,
+    // The running order card: each entry's artist and song, when it has one.
+    showSongs: true,
     statusMode: 'uniform',
     dataSource: 'live',
   });

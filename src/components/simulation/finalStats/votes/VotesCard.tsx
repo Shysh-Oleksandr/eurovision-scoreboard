@@ -8,6 +8,9 @@ import StatsFlag, { useFlagSettings } from '../StatsFlag';
 import { useStatusText } from './useStatusText';
 import type { VotesCountry, VotesDirection, VotesLink } from './votesData';
 
+import EntrySongText from '@/components/common/EntrySongText';
+import { useEntrySong } from '@/hooks/useEntrySongs';
+
 interface VotesCardProps {
   country: VotesCountry;
   center: VotesCountry;
@@ -26,8 +29,9 @@ const GAP = 12;
 const EDGE = 8;
 
 /**
- * A flag's details beside it on the ring: who it is, where it finished,
- * and what went between it and the middle, split into jury and televote.
+ * A flag's details beside it on the ring: who it is (with its artist and
+ * song), where it finished, and what went between it and the middle, split
+ * into jury and televote.
  * Pointing at a flag shows it; on touch the first tap does, with Open.
  */
 const VotesCard: React.FC<VotesCardProps> = ({
@@ -45,6 +49,8 @@ const VotesCard: React.FC<VotesCardProps> = ({
   const tStats = useTranslations('simulation.finalStats');
   const flagSettings = useFlagSettings();
   const statusText = useStatusText();
+  // Its artist and song, also when it only votes here (a non-qualifier).
+  const song = useEntrySong(country.code);
   const ref = useRef<HTMLDivElement>(null);
 
   // Beside the flag, on the side facing the middle; above or below it when
@@ -92,6 +98,11 @@ const VotesCard: React.FC<VotesCardProps> = ({
         <StatsFlag country={country.country} settings={flagSettings} />
         <p className="dp-votes-card-name">{country.name}</p>
       </div>
+      {song && (
+        <p className="dp-votes-card-song">
+          <EntrySongText entry={song} songClassName="font-bold text-white" />
+        </p>
+      )}
       <p className="dp-votes-card-facts">{facts}</p>
       <div className="dp-votes-card-link">
         <p className="dp-votes-card-flow">

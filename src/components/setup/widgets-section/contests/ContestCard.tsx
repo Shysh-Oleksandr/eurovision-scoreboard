@@ -6,9 +6,12 @@ import {
   CopyPlus,
   Dices,
   Globe,
+  History,
+  Split,
   Lock,
   MonitorSmartphone,
   MoreHorizontal,
+  Music,
   PencilLine,
   Users,
 } from 'lucide-react';
@@ -33,13 +36,16 @@ import { Tooltip } from '@/components/common/Tooltip';
 import DrawToggleButton, {
   useDrawToggle,
 } from '@/components/setup/allocation-draw/DrawToggleButton';
+import { useReplayRealShow } from '@/components/setup/hooks/useReplayRealShow';
 import { useSetupUiStore } from '@/components/setup/hub/state/setupUiStore';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { languageTag } from '@/i18n/catalog';
+import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
+import { openWhatIf } from '@/state/whatIfStore';
 import { getHostingCountryLogo } from '@/theme/hosting';
 
 /**
@@ -128,6 +134,7 @@ const ContestCard: React.FC<ContestCardProps> = ({
   });
 
   const { confirm: confirmResetContest } = useConfirmation();
+  const realShow = useReplayRealShow();
 
   const onResetClick = () => {
     if (!activeContest) return;
@@ -249,9 +256,34 @@ const ContestCard: React.FC<ContestCardProps> = ({
         ]
       : []),
   ];
+  // The whole lineup's artists and songs: always in the ⋯ menu. Then, for
+  // a past Eurovision, its real show with the real votes and its what-ifs.
+  const contestItems: AnchoredMenuEntry[] = [
+    {
+      label: t('setup.entrySongs.title'),
+      icon: <Music className="size-4" />,
+      onClick: () => openEntrySongsEditor(),
+    },
+    ...(realShow.available
+      ? [
+          {
+            label: t('realShow.menuItem'),
+            icon: <History className="size-4" />,
+            onClick: () => realShow.replay(),
+          },
+          {
+            label: t('realShow.whatIfMenuItem'),
+            icon: <Split className="size-4" />,
+            onClick: openWhatIf,
+          },
+        ]
+      : []),
+  ];
   const moreItems: AnchoredMenuEntry[] = [
     ...saveItems,
-    ...(saveItems.length && toolItems.length ? ['hr' as const] : []),
+    ...(saveItems.length ? ['hr' as const] : []),
+    ...contestItems,
+    ...(toolItems.length ? ['hr' as const] : []),
     ...toolItems,
   ];
 
@@ -264,8 +296,9 @@ const ContestCard: React.FC<ContestCardProps> = ({
           ref={cardRef}
           className="dp-cc-layout"
           {...fitStepAttributes(step)}
-          // The ⋯ menu holds Edit details / Save as new: shown at every step.
-          data-save-menu={ownsOpenContest ? '' : undefined}
+          // The ⋯ menu holds Artists and songs (and Edit details / Save as
+          // new): shown at every step.
+          data-save-menu=""
         >
           <div className="dp-cc-head flex items-center gap-2.5 2cols:gap-[13px] min-w-0">
             {showHostingCountryLogo && (

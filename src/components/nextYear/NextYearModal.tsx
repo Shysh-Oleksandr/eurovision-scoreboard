@@ -43,6 +43,7 @@ import {
 import { Segmented } from '@/components/simulation/columnLayout/controls';
 import { CONTEST_TYPE_NAMES } from '@/data/contestTypes';
 import { DEFAULT_HOSTING_COUNTRY_CODE } from '@/data/data';
+import { loadSongPools } from '@/data/songGenerator/generator';
 import { buildContestSnapshotFromStores } from '@/helpers/contestSnapshot';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
@@ -50,6 +51,7 @@ import { BaseCountry, CountryAssignmentGroup } from '@/models';
 import { playHaptic } from '@/native/haptics';
 import { useAllocationDrawStore } from '@/state/allocationDrawStore';
 import { useIsOffline } from '@/state/connectivityStore';
+import { keepEntrySongs, makeUpNextYearSongs } from '@/state/contestSongs';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import {
@@ -392,6 +394,12 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
     [newOdds, performers],
   );
 
+  // New songs come with made-up artists and titles: fetch the name lists
+  // while the dialog is open, so Start doesn't wait for them.
+  useEffect(() => {
+    if (newSongs) loadSongPools().catch(() => undefined);
+  }, [newSongs]);
+
   if (!winner || !plan) return null;
 
   const canSave = !!user && !offline;
@@ -519,12 +527,19 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
         isPublic,
       });
 
+      // Next year's artists and songs: made up with New songs (seeded like
+      // the odds), this year's otherwise.
+      const songs = newSongs
+        ? await makeUpNextYearSongs(performers, oddsSeed)
+        : keepEntrySongs(performers);
+
       applyNextYear({
         plan,
         year: String(nextYear),
         hostingCountryCode: hostCode,
         openDraw: plan.usesDraw,
         odds: newOdds ?? undefined,
+        songs,
       });
       onClose();
     } catch (error) {

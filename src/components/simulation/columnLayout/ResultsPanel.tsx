@@ -8,6 +8,7 @@ import {
   EyeOff,
   LayoutList,
   Share2,
+  Split,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useId, useState } from 'react';
@@ -19,11 +20,16 @@ import { WindowFrame } from './VoterWindow';
 import { WINDOW_CLASS } from './VotingColumn';
 
 import Button from '@/components/common/Button';
+import EntrySongText from '@/components/common/EntrySongText';
 import { useCanStartNextYear } from '@/components/nextYear/useCanStartNextYear';
+import { useRealShowLabel } from '@/components/realShow/useRealShowLabel';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
+import { useEntrySong } from '@/hooks/useEntrySongs';
 import { useShortcut } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
 import { openNextYear } from '@/state/nextYearStore';
+import { useScoreboardStore } from '@/state/scoreboardStore';
+import { openWhatIf } from '@/state/whatIfStore';
 
 const FinalStatsModal = dynamic(() => import('../finalStats/FinalStatsModal'), {
   ssr: false,
@@ -44,8 +50,16 @@ interface ResultsPanelProps {
 const useEventLabel = () => {
   const contestYear = useGeneralStore((state) => state.settings.contestYear);
   const contestName = useGeneralStore((state) => state.settings.contestName);
+  // A what-if's winner didn't win the real one: "wins Eurovision 2023,
+  // juries only".
+  const whatIfLabel = useRealShowLabel(contestYear, { whatIfOnly: true });
 
-  return `${contestName || 'Eurovision'} ${contestYear || ''}`.trim();
+  return [
+    `${contestName || 'Eurovision'} ${contestYear || ''}`.trim(),
+    whatIfLabel,
+  ]
+    .filter(Boolean)
+    .join(', ');
 };
 
 /** A select drawn as a `surface` button, as tall as its neighbours (`size`). */
@@ -109,6 +123,9 @@ const ResultsPanel = ({
   const eventLabel = useEventLabel();
   const results = usePhaseResults();
   const canStartNextYear = useCanStartNextYear();
+  const isRealShow = useScoreboardStore((state) => state.realShow !== null);
+  const tRealShow = useTranslations('realShow');
+  const winnerSong = useEntrySong(results.winner?.code);
   const [statsOpen, setStatsOpen] = useState(false);
   const [statsLoaded, setStatsLoaded] = useState(false);
 
@@ -155,6 +172,9 @@ const ResultsPanel = ({
             : eventLabel,
       })
     : undefined;
+  const songLine = winnerSong && (
+    <EntrySongText entry={winnerSong} songClassName="font-bold text-white" />
+  );
 
   const statsModal = (statsOpen || statsLoaded) && (
     <FinalStatsModal
@@ -244,6 +264,32 @@ const ResultsPanel = ({
       </Button>
     ));
 
+  // After a real final (or a what-if): the same final with some of its
+  // votes left out (docs/edition-history.md §7).
+  const whatIfButton =
+    canStartNextYear &&
+    isRealShow &&
+    (variant === 'stripe' ? (
+      <Button
+        variant="surface"
+        size="md"
+        title={tRealShow('whatIfMenuItem')}
+        aria-label={tRealShow('whatIfMenuItem')}
+        Icon={<Split className="size-[18px]" />}
+        onClick={openWhatIf}
+      />
+    ) : (
+      <Button
+        variant="surface"
+        size="lg"
+        className="w-full justify-center"
+        Icon={<Split className="size-[18px]" />}
+        onClick={openWhatIf}
+      >
+        {tRealShow('whatIfMenuItem')}
+      </Button>
+    ));
+
   const stageSelect = showStageSelect && viewedStage && (
     <StageSelect
       value={viewedStage.id}
@@ -262,6 +308,7 @@ const ResultsPanel = ({
             country={winner}
             title={title}
             caption={caption}
+            detail={songLine}
           />
         ) : (
           <div className="dp-sim-caption !border-t-0 px-4 py-4">
@@ -297,7 +344,8 @@ const ResultsPanel = ({
           {stageSelect}
           {nqToggle}
           {(continueButton || nextYearButton) && (
-            <div className="mt-auto pt-1">
+            <div className="mt-auto flex flex-col gap-2 pt-1">
+              {!continueButton && whatIfButton}
               {continueButton || nextYearButton}
             </div>
           )}
@@ -348,6 +396,12 @@ const ResultsPanel = ({
             {caption}
           </p>
         )}
+        {/* The stripe keeps its height: only the sheet adds the song. */}
+        {songLine && variant === 'sheet' && (
+          <p className="truncate text-[12.5px] font-semibold text-white/75">
+            {songLine}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -361,6 +415,7 @@ const ResultsPanel = ({
         {statsButton}
         {shareButton}
         {continueButton && <div className="shrink-0">{continueButton}</div>}
+        {whatIfButton}
         {nextYearButton}
         {viewScoreboardButton && (
           <div className="shrink-0">{viewScoreboardButton}</div>
@@ -386,6 +441,7 @@ const ResultsPanel = ({
       )}
       {continueButton}
       {viewScoreboardButton}
+      {whatIfButton}
       {nextYearButton}
       {statsModal}
     </div>

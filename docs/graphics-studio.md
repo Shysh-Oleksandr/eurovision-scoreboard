@@ -97,6 +97,16 @@ Renderers receive only their element. Everything else comes from context:
 `ElementView` scopes to the element's own `data` when it has one.
 `statusMode: 'uniform'` is the running-order / podium look (every row the neutral surface, `withConsistentCountryStatus`);
 `'live'` colours rows by jury / finished / NQ state.
+`showSongs` puts each row's artist and song on a line under it
+(`ShareCountryItem` `caption`, via `CountryItemBase` `renderBelow`), as soon
+as one shown row has one: every row then gets the line, so rows stay level
+across columns, and the fit counts it (`SIZE_METRICS[size].songPitch`). The
+songs come from `useDesignData().songOf`: the open contest's for `live` and
+`provided` rows, the saved contest's own plus its base edition's for
+`contest` (`snapshotSongLookup`, the edition's read by
+`useEditionSongsQuery` while the contest is that edition's year), none for
+`manual` rows. The Running order starter and the running order share turn
+it on; Results doesn't (docs/entry-songs.md §7).
 
 `StatsElement` renders `StatsTable` / `SplitStats` / `SummaryStats` from the
 `StatsSource` the stats modal passes to `DesignDataProvider`. The stats

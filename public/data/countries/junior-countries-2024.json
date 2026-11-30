@@ -2,6 +2,8 @@
   {
     "name": "Portugal",
     "code": "PT",
+    "artist": "Victoria Nicole",
+    "song": "Esperança",
     "category": "All-Time Participants",
     "juryOdds": 55,
     "televoteOdds": 99,
@@ -12,6 +14,8 @@
   {
     "name": "Georgia",
     "code": "GE",
+    "artist": "Andria Putkaradze",
+    "song": "To My Mom",
     "category": "All-Time Participants",
     "juryOdds": 99,
     "televoteOdds": 33.5,
@@ -22,6 +26,8 @@
   {
     "name": "Ukraine",
     "code": "UA",
+    "artist": "Artem Kotenko",
+    "song": "Hear Me Now",
     "category": "All-Time Participants",
     "juryOdds": 68.5,
     "televoteOdds": 58,
@@ -32,6 +38,8 @@
   {
     "name": "France",
     "code": "FR",
+    "artist": "Titouan",
+    "song": "Comme ci, comme ça",
     "category": "All-Time Participants",
     "juryOdds": 58.5,
     "televoteOdds": 50.5,
@@ -42,6 +50,8 @@
   {
     "name": "Malta",
     "code": "MT",
+    "artist": "Ramires Sciberras",
+    "song": "Stilla ċkejkna",
     "category": "All-Time Participants",
     "juryOdds": 43.5,
     "televoteOdds": 56,
@@ -52,6 +62,8 @@
   {
     "name": "Spain",
     "code": "ES",
+    "artist": "Chloe DelaRosa",
+    "song": "Como la Lola",
     "category": "All-Time Participants",
     "juryOdds": 46.5,
     "televoteOdds": 39,
@@ -62,6 +74,8 @@
   {
     "name": "Armenia",
     "code": "AM",
+    "artist": "Leo",
+    "song": "Cosmic Friend",
     "category": "All-Time Participants",
     "juryOdds": 44.5,
     "televoteOdds": 22,
@@ -72,6 +86,8 @@
   {
     "name": "Albania",
     "code": "AL",
+    "artist": "Nikol Çabeli",
+    "song": "Vallëzoj",
     "category": "All-Time Participants",
     "juryOdds": 47.5,
     "televoteOdds": 16.5,
@@ -82,6 +98,8 @@
   {
     "name": "Netherlands",
     "code": "NL",
+    "artist": "Stay Tuned",
+    "song": "Music",
     "category": "All-Time Participants",
     "juryOdds": 22.5,
     "televoteOdds": 31,
@@ -92,6 +110,8 @@
   {
     "name": "Italy",
     "code": "IT",
+    "artist": "Simone Grande",
+    "song": "Pigiama Party",
     "category": "All-Time Participants",
     "juryOdds": 32,
     "televoteOdds": 18.5,
@@ -102,6 +122,8 @@
   {
     "name": "Germany",
     "code": "DE",
+    "artist": "Bjarne",
+    "song": "Save the Best for Us",
     "category": "All-Time Participants",
     "juryOdds": 12,
     "televoteOdds": 31,
@@ -112,6 +134,8 @@
   {
     "name": "Poland",
     "code": "PL",
+    "artist": "Dominik Arim",
+    "song": "All Together",
     "category": "All-Time Participants",
     "juryOdds": 11.5,
     "televoteOdds": 21,
@@ -122,6 +146,8 @@
   {
     "name": "Cyprus",
     "code": "CY",
+    "artist": "Maria Pissarides",
+    "song": "Crystal Waters",
     "category": "All-Time Participants",
     "juryOdds": 9.5,
     "televoteOdds": 23,
@@ -132,6 +158,8 @@
   {
     "name": "Estonia",
     "code": "EE",
+    "artist": "Annabelle",
+    "song": "Tänavad",
     "category": "All-Time Participants",
     "juryOdds": 12,
     "televoteOdds": 13,
@@ -142,6 +170,8 @@
   {
     "name": "Ireland",
     "code": "IE",
+    "artist": "Enya Cox Dempsey",
+    "song": "Le chéile",
     "category": "All-Time Participants",
     "juryOdds": 12.5,
     "televoteOdds": 12,
@@ -152,6 +182,8 @@
   {
     "name": "San Marino",
     "code": "SM",
+    "artist": "Idols SM",
+    "song": "Come noi",
     "category": "All-Time Participants",
     "juryOdds": 5,
     "televoteOdds": 18.5,
@@ -162,6 +194,8 @@
   {
     "name": "North Macedonia",
     "code": "MK",
+    "artist": "Ana & Aleksej",
+    "song": "Marathon",
     "category": "All-Time Participants",
     "juryOdds": 15,
     "televoteOdds": 5,

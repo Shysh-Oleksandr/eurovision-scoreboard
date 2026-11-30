@@ -80,3 +80,26 @@ describe('fitScoreboard', () => {
     });
   });
 });
+
+describe('songs under the rows', () => {
+  it('make each row taller by its line', () => {
+    expect(gridHeight(10, 2, 'xl', true)).toBe(
+      5 * (SIZE_METRICS.xl.pitch + SIZE_METRICS.xl.songPitch),
+    );
+    expect(gridHeight(10, 2, 'xl', false)).toBe(5 * SIZE_METRICS.xl.pitch);
+  });
+
+  it('fit in the space with smaller rows or more columns', () => {
+    const plain = fitScoreboard(25, LANDSCAPE.w, LANDSCAPE.h);
+    const withSongs = fitScoreboard(25, LANDSCAPE.w, LANDSCAPE.h, true);
+    const order = ['sm', 'md', 'lg', 'xl', '2xl'];
+
+    expect(
+      order.indexOf(withSongs.itemSize) < order.indexOf(plain.itemSize) ||
+        withSongs.columns > plain.columns,
+    ).toBe(true);
+    expect(
+      gridHeight(25, withSongs.columns, withSongs.itemSize, true),
+    ).toBeLessThanOrEqual(LANDSCAPE.h + 1);
+  });
+});
