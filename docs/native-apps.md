@@ -1149,6 +1149,16 @@ apps. Each launch keeps `dp:app-session` in localStorage:
   path (query parameter names only), open overlays (`useBackHandler`),
   `role="dialog"` labels, graphics editor, stage, winner, theme, DOM nodes
   and canvases;
+- the load (`context.load`, added 2026-12-12 for the renderer deaths, tickets
+  03/04): JS heap and its limit in MB (`performance.memory`: Android only,
+  null on iOS), `<img>` and `<video>` counts, running animations
+  (`document.getAnimations()`), modals kept mounted after a close
+  (`data-kept-modal` on `Modal`: `open` or `hidden`), the device pixel ratio
+  and the settings that change what is drawn (modal blur, winter modes,
+  background video, display size). The `overlays:` and `stage:` crumbs end
+  with ` h<heapMB> i<images> d<domNodes> k<keptModals>` (no `h` on iOS), and a
+  stage change is sampled again 2 s later, once its board has mounted. The
+  record keeps `peakHeapMB` next to `peakDomNodes`;
 - the DOM peak and the last 30 changes as crumbs;
 - crumbs for steps the samples can't see, saved at once through `noteCrumb`
   (`crumbs.ts`, a no-op on the website): image exports (`exportNode`:

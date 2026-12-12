@@ -54,6 +54,30 @@ export type SessionContext = {
   theme: string;
   domNodes: number;
   canvases: number;
+  /**
+   * What the page holds on to, to tell a memory death from the rest (the
+   * 2026-12 renderer crashes: ticket 04). Absent in records of older bundles.
+   */
+  load?: SessionLoad;
+};
+
+/** Counts that grow with what the page keeps alive. */
+export type SessionLoad = {
+  /** `performance.memory` (Chromium: Android only), MB; null elsewhere. */
+  heapMB: number | null;
+  heapLimitMB: number | null;
+  /** `<img>` elements, hidden trees included. */
+  images: number;
+  videos: number;
+  /** Running CSS/Web animations (`document.getAnimations()`). */
+  animations: number | null;
+  /** Modals kept mounted after a close (`keepMounted`), and the open ones. */
+  keptModals: number;
+  keptModalsOpen: number;
+  /** Device pixel ratio. */
+  dpr: number;
+  /** The settings that change what is drawn (see `index.ts`). */
+  settings: Record<string, string | number | boolean>;
 };
 
 export type SessionRecord = {
@@ -65,6 +89,8 @@ export type SessionRecord = {
   state: SessionState;
   ctx: SessionContext | null;
   peakDomNodes: number;
+  /** The highest JS heap sampled, MB (absent before this field existed). */
+  peakHeapMB?: number;
   crumbs: Crumb[];
 };
 
@@ -148,6 +174,7 @@ function sessionSummary(previous: SessionRecord) {
     state: previous.state,
     context: previous.ctx,
     peakDomNodes: previous.peakDomNodes,
+    peakHeapMB: previous.peakHeapMB,
     crumbs: previous.crumbs,
   };
 }
@@ -213,6 +240,22 @@ export function buildRollbackReport(
   };
 }
 
+/**
+ * ` h42 i310 d4100 k3`: JS heap MB, images, DOM nodes, kept-mounted modals.
+ * Appended to the crumbs where memory is the question (an overlay opening, a
+ * new stage), so the crumbs before a death show how the load grew.
+ */
+export function loadNote(ctx: SessionContext): string {
+  const { load } = ctx;
+
+  if (!load) return '';
+
+  return (
+    (load.heapMB === null ? '' : ` h${load.heapMB}`) +
+    ` i${load.images} d${ctx.domNodes} k${load.keptModals}`
+  );
+}
+
 /** What changed between two samples, as crumbs. */
 export function contextCrumbs(
   before: SessionContext | null,
@@ -224,7 +267,7 @@ export function contextCrumbs(
 
   if (after.path !== before.path) crumbs.push(`path:${after.path}`);
   if (after.overlays !== before.overlays) {
-    crumbs.push(`overlays:${after.overlays}`);
+    crumbs.push(`overlays:${after.overlays}${loadNote(after)}`);
   }
 
   const dialog = after.dialogs[after.dialogs.length - 1];
@@ -235,7 +278,10 @@ export function contextCrumbs(
   if (after.editor !== before.editor) {
     crumbs.push(after.editor ? 'editor:open' : 'editor:closed');
   }
-  if (after.stage !== before.stage) crumbs.push(`stage:${after.stage}`);
+  if (after.stage !== before.stage) {
+    // The name is cut so the load note after it survives the label limit.
+    crumbs.push(`stage:${String(after.stage).slice(0, 44)}${loadNote(after)}`);
+  }
   if (after.winner && !before.winner) crumbs.push('winner');
   if (after.theme !== before.theme) crumbs.push(`theme:${after.theme}`);
 
@@ -365,6 +411,9 @@ export function createSessionTracker({
       contextCrumbs(record.ctx, ctx).forEach(addCrumb);
       record.ctx = ctx;
       record.peakDomNodes = Math.max(record.peakDomNodes, ctx.domNodes);
+      if (typeof ctx.load?.heapMB === 'number') {
+        record.peakHeapMB = Math.max(record.peakHeapMB ?? 0, ctx.load.heapMB);
+      }
     }
     save();
   };

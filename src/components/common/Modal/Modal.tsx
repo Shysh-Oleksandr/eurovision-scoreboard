@@ -208,6 +208,10 @@ const Modal: React.FC<ModalProps> = ({
       } ${overlayClassName}`}
       onClick={isActive ? onClose : undefined}
       style={{ pointerEvents: isActive ? 'auto' : 'none' }}
+      // Counted by the crash watch (`readContext`): trees kept after a close.
+      data-kept-modal={
+        keepMounted ? (isMounted ? 'open' : 'hidden') : undefined
+      }
     >
       <div
         data-theme={dataTheme}

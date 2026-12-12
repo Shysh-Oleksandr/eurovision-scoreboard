@@ -6,6 +6,7 @@ import {
   buildRollbackReport,
   canSendReport,
   contextCrumbs,
+  loadNote,
   createSessionTracker,
   MAX_SENT_PER_DAY,
   NO_LAST_EXIT,
@@ -278,6 +279,37 @@ describe('contextCrumbs', () => {
     ]);
   });
 
+  it('adds the load to the overlay and stage crumbs', () => {
+    const load = {
+      heapMB: 42,
+      heapLimitMB: 512,
+      images: 310,
+      videos: 0,
+      animations: 5,
+      keptModals: 3,
+      keptModalsOpen: 1,
+      dpr: 2.75,
+      settings: {},
+    };
+    const longStage =
+      'Grand Final with a very long custom name (JURY_AND_TELEVOTE, over)';
+
+    expect(
+      contextCrumbs(
+        context(),
+        context({ overlays: 2, stage: longStage, domNodes: 4100, load }),
+      ),
+    ).toEqual([
+      'overlays:2 h42 i310 d4100 k3',
+      `stage:${longStage.slice(0, 44)} h42 i310 d4100 k3`,
+    ]);
+    // Without a heap reading (WebKit) the note leaves it out.
+    expect(
+      loadNote(context({ domNodes: 900, load: { ...load, heapMB: null } })),
+    ).toBe(' i310 d900 k3');
+    expect(loadNote(context())).toBe('');
+  });
+
   it('notes nothing on the first sample or without changes', () => {
     expect(contextCrumbs(null, context())).toEqual([]);
     expect(contextCrumbs(context(), context({ domNodes: 5000 }))).toEqual([]);
@@ -342,6 +374,37 @@ describe('createSessionTracker', () => {
     expect(saved.crumbs).toHaveLength(30);
     expect(saved.crumbs[29][1]).toBe('overlays:1');
     expect(saved.peakDomNodes).toBe(1039);
+  });
+
+  it('keeps the highest heap reading', () => {
+    const { storage, data } = memoryStorage();
+    const load = (heapMB: number | null) => ({
+      heapMB,
+      heapLimitMB: null,
+      images: 0,
+      videos: 0,
+      animations: null,
+      keptModals: 0,
+      keptModalsOpen: 0,
+      dpr: 1,
+      settings: {},
+    });
+    let heap: number | null = 80;
+    const tracker = createSessionTracker({
+      storage,
+      readContext: () => context({ load: load(heap) }),
+      bundle: 'built-in',
+    });
+
+    tracker.start('visible');
+    heap = 120;
+    tracker.sample();
+    heap = 60;
+    tracker.sample();
+    heap = null;
+    tracker.sample();
+
+    expect(JSON.parse(data.get(SESSION_KEY) as string).peakHeapMB).toBe(120);
   });
 
   it('keeps recording when the context throws', () => {

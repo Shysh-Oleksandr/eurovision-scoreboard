@@ -29,6 +29,7 @@ import {
   type LastExit,
   type LiveUpdateRollback,
   type SessionContext,
+  type SessionLoad,
   type SessionRecord,
   type SessionState,
 } from './core';
@@ -99,6 +100,54 @@ function dialogLabels(): string[] {
     .slice(-3);
 }
 
+/** `performance.memory` is Chromium's (Android); WebKit has no equivalent. */
+function readHeap(): { used: number | null; limit: number | null } {
+  const { memory } = performance as {
+    memory?: { usedJSHeapSize?: number; jsHeapSizeLimit?: number };
+  };
+  const toMB = (bytes: number | undefined) =>
+    typeof bytes === 'number' ? Math.round(bytes / 1048576) : null;
+
+  return {
+    used: toMB(memory?.usedJSHeapSize),
+    limit: toMB(memory?.jsHeapSizeLimit),
+  };
+}
+
+/** What the page keeps alive, and the settings that change what it draws. */
+function readLoad(): SessionLoad {
+  const { settings } = useGeneralStore.getState();
+  const heap = readHeap();
+  const kept = document.querySelectorAll('[data-kept-modal]');
+  let animations: number | null = null;
+
+  try {
+    animations = document.getAnimations().length;
+  } catch {
+    // Older WebViews have no document.getAnimations().
+  }
+
+  return {
+    heapMB: heap.used,
+    heapLimitMB: heap.limit,
+    images: document.images.length,
+    videos: document.getElementsByTagName('video').length,
+    animations,
+    keptModals: kept.length,
+    keptModalsOpen: document.querySelectorAll('[data-kept-modal="open"]')
+      .length,
+    dpr: Math.round(window.devicePixelRatio * 100) / 100,
+    settings: {
+      blur: settings.blurModalBackground,
+      winter: settings.winterEffects,
+      snowfall: settings.winterSnowfall,
+      snowCaps: settings.winterSnowCaps,
+      bgVideo: settings.playBackgroundVideos,
+      displaySize: settings.displaySize,
+    },
+  };
+}
+
 function readContext(): SessionContext {
   const scoreboard = useScoreboardStore.getState();
   const general = useGeneralStore.getState();
@@ -122,6 +171,7 @@ function readContext(): SessionContext {
     theme: general.customTheme ? 'custom' : String(general.themeYear),
     domNodes: document.getElementsByTagName('*').length,
     canvases: document.getElementsByTagName('canvas').length,
+    load: readLoad(),
   };
 }
 
@@ -352,6 +402,9 @@ export function startCrashWatch(): void {
       !!state.winnerCountry !== !!prev.winnerCountry
     ) {
       tracker.sample();
+      // The new stage's board mounts after this write: read it again once it
+      // has, so a death a few seconds later still shows the load.
+      window.setTimeout(tracker.sample, 2000);
     }
   });
 
