@@ -211,7 +211,7 @@ function hslToHex(hue: number, sat: number, light: number): string {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
-function hslaToRgba(
+export function hslaToRgba(
   hue: number,
   sat: number,
   light: number,

@@ -17,7 +17,11 @@ import { UndoIcon } from '@/assets/icons/UndoIcon';
 import Button from '@/components/common/Button';
 import { Checkbox } from '@/components/common/Checkbox';
 import { Input } from '@/components/Input';
-import { hslStringToHex, parseColor } from '@/helpers/colorConversion';
+import {
+  hslaToRgba,
+  hslStringToHex,
+  parseColor,
+} from '@/helpers/colorConversion';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
@@ -40,6 +44,19 @@ export const sanitizeGradient = (input: string): string => {
   out = out.replace(/(\d)\s+deg\b/gi, '$1deg');
   // Each angle edit also adds a space after the first comma.
   out = out.replace(/,\s{2,}/g, ', ');
+  // The picker's gradient parser reads hsl() stops as bare numbers and throws
+  // on their "%" (`Missing )`), which the built-in themes' own gradients
+  // (e.g. the 2026 jury "received" row) have. Hand it rgba() instead.
+  out = out.replace(
+    /hsla?\(\s*(-?[\d.]+)(?:deg)?\s*[, ]\s*([\d.]+)%\s*[, ]\s*([\d.]+)%\s*(?:[,/]\s*([\d.]+)(%?)\s*)?\)/gi,
+    (_, h, s, l, a, aPct) =>
+      hslaToRgba(
+        ((parseFloat(h) % 360) + 360) % 360,
+        parseFloat(s) / 100,
+        parseFloat(l) / 100,
+        a === undefined ? 1 : parseFloat(a) / (aPct ? 100 : 1),
+      ),
+  );
 
   return out;
 };
