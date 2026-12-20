@@ -43,6 +43,22 @@ const BOARD_CAP_CLASS = {
   transparent: 'dp-board-cap--transparent',
 };
 
+/** A points box's colours (the wedge takes the box's fill as its text colour). */
+const BOARD_CAP_TONE = {
+  jury: {
+    box: 'bg-countryItem-juryPointsBg text-countryItem-juryPointsText',
+    wedge: 'text-countryItem-juryPointsBg',
+  },
+  douze: {
+    box: 'bg-countryItem-douzePointsBg text-countryItem-douzePointsText',
+    wedge: 'text-countryItem-douzePointsBg',
+  },
+  out: {
+    box: 'bg-countryItem-unqualifiedPointsBg text-countryItem-unqualifiedPointsText',
+    wedge: 'text-countryItem-unqualifiedPointsBg',
+  },
+} as const;
+
 const isCustomEntry = (country: BaseCountry) =>
   country.category === 'Custom' || country.code.startsWith('custom-');
 
@@ -126,27 +142,32 @@ export const BoardCap: React.FC<{
   children?: React.ReactNode;
   /** The box's width; the board's points box by default. */
   widthClassName?: string;
+  /**
+   * The box's colours: the jury's by default; `douze` the douze points' (a
+   * scored answer in Trivia), `out` an entry that's out (nul points).
+   */
+  tone?: 'jury' | 'douze' | 'out';
 }> = ({
   look,
   children,
   widthClassName = 'w-[28px] md:w-[32px] lg:w-[34px]',
+  tone = 'jury',
 }) => {
   const wedge = look.pointsShape === 'triangle' && !look.rounded;
+  const colours = BOARD_CAP_TONE[tone];
 
   return (
     <span
-      className={`${
-        BOARD_CAP_CLASS[look.pointsShape]
-      } relative bg-countryItem-juryPointsBg text-countryItem-juryPointsText ${
-        look.rounded ? 'rounded-r-full' : ''
-      } ${
+      className={`${BOARD_CAP_CLASS[look.pointsShape]} relative ${
+        colours.box
+      } ${look.rounded ? 'rounded-r-full' : ''} ${
         wedge ? 'ml-[8px]' : ''
       } self-stretch ${widthClassName} flex-none grid place-items-center`}
       aria-hidden="true"
     >
       {wedge && (
         <RoundedTriangle
-          className="text-countryItem-juryPointsBg !z-[1]"
+          className={`${colours.wedge} !z-[1]`}
           withTransition={false}
         />
       )}

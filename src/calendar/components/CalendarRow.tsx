@@ -18,6 +18,7 @@ import { useEventText } from '../useEventText';
 import { EventMark } from './EventFlag';
 
 import { useGeneralStore } from '@/state/generalStore';
+import TriviaCard from '@/trivia/components/TriviaCard';
 
 /** How far ‹ › scroll: two cards. */
 const STEP_CARDS = 2;
@@ -65,7 +66,18 @@ const CalendarRow: React.FC = () => {
     };
   }, [syncEdges, items.length, show]);
 
-  if (!show) return null;
+  // The calendar switched off still leaves Trivia's card, on its own.
+  if (!show) {
+    return (
+      <div className="dp-cal-row">
+        <div className="dp-cal-scroll" role="list" aria-label={t('rowLabel')}>
+          <div role="listitem" className="flex flex-none">
+            <TriviaCard />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const scrollBy = (direction: 1 | -1) => {
     const el = scrollRef.current;
@@ -123,6 +135,9 @@ const CalendarRow: React.FC = () => {
               )}
             </span>
           </button>
+        </div>
+        <div role="listitem" className="flex flex-none">
+          <TriviaCard />
         </div>
         {items.map((item) => (
           <div key={item.event._id} role="listitem" className="flex flex-none">

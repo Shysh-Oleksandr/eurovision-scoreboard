@@ -16,6 +16,7 @@ import {
 import { toast } from '@/helpers/toast';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { useTriviaStore } from '@/trivia/triviaStore';
 import type { ThemeCreator } from '@/types/customTheme';
 
 async function showSharedItem(key: ShareParamKey, value: string) {
@@ -53,6 +54,12 @@ async function showSharedItem(key: ShareParamKey, value: string) {
       return;
     }
 
+    if (key === 'daily') {
+      useTriviaStore.getState().openDaily();
+
+      return;
+    }
+
     if (key === 'event') {
       // The event view fetches it and says so if it's gone.
       useCalendarStore.getState().showEvent(value);
@@ -83,7 +90,7 @@ async function showSharedItem(key: ShareParamKey, value: string) {
 
 /**
  * Opens what a share link (`?profile=`, `?contest=`, `?theme=`, `?design=`,
- * `?event=`)
+ * `?event=`, `?daily=1`)
  * points to, over Event Setup. Returns false for a link without a share
  * parameter. The website calls it for the URL it loaded with; the apps for
  * every universal link / App Link that opens them (`src/native/appLinks.ts`).

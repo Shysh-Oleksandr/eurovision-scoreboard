@@ -3610,5 +3610,276 @@
       "start": "Replay the final",
       "loadFailed": "Couldn't load the real results. Try again."
     }
+  },
+  "trivia": {
+    "title": "Guess the entry",
+    "number": "#{puzzle}, {weekday}",
+    "close": "Close",
+    "help": "How it works",
+    "stats": "Your stats",
+    "card": {
+      "new": "#{puzzle}, new today",
+      "newStreak": "Keep your {count, plural, one {# day} other {# days}} going",
+      "playing": "#{puzzle}, {count, plural, one {# guess} other {# guesses}} so far",
+      "done": "{count, plural, one {# day in a row} other {# days in a row}}",
+      "before": "Starts {date}",
+      "toWin": "to win",
+      "points": "points",
+      "label": "{title}. {status}",
+      "daysUnit": "{count, plural, one {day} other {days}}",
+      "progress": "{done} of {total} done",
+      "road": "Road: {done, number} of {total, number}"
+    },
+    "board": {
+      "guesses": "Your guesses",
+      "country": "Country",
+      "year": "Year",
+      "place": "Place",
+      "slot": "Guess {n}",
+      "intro": "Guess the entry from the clues. Each miss costs a chip and opens the next clue, and each guess shows how close it was.",
+      "introLink": "How it works",
+      "wonLabel": "Won",
+      "placeLabel": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+      "skipped": "Skipped",
+      "noFinal": "Not in the final"
+    },
+    "marks": {
+      "country": {
+        "hit": "Right country",
+        "near": "Same region",
+        "miss": "Another region"
+      },
+      "year": {
+        "hit": "Right year",
+        "nearEarlier": "Earlier, within 5 years",
+        "nearLater": "Later, within 5 years",
+        "missEarlier": "Earlier, more than 5 years",
+        "missLater": "Later, more than 5 years"
+      },
+      "place": {
+        "hit": "Right place",
+        "nearHigher": "Higher, within 3 places",
+        "nearLower": "Lower, within 3 places",
+        "missHigher": "Higher, more than 3 places",
+        "missLower": "Lower, more than 3 places"
+      }
+    },
+    "clue": {
+      "heading": "Clue {n} of {total}, {name}",
+      "name": {
+        "result": "the result",
+        "initials": "the artist’s initials",
+        "eraRegion": "the era and region",
+        "yearCity": "the year and host city",
+        "title": "the song title",
+        "country": "the country"
+      },
+      "short": {
+        "result": "Result",
+        "initials": "Initials",
+        "eraRegion": "Era",
+        "yearCity": "Year",
+        "title": "Title",
+        "country": "Country"
+      },
+      "result": {
+        "won": "Won the final with {points} points",
+        "place": "{place} in the final, {points, plural, one {# point} other {# points}}",
+        "shared": "Shared {place} in the final, {points, plural, one {# point} other {# points}}"
+      },
+      "earlier": "Earlier",
+      "eraRegion": "The {decade}s, {region}",
+      "yearCity": "{year}, in {city}",
+      "titleWord": "{letter}, {count, plural, one {# letter} other {# letters}}"
+    },
+    "search": {
+      "placeholder": "Country, artist, song or year",
+      "label": "Search for an entry to guess",
+      "skip": "Skip",
+      "clear": "Clear",
+      "guessed": "Guessed",
+      "none": "No entry matches \"{query}\"",
+      "atStake": "Get it now for {points, plural, one {# point} other {# points}}",
+      "douze": "Get it now for douze points",
+      "yearOnly": "Add a country, artist or song: a year alone lists nothing"
+    },
+    "strip": {
+      "label": "Points you can still score",
+      "chip": "{points} points: {state}",
+      "lost": "lost",
+      "next": "next guess",
+      "locked": "locked",
+      "won": "scored",
+      "spare": "not needed"
+    },
+    "result": {
+      "solved": "Solved on guess {n}: {points, plural, one {# point} other {# points}}",
+      "missed": "Nul points today",
+      "result": "Won in {city} in {year} with {points} points",
+      "resultPlace": "{place} in {city} in {year}, {points, plural, one {# point} other {# points}}",
+      "resultShared": "Shared {place} in {city} in {year}, {points, plural, one {# point} other {# points}}",
+      "stage": "Sang {running, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {slots}",
+      "topMarks": "{points, plural, one {# point} other {# points}} from {count, plural, one {# country} other {# countries}}",
+      "noMarks": "No points from anyone",
+      "share": "Share",
+      "replay": "Replay this final",
+      "streak": "{count, plural, one {# day in a row} other {# days in a row}}",
+      "streakKept": "Still {count, plural, one {# day} other {# days}} in a row",
+      "next": "The next one in {time}",
+      "timeHours": "{hours} h {minutes} min",
+      "timeMinutes": "{minutes} min",
+      "nextLevel": "Play {level}",
+      "openRoad": "Play the road"
+    },
+    "share": {
+      "title": "DouzePoints #{puzzle} {level}: {points, plural, one {# point} other {# points}}",
+      "titleNul": "DouzePoints #{puzzle} {level}: nul points",
+      "copied": "Result copied. Paste it anywhere.",
+      "failed": "Couldn't share the result."
+    },
+    "statsModal": {
+      "streak": "{count, plural, one {# day in a row} other {# days in a row}}",
+      "noStreak": "No streak yet",
+      "summary": "{level}: played {played}, solved {solved}. Your best streak is {best}.",
+      "scoreboard": "Your scoreboard, {level}",
+      "days": "days",
+      "first": "First guess",
+      "second": "Second guess",
+      "third": "Third guess",
+      "fourth": "Fourth guess",
+      "fifth": "Fifth guess",
+      "sixth": "Sixth guess",
+      "nul": "Nul points",
+      "signedOut": "Sign in to keep your streak on every device.",
+      "signedIn": "Signed in, this follows you to every device."
+    },
+    "helpModal": {
+      "title": "How it works",
+      "one": "Three real Eurovision entries a day, the same for everyone: Easy (a top 10 since 2010), Medium (any finalist since 2000) and Hard (any finalist from 1975 to 1999).",
+      "two": "Each has six guesses. A wrong guess or a skip loses a chip and opens the next clue: the era and region, the result, the year and host city, the song title’s shape, the artist’s initials and, last, the country.",
+      "three": "Under each guess, three marks show how close it was: country, year and place. A filled mark is right, a ring is close, and arrows point to where the answer is.",
+      "markCountry": "Country: the pin means the same region.",
+      "markYear": "Year: close is within 5 years.",
+      "markPlace": "Place: close is within 3 places in the final.",
+      "four": "Guess it first time for 12 points, then 10, 8, 7, 6 and 5. Your streak counts every day you finish at least one puzzle, solved or not.",
+      "gotIt": "Got it",
+      "markHit": "A filled mark is right.",
+      "fits": "Stuck? From clue 5 (clue 3 on Easy), “Still fits” lists the entries that match what you know so far. Tap one to guess it.",
+      "years": "Years: fill in every final’s scoreboard since 1975. Pick a row, then the country, with the same clues and points.",
+      "road": "Road: every puzzle on one road, easiest first, in ten chapters from 1 point to 12 points. Finish 15 of a stage’s 20 to open the next."
+    },
+    "state": {
+      "loading": "Loading today's puzzle",
+      "error": "Couldn't load today's puzzle. Check your connection and try again.",
+      "retry": "Try again",
+      "before": "The first puzzle is on {date}. Come back then."
+    },
+    "region": {
+      "nordics": "the Nordics",
+      "baltics": "the Baltics",
+      "britishIsles": "the British Isles",
+      "westernEurope": "Western Europe",
+      "germanSpeaking": "German-speaking Europe",
+      "southernEurope": "Southern Europe",
+      "easternMediterranean": "the Eastern Mediterranean",
+      "balkans": "the Balkans",
+      "easternEurope": "Eastern Europe",
+      "caucasus": "the Caucasus",
+      "beyondEurope": "beyond Europe"
+    },
+    "levels": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard",
+      "easyHint": "a top 10 since 2010",
+      "mediumHint": "any finalist since 2000",
+      "hardHint": "any finalist from 1975 to 1999",
+      "hint": "{level}: {hint}",
+      "label": "Level"
+    },
+    "fits": {
+      "button": "{count, plural, one {# entry still fits} other {# entries still fit}}",
+      "note": "The entries that match the era, region, year and country you know so far. Tap one to guess it.",
+      "locked": "Still fits opens at clue {clue}"
+    },
+    "boards": {
+      "tab": "Years",
+      "intro": "Fill in every final’s scoreboard since 1975, row by row. The places and points are there; find the countries.",
+      "summary": "{done} of {total} scoreboards complete",
+      "decade": "The {decade}s",
+      "tileProgress": "{done} of {rows}",
+      "tilePoints": "{points} points",
+      "back": "All years",
+      "title": "Eurovision {year}, {city}",
+      "progress": "{done} of {rows} placed, {points, plural, one {# point} other {# points}}",
+      "question": "Who finished {place} with {points, plural, one {# point} other {# points}}?",
+      "questionShared": "Who shared {place} with {points, plural, one {# point} other {# points}}?",
+      "clue": {
+        "region": "From {region}",
+        "name": {
+          "region": "the region",
+          "running": "the running order",
+          "title": "the song title",
+          "initials": "the artist’s initials",
+          "artist": "the artist",
+          "song": "the song"
+        },
+        "short": {
+          "region": "Region",
+          "running": "Order",
+          "title": "Title",
+          "initials": "Initials",
+          "artist": "Artist",
+          "song": "Song"
+        }
+      },
+      "found": "{country}: {points, plural, one {# point} other {# points}}",
+      "missed": "It was {country}",
+      "notThese": "Not:",
+      "pick": "Pick the country for {points, plural, one {# point} other {# points}}",
+      "nextRow": "Next row",
+      "complete": "Scoreboard complete",
+      "completeSummary": "{points} of {best} points, {found} of {rows} found"
+    },
+    "tabs": {
+      "today": "Today",
+      "road": "Road"
+    },
+    "road": {
+      "puzzles": "{done, number} <rest>of {total, number} puzzles</rest>",
+      "reached": "{name} reached",
+      "count": "{done} of {total}",
+      "stage": "Stage {n}",
+      "stageFull": "{total} of {total}, {points, plural, one {# point} other {# points}}",
+      "opensAt": "Opens at {need} of {size} in stage {stage}",
+      "more": "{stages, plural, one {# more stage} other {# more stages}}, {tiles, plural, one {# puzzle} other {# puzzles}}",
+      "bonus": "Eurovision {year}",
+      "tile": "Puzzle {n}",
+      "tileDone": "Puzzle {n}, {points, plural, one {# point} other {# points}}",
+      "tileNext": "Puzzle {n}, up next",
+      "tileLocked": "Puzzle {n}, opens later",
+      "where": "{chapter}, stage {stage}",
+      "back": "Road",
+      "next": "Next puzzle",
+      "missed": "Nul points this time",
+      "stageLine": "{stage}: {done} of {total}.",
+      "stageOpen": "Stage {stage} is open.",
+      "stageOpensAt": "Stage {stage} opens at {need}.",
+      "ladder": "Chapters",
+      "points": "{points, plural, one {# point} other {# points}}",
+      "chapterName": "{points, plural, one {# point} other {# points}}",
+      "chapters": {
+        "c1": "Winners and top 5s, mostly since 2016",
+        "c2": "Top 5s of the 2000s, top 10s since 2010, winners of the 1990s",
+        "c3": "The middle of the table since 2016, the 1990s top 5s, winners from 1975 to 1989",
+        "c4": "The 2000s top 10s, the 2010s middle of the table",
+        "c5": "Top 5s from 1975 to 1989, the bottom places since 2016",
+        "c6": "The 1990s top 10s, the 2000s middle of the table",
+        "c7": "Top 10s from 1975 to 1989, the bottom places of 2010–2015",
+        "c8": "The 1990s middle of the table, the bottom places of the 2000s",
+        "c9": "The middle of the table from 1975 to 1989, the bottom places of the 2000s",
+        "c10": "The bottom places from 1975 to 1999"
+      }
+    }
   }
 }

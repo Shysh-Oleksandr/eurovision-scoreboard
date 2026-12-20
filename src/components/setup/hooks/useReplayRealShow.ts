@@ -40,8 +40,9 @@ export const useReplayRealShow = () => {
   );
 
   const replay = useCallback(
-    (whatIf?: WhatIf) => {
-      const show = { year: Number(year), whatIf };
+    // `forYear`: another edition than the picked one (Trivia's answer).
+    (whatIf?: WhatIf, forYear?: number) => {
+      const show = { year: forYear ?? Number(year), whatIf };
       const { eventStages, realShow } = useScoreboardStore.getState();
       const replacesOwnShow = eventStages.length > 0 && realShow === null;
 

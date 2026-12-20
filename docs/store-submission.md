@@ -25,7 +25,9 @@ The facts every answer below rests on:
   flags, flags uploaded for a contest's own country flags, calendar events
   (name, date and time zone, flag or uploaded image, linked contest) and
   which events the user saved, folders,
-  quick-select pins, synced preferences (including the user's own country
+  quick-select pins, the daily Guess the entry puzzle's progress (which
+  puzzles were played, the guesses and the points; `preferences.trivia`),
+  synced preferences (including the user's own country
   names and flags for new contests).
 - **Activity.** Follows, likes, saves, remix origins, reports (reason and
   note), blocks.
@@ -59,6 +61,7 @@ The facts every answer below rests on:
 | User Content | Photos or Videos | Yes | App Functionality | Profile pictures, theme background images and videos, design images, contest logos, flags |
 | User Content | Audio Data | Yes | App Functionality | Theme sounds users upload |
 | User Content | Other User Content | Yes | App Functionality | Contests, themes, designs, fonts, custom entries, report notes |
+| User Content | Gameplay Content | Yes | App Functionality | The daily Guess the entry puzzle: puzzles played, guesses and points (the streak) |
 | Identifiers | User ID | Yes | App Functionality | Account ID, Google and Apple IDs |
 | Usage Data | Product Interaction | Yes | App Functionality | Likes, saves, follows, blocks |
 | Diagnostics | Crash Data | No | App Functionality | Error reports |
@@ -96,7 +99,7 @@ Usage Data, Other Data), Data Not Linked to You (Diagnostics).
 | Audio → Other audio files | Optional | App functionality | Theme sounds |
 | Files and docs | Optional | App functionality | Uploaded fonts |
 | App activity → App interactions | Optional | App functionality | Likes, saves, follows |
-| App activity → Other user-generated content | Optional | App functionality | Contests, themes, designs, custom entries, report notes |
+| App activity → Other user-generated content | Optional | App functionality | Contests, themes, designs, custom entries, report notes, the daily puzzle's progress (guesses and points) |
 | App activity → Other actions | Optional | Fraud prevention, security, and compliance | Reports, blocks |
 | App info and performance → Crash logs | Required | Analytics | Error reports |
 | App info and performance → Diagnostics | Required | Analytics | Device details and app state in error reports |

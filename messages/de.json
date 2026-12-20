@@ -3610,5 +3610,276 @@
       "start": "Finale abspielen",
       "loadFailed": "Die echten Ergebnisse konnten nicht geladen werden. Bitte erneut versuchen."
     }
+  },
+  "trivia": {
+    "title": "Rate den Beitrag",
+    "number": "Nr. {puzzle}, {weekday}",
+    "close": "Schließen",
+    "help": "So funktioniert’s",
+    "stats": "Deine Statistik",
+    "card": {
+      "new": "Nr. {puzzle}, neu heute",
+      "newStreak": "Halte deine {count, plural, one {# Tag} other {# Tage}} am Laufen",
+      "playing": "Nr. {puzzle}, bisher {count, plural, one {# Tipp} other {# Tipps}}",
+      "done": "{count, plural, one {# Tag} other {# Tage}} in Folge",
+      "before": "Start: {date}",
+      "toWin": "zu holen",
+      "points": "Punkte",
+      "label": "{title}. {status}",
+      "daysUnit": "{count, plural, one {Tag} other {Tage}}",
+      "progress": "{done} von {total} gespielt",
+      "road": "Weg: {done, number} von {total, number}"
+    },
+    "board": {
+      "guesses": "Deine Tipps",
+      "country": "Land",
+      "year": "Jahr",
+      "place": "Platz",
+      "slot": "Tipp {n}",
+      "intro": "Rate den Beitrag anhand der Hinweise. Jeder Fehlversuch kostet einen Chip und schaltet den nächsten Hinweis frei, und jeder Tipp zeigt, wie nah du dran warst.",
+      "introLink": "So funktioniert’s",
+      "wonLabel": "Sieger",
+      "placeLabel": "Platz {n}",
+      "skipped": "Übersprungen",
+      "noFinal": "Nicht im Finale"
+    },
+    "marks": {
+      "country": {
+        "hit": "Richtiges Land",
+        "near": "Gleiche Region",
+        "miss": "Andere Region"
+      },
+      "year": {
+        "hit": "Richtiges Jahr",
+        "nearEarlier": "Früher, höchstens 5 Jahre",
+        "nearLater": "Später, höchstens 5 Jahre",
+        "missEarlier": "Früher, mehr als 5 Jahre",
+        "missLater": "Später, mehr als 5 Jahre"
+      },
+      "place": {
+        "hit": "Richtiger Platz",
+        "nearHigher": "Besser platziert, höchstens 3 Plätze",
+        "nearLower": "Schlechter platziert, höchstens 3 Plätze",
+        "missHigher": "Besser platziert, mehr als 3 Plätze",
+        "missLower": "Schlechter platziert, mehr als 3 Plätze"
+      }
+    },
+    "clue": {
+      "heading": "Hinweis {n} von {total}: {name}",
+      "name": {
+        "result": "das Ergebnis",
+        "initials": "die Initialen der Künstler",
+        "eraRegion": "Zeit und Region",
+        "yearCity": "Jahr und Austragungsort",
+        "title": "der Songtitel",
+        "country": "das Land"
+      },
+      "short": {
+        "result": "Ergebnis",
+        "initials": "Initialen",
+        "eraRegion": "Zeit",
+        "yearCity": "Jahr",
+        "title": "Titel",
+        "country": "Land"
+      },
+      "result": {
+        "won": "Gewann das Finale mit {points} Punkten",
+        "place": "{place} im Finale, {points, plural, one {# Punkt} other {# Punkte}}",
+        "shared": "Geteilter {place} im Finale, {points, plural, one {# Punkt} other {# Punkte}}"
+      },
+      "earlier": "Früher",
+      "eraRegion": "Die {decade}er, {region}",
+      "yearCity": "{year}, in {city}",
+      "titleWord": "{letter}, {count, plural, one {# Buchstabe} other {# Buchstaben}}"
+    },
+    "search": {
+      "placeholder": "Land, Künstler, Song oder Jahr",
+      "label": "Beitrag zum Raten suchen",
+      "skip": "Überspringen",
+      "clear": "Löschen",
+      "guessed": "Schon getippt",
+      "none": "Kein Beitrag passt zu „{query}“",
+      "atStake": "Jetzt richtig für {points, plural, one {# Punkt} other {# Punkte}}",
+      "douze": "Jetzt richtig für zwölf Punkte",
+      "yearOnly": "Füge ein Land, einen Künstler oder einen Song hinzu: ein Jahr allein zeigt nichts"
+    },
+    "strip": {
+      "label": "Punkte, die du noch holen kannst",
+      "chip": "{points} Punkte: {state}",
+      "lost": "verloren",
+      "next": "nächster Tipp",
+      "locked": "gesperrt",
+      "won": "geholt",
+      "spare": "nicht nötig"
+    },
+    "result": {
+      "solved": "Gelöst mit Tipp {n}: {points, plural, one {# Punkt} other {# Punkte}}",
+      "missed": "Heute null Punkte",
+      "result": "Gewann {year} in {city} mit {points} Punkten",
+      "resultPlace": "{place} im Finale {year} in {city}, {points, plural, one {# Punkt} other {# Punkte}}",
+      "resultShared": "Geteilter {place} im Finale {year} in {city}, {points, plural, one {# Punkt} other {# Punkte}}",
+      "stage": "Trat als Nr. {running} von {slots} auf",
+      "topMarks": "{points, plural, one {# Punkt} other {# Punkte}} von {count, plural, one {# Land} other {# Ländern}}",
+      "noMarks": "Von niemandem Punkte",
+      "share": "Teilen",
+      "replay": "Dieses Finale nachspielen",
+      "streak": "{count, plural, one {# Tag} other {# Tage}} in Folge",
+      "streakKept": "Weiterhin {count, plural, one {# Tag} other {# Tage}} in Folge",
+      "next": "Das nächste in {time}",
+      "timeHours": "{hours} Std. {minutes} Min.",
+      "timeMinutes": "{minutes} Min.",
+      "nextLevel": "{level} spielen",
+      "openRoad": "Den Weg spielen"
+    },
+    "share": {
+      "title": "DouzePoints Nr. {puzzle} {level}: {points, plural, one {# Punkt} other {# Punkte}}",
+      "titleNul": "DouzePoints Nr. {puzzle} {level}: null Punkte",
+      "copied": "Ergebnis kopiert. Füge es überall ein.",
+      "failed": "Das Ergebnis ließ sich nicht teilen."
+    },
+    "statsModal": {
+      "streak": "{count, plural, one {# Tag} other {# Tage}} in Folge",
+      "noStreak": "Noch keine Serie",
+      "summary": "{level}: {played} gespielt, {solved} gelöst. Deine beste Serie: {best}.",
+      "scoreboard": "Deine Anzeigetafel, {level}",
+      "days": "Tage",
+      "first": "Erster Tipp",
+      "second": "Zweiter Tipp",
+      "third": "Dritter Tipp",
+      "fourth": "Vierter Tipp",
+      "fifth": "Fünfter Tipp",
+      "sixth": "Sechster Tipp",
+      "nul": "Null Punkte",
+      "signedOut": "Melde dich an, um deine Serie auf allen Geräten zu behalten.",
+      "signedIn": "Angemeldet: Deine Serie folgt dir auf jedes Gerät."
+    },
+    "helpModal": {
+      "title": "So funktioniert’s",
+      "one": "Jeden Tag drei echte Eurovision-Beiträge, für alle dieselben: Leicht (eine Top 10 seit 2010), Mittel (jeder Finalist seit 2000) und Schwer (jeder Finalist von 1975 bis 1999).",
+      "two": "Jeder hat sechs Tipps. Ein falscher Tipp oder Überspringen kostet einen Chip und schaltet den nächsten Hinweis frei: Zeit und Region, das Ergebnis, Jahr und Austragungsort, die Form des Titels, die Initialen der Künstler und zuletzt das Land.",
+      "three": "Unter jedem Tipp zeigen drei Markierungen, wie nah du warst: Land, Jahr und Platz. Eine gefüllte Markierung stimmt, ein Ring ist nah dran, und Pfeile zeigen, wo die Lösung liegt.",
+      "markCountry": "Land: Die Nadel heißt gleiche Region.",
+      "markYear": "Jahr: Nah heißt höchstens 5 Jahre.",
+      "markPlace": "Platz: Nah heißt höchstens 3 Plätze im Finale.",
+      "markHit": "Eine gefüllte Markierung stimmt.",
+      "four": "Gleich beim ersten Tipp richtig: 12 Punkte, danach 10, 8, 7, 6 und 5. Deine Serie zählt jeden Tag, an dem du mindestens ein Rätsel beendest, gelöst oder nicht.",
+      "gotIt": "Verstanden",
+      "fits": "Ratlos? Ab Hinweis 5 (bei Leicht ab Hinweis 3) zeigt „Passt noch“ die Beiträge, die zu dem passen, was du schon weißt. Tippe einen an, um ihn zu raten.",
+      "years": "Jahre: Fülle die Anzeigetafel jedes Finales seit 1975 aus. Wähle eine Zeile, dann das Land, mit denselben Hinweisen und Punkten.",
+      "road": "Weg: alle Rätsel auf einem Weg, die leichtesten zuerst, in zehn Kapiteln von 1 Punkt bis 12 Punkte. Spiele 15 der 20 Rätsel einer Etappe, um die nächste zu öffnen."
+    },
+    "state": {
+      "loading": "Das heutige Rätsel wird geladen",
+      "error": "Das heutige Rätsel ließ sich nicht laden. Prüfe deine Verbindung und versuche es erneut.",
+      "retry": "Erneut versuchen",
+      "before": "Das erste Rätsel erscheint am {date}. Komm dann wieder."
+    },
+    "region": {
+      "nordics": "Nordeuropa",
+      "baltics": "das Baltikum",
+      "britishIsles": "die Britischen Inseln",
+      "westernEurope": "Westeuropa",
+      "germanSpeaking": "der deutschsprachige Raum",
+      "southernEurope": "Südeuropa",
+      "easternMediterranean": "der östliche Mittelmeerraum",
+      "balkans": "der Balkan",
+      "easternEurope": "Osteuropa",
+      "caucasus": "der Kaukasus",
+      "beyondEurope": "außerhalb Europas"
+    },
+    "levels": {
+      "easy": "Leicht",
+      "medium": "Mittel",
+      "hard": "Schwer",
+      "easyHint": "eine Top 10 seit 2010",
+      "mediumHint": "jeder Finalist seit 2000",
+      "hardHint": "jeder Finalist von 1975 bis 1999",
+      "hint": "{level}: {hint}",
+      "label": "Stufe"
+    },
+    "fits": {
+      "button": "{count, plural, one {# Beitrag passt noch} other {# Beiträge passen noch}}",
+      "note": "Die Beiträge, die zu Zeit, Region, Jahr und Land passen, die du schon kennst. Tippe einen an, um ihn zu raten.",
+      "locked": "„Passt noch“ ab Hinweis {clue}"
+    },
+    "boards": {
+      "tab": "Jahre",
+      "intro": "Fülle die Anzeigetafel jedes Finales seit 1975 aus, Zeile für Zeile. Plätze und Punkte stehen da, finde die Länder.",
+      "summary": "{done} von {total} Tafeln vollständig",
+      "decade": "Die {decade}er",
+      "tileProgress": "{done} von {rows}",
+      "tilePoints": "{points} Punkte",
+      "back": "Alle Jahre",
+      "title": "Eurovision {year}, {city}",
+      "progress": "{done} von {rows} gesetzt, {points, plural, one {# Punkt} other {# Punkte}}",
+      "question": "Wer wurde {place} mit {points, plural, one {# Punkt} other {# Punkten}}?",
+      "questionShared": "Wer teilte sich {place} mit {points, plural, one {# Punkt} other {# Punkten}}?",
+      "clue": {
+        "region": "Aus: {region}",
+        "name": {
+          "region": "die Region",
+          "running": "die Startnummer",
+          "title": "der Songtitel",
+          "initials": "die Initialen",
+          "artist": "die Künstler",
+          "song": "der Song"
+        },
+        "short": {
+          "region": "Region",
+          "running": "Startnr.",
+          "title": "Titel",
+          "initials": "Initialen",
+          "artist": "Künstler",
+          "song": "Song"
+        }
+      },
+      "found": "{country}: {points, plural, one {# Punkt} other {# Punkte}}",
+      "missed": "Es war {country}",
+      "notThese": "Nicht:",
+      "pick": "Wähle das Land für {points, plural, one {# Punkt} other {# Punkte}}",
+      "nextRow": "Nächste Zeile",
+      "complete": "Tafel vollständig",
+      "completeSummary": "{points} von {best} Punkten, {found} von {rows} gefunden"
+    },
+    "tabs": {
+      "today": "Heute",
+      "road": "Weg"
+    },
+    "road": {
+      "puzzles": "{done, number} <rest>von {total, number} Rätseln</rest>",
+      "reached": "{name} erreicht",
+      "count": "{done} von {total}",
+      "stage": "Etappe {n}",
+      "stageFull": "{total} von {total}, {points, plural, one {# Punkt} other {# Punkte}}",
+      "opensAt": "Öffnet bei {need} von {size} in Etappe {stage}",
+      "more": "{stages, plural, one {# weitere Etappe} other {# weitere Etappen}}, {tiles, plural, one {# Rätsel} other {# Rätsel}}",
+      "bonus": "Eurovision {year}",
+      "tile": "Rätsel {n}",
+      "tileDone": "Rätsel {n}, {points, plural, one {# Punkt} other {# Punkte}}",
+      "tileNext": "Rätsel {n}, als Nächstes",
+      "tileLocked": "Rätsel {n}, öffnet später",
+      "where": "{chapter}, Etappe {stage}",
+      "back": "Weg",
+      "next": "Nächstes Rätsel",
+      "missed": "Diesmal null Punkte",
+      "stageLine": "{stage}: {done} von {total}.",
+      "stageOpen": "Etappe {stage} ist offen.",
+      "stageOpensAt": "Etappe {stage} öffnet bei {need}.",
+      "ladder": "Kapitel",
+      "points": "{points, plural, one {# Punkt} other {# Punkte}}",
+      "chapterName": "{points, plural, one {# Punkt} other {# Punkte}}",
+      "chapters": {
+        "c1": "Sieger und Top 5, meist seit 2016",
+        "c2": "Top 5 der 2000er, Top 10 seit 2010, Sieger der 1990er",
+        "c3": "Das Mittelfeld seit 2016, die Top 5 der 1990er, die Sieger von 1975 bis 1989",
+        "c4": "Die Top 10 der 2000er, das Mittelfeld der 2010er",
+        "c5": "Die Top 5 von 1975 bis 1989, die hinteren Plätze seit 2016",
+        "c6": "Die Top 10 der 1990er, das Mittelfeld der 2000er",
+        "c7": "Die Top 10 von 1975 bis 1989, die hinteren Plätze von 2010 bis 2015",
+        "c8": "Das Mittelfeld der 1990er, die hinteren Plätze der 2000er",
+        "c9": "Das Mittelfeld von 1975 bis 1989, die hinteren Plätze der 2000er",
+        "c10": "Die hinteren Plätze von 1975 bis 1999"
+      }
+    }
   }
 }

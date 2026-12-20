@@ -134,3 +134,34 @@ export async function shareLink(
 
   return 'unsupported';
 }
+
+/**
+ * Shares text through the share sheet, or copies it where there is none
+ * (desktop browsers). Trivia's result.
+ */
+export async function shareText(text: string): Promise<ShareLinkResult> {
+  if (await isNativeShell()) {
+    return (await (await nativeShare()).shareTextNatively(text))
+      ? 'shared'
+      : 'cancelled';
+  }
+
+  // Phones' browsers have a share sheet; desktops copy instead.
+  if (navigator.canShare?.({ text })) {
+    try {
+      await navigator.share({ text });
+
+      return 'shared';
+    } catch (error) {
+      if ((error as Error)?.name === 'AbortError') return 'cancelled';
+      throw error;
+    }
+  }
+  if (navigator.clipboard) {
+    await navigator.clipboard.writeText(text);
+
+    return 'copied';
+  }
+
+  return 'unsupported';
+}

@@ -100,8 +100,10 @@ const PrivacyPolicy = () => (
       (including the images, videos, sounds and fonts you upload), graphics
       designs (including uploaded images), fonts in your font library, custom
       entries and their flags, calendar events (their name, date, flag or image
-      and linked contest) and the events you save, folders, quick-select pins
-      and the preferences you choose to sync to your account.
+      and linked contest) and the events you save, folders, quick-select pins,
+      your results in the daily Guess the entry puzzle (which puzzles you
+      played, your guesses and your points, for your streak) and the preferences
+      you choose to sync to your account.
     </p>
 
     <H3>Activity</H3>

@@ -36,9 +36,10 @@ export const SHARE_PARAM_KEYS = [
  * Share links the website and the apps open but that don't open the apps
  * from outside yet: a key joins `SHARE_PARAM_KEYS` (and the two app link
  * lists) with the next store build, since changing AndroidManifest.xml
- * changes the Android runtime fingerprint. Calendar events (`?event=`).
+ * changes the Android runtime fingerprint. Calendar events (`?event=`) and
+ * Trivia's daily puzzle (`?daily=1`, in the shared result).
  */
-export const WEB_ONLY_SHARE_PARAM_KEYS = ['event'] as const;
+export const WEB_ONLY_SHARE_PARAM_KEYS = ['event', 'daily'] as const;
 
 export type ShareParamKey =
   | (typeof SHARE_PARAM_KEYS)[number]

@@ -47,6 +47,8 @@ interface FramedModalProps<T extends string> {
   titleStart?: React.ReactNode;
   /** After the title (a Beta pill). */
   titleEnd?: React.ReactNode;
+  /** Icon buttons at the right, before × (help, stats). */
+  headerEnd?: React.ReactNode;
   tabs?: FramedModalTabs<T>;
   /**
    * With `tabs`: each tab's content. A tab mounts on its first visit and
@@ -89,6 +91,7 @@ function FramedModal<T extends string>({
   title,
   titleStart,
   titleEnd,
+  headerEnd,
   tabs,
   renderPanel,
   panelResetKey,
@@ -173,6 +176,7 @@ function FramedModal<T extends string>({
           titleId={titleId}
           titleStart={titleStart}
           titleEnd={titleEnd}
+          headerEnd={headerEnd}
           tabs={tabs}
           tabId={tabId}
           panelId={panelId}
@@ -214,6 +218,7 @@ interface FramedModalHeaderProps<T extends string> {
   titleId: string;
   titleStart?: React.ReactNode;
   titleEnd?: React.ReactNode;
+  headerEnd?: React.ReactNode;
   tabs?: FramedModalTabs<T>;
   tabId: (value: T) => string;
   panelId: (value: T) => string;
@@ -226,6 +231,7 @@ function FramedModalHeader<T extends string>({
   titleId,
   titleStart,
   titleEnd,
+  headerEnd,
   tabs,
   tabId,
   panelId,
@@ -273,6 +279,7 @@ function FramedModalHeader<T extends string>({
             panelId={panelId}
           />
         )}
+        {headerEnd && <div className="dp-frame-actions">{headerEnd}</div>}
         <button
           type="button"
           onClick={onClose}

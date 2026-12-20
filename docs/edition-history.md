@@ -89,6 +89,7 @@ Once the dataset has the new edition:
 1. `yarn import:history <dataset>/data`, then bump `HISTORY_DATA_VERSION`.
 2. Add the year to `HISTORY_YEARS`. Its contest card then offers Replay the real show.
 3. Run `npx vitest run src/data/history src/helpers/realShow.test.ts`.
+4. Rerun `yarn import:trivia` too: Trivia reads the same results (`docs/trivia.md` §5).
 
 A failing lineup check means the lineup file is wrong, or the dataset is: compare both with a second source before changing either. A failing ranking check on a round with tied entries means the rules changed. Read the year's tie-break rule before changing `tiebreak.ts`.
 

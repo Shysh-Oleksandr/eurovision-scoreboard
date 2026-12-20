@@ -39,8 +39,34 @@ export const getDB = async () => {
 };
 
 /**
+ * A value kept on this device in `appAssets` (a plain key → value store):
+ * the trivia data's offline copy (`src/trivia/triviaData.ts`). Resolves
+ * undefined when there's none or IndexedDB isn't available.
+ */
+export const readAppAsset = async <T>(key: string): Promise<T | undefined> => {
+  try {
+    const db = await getDB();
+
+    return (await db.get(ASSETS_STORE_NAME, key)) as T | undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/** Stores a value in `appAssets`; a failure (private mode, quota) is ignored. */
+export const writeAppAsset = async (key: string, value: unknown) => {
+  try {
+    const db = await getDB();
+
+    await db.put(ASSETS_STORE_NAME, value, key);
+  } catch {
+    // The copy is a convenience: without it the data loads from the network.
+  }
+};
+
+/**
  * Removes the image of the retired "custom background image" setting, which
- * lived under this key in `appAssets` (the store has no other use).
+ * lived under this key in `appAssets`.
  */
 export const deleteLegacyCustomBgImage = async () => {
   try {

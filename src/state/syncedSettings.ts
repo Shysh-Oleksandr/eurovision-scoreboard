@@ -10,6 +10,7 @@ import {
   rescaleOldSnowfallIntensity,
   resolveWinterEffectsMode,
 } from '@/components/effects/snow/season';
+import type { DailyProgress } from '@/trivia/daily/progress';
 
 /*
  * The slice of client state that round-trips to the user's account
@@ -109,6 +110,12 @@ export type UserPreferences = {
   settings?: SyncedSettings;
   presentation?: SyncedPresentation;
   confirmations?: ConfirmationPreferences;
+  /**
+   * Trivia's daily puzzle progress, in a section of its own: it's merged
+   * with the device's (`SyncTriviaProgress`), never replaced like the
+   * settings (docs/trivia.md §7).
+   */
+  trivia?: DailyProgress;
 };
 
 const pickKeys = <T extends object, K extends keyof T>(

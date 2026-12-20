@@ -160,6 +160,20 @@ export async function shareLinkNatively(
   }
 }
 
+/** Shares text. Resolves `false` when the user dismissed the sheet. */
+export async function shareTextNatively(text: string): Promise<boolean> {
+  const { Share } = await import('@capacitor/share');
+
+  try {
+    await Share.share({ text });
+
+    return true;
+  } catch (error) {
+    if (isCancel(error)) return false;
+    throw error;
+  }
+}
+
 /** File names end up in a path: no separators or reserved characters. */
 function safeFileName(name: string): string {
   return name.replace(/[/\\?%*:|"<>]+/g, '-').trim() || 'DouzePoints';

@@ -12,6 +12,7 @@ import CalendarRow from '@/calendar/components/CalendarRow';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useAuthStore } from '@/state/useAuthStore';
+import TriviaHost from '@/trivia/components/TriviaHost';
 
 /**
  * Phones: the small library icons sit before the titles while every title
@@ -89,6 +90,7 @@ const WidgetsSection = () => {
       </div>
       <CalendarRow />
       <CalendarHost />
+      <TriviaHost />
     </>
   );
 };

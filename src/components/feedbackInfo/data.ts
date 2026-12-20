@@ -413,6 +413,11 @@ const OLD_WHATS_NEW = [
 
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
+    date: '2026-12-20',
+    title:
+      '<list><item>Added Guess the entry, a daily Eurovision puzzle with three levels: Easy (a top 10 since 2010), Medium (any finalist since 2000) and Hard (1975 to 1999). Find each entry in six guesses: clues open one at a time, from the era and region to the year, the song title and the country, and each guess shows how close its country, year and place were. Find it in the setup, next to the Calendar</item><item>"Years" turns every final since 1975 into a scoreboard to complete: the places and points are there, and you find the countries row by row, with clues and points like the daily</item></list>',
+  },
+  {
     date: '2026-11-30',
     title:
       '<list><item>Replay the real show: watch any Eurovision since 2004 again with its real running orders and votes. Choose "Replay the real show" in the contest card’s ⋯ menu</item><item>What if…: replay a real final with some votes left out. Count only the juries or only the televote (from 2016), leave out the Rest of the World or any countries you choose. Find it in the contest card’s ⋯ menu and in the results</item><item>Added the real artists and songs of every edition. They show on the winner’s screen, in the running order, in the stats’ Votes tab and, if you turn on "Songs", in share images and Graphics scoreboards. Search the lineup by artist or song too</item><item>Give entries their own artists and songs for your contest, or make them up in one tap. Choose "Artists and songs" in the contest card’s ⋯ menu, "Artist and song" in a country’s menu, or "Songs" in the running order</item><item>With New songs, Next year gives every country a made-up artist and song</item></list>',
@@ -593,7 +598,16 @@ export const LATEST_UPDATE_KEY: string | null = WHATS_NEW[0]
 
 export const UPCOMING_FEATURES: UpdateItem[] = [
   {
-    approximateDates: { start: '2026-10-10', end: '2026-10-18' },
-    title: 'Graphics improvements',
+    approximateDates: { start: '2026-12-30', end: '2026-12-31' },
+    title:
+      'Simulate the full Eurovision season: national finals, internal selections, etc.',
+  },
+  {
+    approximateDates: { start: '2026-11-30', end: '2026-11-31' },
+    title: 'More trivia games',
+  },
+  {
+    approximateDates: { start: '2026-11-30', end: '2026-11-31' },
+    title: 'Eurovision library: a browseable dataset of all editions, entries, artists, songs, countries, etc.',
   },
 ];

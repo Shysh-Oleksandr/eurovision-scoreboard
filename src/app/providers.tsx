@@ -9,12 +9,14 @@ import EmailSignInHost from '@/components/auth/EmailSignInHost';
 import { ConfirmationProvider } from '@/components/common/ConfirmationProvider';
 import ReportDialogHost from '@/components/moderation/ReportDialogHost';
 import NextYearHost from '@/components/nextYear/NextYearHost';
+import { SyncTriviaProgress } from '@/components/SyncTriviaProgress';
 import { SyncUserPreferences } from '@/components/SyncUserPreferences';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <SyncUserPreferences />
+      <SyncTriviaProgress />
       <ConfirmationProvider>{children}</ConfirmationProvider>
       <ReportDialogHost />
       <EmailSignInHost />
