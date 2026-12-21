@@ -49,6 +49,7 @@ import { useConfirmation } from '@/hooks/useConfirmation';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { languageTag } from '@/i18n/catalog';
 import { makeItASeason, saveOpenSeasonContest } from '@/seasons/seasonActions';
+import { seasonErrorData } from '@/seasons/seasonApi';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -146,10 +147,10 @@ const ContestCard: React.FC<ContestCardProps> = ({
 
   // Inside a season the contest saves on its own (spec §3): no Save, no
   // "Unsaved changes", a quiet "Saved" naming the season instead.
-  const season = useSeasonStore((state) => state.season);
+  const seasonName = useSeasonStore((state) => state.season?.name ?? null);
   const seasonStatus = useSeasonStore((state) => state.status);
   const seasonSavedAt = useSeasonStore((state) => state.lastSavedAt);
-  const inSeason = !!season;
+  const inSeason = seasonName !== null;
   const [makingSeason, setMakingSeason] = useState(false);
 
   const onMakeItASeason = async () => {
@@ -161,12 +162,10 @@ const ContestCard: React.FC<ContestCardProps> = ({
         }),
       );
     } catch (error) {
-      const data = (
-        error as { response?: { data?: { code?: string; limit?: number } } }
-      )?.response?.data;
+      const data = seasonErrorData(error);
 
       toast.error(
-        data?.code === 'season_limit'
+        data.code === 'season_limit'
           ? t('seasons.make.limit', { limit: data.limit ?? 50 })
           : t('seasons.make.failed'),
       );
@@ -208,7 +207,7 @@ const ContestCard: React.FC<ContestCardProps> = ({
     ? { icon: <Globe className="size-[15px]" />, label: t('widgets.public') }
     : { icon: <Lock className="size-[15px]" />, label: t('widgets.private') };
   const seasonSavedLine = (() => {
-    if (!season) return null;
+    if (seasonName === null) return null;
     if (seasonStatus === 'conflict')
       return { accent: true, text: t('seasons.card.conflict') };
     if (seasonStatus === 'failed')
@@ -220,13 +219,13 @@ const ContestCard: React.FC<ContestCardProps> = ({
     )
       return {
         accent: false,
-        text: t('seasons.card.savedOnDevice', { season: season.name }),
+        text: t('seasons.card.savedOnDevice', { season: seasonName }),
       };
 
     return {
       accent: false,
       text: t('seasons.card.savedIn', {
-        season: season.name,
+        season: seasonName,
         time: new Date(seasonSavedAt).toLocaleTimeString(languageTag(locale), {
           hour: '2-digit',
           minute: '2-digit',

@@ -34,6 +34,7 @@ import {
   finalOf,
   mainOf,
   seasonFacts,
+  seasonLogo,
 } from '@/seasons/seasonFacts';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import type {
@@ -133,9 +134,7 @@ const SeasonHeader: React.FC<{ season: ContestSeason }> = ({ season }) => {
           finished: facts.finishedFinals,
           total: facts.finals,
         });
-  const logo = season.logoUrl
-    ? { logo: season.logoUrl, isExisting: false }
-    : getHostingCountryLogo(main?.hostingCountryCode ?? 'WW', true);
+  const logo = seasonLogo(season.logoUrl, main?.hostingCountryCode);
 
   return (
     <div

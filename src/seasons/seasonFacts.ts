@@ -6,6 +6,7 @@ import type {
 } from './types';
 
 import type { ContestSongs, EntrySongs } from '@/data/countries/entrySongs';
+import { getHostingCountryLogo } from '@/theme/hosting';
 
 /*
  * The plain facts the season's header, row, board and card show
@@ -20,11 +21,12 @@ export const finalOf = (
     ? season.contests.find((c) => c._id === country.contestId)
     : undefined;
 
-/** An entry is decided when it's the season's own choice or the real one. */
+/** An entry is decided when it's the season's own choice or a real one. */
 export const isDecided = (season: ContestSeason, country: SeasonCountry) =>
   country.selection !== 'withdrawn' &&
   (country.entrySource === 'season' ||
     country.entrySource === 'official' ||
+    country.entrySource === 'edition' ||
     (country.selection === 'national-final' &&
       !!finalOf(season, country)?.winner));
 
@@ -50,6 +52,16 @@ export const contestTitle = (contest: { name: string; year?: number }) =>
   contest.year && !contest.name.includes(String(contest.year))
     ? `${contest.name} ${contest.year}`
     : contest.name;
+
+/** The season's logo, else its main contest's host heart. */
+export const seasonLogo = (
+  logoUrl: string | undefined,
+  mainHostCode: string | undefined,
+  white2026 = false,
+) =>
+  logoUrl
+    ? { logo: logoUrl, isExisting: false }
+    : getHostingCountryLogo(mainHostCode ?? 'WW', true, white2026);
 
 /** The main contest's summary in the season. */
 export const mainOf = (season: ContestSeason) =>

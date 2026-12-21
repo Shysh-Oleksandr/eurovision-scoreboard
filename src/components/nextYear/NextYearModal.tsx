@@ -49,6 +49,8 @@ import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
 import { BaseCountry, CountryAssignmentGroup } from '@/models';
 import { playHaptic } from '@/native/haptics';
+import { leaveSeason } from '@/seasons/seasonActions';
+import { isSeasonOpen } from '@/seasons/seasonStore';
 import { useAllocationDrawStore } from '@/state/allocationDrawStore';
 import { useIsOffline } from '@/state/connectivityStore';
 import { keepEntrySongs, makeUpNextYearSongs } from '@/state/contestSongs';
@@ -532,6 +534,9 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
       const songs = newSongs
         ? await makeUpNextYearSongs(performers, oddsSeed)
         : keepEntrySongs(performers);
+
+      // Next year is a contest of its own: an open season is left, saved.
+      if (isSeasonOpen()) await leaveSeason();
 
       applyNextYear({
         plan,

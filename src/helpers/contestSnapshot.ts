@@ -529,6 +529,10 @@ export function buildContestSnapshotFromStores() {
         }
       : undefined;
 
+  const waitingForDraw = Object.entries(eventAssignments ?? {})
+    .filter(([, group]) => group === CountryAssignmentGroup.TO_BE_DRAWN)
+    .map(([code]) => code);
+
   const snapshot: any = {
     schemaVersion: 1,
     setup: {
@@ -558,6 +562,9 @@ export function buildContestSnapshotFromStores() {
         : {}),
       stages: setupStagesPayload,
       ...(allocationDraw ? { allocationDraw } : {}),
+      // The countries waiting for the draw: a pre-draw lineup (a season's
+      // 2027 main contest) keeps them across a save and a load.
+      ...(waitingForDraw.length > 0 ? { toBeDrawn: waitingForDraw } : {}),
       // Every override, not just the line-up's: one picked for a pool
       // country is part of the contest too.
       ...(Object.keys(countriesStore.entryOverrides).length > 0
@@ -768,9 +775,10 @@ export async function applyContestSnapshotToStores(
   // Apply custom entries if setup is enabled
   if (loadOptions.setup || loadOptions.simulation) {
     // The account's own entries stay; the entries another loaded contest
-    // brought along (a season's national finals: ADR 0002) go with it.
+    // brought along (a season's national finals: ADR 0002) go when this
+    // contest's setup replaces its setup.
     const existing = (countriesStore.customCountries || []).filter(
-      (c) => !c.isImported,
+      (c) => !loadOptions.setup || !c.isImported,
     );
 
     // Merge custom entries into local custom countries (portable)
@@ -1008,6 +1016,11 @@ export async function applyContestSnapshotToStores(
           assignments[code] = stage.id;
         }
       });
+    });
+    (snapshot.setup.toBeDrawn ?? []).forEach((code) => {
+      if (assignments[code] === CountryAssignmentGroup.NOT_PARTICIPATING) {
+        assignments[code] = CountryAssignmentGroup.TO_BE_DRAWN;
+      }
     });
 
     const simStagesById =

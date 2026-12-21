@@ -1,3 +1,5 @@
+import type { SeasonCountries } from '@/seasons/types';
+
 export interface ContestCreator {
   _id: string;
   username: string;
@@ -75,15 +77,7 @@ export interface ContestSeasonListing {
   isPublic: boolean;
   mainContestId: string;
   openContestId?: string;
-  countries: Record<
-    string,
-    {
-      selection: 'internal' | 'national-final' | 'withdrawn';
-      contestId?: string;
-      entry?: { artist?: string; song?: string };
-      entrySource: 'season' | 'official' | 'edition' | 'made-up';
-    }
-  >;
+  countries: SeasonCountries;
   updatedAt?: string;
   nationalFinals: Array<{
     _id: string;

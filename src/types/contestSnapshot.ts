@@ -98,6 +98,8 @@ export interface ContestSnapshot {
      */
     entrySongs?: Record<string, { artist?: string; song?: string } | null>;
     /** Allocation draw: rules that differ from official and what a draw left on each stage. */
+    /** Countries waiting for the allocation draw (assigned to no stage yet). */
+    toBeDrawn?: string[];
     allocationDraw?: {
       rules?: Record<string, unknown>;
       drawn?: Record<

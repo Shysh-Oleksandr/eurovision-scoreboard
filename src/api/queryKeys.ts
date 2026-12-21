@@ -227,6 +227,12 @@ export const queryKeys = {
   },
 
   // Moderation queue (admin only)
+  /** What lives on this device only (IndexedDB), never the account's. */
+  device: {
+    /** Seasons kept on this device (`src/seasons/seasonDevice.ts`). */
+    seasons: (openSeasonId: string | null) =>
+      ['device', 'seasons', openSeasonId] as const,
+  },
   moderation: {
     all: () => ['moderation'] as const,
     reports: (params: { status: 'open' | 'resolved'; page: number }) =>

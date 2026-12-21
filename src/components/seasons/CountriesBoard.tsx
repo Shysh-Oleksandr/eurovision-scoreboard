@@ -11,7 +11,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 
 import SeasonDialog from './SeasonDialog';
 import { openAddNationalFinal, useSeasonUiStore } from './seasonUiStore';
@@ -46,6 +46,7 @@ import {
   setCountryWithdrawn,
   switchToSeasonContest,
 } from '@/seasons/seasonActions';
+import { snapshotLineupCodes } from '@/seasons/seasonCountries';
 import {
   contestTitle,
   finalOf,
@@ -71,8 +72,7 @@ const songText = (song?: EntrySong) =>
   [song?.artist, song?.song].filter(Boolean).join(' – ');
 
 /** The countries in the main contest's own order, withdrawn ones last. */
-const orderedCodes = (season: ContestSeason, mainOpen: boolean) => {
-  const lineup = mainOpen ? currentLineupCodes() : [];
+const orderedCodes = (season: ContestSeason, lineup: string[]) => {
   const all = Object.keys(season.countries);
   const ordered = [
     ...lineup.filter((code) => season.countries[code]),
@@ -131,7 +131,25 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
       ) as Record<string, EntrySong>,
     [official.data],
   );
-  const codes = orderedCodes(season, mainOpen);
+  // The main contest's order: live when it's open, else its saved lineup.
+  const [savedLineup, setSavedLineup] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (mainOpen) return;
+    let alive = true;
+
+    void seasonContestSnapshot(season.mainContestId).then((snapshot) => {
+      if (alive && snapshot) setSavedLineup(snapshotLineupCodes(snapshot));
+    });
+
+    return () => {
+      alive = false;
+    };
+  }, [mainOpen, season.mainContestId]);
+  const codes = orderedCodes(
+    season,
+    mainOpen ? currentLineupCodes() : savedLineup,
+  );
   const facts = seasonFacts(season);
 
   const kindOf = (country: SeasonCountry): Tab =>

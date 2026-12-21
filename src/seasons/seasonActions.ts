@@ -323,10 +323,15 @@ export const saveOpenSeasonContest = async ({
   };
 
   if (role === 'main') {
-    const countries = absorbMainContestSongs(
-      reconcileCountries(season.countries, currentLineupCodes(snapshot)),
-      meta.year ?? season.year,
+    const lineup = reconcileCountries(
+      season.countries,
+      currentLineupCodes(snapshot),
     );
+    // A finished main contest keeps the songs it ran with; the season's
+    // newer entries wait for Run it again (spec §4).
+    const countries = contestHasResult(season, openContestId)
+      ? lineup
+      : absorbMainContestSongs(lineup, meta.year ?? season.year);
 
     if (countries !== season.countries) {
       next = { ...next, countries };
@@ -573,9 +578,6 @@ export const switchToSeasonContest = async (id: string) => {
 /* Getting in, coming back, leaving                                   */
 /* ------------------------------------------------------------------ */
 
-export const defaultSeasonName = (contestName: string, year: number) =>
-  `${contestName} ${year}`;
-
 /**
  * Make it a season (spec §4): the open contest becomes the main contest. A
  * saved contest of the fan's turns into it in place (same card, results,
@@ -632,9 +634,11 @@ const makeItASeasonNow = async (name: string): Promise<ContestSeason> => {
         seasonRole: 'main',
       } as Contest);
     } else {
-      const { data } = await api.get(`/contests/${season.mainContestId}`);
-
-      useGeneralStore.getState().setActiveContest(data as Contest);
+      useGeneralStore
+        .getState()
+        .setActiveContest(
+          await seasonApi.getContestRecord(season.mainContestId),
+        );
     }
     queryClient.invalidateQueries({ queryKey: queryKeys.user.contests() });
   } else {
@@ -683,8 +687,11 @@ const makeItASeasonNow = async (name: string): Promise<ContestSeason> => {
     conflict: null,
   });
 
-  // Every country already has a song: the main contest shows them now.
-  applySeasonSongsToOpenMain(countries, year);
+  // Every country already has a song: the main contest shows them now,
+  // unless it already has a result (its results stay the same).
+  if (!useScoreboardStore.getState().winnerCountry) {
+    applySeasonSongsToOpenMain(countries, year);
+  }
   await saveOpenSeasonContest();
 
   return season;
@@ -920,6 +927,17 @@ export const setCountryWithdrawn = async (code: string, withdrawn: boolean) => {
   const main = await idbSeasonDevice.getContest(season.mainContestId);
 
   if (!main) return;
+  const waiting = main.snapshot.setup.toBeDrawn ?? [];
+
+  if (withdrawn && waiting.includes(code)) {
+    withdrawnFrom.set(code, CountryAssignmentGroup.TO_BE_DRAWN);
+  }
+  const toBeDrawn = withdrawn
+    ? waiting.filter((c) => c !== code)
+    : withdrawnFrom.get(code) === CountryAssignmentGroup.TO_BE_DRAWN &&
+      !waiting.includes(code)
+    ? [...waiting, code]
+    : waiting;
   const stages = main.snapshot.setup.stages.map((stage) => {
     if (withdrawn) {
       if (stage.participants.includes(code)) withdrawnFrom.set(code, stage.id);
@@ -940,7 +958,11 @@ export const setCountryWithdrawn = async (code: string, withdrawn: boolean) => {
     ...main,
     snapshot: {
       ...main.snapshot,
-      setup: { ...main.snapshot.setup, stages },
+      setup: {
+        ...main.snapshot.setup,
+        stages,
+        ...(toBeDrawn.length > 0 ? { toBeDrawn } : { toBeDrawn: undefined }),
+      },
     } as ContestSnapshot,
   });
   if (!isLocalId(season._id)) scheduleSeasonFlush();
@@ -1094,6 +1116,18 @@ export const deleteSeason = (seasonId: string, keepMain: boolean) =>
   whileLoading(() => deleteSeasonNow(seasonId, keepMain));
 
 const deleteSeasonNow = async (seasonId: string, keepMain: boolean) => {
+  const openBefore = get().season?._id === seasonId ? get() : null;
+
+  // A device season's main contest lives only in its device copy: kept, it
+  // has to be the contest on screen before the copies go.
+  if (
+    keepMain &&
+    isLocalId(seasonId) &&
+    openBefore?.season &&
+    openBefore.openContestId !== openBefore.season.mainContestId
+  ) {
+    await switchToSeasonContest(openBefore.season.mainContestId);
+  }
   const open = get().season?._id === seasonId ? get() : null;
   const deviceContests = await idbSeasonDevice.listContests(seasonId);
 
@@ -1126,7 +1160,7 @@ const deleteSeasonNow = async (seasonId: string, keepMain: boolean) => {
       } as Contest);
     }
   }
-  queryClient.invalidateQueries({ queryKey: ['user', 'seasons'] });
+  queryClient.invalidateQueries({ queryKey: queryKeys.user.seasons() });
 };
 
 /** The fan's answer to "This season changed on another device". */
@@ -1141,8 +1175,11 @@ export const resolveSeasonConflict = async (choice: 'newer' | 'mine') => {
 
     await applyNewer(conflict, newer);
   }
-  set({ conflict: null, status: 'saved' });
-  void flushSeasonNow();
+  // Another contest may be waiting for the same answer.
+  const next = seasonSync.pendingConflicts()[0] ?? null;
+
+  set({ conflict: next, status: next ? 'conflict' : 'saved' });
+  if (!next) void flushSeasonNow();
 };
 
 const applyNewer = async (
@@ -1180,9 +1217,9 @@ const applyNewer = async (
     if (openContestId === newer.id) {
       await applySeasonContest(next, newer, null);
       if (signedIn() && !isLocalId(newer.id)) {
-        const { data } = await api.get(`/contests/${newer.id}`);
-
-        useGeneralStore.getState().setActiveContest(data as Contest);
+        useGeneralStore
+          .getState()
+          .setActiveContest(await seasonApi.getContestRecord(newer.id));
       }
     }
   }
@@ -1212,9 +1249,9 @@ const uploadDeviceSeasonsNow = async () => {
       });
       if (contestId) {
         try {
-          const { data } = await api.get(`/contests/${contestId}`);
-
-          useGeneralStore.getState().setActiveContest(data as Contest);
+          useGeneralStore
+            .getState()
+            .setActiveContest(await seasonApi.getContestRecord(contestId));
           markContestSetupClean();
         } catch {
           // Its card shows "Saved" from the device until the next load.
@@ -1224,7 +1261,7 @@ const uploadDeviceSeasonsNow = async () => {
   }
   if (result.uploaded > 0) {
     queryClient.invalidateQueries({ queryKey: queryKeys.user.contests() });
-    queryClient.invalidateQueries({ queryKey: ['user', 'seasons'] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.user.seasons() });
   }
 
   return result;

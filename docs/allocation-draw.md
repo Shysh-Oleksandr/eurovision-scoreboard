@@ -12,9 +12,11 @@ handoff lives in `currentTask/design_handoff_allocation_draw/`.
 
 - **Waiting countries** are ordinary participants assigned to
   `CountryAssignmentGroup.TO_BE_DRAWN` in `eventAssignments`. They count as
-  participants (`getContestParticipants`), have no stage, and are never part of
-  a saved snapshot (a contest cannot start with countries waiting:
-  `validateEventSetup` refuses and the footer CTA becomes "Go to the draw").
+  participants (`getContestParticipants`) and have no stage. A saved snapshot
+  keeps them as `setup.toBeDrawn` (a season's pre-draw main contest is saved
+  and loaded on every switch), but a contest cannot start with countries
+  waiting: `validateEventSetup` refuses and the footer CTA becomes "Go to
+  the draw".
   Lineup list id: `group:TO_BE_DRAWN` (`listIds.ts`), drop zone id the same.
 - **Draw state** is `useAllocationDrawStore` (`src/state/allocationDrawStore.ts`,
   persisted as `allocation-draw-storage`): `enabled` (draw mode), `waitingFrom`

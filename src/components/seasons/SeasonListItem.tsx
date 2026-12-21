@@ -14,11 +14,10 @@ import { getFlagPath } from '@/helpers/getFlagPath';
 import { toast } from '@/helpers/toast';
 import { languageTag } from '@/i18n/catalog';
 import { openSeasonById } from '@/seasons/seasonActions';
-import { contestTitle } from '@/seasons/seasonFacts';
+import { contestTitle, seasonLogo } from '@/seasons/seasonFacts';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
-import { getHostingCountryLogo } from '@/theme/hosting';
 import type { Contest, ContestSeasonListing } from '@/types/contest';
 
 /**
@@ -49,12 +48,14 @@ const SeasonListItem: React.FC<{
     (c) =>
       c.entrySource === 'season' ||
       c.entrySource === 'official' ||
+      c.entrySource === 'edition' ||
       (c.selection === 'national-final' &&
         !!season.nationalFinals.find((f) => f._id === c.contestId)?.winner),
   ).length;
-  const { logo, isExisting } = season.logoUrl
-    ? { logo: season.logoUrl, isExisting: false }
-    : getHostingCountryLogo(contest.hostingCountryCode, true);
+  const { logo, isExisting } = seasonLogo(
+    season.logoUrl,
+    contest.hostingCountryCode,
+  );
   const when = new Date(
     season.updatedAt ?? contest.updatedAt,
   ).toLocaleDateString(languageTag(locale), { month: 'short', day: 'numeric' });
@@ -77,7 +78,12 @@ const SeasonListItem: React.FC<{
   };
 
   const rows = [
-    { _id: contest._id, name: contestTitle(contest), state: mainState, main: true },
+    {
+      _id: contest._id,
+      name: contestTitle(contest),
+      state: mainState,
+      main: true,
+    },
     ...season.nationalFinals.map((f) => ({
       _id: f._id,
       name: f.name,

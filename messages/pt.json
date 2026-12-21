@@ -4098,7 +4098,9 @@
       "hideContests": "Hide its contests",
       "open": "Open",
       "mainContest": "Main contest",
-      "onDevice": "On this device"
+      "onDevice": "On this device",
+      "newSeason": "New season",
+      "newSeasonHint": "Makes the contest on screen a season's main contest"
     },
     "delete": {
       "title": "Delete the {season}?",

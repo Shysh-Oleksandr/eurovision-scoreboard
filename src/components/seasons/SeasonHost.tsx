@@ -17,12 +17,8 @@ import {
   uploadDeviceSeasons,
 } from '@/seasons/seasonActions';
 import { createSeasonAutosave } from '@/seasons/seasonAutosave';
-import {
-  clearAccountSeasonsFromDevice,
-  idbSeasonDevice,
-} from '@/seasons/seasonDevice';
+import { idbSeasonDevice } from '@/seasons/seasonDevice';
 import { isOpenSeasonContest, useSeasonStore } from '@/seasons/seasonStore';
-import { isLocalId } from '@/seasons/types';
 import { onReconnect } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -36,7 +32,6 @@ import { useAuthStore } from '@/state/useAuthStore';
  *   seconds after a setup edit (`seasonAutosave.ts`).
  * - Sends what's pending on reconnect; after sign-in, uploads the device's
  *   seasons ("2 seasons saved to your account").
- * - On logout, the account's seasons leave the device; device seasons stay.
  * - Asks "This season changed on another device" when a save was stale.
  */
 const SeasonHost: React.FC = () => {
@@ -93,7 +88,7 @@ const SeasonHost: React.FC = () => {
     }
   };
 
-  // Sign-in uploads the device's seasons; logout takes the account's off it.
+  // Sign-in uploads the device's seasons (logout: `clearSignedInState`).
   useEffect(() => {
     const had = hadUserRef.current;
 
@@ -105,11 +100,6 @@ const SeasonHost: React.FC = () => {
     }
     if (!had && user) {
       void uploadAndSay();
-    } else if (had && !user) {
-      const open = useSeasonStore.getState().season;
-
-      if (open && !isLocalId(open._id)) void leaveSeason({ save: false });
-      void clearAccountSeasonsFromDevice();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
@@ -198,6 +188,7 @@ const SeasonHost: React.FC = () => {
       quiet={{
         label: t('conflict.keepMine'),
         onClick: () => void choose('mine'),
+        disabled: !!resolving,
       }}
       cta={{
         label: t('conflict.loadNewer'),

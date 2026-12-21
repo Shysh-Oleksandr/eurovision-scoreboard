@@ -71,6 +71,22 @@ export const useSeasonStore = create<SeasonStoreState>()(
   ),
 );
 
+/** Logout: an open season of the account's closes (a device season stays open). */
+export const closeAccountSeason = () => {
+  const { season } = useSeasonStore.getState();
+
+  if (season && !season._id.startsWith('local-')) {
+    useSeasonStore.setState({
+      season: null,
+      seasonId: null,
+      openContestId: null,
+      mainSongs: null,
+      status: 'saved',
+      conflict: null,
+    });
+  }
+};
+
 /** The season open now, outside React. */
 export const openSeason = () => useSeasonStore.getState().season;
 

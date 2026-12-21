@@ -1,4 +1,4 @@
-import { ChartColumn, Save } from 'lucide-react';
+import { ChartColumn, Layers, Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 
@@ -40,6 +40,9 @@ import UserResourceGroupModal from '@/components/setup/UserResourceGroupModal';
 import { toast } from '@/helpers/toast';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useQueryView } from '@/hooks/useQueryView';
+import { makeItASeason } from '@/seasons/seasonActions';
+import { seasonErrorData } from '@/seasons/seasonApi';
+import { useSeasonStore } from '@/seasons/seasonStore';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -139,6 +142,7 @@ const UserContests: React.FC<UserContestsProps> = ({
 
   const { mutateAsync: deleteContest } = useDeleteContestMutation();
   const { handleLike, handleSave } = usePublicContestActions();
+  const inSeason = useSeasonStore((state) => !!state.season);
 
   // The contest in use heads Yours while the list shows everything from the top.
   const inUse =
@@ -223,6 +227,27 @@ const UserContests: React.FC<UserContestsProps> = ({
         }
       />
     );
+
+  const onNewSeason = async () => {
+    const { contestName, contestYear } = useGeneralStore.getState().settings;
+
+    try {
+      useGeneralStore.getState().setIsContestsModalOpen(false);
+      await makeItASeason(
+        t('seasons.defaultName', {
+          contest: `${contestName} ${contestYear}`.trim(),
+        }),
+      );
+    } catch (error) {
+      const data = seasonErrorData(error);
+
+      toast.error(
+        data.code === 'season_limit'
+          ? t('seasons.make.limit', { limit: data.limit ?? 50 })
+          : t('seasons.make.failed'),
+      );
+    }
+  };
 
   const saveCurrent = {
     label: t('widgets.contests.saveCurrentContest'),
@@ -349,11 +374,22 @@ const UserContests: React.FC<UserContestsProps> = ({
             }
             trailing={
               isYours && (
-                <LibraryLink
-                  icon={<ChartColumn className="size-4" aria-hidden="true" />}
-                  label={t('widgets.contests.entryStats.pickerTitle')}
-                  onClick={() => setMyLeaderboardOpen(true)}
-                />
+                <span className="flex items-center gap-4">
+                  {/* Contests → New season (spec §4): the contest on screen
+                      becomes a new season's main contest. */}
+                  {!inSeason && (
+                    <LibraryLink
+                      icon={<Layers className="size-4" aria-hidden="true" />}
+                      label={t('seasons.library.newSeason')}
+                      onClick={() => void onNewSeason()}
+                    />
+                  )}
+                  <LibraryLink
+                    icon={<ChartColumn className="size-4" aria-hidden="true" />}
+                    label={t('widgets.contests.entryStats.pickerTitle')}
+                    onClick={() => setMyLeaderboardOpen(true)}
+                  />
+                </span>
               )
             }
           />

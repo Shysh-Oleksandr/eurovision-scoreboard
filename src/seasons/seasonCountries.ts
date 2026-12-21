@@ -32,6 +32,9 @@ export const snapshotLineupCodes = (snapshot: ContestSnapshot): string[] => {
         if (!codes.includes(code)) codes.push(code);
       }),
     );
+  (snapshot.setup?.toBeDrawn ?? []).forEach((code) => {
+    if (!codes.includes(code)) codes.push(code);
+  });
 
   return codes;
 };

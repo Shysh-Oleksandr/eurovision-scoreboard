@@ -16,16 +16,17 @@ interface SeasonDialogProps {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   children?: React.ReactNode;
-  quiet?: { label: string; onClick: () => void; danger?: boolean };
+  quiet?: {
+    label: string;
+    onClick: () => void;
+    disabled?: boolean;
+  };
   cta: {
     label: string;
     onClick: () => void;
     disabled?: boolean;
     isLoading?: boolean;
-    danger?: boolean;
   };
-  /** A line under the body (an error). */
-  footnote?: React.ReactNode;
 }
 
 const SeasonDialog: React.FC<SeasonDialogProps> = ({
@@ -36,7 +37,6 @@ const SeasonDialog: React.FC<SeasonDialogProps> = ({
   children,
   quiet,
   cta,
-  footnote,
 }) => {
   const titleId = useId();
 
@@ -56,10 +56,9 @@ const SeasonDialog: React.FC<SeasonDialogProps> = ({
             <Button
               variant="surface"
               size="lg"
-              className={`dp-act--quiet px-[18px] ${
-                quiet.danger ? 'dp-act--danger' : ''
-              }`}
+              className="dp-act--quiet px-[18px]"
               onClick={quiet.onClick}
+              disabled={quiet.disabled}
             >
               {quiet.label}
             </Button>
@@ -92,11 +91,6 @@ const SeasonDialog: React.FC<SeasonDialogProps> = ({
           </p>
         )}
         {children && <div className="mt-3.5">{children}</div>}
-        {footnote && (
-          <p className="mt-3 text-[12.5px] font-semibold text-white/75">
-            {footnote}
-          </p>
-        )}
       </div>
     </Modal>
   );

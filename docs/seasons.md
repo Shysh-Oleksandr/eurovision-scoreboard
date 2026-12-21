@@ -49,7 +49,11 @@ is the working notes; issue 24 turns it into the full doc.
   and the stats backfill. `GET /contests/me` lists only main contests,
   each with `season` (the record and its finals' summaries).
 - National finals are always private; their PATCH ignores `isPublic`. The
-  main contest keeps its own visibility (links stay when made in place).
+  main contest keeps its own visibility (links stay when made in place): a
+  deliberate exception to "visibility belongs to the season" until public
+  seasons (Phase 4).
+- Likes and saves don't move a contest's `updatedAt` (`timestamps: false`),
+  or a liked public main contest would read as changed on another device.
 - **Limits**: 50 seasons per account (403 `season_limit`, `SEASON_LIMIT`),
   60 national finals per season (403 `national_final_limit`,
   `SEASON_NATIONAL_FINAL_LIMIT`).
@@ -68,7 +72,8 @@ is the working notes; issue 24 turns it into the full doc.
   before, each with the `baseUpdatedAt` it last saw; a save made during a
   flush goes in another round right after. Offline: nothing is lost, the
   next flush (on reconnect) sends it. A 409 becomes a conflict the fan
-  answers in "This season changed on another device" (`SeasonHost`):
+  answers in "This season changed on another device" (`SeasonHost`, one
+  conflict after another: `pendingConflicts`):
   **Keep this one** saves over the newer version, **Load the newer one**
   replaces the device copy (and the board, if it's the open contest).
   Device seasons never sync piece by piece: `uploadDeviceSeasons` sends each
@@ -79,9 +84,13 @@ is the working notes; issue 24 turns it into the full doc.
   (compared by `computeCurrentSetupFingerprint` with the last saved one);
   never on a vote. Switching contests always saves the open one first.
   Loads the season does itself are ignored (`isSeasonLoadInProgress`).
-- **Logout** removes the account's seasons from the device; device seasons
-  stay (`clearAccountSeasonsFromDevice`). `user.seasons` is a logout-cleared
-  query key.
+- **Logout** (`clearSignedInState`) removes the account's seasons from the
+  device and closes an open one; device seasons stay
+  (`clearAccountSeasonsFromDevice`, `closeAccountSeason`). `user.seasons` is
+  a logout-cleared query key.
+- **Waiting countries**: a pre-draw main contest (2027) keeps the countries
+  waiting for the draw in `setup.toBeDrawn`, so a switch doesn't withdraw
+  them; withdrawing one from the board edits that list too.
 - `seasonStore.ts` persists only the open season's id and contest id; a
   reload reopens the season from the device copy (`restoreOpenSeason`).
 
@@ -109,7 +118,9 @@ approved later is offered ("Real entry announced: … Use it") over made-up
 and edition songs only. `mainContestSongs` writes the entries to the main
 contest as its own songs (`contestSongs`), minus what the edition already
 sings and withdrawn countries. Songs typed in the main contest's own
-Artists and songs editor become the season's choice on its next save.
+Artists and songs editor become the season's choice on its next save
+(not once it has a result: its songs then stay as it ran with them). An
+"edition" song counts as decided (it's the real entry of that year).
 
 A national final's winner becomes its country's entry when the winner is
 decided (`saveOpenSeasonContest({ winnerDecided })`): the entry's name is
@@ -133,7 +144,7 @@ the winner. A finished main contest keeps its result: changed entries show
   and switches with no dialog.
 - **Picker**: its caption reads "Season" while one is open; seasons sit in
   its quick select (`season:<id>`, `useSeasonPickerItems`). Picking another
-  edition or loading another contest leaves the season, saved
+  edition, loading another contest or Next year leaves the season, saved
   (`leaveSeason`); loading a season's contest opens its season.
 - **Countries board** (`CountriesBoard`, FramedModal): tabs with counts,
   board rows in the main contest's order with what each sends and where
@@ -152,6 +163,8 @@ the winner. A finished main contest keeps its result: changed entries show
   country's televote with points × 4, the main contest's theme and jury
   points). Issue 22 adds the official format, the four generic formats and
   the rest.
+- **Contests → New season** (Yours' list line, while no season is open):
+  Make it a season for the contest on screen.
 - **Contests → Yours**: a season's main contest is shown as the season's
   card (`SeasonListItem`), with Open (where it was left), Show its contests
   and Delete the season (`DeleteSeasonDialog`, "Keep <main> as a regular

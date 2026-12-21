@@ -98,6 +98,9 @@ export const seasonApi = {
     id: string,
     body: ContestBody & { baseUpdatedAt?: string },
   ) => (await api.patch(`/contests/${id}`, body)).data as Contest,
+  /** A contest's own record (for `activeContest`). */
+  getContestRecord: async (id: string) =>
+    (await api.get(`/contests/${id}`)).data as Contest,
   getContest: async (id: string) => {
     const [contest, snapshot] = await Promise.all([
       api.get(`/contests/${id}`),
@@ -135,6 +138,13 @@ export const toContestSummary = (
   updatedAt: contest.updatedAt,
 });
 
+/** A season or contest error's body: `{ code, limit, updatedAt, … }`. */
+export const seasonErrorData = (
+  error: unknown,
+): { code?: string; limit?: number; updatedAt?: string } =>
+  (error as { response?: { data?: Record<string, never> } })?.response?.data ??
+  {};
+
 export type SeasonErrorKind = 'conflict' | 'limit' | 'network' | 'other';
 
 /** What went wrong with a season request, for the sync engine. */
@@ -158,5 +168,4 @@ export const seasonErrorKind = (error: unknown): SeasonErrorKind => {
 
 /** The newer version a 409 names. */
 export const conflictUpdatedAt = (error: unknown): string | undefined =>
-  (error as { response?: { data?: { updatedAt?: string } } })?.response?.data
-    ?.updatedAt;
+  seasonErrorData(error).updatedAt;

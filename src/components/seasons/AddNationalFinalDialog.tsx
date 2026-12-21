@@ -24,6 +24,7 @@ import {
   seasonContestCopy,
   switchToSeasonContest,
 } from '@/seasons/seasonActions';
+import { seasonErrorData } from '@/seasons/seasonApi';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import { getHostingCountryLogo } from '@/theme/hosting';
@@ -133,12 +134,10 @@ const AddNationalFinalDialog: React.FC = () => {
       close();
       await switchToSeasonContest(id);
     } catch (error) {
-      const data = (
-        error as { response?: { data?: { code?: string; limit?: number } } }
-      )?.response?.data;
+      const data = seasonErrorData(error);
 
       toast.error(
-        data?.code === 'national_final_limit'
+        data.code === 'national_final_limit'
           ? t('limit', { limit: data.limit ?? 60 })
           : t('failed'),
       );

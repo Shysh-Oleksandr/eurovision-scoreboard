@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { seasonApi } from './seasonApi';
 import { idbSeasonDevice } from './seasonDevice';
+import { seasonLogo } from './seasonFacts';
 import { useSeasonStore } from './seasonStore';
 import type { ContestSeason } from './types';
 
@@ -11,7 +12,6 @@ import { queryKeys } from '@/api/queryKeys';
 import type { PickerItem } from '@/components/setup/hub/picker/pickerItems';
 import { SEASON_PREFIX } from '@/components/setup/hub/picker/pickerItems';
 import { useAuthStore } from '@/state/useAuthStore';
-import { getHostingCountryLogo } from '@/theme/hosting';
 
 /** The account's seasons (signed in). */
 export const useMySeasonsQuery = (enabled = true) => {
@@ -31,7 +31,7 @@ export const useDeviceSeasonsQuery = () => {
   const openId = useSeasonStore((state) => state.seasonId);
 
   return useQuery({
-    queryKey: ['device', 'seasons', openId],
+    queryKey: queryKeys.device.seasons(openId),
     queryFn: async () =>
       (await idbSeasonDevice.listSeasons()).map((copy) => copy.season),
     staleTime: 0,
@@ -65,9 +65,10 @@ export const useSeasonPickerItems = (): PickerItem[] => {
         const main = season.contests.find(
           (c) => c._id === season.mainContestId,
         );
-        const { logo, isExisting } = season.logoUrl
-          ? { logo: season.logoUrl, isExisting: false }
-          : getHostingCountryLogo(main?.hostingCountryCode ?? 'WW', true);
+        const { logo, isExisting } = seasonLogo(
+          season.logoUrl,
+          main?.hostingCountryCode,
+        );
 
         return {
           value: `${SEASON_PREFIX}${season._id}`,

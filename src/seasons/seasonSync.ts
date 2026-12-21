@@ -1,6 +1,7 @@
 import {
   conflictUpdatedAt,
   contestBody,
+  seasonErrorData,
   seasonErrorKind,
   type SeasonApi,
 } from './seasonApi';
@@ -433,9 +434,7 @@ export function createSeasonSync({
       } catch (error) {
         result.keptOnDevice += 1;
         if (seasonErrorKind(error) === 'limit') {
-          result.limit = (
-            error as { response?: { data?: { limit?: number } } }
-          ).response?.data?.limit;
+          result.limit = seasonErrorData(error).limit;
           stopped = true;
         } else if (seasonErrorKind(error) === 'network') {
           stopped = true;
