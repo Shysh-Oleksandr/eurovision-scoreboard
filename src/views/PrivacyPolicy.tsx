@@ -12,7 +12,7 @@ import {
 } from './legal/LegalPage';
 
 const PrivacyPolicy = () => (
-  <LegalPage title="Privacy Policy" updated="November 18, 2026">
+  <LegalPage title="Privacy Policy" updated="December 21, 2026">
     <p>
       This policy explains what information DouzePoints collects when you use
       the website at <A href="https://douzepoints.app">douzepoints.app</A> and
@@ -102,8 +102,10 @@ const PrivacyPolicy = () => (
       entries and their flags, calendar events (their name, date, flag or image
       and linked contest) and the events you save, folders, quick-select pins,
       your results in the daily Guess the entry puzzle (which puzzles you
-      played, your guesses and your points, for your streak) and the preferences
-      you choose to sync to your account.
+      played, your guesses and your points, for your streak), the lineups and
+      entries you suggest for the national final library (kept until they are
+      reviewed, then with their outcome until you delete your account) and the
+      preferences you choose to sync to your account.
     </p>
 
     <H3>Activity</H3>
@@ -188,6 +190,11 @@ const PrivacyPolicy = () => (
         them) can be seen, used and remixed by anyone, including people without
         an account, and shared with links. Completed public contests also count
         towards the global leaderboard.
+      </li>
+      <li>
+        <Strong>Lineups and entries chosen as official</Strong> for the national
+        final library are copied and shown to everyone with your username as a
+        credit. Deleting your account removes the credit, not the copy.
       </li>
       <li>
         <Strong>Uploaded files</Strong> (images, videos, sounds and fonts) are

@@ -513,7 +513,13 @@
       "empty": "Nie ma jeszcze zgłoszeń. Najpierw dodaj kraje do konkursu.",
       "confirmCloseTitle": "Odrzucić zmiany?",
       "confirmCloseDescription": "Zmienieni wykonawcy i piosenki nie zostaną zapisani.",
-      "loadFailed": "Nie udało się wczytać nazw do wymyślania. Sprawdź połączenie i spróbuj ponownie."
+      "loadFailed": "Nie udało się wczytać nazw do wymyślania. Sprawdź połączenie i spróbuj ponownie.",
+      "officialEntry": "Oficjalny utwór",
+      "suggestFor": "Zaproponuj prawdziwy utwór: {country}",
+      "suggestTitle": "Zaproponuj prawdziwy utwór: {country}",
+      "suggestDescription": "{artist} – {song}. Jeśli zostanie wybrany, konkursy fanów z {year} pokażą tego wykonawcę i ten utwór dla kraju {country}, dopóki nie wpiszą własnych. Twój konkurs się nie zmienia.",
+      "suggestSent": "Zaproponowano prawdziwy utwór: {country}.",
+      "signInToSuggest": "Zaloguj się, by zaproponować prawdziwy utwór."
     },
     "customEntryGroupModal": {
       "createGroup": "Utwórz grupę",
@@ -3880,6 +3886,51 @@
         "c9": "Środek tabeli z lat 1975–1989, dół tabeli lat 2000.",
         "c10": "Dół tabeli z lat 1975–1999"
       }
+    }
+  },
+  "lineupLibrary": {
+    "picker": {
+      "tab": "Preselekcje",
+      "emptyTitle": "Nie ma jeszcze preselekcji",
+      "emptyHint": "Fani dodają je, budując prawdziwe składy. Zbuduj własny i zaproponuj go z menu ⋯ swojego konkursu.",
+      "year": "Rok",
+      "listLabel": "Preselekcje {year}",
+      "known": "na razie {count, plural, one {# utwór} few {# utwory} many {# utworów} other {# utworu}}",
+      "footnote": "Składy pochodzą od fanów i są sprawdzane, zanim się tu pojawią.",
+      "openFailed": "Nie udało się otworzyć tej preselekcji."
+    },
+    "suggest": {
+      "menuItem": "Zaproponuj jako prawdziwy skład",
+      "menuHint": "Fani mogliby zacząć od niego własną preselekcję",
+      "saveDialogHint": "Dla fanów, którzy chcą od niego zacząć. Twój konkurs się nie zmienia.",
+      "title": "Zaproponuj jako prawdziwy skład",
+      "facts": "{name}, {stages, plural, one {# koncert} few {# koncerty} many {# koncertów} other {# koncertu}}, {entries, plural, one {# utwór} few {# utwory} many {# utworów} other {# utworu}}",
+      "country": "Kraj",
+      "finalName": "Preselekcja",
+      "alreadyInLibrary": "Już w bibliotece",
+      "officialMatch": "Oficjalny skład, {entries, plural, one {# utwór} few {# utwory} many {# utworów} other {# utworu}}{credited, select, yes {, od @{by}} other {}}. Zaznacz, by zaproponować aktualizację",
+      "officialOther": "{name}: oficjalny skład",
+      "suggestedMatch": "{name}: propozycja{credited, select, yes { @{by}} other {}}, czeka na sprawdzenie",
+      "complete": "Kompletny",
+      "completeHint": "Znane są wszystkie utwory",
+      "announcing": "Wciąż ogłaszany",
+      "announcingHint": "Będą kolejne utwory",
+      "previewTitle": "Co zobaczą fani",
+      "previewMore": "i jeszcze {count} w {stages, plural, one {# koncercie} other {# koncertach}}",
+      "credit": "Skład od @{username}",
+      "consent": "Fani mogliby zacząć od tego składu własną preselekcję. Jeśli zostanie wybrany, kopia jego utworów, koncertów i głosujących stanie się oficjalnym składem, z twoim imieniem. Twoje głosy i twój konkurs pozostają twoje.",
+      "cta": "Zaproponuj",
+      "ctaUpdate": "Zaproponuj aktualizację",
+      "sent": "Zaproponowano. Karta twojego konkursu pokaże, czy został wybrany.",
+      "dailyLimit": "To już limit propozycji na dziś. Spróbuj jutro.",
+      "tooLarge": "Ten konkurs jest za duży, by go zaproponować.",
+      "failed": "Nie udało się wysłać propozycji. Spróbuj ponownie."
+    },
+    "status": {
+      "suggested": "zaproponowany jako prawdziwy skład",
+      "official": "wybrany jako oficjalny skład",
+      "another-chosen": "wybrano inny skład",
+      "not-chosen": "nie wybrany"
     }
   }
 }

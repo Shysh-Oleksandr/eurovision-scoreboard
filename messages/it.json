@@ -513,7 +513,13 @@
       "empty": "Ancora nessun partecipante. Aggiungi prima dei paesi al concorso.",
       "confirmCloseTitle": "Scartare le modifiche?",
       "confirmCloseDescription": "Gli artisti e le canzoni che hai cambiato non verranno salvati.",
-      "loadFailed": "Impossibile caricare i nomi da inventare. Controlla la connessione e riprova."
+      "loadFailed": "Impossibile caricare i nomi da inventare. Controlla la connessione e riprova.",
+      "officialEntry": "Brano ufficiale",
+      "suggestFor": "Proponi il vero brano di {country}",
+      "suggestTitle": "Proponi il vero brano di {country}",
+      "suggestDescription": "{artist} – {song}. Se viene scelto, i concorsi {year} dei fan mostrano questo artista e questo brano per {country} finché non scrivono i loro. Il tuo concorso non cambia.",
+      "suggestSent": "Proposto il vero brano di {country}.",
+      "signInToSuggest": "Accedi per proporre un brano reale."
     },
     "customEntryGroupModal": {
       "createGroup": "Crea Gruppo",
@@ -3880,6 +3886,51 @@
         "c9": "Il centro classifica dal 1975 al 1989, il fondo degli anni 2000",
         "c10": "Il fondo classifica dal 1975 al 1999"
       }
+    }
+  },
+  "lineupLibrary": {
+    "picker": {
+      "tab": "Selezioni nazionali",
+      "emptyTitle": "Ancora nessuna selezione nazionale",
+      "emptyHint": "I fan le aggiungono quando creano formazioni reali. Creane una e proponila dal menu ⋯ del tuo concorso.",
+      "year": "Anno",
+      "listLabel": "Selezioni nazionali {year}",
+      "known": "{count, plural, one {# brano} other {# brani}} finora",
+      "footnote": "Le formazioni arrivano dai fan e vengono controllate prima di comparire qui.",
+      "openFailed": "Impossibile aprire questa selezione nazionale."
+    },
+    "suggest": {
+      "menuItem": "Proponi come formazione reale",
+      "menuHint": "I fan potrebbero iniziare da qui la loro selezione nazionale",
+      "saveDialogHint": "Per i fan che vogliono partire da qui. Il tuo concorso resta com’è.",
+      "title": "Proponi come formazione reale",
+      "facts": "{name}, {stages, plural, one {# serata} other {# serate}}, {entries, plural, one {# brano} other {# brani}}",
+      "country": "Paese",
+      "finalName": "Selezione nazionale",
+      "alreadyInLibrary": "Già nella libreria",
+      "officialMatch": "Formazione ufficiale, {entries, plural, one {# brano} other {# brani}}{credited, select, yes {, di @{by}} other {}}. Spunta per proporre un aggiornamento",
+      "officialOther": "{name}: formazione ufficiale",
+      "suggestedMatch": "{name}: proposta{credited, select, yes { da @{by}} other {}}, in attesa di revisione",
+      "complete": "Completa",
+      "completeHint": "Tutti i brani sono noti",
+      "announcing": "Ancora in annuncio",
+      "announcingHint": "Arriveranno altri brani",
+      "previewTitle": "Cosa vedranno i fan",
+      "previewMore": "e altri {count} in {stages, plural, one {# serata} other {# serate}}",
+      "credit": "Formazione di @{username}",
+      "consent": "I fan potrebbero iniziare la loro selezione nazionale da questa formazione. Se viene scelta, una copia dei suoi brani, serate e votanti diventa la formazione ufficiale, con il tuo nome. I tuoi voti e il tuo concorso restano tuoi.",
+      "cta": "Proponi",
+      "ctaUpdate": "Proponi l’aggiornamento",
+      "sent": "Proposta inviata. La scheda del tuo concorso mostrerà se viene scelta.",
+      "dailyLimit": "Hai raggiunto il massimo di proposte per oggi. Riprova domani.",
+      "tooLarge": "Questo concorso è troppo grande per essere proposto.",
+      "failed": "La proposta non è andata a buon fine. Riprova."
+    },
+    "status": {
+      "suggested": "proposta come formazione reale",
+      "official": "scelta come formazione ufficiale",
+      "another-chosen": "è stata scelta un’altra formazione",
+      "not-chosen": "non scelta"
     }
   }
 }

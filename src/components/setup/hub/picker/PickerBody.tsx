@@ -94,6 +94,8 @@ type PickerBodyProps = {
   onPick: (item: PickerItem) => void;
   /** The heading that names the picker ("Contest"). */
   labelledBy: string;
+  /** The contest picker's National finals tab: its name and content. */
+  finalsTab?: { label: string; content: React.ReactNode };
 };
 
 /**
@@ -117,6 +119,7 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
       editions,
       onPick,
       labelledBy,
+      finalsTab,
     },
     ref,
   ) => {
@@ -298,7 +301,11 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
                 tabs={tabs.map((id) => ({
                   value: id,
                   label:
-                    id === 'pinned' ? (
+                    id === 'finals' ? (
+                      <span className="dp-pick-tab-text block truncate">
+                        {finalsTab?.label}
+                      </span>
+                    ) : id === 'pinned' ? (
                       <span className="flex min-w-0 items-center justify-center gap-1.5">
                         <PinIcon className="size-[15px] flex-none" />
                         <span className="dp-pick-tab-text dp-pick-quick-text truncate">
@@ -331,7 +338,9 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
               className="-mx-0.5 mt-2 overflow-y-auto overscroll-contain p-0.5"
               style={{ height: height + RING_ROOM * 2 }}
             >
-              {tab === 'pinned' ? (
+              {tab === 'finals' ? (
+                finalsTab?.content
+              ) : tab === 'pinned' ? (
                 <div
                   role="listbox"
                   aria-labelledby={tabId(tab)}

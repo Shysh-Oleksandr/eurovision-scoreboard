@@ -1,5 +1,12 @@
 'use client';
-import { ChevronDown, Dice5, Eraser, RotateCcw, Shuffle } from 'lucide-react';
+import {
+  ChevronDown,
+  Dice5,
+  Eraser,
+  RotateCcw,
+  Send,
+  Shuffle,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import React, {
   useCallback,
@@ -11,6 +18,11 @@ import React, {
 
 import { useShallow } from 'zustand/shallow';
 
+import {
+  lineupErrorCode,
+  suggestionErrorKey,
+  useSuggestEntryMutation,
+} from '@/api/lineupLibrary';
 import AnchoredMenu, {
   AnchoredMenuEntry,
 } from '@/components/common/AnchoredMenu';
@@ -27,6 +39,7 @@ import {
   EntrySong,
   entrySongFor,
   normalizeEntrySong,
+  sameEntrySong,
 } from '@/data/countries/entrySongs';
 import {
   loadSongPools,
@@ -35,12 +48,21 @@ import {
   takenKeys,
 } from '@/data/songGenerator/generator';
 import { toast } from '@/helpers/toast';
+import { useConfirmation } from '@/hooks/useConfirmation';
 import { useConfirmModalClose } from '@/hooks/useConfirmModalClose';
 import { BaseCountry, CountryAssignmentGroup } from '@/models';
 import { playHaptic } from '@/native/haptics';
+import { useIsOffline } from '@/state/connectivityStore';
 import { useCountriesStore } from '@/state/countriesStore';
+import { currentLineupSongs, useLineupSongs } from '@/state/editionSongs';
 import { useEntrySongsEditorStore } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
+import {
+  isOfficialEntrySong,
+  useOfficialEntriesStore,
+} from '@/state/officialEntriesStore';
+import { useAuthStore } from '@/state/useAuthStore';
+import { isCustomEntryCode } from '@/theme/hosting';
 
 interface Row {
   artist: string;
@@ -102,8 +124,15 @@ const EntrySongsModal: React.FC = () => {
       close: state.close,
     })),
   );
-  const lineupSongs = useCountriesStore((state) => state.lineupSongs);
+  const lineupSongs = useLineupSongs();
+  const official = useOfficialEntriesStore();
   const contestYear = useGeneralStore((state) => state.settings.contestYear);
+  const contestType = useGeneralStore((state) => state.settings.contestType);
+  const tSuggest = useTranslations('lineupLibrary.suggest');
+  const user = useAuthStore((state) => state.user);
+  const offline = useIsOffline();
+  const { confirm } = useConfirmation();
+  const suggestEntry = useSuggestEntryMutation();
 
   // The contest as it was when the editor opened: entries don't move while
   // their songs are typed.
@@ -134,7 +163,8 @@ const EntrySongsModal: React.FC = () => {
     [groups],
   );
   const [initial] = useState<Draft>(() => {
-    const { lineupSongs: lineup, contestSongs } = useCountriesStore.getState();
+    const { contestSongs } = useCountriesStore.getState();
+    const lineup = currentLineupSongs();
     const year = useGeneralStore.getState().settings.contestYear;
 
     return Object.fromEntries(
@@ -324,7 +354,7 @@ const EntrySongsModal: React.FC = () => {
 
     state.setContestSongs({
       ...kept,
-      ...diffContestSongs(wanted, state.lineupSongs, year),
+      ...diffContestSongs(wanted, currentLineupSongs(), year),
     });
     close();
   };
@@ -344,6 +374,46 @@ const EntrySongsModal: React.FC = () => {
         `[data-songs-index="${index + delta}"][data-songs-col="${column}"]`,
       )
       ?.focus();
+  };
+
+  // Offers a row's artist and song as the country's real entry for the year
+  // (the lineup library, ADR 0003). Only real countries, both fields typed.
+  const year = Number(contestYear);
+  // Official entries are Eurovision's: a JESC or Asia entry isn't one.
+  const canSuggestReal = contestType === 'esc';
+  const suggestReal = (country: { code: string; name: string }) => {
+    const row = normalizeEntrySong(draft[country.code]);
+
+    if (!row?.artist || !row.song || !year) return;
+    if (!user) {
+      toast.info(t('signInToSuggest'));
+
+      return;
+    }
+    confirm({
+      key: 'suggest-real-entry',
+      type: 'info',
+      title: t('suggestTitle', { country: country.name }),
+      description: t('suggestDescription', {
+        artist: row.artist,
+        song: row.song,
+        country: country.name,
+        year,
+      }),
+      onConfirm: async () => {
+        try {
+          await suggestEntry.mutateAsync({
+            countryCode: country.code,
+            year,
+            artist: row.artist as string,
+            song: row.song as string,
+          });
+          toast.success(t('suggestSent', { country: country.name }));
+        } catch (e) {
+          toast.error(tSuggest(suggestionErrorKey(lineupErrorCode(e))));
+        }
+      },
+    });
   };
 
   const menuItems: AnchoredMenuEntry[] = [
@@ -481,6 +551,17 @@ const EntrySongsModal: React.FC = () => {
                     index += 1;
                     const row = draft[country.code] ?? EMPTY_ROW;
                     const rowIndex = index;
+                    // The row still shows the year's official entry.
+                    const officialRow =
+                      isOfficialEntrySong(
+                        lineupSongs,
+                        official,
+                        country.code,
+                      ) &&
+                      sameEntrySong(
+                        normalizeEntrySong(row),
+                        official.songs[country.code],
+                      );
                     const field = (column: Column) => (
                       <input
                         type="text"
@@ -532,8 +613,15 @@ const EntrySongsModal: React.FC = () => {
                             country={country}
                             settings={flagSettings}
                           />
-                          <span className="min-w-0 truncate text-[14px] font-bold leading-[1.2]">
-                            {country.name}
+                          <span className="flex min-w-0 flex-col">
+                            <span className="truncate text-[14px] font-bold leading-[1.2]">
+                              {country.name}
+                            </span>
+                            {officialRow && (
+                              <span className="truncate text-[12px] font-semibold text-white/55">
+                                {t('officialEntry')}
+                              </span>
+                            )}
                           </span>
                         </div>
                         <div role="cell" className="dp-songs-artist">
@@ -542,17 +630,45 @@ const EntrySongsModal: React.FC = () => {
                         <div role="cell" className="dp-songs-song">
                           {field('song')}
                         </div>
-                        <button
-                          type="button"
-                          title={t('makeUpFor', { country: country.name })}
-                          aria-label={t('makeUpFor', {
-                            country: country.name,
-                          })}
-                          onClick={() => void makeUpOne(country.code)}
-                          className="dp-songs-dice dp-act grid size-[38px] place-items-center rounded-[10px]"
-                        >
-                          <Dice5 className="size-[18px]" aria-hidden="true" />
-                        </button>
+                        <div className="dp-songs-dice flex justify-end gap-1.5">
+                          {canSuggestReal &&
+                            !isCustomEntryCode(country.code) && (
+                              <button
+                                type="button"
+                                title={t('suggestFor', {
+                                  country: country.name,
+                                })}
+                                aria-label={t('suggestFor', {
+                                  country: country.name,
+                                })}
+                                disabled={
+                                  offline ||
+                                  !year ||
+                                  !isFull(row) ||
+                                  suggestEntry.isPending ||
+                                  officialRow
+                                }
+                                onClick={() => suggestReal(country)}
+                                className="dp-act grid size-[38px] place-items-center rounded-[10px] disabled:opacity-40"
+                              >
+                                <Send
+                                  className="size-[17px]"
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            )}
+                          <button
+                            type="button"
+                            title={t('makeUpFor', { country: country.name })}
+                            aria-label={t('makeUpFor', {
+                              country: country.name,
+                            })}
+                            onClick={() => void makeUpOne(country.code)}
+                            className="dp-act grid size-[38px] place-items-center rounded-[10px]"
+                          >
+                            <Dice5 className="size-[18px]" aria-hidden="true" />
+                          </button>
+                        </div>
                       </div>
                     );
                   })}

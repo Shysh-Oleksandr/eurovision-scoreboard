@@ -1,6 +1,7 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   act,
   cleanup,
@@ -48,7 +49,11 @@ const saveButton = () => screen.getByRole('button', { name: 'save' });
 
 const openEditor = () => {
   act(() => useEntrySongsEditorStore.getState().open());
-  render(<EntrySongsModal />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <EntrySongsModal />
+    </QueryClientProvider>,
+  );
 };
 
 describe('EntrySongsModal', () => {

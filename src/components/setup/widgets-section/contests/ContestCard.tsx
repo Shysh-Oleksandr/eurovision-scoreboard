@@ -14,6 +14,7 @@ import {
   Music,
   PencilLine,
   Users,
+  Send,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import React, { useMemo, useRef, useState } from 'react';
@@ -33,6 +34,8 @@ import AnchoredMenu, {
 } from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
 import { Tooltip } from '@/components/common/Tooltip';
+import LineupStatusText from '@/components/lineupLibrary/LineupStatusText';
+import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
 import DrawToggleButton, {
   useDrawToggle,
 } from '@/components/setup/allocation-draw/DrawToggleButton';
@@ -199,6 +202,23 @@ const ContestCard: React.FC<ContestCardProps> = ({
           disabled: offline,
           onClick: () => openSaveDialog('new'),
         },
+        // Offered to the national final library (ADR 0003).
+        {
+          label: t('lineupLibrary.suggest.menuItem'),
+          icon: <Send className="size-4" />,
+          description: offline
+            ? t('offline.needsConnection')
+            : t('lineupLibrary.suggest.menuHint'),
+          disabled: offline,
+          onClick: () =>
+            activeContest &&
+            openSuggestLineup({
+              contestId: activeContest._id,
+              name: activeContest.name,
+              year: activeContest.year,
+              hostingCountryCode: activeContest.hostingCountryCode,
+            }),
+        },
         // A countdown to the real show, with this contest as its lineup.
         {
           label: t('calendar.addEventFromContest'),
@@ -363,6 +383,9 @@ const ContestCard: React.FC<ContestCardProps> = ({
                       })}
                     </span>
                   )
+                )}
+                {ownsOpenContest && (
+                  <LineupStatusText contestId={activeContest?._id} />
                 )}
               </p>
             </div>

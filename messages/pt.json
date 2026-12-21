@@ -513,7 +513,13 @@
       "empty": "Ainda não há participantes. Adiciona primeiro países ao concurso.",
       "confirmCloseTitle": "Descartar as alterações?",
       "confirmCloseDescription": "Os artistas e canções que alteraste não serão guardados.",
-      "loadFailed": "Não foi possível carregar os nomes para inventar. Verifica a ligação e tenta de novo."
+      "loadFailed": "Não foi possível carregar os nomes para inventar. Verifica a ligação e tenta de novo.",
+      "officialEntry": "Canção oficial",
+      "suggestFor": "Propor a canção real de {country}",
+      "suggestTitle": "Propor a canção real de {country}",
+      "suggestDescription": "{artist} – {song}. Se for escolhida, os concursos {year} dos fãs mostram este artista e esta canção para {country} até escreverem os seus. O teu concurso não muda.",
+      "suggestSent": "Proposta a canção real de {country}.",
+      "signInToSuggest": "Inicia sessão para propor uma canção real."
     },
     "customEntryGroupModal": {
       "createGroup": "Criar Grupo",
@@ -3880,6 +3886,51 @@
         "c9": "O meio da tabela de 1975 a 1989, os últimos lugares dos anos 2000",
         "c10": "Os últimos lugares de 1975 a 1999"
       }
+    }
+  },
+  "lineupLibrary": {
+    "picker": {
+      "tab": "Seleções nacionais",
+      "emptyTitle": "Ainda não há seleções nacionais",
+      "emptyHint": "Os fãs adicionam-nas ao criar alinhamentos reais. Cria um e propõe-no no menu ⋯ do teu concurso.",
+      "year": "Ano",
+      "listLabel": "Seleções nacionais {year}",
+      "known": "{count, plural, one {# canção} other {# canções}} até agora",
+      "footnote": "Os alinhamentos vêm dos fãs e são verificados antes de aparecerem aqui.",
+      "openFailed": "Não foi possível abrir esta seleção nacional."
+    },
+    "suggest": {
+      "menuItem": "Propor como alinhamento real",
+      "menuHint": "Os fãs poderiam começar a sua própria seleção nacional a partir dele",
+      "saveDialogHint": "Para os fãs que queiram começar a partir dele. O teu concurso fica como está.",
+      "title": "Propor como alinhamento real",
+      "facts": "{name}, {stages, plural, one {# gala} other {# galas}}, {entries, plural, one {# canção} other {# canções}}",
+      "country": "País",
+      "finalName": "Seleção nacional",
+      "alreadyInLibrary": "Já está na biblioteca",
+      "officialMatch": "Alinhamento oficial, {entries, plural, one {# canção} other {# canções}}{credited, select, yes {, de @{by}} other {}}. Marca para propor uma atualização",
+      "officialOther": "{name}: alinhamento oficial",
+      "suggestedMatch": "{name}: proposto{credited, select, yes { por @{by}} other {}}, a aguardar verificação",
+      "complete": "Completo",
+      "completeHint": "Todas as canções são conhecidas",
+      "announcing": "Ainda em anúncio",
+      "announcingHint": "Vêm aí mais canções",
+      "previewTitle": "O que os fãs vão ver",
+      "previewMore": "e mais {count} em {stages, plural, one {# gala} other {# galas}}",
+      "credit": "Alinhamento de @{username}",
+      "consent": "Os fãs poderiam começar a sua própria seleção nacional a partir deste alinhamento. Se for escolhido, uma cópia das canções, galas e votantes torna-se o alinhamento oficial, com o teu nome. Os teus votos e o teu concurso continuam teus.",
+      "cta": "Propor",
+      "ctaUpdate": "Propor a atualização",
+      "sent": "Proposto. O cartão do teu concurso vai mostrar se for escolhido.",
+      "dailyLimit": "Chegaste ao máximo de propostas por dia. Tenta amanhã.",
+      "tooLarge": "Este concurso é grande demais para propor.",
+      "failed": "A proposta não foi enviada. Tenta de novo."
+    },
+    "status": {
+      "suggested": "proposto como alinhamento real",
+      "official": "escolhido como alinhamento oficial",
+      "another-chosen": "foi escolhido outro alinhamento",
+      "not-chosen": "não escolhido"
     }
   }
 }

@@ -513,7 +513,13 @@
       "empty": "Pas encore d’entrées. Ajoute d’abord des pays au concours.",
       "confirmCloseTitle": "Abandonner les modifications ?",
       "confirmCloseDescription": "Les artistes et chansons modifiés ne seront pas enregistrés.",
-      "loadFailed": "Impossible de charger les noms pour les inventer. Vérifie la connexion et réessaie."
+      "loadFailed": "Impossible de charger les noms pour les inventer. Vérifie la connexion et réessaie.",
+      "officialEntry": "Chanson officielle",
+      "suggestFor": "Proposer la vraie chanson de {country}",
+      "suggestTitle": "Proposer la vraie chanson de {country}",
+      "suggestDescription": "{artist} – {song}. Si elle est choisie, les concours {year} des fans affichent cet artiste et cette chanson pour {country} jusqu’à ce qu’ils saisissent les leurs. Ton concours ne change pas.",
+      "suggestSent": "Vraie chanson de {country} proposée.",
+      "signInToSuggest": "Connecte-toi pour proposer une vraie participation."
     },
     "customEntryGroupModal": {
       "createGroup": "Créer un groupe",
@@ -3880,6 +3886,51 @@
         "c9": "Le milieu du classement de 1975 à 1989, le bas des années 2000",
         "c10": "Le bas du classement de 1975 à 1999"
       }
+    }
+  },
+  "lineupLibrary": {
+    "picker": {
+      "tab": "Sélections nationales",
+      "emptyTitle": "Pas encore de sélection nationale",
+      "emptyHint": "Les fans les ajoutent en construisant de vraies listes. Construis-en une et propose-la depuis le menu ⋯ de ton concours.",
+      "year": "Année",
+      "listLabel": "Sélections nationales {year}",
+      "known": "{count, plural, one {# participant} other {# participants}} pour l’instant",
+      "footnote": "Les listes viennent des fans et sont vérifiées avant d’apparaître ici.",
+      "openFailed": "Impossible d’ouvrir cette sélection nationale."
+    },
+    "suggest": {
+      "menuItem": "Proposer comme vraie liste",
+      "menuHint": "Les fans pourraient lancer leur propre sélection nationale avec",
+      "saveDialogHint": "Pour les fans qui veulent partir de là. Ton concours reste tel quel.",
+      "title": "Proposer comme vraie liste",
+      "facts": "{name}, {stages, plural, one {# émission} other {# émissions}}, {entries, plural, one {# participant} other {# participants}}",
+      "country": "Pays",
+      "finalName": "Sélection nationale",
+      "alreadyInLibrary": "Déjà dans la bibliothèque",
+      "officialMatch": "Liste officielle, {entries, plural, one {# participant} other {# participants}}{credited, select, yes {, par @{by}} other {}}. Coche pour proposer une mise à jour",
+      "officialOther": "{name} : liste officielle",
+      "suggestedMatch": "{name} : proposée{credited, select, yes { par @{by}} other {}}, en attente de vérification",
+      "complete": "Complète",
+      "completeHint": "Tous les participants sont connus",
+      "announcing": "En cours d’annonce",
+      "announcingHint": "D’autres participants arrivent",
+      "previewTitle": "Ce que verront les fans",
+      "previewMore": "et {count} de plus dans {stages, plural, one {# émission} other {# émissions}}",
+      "credit": "Liste de @{username}",
+      "consent": "Les fans pourraient lancer leur propre sélection nationale avec cette liste. Si elle est choisie, une copie de ses participants, émissions et votants devient la liste officielle, avec ton nom. Tes votes et ton concours restent à toi.",
+      "cta": "Proposer",
+      "ctaUpdate": "Proposer la mise à jour",
+      "sent": "Proposée. La carte de ton concours indiquera si elle est choisie.",
+      "dailyLimit": "C’est le maximum de propositions pour une journée. Réessaie demain.",
+      "tooLarge": "Ce concours est trop grand pour être proposé.",
+      "failed": "La proposition n’est pas passée. Réessaie."
+    },
+    "status": {
+      "suggested": "proposée comme vraie liste",
+      "official": "choisie comme liste officielle",
+      "another-chosen": "une autre liste a été choisie",
+      "not-chosen": "non retenue"
     }
   }
 }

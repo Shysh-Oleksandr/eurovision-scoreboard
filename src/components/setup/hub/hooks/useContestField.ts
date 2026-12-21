@@ -1,11 +1,12 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 
-import { PickerItem } from '../picker/pickerItems';
+import { NATIONAL_FINAL_PREFIX, PickerItem } from '../picker/pickerItems';
 
 import { api } from '@/api/client';
 import { useQuickSelectContestsQuery } from '@/api/quickSelect';
 import { Option } from '@/components/common/customSelect/CustomSelect';
+import { useOpenOfficialLineup } from '@/components/lineupLibrary/useOpenOfficialLineup';
 import { Year } from '@/config';
 import {
   CONTEST_TYPE_NAMES,
@@ -92,12 +93,35 @@ export const useContestField = () => {
   );
   const setEventStages = useScoreboardStore((state) => state.setEventStages);
   const { confirm } = useConfirmation();
+  const openLineup = useOpenOfficialLineup();
   const { data: quickSelectContestsData } = useQuickSelectContestsQuery(!!user);
   const customCountries = useCountriesStore((state) => state.customCountries);
 
   const handleYearChange = useCallback(
     async (newValue: string, shouldToggleGfOnly = false) => {
       if (activeContest && newValue === activeContest._id) return;
+
+      // Changing the contest clears a show's stages: ask first.
+      const afterConfirm = (proceed: () => void) => {
+        if (!hasEventStages) {
+          proceed();
+
+          return;
+        }
+        confirm({
+          key: 'change-contest-year',
+          title: t('settings.confirmations.changeContest'),
+          description: t('settings.confirmations.changeContestDescription'),
+          onConfirm: proceed,
+        });
+      };
+
+      // A national final from the lineup library: a new contest of its own.
+      if (newValue.startsWith(NATIONAL_FINAL_PREFIX)) {
+        openLineup(newValue.slice(NATIONAL_FINAL_PREFIX.length));
+
+        return;
+      }
 
       if (newValue.length > 16) {
         try {
@@ -135,23 +159,15 @@ export const useContestField = () => {
         applyThemeForContestYear();
       };
 
-      if (hasEventStages) {
-        confirm({
-          key: 'change-contest-year',
-          title: t('settings.confirmations.changeContest'),
-          description: t('settings.confirmations.changeContestDescription'),
-          onConfirm: () => {
-            apply();
-            setEventStages([]);
-          },
-        });
-      } else {
+      afterConfirm(() => {
         apply();
-      }
+        if (hasEventStages) setEventStages([]);
+      });
     },
     [
       activeContest,
       confirm,
+      openLineup,
       hasEventStages,
       isGfOnly,
       setEventStages,

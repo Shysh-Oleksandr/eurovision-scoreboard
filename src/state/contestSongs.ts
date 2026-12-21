@@ -8,14 +8,20 @@ import {
   makeUpEntrySongs,
 } from '@/data/songGenerator/generator';
 import { useCountriesStore } from '@/state/countriesStore';
+import { currentLineupSongs } from '@/state/editionSongs';
 import { useGeneralStore } from '@/state/generalStore';
 
 /** The artist and song the open contest shows for an entry now. */
 export const currentEntrySong = (code: string): EntrySong | undefined => {
-  const { lineupSongs, contestSongs } = useCountriesStore.getState();
+  const { contestSongs } = useCountriesStore.getState();
   const { contestYear } = useGeneralStore.getState().settings;
 
-  return effectiveEntrySong(lineupSongs, contestSongs, contestYear, code);
+  return effectiveEntrySong(
+    currentLineupSongs(),
+    contestSongs,
+    contestYear,
+    code,
+  );
 };
 
 /**

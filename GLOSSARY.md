@@ -142,8 +142,8 @@ it. It can still be watched afterwards with the same votes.
 _Avoid_: skip, instant result, auto-simulation
 
 **Lineup suggestion**:
-A fan's public, real contest offered as the real lineup of a show, for the
-admin to make official.
+One of a fan's contests, public or private, offered as the real lineup of a
+real country's show, for the admin to make official.
 _Avoid_: submission, candidate, nomination
 
 **Official lineup**:

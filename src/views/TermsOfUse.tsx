@@ -11,7 +11,7 @@ import {
 } from './legal/LegalPage';
 
 const TermsOfUse = () => (
-  <LegalPage title="Terms of Use" updated="October 10, 2026">
+  <LegalPage title="Terms of Use" updated="December 21, 2026">
     <p>
       These terms are an agreement between you and the developer of DouzePoints
       (&quot;we&quot;, &quot;us&quot;) about using the website at{' '}
@@ -80,6 +80,14 @@ const TermsOfUse = () => (
         a design from yours or adding your font to their library). The licence
         ends when you delete the content or your account, except for copies
         other users have already made.
+      </li>
+      <li>
+        You can suggest a contest of yours as a real show&apos;s lineup, or a
+        country&apos;s real entry, for the national final library. If we choose
+        it, a copy of its entries, stages and voters (never your votes) becomes
+        the official lineup or entry, credited to you, and other users can start
+        their own contests from it. That copy stays after you delete the contest
+        or your account; ask us and we remove your name from it.
       </li>
       <li>
         You must have the rights to everything you upload. Fonts in particular

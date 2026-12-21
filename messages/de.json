@@ -513,7 +513,13 @@
       "empty": "Noch keine Beiträge. Füge zuerst Länder zum Wettbewerb hinzu.",
       "confirmCloseTitle": "Änderungen verwerfen?",
       "confirmCloseDescription": "Die geänderten Interpreten und Songs werden nicht gespeichert.",
-      "loadFailed": "Die Namen zum Erfinden konnten nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal."
+      "loadFailed": "Die Namen zum Erfinden konnten nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal.",
+      "officialEntry": "Offizieller Beitrag",
+      "suggestFor": "Echten Beitrag von {country} vorschlagen",
+      "suggestTitle": "Echten Beitrag von {country} vorschlagen",
+      "suggestDescription": "{artist} – {song}. Wird er ausgewählt, zeigen die {year}-Wettbewerbe der Fans diesen Act und dieses Lied für {country}, bis sie ihre eigenen eintragen. Dein Wettbewerb ändert sich nicht.",
+      "suggestSent": "Echter Beitrag von {country} vorgeschlagen.",
+      "signInToSuggest": "Melde dich an, um einen echten Beitrag vorzuschlagen."
     },
     "customEntryGroupModal": {
       "createGroup": "Gruppe erstellen",
@@ -3880,6 +3886,51 @@
         "c9": "Das Mittelfeld von 1975 bis 1989, die hinteren Plätze der 2000er",
         "c10": "Die hinteren Plätze von 1975 bis 1999"
       }
+    }
+  },
+  "lineupLibrary": {
+    "picker": {
+      "tab": "Vorentscheide",
+      "emptyTitle": "Noch keine Vorentscheide",
+      "emptyHint": "Fans fügen sie hinzu, wenn sie echte Line-ups bauen. Bau eins und schlag es über das ⋯-Menü deines Wettbewerbs vor.",
+      "year": "Jahr",
+      "listLabel": "Vorentscheide {year}",
+      "known": "bisher {count, plural, one {# Beitrag} other {# Beiträge}}",
+      "footnote": "Line-ups kommen von Fans und werden geprüft, bevor sie hier erscheinen.",
+      "openFailed": "Dieser Vorentscheid konnte nicht geöffnet werden."
+    },
+    "suggest": {
+      "menuItem": "Als echtes Line-up vorschlagen",
+      "menuHint": "Fans könnten damit ihren eigenen Vorentscheid beginnen",
+      "saveDialogHint": "Für Fans, die damit beginnen möchten. Dein Wettbewerb bleibt, wie er ist.",
+      "title": "Als echtes Line-up vorschlagen",
+      "facts": "{name}, {stages, plural, one {# Show} other {# Shows}}, {entries, plural, one {# Beitrag} other {# Beiträge}}",
+      "country": "Land",
+      "finalName": "Vorentscheid",
+      "alreadyInLibrary": "Schon in der Bibliothek",
+      "officialMatch": "Offizielles Line-up, {entries, plural, one {# Beitrag} other {# Beiträge}}{credited, select, yes {, von @{by}} other {}}. Ankreuzen, um eine Aktualisierung vorzuschlagen",
+      "officialOther": "{name}: offizielles Line-up",
+      "suggestedMatch": "{name}: vorgeschlagen{credited, select, yes { von @{by}} other {}}, wartet auf Prüfung",
+      "complete": "Vollständig",
+      "completeHint": "Alle Beiträge sind bekannt",
+      "announcing": "Wird noch bekannt gegeben",
+      "announcingHint": "Weitere Beiträge folgen",
+      "previewTitle": "So sehen es Fans",
+      "previewMore": "und {count} weitere in {stages, plural, one {# Show} other {# Shows}}",
+      "credit": "Line-up von @{username}",
+      "consent": "Fans könnten mit diesem Line-up ihren eigenen Vorentscheid beginnen. Wird es ausgewählt, wird eine Kopie seiner Beiträge, Shows und Wertenden mit deinem Namen zum offiziellen Line-up. Deine Stimmen und dein Wettbewerb bleiben deine.",
+      "cta": "Vorschlagen",
+      "ctaUpdate": "Aktualisierung vorschlagen",
+      "sent": "Vorgeschlagen. Deine Wettbewerbskarte zeigt, ob es ausgewählt wird.",
+      "dailyLimit": "Das sind die meisten Vorschläge für einen Tag. Versuch es morgen wieder.",
+      "tooLarge": "Dieser Wettbewerb ist zu groß für einen Vorschlag.",
+      "failed": "Der Vorschlag hat nicht geklappt. Versuch es noch einmal."
+    },
+    "status": {
+      "suggested": "als echtes Line-up vorgeschlagen",
+      "official": "als offizielles Line-up ausgewählt",
+      "another-chosen": "ein anderes Line-up wurde gewählt",
+      "not-chosen": "nicht ausgewählt"
     }
   }
 }

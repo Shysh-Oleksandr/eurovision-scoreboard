@@ -513,7 +513,13 @@
       "empty": "Aún no hay participantes. Añade países al concurso primero.",
       "confirmCloseTitle": "¿Descartar los cambios?",
       "confirmCloseDescription": "Los artistas y canciones que cambiaste no se guardarán.",
-      "loadFailed": "No se pudieron cargar los nombres para inventarlos. Comprueba la conexión e inténtalo de nuevo."
+      "loadFailed": "No se pudieron cargar los nombres para inventarlos. Comprueba la conexión e inténtalo de nuevo.",
+      "officialEntry": "Participación oficial",
+      "suggestFor": "Proponer la participación real de {country}",
+      "suggestTitle": "Proponer la participación real de {country}",
+      "suggestDescription": "{artist} – {song}. Si se elige, los concursos de {year} de los fans mostrarán este artista y esta canción para {country} hasta que escriban los suyos. Tu concurso no cambia.",
+      "suggestSent": "Propuesta la participación real de {country}.",
+      "signInToSuggest": "Inicia sesión para proponer una participación real."
     },
     "customEntryGroupModal": {
       "createGroup": "Crear grupo",
@@ -3880,6 +3886,51 @@
         "c9": "La mitad de la tabla de 1975 a 1989, los últimos puestos de los 2000",
         "c10": "Los últimos puestos de 1975 a 1999"
       }
+    }
+  },
+  "lineupLibrary": {
+    "picker": {
+      "tab": "Preselecciones",
+      "emptyTitle": "Aún no hay preselecciones",
+      "emptyHint": "Los fans las añaden cuando crean alineaciones reales. Crea una y propónla desde el menú ⋯ de tu concurso.",
+      "year": "Año",
+      "listLabel": "Preselecciones {year}",
+      "known": "{count, plural, one {# participante} other {# participantes}} por ahora",
+      "footnote": "Las alineaciones vienen de los fans y se revisan antes de aparecer aquí.",
+      "openFailed": "No se pudo abrir esta preselección."
+    },
+    "suggest": {
+      "menuItem": "Proponer como alineación real",
+      "menuHint": "Los fans podrían empezar su propia preselección con ella",
+      "saveDialogHint": "Para los fans que quieran empezar con ella. Tu concurso no cambia.",
+      "title": "Proponer como alineación real",
+      "facts": "{name}, {stages, plural, one {# gala} other {# galas}}, {entries, plural, one {# participante} other {# participantes}}",
+      "country": "País",
+      "finalName": "Preselección",
+      "alreadyInLibrary": "Ya está en la biblioteca",
+      "officialMatch": "Alineación oficial, {entries, plural, one {# participante} other {# participantes}}{credited, select, yes {, de @{by}} other {}}. Márcala para proponer una actualización",
+      "officialOther": "{name}: alineación oficial",
+      "suggestedMatch": "{name}: propuesta{credited, select, yes { por @{by}} other {}}, pendiente de revisión",
+      "complete": "Completa",
+      "completeHint": "Se conocen todos los participantes",
+      "announcing": "Aún se está anunciando",
+      "announcingHint": "Faltan participantes por conocer",
+      "previewTitle": "Lo que verán los fans",
+      "previewMore": "y {count} más en {stages, plural, one {# gala} other {# galas}}",
+      "credit": "Alineación de @{username}",
+      "consent": "Los fans podrían empezar su propia preselección con esta alineación. Si se elige, una copia de sus participantes, galas y votantes se convierte en la alineación oficial, con tu nombre. Tus votos y tu concurso siguen siendo tuyos.",
+      "cta": "Proponer",
+      "ctaUpdate": "Proponer la actualización",
+      "sent": "Propuesta enviada. La tarjeta de tu concurso mostrará si se elige.",
+      "dailyLimit": "Has llegado al máximo de propuestas por día. Inténtalo mañana.",
+      "tooLarge": "Este concurso es demasiado grande para proponerlo.",
+      "failed": "La propuesta no se ha enviado. Inténtalo de nuevo."
+    },
+    "status": {
+      "suggested": "propuesta como alineación real",
+      "official": "elegida como alineación oficial",
+      "another-chosen": "se eligió otra alineación",
+      "not-chosen": "no elegida"
     }
   }
 }

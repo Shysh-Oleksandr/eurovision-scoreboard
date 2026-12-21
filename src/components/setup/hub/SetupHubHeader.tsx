@@ -112,6 +112,7 @@ export const SetupHubHeader: React.FC<SetupHubHeaderProps> = ({
           editions={contest.editions}
           pinned={contest.pinned}
           onChange={contest.handleYearChange}
+          withNationalFinals
           fallbackSeries={contest.contestType}
           searchPlaceholder={t('setup.eventSetupModal.picker.searchContests')}
         />

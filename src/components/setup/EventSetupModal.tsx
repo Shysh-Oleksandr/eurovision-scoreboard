@@ -10,6 +10,8 @@ import { useCountriesStore } from '../../state/countriesStore';
 import { useScoreboardStore } from '../../state/scoreboardStore';
 import AppPromoCard from '../appPromo/AppPromoCard';
 import Modal from '../common/Modal/Modal';
+import SuggestLineupHost from '../lineupLibrary/SuggestLineupHost';
+import SyncOfficialEntries from '../lineupLibrary/SyncOfficialEntries';
 import { useCanStartNextYear } from '../nextYear/useCanStartNextYear';
 import { useContinueToNextPhase } from '../simulation/hooks/useContinueToNextPhase';
 
@@ -522,6 +524,7 @@ const EventSetupModal = () => {
   return (
     <AllocationDrawProvider value={drawModel}>
       <SyncCustomEntries />
+      <SyncOfficialEntries />
       <DrawModeDialogs />
       <LineupDrawShare stages={eventStagesWithCountries} />
       {(drawWindowOpen || isDrawWindowLoaded) && (
@@ -671,6 +674,8 @@ const EventSetupModal = () => {
 
       {/* Loads a picked contest: one tap, or the dialog when there's a choice */}
       <ContestLoadFlow />
+      {/* Suggest as the real lineup: from the card, the list, the save dialog */}
+      <SuggestLineupHost />
 
       {/* What if… for a real final: from the contest card and the results. */}
       {isWhatIfOpen && <WhatIfModal />}

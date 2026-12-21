@@ -60,7 +60,7 @@ The facts every answer below rests on:
 | Contact Info | Email Address | Yes | App Functionality | Sign-in, account linking |
 | User Content | Photos or Videos | Yes | App Functionality | Profile pictures, theme background images and videos, design images, contest logos, flags |
 | User Content | Audio Data | Yes | App Functionality | Theme sounds users upload |
-| User Content | Other User Content | Yes | App Functionality | Contests, themes, designs, fonts, custom entries, report notes |
+| User Content | Other User Content | Yes | App Functionality | Contests, themes, designs, fonts, custom entries, lineup and entry suggestions for the national final library, report notes |
 | User Content | Gameplay Content | Yes | App Functionality | The daily Guess the entry puzzle: puzzles played, guesses and points (the streak) |
 | Identifiers | User ID | Yes | App Functionality | Account ID, Google and Apple IDs |
 | Usage Data | Product Interaction | Yes | App Functionality | Likes, saves, follows, blocks |

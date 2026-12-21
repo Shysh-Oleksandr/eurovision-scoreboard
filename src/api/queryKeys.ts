@@ -104,6 +104,14 @@ export const queryKeys = {
       ['user', 'calendar-events', 'saved', filters] as const,
     calendarEventsState: (ids: string[]) =>
       ['user', 'calendar-events-state', { ids: [...ids].sort() }] as const,
+    /** The current user's lineup and entry suggestions and their statuses. */
+    lineupSuggestions: () => ['user', 'lineup-suggestions'] as const,
+    /** Library lineups like the one being suggested (signed-in route). */
+    lineupMatches: (params: Record<string, unknown>) =>
+      ['user', 'lineup-matches', params] as const,
+    /** One of the user's contests as saved, for the Suggest preview. */
+    contestSnapshot: (contestId: string) =>
+      ['user', 'contest-snapshot', contestId] as const,
     reportsStateAll: () => ['user', 'reports-state'] as const,
     blockedUsers: () => ['user', 'blocked-users'] as const,
     reportsState: (targetType: string, ids: string[]) =>
@@ -188,6 +196,14 @@ export const queryKeys = {
       ['public', 'calendar-events', 'row', params] as const,
     calendarMatches: (params: Record<string, unknown>) =>
       ['public', 'calendar-events', 'matches', params] as const,
+    /** Prefix for the national final library (official lineups and entries). */
+    lineups: () => ['public', 'lineups'] as const,
+    officialLineups: (params: { year: number; country?: string }) =>
+      ['public', 'lineups', 'official', params] as const,
+    officialLineupYears: () => ['public', 'lineups', 'years'] as const,
+    officialLineup: (id: string) => ['public', 'lineups', 'one', id] as const,
+    officialEntries: (year: number) =>
+      ['public', 'lineups', 'entries', year] as const,
     leaderboard: (year: number | 'global') =>
       ['public', 'leaderboard', year] as const,
     userContent: (
@@ -213,6 +229,9 @@ export const queryKeys = {
     all: () => ['moderation'] as const,
     reports: (params: { status: 'open' | 'resolved'; page: number }) =>
       ['moderation', 'reports', params] as const,
+    lineupQueueAll: () => ['moderation', 'lineup-queue'] as const,
+    lineupQueue: (kind: 'lineup' | 'entry') =>
+      ['moderation', 'lineup-queue', kind] as const,
   },
 
   // Errors queries (admin only)
@@ -258,6 +277,7 @@ export const getUserQueryKeyPrefixes = () => [
   queryKeys.user.savedDesigns(),
   queryKeys.user.calendarEvents(),
   ['user', 'calendar-events-state'] as const,
+  queryKeys.user.lineupSuggestions(),
   queryKeys.user.reportsStateAll(),
   queryKeys.user.blockedUsers(),
   queryKeys.user.preferences(),

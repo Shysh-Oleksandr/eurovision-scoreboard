@@ -19,6 +19,8 @@ interface EntryRowPreviewProps {
    * contest), so its flag is drawn in the theme's own shapes.
    */
   code?: string;
+  /** What the points box shows (default: douze points); null leaves it empty. */
+  cap?: React.ReactNode;
 }
 
 /**
@@ -31,6 +33,7 @@ const EntryRowPreview: React.FC<EntryRowPreviewProps> = ({
   flag,
   placeholder,
   code,
+  cap = <span className="text-[13px] font-bold">12</span>,
 }) => {
   const look = useBoardRowLook();
   const country: BaseCountry = useMemo(
@@ -68,9 +71,7 @@ const EntryRowPreview: React.FC<EntryRowPreviewProps> = ({
       >
         {name || placeholder}
       </span>
-      <BoardCap look={look}>
-        <span className="text-[13px] font-bold">12</span>
-      </BoardCap>
+      <BoardCap look={look}>{cap}</BoardCap>
     </div>
   );
 };

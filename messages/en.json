@@ -513,7 +513,13 @@
       "empty": "No entries yet. Add countries to the contest first.",
       "confirmCloseTitle": "Discard your changes?",
       "confirmCloseDescription": "The artists and songs you changed won’t be saved.",
-      "loadFailed": "Couldn’t load the names to make them up. Check your connection and try again."
+      "loadFailed": "Couldn’t load the names to make them up. Check your connection and try again.",
+      "officialEntry": "Official entry",
+      "suggestFor": "Suggest {country}'s real entry",
+      "suggestTitle": "Suggest {country}'s real entry",
+      "suggestDescription": "{artist} – {song}. If it's chosen, fans' {year} contests show this artist and song for {country} until they type their own. Your contest doesn't change.",
+      "suggestSent": "Suggested {country}'s real entry.",
+      "signInToSuggest": "Sign in to suggest a real entry."
     },
     "customEntryGroupModal": {
       "createGroup": "Create Group",
@@ -3880,6 +3886,51 @@
         "c9": "The middle of the table from 1975 to 1989, the bottom places of the 2000s",
         "c10": "The bottom places from 1975 to 1999"
       }
+    }
+  },
+  "lineupLibrary": {
+    "picker": {
+      "tab": "National finals",
+      "emptyTitle": "No national finals yet",
+      "emptyHint": "Fans add them as they build real lineups. Build one and suggest it from your contest's ⋯ menu.",
+      "year": "Year",
+      "listLabel": "National finals {year}",
+      "known": "{count, plural, one {# entry} other {# entries}} so far",
+      "footnote": "Lineups come from fans and are checked before they show here.",
+      "openFailed": "Couldn't open this national final."
+    },
+    "suggest": {
+      "menuItem": "Suggest as the real lineup",
+      "menuHint": "Fans could start their own national final from it",
+      "saveDialogHint": "For fans who want to start from it. Your contest stays as it is.",
+      "title": "Suggest as the real lineup",
+      "facts": "{name}, {stages, plural, one {# stage} other {# stages}}, {entries, plural, one {# entry} other {# entries}}",
+      "country": "Country",
+      "finalName": "National final",
+      "alreadyInLibrary": "Already in the library",
+      "officialMatch": "Official lineup, {entries, plural, one {# entry} other {# entries}}{credited, select, yes {, by @{by}} other {}}. Tick to suggest an update to it",
+      "officialOther": "{name}: official lineup",
+      "suggestedMatch": "{name}: suggested{credited, select, yes { by @{by}} other {}}, waiting for review",
+      "complete": "Complete",
+      "completeHint": "Every entry is known",
+      "announcing": "Still being announced",
+      "announcingHint": "More entries to come",
+      "previewTitle": "What fans will see",
+      "previewMore": "and {count} more in {stages, plural, one {# stage} other {# stages}}",
+      "credit": "Lineup by @{username}",
+      "consent": "Fans could start their own national final from this lineup. If it's chosen, a copy of its entries, stages and voters becomes the official lineup, with your name on it. Your votes and your contest stay yours.",
+      "cta": "Suggest",
+      "ctaUpdate": "Suggest the update",
+      "sent": "Suggested. Your contest card shows whether it's chosen.",
+      "dailyLimit": "That's the most suggestions for one day. Try again tomorrow.",
+      "tooLarge": "This contest is too large to suggest.",
+      "failed": "The suggestion didn't go through. Try again."
+    },
+    "status": {
+      "suggested": "suggested as the real lineup",
+      "official": "chosen as the official lineup",
+      "another-chosen": "another lineup was chosen",
+      "not-chosen": "not chosen"
     }
   }
 }

@@ -122,6 +122,10 @@ same local cleanup as logout (`clearSignedInState`).
    - designs (uploads, likes, saves, duplicate markers, remix provenance);
    - calendar events (everyone's saves of them, and the user's saves of
      other events with their counts decremented; [calendar.md](calendar.md));
+   - the lineup library: the user's lineup and entry suggestions of any
+     status are deleted; official lineups and entries made from them stay
+     (ADR 0003, the Terms' §3) with the user's credit turned into a
+     former fan's (`userId: null`); [national-final-library.md](national-final-library.md);
    - custom entries and their groups (flags no other entry uses), then the
      flags uploaded for contests' own country flags (`EntryFlagsService`,
      [entry-overrides.md](entry-overrides.md) §5).

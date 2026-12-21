@@ -4652,7 +4652,9 @@ html .dp-toast-out {
 
   .dp-songs-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px;
+
+    /* The die, and Suggest as the real entry beside it for real countries. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 82px;
     grid-template-areas:
       'entry entry dice'
       'artist song song';
@@ -4715,7 +4717,7 @@ html .dp-toast-out {
     .dp-songs-grid {
       grid-template-columns:
         minmax(130px, 0.8fr) minmax(0, 1fr) minmax(0, 1.25fr)
-        38px;
+        82px;
       grid-template-areas: 'entry artist song dice';
       column-gap: 10px;
     }

@@ -1,4 +1,11 @@
-import { CalendarPlus, CopyPlus, Flag, Link2, Share2 } from 'lucide-react';
+import {
+  CalendarPlus,
+  CopyPlus,
+  Flag,
+  Link2,
+  Send,
+  Share2,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
@@ -25,6 +32,8 @@ import OverflowMenu, {
   type OverflowMenuEntry,
 } from '@/components/common/OverflowMenu';
 import UserInfo from '@/components/common/UserInfo';
+import { useLineupSuggestionStatus } from '@/components/lineupLibrary/LineupStatusText';
+import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
 import { POINTS_ARRAY } from '@/data/data';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { buildShareUrl } from '@/helpers/shareUrl';
@@ -88,6 +97,9 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
 
   const isMyContest =
     variant === 'user' || contest.userId.toString() === user?._id;
+  const lineupStatus = useLineupSuggestionStatus(
+    isMyContest ? contest._id : undefined,
+  );
 
   const { winnerName, winnerFlag } = useMemo(() => {
     const { winner } = contest;
@@ -210,6 +222,22 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
             disabled: offline || !contest.isPublic,
             onClick: () => openEventFromContest(contest),
           },
+          // Offered to the national final library (ADR 0003).
+          {
+            icon: <Send className="size-4" />,
+            label: t('lineupLibrary.suggest.menuItem'),
+            description: offline
+              ? t('offline.needsConnection')
+              : t('lineupLibrary.suggest.menuHint'),
+            disabled: offline,
+            onClick: () =>
+              openSuggestLineup({
+                contestId: contest._id,
+                name: contest.name,
+                year: contest.year,
+                hostingCountryCode: contest.hostingCountryCode,
+              }),
+          },
         ] as OverflowMenuEntry[])
       : []),
     ...(isMyContest
@@ -303,6 +331,9 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
             text: contest.isPublic ? t('widgets.public') : t('widgets.private'),
           },
         ]
+      : []),
+    ...(isMyContest && lineupStatus
+      ? [{ id: 'lineup', text: t(`lineupLibrary.status.${lineupStatus}`) }]
       : []),
     ...(contest.group ? [{ id: 'group', text: contest.group.name }] : []),
     ...(contest.customEntriesCount > 0

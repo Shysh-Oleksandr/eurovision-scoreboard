@@ -1,5 +1,6 @@
 'use client';
 import { ChevronDown, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import React, {
   useCallback,
   useEffect,
@@ -9,6 +10,10 @@ import React, {
   useState,
 } from 'react';
 
+import NationalFinalsTab, {
+  lineupToPickerItem,
+  useNationalFinals,
+} from './NationalFinalsTab';
 import PickerBody from './PickerBody';
 import {
   getInitialTab,
@@ -53,6 +58,8 @@ type EditionPickerProps = {
   /** The tab to open on when the current pick is on none. */
   fallbackSeries?: ContestType;
   searchPlaceholder: string;
+  /** The contest picker: a National finals tab from the lineup library. */
+  withNationalFinals?: boolean;
 };
 
 /**
@@ -73,7 +80,9 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
   onChange,
   fallbackSeries,
   searchPlaceholder,
+  withNationalFinals = false,
 }) => {
+  const tFinals = useTranslations('lineupLibrary.picker');
   // The field in state (a callback ref), so the panel never reads a ref
   // during render.
   const [field, setField] = useState<HTMLDivElement | null>(null);
@@ -89,14 +98,22 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
   const panelId = useId();
   const titleId = useId();
 
+  const finals = useNationalFinals(open && withNationalFinals);
+  const finalItems = useMemo(
+    () => finals.lineups.map(lineupToPickerItem),
+    [finals.lineups],
+  );
   const latest = useMemo(() => getLatestEditions(editions), [editions]);
-  const tabs = useMemo(
-    () => getPickerTabs(pinned, editions, latest),
-    [pinned, editions, latest],
+  const tabs = useMemo<PickerTab[]>(
+    () => [
+      ...getPickerTabs(pinned, editions, latest),
+      ...(withNationalFinals ? (['finals'] as const) : []),
+    ],
+    [pinned, editions, latest, withNationalFinals],
   );
   const results = useMemo(
-    () => searchPickerItems(pinned, editions, query),
-    [pinned, editions, query],
+    () => searchPickerItems(pinned, [...editions, ...finalItems], query),
+    [pinned, editions, finalItems, query],
   );
 
   const openPicker = () => {
@@ -178,6 +195,20 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
       editions={editions}
       onPick={pick}
       labelledBy={titleId}
+      finalsTab={
+        withNationalFinals
+          ? {
+              label: tFinals('tab'),
+              content: (
+                <NationalFinalsTab
+                  finals={finals}
+                  value={value}
+                  onPick={pick}
+                />
+              ),
+            }
+          : undefined
+      }
     />
   );
 
