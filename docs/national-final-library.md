@@ -33,6 +33,7 @@ compressed like contest snapshots). Routes under `/lineups`:
 | `GET matches` | signed in | "Already in the library": official and pending ones by country + year or a shared name word |
 | `GET official/years`, `GET official?year=`, `GET official/:id`, `GET entries?year=` | anyone | the library (cached 5 minutes) |
 | `GET admin/queue?kind=lineup\|entry`, `POST admin/suggestions/:id/official\|not-chosen` | admin | the review queue |
+| `GET admin/official`, `DELETE admin/official/lineups\|entries/:id` | admin | the Official tab: everything official, Remove official |
 
 - **Statuses**: `suggested` → `official` (became a version), `another-chosen`
   (another suggestion of the same final or entry was), `not-chosen`.
@@ -110,6 +111,13 @@ compressed like contest snapshots). Routes under `/lineups`:
   English): finals grouped with their versions, checks, the diff, the
   official and suggested lineups side by side (changed rows ringed), Make
   official / Not chosen; an Entries tab as a table.
+  An **Official** tab lists every official lineup and entry with **Remove
+  official** (`DELETE /lineups/admin/official/lineups|entries/:id`, a
+  danger confirmation without "Don't show this again"): the copy goes
+  (every version), the suggestions chosen for it become not chosen, the
+  ones it closed as another-chosen go back to the queue, pending updates of
+  it become suggestions of a new final. Contests fans opened from it keep
+  their copy.
 - **Terms**: §3 says a chosen lineup or entry stays as a copy after the
   original is deleted, and the credit is removed on request. The privacy
   policy lists suggestions with what's stored, and the credit on chosen

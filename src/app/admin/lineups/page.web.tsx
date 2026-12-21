@@ -8,12 +8,15 @@ import { useRouter } from 'next/navigation';
 import {
   useDecideSuggestionMutation,
   useLineupQueueQuery,
+  useOfficialListQuery,
+  useRemoveOfficialMutation,
 } from '@/api/lineupLibrary';
 import Button from '@/components/common/Button';
 import SegmentedTabs from '@/components/common/SegmentedTabs';
 import { ALL_COUNTRIES } from '@/data/countries/common-countries';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { toast } from '@/helpers/toast';
+import { useConfirmation } from '@/hooks/useConfirmation';
 import { useAuthStore } from '@/state/useAuthStore';
 import { getHostingLogoByCountryCode } from '@/theme/hosting';
 import type {
@@ -126,6 +129,170 @@ const StageColumn = ({
   );
 };
 
+const countryName = (code: string) => COUNTRY_NAMES.get(code) ?? code;
+
+/**
+ * The Official tab: every official lineup and entry, each with Remove
+ * official (the copy goes; the suggestions chosen for it become not chosen,
+ * the ones it closed go back to the queue).
+ */
+const OfficialTab = () => {
+  const { data, isLoading, error } = useOfficialListQuery();
+  const remove = useRemoveOfficialMutation();
+  const { confirm } = useConfirmation();
+
+  const onRemove = (kind: 'lineup' | 'entry', id: string, label: string) =>
+    confirm({
+      key: 'lineup-remove-official',
+      type: 'danger',
+      title: `Remove “${label}” from the library?`,
+      description:
+        kind === 'lineup'
+          ? 'Deletes the official lineup, every version. The suggestions chosen for it become not chosen; the ones it closed go back to the queue. Contests fans already opened from it keep their copy.'
+          : 'Deletes the official entry. Setups of that year show the edition’s song again. The suggestion chosen for it becomes not chosen; the ones it closed go back to the queue.',
+      onConfirm: async () => {
+        try {
+          await remove.mutateAsync({ kind, id });
+          toast.success('Removed from the library');
+        } catch (err: any) {
+          toast.error(err?.response?.data?.message || 'Action failed');
+        }
+      },
+    });
+
+  if (isLoading) return <p className="text-white/60">Loading…</p>;
+  if (error || !data) {
+    return (
+      <p className="text-[var(--badge-red-ink)]">
+        Couldn&apos;t load the official lineups.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      <section className="space-y-2">
+        <h2 className="text-[17px] font-bold">
+          Official lineups ({data.lineups.length})
+        </h2>
+        {data.lineups.length === 0 ? (
+          <p className="text-white/60">None yet.</p>
+        ) : (
+          <table className="w-full border-collapse text-[14px]">
+            <thead>
+              <tr className="border-b border-white/15 text-left text-[12.5px] text-white/55">
+                <th className="px-3 py-2">National final</th>
+                <th className="px-3 py-2">Size</th>
+                <th className="px-3 py-2">By</th>
+                <th className="px-3 py-2">Updated</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {data.lineups.map((lineup) => (
+                <tr key={lineup._id} className="border-b border-white/10">
+                  <td className="px-3 py-2">
+                    <span className="font-bold">{lineup.name}</span>
+                    <span className="block text-[12.5px] text-white/55">
+                      {countryName(lineup.countryCode)}, {lineup.year}, version{' '}
+                      {lineup.version}
+                      {lineup.complete ? '' : ', still being announced'}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 text-white/70">
+                    {lineup.entriesCount} entries, {lineup.stagesCount}{' '}
+                    {lineup.stagesCount === 1 ? 'stage' : 'stages'}
+                  </td>
+                  <td className="px-3 py-2 text-white/70">
+                    {lineup.contributors.map(byLabel).join(', ')}
+                  </td>
+                  <td className="px-3 py-2 text-white/55">
+                    {formatDate(lineup.updatedAt)}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    <Button
+                      variant="surface"
+                      size="sm"
+                      className="dp-act--danger"
+                      disabled={remove.isPending}
+                      onClick={() =>
+                        onRemove('lineup', lineup._id, lineup.name)
+                      }
+                    >
+                      Remove official
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-[17px] font-bold">
+          Official entries ({data.entries.length})
+        </h2>
+        {data.entries.length === 0 ? (
+          <p className="text-white/60">None yet.</p>
+        ) : (
+          <table className="w-full border-collapse text-[14px]">
+            <thead>
+              <tr className="border-b border-white/15 text-left text-[12.5px] text-white/55">
+                <th className="px-3 py-2">Country</th>
+                <th className="px-3 py-2">Entry</th>
+                <th className="px-3 py-2">By</th>
+                <th className="px-3 py-2">Updated</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {data.entries.map((entry) => (
+                <tr key={entry._id} className="border-b border-white/10">
+                  <td className="px-3 py-2 font-bold">
+                    {countryName(entry.countryCode)} {entry.year}
+                  </td>
+                  <td className="px-3 py-2">
+                    {entry.artist}
+                    <span className="block text-[12.5px] text-white/55">
+                      {entry.song}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 text-white/70">
+                    {entry.contributors.map(byLabel).join(', ')}
+                  </td>
+                  <td className="px-3 py-2 text-white/55">
+                    {formatDate(entry.updatedAt)}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    <Button
+                      variant="surface"
+                      size="sm"
+                      className="dp-act--danger"
+                      disabled={remove.isPending}
+                      onClick={() =>
+                        onRemove(
+                          'entry',
+                          entry._id,
+                          `${countryName(entry.countryCode)} ${entry.year}: ${
+                            entry.artist
+                          }`,
+                        )
+                      }
+                    >
+                      Remove official
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </div>
+  );
+};
+
 /**
  * The lineup library's review queue (`.scratch/seasons/spec.md` §6): fans'
  * suggestions of real lineups and entries, grouped by national final, with
@@ -138,7 +305,7 @@ function AdminLineupsPage() {
   const user = useAuthStore((state) => state.user);
   const accessToken = useAuthStore((state) => state.accessToken);
   const titleId = useId();
-  const [kind, setKind] = useState<'lineup' | 'entry'>('lineup');
+  const [kind, setKind] = useState<'lineup' | 'entry' | 'official'>('lineup');
   const [groupKey, setGroupKey] = useState<string | null>(null);
   const [suggestionId, setSuggestionId] = useState<string | null>(null);
 
@@ -146,7 +313,10 @@ function AdminLineupsPage() {
     if (accessToken !== null && (!user || !user.isAdmin)) router.push('/');
   }, [user, accessToken, router]);
 
-  const { data, isLoading, error } = useLineupQueueQuery(kind);
+  const { data, isLoading, error } = useLineupQueueQuery(
+    kind === 'entry' ? 'entry' : 'lineup',
+    kind !== 'official',
+  );
   const decide = useDecideSuggestionMutation();
 
   const groups = kind === 'lineup' ? (data as QueueGroup[]) ?? [] : [];
@@ -190,6 +360,7 @@ function AdminLineupsPage() {
             tabs={[
               { value: 'lineup', label: 'Lineups' },
               { value: 'entry', label: 'Entries' },
+              { value: 'official', label: 'Official' },
             ]}
             value={kind}
             onChange={(value) => {
@@ -201,7 +372,9 @@ function AdminLineupsPage() {
           />
         </header>
 
-        {isLoading ? (
+        {kind === 'official' ? (
+          <OfficialTab />
+        ) : isLoading ? (
           <p className="text-white/60">Loading…</p>
         ) : error ? (
           <p className="text-[var(--badge-red-ink)]">

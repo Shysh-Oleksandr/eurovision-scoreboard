@@ -230,6 +230,7 @@ export const queryKeys = {
     reports: (params: { status: 'open' | 'resolved'; page: number }) =>
       ['moderation', 'reports', params] as const,
     lineupQueueAll: () => ['moderation', 'lineup-queue'] as const,
+    officialList: () => ['moderation', 'lineup-official'] as const,
     lineupQueue: (kind: 'lineup' | 'entry') =>
       ['moderation', 'lineup-queue', kind] as const,
   },

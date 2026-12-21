@@ -11,6 +11,7 @@ import type {
   LineupSummary,
   MySuggestion,
   OfficialEntry,
+  OfficialList,
   OfficialLineup,
   QueueGroup,
 } from '@/types/lineupLibrary';
@@ -165,13 +166,63 @@ export function useOfficialEntriesQuery(year: number | null, enabled = true) {
 
 // ── the admin's queue ───────────────────────────────────────────────────
 
-export function useLineupQueueQuery(kind: 'lineup' | 'entry') {
+export function useLineupQueueQuery(kind: 'lineup' | 'entry', enabled = true) {
   return useQuery<QueueGroup[] | EntryQueue>({
     queryKey: queryKeys.moderation.lineupQueue(kind),
     queryFn: async () => {
       const { data } = await api.get(`/lineups/admin/queue?kind=${kind}`);
 
       return data as QueueGroup[] | EntryQueue;
+    },
+    enabled,
+  });
+}
+
+/** Everything official, for the admin's Official tab. */
+export function useOfficialListQuery(enabled = true) {
+  return useQuery<OfficialList>({
+    queryKey: queryKeys.moderation.officialList(),
+    queryFn: async () => {
+      const { data } = await api.get('/lineups/admin/official');
+
+      return data as OfficialList;
+    },
+    enabled,
+  });
+}
+
+/**
+ * Takes an official lineup (every version) or entry out of the library:
+ * the suggestions chosen for it become not chosen, the ones it closed go
+ * back to the queue.
+ */
+export function useRemoveOfficialMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      kind,
+      id,
+    }: {
+      kind: 'lineup' | 'entry';
+      id: string;
+    }) => {
+      await api.delete(
+        `/lineups/admin/official/${
+          kind === 'lineup' ? 'lineups' : 'entries'
+        }/${id}`,
+      );
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.moderation.officialList(),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.moderation.lineupQueueAll(),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.public.lineups(),
+      });
     },
   });
 }

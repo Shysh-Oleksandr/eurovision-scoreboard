@@ -18,6 +18,7 @@ const IGNORE_DO_NOT_SHOW_AGAIN_KEYS = [
   'delete-account',
   'moderation-remove',
   'moderation-delete-user',
+  'lineup-remove-official',
 ];
 
 interface ConfirmationModalProps {

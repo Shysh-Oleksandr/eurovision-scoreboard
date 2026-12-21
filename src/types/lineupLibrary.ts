@@ -148,3 +148,9 @@ export interface QueueGroup {
 export interface EntryQueue {
   suggestions: (MySuggestion & { by: LineupCredit; current?: OfficialEntry })[];
 }
+
+/** Everything official, for the admin's Official tab. */
+export interface OfficialList {
+  lineups: LineupSummary[];
+  entries: OfficialEntry[];
+}
