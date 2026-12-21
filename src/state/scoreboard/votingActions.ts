@@ -20,6 +20,7 @@ import {
   isVotingOver,
   stabilizeCountries,
 } from './helpers';
+import { getQualifiersAmount as getStageQualifiersAmount } from './qualifiersAmount';
 import { resolveStagePointsSystem } from './stageOverrides';
 import type { StageVotesLike } from './tiebreak';
 import { ScoreboardState, SplitScreenQualifierCandidate, Vote } from './types';
@@ -175,13 +176,7 @@ const clampSplitScreenCandidatesCount = (value: number): number =>
   Math.max(2, Math.min(6, value || 3));
 
 const getQualifiersAmount = (stage: EventStage): number =>
-  stage.qualifiesTo?.reduce((sum, target) => {
-    if (target.minRank && target.maxRank) {
-      return sum + (target.maxRank - target.minRank + 1);
-    }
-
-    return sum + target.amount;
-  }, 0) || 0;
+  getStageQualifiersAmount(stage.qualifiesTo);
 
 const hasQualifiedFromStage = (country: Country, stageId: string): boolean =>
   !!country.qualifiedFromStageIds?.includes(stageId);

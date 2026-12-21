@@ -681,7 +681,9 @@ libraries' frame at 1040 × 740: the stage's name as the title, Running order
 don't fit, fitted with `useFitStep`: then the short "Order" label, then less
 padding; always under it on phones), × to close. The footer reads the stage
 back ("15 entries, 17 voters", a hairline, the voting mode) beside a quiet
-Cancel and Start, the one filled button; phones keep only Start. Closing asks
+Cancel, Quick result (a surface button whose menu names outcomes, This
+stage / The whole contest; one tap on the last stage; an icon on phones) and
+Start, the one filled button; phones keep Quick result's icon and Start. Closing asks
 first only when something differs from what the modal opened with (Undo back
 to the start counts as nothing). Each tab mounts on its first visit and
 scrolls on its own.
@@ -966,7 +968,10 @@ by the theme and never restyled here, only sized.
   runs the one picked.
 - **Results** take the controls' place (column, sheet or stripe): the
   winner's window or "Semi-Final 1 is over", with Continue the only filled
-  button. A winner with a song gets it as a line of its own under the name
+  button. After a Quick result (docs/quick-result.md), Watch it anyway is a
+  surface button above Stats (an icon in the stripe, a third button in the
+  winner popup), and the finished board rises in as on a new stage: no
+  vote-by-vote replay, no new result screen. A winner with a song gets it as a line of its own under the name
   ("Loreen – Tattoo", the song in white); the stripe leaves it out to keep
   its height. The final televote reveal keeps the controls until the last
   points are given (they are how the viewer gives them), then gets the stage

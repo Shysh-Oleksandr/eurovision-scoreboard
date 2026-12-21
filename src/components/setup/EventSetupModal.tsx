@@ -53,6 +53,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useEntrySongsEditorStore } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openNextYear } from '@/state/nextYearStore';
+import type { QuickResultScope } from '@/state/quickResultStore';
 import { StageVotes } from '@/state/scoreboard/types';
 import { useSettingsModalStore } from '@/state/settingsModalStore';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -378,7 +379,7 @@ const EventSetupModal = () => {
     // startEvent awaits the lazily-installed engine, so the history wipe must
     // wait for its state writes — clearing first would leave the whole stage
     // start undoable, walking the board back to a pre-start state.
-    void startEvent().then(() => clear());
+    return startEvent().then(() => clear());
   };
 
   const proceedToPostSetup = useCallback(() => {
@@ -489,6 +490,23 @@ const EventSetupModal = () => {
     }
   };
 
+  // Quick result from the stage setup: the stage starts as with Start (its
+  // predefinition step skipped), then ends at once (seasons spec §5).
+  const onPostSetupQuickResult = (scope: QuickResultScope) => {
+    setPostSetupModalOpen(false);
+
+    // Loaded while the stage starts, so nothing (an auto-started
+    // presentation) gives a vote in between.
+    const loading = import('../simulation/quickResult/runQuickResult');
+    const started = isInitialSetupStage
+      ? closeAndStartEvent()
+      : continueToNextPhase();
+
+    void Promise.all([loading, started]).then(([{ runQuickResult }]) =>
+      runQuickResult(scope, { fromSetup: true }),
+    );
+  };
+
   const onVotingPredefSaveStart = (votes: Partial<StageVotes>) => {
     // Persist votes for first stage and start
     const firstStageId = initialSetupStage?.id;
@@ -555,6 +573,7 @@ const EventSetupModal = () => {
           stage={currentSetupStage}
           onLoaded={() => setIsPostSetupModalLoaded(true)}
           onSave={onPostSetupSave}
+          onQuickResult={onPostSetupQuickResult}
         />
       )}
 

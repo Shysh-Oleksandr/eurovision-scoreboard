@@ -3881,5 +3881,16 @@
         "c10": "Le bas du classement de 1975 à 1999"
       }
     }
+  },
+  "quickResult": {
+    "button": "Résultat rapide",
+    "thisStage": "Cette émission",
+    "thisStageHint": "Le moteur de vote donne tous les votes, puis la configuration de {next} s'ouvre",
+    "wholeContest": "Tout le concours",
+    "wholeContestHint": "Toutes les émissions restantes d'un coup, jusqu'au gagnant",
+    "getStageResult": "Obtenir le résultat de cette émission",
+    "keepsVotesHint": "Garde les votes déjà donnés et complète le reste",
+    "freshHint": "Le moteur de vote donne tous les votes",
+    "watchItAnyway": "Le regarder quand même"
   }
 }

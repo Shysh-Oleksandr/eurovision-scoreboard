@@ -28,6 +28,10 @@ import { useEntrySong } from '@/hooks/useEntrySongs';
 import { useShortcut } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
 import { openNextYear } from '@/state/nextYearStore';
+import {
+  useCanWatchQuickResult,
+  watchQuickResult,
+} from '@/state/quickResultStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { openWhatIf } from '@/state/whatIfStore';
 
@@ -126,6 +130,8 @@ const ResultsPanel = ({
   const isRealShow = useScoreboardStore((state) => state.realShow !== null);
   const tRealShow = useTranslations('realShow');
   const winnerSong = useEntrySong(results.winner?.code);
+  const tQuick = useTranslations('quickResult');
+  const canWatchQuickResult = useCanWatchQuickResult();
   const [statsOpen, setStatsOpen] = useState(false);
   const [statsLoaded, setStatsLoaded] = useState(false);
 
@@ -290,6 +296,30 @@ const ResultsPanel = ({
       </Button>
     ));
 
+  // After a Quick result: the same votes, given one by one.
+  const watchButton =
+    canWatchQuickResult &&
+    (variant === 'stripe' ? (
+      <Button
+        variant="surface"
+        size="md"
+        title={tQuick('watchItAnyway')}
+        aria-label={tQuick('watchItAnyway')}
+        Icon={<Eye className="size-[18px]" />}
+        onClick={watchQuickResult}
+      />
+    ) : (
+      <Button
+        variant="surface"
+        size="lg"
+        className="w-full justify-center"
+        Icon={<Eye className="size-[18px]" />}
+        onClick={watchQuickResult}
+      >
+        {tQuick('watchItAnyway')}
+      </Button>
+    ));
+
   const stageSelect = showStageSelect && viewedStage && (
     <StageSelect
       value={viewedStage.id}
@@ -319,6 +349,7 @@ const ResultsPanel = ({
         )}
         <div className="flex flex-col gap-3 p-4">
           {viewScoreboardButton}
+          {watchButton}
           <div className="grid grid-cols-2 gap-2">
             <Button
               variant="surface"
@@ -412,6 +443,7 @@ const ResultsPanel = ({
         {summary}
         {stageSelect && <div className="w-[180px]">{stageSelect}</div>}
         {nqToggle}
+        {watchButton}
         {statsButton}
         {shareButton}
         {continueButton && <div className="shrink-0">{continueButton}</div>}
@@ -439,6 +471,7 @@ const ResultsPanel = ({
           {nqToggle}
         </div>
       )}
+      {watchButton}
       {continueButton}
       {viewScoreboardButton}
       {whatIfButton}

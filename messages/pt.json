@@ -3881,5 +3881,16 @@
         "c10": "Os últimos lugares de 1975 a 1999"
       }
     }
+  },
+  "quickResult": {
+    "button": "Resultado rápido",
+    "thisStage": "Esta gala",
+    "thisStageHint": "O motor de votos dá todos os votos e depois abre a configuração de {next}",
+    "wholeContest": "Todo o concurso",
+    "wholeContestHint": "Todas as galas restantes de uma vez, direto ao vencedor",
+    "getStageResult": "Obter o resultado desta gala",
+    "keepsVotesHint": "Mantém os votos já dados e completa o resto",
+    "freshHint": "O motor de votos dá todos os votos",
+    "watchItAnyway": "Ver mesmo assim"
   }
 }

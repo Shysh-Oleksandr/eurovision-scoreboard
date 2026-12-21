@@ -14,6 +14,45 @@ import { ScoreboardState } from './scoreboard/types';
 
 import { safeLocalStorage } from '@/state/safeLocalStorage';
 
+/**
+ * What undo restores: the board, the votes and the reveal cursor. Exported
+ * for actions that make several changes into one undo step (Quick result).
+ */
+export const partializeUndoable = (state: ScoreboardState) => {
+  const {
+    eventStages,
+    currentStageId,
+    votingCountryIndex,
+    votingPointsIndex,
+    televotingProgress,
+    winnerCountry,
+    showQualificationResults,
+    predefinedVotes,
+    countryPoints,
+    qualificationOrder,
+    juryScaleReveal,
+  } = state;
+
+  return {
+    eventStages,
+    currentStageId,
+    votingCountryIndex,
+    votingPointsIndex,
+    televotingProgress,
+    winnerCountry,
+    showQualificationResults,
+    predefinedVotes,
+    countryPoints,
+    qualificationOrder,
+    // Undo must roll the reveal cursor back together with the points it
+    // awarded. `juryScaleRevealAwardsHidden` is deliberately excluded —
+    // the hide timer would otherwise push a past-state that "undo" eats.
+    juryScaleReveal,
+  };
+};
+
+export type UndoableScoreboardState = ReturnType<typeof partializeUndoable>;
+
 // The heavy action factories (voting, jury-scale reveal, predefinition — and
 // through them the diaspora presets JSON) are NOT composed here: the store
 // boots with stubs and installEngine.ts swaps the real implementations in via
@@ -73,38 +112,7 @@ export const useScoreboardStore = create<ScoreboardState>()(
       limit: 100,
       equality: (pastState, currentState) =>
         isDeepEqual(pastState, currentState),
-      partialize: (state: ScoreboardState) => {
-        const {
-          eventStages,
-          currentStageId,
-          votingCountryIndex,
-          votingPointsIndex,
-          televotingProgress,
-          winnerCountry,
-          showQualificationResults,
-          predefinedVotes,
-          countryPoints,
-          qualificationOrder,
-          juryScaleReveal,
-        } = state;
-
-        return {
-          eventStages,
-          currentStageId,
-          votingCountryIndex,
-          votingPointsIndex,
-          televotingProgress,
-          winnerCountry,
-          showQualificationResults,
-          predefinedVotes,
-          countryPoints,
-          qualificationOrder,
-          // Undo must roll the reveal cursor back together with the points it
-          // awarded. `juryScaleRevealAwardsHidden` is deliberately excluded —
-          // the hide timer would otherwise push a past-state that "undo" eats.
-          juryScaleReveal,
-        };
-      },
+      partialize: partializeUndoable,
     },
   ),
 );
