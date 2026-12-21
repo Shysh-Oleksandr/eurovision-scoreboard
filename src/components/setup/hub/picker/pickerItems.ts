@@ -34,6 +34,8 @@ export type PickerTab = ContestType | 'pinned' | 'finals';
 
 /** The value a national final carries in the contest picker (`nf:<id>`). */
 export const NATIONAL_FINAL_PREFIX = 'nf:';
+/** A season in the quick select (seasons sit beside saved contests). */
+export const SEASON_PREFIX = 'season:';
 
 const seriesIndex = (item: PickerItem) =>
   item.series ? PICKER_SERIES.indexOf(item.series) : -1;

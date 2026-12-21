@@ -1,7 +1,11 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 
-import { NATIONAL_FINAL_PREFIX, PickerItem } from '../picker/pickerItems';
+import {
+  NATIONAL_FINAL_PREFIX,
+  PickerItem,
+  SEASON_PREFIX,
+} from '../picker/pickerItems';
 
 import { api } from '@/api/client';
 import { useQuickSelectContestsQuery } from '@/api/quickSelect';
@@ -22,6 +26,9 @@ import {
 } from '@/data/data';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
+import { leaveSeason, openSeasonById } from '@/seasons/seasonActions';
+import { useSeasonPickerItems } from '@/seasons/seasonQueries';
+import { isSeasonOpen, useSeasonStore } from '@/seasons/seasonStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -95,15 +102,31 @@ export const useContestField = () => {
   const { confirm } = useConfirmation();
   const openLineup = useOpenOfficialLineup();
   const { data: quickSelectContestsData } = useQuickSelectContestsQuery(!!user);
+  const seasonItems = useSeasonPickerItems();
+  const inSeason = useSeasonStore((state) => !!state.season);
   const customCountries = useCountriesStore((state) => state.customCountries);
 
   const handleYearChange = useCallback(
     async (newValue: string, shouldToggleGfOnly = false) => {
       if (activeContest && newValue === activeContest._id) return;
 
+      // A season from the quick select: back where it was left.
+      if (newValue.startsWith(SEASON_PREFIX)) {
+        openSeasonById(newValue.slice(SEASON_PREFIX.length)).catch(() =>
+          toast.error(t('widgets.contests.failedToLoadContest')),
+        );
+
+        return;
+      }
+
+      // Anything else leaves the open season, saved: its show isn't lost.
+      const leftSeason = isSeasonOpen();
+
+      if (leftSeason) await leaveSeason();
+
       // Changing the contest clears a show's stages: ask first.
       const afterConfirm = (proceed: () => void) => {
-        if (!hasEventStages) {
+        if (!hasEventStages || leftSeason) {
           proceed();
 
           return;
@@ -202,10 +225,11 @@ export const useContestField = () => {
     [shouldUse2026WhiteHeartFlags],
   );
 
-  // The account's quick select, the loaded contest included (marked there).
+  // The account's quick select, the loaded contest included (marked there),
+  // then the fan's seasons.
   const pinned = useMemo<PickerItem[]>(
-    () =>
-      (quickSelectContestsData ?? []).map((contest) => {
+    () => [
+      ...(quickSelectContestsData ?? []).map((contest) => {
         const { logo, isExisting } = getHostingCountryLogo(
           contestHostCountry(contest, customCountries),
           true,
@@ -219,7 +243,14 @@ export const useContestField = () => {
           isHeart: isExisting,
         };
       }),
-    [quickSelectContestsData, customCountries, shouldUse2026WhiteHeartFlags],
+      ...seasonItems,
+    ],
+    [
+      quickSelectContestsData,
+      customCountries,
+      shouldUse2026WhiteHeartFlags,
+      seasonItems,
+    ],
   );
 
   const contestValue = activeContest
@@ -262,5 +293,6 @@ export const useContestField = () => {
     isGfOnly,
     activeContest,
     contestType,
+    inSeason,
   };
 };

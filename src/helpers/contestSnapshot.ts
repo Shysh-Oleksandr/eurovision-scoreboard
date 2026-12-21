@@ -767,7 +767,11 @@ export async function applyContestSnapshotToStores(
 
   // Apply custom entries if setup is enabled
   if (loadOptions.setup || loadOptions.simulation) {
-    const existing = countriesStore.customCountries || [];
+    // The account's own entries stay; the entries another loaded contest
+    // brought along (a season's national finals: ADR 0002) go with it.
+    const existing = (countriesStore.customCountries || []).filter(
+      (c) => !c.isImported,
+    );
 
     // Merge custom entries into local custom countries (portable)
     const importedCustoms: BaseCountry[] = (

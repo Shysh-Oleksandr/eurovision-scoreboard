@@ -68,7 +68,10 @@ export const SetupHubHeader: React.FC<SetupHubHeaderProps> = ({
       <span className="hidden 2cols:inline">{full}</span>
     </>
   );
-  const contestCaption = contest.activeContest
+  // While a season is open the combo still changes contest: it says so.
+  const contestCaption = contest.inSeason
+    ? t('seasons.caption')
+    : contest.activeContest
     ? caption(t('common.custom'), t('setup.eventSetupModal.customContest'))
     : caption(
         CONTEST_TYPE_SHORT_NAMES[contest.contestType],

@@ -34,6 +34,7 @@ import { useRealShowLabel } from '@/components/realShow/useRealShowLabel';
 import { useContestSave } from '@/components/setup/widgets-section/contests/useContestSave';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { useSeasonStore } from '@/seasons/seasonStore';
 import type { ShortcutId } from '@/shortcuts/actions';
 import { ShortcutHintText, useShortcutHintFormatter } from '@/shortcuts/hints';
 import { useGeneralStore } from '@/state/generalStore';
@@ -364,6 +365,9 @@ export const SimHeaderActions = React.memo(
         moreRef.current?.firstElementChild as HTMLElement | null,
     });
 
+    // A season saves on its own (seasons spec §3): no Save there.
+    const inSeason = useSeasonStore((state) => !!state.season);
+
     const iconClass = 'size-[18px]';
     const items: AnchoredMenuEntry[] = [
       {
@@ -394,17 +398,21 @@ export const SimHeaderActions = React.memo(
             },
           ]
         : []),
-      {
-        label: contestSave.isCopy
-          ? tRoot('widgets.contests.saveDialog.buttonCopy')
-          : tRoot('widgets.contests.saveDialog.buttonSave'),
-        icon: <SaveIcon className={iconClass} />,
-        onClick: contestSave.save,
-        disabled: contestSave.offline || contestSave.isSaving,
-        description: contestSave.offline
-          ? tRoot('offline.needsConnection')
-          : undefined,
-      },
+      ...(inSeason
+        ? []
+        : [
+            {
+              label: contestSave.isCopy
+                ? tRoot('widgets.contests.saveDialog.buttonCopy')
+                : tRoot('widgets.contests.saveDialog.buttonSave'),
+              icon: <SaveIcon className={iconClass} />,
+              onClick: contestSave.save,
+              disabled: contestSave.offline || contestSave.isSaving,
+              description: contestSave.offline
+                ? tRoot('offline.needsConnection')
+                : undefined,
+            },
+          ]),
       // Next year placement 3 of 4 (docs/event-setup-hub-and-design-tokens.md §8).
       ...(canStartNextYear
         ? [

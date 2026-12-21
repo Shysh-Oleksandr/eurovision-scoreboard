@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useShallow } from 'zustand/shallow';
 
-import { BaseCountry, EventStage, StageVotingMode } from '../../models';
+import { BaseCountry, EventStage } from '../../models';
 import { useCountriesStore } from '../../state/countriesStore';
 import { useScoreboardStore } from '../../state/scoreboardStore';
 import AppPromoCard from '../appPromo/AppPromoCard';
@@ -39,19 +39,24 @@ import SetupHubHeader from './hub/SetupHubHeader';
 import { useSetupUiStore } from './hub/state/setupUiStore';
 import { useStageAccordionStore } from './hub/state/stageAccordionStore';
 import { SyncCustomEntries } from './SyncCustomEntries';
-import { buildEventStagesFromAssignments } from './utils/buildEventStagesFromAssignments';
 import { validateEventSetup } from './utils/eventValidation';
 import ContestCard from './widgets-section/contests/ContestCard';
 import ContestLoadFlow from './widgets-section/contests/ContestLoadFlow';
 import WidgetsSection from './widgets-section/WidgetsSection';
 
 import { useCustomEntryGroupsQuery } from '@/api/customEntries';
+import SeasonLayer from '@/components/seasons/SeasonLayer';
+import SeasonSection from '@/components/seasons/SeasonSection';
+import { useSeasonUiStore } from '@/components/seasons/seasonUiStore';
+import { startEventFromSetup } from '@/components/setup/utils/startEventFromSetup';
 import { getContestKey } from '@/data/contestTypes';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
 import { toast } from '@/helpers/toast';
 import { importPostSetupModal } from '@/hooks/simulationChunkImports';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useDebounce } from '@/hooks/useDebounce';
+import { seasonFacts } from '@/seasons/seasonFacts';
+import { useSeasonStore } from '@/seasons/seasonStore';
 import { useEntrySongsEditorStore } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openNextYear } from '@/state/nextYearStore';
@@ -143,11 +148,9 @@ const EventSetupModal = () => {
   );
 
   const currentStageId = useScoreboardStore((state) => state.currentStageId);
-  const startEvent = useScoreboardStore((state) => state.startEvent);
   const continueToNextPhase = useScoreboardStore(
     (state) => state.continueToNextPhase,
   );
-  const setEventStages = useScoreboardStore((state) => state.setEventStages);
   const restartCounter = useScoreboardStore((state) => state.restartCounter);
   const winnerCountry = useScoreboardStore((state) => state.winnerCountry);
 
@@ -200,7 +203,6 @@ const EventSetupModal = () => {
   const setSelectedShareContest = useGeneralStore(
     (state) => state.setSelectedShareContest,
   );
-  const { clear } = useScoreboardStore.temporal.getState();
   const user = useAuthStore((state) => state.user);
   const contestKey = useGeneralStore(
     (state) =>
@@ -343,45 +345,7 @@ const EventSetupModal = () => {
   const closeAndStartEvent = () => {
     onClose();
 
-    // Always use the latest configured stages and assignments from the store.
-    // This avoids relying on potentially stale hook values when called
-    // immediately after updating voting countries in the PostSetupModal.
-    const countriesStoreState = useCountriesStore.getState();
-    const {
-      configuredEventStages: latestConfiguredStages,
-      eventAssignments,
-      getAllCountries: getAllCountriesFromStore,
-    } = countriesStoreState;
-
-    const latestAssignments = eventAssignments || {};
-    const allCountries = getAllCountriesFromStore();
-
-    const { eventStagesWithCountries: eventStagesWithCountriesFresh } =
-      buildEventStagesFromAssignments(
-        allCountries,
-        latestConfiguredStages as EventStage[],
-        latestAssignments,
-      );
-
-    const eventStages = eventStagesWithCountriesFresh.map((stage) => ({
-      ...stage,
-      isOver: false,
-      isJuryVoting: stage.votingMode !== StageVotingMode.TELEVOTE_ONLY,
-      countries: stage.countries.map((country) => ({
-        ...country,
-        juryPoints: 0,
-        televotePoints: 0,
-        points: 0,
-        lastReceivedPoints: null,
-      })),
-    }));
-
-    setEventStages(eventStages);
-
-    // startEvent awaits the lazily-installed engine, so the history wipe must
-    // wait for its state writes — clearing first would leave the whole stage
-    // start undoable, walking the board back to a pre-start state.
-    return startEvent().then(() => clear());
+    return startEventFromSetup();
   };
 
   const proceedToPostSetup = useCallback(() => {
@@ -432,7 +396,25 @@ const EventSetupModal = () => {
     splitPointsSystem,
   ]);
 
+  // Start on a season's main contest with national finals unfinished asks
+  // once (spec §4): get their results, or start with the stand-in songs.
   const handleStartEvent = () => {
+    const { season, openContestId } = useSeasonStore.getState();
+
+    if (
+      season &&
+      openContestId === season.mainContestId &&
+      !useScoreboardStore.getState().currentStageId &&
+      seasonFacts(season).unfinishedFinals.length > 0
+    ) {
+      useSeasonUiStore.setState({ askOnce: { onStart: handleStartEventNow } });
+
+      return;
+    }
+    handleStartEventNow();
+  };
+
+  const handleStartEventNow = () => {
     const validationResult = validateEventSetup(
       {
         settings,
@@ -671,6 +653,8 @@ const EventSetupModal = () => {
             onAddStageClick={handleOpenCreateEventStageModal}
             hasUnsavedChanges={hasUnsavedChanges}
           />
+          {/* The open season: its header line and row of contests */}
+          <SeasonSection />
 
           <LineupProvider
             model={lineupModel}
@@ -693,6 +677,8 @@ const EventSetupModal = () => {
 
       {/* Loads a picked contest: one tap, or the dialog when there's a choice */}
       <ContestLoadFlow />
+      {/* Seasons: autosave and sync, the countries board and dialogs */}
+      <SeasonLayer />
       {/* Suggest as the real lineup: from the card, the list, the save dialog */}
       <SuggestLineupHost />
 

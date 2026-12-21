@@ -56,6 +56,43 @@ export interface Contest {
     name: string;
     flag?: string;
   };
+  /** The season it belongs to (seasons, ADR 0001). */
+  seasonId?: string;
+  seasonRole?: 'main' | 'national-final';
+  /** The stage the simulation is on (0-based); unset before it starts. */
+  currentStageIndex?: number;
+  /** `GET /contests/me` only, on a season's main contest: the season it stands for. */
+  season?: ContestSeasonListing;
+}
+
+/** A season as the fan's contest list carries it on its main contest. */
+export interface ContestSeasonListing {
+  _id: string;
+  name: string;
+  year: number;
+  description?: string;
+  logoUrl?: string;
+  isPublic: boolean;
+  mainContestId: string;
+  openContestId?: string;
+  countries: Record<
+    string,
+    {
+      selection: 'internal' | 'national-final' | 'withdrawn';
+      contestId?: string;
+      entry?: { artist?: string; song?: string };
+      entrySource: 'season' | 'official' | 'edition' | 'made-up';
+    }
+  >;
+  updatedAt?: string;
+  nationalFinals: Array<{
+    _id: string;
+    name: string;
+    winner?: { code: string; name?: string; flag?: string };
+    currentStageIndex?: number;
+    stageCount: number;
+    updatedAt?: string;
+  }>;
 }
 
 export interface ContestListResponse {

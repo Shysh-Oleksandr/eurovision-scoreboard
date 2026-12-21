@@ -35,6 +35,7 @@ import {
   useUpdateContestGroupMutation,
 } from '@/api/contests';
 import { QueryNotice } from '@/components/offline/OfflineNotice';
+import SeasonListItem from '@/components/seasons/SeasonListItem';
 import UserResourceGroupModal from '@/components/setup/UserResourceGroupModal';
 import { toast } from '@/helpers/toast';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -42,7 +43,7 @@ import { useQueryView } from '@/hooks/useQueryView';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
-import { Contest } from '@/types/contest';
+import { Contest, ContestSeasonListing } from '@/types/contest';
 
 const MyLeaderboardModal = dynamic(() => import('./MyLeaderboardModal'), {
   ssr: false,
@@ -141,7 +142,12 @@ const UserContests: React.FC<UserContestsProps> = ({
 
   // The contest in use heads Yours while the list shows everything from the top.
   const inUse =
-    isYours && page === 1 && !debouncedSearch.trim() && groupId === null
+    isYours &&
+    page === 1 &&
+    !debouncedSearch.trim() &&
+    groupId === null &&
+    // A season's contest is in its season's card.
+    !activeContest?.seasonId
       ? activeContest
       : null;
   const inUseIsMine = !!inUse && inUse.userId.toString() === user?._id;
@@ -192,24 +198,31 @@ const UserContests: React.FC<UserContestsProps> = ({
   const totalPages = listData?.totalPages ?? 0;
   const searching = !!debouncedSearch.trim();
 
-  const renderContest = (contest: Contest, mine: boolean) => (
-    <ContestListItem
-      key={contest._id}
-      contest={contest}
-      variant={mine ? 'user' : 'public'}
-      onLoad={onLoad}
-      onEdit={onEdit}
-      onDelete={mine ? handleDelete : undefined}
-      onLike={mine ? undefined : handleLike}
-      onSave={mine ? undefined : handleSave}
-      isActive={activeContest?._id === contest._id}
-      likedByMe={!!contestsState?.likedIds?.includes(contest._id)}
-      savedByMe={!!contestsState?.savedIds?.includes(contest._id)}
-      quickSelectedByMe={
-        !!contestsState?.quickSelectedIds?.includes(contest._id)
-      }
-    />
-  );
+  const renderContest = (contest: Contest, mine: boolean) =>
+    // A season's main contest stands for the season: one card for it.
+    mine && contest.season ? (
+      <SeasonListItem
+        key={contest._id}
+        contest={contest as Contest & { season: ContestSeasonListing }}
+      />
+    ) : (
+      <ContestListItem
+        key={contest._id}
+        contest={contest}
+        variant={mine ? 'user' : 'public'}
+        onLoad={onLoad}
+        onEdit={onEdit}
+        onDelete={mine ? handleDelete : undefined}
+        onLike={mine ? undefined : handleLike}
+        onSave={mine ? undefined : handleSave}
+        isActive={activeContest?._id === contest._id}
+        likedByMe={!!contestsState?.likedIds?.includes(contest._id)}
+        savedByMe={!!contestsState?.savedIds?.includes(contest._id)}
+        quickSelectedByMe={
+          !!contestsState?.quickSelectedIds?.includes(contest._id)
+        }
+      />
+    );
 
   const saveCurrent = {
     label: t('widgets.contests.saveCurrentContest'),

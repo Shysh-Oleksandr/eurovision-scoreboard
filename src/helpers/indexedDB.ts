@@ -9,8 +9,12 @@ const PRESETS_STORE_NAME = 'presets';
 export const GRAPHICS_DESIGNS_STORE_NAME = 'graphicsDesigns';
 export const GRAPHICS_ASSETS_STORE_NAME = 'graphicsAssets';
 
+/** Seasons' device copies (`src/seasons/seasonDevice.ts`), keyed by id. */
+export const SEASONS_STORE_NAME = 'seasons';
+export const SEASON_CONTESTS_STORE_NAME = 'seasonContests';
+
 export const getDB = async () => {
-  return openDB(DB_NAME, 4, {
+  return openDB(DB_NAME, 5, {
     upgrade(db, oldVersion) {
       if (oldVersion < 2) {
         if (!db.objectStoreNames.contains(ASSETS_STORE_NAME)) {
@@ -32,6 +36,19 @@ export const getDB = async () => {
         }
         if (!db.objectStoreNames.contains(GRAPHICS_ASSETS_STORE_NAME)) {
           db.createObjectStore(GRAPHICS_ASSETS_STORE_NAME, { keyPath: 'id' });
+        }
+      }
+
+      if (oldVersion < 5) {
+        if (!db.objectStoreNames.contains(SEASONS_STORE_NAME)) {
+          db.createObjectStore(SEASONS_STORE_NAME, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(SEASON_CONTESTS_STORE_NAME)) {
+          const store = db.createObjectStore(SEASON_CONTESTS_STORE_NAME, {
+            keyPath: 'id',
+          });
+
+          store.createIndex('seasonId', 'seasonId');
         }
       }
     },

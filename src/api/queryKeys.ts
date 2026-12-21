@@ -69,6 +69,8 @@ export const queryKeys = {
       groupId?: string;
     }) => ['user', 'contests', 'me', filters] as const,
     contestById: (id: string) => ['user', 'contest', id] as const,
+    /** The account's seasons (`GET /seasons/me`, `src/seasons/`). */
+    seasons: () => ['user', 'seasons'] as const,
     /** Prefix for invalidating all saved-contest list queries */
     savedContests: () => ['user', 'saved-contests'] as const,
     savedContestsList: (filters: {
@@ -272,6 +274,7 @@ export const getUserQueryKeyPrefixes = () => [
   queryKeys.user.themeGroups(),
   queryKeys.user.fonts(),
   queryKeys.user.contests(),
+  queryKeys.user.seasons(),
   queryKeys.user.savedContests(),
   queryKeys.user.contestGroups(),
   queryKeys.user.designs(),
