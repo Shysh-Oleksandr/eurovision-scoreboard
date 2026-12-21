@@ -13,7 +13,8 @@ export type ReportTargetType =
   | 'contest'
   | 'font'
   | 'profile'
-  | 'event';
+  | 'event'
+  | 'season';
 export type ReportReason = 'spam' | 'offensive' | 'copyright' | 'other';
 export const REPORT_REASONS: ReportReason[] = [
   'spam',

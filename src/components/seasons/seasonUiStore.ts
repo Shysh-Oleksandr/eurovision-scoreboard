@@ -10,6 +10,12 @@ type SeasonUiState = {
   addFinal: { countryCode?: string } | null;
   /** The ask-once dialog before the main contest's first stage. */
   askOnce: { onStart: () => void } | null;
+  /** A `?season=` link's season, shown as its card over the hub. */
+  sharedSeasonId: string | null;
+  /** "Make it yours" on someone's season: Start fresh / Keep their results. */
+  copy: { seasonId: string; name: string; username?: string } | null;
+  /** The season share image ("My Eurovision 2027"), for this season. */
+  shareImageSeasonId: string | null;
 };
 
 export const useSeasonUiStore = create<SeasonUiState>()(() => ({
@@ -18,6 +24,9 @@ export const useSeasonUiStore = create<SeasonUiState>()(() => ({
   deleteSeasonId: null,
   addFinal: null,
   askOnce: null,
+  sharedSeasonId: null,
+  copy: null,
+  shareImageSeasonId: null,
 }));
 
 export const openCountriesBoard = () =>
@@ -28,3 +37,10 @@ export const openDeleteSeason = (seasonId: string) =>
   useSeasonUiStore.setState({ deleteSeasonId: seasonId });
 export const openAddNationalFinal = (countryCode?: string) =>
   useSeasonUiStore.setState({ addFinal: { countryCode } });
+
+export const showSharedSeason = (seasonId: string) =>
+  useSeasonUiStore.setState({ sharedSeasonId: seasonId });
+export const openCopySeason = (copy: NonNullable<SeasonUiState['copy']>) =>
+  useSeasonUiStore.setState({ copy });
+export const openSeasonShareImage = (seasonId: string) =>
+  useSeasonUiStore.setState({ shareImageSeasonId: seasonId });

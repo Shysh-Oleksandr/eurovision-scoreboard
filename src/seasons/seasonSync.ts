@@ -360,6 +360,9 @@ export function createSeasonSync({
         : {}),
       ...(copy.season.kind ? { kind: copy.season.kind } : {}),
       countries: copy.season.countries,
+      ...(copy.season.basedOn?.seasonId
+        ? { basedOn: { seasonId: copy.season.basedOn.seasonId } }
+        : {}),
       mainContest: contestBody(main.meta, main.snapshot),
       nationalFinals: finals.map((f) => ({
         countryCode: f.countryCode,

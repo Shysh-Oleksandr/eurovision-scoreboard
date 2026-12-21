@@ -62,8 +62,13 @@ const ContestLoadFlow: React.FC = () => {
       const { contest, snapshot } = request;
 
       try {
-        // A season's contest opens in its season, where it was left.
-        if (mode === 'open' && contest.seasonId) {
+        // A season's contest of the fan's opens in its season, where it was
+        // left; someone else's public season's opens on its own.
+        if (
+          mode === 'open' &&
+          contest.seasonId &&
+          String(contest.userId) === useAuthStore.getState().user?._id
+        ) {
           await openSeasonById(contest.seasonId, contest._id);
           useGeneralStore.getState().setIsContestsModalOpen(false);
 

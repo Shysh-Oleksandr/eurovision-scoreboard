@@ -6,8 +6,8 @@ Main contest, Selection, National final, Internal selection, Entry, Contest
 entry, Withdrawn, Quick result). Decisions: `docs/adr/0001` (a season wraps
 regular contests) and `0002` (national final entries live in their contest).
 Plan and mocks: `.scratch/seasons/spec.md`, `.impeccable/mocks/seasons.html`.
-Built in Phases 2 and 3 (issues 13–24); public seasons, copies and share
-links are Phase 4.
+Built in Phases 2, 3 and 4 (issues 13–30): public seasons, copies and share
+links are §10.
 
 ## 1. The model
 
@@ -18,7 +18,8 @@ stats, share images and the graphics studio work on them unchanged.
 
 - **`ContestSeason`** (backend `src/seasons/`, frontend `src/seasons/types.ts`;
   `season.ts` belongs to the winter effects): name, year, description,
-  logo, `isPublic` (always false until Phase 4), `kind`, `mainContestId`,
+  logo, `isPublic` (§10), `likes`, `saves`, `basedOn` (a copy's source),
+  `kind`, `mainContestId`,
   `openContestId` (where Open on its card goes) and `countries`, the main
   contest's lineup by code:
   `{ selection: internal | national-final | withdrawn, contestId?, entry?, entrySource: season | official | edition | made-up }`.
@@ -36,8 +37,10 @@ stats, share images and the graphics studio work on them unchanged.
 | Route | What |
 |---|---|
 | `POST /seasons` | Make it a season: `mainContestId` (in place) or `mainContest` (a new one), plus `nationalFinals` for a device season's upload. All or nothing. |
-| `GET /seasons/me`, `GET /seasons/:id` | the season with its contests' summaries (owner only) |
-| `PATCH /seasons/:id` | details, `countries`, `openContestId`; `baseUpdatedAt` |
+| `GET /seasons/me`, `GET /seasons/:id` | the season with its contests' summaries; `:id` also someone's public season (optional auth, `creator`) |
+| `PATCH /seasons/:id` | details, `isPublic` (all its contests too), `countries`, `openContestId`; `baseUpdatedAt` |
+| `GET /seasons/public`, `GET /seasons/me/saved`, `GET /seasons/state?ids=` | Community, Saved, liked/saved state |
+| `POST /seasons/:id/like`, `/save` | not your own; counters don't move `updatedAt` |
 | `POST/DELETE /seasons/:id/logo` | `seasons/logos/<user>/…` in R2 |
 | `POST /seasons/:id/national-finals` | `{ countryCode, contest }`: a new private contest in the season |
 | `DELETE /seasons/:id/national-finals/:contestId` | deletes it; the country keeps its selection ("Not set up") |
@@ -58,10 +61,12 @@ stats, share images and the graphics studio work on them unchanged.
   `GET /contests/me` lists only main contests, each with `season` (the
   record and its finals' summaries). The main contest counts like any
   contest.
-- National finals are always private; their PATCH ignores `isPublic`. The
-  main contest keeps its own visibility (links stay when made in place): a
-  deliberate exception to "visibility belongs to the season" until public
-  seasons (Phase 4).
+- **Visibility belongs to the season** (spec §12): its Public / Private
+  sets the main contest and the national finals too (`updateMany`,
+  `timestamps: false`); a contest PATCH inside a season ignores
+  `isPublic`. National finals of a public season are readable but never
+  listed or counted. A season made from a saved contest keeps its
+  visibility (its links stay); a new one starts private.
 - Likes and saves don't move a contest's `updatedAt` (`timestamps: false`),
   or a liked public main contest would read as changed on another device.
 - **Limits** (env-tunable): 50 seasons per account (403 `season_limit`,
@@ -279,11 +284,69 @@ in, the device's otherwise) and opens it, its tile selected.
   contest", off).
 - **The Guide**: Setup → "Seasons: national finals and the main contest".
 
-## 10. Not yet
+## 10. Public seasons (Phase 4, issues 25–30)
 
-- Public seasons, copies ("Based on … by …"), share links and the season
-  share image: Phase 4. Lineup update notices, a winner's strength in the
-  odds, the Calendar link, real results: Phase 5.
+- **Who reads a season** (`canReadSeason`, backend `season-rules.ts`): its
+  owner; anyone else only a public one whose owner they haven't blocked,
+  nor been blocked by. Its contests follow it. Private: 404.
+- **Edit details** has Private / Public (the contest dialog's `Segmented`):
+  `setSeasonVisibility` goes straight to the account (a device season, or
+  offline: disabled with "Sign in and connect to make it public"); a newly
+  public season offers Copy link.
+- **The Contests library**: a Show select (Contests / Seasons) beside Sort
+  in Yours, Saved and Community. Seasons are `SeasonsPlace` with one
+  `SeasonCard` each: Yours lists the account's and the device's seasons
+  (`useAllMySeasons`), Saved and Community page through the API
+  (`usePublicSeasonsQuery`, `useSavedSeasonsQuery`, keys under `['public',
+  …]` and `['user', 'saved-seasons']`, so blocking refreshes them). Your
+  card: Open, Show its contests, ⋯ (Copy link and Share when public, Share
+  image, Delete). Someone's: their profile, like and save, **Make it
+  yours**, Show its contests (each opens on its own, like any public
+  contest: `ContestLoadFlow` opens a season contest in its season only
+  when it's the fan's own), ⋯ (Copy link, Share, Share image, Report).
+  The Yours / Contests view's season card says Public or Private and
+  "Based on <season> by @<user>".
+- **Make it yours** (`CopySeasonDialog`, `copyPublicSeason`, pure
+  `planSeasonCopy` in `seasonCopy.ts`, tested): **Start fresh** (default)
+  or **Keep their results**. The app reads their season and contests and
+  writes a device season of yours (new ids, private, logos dropped since
+  they're the source owner's uploads, `basedOn`); signed in it uploads at
+  once (`uploadDeviceSeasons`, the server checks `basedOn` and fills its
+  name and username), signed out it stays on the device. Start fresh drops
+  every simulation and turns national final winners back into stand-ins
+  (official → edition → made up, `standInEntries`); other choices stay.
+  Counts toward the 50 seasons and the 200 contests a day.
+- **Share links** `?season=<id>` (`SeasonShareModal`: the card over the
+  hub), web-only until a store build (`WEB_ONLY_SHARE_PARAM_KEYS`,
+  docs/native-apps.md §12).
+- **The season share image** (`SeasonShareImageModal`, header ⋯ and card
+  ⋯): "My <main contest>", every country of the main contest with its flag
+  and entry in its order, withdrawn left out (`graphics/templates/season.ts`,
+  tested): a scoreboard of provided rows with `showSongs`, no points or
+  places, `fit: 'auto'`; the songs come in as `providedSongs`
+  (`DesignDataProvider`).
+- **Reports** take `season`; moderation removes one with all its contests.
+  Account deletion: seasons' likes and saves, and the user's own of others'.
+- Tests: backend `seasons.public.spec.ts` (mocked models), `season-rules`
+  (`canReadSeason`), reports and moderation specs; a smoke run against a
+  local mongod (create, make public, Community, anonymous reads of a
+  national final, likes/saves without moving `updatedAt`, a copy's
+  `basedOn`, report, back to private); frontend `seasonCopy.test.ts`,
+  `graphics/templates/season.test.ts`.
+
+## 11. Not yet
+
+- Phase 5: lineup update notices, a winner's strength in the odds, the
+  Calendar link, real results.
+- `?season=` links open the website, not the apps, until a store build
+  moves `season` into `SHARE_PARAM_KEYS` (and the two app link files).
+- Seasons aren't in profile content or the following feed.
+- Signed out, Yours shows the sign-in prompt, so device seasons are reached
+  through the picker's quick select (and Yours → Seasons once signed in).
+- A copy made signed out of a season that turns private before the fan
+  signs in can't upload (`basedOn` 404); it stays on the device.
+- Open in the graphics editor from the season image keeps the rows but not
+  their songs (manual rows have none).
 - Suggested (not yet official) lineups aren't a starting point (the agreed
   mock dropped them). An official lineup still being announced starts with
   the entries known so far; the rest aren't made up (the library has no
@@ -296,12 +359,11 @@ in, the device's otherwise) and opens it, its tile selected.
   crossfade can play out of view.
 - German, French and Italian keep "Heat" (the fans' loanword) in stage and
   format names.
-- Signed-out fans reach device seasons through the picker's quick select
-  only (the library's Yours needs an account).
 - The countries board's phone layout keeps one visible action per row
   (the rest in ⋯ below 576px).
 - Switching contests isn't measured for flashes in the kept-mounted hub.
-- Signed-in flows (sync, the conflict dialog, sign-in upload, Save to my
-  entries) are covered by unit tests and the backend smoke run, not yet by
-  a browser run against a local backend. German and Greek were checked at
+- The conflict dialog, sign-in upload of older device seasons and Save to
+  my entries are covered by unit tests only; public seasons, copies (signed
+  in and out), likes, saves, the share link and the share image were run in
+  the browser against a local backend. German and Greek were checked at
   390px (header line, tiles, board tabs); the other locales weren't.

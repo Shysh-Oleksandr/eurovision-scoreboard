@@ -607,28 +607,31 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
             </FieldError>
           )}
 
-          <div className="mt-1">
-            <Segmented
-              ariaLabel={tDialog('visibility')}
-              value={isPublic ? 'public' : 'private'}
-              onChange={(value) => setIsPublic(value === 'public')}
-              options={[
-                {
-                  value: 'private',
-                  label: t('widgets.private'),
-                  icon: <Lock className="size-[15px]" />,
-                },
-                {
-                  value: 'public',
-                  label: t('widgets.public'),
-                  icon: <Globe className="size-[15px]" />,
-                },
-              ]}
-            />
-            <p className="mt-1.5 px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
-              {isPublic ? tDialog('publicHint') : tDialog('privateHint')}
-            </p>
-          </div>
+          {/* A season's contest is as public as its season (seasons spec §12). */}
+          {!(kind === 'details' && contest?.seasonId) && (
+            <div className="mt-1">
+              <Segmented
+                ariaLabel={tDialog('visibility')}
+                value={isPublic ? 'public' : 'private'}
+                onChange={(value) => setIsPublic(value === 'public')}
+                options={[
+                  {
+                    value: 'private',
+                    label: t('widgets.private'),
+                    icon: <Lock className="size-[15px]" />,
+                  },
+                  {
+                    value: 'public',
+                    label: t('widgets.public'),
+                    icon: <Globe className="size-[15px]" />,
+                  },
+                ]}
+              />
+              <p className="mt-1.5 px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
+                {isPublic ? tDialog('publicHint') : tDialog('privateHint')}
+              </p>
+            </div>
+          )}
 
           <div className="mt-1">
             <Segmented

@@ -31,7 +31,7 @@ export const isDecided = (season: ContestSeason, country: SeasonCountry) =>
       !!finalOf(season, country)?.winner));
 
 export const seasonFacts = (season: ContestSeason) => {
-  const countries = Object.values(season.countries);
+  const countries = Object.values(season.countries ?? {});
   const finals = countries.filter((c) => !!c.contestId);
   const finished = finals.filter((c) => !!finalOf(season, c)?.winner);
   const inContest = countries.filter((c) => c.selection !== 'withdrawn');
@@ -93,7 +93,7 @@ const TILE_ORDER: TileState[] = ['progress', 'unset', 'finished', 'withdrawn'];
 
 /** The national finals in the row's order: in progress, not set up, finished, withdrawn. */
 export const finalTiles = (season: ContestSeason): FinalTile[] =>
-  Object.entries(season.countries)
+  Object.entries(season.countries ?? {})
     .filter(
       ([, c]) =>
         c.selection === 'national-final' ||

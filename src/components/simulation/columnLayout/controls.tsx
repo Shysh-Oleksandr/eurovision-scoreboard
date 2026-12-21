@@ -33,6 +33,8 @@ interface SegmentedProps<T extends string> {
   options: { value: T; label: string; icon?: React.ReactNode }[];
   onChange: (value: T) => void;
   ariaLabel: string;
+  /** Shown but not changeable (the reason goes in a hint beside it). */
+  disabled?: boolean;
 }
 
 export function Segmented<T extends string>({
@@ -40,12 +42,16 @@ export function Segmented<T extends string>({
   options,
   onChange,
   ariaLabel,
+  disabled = false,
 }: SegmentedProps<T>) {
   return (
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className="dp-sim-seg flex gap-0.5 rounded-[11px] p-[3px]"
+      aria-disabled={disabled || undefined}
+      className={`dp-sim-seg flex gap-0.5 rounded-[11px] p-[3px] ${
+        disabled ? 'opacity-55' : ''
+      }`}
     >
       {options.map((option) => {
         const isOn = option.value === value;
@@ -56,6 +62,7 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={isOn}
+            disabled={disabled}
             onClick={() => {
               if (!isOn) playHaptic({ id: 'selection' });
               onChange(option.value);

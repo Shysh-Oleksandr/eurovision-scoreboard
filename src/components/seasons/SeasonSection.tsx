@@ -5,6 +5,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Globe2,
+  Image as ImageIcon,
+  Link2,
   MoreHorizontal,
   PencilLine,
   Plus,
@@ -26,12 +28,14 @@ import {
   openCountriesBoard,
   openDeleteSeason,
   openSeasonDetails,
+  openSeasonShareImage,
 } from './seasonUiStore';
 import { useSeasonChanges } from './useSeasonChanges';
 
 import AnchoredMenu from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
 import { getFlagPath } from '@/helpers/getFlagPath';
+import { buildShareUrl } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { switchToSeasonContest } from '@/seasons/seasonActions';
@@ -43,7 +47,7 @@ import {
   seasonLogo,
 } from '@/seasons/seasonFacts';
 import { useSeasonStore } from '@/seasons/seasonStore';
-import type { ContestSeason } from '@/seasons/types';
+import { type ContestSeason, isLocalId } from '@/seasons/types';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -156,6 +160,25 @@ const SeasonHeader: React.FC<{ season: ContestSeason }> = ({ season }) => {
             icon: <Globe2 className="size-4" />,
             onClick: openCountriesBoard,
           },
+          {
+            label: t('library.shareImage'),
+            icon: <ImageIcon className="size-4" />,
+            onClick: () => openSeasonShareImage(season._id),
+          },
+          ...(season.isPublic && !isLocalId(season._id)
+            ? [
+                {
+                  label: t('card.copyLink'),
+                  icon: <Link2 className="size-4" />,
+                  onClick: () => {
+                    void navigator.clipboard.writeText(
+                      buildShareUrl({ season: season._id }),
+                    );
+                    toast.success(t('card.copied'));
+                  },
+                },
+              ]
+            : []),
           'hr',
           {
             label: t('header.delete'),

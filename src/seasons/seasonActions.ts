@@ -1,4 +1,5 @@
 import { contestBody, seasonApi, toContestSummary } from './seasonApi';
+import { planSeasonCopy } from './seasonCopy';
 import {
   reconcileCountries,
   snapshotLineupCodes,
@@ -1106,6 +1107,147 @@ export const updateSeasonDetails = async (details: {
 
   if (!season) return;
   await saveSeasonRecord({ ...season, ...details });
+};
+
+/**
+ * The season's Public / Private (spec §12): the season and all its contests,
+ * straight to the account (it needs one and a connection: a device season
+ * can't be public). The device copy takes the account's answer.
+ */
+export const setSeasonVisibility = async (isPublic: boolean) => {
+  const { season } = get();
+
+  if (!season || season.isPublic === isPublic) return;
+  if (isLocalId(season._id) || !signedIn()) throw new Error('needs_account');
+  const device = await idbSeasonDevice.getSeason(season._id);
+  const updated = await seasonApi.update(season._id, {
+    isPublic,
+    ...(device?.serverUpdatedAt
+      ? { baseUpdatedAt: device.serverUpdatedAt }
+      : {}),
+  });
+  // This device's own unsynced choices stay; the account has the rest.
+  const current = get().season ?? season;
+  const next = { ...current, isPublic, updatedAt: updated.updatedAt };
+
+  await idbSeasonDevice.putSeason({
+    id: next._id,
+    season: next,
+    serverUpdatedAt: updated.updatedAt,
+    pending: !!device?.pending,
+    savedAt: new Date().toISOString(),
+  });
+  set({ season: next });
+  const { activeContest, setActiveContest } = useGeneralStore.getState();
+
+  if (activeContest?.seasonId === season._id) {
+    setActiveContest({ ...activeContest, isPublic });
+  }
+  queryClient.invalidateQueries({ queryKey: queryKeys.user.contests() });
+  queryClient.invalidateQueries({ queryKey: queryKeys.user.seasons() });
+  queryClient.invalidateQueries({ queryKey: ['public', 'seasons'] });
+  queryClient.invalidateQueries({ queryKey: ['public', 'contests'] });
+};
+
+/** The songs standing in for national final winners in a fresh copy. */
+const standInEntries = async (codes: string[], year: number) => {
+  const official = officialSongsFor(year);
+  const edition = editionSongsFor(year);
+  const missing = codes.filter((code) => !official[code] && !edition[code]);
+  const madeUp =
+    missing.length > 0
+      ? await makeUpNextYearSongs(missing, `copy:${year}:${Date.now()}`)
+      : {};
+
+  return Object.fromEntries(
+    codes.map((code) => {
+      const { entry, source } = seasonEntryFor({
+        official: official[code],
+        edition: edition[code],
+        madeUp: madeUp[code] ?? undefined,
+      });
+
+      return [code, { ...(entry ? { entry } : {}), source }];
+    }),
+  );
+};
+
+/**
+ * Your own copy of someone's public season (spec §4 Phase 4, §12): their
+ * contests are read, copied as a device season of yours (`planSeasonCopy`)
+ * and uploaded at once when signed in; then it opens. Resolves to the new
+ * season's id and, when the account was full, its limit (the copy stays on
+ * the device).
+ */
+export const copyPublicSeason = async (
+  sourceId: string,
+  keepResults: boolean,
+): Promise<{ seasonId: string; limit?: number }> => {
+  const source = await seasonApi.get(sourceId);
+  const contests = await Promise.all(
+    source.contests.map(async (summary) => {
+      const { contest, snapshot } = await seasonApi.getContest(summary._id);
+
+      return {
+        id: summary._id,
+        role: (summary._id === source.mainContestId
+          ? 'main'
+          : 'national-final') as SeasonRole,
+        meta: {
+          name: contest.name,
+          description: contest.description,
+          year: contest.year,
+          hostingCountryCode: contest.hostingCountryCode,
+          standardThemeId: contest.standardThemeId,
+          themeId: contest.themeId,
+          ...(contest.kind ? { kind: contest.kind } : {}),
+        },
+        snapshot,
+      };
+    }),
+  );
+  const resetCodes = Object.entries(source.countries)
+    .filter(
+      ([, c]) =>
+        !!c.contestId &&
+        c.entrySource === 'season' &&
+        !!c.entry?.sourceEntryCode,
+    )
+    .map(([code]) => code);
+  const plan = planSeasonCopy(
+    { season: source, contests },
+    {
+      keepResults,
+      standIns: keepResults
+        ? {}
+        : await standInEntries(resetCodes, source.year),
+      newId: localId,
+      now: new Date().toISOString(),
+    },
+  );
+
+  for (const contest of plan.contests)
+    await idbSeasonDevice.putContest(contest);
+  await idbSeasonDevice.putSeason({
+    id: plan.season._id,
+    season: plan.season,
+    pending: true,
+    savedAt: plan.season.createdAt ?? new Date().toISOString(),
+  });
+
+  let seasonId = plan.season._id;
+  let limit: number | undefined;
+
+  if (signedIn() && !isOffline()) {
+    const result = await uploadDeviceSeasons();
+
+    seasonId = result.idMap[seasonId] ?? seasonId;
+    if (isLocalId(seasonId)) ({ limit } = result);
+  }
+  queryClient.invalidateQueries({ queryKey: ['device', 'seasons'] });
+  await openSeasonById(seasonId);
+
+  return { seasonId, ...(limit ? { limit } : {}) };
 };
 
 /**

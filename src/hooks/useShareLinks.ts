@@ -6,6 +6,7 @@ import { api } from '@/api/client';
 import { fetchDesignById } from '@/api/designs';
 import { fetchProfileById } from '@/api/profiles';
 import { useCalendarStore } from '@/calendar/calendarStore';
+import { useSeasonUiStore } from '@/components/seasons/seasonUiStore';
 import { parseDesign } from '@/graphics/model/design';
 import { useGraphicsStudioStore } from '@/graphics/state/graphicsStudioStore';
 import {
@@ -60,6 +61,13 @@ async function showSharedItem(key: ShareParamKey, value: string) {
       return;
     }
 
+    if (key === 'season') {
+      // The season's card over the hub (`SeasonShareModal`).
+      useSeasonUiStore.setState({ sharedSeasonId: value });
+
+      return;
+    }
+
     if (key === 'event') {
       // The event view fetches it and says so if it's gone.
       useCalendarStore.getState().showEvent(value);
@@ -90,7 +98,7 @@ async function showSharedItem(key: ShareParamKey, value: string) {
 
 /**
  * Opens what a share link (`?profile=`, `?contest=`, `?theme=`, `?design=`,
- * `?event=`, `?daily=1`)
+ * `?event=`, `?daily=1`, `?season=`)
  * points to, over Event Setup. Returns false for a link without a share
  * parameter. The website calls it for the URL it loaded with; the apps for
  * every universal link / App Link that opens them (`src/native/appLinks.ts`).

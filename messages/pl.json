@@ -3963,7 +3963,9 @@
       "conflict": "Zmieniono na innym urządzeniu",
       "failed": "Nie udało się zapisać na tym urządzeniu",
       "saveCopy": "Zapisz kopię poza sezonem",
-      "saveCopyHint": "Osobny konkurs; sezon zachowuje ten"
+      "saveCopyHint": "Osobny konkurs; sezon zachowuje ten",
+      "copyLink": "Skopiuj link",
+      "copied": "Link skopiowany"
     },
     "header": {
       "finals": "Zakończono {finished} z {total} preselekcji",
@@ -4005,7 +4007,12 @@
       "upload": "Prześlij obraz",
       "remove": "Usuń",
       "save": "Zapisz",
-      "failed": "Nie udało się zapisać szczegółów. Spróbuj ponownie."
+      "failed": "Nie udało się zapisać szczegółów. Spróbuj ponownie.",
+      "visibility": "Kto to widzi",
+      "visibilitySignIn": "Zaloguj się i połącz z internetem, aby go upublicznić.",
+      "publicHint": "W Społeczności, razem ze wszystkimi jego konkursami. Jego preselekcje nigdy nie liczą się do statystyk.",
+      "privateHint": "Tylko ty widzisz sezon i jego konkursy.",
+      "madePublic": "Sezon jest publiczny"
     },
     "board": {
       "all": "Wszystkie",
@@ -4128,7 +4135,24 @@
       "mainContest": "Główny konkurs",
       "onDevice": "Na tym urządzeniu",
       "newSeason": "Nowy sezon",
-      "newSeasonHint": "Robi z konkursu na ekranie główny konkurs sezonu"
+      "newSeasonHint": "Robi z konkursu na ekranie główny konkurs sezonu",
+      "shareImage": "Udostępnij obraz",
+      "makeItYours": "Zrób to swoje",
+      "basedOn": "Na podstawie: {season}, autor @{user}",
+      "basedOnNoUser": "Na podstawie: {season}",
+      "deletedSeason": "usunięty sezon",
+      "search": "Szukaj sezonów",
+      "nSeasons": "{count, plural, one {# sezon} few {# sezony} many {# sezonów} other {# sezonu}}",
+      "noMatches": "Żaden sezon nie pasuje do wyszukiwania.",
+      "emptyCommunity": "Na razie brak publicznych sezonów. Upublicznij swój w Edytuj szczegóły.",
+      "emptySaved": "Sezony zapisane ze Społeczności pojawią się tutaj.",
+      "emptyYours": "Na razie brak sezonów. „Zrób z tego sezon” w ⋯ konkursu tworzy nowy.",
+      "notFound": "Ten sezon jest teraz prywatny albo został usunięty.",
+      "show": {
+        "caption": "Pokaż",
+        "contests": "Konkursy",
+        "seasons": "Sezony"
+      }
     },
     "delete": {
       "title": "Usunąć „{season}”?",
@@ -4156,6 +4180,25 @@
       "backTo": "Wróć do {contest}",
       "next": "Dalej: {final}",
       "entryChanges": "Zgłoszenie: {country} zmieni się, jeśli wygra ktoś nowy"
+    },
+    "copy": {
+      "title": "Zrób to swoje",
+      "subtitle": "{season}, autor @{user}",
+      "cta": "Zrób to swoje",
+      "fresh": "Zacznij od nowa",
+      "freshHint": "Te same kraje, składy i formaty, na razie bez wyników",
+      "keep": "Zachowaj ich wyniki",
+      "keepHint": "Każdy wynik i zwycięzca tak, jak je zostawili",
+      "where": "Staje się twoim sezonem, prywatnym, z informacją, na czyim jest oparty. Oryginał się nie zmienia.",
+      "keptOnDevice": "Zapisano na tym urządzeniu: twoje konto ma już maksymalną liczbę sezonów ({limit}).",
+      "dailyLimit": "To maksimum nowych konkursów na dziś. Spróbuj jutro.",
+      "failed": "Nie udało się skopiować sezonu. Spróbuj ponownie."
+    },
+    "shareImage": {
+      "title": "Udostępnij sezon",
+      "defaultTitle": "Mój {contest}",
+      "caption": "{count, plural, one {# kraj} few {# kraje} many {# krajów} other {# kraju}} i ich zgłoszenia",
+      "customizeSummary": "Tekst"
     }
   },
   "contestEntries": {

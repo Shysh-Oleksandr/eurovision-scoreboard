@@ -1,5 +1,6 @@
 'use client';
 
+import { Globe, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useId, useRef, useState } from 'react';
 
@@ -9,9 +10,16 @@ import { useSeasonUiStore } from './seasonUiStore';
 import Button from '@/components/common/Button';
 import { InputField } from '@/components/common/InputField';
 import { TextareaField } from '@/components/common/TextareaField';
+import { toastWithAction } from '@/components/common/ToastBody';
 import { parseContestYear } from '@/components/setup/widgets-section/contests/saveContest';
+import { Segmented } from '@/components/simulation/columnLayout/controls';
+import { buildShareUrl } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
-import { saveSeasonRecord, updateSeasonDetails } from '@/seasons/seasonActions';
+import {
+  saveSeasonRecord,
+  setSeasonVisibility,
+  updateSeasonDetails,
+} from '@/seasons/seasonActions';
 import { seasonApi } from '@/seasons/seasonApi';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { isLocalId } from '@/seasons/types';
@@ -20,12 +28,15 @@ import { useAuthStore } from '@/state/useAuthStore';
 
 /**
  * Edit details for the season (header ⋯, spec §2 "Details"): its own name,
- * year, logo and description, filled from the main contest once. The main
- * contest keeps its own logo.
+ * year, logo and description, filled from the main contest once (the main
+ * contest keeps its own logo), and Private / Public for the season and all
+ * its contests (spec §12; it needs the account).
  */
 const SeasonDetailsModal: React.FC = () => {
   const t = useTranslations('seasons.details');
   const tc = useTranslations('common');
+  const tw = useTranslations('widgets');
+  const tCard = useTranslations('seasons.card');
   const isOpen = useSeasonUiStore((state) => state.details);
   const season = useSeasonStore((state) => state.season);
   const user = useAuthStore((state) => state.user);
@@ -35,6 +46,7 @@ const SeasonDetailsModal: React.FC = () => {
   const [name, setName] = useState('');
   const [year, setYear] = useState('');
   const [description, setDescription] = useState('');
+  const [isPublic, setIsPublic] = useState(false);
   const [saving, setSaving] = useState(false);
   const [logoBusy, setLogoBusy] = useState(false);
 
@@ -43,6 +55,7 @@ const SeasonDetailsModal: React.FC = () => {
     setName(season.name);
     setYear(String(season.year));
     setDescription(season.description ?? '');
+    setIsPublic(!!season.isPublic);
     // Filled when it opens, not on every season change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
@@ -51,23 +64,39 @@ const SeasonDetailsModal: React.FC = () => {
 
   const close = () => useSeasonUiStore.setState({ details: false });
   const parsedYear = parseContestYear(year);
-  const changed =
+  const detailsChanged =
     name.trim() !== season.name ||
     parsedYear !== season.year ||
     description.trim() !== (season.description ?? '');
-  const canSave = !!name.trim() && !!parsedYear && changed;
+  const visibilityChanged = isPublic !== !!season.isPublic;
+  const canSave =
+    !!name.trim() && !!parsedYear && (detailsChanged || visibilityChanged);
   const canUseLogo = !!user && !isLocalId(season._id) && !offline;
 
   const save = async () => {
     if (!canSave || !parsedYear) return;
     setSaving(true);
     try {
-      await updateSeasonDetails({
-        name: name.trim(),
-        year: parsedYear,
-        description: description.trim() || undefined,
-      });
+      if (detailsChanged) {
+        await updateSeasonDetails({
+          name: name.trim(),
+          year: parsedYear,
+          description: description.trim() || undefined,
+        });
+      }
+      if (visibilityChanged) await setSeasonVisibility(isPublic);
       close();
+      if (visibilityChanged && isPublic) {
+        toastWithAction({
+          message: t('madePublic'),
+          action: tCard('copyLink'),
+          doneLabel: tCard('copied'),
+          onAction: () =>
+            navigator.clipboard.writeText(
+              buildShareUrl({ season: season._id }),
+            ),
+        });
+      }
     } catch {
       toast.error(t('failed'));
     } finally {
@@ -145,6 +174,33 @@ const SeasonDetailsModal: React.FC = () => {
             onChange: (e) => setDescription(e.target.value),
           }}
         />
+        <div className="flex flex-col gap-1.5">
+          <Segmented
+            ariaLabel={t('visibility')}
+            value={isPublic ? 'public' : 'private'}
+            onChange={(value) => setIsPublic(value === 'public')}
+            disabled={!canUseLogo}
+            options={[
+              {
+                value: 'private',
+                label: tw('private'),
+                icon: <Lock className="size-[15px]" />,
+              },
+              {
+                value: 'public',
+                label: tw('public'),
+                icon: <Globe className="size-[15px]" />,
+              },
+            ]}
+          />
+          <p className="px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
+            {!canUseLogo
+              ? t('visibilitySignIn')
+              : isPublic
+              ? t('publicHint')
+              : t('privateHint')}
+          </p>
+        </div>
         <div className="flex flex-col gap-2">
           <span className="text-white font-medium">{t('logo')}</span>
           <div className="flex items-center gap-2.5">

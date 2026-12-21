@@ -39,8 +39,8 @@ const PrivacyPolicy = () => (
           you save to your account.
         </li>
         <li>
-          What you publish (your profile, public contests, themes, designs,
-          fonts and calendar events) is visible to everyone.
+          What you publish (your profile, public contests and seasons, themes,
+          designs, fonts and calendar events) is visible to everyone.
         </li>
         <li>
           We don&apos;t sell your data and there are no ads. The iOS and Android
@@ -96,7 +96,9 @@ const PrivacyPolicy = () => (
     <H3>Content you create</H3>
     <p>
       When you save or publish content, we store it with your account: contests
-      (their setup, results, name, description and logo), custom themes
+      (their setup, results, name, description and logo), seasons (their name,
+      year, description, logo, each country&apos;s entry and, for a copy, the
+      public season it&apos;s based on), custom themes
       (including the images, videos, sounds and fonts you upload), graphics
       designs (including uploaded images), fonts in your font library, custom
       entries and their flags, calendar events (their name, date, flag or image
@@ -185,9 +187,9 @@ const PrivacyPolicy = () => (
         picture, the date you joined and your follower count) is public.
       </li>
       <li>
-        <Strong>Content you make public</Strong> (public contests, themes,
-        designs, fonts and calendar events, including the files you uploaded for
-        them) can be seen, used and remixed by anyone, including people without
+        <Strong>Content you make public</Strong> (public contests and seasons,
+        themes, designs, fonts and calendar events, including the files you
+        uploaded for them) can be seen, used and remixed by anyone, including people without
         an account, and shared with links. Completed public contests also count
         towards the global leaderboard.
       </li>

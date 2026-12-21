@@ -25,6 +25,7 @@ const TYPE_LABELS: Record<ReportTargetType, string> = {
   font: 'Font',
   profile: 'User',
   event: 'Calendar event',
+  season: 'Season',
 };
 
 /** Share-link query key per type; fonts have no page of their own. */
@@ -34,6 +35,7 @@ const LINK_PARAM: Partial<Record<ReportTargetType, string>> = {
   design: 'design',
   profile: 'profile',
   event: 'event',
+  season: 'season',
 };
 
 const formatDate = (iso?: string) =>
@@ -94,6 +96,8 @@ function AdminReportsPage() {
       description:
         item.targetType === 'profile'
           ? 'Deletes the account and everything it owns. This cannot be undone.'
+          : item.targetType === 'season'
+          ? 'Deletes the season with all its contests, and closes its reports.'
           : 'Deletes the item and its uploads, and closes its reports.',
       onConfirm: () => run(remove.mutateAsync(item), 'Removed'),
     });

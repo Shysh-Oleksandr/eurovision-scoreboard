@@ -143,6 +143,11 @@ interface ProviderProps {
   binding: DataBinding;
   /** Rows for `provided` bindings (running order, podium…). */
   providedCountries?: Country[];
+  /**
+   * Their artists and songs, when they aren't the open contest's (a
+   * season's entries, seasons spec §7); else the live ones.
+   */
+  providedSongs?: Record<string, EntrySong>;
   stats?: StatsSource;
   children: React.ReactNode;
 }
@@ -162,6 +167,7 @@ const EMPTY: Country[] = [];
 export const DesignDataProvider: React.FC<ProviderProps> = ({
   binding,
   providedCountries,
+  providedSongs,
   stats,
   children,
 }) => {
@@ -286,7 +292,9 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
           stageName: liveStage?.name ?? '',
           status: 'ready',
           stats,
-          songOf: liveSongOf,
+          songOf: providedSongs
+            ? (code: string) => providedSongs[code]
+            : liveSongOf,
         };
       case 'manual':
         return {
@@ -362,6 +370,7 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
   }, [
     binding,
     providedCountries,
+    providedSongs,
     stats,
     sortedLive,
     liveStage,

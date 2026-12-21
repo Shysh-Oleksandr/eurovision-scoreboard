@@ -3963,7 +3963,9 @@
       "conflict": "Changed on another device",
       "failed": "Couldn't save on this device",
       "saveCopy": "Save a copy outside the season",
-      "saveCopyHint": "A contest of its own; the season keeps this one"
+      "saveCopyHint": "A contest of its own; the season keeps this one",
+      "copyLink": "Copy link",
+      "copied": "Link copied"
     },
     "header": {
       "finals": "{finished} of {total} national finals finished",
@@ -4005,7 +4007,12 @@
       "upload": "Upload image",
       "remove": "Remove",
       "save": "Save",
-      "failed": "Couldn't save the details. Try again."
+      "failed": "Couldn't save the details. Try again.",
+      "visibility": "Who can see it",
+      "visibilitySignIn": "Sign in and connect to make it public.",
+      "publicHint": "In Community, with all its contests. Its national finals never count in the stats.",
+      "privateHint": "Only you see the season and its contests.",
+      "madePublic": "The season is public"
     },
     "board": {
       "all": "All",
@@ -4128,7 +4135,24 @@
       "mainContest": "Main contest",
       "onDevice": "On this device",
       "newSeason": "New season",
-      "newSeasonHint": "Makes the contest on screen a season's main contest"
+      "newSeasonHint": "Makes the contest on screen a season's main contest",
+      "shareImage": "Share image",
+      "makeItYours": "Make it yours",
+      "basedOn": "Based on {season} by @{user}",
+      "basedOnNoUser": "Based on {season}",
+      "deletedSeason": "a deleted season",
+      "search": "Search seasons",
+      "nSeasons": "{count, plural, one {# season} other {# seasons}}",
+      "noMatches": "No seasons match your search.",
+      "emptyCommunity": "No public seasons yet. Make one of yours public from its Edit details.",
+      "emptySaved": "Seasons you save from Community show here.",
+      "emptyYours": "No seasons yet. Make it a season, in a contest's ⋯, starts one.",
+      "notFound": "This season is private now, or it was deleted.",
+      "show": {
+        "caption": "Show",
+        "contests": "Contests",
+        "seasons": "Seasons"
+      }
     },
     "delete": {
       "title": "Delete the {season}?",
@@ -4156,6 +4180,25 @@
       "backTo": "Back to {contest}",
       "next": "Next: {final}",
       "entryChanges": "{country}'s entry changes if a new winner wins"
+    },
+    "copy": {
+      "title": "Make it yours",
+      "subtitle": "{season} by @{user}",
+      "cta": "Make it yours",
+      "fresh": "Start fresh",
+      "freshHint": "The same countries, lineups and formats, with no results yet",
+      "keep": "Keep their results",
+      "keepHint": "Every result and winner as they left them",
+      "where": "It becomes a season of yours, private, saying whose it's based on. Theirs doesn't change.",
+      "keptOnDevice": "Saved on this device: your account has the most seasons it can ({limit}).",
+      "dailyLimit": "That's the most new contests for today. Try again tomorrow.",
+      "failed": "Couldn't copy the season. Try again."
+    },
+    "shareImage": {
+      "title": "Share the season",
+      "defaultTitle": "My {contest}",
+      "caption": "{count, plural, one {# country} other {# countries}} and their entries",
+      "customizeSummary": "Text"
     }
   },
   "contestEntries": {

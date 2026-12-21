@@ -20,7 +20,8 @@ The facts every answer below rests on:
   Email: the address. Every account: a generated username, plus the display
   name, country and profile picture the user sets.
 - **Content saved to the account.** Contests (setup, results, name,
-  description, logo), custom themes with uploaded images, sounds and fonts,
+  description, logo), seasons (name, year, description, logo, each
+  country's entry, which public season a copy is based on), custom themes with uploaded images, sounds and fonts,
   designs with uploaded images, the font library, custom entries and their
   flags, flags uploaded for a contest's own country flags, calendar events
   (name, date and time zone, flag or uploaded image, linked contest) and
@@ -60,7 +61,7 @@ The facts every answer below rests on:
 | Contact Info | Email Address | Yes | App Functionality | Sign-in, account linking |
 | User Content | Photos or Videos | Yes | App Functionality | Profile pictures, theme background images and videos, design images, contest logos, flags |
 | User Content | Audio Data | Yes | App Functionality | Theme sounds users upload |
-| User Content | Other User Content | Yes | App Functionality | Contests, themes, designs, fonts, custom entries, lineup and entry suggestions for the national final library, report notes |
+| User Content | Other User Content | Yes | App Functionality | Contests, seasons, themes, designs, fonts, custom entries, lineup and entry suggestions for the national final library, report notes |
 | User Content | Gameplay Content | Yes | App Functionality | The daily Guess the entry puzzle: puzzles played, guesses and points (the streak) |
 | Identifiers | User ID | Yes | App Functionality | Account ID, Google and Apple IDs |
 | Usage Data | Product Interaction | Yes | App Functionality | Likes, saves, follows, blocks |
@@ -99,7 +100,7 @@ Usage Data, Other Data), Data Not Linked to You (Diagnostics).
 | Audio → Other audio files | Optional | App functionality | Theme sounds |
 | Files and docs | Optional | App functionality | Uploaded fonts |
 | App activity → App interactions | Optional | App functionality | Likes, saves, follows |
-| App activity → Other user-generated content | Optional | App functionality | Contests, themes, designs, custom entries, report notes, the daily puzzle's progress (guesses and points) |
+| App activity → Other user-generated content | Optional | App functionality | Contests, seasons, themes, designs, custom entries, report notes, the daily puzzle's progress (guesses and points) |
 | App activity → Other actions | Optional | Fraud prevention, security, and compliance | Reports, blocks |
 | App info and performance → Crash logs | Required | Analytics | Error reports |
 | App info and performance → Diagnostics | Required | Analytics | Device details and app state in error reports |

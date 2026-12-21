@@ -820,6 +820,16 @@ Mechanics in `docs/seasons.md`.
   less in it: the row preview, Artist with a short code, Song, and a flag
   picker with Presets and Countries only (no uploads), plus "Use an image
   link". One line under the title says it stays in this contest.
+- **Public seasons in the Contests library** reuse the contest card: a
+  season card is the same logo panel and fact lines ("Season, 14 national
+  finals", then progress, then the quiet line with the date, Public /
+  Private or the creator, and "Based on <season> by @<user>"). Seasons are
+  a Show select (Contests / Seasons) among the toolbar's caption selects,
+  not a fourth tab. On someone's season the CTA is **Make it yours**; its
+  dialog is two `ChoiceRow`s (Start fresh, the default; Keep their results)
+  and one quiet line saying theirs doesn't change. The season image is the
+  share modal's frame with a scoreboard of flags and songs: no points, no
+  places.
 - **A national final's end** adds one sentence, never a new screen: "Goes
   to Eurovision 2027 for Sweden" under the winner's song (white, bold).
   Next: <final> is the filled button (below the rest in the popup, at the

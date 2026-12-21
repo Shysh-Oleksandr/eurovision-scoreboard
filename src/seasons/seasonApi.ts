@@ -30,13 +30,45 @@ export interface CreateSeasonBody {
   mainContest?: ContestBody;
   countries?: SeasonCountries;
   nationalFinals?: Array<{ countryCode: string; contest: ContestBody }>;
+  /** A copy of someone's public season. */
+  basedOn?: { seasonId: string };
 }
+
+/** Community and Saved (`GET /seasons/public`, `/seasons/me/saved`). */
+export interface SeasonListParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  sortBy?: 'createdAt' | 'likes' | 'saves';
+  sortOrder?: 'asc' | 'desc';
+  year?: number;
+  kind?: 'real' | 'fictional';
+}
+
+export interface SeasonPage {
+  seasons: ContestSeason[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+const listQuery = (params: SeasonListParams) => ({
+  page: params.page ?? 1,
+  limit: params.limit ?? 20,
+  ...(params.search?.trim() ? { q: params.search.trim() } : {}),
+  ...(params.sortBy ? { sortBy: params.sortBy } : {}),
+  ...(params.sortOrder ? { sortDir: params.sortOrder } : {}),
+  ...(params.year ? { year: params.year } : {}),
+  ...(params.kind ? { kind: params.kind } : {}),
+});
 
 export interface UpdateSeasonBody {
   name?: string;
   year?: number;
   description?: string;
   kind?: 'real' | 'fictional';
+  /** The season and its contests (spec §12); straight to the account. */
+  isPublic?: boolean;
   countries?: SeasonCountries;
   openContestId?: string;
   baseUpdatedAt?: string;
@@ -60,14 +92,50 @@ export const contestBody = (
   snapshot,
 });
 
+/** A season with no countries yet comes without the field (Mongo drops `{}`). */
+const withCountries = (season: ContestSeason): ContestSeason => ({
+  ...season,
+  countries: season.countries ?? {},
+});
+
 export const seasonApi = {
   create: async (body: CreateSeasonBody) =>
-    (await api.post('/seasons', body)).data as ContestSeason,
-  mine: async () => (await api.get('/seasons/me')).data as ContestSeason[],
+    withCountries((await api.post('/seasons', body)).data),
+  mine: async () =>
+    ((await api.get('/seasons/me')).data as ContestSeason[]).map(
+      withCountries,
+    ),
   get: async (id: string) =>
-    (await api.get(`/seasons/${id}`)).data as ContestSeason,
+    withCountries((await api.get(`/seasons/${id}`)).data),
+  publicList: async (params: SeasonListParams) => {
+    const page = (
+      await api.get('/seasons/public', { params: listQuery(params) })
+    ).data as SeasonPage;
+
+    return { ...page, seasons: page.seasons.map(withCountries) };
+  },
+  saved: async (params: SeasonListParams) => {
+    const page = (
+      await api.get('/seasons/me/saved', { params: listQuery(params) })
+    ).data as SeasonPage;
+
+    return { ...page, seasons: page.seasons.map(withCountries) };
+  },
+  state: async (ids: string[]) =>
+    (await api.get('/seasons/state', { params: { ids: ids.join(',') } }))
+      .data as { likedIds: string[]; savedIds: string[] },
+  like: async (id: string) =>
+    (await api.post(`/seasons/${id}/like`)).data as {
+      liked: boolean;
+      likes: number;
+    },
+  save: async (id: string) =>
+    (await api.post(`/seasons/${id}/save`)).data as {
+      saved: boolean;
+      saves: number;
+    },
   update: async (id: string, body: UpdateSeasonBody) =>
-    (await api.patch(`/seasons/${id}`, body)).data as ContestSeason,
+    withCountries((await api.patch(`/seasons/${id}`, body)).data),
   remove: async (id: string, keepMain: boolean) => {
     await api.delete(`/seasons/${id}`, {
       params: keepMain ? { keepMain: 'true' } : {},

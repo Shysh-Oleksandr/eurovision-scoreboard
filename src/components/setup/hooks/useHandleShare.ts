@@ -4,7 +4,13 @@ import { shareLink } from '@/helpers/fileActions';
 import { buildShareUrl } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
 
-type ShareableItem = 'theme' | 'contest' | 'profile' | 'design' | 'event';
+type ShareableItem =
+  | 'theme'
+  | 'contest'
+  | 'profile'
+  | 'design'
+  | 'event'
+  | 'season';
 
 export const useHandleShare = () => {
   const t = useTranslations('graphics');

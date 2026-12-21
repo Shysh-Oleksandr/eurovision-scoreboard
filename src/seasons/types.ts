@@ -53,9 +53,20 @@ export interface SeasonContestSummary {
   updatedAt?: string;
 }
 
+/** A copy's source: "Based on <name> by <username>" (Phase 4). */
+export interface SeasonBasedOn {
+  seasonId: string;
+  userId: string;
+  /** Absent once the source is deleted. */
+  name?: string;
+  username?: string;
+}
+
 /** A season as the API returns it (every route), and as the device keeps it. */
 export interface ContestSeason {
   _id: string;
+  /** The owner (absent on device seasons). */
+  userId?: string;
   name: string;
   year: number;
   description?: string;
@@ -69,6 +80,18 @@ export interface ContestSeason {
   updatedAt?: string;
   createdAt?: string;
   contests: SeasonContestSummary[];
+  /** Public seasons: how many fans liked and saved it. */
+  likes?: number;
+  saves?: number;
+  /** Someone else's season: its creator's public profile. */
+  creator?: {
+    _id: string;
+    username: string;
+    name?: string;
+    avatarUrl?: string;
+  };
+  /** A copy of someone's public season. */
+  basedOn?: SeasonBasedOn;
 }
 
 /** A device id: a season or contest that has never reached the account. */

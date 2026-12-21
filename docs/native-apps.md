@@ -980,7 +980,10 @@ Graphics modal for a design) with the item over whatever is on screen.
 (`src/helpers/shareUrl.ts`), the Apple file's components and the manifest's
 groups; `shareUrl.test.ts` fails until the three agree. The manifest change
 reaches users with a store release (it changes the Android runtime, §11);
-the Apple file with the next website deploy.
+the Apple file with the next website deploy. Until that store build, a
+new key goes in `WEB_ONLY_SHARE_PARAM_KEYS` instead: the website and the
+apps open it, but a tap outside the app opens the website. Waiting there:
+`event`, `daily` and `season` (public seasons, docs/seasons.md §10).
 
 **Testing:**
 

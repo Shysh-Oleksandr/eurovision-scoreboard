@@ -10,7 +10,7 @@ to `douze-points-backend/`.
 
 ## 1. Reports
 
-Users can report themes, contests, designs, fonts, calendar events and profiles.
+Users can report themes, contests, designs, fonts, calendar events, seasons and profiles.
 
 - **Opening the dialog.** Any component calls
   `openReportDialog({ type, id, name, creator })`
@@ -21,7 +21,7 @@ Users can report themes, contests, designs, fonts, calendar events and profiles.
   grow. The modal sits at `z-[1110]`, above the profile modals
   (1100 to 1102).
 - **Where Report appears.** The "…" menu of `ThemeListItem`,
-  `ContestListItem` and the design cards (`CloudDesignCards.tsx`), the
+  `ContestListItem`, `SeasonCard` (someone's public season) and the design cards (`CloudDesignCards.tsx`), the
   byline of the design sheet (`TemplateSheet.tsx`), a "…" next to public
   fonts (`PublicFontsTab.tsx`), and "Report user" in the "…" of another
   user's profile header (`UserModerationMenu`). Report shows to signed-out
@@ -36,7 +36,10 @@ Users can report themes, contests, designs, fonts, calendar events and profiles.
 - **Backend** (`src/reports`). `POST /reports` checks that the target
   exists and that the reporter can see it. Private contests and private
   fonts can only be reported by their owner. Private themes and designs
-  stay reachable by link, so anyone can report them. Every report stores
+  stay reachable by link, so anyone can report them. Private seasons are
+  owner-only too; Remove content deletes a reported season with all its
+  contests (`SeasonsService.removeByModerator`: a main contest can't go on
+  its own). Every report stores
   `targetOwnerId`. `ReportsService` reads the content models directly
   rather than through the feature services, so the account and moderation
   modules can import it without cycles.
@@ -118,6 +121,9 @@ same local cleanup as logout (`clearSignedInState`).
      users' themes with their counts decremented, remix provenance);
    - fonts (blobs are released once no other font references them, and
      `forkedFromUserId` is cleared on forks);
+   - seasons (logos, everyone's likes and saves of them, and the user's
+     likes and saves of other seasons with their counts decremented), before
+     the contests ([seasons.md](seasons.md));
    - contests (snapshots, logos, groups, pins, likes and saves);
    - designs (uploads, likes, saves, duplicate markers, remix provenance);
    - calendar events (everyone's saves of them, and the user's saves of

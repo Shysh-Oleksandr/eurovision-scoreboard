@@ -3963,7 +3963,9 @@
       "conflict": "Cambiato su un altro dispositivo",
       "failed": "Non è stato possibile salvare su questo dispositivo",
       "saveCopy": "Salva una copia fuori dalla stagione",
-      "saveCopyHint": "Un concorso a sé; la stagione tiene questo"
+      "saveCopyHint": "Un concorso a sé; la stagione tiene questo",
+      "copyLink": "Copia link",
+      "copied": "Link copiato"
     },
     "header": {
       "finals": "Selezioni nazionali concluse: {finished} su {total}",
@@ -4005,7 +4007,12 @@
       "upload": "Carica immagine",
       "remove": "Rimuovi",
       "save": "Salva",
-      "failed": "Non è stato possibile salvare i dettagli. Riprova."
+      "failed": "Non è stato possibile salvare i dettagli. Riprova.",
+      "visibility": "Chi può vederla",
+      "visibilitySignIn": "Accedi e connettiti per renderla pubblica.",
+      "publicHint": "Nella Comunità, con tutti i suoi concorsi. Le sue selezioni nazionali non contano mai nelle statistiche.",
+      "privateHint": "Solo tu vedi la stagione e i suoi concorsi.",
+      "madePublic": "La stagione è pubblica"
     },
     "board": {
       "all": "Tutti",
@@ -4128,7 +4135,24 @@
       "mainContest": "Concorso principale",
       "onDevice": "Su questo dispositivo",
       "newSeason": "Nuova stagione",
-      "newSeasonHint": "Rende il concorso sullo schermo il concorso principale di una stagione"
+      "newSeasonHint": "Rende il concorso sullo schermo il concorso principale di una stagione",
+      "shareImage": "Condividi immagine",
+      "makeItYours": "Rendila tua",
+      "basedOn": "Basata su {season}, di @{user}",
+      "basedOnNoUser": "Basata su {season}",
+      "deletedSeason": "una stagione eliminata",
+      "search": "Cerca stagioni",
+      "nSeasons": "{count, plural, one {# stagione} other {# stagioni}}",
+      "noMatches": "Nessuna stagione corrisponde alla tua ricerca.",
+      "emptyCommunity": "Ancora nessuna stagione pubblica. Rendine pubblica una tua da Modifica i dettagli.",
+      "emptySaved": "Le stagioni che salvi dalla Comunità compaiono qui.",
+      "emptyYours": "Ancora nessuna stagione. «Trasformalo in una stagione», nel ⋯ di un concorso, ne crea una.",
+      "notFound": "Questa stagione ora è privata, oppure è stata eliminata.",
+      "show": {
+        "caption": "Mostra",
+        "contests": "Concorsi",
+        "seasons": "Stagioni"
+      }
     },
     "delete": {
       "title": "Eliminare {season}?",
@@ -4156,6 +4180,25 @@
       "backTo": "Torna a {contest}",
       "next": "Prossima: {final}",
       "entryChanges": "Il brano di {country} cambia se c’è un nuovo vincitore"
+    },
+    "copy": {
+      "title": "Rendila tua",
+      "subtitle": "{season}, di @{user}",
+      "cta": "Rendila tua",
+      "fresh": "Ricomincia da zero",
+      "freshHint": "Gli stessi paesi, formazioni e formati, ancora senza risultati",
+      "keep": "Tieni i loro risultati",
+      "keepHint": "Ogni risultato e vincitore come li hanno lasciati",
+      "where": "Diventa una tua stagione, privata, che indica da chi è tratta. L’originale non cambia.",
+      "keptOnDevice": "Salvata su questo dispositivo: il tuo account ha già il massimo di stagioni ({limit}).",
+      "dailyLimit": "È il massimo di nuovi concorsi per oggi. Riprova domani.",
+      "failed": "Non è stato possibile copiare la stagione. Riprova."
+    },
+    "shareImage": {
+      "title": "Condividi la stagione",
+      "defaultTitle": "Il mio {contest}",
+      "caption": "{count, plural, one {# paese} other {# paesi}} e i loro brani",
+      "customizeSummary": "Testo"
     }
   },
   "contestEntries": {

@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import {
   DEFAULT_SORT,
   contestServerSort,
+  type LibrarySelectFilter,
   useSortFilter,
 } from '../library/libraryFilters';
 import LibraryFolderRail from '../library/LibraryFolderRail';
@@ -66,6 +67,8 @@ interface UserContestsProps {
   onLoad: (contest: Contest) => void;
   /** Saved, empty: go and find some. */
   onBrowseCommunity?: () => void;
+  /** Contests / Seasons (Phase 4 of seasons). */
+  showFilter?: LibrarySelectFilter;
 }
 
 /**
@@ -79,6 +82,7 @@ const UserContests: React.FC<UserContestsProps> = ({
   onEdit,
   onLoad,
   onBrowseCommunity,
+  showFilter,
 }) => {
   const t = useTranslations();
   const user = useAuthStore((state) => state.user);
@@ -330,7 +334,7 @@ const UserContests: React.FC<UserContestsProps> = ({
                 : t('widgets.contests.searchSaved')
             }
             shortSearchPlaceholder={t('widgets.library.search')}
-            filters={[sortFilter]}
+            filters={[...(showFilter ? [showFilter] : []), sortFilter]}
             action={isYours ? saveCurrent : undefined}
           />
         }

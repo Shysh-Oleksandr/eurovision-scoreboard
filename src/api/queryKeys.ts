@@ -71,6 +71,11 @@ export const queryKeys = {
     contestById: (id: string) => ['user', 'contest', id] as const,
     /** The account's seasons (`GET /seasons/me`, `src/seasons/`). */
     seasons: () => ['user', 'seasons'] as const,
+    /** Saved seasons (`GET /seasons/me/saved`). */
+    savedSeasons: (filters: Record<string, unknown> = {}) =>
+      ['user', 'saved-seasons', filters] as const,
+    seasonsState: (ids: string[]) =>
+      ['user', 'seasons-state', { ids: [...ids].sort() }] as const,
     /** Prefix for invalidating all saved-contest list queries */
     savedContests: () => ['user', 'saved-contests'] as const,
     savedContestsList: (filters: {
@@ -187,6 +192,11 @@ export const queryKeys = {
     }) => ['public', 'contests', filters] as const,
     designs: (filters: Record<string, unknown>) =>
       ['public', 'designs', filters] as const,
+    /** Community seasons (`GET /seasons/public`). */
+    seasons: (filters: Record<string, unknown> = {}) =>
+      ['public', 'seasons', filters] as const,
+    /** Someone's public season (a card, a `?season=` link). */
+    season: (id: string) => ['public', 'season', id] as const,
     /** Prefix for Community calendar events. */
     calendarEvents: () => ['public', 'calendar-events'] as const,
     calendarEventsList: (filters: Record<string, unknown>) =>
@@ -281,6 +291,8 @@ export const getUserQueryKeyPrefixes = () => [
   queryKeys.user.fonts(),
   queryKeys.user.contests(),
   queryKeys.user.seasons(),
+  ['user', 'saved-seasons'] as const,
+  ['user', 'seasons-state'] as const,
   queryKeys.user.savedContests(),
   queryKeys.user.contestGroups(),
   queryKeys.user.designs(),

@@ -15,6 +15,7 @@ import { toast } from '@/helpers/toast';
 import { languageTag } from '@/i18n/catalog';
 import { openSeasonById } from '@/seasons/seasonActions';
 import { contestTitle, seasonLogo } from '@/seasons/seasonFacts';
+import { useMySeasonsQuery } from '@/seasons/seasonQueries';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -37,11 +38,14 @@ const SeasonListItem: React.FC<{
   const offline = useIsOffline();
   const openId = useSeasonStore((state) => state.seasonId);
   const { season } = contest;
+  // The account's list names a copy's source ("Based on … by …").
+  const { data: mySeasons } = useMySeasonsQuery();
+  const basedOn = mySeasons?.find((s) => s._id === season._id)?.basedOn;
   const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
-  const countries = Object.values(season.countries);
+  const countries = Object.values(season.countries ?? {});
   const inContest = countries.filter((c) => c.selection !== 'withdrawn');
   const finished = season.nationalFinals.filter((f) => f.winner).length;
   const decided = inContest.filter(
@@ -142,7 +146,19 @@ const SeasonListItem: React.FC<{
           </p>
           <p className="mt-1.5 text-[12.5px] font-semibold leading-[1.45] text-white/55">
             <span className="mr-3.5">{when}</span>
-            <span className="mr-3.5">{tWidgets('private')}</span>
+            <span className="mr-3.5">
+              {season.isPublic ? tWidgets('public') : tWidgets('private')}
+            </span>
+            {basedOn?.name && (
+              <span className="mr-3.5">
+                {basedOn.username
+                  ? t('basedOn', {
+                      season: basedOn.name,
+                      user: basedOn.username,
+                    })
+                  : t('basedOnNoUser', { season: basedOn.name })}
+              </span>
+            )}
             <span>
               {contestTitle(contest)}: {mainState}
             </span>
