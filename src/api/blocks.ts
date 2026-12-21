@@ -58,6 +58,9 @@ function invalidateAfterBlockChange(qc: QueryClient) {
   qc.invalidateQueries({ queryKey: queryKeys.user.blockedUsers() });
   qc.invalidateQueries({ queryKey: queryKeys.user.profileSummary() });
 
+  // Saved seasons are listed only while their owner isn't blocked.
+  qc.invalidateQueries({ queryKey: ['user', 'saved-seasons'] });
+
   for (const queryKey of [['public'], ['users'], ['follows']]) {
     qc.removeQueries({ queryKey, type: 'inactive' });
     qc.invalidateQueries({ queryKey });

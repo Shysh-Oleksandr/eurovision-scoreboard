@@ -67,8 +67,8 @@ const TermsOfUse = () => (
     <H2>3. Your content</H2>
     <List>
       <li>
-        You keep ownership of the contests, themes, designs, fonts, images,
-        sounds and other content you create or upload (&quot;your
+        You keep ownership of the contests, seasons, themes, designs, fonts,
+        images, sounds and other content you create or upload (&quot;your
         content&quot;).
       </li>
       <li>
@@ -138,9 +138,9 @@ const TermsOfUse = () => (
     <H2>5. Reporting, blocking and moderation</H2>
     <List>
       <li>
-        <Strong>Report</Strong> any theme, contest, design, font or user from
-        the &quot;…&quot; menu on its card or profile. Reports are reviewed by
-        the DouzePoints team.
+        <Strong>Report</Strong> any theme, contest, season, design, font or user
+        from the &quot;…&quot; menu on its card or profile. Reports are reviewed
+        by the DouzePoints team.
       </li>
       <li>
         <Strong>Block</Strong> a user from the &quot;…&quot; menu on their

@@ -4191,8 +4191,8 @@
       "keepHint": "Every result and winner as they left them",
       "where": "It becomes a season of yours, private, saying whose it's based on. Theirs doesn't change.",
       "keptOnDevice": "Saved on this device: your account has the most seasons it can ({limit}).",
-      "dailyLimit": "That's the most new contests for today. Try again tomorrow.",
-      "failed": "Couldn't copy the season. Try again."
+      "failed": "Couldn't copy the season. Try again.",
+      "notUploaded": "Saved on this device for now: it goes to your account once it can."
     },
     "shareImage": {
       "title": "Share the season",

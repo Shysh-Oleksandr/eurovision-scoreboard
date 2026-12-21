@@ -9,7 +9,6 @@ import { useSeasonUiStore } from './seasonUiStore';
 import ChoiceRow from '@/components/common/ChoiceRow';
 import { toast } from '@/helpers/toast';
 import { copyPublicSeason } from '@/seasons/seasonActions';
-import { seasonErrorData } from '@/seasons/seasonApi';
 import { useGeneralStore } from '@/state/generalStore';
 
 /**
@@ -36,18 +35,18 @@ const CopySeasonDialog: React.FC = () => {
     if (!request) return;
     setBusy(true);
     try {
-      const { limit } = await copyPublicSeason(request.seasonId, keep);
+      const { limit, keptOnDevice } = await copyPublicSeason(
+        request.seasonId,
+        keep,
+      );
 
       close();
       useSeasonUiStore.setState({ sharedSeasonId: null });
       useGeneralStore.getState().setIsContestsModalOpen(false);
       if (limit) toast.info(t('keptOnDevice', { limit }));
-    } catch (error) {
-      const data = seasonErrorData(error);
-
-      toast.error(
-        data.code === 'contest_daily_limit' ? t('dailyLimit') : t('failed'),
-      );
+      else if (keptOnDevice) toast.info(t('notUploaded'));
+    } catch {
+      toast.error(t('failed'));
     } finally {
       setBusy(false);
     }

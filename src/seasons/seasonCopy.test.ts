@@ -71,7 +71,16 @@ const source: CopySource = {
         hostingCountryCode: 'AT',
         logoUrl: 'https://cdn.example/contests/logo.png',
       },
-      snapshot: snapshot('SE'),
+      snapshot: {
+        ...snapshot('SE'),
+        setup: {
+          ...snapshot('SE').setup,
+          entrySongs: {
+            SE: { artist: 'Alva', song: 'Glasögon' },
+            NO: { artist: 'Ingrid Vold', song: 'Fjell' },
+          },
+        },
+      } as ContestSnapshot,
     },
     {
       id: 'their-mf',
@@ -144,6 +153,13 @@ describe('planSeasonCopy', () => {
       song: 'Fjell',
     });
     expect(season.countries.PL.selection).toBe('withdrawn');
+    // The main contest sings the stand-in too, not their winner.
+    const main = contests.find((c) => c.role === 'main')!;
+
+    expect(main.snapshot.setup.entrySongs).toEqual({
+      SE: { artist: 'Made Up', song: 'Stand-in' },
+      NO: { artist: 'Ingrid Vold', song: 'Fjell' },
+    });
   });
 
   it('Keep their results: every result and entry as they left them', () => {

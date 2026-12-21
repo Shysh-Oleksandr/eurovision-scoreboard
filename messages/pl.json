@@ -4191,8 +4191,8 @@
       "keepHint": "Każdy wynik i zwycięzca tak, jak je zostawili",
       "where": "Staje się twoim sezonem, prywatnym, z informacją, na czyim jest oparty. Oryginał się nie zmienia.",
       "keptOnDevice": "Zapisano na tym urządzeniu: twoje konto ma już maksymalną liczbę sezonów ({limit}).",
-      "dailyLimit": "To maksimum nowych konkursów na dziś. Spróbuj jutro.",
-      "failed": "Nie udało się skopiować sezonu. Spróbuj ponownie."
+      "failed": "Nie udało się skopiować sezonu. Spróbuj ponownie.",
+      "notUploaded": "Na razie zapisano na tym urządzeniu: trafi na Twoje konto, gdy tylko będzie to możliwe."
     },
     "shareImage": {
       "title": "Udostępnij sezon",

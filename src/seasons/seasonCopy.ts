@@ -41,7 +41,7 @@ export interface CopyOptions {
 }
 
 /** A national final's winner chose this entry: Start fresh forgets it. */
-const wonByAFinal = (country: SeasonCountries[string]) =>
+export const wonByAFinal = (country: SeasonCountries[string]) =>
   !!country.contestId &&
   country.entrySource === 'season' &&
   !!country.entry?.sourceEntryCode;
@@ -53,6 +53,26 @@ export const planSeasonCopy = (
   const seasonId = newId();
   const ids = new Map(source.contests.map((c) => [c.id, newId()]));
   const idOf = (id: string | undefined) => (id ? ids.get(id) : undefined);
+  // Start fresh: the countries whose entry a national final decided.
+  const reset = keepResults
+    ? []
+    : Object.entries(source.season.countries)
+        .filter(([, country]) => wonByAFinal(country))
+        .map(([code]) => code);
+
+  /** The main contest sings the stand-ins instead of the winners. */
+  const withStandIns = (snapshot: ContestSnapshot): ContestSnapshot => {
+    const songs = { ...(snapshot.setup.entrySongs ?? {}) };
+
+    for (const code of reset) {
+      const entry = standIns[code]?.entry;
+
+      if (entry) songs[code] = entry;
+      else delete songs[code];
+    }
+
+    return { ...snapshot, setup: { ...snapshot.setup, entrySongs: songs } };
+  };
 
   const contests: DeviceContest[] = source.contests.map((contest) => {
     const { simulation, ...rest } = contest.snapshot;
@@ -61,14 +81,17 @@ export const planSeasonCopy = (
 
     void _logo;
 
+    const kept = (
+      keepResults && simulation ? { ...rest, simulation } : rest
+    ) as ContestSnapshot;
+
     return {
       id: idOf(contest.id)!,
       seasonId,
       role: contest.role,
       meta,
-      snapshot: (keepResults && simulation
-        ? { ...rest, simulation }
-        : rest) as ContestSnapshot,
+      snapshot:
+        contest.role === 'main' && reset.length > 0 ? withStandIns(kept) : kept,
       pending: true,
       savedAt: now,
     };
@@ -81,7 +104,7 @@ export const planSeasonCopy = (
     const next = { ...country, ...(contestId ? { contestId } : {}) };
 
     if (!contestId) delete next.contestId;
-    if (!keepResults && wonByAFinal(country)) {
+    if (reset.includes(code)) {
       const standIn = standIns[code];
 
       delete next.entry;

@@ -4191,8 +4191,8 @@
       "keepHint": "Cada resultado y ganador tal como los dejaron",
       "where": "Pasa a ser una temporada tuya, privada, que indica de quién procede. La original no cambia.",
       "keptOnDevice": "Guardada en este dispositivo: tu cuenta ya tiene el máximo de temporadas ({limit}).",
-      "dailyLimit": "Es el máximo de concursos nuevos por hoy. Inténtalo de nuevo mañana.",
-      "failed": "No se pudo copiar la temporada. Inténtalo de nuevo."
+      "failed": "No se pudo copiar la temporada. Inténtalo de nuevo.",
+      "notUploaded": "Guardada en este dispositivo por ahora: pasará a tu cuenta en cuanto pueda."
     },
     "shareImage": {
       "title": "Compartir la temporada",

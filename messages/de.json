@@ -4191,8 +4191,8 @@
       "keepHint": "Jedes Ergebnis und jeder Sieger, wie sie es hinterlassen haben",
       "where": "Sie wird zu deiner eigenen, privaten Saison und nennt, auf wessen sie basiert. Die ursprüngliche bleibt unverändert.",
       "keptOnDevice": "Auf diesem Gerät gespeichert: Dein Konto hat schon die höchstmögliche Zahl an Saisons ({limit}).",
-      "dailyLimit": "Mehr neue Wettbewerbe gehen heute nicht. Versuch es morgen noch einmal.",
-      "failed": "Die Saison konnte nicht kopiert werden. Versuch es noch einmal."
+      "failed": "Die Saison konnte nicht kopiert werden. Versuch es noch einmal.",
+      "notUploaded": "Vorerst auf diesem Gerät gespeichert: Es kommt in dein Konto, sobald es geht."
     },
     "shareImage": {
       "title": "Saison teilen",

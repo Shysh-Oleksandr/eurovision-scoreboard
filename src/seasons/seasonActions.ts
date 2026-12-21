@@ -1,5 +1,5 @@
 import { contestBody, seasonApi, toContestSummary } from './seasonApi';
-import { planSeasonCopy } from './seasonCopy';
+import { planSeasonCopy, wonByAFinal } from './seasonCopy';
 import {
   reconcileCountries,
   snapshotLineupCodes,
@@ -1182,7 +1182,7 @@ const standInEntries = async (codes: string[], year: number) => {
 export const copyPublicSeason = async (
   sourceId: string,
   keepResults: boolean,
-): Promise<{ seasonId: string; limit?: number }> => {
+): Promise<{ seasonId: string; keptOnDevice: boolean; limit?: number }> => {
   const source = await seasonApi.get(sourceId);
   const contests = await Promise.all(
     source.contests.map(async (summary) => {
@@ -1207,12 +1207,7 @@ export const copyPublicSeason = async (
     }),
   );
   const resetCodes = Object.entries(source.countries)
-    .filter(
-      ([, c]) =>
-        !!c.contestId &&
-        c.entrySource === 'season' &&
-        !!c.entry?.sourceEntryCode,
-    )
+    .filter(([, c]) => wonByAFinal(c))
     .map(([code]) => code);
   const plan = planSeasonCopy(
     { season: source, contests },
@@ -1237,8 +1232,9 @@ export const copyPublicSeason = async (
 
   let seasonId = plan.season._id;
   let limit: number | undefined;
+  const upload = signedIn() && !isOffline();
 
-  if (signedIn() && !isOffline()) {
+  if (upload) {
     const result = await uploadDeviceSeasons();
 
     seasonId = result.idMap[seasonId] ?? seasonId;
@@ -1247,7 +1243,13 @@ export const copyPublicSeason = async (
   queryClient.invalidateQueries({ queryKey: ['device', 'seasons'] });
   await openSeasonById(seasonId);
 
-  return { seasonId, ...(limit ? { limit } : {}) };
+  // Signed in, a copy still on the device couldn't reach the account (the
+  // season limit, today's contests, a network error): it uploads later.
+  return {
+    seasonId,
+    keptOnDevice: upload && isLocalId(seasonId),
+    ...(limit ? { limit } : {}),
+  };
 };
 
 /**
