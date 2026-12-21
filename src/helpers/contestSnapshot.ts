@@ -683,6 +683,18 @@ export function buildContestSnapshotFromStores() {
         televotingProgress: scoreboard.televotingProgress,
         currentRevealTelevotePoints: scoreboard.currentRevealTelevotePoints,
         winnerCountryCode: scoreboard.winnerCountry?.code,
+        // What only the resume load reads, kept out unless it says something.
+        ...(Object.values(scoreboard.qualificationOrder ?? {}).some(
+          (order) => Object.keys(order).length > 0,
+        )
+          ? { qualificationOrder: scoreboard.qualificationOrder }
+          : {}),
+        ...(scoreboard.juryScaleReveal
+          ? { juryScaleReveal: scoreboard.juryScaleReveal }
+          : {}),
+        ...(scoreboard.isReplayingSavedVotes
+          ? { replayingSavedVotes: true }
+          : {}),
       },
       countriesStateByStage,
     };
@@ -694,6 +706,13 @@ export function buildContestSnapshotFromStores() {
 export enum SimulationLoadOptions {
   RESULTS = 'results',
   PRESENTATION = 'presentation',
+  /**
+   * Exactly where the show was left (seasons switch contests this way):
+   * the same stage, voter, value and televote progress, the qualifiers
+   * picked so far, the jury scale reveal's cursor, no presentation running
+   * and no undo history.
+   */
+  RESUME = 'resume',
 }
 
 export interface LoadContestOptions {
@@ -806,6 +825,8 @@ export async function applyContestSnapshotToStores(
 
   const isPresentationMode =
     loadOptions.simulationLoadOption === SimulationLoadOptions.PRESENTATION;
+  const isResume =
+    loadOptions.simulationLoadOption === SimulationLoadOptions.RESUME;
 
   // Apply general info settings
   const generalSettingsUpdate: any = {};
@@ -905,7 +926,7 @@ export async function applyContestSnapshotToStores(
       },
       presentationSettings: {
         ...general.presentationSettings,
-        isPresenting: general.settings.autoStartPresentation,
+        isPresenting: isResume ? false : general.settings.autoStartPresentation,
       },
     });
   }
@@ -1347,17 +1368,30 @@ export async function applyContestSnapshotToStores(
         : snapshot.simulation!.results.televotingProgress,
       currentRevealTelevotePoints: isPresentationMode
         ? 0
+        : isResume
+        ? snapshot.simulation!.results.currentRevealTelevotePoints
         : snapshot.simulation!.results.currentRevealTelevotePoints ?? 0,
       predefinedVotes: decodedPredefinedVotes,
       // In presentation mode these loaded votes are replayed as-is across every
       // stage; flag it so stage transitions don't regenerate them (and so the
       // predefinition modal prefills from them when the user has it enabled).
-      isReplayingSavedVotes: isPresentationMode,
+      isReplayingSavedVotes:
+        isPresentationMode ||
+        (isResume && !!snapshot.simulation!.results.replayingSavedVotes),
       // A contest is never the real show; `startRealShow` sets it after this.
       realShow: null,
       countryPoints: countryPoints, // TODO: we used to clear country points for fresh presentation(`isPresentationMode ? {} : countryPoints`), but it caused a bug when presenting a contest with no-points semis, so we keep the country points for now, but needs to check if it doesn't cause any other bugs later
       winnerCountry: isPresentationMode ? null : loadedWinner,
       showQualificationResults: false,
+      ...(isResume
+        ? {
+            qualificationOrder:
+              snapshot.simulation!.results.qualificationOrder ?? {},
+            juryScaleReveal:
+              snapshot.simulation!.results.juryScaleReveal ?? null,
+            viewedStageId: null,
+          }
+        : {}),
     } as any);
   } else {
     // No simulation state - just clear the scoreboard
@@ -1381,4 +1415,8 @@ export async function applyContestSnapshotToStores(
       eventSetupModalOpen: false,
     });
   }
+
+  // A resumed contest starts its own undo history: Undo never reaches into
+  // the contest open before it.
+  if (isResume) useScoreboardStore.temporal.getState().clear();
 }

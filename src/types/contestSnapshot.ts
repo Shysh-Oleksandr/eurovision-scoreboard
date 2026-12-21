@@ -152,6 +152,18 @@ export interface ContestSnapshot {
       televotingProgress: number;
       currentRevealTelevotePoints?: number;
       winnerCountryCode?: string;
+      /**
+       * Read only by the resume load (seasons): the qualifiers picked so far
+       * in Pick qualifiers mode, the jury scale reveal's cursor, and a
+       * replay's saved votes deciding the stages left.
+       */
+      qualificationOrder?: Record<string, Record<string, number>>;
+      juryScaleReveal?: {
+        stageId: string;
+        phase: 'scale' | 'douze' | 'awaitingFinish' | 'done';
+        stepIndex: number;
+      };
+      replayingSavedVotes?: true;
     };
     countriesStateByStage: Record<string, CountriesStateItem[]>;
   };
