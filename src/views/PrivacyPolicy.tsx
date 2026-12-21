@@ -98,16 +98,16 @@ const PrivacyPolicy = () => (
       When you save or publish content, we store it with your account: contests
       (their setup, results, name, description and logo), seasons (their name,
       year, description, logo, each country&apos;s entry and, for a copy, the
-      public season it&apos;s based on), custom themes
-      (including the images, videos, sounds and fonts you upload), graphics
-      designs (including uploaded images), fonts in your font library, custom
-      entries and their flags, calendar events (their name, date, flag or image
-      and linked contest) and the events you save, folders, quick-select pins,
-      your results in the daily Guess the entry puzzle (which puzzles you
-      played, your guesses and your points, for your streak), the lineups and
-      entries you suggest for the national final library (kept until they are
-      reviewed, then with their outcome until you delete your account) and the
-      preferences you choose to sync to your account.
+      public season it&apos;s based on), custom themes (including the images,
+      videos, sounds and fonts you upload), graphics designs (including uploaded
+      images), fonts in your font library, custom entries and their flags,
+      calendar events (their name, date, flag or image and linked contest) and
+      the events you save, folders, quick-select pins, your results in the daily
+      Guess the entry puzzle (which puzzles you played, your guesses and your
+      points, for your streak), the lineups and entries you suggest for the
+      national final library (kept until they are reviewed, then with their
+      outcome until you delete your account) and the preferences you choose to
+      sync to your account.
     </p>
 
     <H3>Activity</H3>
@@ -189,9 +189,9 @@ const PrivacyPolicy = () => (
       <li>
         <Strong>Content you make public</Strong> (public contests and seasons,
         themes, designs, fonts and calendar events, including the files you
-        uploaded for them) can be seen, used and remixed by anyone, including people without
-        an account, and shared with links. Completed public contests also count
-        towards the global leaderboard.
+        uploaded for them) can be seen, used and remixed by anyone, including
+        people without an account, and shared with links. Completed public
+        contests also count towards the global leaderboard.
       </li>
       <li>
         <Strong>Lineups and entries chosen as official</Strong> for the national

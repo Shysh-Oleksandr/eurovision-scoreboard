@@ -102,9 +102,7 @@ export const seasonApi = {
   create: async (body: CreateSeasonBody) =>
     withCountries((await api.post('/seasons', body)).data),
   mine: async () =>
-    ((await api.get('/seasons/me')).data as ContestSeason[]).map(
-      withCountries,
-    ),
+    ((await api.get('/seasons/me')).data as ContestSeason[]).map(withCountries),
   get: async (id: string) =>
     withCountries((await api.get(`/seasons/${id}`)).data),
   publicList: async (params: SeasonListParams) => {
