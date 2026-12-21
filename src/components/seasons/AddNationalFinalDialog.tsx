@@ -210,11 +210,11 @@ const AddNationalFinalDialog: React.FC = () => {
   const formatHint = (f: GenericFormat) => {
     const shape = formatShape(f);
 
-    return shape.rounds === 0
+    return shape.stages === 0
       ? t('formats.entries', { count: shape.final })
       : t('formats.shape', {
-          rounds: shape.rounds,
-          perRound: shape.perRound,
+          stages: shape.stages,
+          each: shape.each,
           final: shape.final,
         });
   };

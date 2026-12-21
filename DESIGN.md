@@ -808,9 +808,12 @@ Mechanics in `docs/seasons.md`.
 - **Dialogs use the save dialog's frame** (`SeasonDialog`): a title, one
   line under it, the body, a quiet action and one CTA. + National final is
   one screen: the country select (hearts), then "Start from" as
-  `ChoiceRow`s (the library first, or a disabled row saying there's none);
-  picking "A generic format" reveals the four as a 2-column grid of smaller
-  rows, indented, and a name field. The ask-once dialog lists exactly
+  `ChoiceRow`s in a fixed order: the library's official lineup (or a
+  disabled row saying there's none), last year's format (only when there
+  is one), A generic format, From scratch. Picking "A generic format"
+  reveals the four as an indented 2-column grid of smaller rows; a name
+  field follows for every start but the official lineup (which keeps its
+  name). The ask-once dialog lists exactly
   which finals are unfinished and what each country sends meanwhile; Start
   anyway is the quiet action, Get their results the CTA.
 - **A contest entry's editor** is the custom entry editor's frame with

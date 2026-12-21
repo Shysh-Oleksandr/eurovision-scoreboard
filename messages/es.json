@@ -4110,7 +4110,7 @@
         "heats": "Mangas y final",
         "second-chance": "Mangas, repesca",
         "entries": "{count} participantes",
-        "shape": "{rounds} × {perRound}, luego {final}"
+        "shape": "{stages} × {each}, luego {final}"
       },
       "stage": {
         "final": "Final",

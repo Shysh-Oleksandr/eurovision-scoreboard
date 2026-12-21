@@ -11,11 +11,10 @@ import type { ContestSnapshot } from '@/types/contestSnapshot';
 import type { OfficialLineup } from '@/types/lineupLibrary';
 
 /*
- * A new national final's starting points (spec §4, + National final). The
- * full set (official formats, the four generic formats, a name field per
- * format) is Phase 3 (issue 22); these two are what Phase 2's countries
- * board and row need: the library's official lineup, and one final of
- * made-up entries with the default voters.
+ * A new national final's starting points (spec §4, + National final, in the
+ * dialog's order): the library's official lineup, last year's official
+ * format with made-up entries, the four generic formats, and one empty
+ * final; the last two with the default voters (docs/seasons.md §7).
  */
 
 /** Jury-only countries from the main contest (never the country itself). */
@@ -60,6 +59,33 @@ export const fromOfficialLineup = (
   };
 };
 
+/**
+ * `count` made-up entries of a country (ADR 0002: the contest's own), from
+ * its name pools, seeded, each with the country's flag: their
+ * `customEntriesUsed` and their songs by code.
+ */
+const madeUpEntries = async (country: string, count: number, seed: string) => {
+  const pools = count > 0 ? await loadSongPools() : null;
+  const taken = new Set<string>();
+  const entries: ContestSnapshot['customEntriesUsed'] = [];
+  const songs: Record<string, { song: string }> = {};
+
+  for (let i = 0; pools && i < count; i += 1) {
+    const code = `custom-nf-${country.toLowerCase()}-${seed}-${i + 1}`;
+    const made = makeUpEntrySong(
+      pools,
+      country,
+      createRng(`${seed}:${country}:${i}`),
+      taken,
+    );
+
+    entries.push({ code, name: made.artist, flag: getFlagPath(country) });
+    songs[code] = { song: made.song };
+  }
+
+  return { entries, songs };
+};
+
 /** Every string equal to an old code (values and keys) becomes its new one. */
 const remapCodes = <T>(value: T, codes: Map<string, string>): T => {
   if (typeof value === 'string')
@@ -97,25 +123,14 @@ export const officialFormatWithMadeUpEntries = async (
   },
 ): Promise<NationalFinalStart> => {
   const country = lineup.countryCode;
-  const pools = await loadSongPools();
-  const taken = new Set<string>();
-  const codes = new Map<string, string>();
-  const entries: ContestSnapshot['customEntriesUsed'] = [];
-  const songs: Record<string, { song: string }> = {};
-
-  lineup.customEntriesUsed.forEach((entry, i) => {
-    const code = `custom-nf-${country.toLowerCase()}-${seed}-${i + 1}`;
-    const made = makeUpEntrySong(
-      pools,
-      country,
-      createRng(`${seed}:${country}:${i}`),
-      taken,
-    );
-
-    codes.set(entry.code, code);
-    entries.push({ code, name: made.artist, flag: getFlagPath(country) });
-    songs[code] = { song: made.song };
-  });
+  const { entries, songs } = await madeUpEntries(
+    country,
+    lineup.customEntriesUsed.length,
+    seed,
+  );
+  const codes = new Map(
+    lineup.customEntriesUsed.map((entry, i) => [entry.code, entries[i].code]),
+  );
 
   // Its own names for standard countries stay; its entries' songs go.
   const { entrySongs, ...setup } = lineup.setup;
@@ -242,8 +257,10 @@ export const formatShape = (format: GenericFormat) => {
   const first = stages.filter((s) => s.kind === 'semi' || s.kind === 'heat');
 
   return {
-    rounds: first.length,
-    perRound: first[0]?.entries ?? 0,
+    /** Semi-finals or heats before the final. */
+    stages: first.length,
+    /** Entries in each of them. */
+    each: first[0]?.entries ?? 0,
     final: size(FINAL),
   };
 };
@@ -311,22 +328,8 @@ export const nationalFinalFromFormat = async ({
 }): Promise<NationalFinalStart> => {
   const stages = FORMATS[format];
   const total = stages.reduce((sum, stage) => sum + stage.entries, 0);
-  const pools = total > 0 ? await loadSongPools() : null;
-  const taken = new Set<string>();
-  const codes = Array.from(
-    { length: total },
-    (_, i) => `custom-nf-${countryCode.toLowerCase()}-${seed}-${i + 1}`,
-  );
-  const songs = pools
-    ? codes.map((_, i) =>
-        makeUpEntrySong(
-          pools,
-          countryCode,
-          createRng(`${seed}:${countryCode}:${i}`),
-          taken,
-        ),
-      )
-    : [];
+  const { entries, songs } = await madeUpEntries(countryCode, total, seed);
+  const codes = entries.map((entry) => entry.code);
   const { voters, voterChannels } = defaultNationalFinalVoters(
     season,
     countryCode,
@@ -384,15 +387,9 @@ export const nationalFinalFromFormat = async ({
         : {}),
       stages: snapshotStages,
       // The artist is the row's name; the song its second line (ADR 0002).
-      entrySongs: Object.fromEntries(
-        codes.map((code, i) => [code, { song: songs[i].song }]),
-      ),
+      entrySongs: songs,
     },
-    customEntriesUsed: codes.map((code, i) => ({
-      code,
-      name: songs[i].artist,
-      flag: getFlagPath(countryCode),
-    })),
+    customEntriesUsed: entries,
   } as unknown as ContestSnapshot;
 
   return {

@@ -1,6 +1,6 @@
 import { useCountriesStore } from './countriesStore';
 import { useGeneralStore } from './generalStore';
-import { useScoreboardStore } from './scoreboardStore';
+import { redrawShowCopies, type ShowCopies } from './redrawShowCopies';
 
 import { api } from '@/api/client';
 import type { CreateCustomEntryInput } from '@/api/customEntries';
@@ -87,23 +87,17 @@ export const addContestEntry = (fields: ContestEntryFields): string => {
 };
 
 type Look = Pick<BaseCountry, 'name' | 'flag' | 'shortCode'>;
-type ShowCopies = Pick<
-  ReturnType<typeof useScoreboardStore.getState>,
-  'eventStages' | 'winnerCountry'
->;
 
-/**
- * The running show's copies of an entry (its stages, the winner and every
- * undo / redo step) take its new name and flag, so Undo never brings the old
- * ones back. Recording is paused: an edit isn't a step of its own.
- */
+/** The running show's copies of one entry take its new name and flag. */
 const redrawShow = (code: string, look: Look) => {
   const dress = <T extends { code: string }>(item: T): T =>
     item.code === code ? { ...item, ...look } : item;
-  const redraw = <S extends ShowCopies>(state: S): S => {
+
+  redrawShowCopies(<S extends ShowCopies>(state: S): S => {
+    const stages = state.eventStages ?? [];
     const touches =
       state.winnerCountry?.code === code ||
-      state.eventStages.some(
+      stages.some(
         (stage) =>
           stage.countries.some((c) => c.code === code) ||
           stage.votingCountries?.some((c) => c.code === code),
@@ -113,7 +107,7 @@ const redrawShow = (code: string, look: Look) => {
 
     return {
       ...state,
-      eventStages: state.eventStages.map((stage) => ({
+      eventStages: stages.map((stage) => ({
         ...stage,
         countries: stage.countries.map(dress),
         ...(stage.votingCountries
@@ -122,27 +116,7 @@ const redrawShow = (code: string, look: Look) => {
       })),
       winnerCountry: state.winnerCountry && dress(state.winnerCountry),
     };
-  };
-  const history = useScoreboardStore.temporal.getState();
-  const current = useScoreboardStore.getState();
-  const redrawn = redraw(current);
-
-  if (redrawn !== current) {
-    const wasTracking = history.isTracking;
-
-    if (wasTracking) history.pause();
-    useScoreboardStore.setState({
-      eventStages: redrawn.eventStages,
-      winnerCountry: redrawn.winnerCountry,
-    });
-    if (wasTracking) history.resume();
-  }
-  if (history.pastStates.length > 0 || history.futureStates.length > 0) {
-    useScoreboardStore.temporal.setState({
-      pastStates: history.pastStates.map((s) => redraw(s as ShowCopies)),
-      futureStates: history.futureStates.map((s) => redraw(s as ShowCopies)),
-    });
-  }
+  });
 };
 
 /** A contest entry's new name, flag, short code and song, wherever it shows. */

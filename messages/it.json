@@ -4110,7 +4110,7 @@
         "heats": "Heat e finale",
         "second-chance": "Heat, seconda chance",
         "entries": "{count} brani",
-        "shape": "{rounds} × {perRound}, poi {final}"
+        "shape": "{stages} × {each}, poi {final}"
       },
       "stage": {
         "final": "Finale",

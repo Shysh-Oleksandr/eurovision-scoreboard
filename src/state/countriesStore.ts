@@ -7,7 +7,6 @@ import { ALL_COUNTRIES } from '../data/countries/common-countries';
 import {
   BaseCountry,
   CountriesPreset,
-  Country,
   CountryAssignmentGroup,
   EventStage,
   StageId,
@@ -18,6 +17,7 @@ import {
 import { useAllocationDrawStore } from './allocationDrawStore';
 import deepMerge from './deepMerge';
 import { useGeneralStore } from './generalStore';
+import { redrawShowCopies, type ShowCopies } from './redrawShowCopies';
 import { useScoreboardStore } from './scoreboardStore';
 
 import type { ContestType } from '@/data/contestTypes';
@@ -198,21 +198,12 @@ const standardCountriesFor = (overrides: EntryOverrides): BaseCountry[] => {
   return overriddenStandard.countries;
 };
 
-type SimulationCopies = {
-  eventStages?: EventStage[];
-  winnerCountry?: Country | null;
-};
-
-/**
- * Redraws the running show's copies of the changed countries: its stages,
- * the winner and every undo/redo step, so Undo never brings an old name
- * back. Recording is paused: a redraw isn't a step of its own.
- */
+/** Redraws the running show's copies of the countries whose override changed. */
 const redrawSimulationCopies = (
   previous: EntryOverrides,
   next: EntryOverrides,
-) => {
-  const redraw = <S extends SimulationCopies>(state: S): S => {
+) =>
+  redrawShowCopies(<S extends ShowCopies>(state: S): S => {
     const eventStages = state.eventStages
       ? reapplyEntryOverridesToStages(state.eventStages, previous, next)
       : state.eventStages;
@@ -228,30 +219,7 @@ const redrawSimulationCopies = (
       winnerCountry === state.winnerCountry
       ? state
       : { ...state, eventStages, winnerCountry };
-  };
-
-  const history = useScoreboardStore.temporal.getState();
-  const current = useScoreboardStore.getState();
-  const redrawn = redraw(current);
-
-  if (redrawn !== current) {
-    const wasTracking = history.isTracking;
-
-    if (wasTracking) history.pause();
-    useScoreboardStore.setState({
-      eventStages: redrawn.eventStages,
-      winnerCountry: redrawn.winnerCountry,
-    });
-    if (wasTracking) history.resume();
-  }
-
-  if (history.pastStates.length > 0 || history.futureStates.length > 0) {
-    useScoreboardStore.temporal.setState({
-      pastStates: history.pastStates.map(redraw),
-      futureStates: history.futureStates.map(redraw),
-    });
-  }
-};
+  });
 
 export const useCountriesStore = create<CountriesState>()(
   devtools(

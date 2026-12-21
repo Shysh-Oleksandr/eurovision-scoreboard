@@ -4110,7 +4110,7 @@
         "heats": "Eliminatórias e final",
         "second-chance": "Eliminatórias, segunda oportunidade",
         "entries": "{count} entradas",
-        "shape": "{rounds} × {perRound}, depois {final}"
+        "shape": "{stages} × {each}, depois {final}"
       },
       "stage": {
         "final": "Final",

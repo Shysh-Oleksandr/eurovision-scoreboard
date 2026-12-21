@@ -39,7 +39,7 @@ import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 
 const ERROR_TEXT =
-  'text-sm leading-snug text-balance text-[color:var(--badge-red-ink)]';
+  'text-[12.25px] leading-snug text-balance text-[color:var(--badge-red-ink)]';
 
 /** A contest's own entries take no uploads (ADR 0002). */
 const TABS: readonly FlagTab[] = ['presets', 'countries'];
@@ -228,7 +228,7 @@ const ContestEntryModal: React.FC = () => {
       }
     >
       <div className="flex flex-col">
-        <h2 id="contestEntry-title" className="text-2xl font-bold">
+        <h2 id="contestEntry-title" className="text-[21px] font-bold">
           {editing ? t('editTitle') : t('newTitle')}
         </h2>
         <p className="mt-1.5 mb-4 text-[13px] font-semibold leading-snug text-white/70 text-balance">
@@ -269,10 +269,10 @@ const ContestEntryModal: React.FC = () => {
                 aria-describedby={
                   nameError ? 'contestEntryArtist-error' : undefined
                 }
-                className="h-12"
+                className="h-[42px]"
               />
             </div>
-            <div className="flex flex-col gap-2 flex-none w-[6.5rem]">
+            <div className="flex flex-col gap-2 flex-none w-[91px]">
               <label htmlFor="contestEntryCode" className="font-medium">
                 {tCustom('shortCode')}
               </label>
@@ -288,7 +288,7 @@ const ContestEntryModal: React.FC = () => {
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
-                className="h-12 font-semibold tracking-wider placeholder:font-normal"
+                className="h-[42px] font-semibold tracking-wider placeholder:font-normal"
               />
             </div>
           </div>
@@ -307,7 +307,7 @@ const ContestEntryModal: React.FC = () => {
             maxLength={120}
             autoComplete="off"
             onChange={(e) => setSong(e.target.value)}
-            className="h-12"
+            className="h-[42px]"
           />
           {/* Enter in a field saves. */}
           <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
@@ -361,7 +361,7 @@ const ContestEntryModal: React.FC = () => {
                   autoCorrect="off"
                   spellCheck={false}
                   aria-invalid={linkError ? true : undefined}
-                  className="h-12 !pr-12"
+                  className="h-[42px] !pr-[42px]"
                 />
                 <button
                   type="button"
@@ -371,7 +371,7 @@ const ContestEntryModal: React.FC = () => {
                   }}
                   aria-label={tCustom('removeLink')}
                   title={tCustom('removeLink')}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-lg text-white/60 hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-[31.5px] h-[31.5px] grid place-items-center rounded-lg text-white/60 hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   <X className="size-4" />
                 </button>
@@ -380,7 +380,7 @@ const ContestEntryModal: React.FC = () => {
                 className={
                   linkError
                     ? ERROR_TEXT
-                    : 'text-white/60 text-sm leading-snug text-balance'
+                    : 'text-white/60 text-[12.25px] leading-snug text-balance'
                 }
               >
                 {linkError ?? tCustom('linkHint')}

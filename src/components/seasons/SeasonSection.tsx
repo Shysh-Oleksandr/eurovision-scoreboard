@@ -493,7 +493,7 @@ const SeasonTile: React.FC<{
  * Mock 02 §5: a national final's tile turns into its winner when the fan
  * comes back to the hub. The hub stays mounted while the show runs, so the
  * change is held until it shows again, then the old content fades out over
- * the new (CSS, off under reduced motion).
+ * the new (none under reduced motion).
  */
 const TileCrossfade: React.FC<{
   fadeKey?: string;
@@ -509,7 +509,10 @@ const TileCrossfade: React.FC<{
 
   useLayoutEffect(() => {
     if (!hubShown) return;
-    if (last.current.key !== fadeKey) {
+    if (
+      last.current.key !== fadeKey &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       setFading({ node: last.current.node, id: Date.now() });
     }
     last.current = { key: fadeKey, node: children };

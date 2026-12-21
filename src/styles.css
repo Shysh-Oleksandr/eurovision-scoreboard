@@ -8482,15 +8482,6 @@ html .dp-toast-out {
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .dp-season-xfade-out {
-      display: none;
-    }
-
-    .dp-season-xfade-in {
-      animation: none;
-    }
-  }
 
   @media (width >= 576px) {
     .dp-season-add {

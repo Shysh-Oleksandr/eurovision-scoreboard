@@ -4110,7 +4110,7 @@
         "heats": "Heats and a final",
         "second-chance": "Heats, second chance",
         "entries": "{count, plural, one {# entry} other {# entries}}",
-        "shape": "{rounds} × {perRound}, then {final}"
+        "shape": "{stages} × {each}, then {final}"
       },
       "stage": {
         "final": "Final",

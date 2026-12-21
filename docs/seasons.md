@@ -289,6 +289,13 @@ in, the device's otherwise) and opens it, its tile selected.
   the entries known so far; the rest aren't made up (the library has no
   total).
 - Contest entries have no colour picker (colours come from the flag).
+- The Start over line shows in the hub whenever the national final has a
+  winner (the hub is where a new run starts), not on the board during the
+  new run.
+- A finished final's tile moves to the finished group of the row, so its
+  crossfade can play out of view.
+- German, French and Italian keep "Heat" (the fans' loanword) in stage and
+  format names.
 - Signed-out fans reach device seasons through the picker's quick select
   only (the library's Yours needs an account).
 - The countries board's phone layout keeps one visible action per row

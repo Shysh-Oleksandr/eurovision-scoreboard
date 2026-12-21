@@ -4110,7 +4110,7 @@
         "heats": "Eliminacje i finał",
         "second-chance": "Eliminacje, druga szansa",
         "entries": "{count, plural, one {# zgłoszenie} few {# zgłoszenia} many {# zgłoszeń} other {# zgłoszenia}}",
-        "shape": "{rounds} × {perRound}, potem {final}"
+        "shape": "{stages} × {each}, potem {final}"
       },
       "stage": {
         "final": "Finał",

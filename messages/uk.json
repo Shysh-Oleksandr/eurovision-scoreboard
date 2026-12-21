@@ -4110,7 +4110,7 @@
         "heats": "Відбори й фінал",
         "second-chance": "Відбори, другий шанс",
         "entries": "Учасників: {count}",
-        "shape": "{rounds} × {perRound}, потім {final}"
+        "shape": "{stages} × {each}, потім {final}"
       },
       "stage": {
         "final": "Фінал",

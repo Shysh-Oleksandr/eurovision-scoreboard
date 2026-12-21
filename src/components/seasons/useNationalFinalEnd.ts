@@ -30,7 +30,7 @@ export interface NationalFinalEnd {
  * "Goes to <main contest> for <country>", Back to the main contest and Next:
  * the next unfinished final. Both save this final, open the other contest
  * where it was left, and show the hub, where its tile turns into the winner.
- * Null outside a season's national final.
+ * Null outside a season's national final, and for a withdrawn country's.
  */
 export const useNationalFinalEnd = (): NationalFinalEnd | null => {
   const t = useTranslations('seasons');
@@ -49,7 +49,14 @@ export const useNationalFinalEnd = (): NationalFinalEnd | null => {
     [t],
   );
 
-  if (!countryCode || !season || !openContestId) return null;
+  // A withdrawn country's final decides nothing (its tile says Withdrawn).
+  if (
+    !countryCode ||
+    !season ||
+    !openContestId ||
+    season.countries[countryCode]?.selection === 'withdrawn'
+  )
+    return null;
   const main = mainOf(season);
   const next = nextUnfinishedFinal(season, openContestId);
 
