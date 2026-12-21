@@ -6,12 +6,11 @@ import { useGeneralStore } from '../generalStore';
 
 import { ensureScoreboardEngine } from './engineLoader';
 import {
-  createCountriesComparator,
-  createStageComparator,
   getLastCountryCodeByPoints,
   getLastCountryIndexByPoints,
   getRemainingCountries,
 } from './helpers';
+import { distributeQualifiers } from './qualification';
 import { ScoreboardState } from './types';
 
 import { playHaptic } from '@/native/haptics';
@@ -158,7 +157,7 @@ export const createEventActions: StateCreator<
     if (!nextStage)
       return { updatedEventStages: [], nextStage: null, currentStageIndex };
 
-    const updatedEventStages = [...state.eventStages];
+    let updatedEventStages = [...state.eventStages];
 
     // Reset animations for current stage (reusing untouched country objects
     // so memoized board items can bail out by reference)
@@ -175,155 +174,27 @@ export const createEventActions: StateCreator<
       ),
     };
 
-    // Collect qualifiers from current stage based on qualifiesTo relationships.
-    // Only do this once per transition; subsequent calls (e.g. from
-    // continueToNextPhase after handleContinue) should not re-append qualifiers.
-    const currentStageQualifiesTo = currentStage.qualifiesTo || [];
-
-    // A real show's final already holds the real finalists, the jury's
-    // picks of 2008 and 2009 included (docs/edition-history.md §6).
-    if (
-      currentStageQualifiesTo.length > 0 &&
-      !nextStage.isPreparedForNextStage &&
-      state.realShow === null
-    ) {
-      // Get all countries from current stage, sorted by total points (descending)
-      const countriesWithPoints = currentStage.countries
-        .map((c) => ({
-          ...c,
-          totalPoints: c.points,
-        }))
-        .sort(
-          createStageComparator(
-            currentStage,
-            state.predefinedVotes[currentStage.id],
-          ),
-        );
-
-      // Distribute qualifiers to target stages based on qualifiesTo
-      if (
-        currentStageQualifiesTo.some(
-          (target) => target.minRank || target.maxRank,
-        )
-      ) {
-        // Rank-based qualification
-        for (const target of currentStageQualifiesTo) {
-          const targetStageIndex = updatedEventStages.findIndex(
-            (s) => s.id === target.targetStageId,
-          );
-
-          if (targetStageIndex === -1) continue;
-
-          const targetStage = updatedEventStages[targetStageIndex];
-
-          let qualifiersForTarget: typeof countriesWithPoints = [];
-
-          if (target.minRank && target.maxRank) {
-            // Specific range: minRank to maxRank (inclusive)
-            qualifiersForTarget = countriesWithPoints
-              .slice(target.minRank - 1, target.maxRank)
-              .map((c) => ({
-                ...c,
-                juryPoints: 0,
-                televotePoints: 0,
-                points: 0,
-                lastReceivedPoints: null,
-                isVotingFinished: false,
-              }));
-          } else if (target.minRank && !target.maxRank) {
-            // From minRank to end
-            qualifiersForTarget = countriesWithPoints
-              .slice(target.minRank - 1)
-              .map((c) => ({
-                ...c,
-                juryPoints: 0,
-                televotePoints: 0,
-                points: 0,
-                lastReceivedPoints: null,
-                isVotingFinished: false,
-              }));
-          }
-
-          // Add qualifiers to target stage
-          const existingCountries = targetStage.countries || [];
-          const existingRunningOrder = targetStage.runningOrder ?? [];
-          const newQualifierCodes = qualifiersForTarget
-            .map((c) => c.code)
-            .filter((code) => !existingRunningOrder.includes(code));
-          const updatedRunningOrder = [
-            ...existingRunningOrder,
-            ...newQualifierCodes,
-          ];
-
-          const updatedTargetStage = {
-            ...targetStage,
-            runningOrder: updatedRunningOrder,
-            countries: [...existingCountries, ...qualifiersForTarget]
-              // Remove duplicates just in case
-              .filter(
-                (country, index, self) =>
-                  index === self.findIndex((t) => t.code === country.code),
-              )
-              .sort(createCountriesComparator(updatedRunningOrder)),
-          };
-
-          updatedEventStages[targetStageIndex] = updatedTargetStage;
-        }
-      } else {
-        // Amount-based qualification (backward compatibility)
-        let qualifierIndex = 0;
-
-        for (const target of currentStageQualifiesTo) {
-          const targetStageIndex = updatedEventStages.findIndex(
-            (s) => s.id === target.targetStageId,
-          );
-
-          if (targetStageIndex === -1) continue;
-
-          const targetStage = updatedEventStages[targetStageIndex];
-          const qualifiersForTarget = countriesWithPoints
-            .slice(qualifierIndex, qualifierIndex + target.amount)
-            .map((c) => ({
-              ...c,
-              juryPoints: 0,
-              televotePoints: 0,
-              points: 0,
-              lastReceivedPoints: null,
-              isVotingFinished: false,
-            }));
-
-          // Add qualifiers to target stage
-          const existingCountries = targetStage.countries || [];
-          const existingRunningOrder = targetStage.runningOrder ?? [];
-          const newQualifierCodes = qualifiersForTarget
-            .map((c) => c.code)
-            .filter((code) => !existingRunningOrder.includes(code));
-          const updatedRunningOrder = [
-            ...existingRunningOrder,
-            ...newQualifierCodes,
-          ];
-
-          const updatedTargetStage = {
-            ...targetStage,
-            runningOrder: updatedRunningOrder,
-            countries: [...existingCountries, ...qualifiersForTarget]
-              // Remove duplicates just in case
-              .filter(
-                (country, index, self) =>
-                  index === self.findIndex((t) => t.code === country.code),
-              )
-              .sort(createCountriesComparator(updatedRunningOrder)),
-          };
-
-          updatedEventStages[targetStageIndex] = updatedTargetStage;
-          qualifierIndex += target.amount;
-        }
-      }
+    // Send the current stage's qualifiers on (`qualification.ts`). Only once
+    // per transition: later calls (continueToNextPhase after handleContinue)
+    // must not append them again. A real show's final already holds the real
+    // finalists, the jury's picks of 2008 and 2009 included
+    // (docs/edition-history.md §6).
+    if (!nextStage.isPreparedForNextStage && state.realShow === null) {
+      updatedEventStages = distributeQualifiers(
+        updatedEventStages,
+        currentStage.id,
+        state.predefinedVotes[currentStage.id],
+      );
     }
 
     // Set isPreparedForNextStage for next stage
+    // A copy: the stage object is shared with the undo history, which must
+    // keep it unprepared.
     if (currentStageIndex + 1 < updatedEventStages.length) {
-      updatedEventStages[currentStageIndex + 1].isPreparedForNextStage = true;
+      updatedEventStages[currentStageIndex + 1] = {
+        ...updatedEventStages[currentStageIndex + 1],
+        isPreparedForNextStage: true,
+      };
     }
 
     if (shouldUpdateStore) {

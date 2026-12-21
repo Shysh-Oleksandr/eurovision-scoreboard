@@ -14,6 +14,10 @@ import { playHaptic } from '@/native/haptics';
 import { askForReviewSoon } from '@/native/review';
 import { useCountriesStore } from '@/state/countriesStore';
 import { openNextYear } from '@/state/nextYearStore';
+import {
+  useCanWatchQuickResult,
+  watchQuickResult,
+} from '@/state/quickResultStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { useCoversBackgroundVideo } from '@/theme/backgroundVideo/covers';
 
@@ -71,6 +75,8 @@ const generateSparkle = (): Sparkle => ({
 const WinnerModal = () => {
   const t = useTranslations('simulation.winnerModal');
   const tNextYear = useTranslations('nextYear');
+  const tQuick = useTranslations('quickResult');
+  const canWatchQuickResult = useCanWatchQuickResult();
   const winnerCountry = useScoreboardStore((state) => state.winnerCountry);
   const winnerSong = useEntrySong(winnerCountry?.code);
   const isWinnerAnimationAlreadyDisplayed = useScoreboardStore(
@@ -162,6 +168,11 @@ const WinnerModal = () => {
   // Next year placement 1 of 4 (docs/event-setup-hub-and-design-tokens.md §8).
   const handleNextYear = useCallback(() => {
     startClose(() => openNextYear('winner'));
+  }, [startClose]);
+
+  // After a Quick result: the same votes, given one by one.
+  const handleWatch = useCallback(() => {
+    startClose(watchQuickResult);
   }, [startClose]);
 
   // Re-randomize position/size each time a sparkle loops.
@@ -398,6 +409,14 @@ const WinnerModal = () => {
             variant="winner"
             className="!text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
           />
+          {canWatchQuickResult && (
+            <Button
+              label={tQuick('watchItAnyway')}
+              onClick={handleWatch}
+              variant="winner"
+              className="col-span-2 !text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
+            />
+          )}
         </div>
 
         {/* Phones on the website, now and then: the app, for the next show */}

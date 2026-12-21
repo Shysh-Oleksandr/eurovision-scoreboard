@@ -3932,5 +3932,16 @@
       "another-chosen": "è stata scelta un’altra formazione",
       "not-chosen": "non scelta"
     }
+  },
+  "quickResult": {
+    "button": "Risultato rapido",
+    "thisStage": "Questa serata",
+    "thisStageHint": "Il motore di voto assegna tutti i voti, poi si apre la configurazione di {next}",
+    "wholeContest": "Tutto il concorso",
+    "wholeContestHint": "Tutte le serate rimaste insieme, dritti al vincitore",
+    "getStageResult": "Risultato di questa serata",
+    "keepsVotesHint": "Tiene i voti già dati e completa il resto",
+    "freshHint": "Il motore di voto assegna tutti i voti",
+    "watchItAnyway": "Guardalo comunque"
   }
 }

@@ -3932,5 +3932,16 @@
       "another-chosen": "ein anderes Line-up wurde gewählt",
       "not-chosen": "nicht ausgewählt"
     }
+  },
+  "quickResult": {
+    "button": "Schnellergebnis",
+    "thisStage": "Diese Show",
+    "thisStageHint": "Die Abstimmung läuft automatisch durch, danach öffnet sich die Einrichtung von {next}",
+    "wholeContest": "Der ganze Wettbewerb",
+    "wholeContestHint": "Alle übrigen Shows auf einmal, direkt zum Sieger",
+    "getStageResult": "Ergebnis dieser Show",
+    "keepsVotesHint": "Behält die bereits vergebenen Punkte und vergibt den Rest",
+    "freshHint": "Die Abstimmung läuft automatisch durch",
+    "watchItAnyway": "Trotzdem ansehen"
   }
 }

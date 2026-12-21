@@ -3932,5 +3932,16 @@
       "another-chosen": "se eligió otra alineación",
       "not-chosen": "no elegida"
     }
+  },
+  "quickResult": {
+    "button": "Resultado rápido",
+    "thisStage": "Esta gala",
+    "thisStageHint": "El motor de votos reparte todos los votos y luego se abre la configuración de {next}",
+    "wholeContest": "Todo el concurso",
+    "wholeContestHint": "Todas las galas restantes de una vez, directo al ganador",
+    "getStageResult": "Obtener el resultado de esta gala",
+    "keepsVotesHint": "Conserva los votos ya dados y completa el resto",
+    "freshHint": "El motor de votos reparte todos los votos",
+    "watchItAnyway": "Verlo igualmente"
   }
 }

@@ -3,6 +3,7 @@ import { shallow } from 'zustand/shallow';
 import { Country, EventStage, StageVotingMode } from '../../models';
 
 import { getFinalRevealPlaces } from './finalRevealPlaces';
+import { getQualifiersAmount } from './qualifiersAmount';
 import {
   buildStageTiebreak,
   createTiebreakComparator,
@@ -251,16 +252,7 @@ export const handleStageEnd = (
     const sortedCountries = [...updatedCountries].sort(
       createStageComparator(currentStage, stageVotes),
     );
-    const qualifiersAmount =
-      currentStage.qualifiesTo?.reduce((sum, target) => {
-        // If using rank ranges, calculate based on ranges
-        if (target.minRank && target.maxRank) {
-          return sum + (target.maxRank - target.minRank + 1);
-        }
-
-        // Amount-based (backward compatibility)
-        return sum + target.amount;
-      }, 0) || 0;
+    const qualifiersAmount = getQualifiersAmount(currentStage.qualifiesTo);
     const qualifiedCountries = sortedCountries.slice(0, qualifiersAmount);
 
     updatedCountries = updatedCountries.map((country) => ({

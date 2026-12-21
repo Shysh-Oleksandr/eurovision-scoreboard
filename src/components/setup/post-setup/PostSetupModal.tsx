@@ -38,6 +38,7 @@ import { useShortcut } from '@/shortcuts/registry';
 import { useCountriesStore } from '@/state/countriesStore';
 import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
+import type { QuickResultScope } from '@/state/quickResultStore';
 import { createCountriesComparator } from '@/state/scoreboard/helpers';
 import {
   filterVotersByChannel,
@@ -55,6 +56,8 @@ interface PostSetupModalProps {
   stage: EventStage;
   onLoaded?: () => void;
   onSave: () => void;
+  /** Saves the setup like Start, then gives the stage's (or every stage's) result at once. */
+  onQuickResult?: (scope: QuickResultScope) => void;
 }
 
 /**
@@ -70,6 +73,7 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
   stage,
   onLoaded,
   onSave,
+  onQuickResult,
 }) => {
   const t = useTranslations('setup.eventStageModal');
   const tSetup = useTranslations('setup.stageSetup');
@@ -273,113 +277,131 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
 
   // ----- start -----
 
-  const handleSave = useCallback(() => {
-    const votingCountries = form.getVotingCountries();
-    const voterChannels = normalizeVoterChannels(
-      votingCountries,
-      form.getVoterChannels(),
+  // Start and Quick result both save the drafts first, then go on.
+  const commitAndThen = useCallback(
+    (proceed: () => void) => {
+      const votingCountries = form.getVotingCountries();
+      const voterChannels = normalizeVoterChannels(
+        votingCountries,
+        form.getVoterChannels(),
+      );
+      const data = { votingCountries, voterChannels };
+
+      if (votingCountries.length === 0) {
+        toast.error(t('pleaseSelectAtLeastOneVotingCountry'));
+
+        return;
+      }
+
+      // Start is disabled while the error bar is up; this guards the ⌘S path.
+      if (channelError) {
+        toast.error(
+          tSetup(channelError === 'jury' ? 'noJuryVoter' : 'noTelevoteVoter'),
+        );
+
+        return;
+      }
+
+      onClose();
+
+      setTimeout(() => {
+        const runningOrder = orderedCodes;
+        const pointsOverride = getOverride();
+        const oddsOverride = getOddsOverride();
+
+        const enablePredefinedOverride =
+          localEnablePredefined !== undefined &&
+          localEnablePredefined !== globalEnablePredefined
+            ? localEnablePredefined
+            : undefined;
+
+        const buildOverrides = (): StageOverrides | undefined => {
+          const result: StageOverrides = {};
+
+          if (pointsOverride) result.pointsSystem = pointsOverride;
+
+          if (enablePredefinedOverride !== undefined)
+            result.enablePredefinedVotes = enablePredefinedOverride;
+
+          if (oddsOverride) result.odds = oddsOverride;
+
+          return Object.keys(result).length > 0 ? result : undefined;
+        };
+        const stageOverrides = buildOverrides();
+
+        const halves = firstHalfSize === null ? undefined : { firstHalfSize };
+        const updatedStages = configuredEventStages.map((s) =>
+          s.id === stage.id
+            ? {
+                ...s,
+                votingCountries: data.votingCountries,
+                voterChannels: data.voterChannels,
+                runningOrder,
+                firstHalfSize: halves?.firstHalfSize,
+                votingMode: localVotingMode,
+                overrides: stageOverrides,
+              }
+            : s,
+        );
+        const updatedEventStages = eventStages.map((s) =>
+          s.id === stage.id
+            ? {
+                ...s,
+                votingCountries: data.votingCountries,
+                voterChannels: data.voterChannels,
+                runningOrder,
+                firstHalfSize: halves?.firstHalfSize,
+                votingMode: localVotingMode,
+                isJuryVoting: localVotingMode !== StageVotingMode.TELEVOTE_ONLY,
+                countries: s.countries
+                  .slice()
+                  .sort(createCountriesComparator(runningOrder)),
+                overrides: stageOverrides,
+              }
+            : s,
+        );
+
+        setConfiguredEventStages(updatedStages);
+        setEventStages(updatedEventStages);
+
+        proceed();
+      }, 300);
+    },
+    [
+      t,
+      tSetup,
+      form,
+      channelError,
+      onClose,
+      orderedCodes,
+      firstHalfSize,
+      getOverride,
+      getOddsOverride,
+      localEnablePredefined,
+      globalEnablePredefined,
+      configuredEventStages,
+      eventStages,
+      setConfiguredEventStages,
+      setEventStages,
+      stage.id,
+      localVotingMode,
+    ],
+  );
+
+  const handleSave = useCallback(
+    () => commitAndThen(onSave),
+    [commitAndThen, onSave],
+  );
+
+  // The stage that follows this one in the show, if any.
+  const nextStageName = useMemo(() => {
+    const ordered = [...configuredEventStages].sort(
+      (a, b) => (a.order ?? 0) - (b.order ?? 0),
     );
-    const data = { votingCountries, voterChannels };
+    const index = ordered.findIndex((s) => s.id === stage.id);
 
-    if (votingCountries.length === 0) {
-      toast.error(t('pleaseSelectAtLeastOneVotingCountry'));
-
-      return;
-    }
-
-    // Start is disabled while the error bar is up; this guards the ⌘S path.
-    if (channelError) {
-      toast.error(
-        tSetup(channelError === 'jury' ? 'noJuryVoter' : 'noTelevoteVoter'),
-      );
-
-      return;
-    }
-
-    onClose();
-
-    setTimeout(() => {
-      const runningOrder = orderedCodes;
-      const pointsOverride = getOverride();
-      const oddsOverride = getOddsOverride();
-
-      const enablePredefinedOverride =
-        localEnablePredefined !== undefined &&
-        localEnablePredefined !== globalEnablePredefined
-          ? localEnablePredefined
-          : undefined;
-
-      const buildOverrides = (): StageOverrides | undefined => {
-        const result: StageOverrides = {};
-
-        if (pointsOverride) result.pointsSystem = pointsOverride;
-
-        if (enablePredefinedOverride !== undefined)
-          result.enablePredefinedVotes = enablePredefinedOverride;
-
-        if (oddsOverride) result.odds = oddsOverride;
-
-        return Object.keys(result).length > 0 ? result : undefined;
-      };
-      const stageOverrides = buildOverrides();
-
-      const halves = firstHalfSize === null ? undefined : { firstHalfSize };
-      const updatedStages = configuredEventStages.map((s) =>
-        s.id === stage.id
-          ? {
-              ...s,
-              votingCountries: data.votingCountries,
-              voterChannels: data.voterChannels,
-              runningOrder,
-              firstHalfSize: halves?.firstHalfSize,
-              votingMode: localVotingMode,
-              overrides: stageOverrides,
-            }
-          : s,
-      );
-      const updatedEventStages = eventStages.map((s) =>
-        s.id === stage.id
-          ? {
-              ...s,
-              votingCountries: data.votingCountries,
-              voterChannels: data.voterChannels,
-              runningOrder,
-              firstHalfSize: halves?.firstHalfSize,
-              votingMode: localVotingMode,
-              isJuryVoting: localVotingMode !== StageVotingMode.TELEVOTE_ONLY,
-              countries: s.countries
-                .slice()
-                .sort(createCountriesComparator(runningOrder)),
-              overrides: stageOverrides,
-            }
-          : s,
-      );
-
-      setConfiguredEventStages(updatedStages);
-      setEventStages(updatedEventStages);
-
-      onSave();
-    }, 300);
-  }, [
-    t,
-    tSetup,
-    form,
-    channelError,
-    onClose,
-    orderedCodes,
-    firstHalfSize,
-    getOverride,
-    getOddsOverride,
-    localEnablePredefined,
-    globalEnablePredefined,
-    configuredEventStages,
-    eventStages,
-    setConfiguredEventStages,
-    setEventStages,
-    onSave,
-    stage.id,
-    localVotingMode,
-  ]);
+    return index === -1 ? undefined : ordered[index + 1]?.name;
+  }, [configuredEventStages, stage.id]);
 
   useEffectOnce(onLoaded);
 
@@ -530,6 +552,11 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
             onCancel={requestClose}
             onStart={handleSave}
             startDisabled={!!channelError}
+            onQuickResult={
+              onQuickResult &&
+              ((scope) => commitAndThen(() => onQuickResult(scope)))
+            }
+            nextStageName={nextStageName}
           />
         </>
       }

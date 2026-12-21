@@ -3932,5 +3932,16 @@
       "another-chosen": "wybrano inny skład",
       "not-chosen": "nie wybrany"
     }
+  },
+  "quickResult": {
+    "button": "Szybki wynik",
+    "thisStage": "Ten koncert",
+    "thisStageHint": "Silnik głosowania przyzna wszystkie głosy, potem otworzy się konfiguracja: {next}",
+    "wholeContest": "Cały konkurs",
+    "wholeContestHint": "Wszystkie pozostałe koncerty naraz, prosto do zwycięzcy",
+    "getStageResult": "Wynik tego koncertu",
+    "keepsVotesHint": "Zachowuje oddane już głosy i uzupełnia resztę",
+    "freshHint": "Silnik głosowania przyzna wszystkie głosy",
+    "watchItAnyway": "Obejrzyj mimo to"
   }
 }

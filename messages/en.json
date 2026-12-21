@@ -3932,5 +3932,16 @@
       "another-chosen": "another lineup was chosen",
       "not-chosen": "not chosen"
     }
+  },
+  "quickResult": {
+    "button": "Quick result",
+    "thisStage": "This stage",
+    "thisStageHint": "The vote engine gives every vote, then {next}'s setup opens",
+    "wholeContest": "The whole contest",
+    "wholeContestHint": "Every stage left at once, straight to the winner",
+    "getStageResult": "Get this stage's result",
+    "keepsVotesHint": "Keeps the votes already given and fills in the rest",
+    "freshHint": "The vote engine gives every vote",
+    "watchItAnyway": "Watch it anyway"
   }
 }

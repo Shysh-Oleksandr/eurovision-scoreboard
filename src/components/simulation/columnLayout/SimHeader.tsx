@@ -9,6 +9,7 @@ import {
   Share2,
   Shrink,
   Undo2,
+  SkipForward,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -329,6 +330,21 @@ export const SimHeaderActions = React.memo(
     const { canUndo, undo, restart, cancel, openSetup } =
       useSimulationActions();
     const canStartNextYear = useCanStartNextYear();
+    const tQuick = useTranslations('quickResult');
+    // Quick result for the stage on the board (seasons spec §5): while it
+    // runs, and not over the final reveal.
+    const quickResult = useScoreboardStore((state) => {
+      const stage = state.getCurrentStage();
+
+      if (!stage || stage.isOver || state.revealData) return 'none';
+
+      const started =
+        state.votingCountryIndex > 0 ||
+        state.votingPointsIndex > 0 ||
+        stage.countries.some((c) => c.points > 0);
+
+      return started ? 'started' : 'fresh';
+    });
     const setMinimalView = useSimViewStore((state) => state.setMinimalView);
     const fullscreen = useFullscreenToggle();
     // The keys show at the end of the menu rows (website, mouse only).
@@ -363,6 +379,21 @@ export const SimHeaderActions = React.memo(
         onClick: restart,
         trailing: hint('restart'),
       },
+      ...(quickResult !== 'none'
+        ? [
+            {
+              label: tQuick('getStageResult'),
+              description: tQuick(
+                quickResult === 'started' ? 'keepsVotesHint' : 'freshHint',
+              ),
+              icon: <SkipForward className={iconClass} />,
+              onClick: () =>
+                void import('../quickResult/runQuickResult').then(
+                  ({ runQuickResult }) => runQuickResult('stage'),
+                ),
+            },
+          ]
+        : []),
       {
         label: contestSave.isCopy
           ? tRoot('widgets.contests.saveDialog.buttonCopy')
