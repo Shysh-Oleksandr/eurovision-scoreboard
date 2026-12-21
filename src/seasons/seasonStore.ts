@@ -110,3 +110,21 @@ export const openSeasonContest = (): SeasonContestSummary | undefined => {
 
   return season?.contests.find((c) => c._id === openContestId);
 };
+
+/**
+ * The country of the open national final, or null when the open contest
+ * isn't one (no season, or its main contest).
+ */
+export const useOpenNationalFinalCountry = (): string | null =>
+  useSeasonStore((state) => {
+    const { season, openContestId } = state;
+
+    if (!season || !openContestId || openContestId === season.mainContestId)
+      return null;
+
+    return (
+      Object.entries(season.countries).find(
+        ([, country]) => country.contestId === openContestId,
+      )?.[0] ?? null
+    );
+  });

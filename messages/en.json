@@ -2022,6 +2022,10 @@
       "runningOrder": {
         "title": "Running order",
         "content": "Before starting a stage, open the Running Order tab to drag and drop entries into your preferred performance order. The running order is also used as a tiebreaker: if two entries have identical total points and televote points, the one that performed earlier ranks higher."
+      },
+      "seasons": {
+        "title": "Seasons: national finals and the main contest",
+        "content": "A season puts a year's national finals and the main contest they lead up to in one place, played in any order.<list><item><strong>Start one</strong> from the contest card's ⋯ → Make it a season, or Contests → New season. The contest on screen becomes the main contest.</item><item><strong>The row</strong> under the contest card holds Countries, the main contest and a tile for each national final. Tap a tile to switch: the open contest is saved first, and the other one opens where you left it.</item><item><strong>+ National final</strong> starts one for a country: from the library's official lineup, from last year's format with made-up entries, from a generic format, or from scratch. Its entries belong to that final; Save to my entries, in an entry's menu, copies one to your custom entries.</item><item><strong>Countries</strong> shows what every country sends: its national final's winner, the official entry, the edition's song or a made-up one. Change a song, withdraw a country, or get every unfinished final's result at once.</item><item>A season saves on its own when a stage ends, when a winner is decided and a few seconds after a setup change: on this device first, and in your account when you're signed in.</item></list>"
       }
     },
     "voting": {
@@ -4081,15 +4085,39 @@
       "country": "Country",
       "countryHint": "Only countries without a national final in this season.",
       "startFrom": "Start from",
-      "official": "{name}",
       "officialHint": "Official lineup, {count, plural, one {# entry} other {# entries}}",
-      "madeUp": "One final with made-up entries",
-      "madeUpHint": "10 made-up entries, 8 jury countries and {country}'s televote",
       "name": "Name",
       "defaultName": "{country}'s national final",
       "create": "Create",
       "failed": "Couldn't add the national final. Try again.",
-      "limit": "That's the most national finals one season can have ({limit})."
+      "limit": "That's the most national finals one season can have ({limit}).",
+      "officialSoFar": "Official lineup, {count, plural, one {# entry} other {# entries}} known so far",
+      "officialBy": "{lineup}, by @{user}",
+      "library": "From the library",
+      "libraryLoading": "Looking in the library…",
+      "libraryOffline": "The library can't be reached right now",
+      "noOfficial": "No official lineup for {country} yet",
+      "format": "{name}'s format",
+      "formatHint": "{year}'s stages and voters with made-up entries",
+      "generic": "A generic format",
+      "genericHint": "One final, Semis and a final, Heats and a final, or Heats, second chance and a final",
+      "genericPicked": "Made-up artists and songs, 8 jury countries and {country}'s televote",
+      "scratch": "From scratch",
+      "scratchHint": "One empty final to build yourself",
+      "formats": {
+        "one-final": "One final",
+        "semis": "Semis and a final",
+        "heats": "Heats and a final",
+        "second-chance": "Heats, second chance",
+        "entries": "{count, plural, one {# entry} other {# entries}}",
+        "shape": "{rounds} × {perRound}, then {final}"
+      },
+      "stage": {
+        "final": "Final",
+        "semi": "Semi-final {number}",
+        "heat": "Heat {number}",
+        "secondChance": "Second chance"
+      }
     },
     "library": {
       "kind": "Season, {count, plural, =0 {no national finals} one {# national final} other {# national finals}}",
@@ -4122,6 +4150,30 @@
       "keepMine": "Keep this one",
       "loadNewer": "Load the newer one",
       "failed": "Couldn't reach your account. Try again."
+    },
+    "end": {
+      "goesTo": "Goes to {contest} for {country}",
+      "backTo": "Back to {contest}",
+      "next": "Next: {final}",
+      "entryChanges": "{country}'s entry changes if a new winner wins"
     }
+  },
+  "contestEntries": {
+    "newTitle": "New entry",
+    "editTitle": "Edit entry",
+    "where": "This entry belongs to this contest only. Save to my entries, in its menu, copies it to your account.",
+    "artist": "Artist",
+    "artistPlaceholder": "Artist",
+    "artistRequired": "Type the artist's name",
+    "song": "Song",
+    "remove": "Remove from this contest",
+    "removeTitle": "Remove {name} from this contest?",
+    "removeBody": "It leaves this contest's lineup, with its song. Your own custom entries don't change.",
+    "saveToMine": "Save to my entries",
+    "savedToMine": "{name} saved to your entries",
+    "saveToMineFailed": "Couldn't save it to your entries. Try again.",
+    "poolTitle": "This final's entries",
+    "poolHint": "They belong to this national final, not to your custom entries.",
+    "poolEmpty": "Add this final's entries with +: an artist, a song and a flag."
   }
 }

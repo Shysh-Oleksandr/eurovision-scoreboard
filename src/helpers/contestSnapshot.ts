@@ -302,6 +302,11 @@ export function buildContestSnapshotFromStores() {
   // not: whoever opens it gets its name and flag.
   if (general.settings.hostingCountryCode?.startsWith('custom-'))
     customCodes.add(general.settings.hostingCountryCode);
+  // The contest's own entries (ADR 0002: a national final's) live only
+  // here, so one waiting in the pool stays with it too.
+  countriesStore.customCountries.forEach((c) => {
+    if (c.isImported) customCodes.add(c.code);
+  });
 
   const customEntriesUsed = countriesStore.customCountries
     .filter((c) => customCodes.has(c.code))

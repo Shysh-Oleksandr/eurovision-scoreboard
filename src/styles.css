@@ -8450,6 +8450,48 @@ html .dp-toast-out {
     height: 64px;
   }
 
+  /* A national final's tile turning into its winner (mock 02 §5): the old
+     state line and box fade out over the new ones. */
+  .dp-season-xfade {
+    display: inline-grid;
+  }
+
+  .dp-season-xfade > span {
+    grid-area: 1 / 1;
+  }
+
+  .dp-season-xfade-out {
+    animation: dp-season-xfade-out 0.6s ease 0.25s both;
+    pointer-events: none;
+  }
+
+  .dp-season-xfade-in {
+    animation: dp-season-xfade-in 0.6s ease 0.25s both;
+  }
+
+  @keyframes dp-season-xfade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dp-season-xfade-in {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-season-xfade-out {
+      display: none;
+    }
+
+    .dp-season-xfade-in {
+      animation: none;
+    }
+  }
+
   @media (width >= 576px) {
     .dp-season-add {
       height: 68px;

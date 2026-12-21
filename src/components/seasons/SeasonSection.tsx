@@ -11,7 +11,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import Image from 'next/image';
 
@@ -31,17 +37,13 @@ import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { switchToSeasonContest } from '@/seasons/seasonActions';
 import {
   contestTitle,
-  finalOf,
+  finalTiles,
   mainOf,
   seasonFacts,
   seasonLogo,
 } from '@/seasons/seasonFacts';
 import { useSeasonStore } from '@/seasons/seasonStore';
-import type {
-  ContestSeason,
-  SeasonContestSummary,
-  SeasonCountry,
-} from '@/seasons/types';
+import type { ContestSeason } from '@/seasons/types';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -52,44 +54,6 @@ const HEADER_STEPS = [{ fact: 'inline' }, { fact: 'below' }] as const;
 
 /** How far ‹ › scroll: two tiles. */
 const STEP_TILES = 2;
-
-type TileState = 'progress' | 'unset' | 'finished' | 'withdrawn';
-
-interface FinalTile {
-  code: string;
-  country: SeasonCountry;
-  contest?: SeasonContestSummary;
-  state: TileState;
-}
-
-const TILE_ORDER: TileState[] = ['progress', 'unset', 'finished', 'withdrawn'];
-
-/** The national finals in the row's order: in progress, not set up, finished, withdrawn. */
-export const finalTiles = (season: ContestSeason): FinalTile[] =>
-  Object.entries(season.countries)
-    .filter(
-      ([, c]) =>
-        c.selection === 'national-final' ||
-        (c.selection === 'withdrawn' && !!c.contestId),
-    )
-    .map(([code, country]) => {
-      const contest = finalOf(season, country);
-      const state: TileState =
-        country.selection === 'withdrawn'
-          ? 'withdrawn'
-          : !contest
-          ? 'unset'
-          : contest.winner
-          ? 'finished'
-          : 'progress';
-
-      return { code, country, contest, state };
-    })
-    .sort(
-      (a, b) =>
-        TILE_ORDER.indexOf(a.state) - TILE_ORDER.indexOf(b.state) ||
-        (a.contest?.name ?? a.code).localeCompare(b.contest?.name ?? b.code),
-    );
 
 /**
  * The season while it's open, under the contest card (spec §4, mock 02 §2):
@@ -390,6 +354,7 @@ const SeasonRow: React.FC<{ season: ContestSeason }> = ({ season }) => {
               <SeasonTile
                 name={name}
                 state={state}
+                fadeKey={`${tile.state}:${tile.contest?.winner?.code ?? ''}`}
                 logo={heart}
                 box={box}
                 dim={tile.state === 'withdrawn'}
@@ -447,6 +412,8 @@ const SeasonRow: React.FC<{ season: ContestSeason }> = ({ season }) => {
 const SeasonTile: React.FC<{
   name: string;
   state: string;
+  /** What the state line and box show; a change crossfades them. */
+  fadeKey?: string;
   logo: { logo: string; isExisting: boolean };
   box: React.ReactNode;
   current: boolean;
@@ -454,7 +421,18 @@ const SeasonTile: React.FC<{
   dim?: boolean;
   accentState?: boolean;
   onOpen: () => void;
-}> = ({ name, state, logo, box, current, busy, dim, accentState, onOpen }) => (
+}> = ({
+  name,
+  state,
+  fadeKey,
+  logo,
+  box,
+  current,
+  busy,
+  dim,
+  accentState,
+  onOpen,
+}) => (
   <button
     type="button"
     onClick={onOpen}
@@ -492,20 +470,73 @@ const SeasonTile: React.FC<{
             className="w-[7px] h-[7px] rounded-full bg-accent flex-none"
           />
         )}
-        <span className="truncate">{state}</span>
+        <TileCrossfade fadeKey={fadeKey} className="min-w-0">
+          <span className="block truncate">{state}</span>
+        </TileCrossfade>
       </span>
     </span>
     <span className="dp-cal-count" aria-hidden="true">
-      {typeof box === 'string' ? (
-        <span className="whitespace-nowrap text-[18px] font-extrabold leading-none tracking-[-0.02em] 2cols:text-[20px]">
-          {box}
-        </span>
-      ) : (
-        box
-      )}
+      <TileCrossfade fadeKey={fadeKey}>
+        {typeof box === 'string' ? (
+          <span className="whitespace-nowrap text-[18px] font-extrabold leading-none tracking-[-0.02em] 2cols:text-[20px]">
+            {box}
+          </span>
+        ) : (
+          box
+        )}
+      </TileCrossfade>
     </span>
   </button>
 );
+
+/**
+ * Mock 02 §5: a national final's tile turns into its winner when the fan
+ * comes back to the hub. The hub stays mounted while the show runs, so the
+ * change is held until it shows again, then the old content fades out over
+ * the new (CSS, off under reduced motion).
+ */
+const TileCrossfade: React.FC<{
+  fadeKey?: string;
+  className?: string;
+  children: React.ReactNode;
+}> = ({ fadeKey, className = '', children }) => {
+  const hubShown = useCountriesStore((state) => state.eventSetupModalOpen);
+  const last = useRef({ key: fadeKey, node: children });
+  const [fading, setFading] = useState<{
+    node: React.ReactNode;
+    id: number;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!hubShown) return;
+    if (last.current.key !== fadeKey) {
+      setFading({ node: last.current.node, id: Date.now() });
+    }
+    last.current = { key: fadeKey, node: children };
+  }, [hubShown, fadeKey, children]);
+
+  if (fadeKey === undefined) return <>{children}</>;
+
+  return (
+    <span className={`dp-season-xfade ${className}`}>
+      {fading && (
+        <span
+          key={fading.id}
+          className="dp-season-xfade-out"
+          onAnimationEnd={() => setFading(null)}
+        >
+          {fading.node}
+        </span>
+      )}
+      <span
+        key={fadeKey}
+        className={fading ? 'dp-season-xfade-in min-w-0' : 'min-w-0'}
+      >
+        {children}
+      </span>
+    </span>
+  );
+};
 
 const WinnerFlag: React.FC<{ flag?: string; fallback: string }> = ({
   flag,

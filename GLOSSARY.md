@@ -131,6 +131,12 @@ _Avoid_: internal pick, direct entry
 The artist and song a country sends to the main contest.
 _Avoid_: representative, act, winner (that's per contest)
 
+**Contest entry**:
+An entry that belongs to one contest only and lives in its snapshot, like a
+national final's entries; "Save to my entries" copies one into the fan's
+custom entries.
+_Avoid_: imported entry (in UI text), local entry, temporary entry
+
 **Withdrawn**:
 A country taken out of the main contest during a season. Its national
 final stays in the season.

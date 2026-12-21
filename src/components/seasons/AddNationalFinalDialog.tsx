@@ -13,10 +13,15 @@ import {
 import ChoiceRow from '@/components/common/ChoiceRow';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import { InputField } from '@/components/common/InputField';
+import { lineupNameWithoutYear } from '@/helpers/lineupNames';
 import { toast } from '@/helpers/toast';
 import {
+  formatShape,
   fromOfficialLineup,
-  madeUpOneFinal,
+  nationalFinalFromFormat,
+  officialFormatWithMadeUpEntries,
+  type GenericFormat,
+  type StageNamer,
 } from '@/seasons/nationalFinalSetups';
 import {
   addNationalFinal,
@@ -28,15 +33,27 @@ import { seasonErrorData } from '@/seasons/seasonApi';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import { getHostingCountryLogo } from '@/theme/hosting';
+import type { LineupSummary } from '@/types/lineupLibrary';
 
-type Start = 'official' | 'made-up';
+type Start = 'official' | 'format' | 'generic' | 'scratch';
+
+const GENERIC: GenericFormat[] = [
+  'one-final',
+  'semis',
+  'heats',
+  'second-chance',
+];
+
+const credit = (lineup: LineupSummary) =>
+  lineup.contributors.find((c) => c.username)?.username;
 
 /**
  * + National final (spec §4, mock 02 §4 variant A, one screen): the country
- * (only those without one in the season), then where to start. Phase 2
- * offers the library's official lineup and one final of made-up entries;
- * the other starting points and the generic formats come with issue 22.
- * Create adds it to the season and opens it, its tile selected.
+ * (only those of the main contest without one in this season), then where
+ * to start, in this order: the library's official lineup, the official
+ * format with made-up entries (last year's official lineup), a generic
+ * format (revealing the four and a name field), from scratch. Create adds it
+ * to the season and opens it, its tile selected.
  */
 const AddNationalFinalDialog: React.FC = () => {
   const t = useTranslations('seasons.addFinal');
@@ -46,11 +63,14 @@ const AddNationalFinalDialog: React.FC = () => {
   const getAllCountries = useCountriesStore((state) => state.getAllCountries);
   const ids = useId();
   const [code, setCode] = useState('');
-  const [start, setStart] = useState<Start>('made-up');
+  const [start, setStart] = useState<Start>('generic');
+  const [format, setFormat] = useState<GenericFormat>('one-final');
   const [name, setName] = useState('');
   const [nameTouched, setNameTouched] = useState(false);
   const [busy, setBusy] = useState(false);
-  const lineups = useOfficialLineupsQuery(season?.year ?? null, !!request);
+  const year = season?.year ?? null;
+  const lineups = useOfficialLineupsQuery(year, !!request);
+  const lastYear = useOfficialLineupsQuery(year ? year - 1 : null, !!request);
 
   const options = useMemo(() => {
     if (!season) return [];
@@ -73,27 +93,36 @@ const AddNationalFinalDialog: React.FC = () => {
   }, [season, getAllCountries]);
 
   const official = (lineups.data ?? []).find((l) => l.countryCode === code);
+  const previous = (lastYear.data ?? []).find((l) => l.countryCode === code);
   const countryName = options.find((o) => o.value === code)?.label ?? code;
+
+  const defaultName = (next: Start) =>
+    next === 'official' && official
+      ? lineupNameWithoutYear(official.name)
+      : next === 'format' && previous
+      ? lineupNameWithoutYear(previous.name)
+      : code
+      ? t('defaultName', { country: countryName })
+      : '';
+
+  const pick = (next: Start) => {
+    setStart(next);
+    if (!nameTouched) setName(defaultName(next));
+  };
 
   useEffect(() => {
     if (!request) return;
     setCode(request.countryCode ?? options[0]?.value ?? '');
     setNameTouched(false);
+    setFormat('one-final');
     // When it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request]);
 
+  // The library comes first when it has this country's final; otherwise the
+  // generic formats are picked.
   useEffect(() => {
-    setStart(official ? 'official' : 'made-up');
-    if (!nameTouched) {
-      setName(
-        official
-          ? official.name
-          : code
-          ? t('defaultName', { country: countryName })
-          : '',
-      );
-    }
+    pick(official ? 'official' : 'generic');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, official?._id]);
 
@@ -101,8 +130,21 @@ const AddNationalFinalDialog: React.FC = () => {
 
   const close = () => useSeasonUiStore.setState({ addFinal: null });
 
+  const stageName: StageNamer = (kind, number) =>
+    kind === 'final'
+      ? t('stage.final')
+      : kind === 'second-chance'
+      ? t('stage.secondChance')
+      : kind === 'semi'
+      ? t('stage.semi', { number: number ?? 1 })
+      : t('stage.heat', { number: number ?? 1 });
+
   const create = async () => {
-    if (!code || !name.trim()) return;
+    const finalName = (
+      start === 'official' ? defaultName('official') : name
+    ).trim();
+
+    if (!code || !finalName) return;
     setBusy(true);
     try {
       const main = await seasonContestCopy(season.mainContestId);
@@ -111,23 +153,32 @@ const AddNationalFinalDialog: React.FC = () => {
         (useSeasonStore.getState().openContestId === season.mainContestId
           ? currentContestMeta()
           : { name: season.name, year: season.year, hostingCountryCode: code });
+      const theme = {
+        themeId: mainMeta.themeId,
+        standardThemeId: mainMeta.standardThemeId,
+      };
+      const seed = Date.now().toString(36);
       const setup =
         start === 'official' && official
-          ? fromOfficialLineup(await fetchOfficialLineup(official._id), {
-              themeId: mainMeta.themeId,
-              standardThemeId: mainMeta.standardThemeId,
-            })
-          : await madeUpOneFinal({
+          ? fromOfficialLineup(await fetchOfficialLineup(official._id), theme)
+          : start === 'format' && previous
+          ? await officialFormatWithMadeUpEntries(
+              await fetchOfficialLineup(previous._id),
+              { year: season.year, seed, theme },
+            )
+          : await nationalFinalFromFormat({
+              format: start === 'scratch' ? 'scratch' : format,
               countryCode: code,
-              name: name.trim(),
+              name: finalName,
               season,
               mainMeta,
               mainSnapshot: main?.snapshot,
-              seed: Date.now().toString(36),
+              seed,
+              stageName,
             });
       const id = await addNationalFinal(
         code,
-        { ...setup.meta, name: name.trim() },
+        { ...setup.meta, name: finalName },
         setup.snapshot,
       );
 
@@ -146,6 +197,28 @@ const AddNationalFinalDialog: React.FC = () => {
     }
   };
 
+  const officialHint = (lineup: LineupSummary) => {
+    const by = credit(lineup);
+    const count = lineup.entriesCount;
+    const base = lineup.complete
+      ? t('officialHint', { count })
+      : t('officialSoFar', { count });
+
+    return by ? t('officialBy', { lineup: base, user: by }) : base;
+  };
+
+  const formatHint = (f: GenericFormat) => {
+    const shape = formatShape(f);
+
+    return shape.rounds === 0
+      ? t('formats.entries', { count: shape.final })
+      : t('formats.shape', {
+          rounds: shape.rounds,
+          perRound: shape.perRound,
+          final: shape.final,
+        });
+  };
+
   return (
     <SeasonDialog
       isOpen={!!request}
@@ -156,7 +229,8 @@ const AddNationalFinalDialog: React.FC = () => {
       cta={{
         label: t('create'),
         onClick: () => void create(),
-        disabled: !code || !name.trim(),
+        disabled:
+          !code || (start !== 'official' && !name.trim()) || lineups.isLoading,
         isLoading: busy,
       }}
     >
@@ -178,37 +252,99 @@ const AddNationalFinalDialog: React.FC = () => {
           <legend className="mb-2 text-white font-medium">
             {t('startFrom')}
           </legend>
-          {official && (
+          {official ? (
             <ChoiceRow
               type="radio"
               name={`${ids}-start`}
               checked={start === 'official'}
-              onChange={() => setStart('official')}
-              title={t('official', { name: official.name })}
-              hint={t('officialHint', { count: official.entriesCount })}
+              onChange={() => pick('official')}
+              title={official.name}
+              hint={officialHint(official)}
+            />
+          ) : (
+            <ChoiceRow
+              type="radio"
+              name={`${ids}-start`}
+              checked={false}
+              disabled
+              onChange={() => undefined}
+              title={t('library')}
+              hint={
+                lineups.isLoading
+                  ? t('libraryLoading')
+                  : lineups.isError
+                  ? t('libraryOffline')
+                  : t('noOfficial', { country: countryName })
+              }
+            />
+          )}
+          {previous && (
+            <ChoiceRow
+              type="radio"
+              name={`${ids}-start`}
+              checked={start === 'format'}
+              onChange={() => pick('format')}
+              title={t('format', {
+                name: lineupNameWithoutYear(previous.name),
+              })}
+              hint={t('formatHint', { year: previous.year })}
             />
           )}
           <ChoiceRow
             type="radio"
             name={`${ids}-start`}
-            checked={start === 'made-up'}
-            onChange={() => setStart('made-up')}
-            title={t('madeUp')}
-            hint={t('madeUpHint', { country: countryName })}
+            checked={start === 'generic'}
+            onChange={() => pick('generic')}
+            title={t('generic')}
+            hint={
+              start === 'generic'
+                ? t('genericPicked', { country: countryName })
+                : t('genericHint')
+            }
+          />
+          {start === 'generic' && (
+            <div
+              role="radiogroup"
+              aria-label={t('generic')}
+              className="grid grid-cols-2 gap-2 pl-4 2cols:pl-8"
+            >
+              {GENERIC.map((f) => (
+                <ChoiceRow
+                  key={f}
+                  type="radio"
+                  name={`${ids}-format`}
+                  checked={format === f}
+                  onChange={() => setFormat(f)}
+                  title={t(`formats.${f}`)}
+                  hint={formatHint(f)}
+                  className="!min-h-[48px] !px-3 !gap-2.5 min-w-0"
+                />
+              ))}
+            </div>
+          )}
+          <ChoiceRow
+            type="radio"
+            name={`${ids}-start`}
+            checked={start === 'scratch'}
+            onChange={() => pick('scratch')}
+            title={t('scratch')}
+            hint={t('scratchHint')}
           />
         </fieldset>
-        <InputField
-          id={`${ids}-name`}
-          label={t('name')}
-          inputProps={{
-            value: name,
-            maxLength: 120,
-            onChange: (e) => {
-              setName(e.target.value);
-              setNameTouched(true);
-            },
-          }}
-        />
+        {start !== 'official' && (
+          <InputField
+            id={`${ids}-name`}
+            label={t('name')}
+            inputProps={{
+              value: name,
+              maxLength: 120,
+              onChange: (e) => {
+                setName(e.target.value);
+                setNameTouched(true);
+              },
+            }}
+          />
+        )}
       </div>
     </SeasonDialog>
   );

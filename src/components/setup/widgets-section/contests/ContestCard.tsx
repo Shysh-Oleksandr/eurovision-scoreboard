@@ -37,7 +37,9 @@ import Button from '@/components/common/Button';
 import { Tooltip } from '@/components/common/Tooltip';
 import LineupStatusText from '@/components/lineupLibrary/LineupStatusText';
 import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
-import SeasonChangedLine from '@/components/seasons/SeasonChangedLine';
+import SeasonChangedLine, {
+  NationalFinalRerunLine,
+} from '@/components/seasons/SeasonChangedLine';
 import DrawToggleButton, {
   useDrawToggle,
 } from '@/components/setup/allocation-draw/DrawToggleButton';
@@ -507,6 +509,7 @@ const ContestCard: React.FC<ContestCardProps> = ({
                 )}
               </p>
               <SeasonChangedLine />
+              <NationalFinalRerunLine />
             </div>
           </div>
 

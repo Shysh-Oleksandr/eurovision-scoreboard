@@ -770,6 +770,59 @@ uploaded image; everything else is the active theme. Mechanics in
 - **The form** shows the event as the row draws it on top; matches already
   in Community sit right under the name.
 
+### Seasons (`components/seasons/`, `.dp-season-*`)
+
+**Nothing new in the hub until a fan opens a season; then one quiet row.**
+The setup stays a prelude: a season adds a header line and a row under the
+contest card, and every dialog reuses a frame that already exists.
+Mechanics in `docs/seasons.md`.
+
+- **The header line**: the season's logo (else the main contest's heart),
+  its name (800), then one fact after a comma (600, 70%): "3 of 14 national
+  finals finished", "on this device, sign in to keep it". The fact moves
+  under the name before the name is ever cut (`useFitStep`), and ⋯ (Edit
+  details, Countries, Delete the season) is a quiet 34px button.
+- **The row** is the Calendar's scroller and cards: Countries first (an
+  accent globe, the count), then the main contest and one tile per
+  national final, then a dashed + National final. A tile is the Calendar
+  card: heart, name (two lines at most), one state line ("Heat 3", "Not
+  set up", the winner's artist) and a box on the right like the points box
+  ("3/7", the winner's flag, ✓ for a finished main contest, a dash). The
+  open contest's tile carries the picker's ring (`--p-750`, 1px accent);
+  a withdrawn country's is dimmed. An empty row says what to do in one fan
+  line ("Add national finals in any order. Every country already has a
+  song."). A changed main contest's state line gets the accent dot, as
+  Unsaved changes does.
+- **A winner arrives quietly**: when the hub shows again after a national
+  final, its tile's state line and box crossfade to the winner (0.6s, the
+  new content from 1.04×; off under reduced motion). Nothing else moves.
+- **The countries board** is a `FramedModal`: tabs with counts in the
+  segmented well (All, National finals, Internal, Withdrawn; they fit
+  German and Greek at 390px), then board rows in the main contest's order,
+  each with what the country sends as a second line ("Loreen – Tattoo,
+  official", the source quieter) and its actions: ⟳ for an internal
+  selection, Open / Set up for a national final, one row ⋯ starting with
+  how the country picks its entry. "For every country" is a surface button
+  with a menu whose rows say how many they'd touch. Withdrawn rows are
+  dimmed with Undo.
+- **Dialogs use the save dialog's frame** (`SeasonDialog`): a title, one
+  line under it, the body, a quiet action and one CTA. + National final is
+  one screen: the country select (hearts), then "Start from" as
+  `ChoiceRow`s (the library first, or a disabled row saying there's none);
+  picking "A generic format" reveals the four as a 2-column grid of smaller
+  rows, indented, and a name field. The ask-once dialog lists exactly
+  which finals are unfinished and what each country sends meanwhile; Start
+  anyway is the quiet action, Get their results the CTA.
+- **A contest entry's editor** is the custom entry editor's frame with
+  less in it: the row preview, Artist with a short code, Song, and a flag
+  picker with Presets and Countries only (no uploads), plus "Use an image
+  link". One line under the title says it stays in this contest.
+- **A national final's end** adds one sentence, never a new screen: "Goes
+  to Eurovision 2027 for Sweden" under the winner's song (white, bold).
+  Next: <final> is the filled button (below the rest in the popup, at the
+  panel's foot); Back to <main contest> is a surface button, filled only
+  when no final is left. Next year isn't offered there.
+
 ### Load contest dialog (`LoadContestModal`, `ContestLoadFlow`, `.dp-load-*`)
 
 **Loading takes one tap; the dialog is for a real choice.** It opens only

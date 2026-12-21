@@ -57,6 +57,7 @@ import { useConfirmation } from '@/hooks/useConfirmation';
 import { useDebounce } from '@/hooks/useDebounce';
 import { seasonFacts } from '@/seasons/seasonFacts';
 import { useSeasonStore } from '@/seasons/seasonStore';
+import { useContestEntryEditorStore } from '@/state/contestEntryEditorStore';
 import { useEntrySongsEditorStore } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openNextYear } from '@/state/nextYearStore';
@@ -73,6 +74,10 @@ const EventStageModal = dynamic(() => import('./event-stage/EventStageModal'), {
 const CustomCountryModal = dynamic(() => import('./CustomCountryModal'), {
   ssr: false,
 });
+const ContestEntryModal = dynamic(
+  () => import('./contest-entry/ContestEntryModal'),
+  { ssr: false },
+);
 const EntryOverrideModal = dynamic(
   () => import('./entry-override/EntryOverrideModal'),
   { ssr: false },
@@ -118,6 +123,9 @@ const ContestShareModal = dynamic(
 const EventSetupModal = () => {
   const t = useTranslations();
   const isEntrySongsOpen = useEntrySongsEditorStore((state) => state.isOpen);
+  const isContestEntryOpen = useContestEntryEditorStore(
+    (state) => !!state.request,
+  );
 
   const {
     eventSetupModalOpen,
@@ -618,6 +626,7 @@ const EventSetupModal = () => {
             initialGroupId={initialGroupId}
           />
         )}
+        {isContestEntryOpen && <ContestEntryModal />}
         {entryOverrideCode && (
           <EntryOverrideModal
             isOpen

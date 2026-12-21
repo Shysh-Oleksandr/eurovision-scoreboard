@@ -7,7 +7,10 @@ import { useSeasonChanges } from './useSeasonChanges';
 
 import Button from '@/components/common/Button';
 import { runMainContestAgain } from '@/seasons/seasonActions';
-import { useSeasonStore } from '@/seasons/seasonStore';
+import {
+  useOpenNationalFinalCountry,
+  useSeasonStore,
+} from '@/seasons/seasonStore';
 import { useCountriesStore } from '@/state/countriesStore';
 
 /**
@@ -67,3 +70,29 @@ const SeasonChangedLine: React.FC = () => {
 };
 
 export default SeasonChangedLine;
+
+/**
+ * In the hub, on a national final that already has a winner (mock 02 §5):
+ * Start over replaces it, and the line says so before the first vote of a
+ * new run.
+ */
+export const NationalFinalRerunLine: React.FC = () => {
+  const t = useTranslations('seasons.end');
+  const countryCode = useOpenNationalFinalCountry();
+  const hasWinner = useSeasonStore(
+    (state) =>
+      !!state.season?.contests.find((c) => c._id === state.openContestId)
+        ?.winner,
+  );
+  const getAllCountries = useCountriesStore((state) => state.getAllCountries);
+
+  if (!countryCode || !hasWinner) return null;
+  const country =
+    getAllCountries().find((c) => c.code === countryCode)?.name ?? countryCode;
+
+  return (
+    <p className="mt-2 text-[12.5px] 2cols:text-[13px] font-semibold text-white/70">
+      {t('entryChanges', { country })}
+    </p>
+  );
+};

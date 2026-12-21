@@ -83,7 +83,10 @@ const AskOnceDialog: React.FC = () => {
       title={t('title', { count: seasonFacts(season).unfinishedFinals.length })}
       subtitle={
         firstStage && main
-          ? t('subtitle', { contest: contestTitle(main), stage: firstStage.name })
+          ? t('subtitle', {
+              contest: contestTitle(main),
+              stage: firstStage.name,
+            })
           : undefined
       }
       quiet={{ label: t('startAnyway'), onClick: startAnyway }}

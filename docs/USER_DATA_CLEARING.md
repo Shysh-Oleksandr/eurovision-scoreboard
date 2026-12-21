@@ -40,6 +40,13 @@ The system uses a centralized approach to manage user-specific data:
    without them on the next save (`src/api/queryPersistence.ts`); a session
    the server rejects is cleared the same way (`endSession`). See
    [offline-mode.md](offline-mode.md) §5.
+7. Seasons (`clearSignedInState` in `useAuthStore.ts`): the account's
+   seasons and their contests leave the device copy
+   (`clearAccountSeasonsFromDevice`, IndexedDB `seasons` / `seasonContests`)
+   and an open account season closes (`closeAccountSeason`). Seasons made
+   signed out (`local-` ids) stay: they're the device's, and upload after
+   the next sign-in. `user.seasons` is a logout-cleared query key. See
+   [seasons.md](seasons.md) §3.
 
 ## Adding New User-Specific Data
 

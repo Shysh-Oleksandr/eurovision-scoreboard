@@ -1,5 +1,6 @@
 'use client';
 import {
+  ArrowLeft,
   ArrowRight,
   CalendarPlus,
   ChartBar,
@@ -21,8 +22,12 @@ import { WINDOW_CLASS } from './VotingColumn';
 
 import Button from '@/components/common/Button';
 import EntrySongText from '@/components/common/EntrySongText';
-import { useCanStartNextYear } from '@/components/nextYear/useCanStartNextYear';
+import {
+  useCanStartNextYear,
+  useIsShowOver,
+} from '@/components/nextYear/useCanStartNextYear';
 import { useRealShowLabel } from '@/components/realShow/useRealShowLabel';
+import { useNationalFinalEnd } from '@/components/seasons/useNationalFinalEnd';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { useEntrySong } from '@/hooks/useEntrySongs';
 import { useShortcut } from '@/shortcuts/registry';
@@ -127,6 +132,13 @@ const ResultsPanel = ({
   const eventLabel = useEventLabel();
   const results = usePhaseResults();
   const canStartNextYear = useCanStartNextYear();
+  const tSeason = useTranslations('seasons.end');
+  // A season's national final, once over: whose entry it is now, Back to
+  // the main contest and Next: the next unfinished final (mock 02 §5).
+  const nationalFinalEnd = useNationalFinalEnd();
+  // (Not while the final reveal holds the screen: View scoreboard first.)
+  const showOver = useIsShowOver();
+  const finalEnd = showOver && !onBackToScoreboard ? nationalFinalEnd : null;
   const isRealShow = useScoreboardStore((state) => state.realShow !== null);
   const tRealShow = useTranslations('realShow');
   const winnerSong = useEntrySong(results.winner?.code);
@@ -181,6 +193,12 @@ const ResultsPanel = ({
   const songLine = winnerSong && (
     <EntrySongText entry={winnerSong} songClassName="font-bold text-white" />
   );
+  const goesToLine =
+    finalEnd &&
+    tSeason('goesTo', {
+      contest: finalEnd.mainTitle,
+      country: finalEnd.countryName,
+    });
 
   const statsModal = (statsOpen || statsLoaded) && (
     <FinalStatsModal
@@ -270,6 +288,54 @@ const ResultsPanel = ({
       </Button>
     ));
 
+  // A national final's way on: Next (filled) and Back to the main contest;
+  // with no final left, Back is the filled one.
+  const backButton =
+    finalEnd &&
+    (variant === 'stripe' && finalEnd.nextTitle ? (
+      <Button
+        variant="surface"
+        size="md"
+        title={tSeason('backTo', { contest: finalEnd.mainTitle })}
+        aria-label={tSeason('backTo', { contest: finalEnd.mainTitle })}
+        Icon={<ArrowLeft className="size-[18px]" />}
+        onClick={finalEnd.goBack}
+      />
+    ) : (
+      <Button
+        variant={finalEnd.nextTitle ? 'surface' : 'cta'}
+        size={variant === 'stripe' ? 'md' : finalEnd.nextTitle ? 'lg' : 'xl'}
+        className={variant === 'stripe' ? '' : 'w-full justify-center'}
+        Icon={<ArrowLeft className="size-[18px]" />}
+        onClick={finalEnd.goBack}
+      >
+        {tSeason('backTo', { contest: finalEnd.mainTitle })}
+      </Button>
+    ));
+  const nextFinalButton = finalEnd?.nextTitle && (
+    <Button
+      variant="cta"
+      size={variant === 'stripe' ? 'md' : 'xl'}
+      className={
+        variant === 'stripe' ? '' : 'w-full justify-center gap-2 min-w-0'
+      }
+      onClick={finalEnd.goNext}
+    >
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="truncate">
+          {tSeason('next', { final: finalEnd.nextTitle })}
+        </span>
+        <ArrowRight className="size-[18px] flex-none" />
+      </span>
+    </Button>
+  );
+  const seasonButtons = finalEnd && (
+    <>
+      {backButton}
+      {nextFinalButton}
+    </>
+  );
+
   // After a real final (or a what-if): the same final with some of its
   // votes left out (docs/edition-history.md §7).
   const whatIfButton =
@@ -338,7 +404,18 @@ const ResultsPanel = ({
             country={winner}
             title={title}
             caption={caption}
-            detail={songLine}
+            detail={
+              goesToLine ? (
+                <>
+                  {songLine && <span className="block">{songLine}</span>}
+                  <span className="block font-bold text-white">
+                    {goesToLine}
+                  </span>
+                </>
+              ) : (
+                songLine
+              )
+            }
           />
         ) : (
           <div className="dp-sim-caption !border-t-0 px-4 py-4">
@@ -374,10 +451,10 @@ const ResultsPanel = ({
           </div>
           {stageSelect}
           {nqToggle}
-          {(continueButton || nextYearButton) && (
+          {(continueButton || nextYearButton || seasonButtons) && (
             <div className="mt-auto flex flex-col gap-2 pt-1">
               {!continueButton && whatIfButton}
-              {continueButton || nextYearButton}
+              {continueButton || nextYearButton || seasonButtons}
             </div>
           )}
         </div>
@@ -433,6 +510,11 @@ const ResultsPanel = ({
             {songLine}
           </p>
         )}
+        {goesToLine && variant === 'sheet' && (
+          <p className="truncate text-[12.5px] font-bold text-white">
+            {goesToLine}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -449,6 +531,7 @@ const ResultsPanel = ({
         {continueButton && <div className="shrink-0">{continueButton}</div>}
         {whatIfButton}
         {nextYearButton}
+        {seasonButtons}
         {viewScoreboardButton && (
           <div className="shrink-0">{viewScoreboardButton}</div>
         )}
@@ -476,6 +559,7 @@ const ResultsPanel = ({
       {viewScoreboardButton}
       {whatIfButton}
       {nextYearButton}
+      {seasonButtons}
       {statsModal}
     </div>
   );

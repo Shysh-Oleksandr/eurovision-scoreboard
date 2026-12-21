@@ -7,6 +7,7 @@ import AppPromoReminder from '../appPromo/AppPromoReminder';
 import Button from '../common/Button';
 import EntrySongText from '../common/EntrySongText';
 
+import { useNationalFinalEnd } from '@/components/seasons/useNationalFinalEnd';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useEntrySong } from '@/hooks/useEntrySongs';
@@ -76,7 +77,10 @@ const WinnerModal = () => {
   const t = useTranslations('simulation.winnerModal');
   const tNextYear = useTranslations('nextYear');
   const tQuick = useTranslations('quickResult');
+  const tSeason = useTranslations('seasons.end');
   const canWatchQuickResult = useCanWatchQuickResult();
+  // A season's national final: whose entry it is now, and what's next.
+  const finalEnd = useNationalFinalEnd();
   const winnerCountry = useScoreboardStore((state) => state.winnerCountry);
   const winnerSong = useEntrySong(winnerCountry?.code);
   const isWinnerAnimationAlreadyDisplayed = useScoreboardStore(
@@ -169,6 +173,14 @@ const WinnerModal = () => {
   const handleNextYear = useCallback(() => {
     startClose(() => openNextYear('winner'));
   }, [startClose]);
+
+  const handleBack = useCallback(() => {
+    startClose(finalEnd?.goBack);
+  }, [startClose, finalEnd]);
+
+  const handleNext = useCallback(() => {
+    startClose(finalEnd?.goNext);
+  }, [startClose, finalEnd]);
 
   // After a Quick result: the same votes, given one by one.
   const handleWatch = useCallback(() => {
@@ -389,6 +401,24 @@ const WinnerModal = () => {
           </p>
         )}
 
+        {/* A national final's one new line: whose entry it is now */}
+        {finalEnd && (
+          <p
+            className="text-balance text-[15px] font-bold leading-snug text-white"
+            style={{
+              marginTop: winnerSong ? '-14px' : '-20px',
+              marginBottom: '26px',
+              opacity: 0,
+              animation: 'winner-slide-up 0.45s ease 1.25s both',
+            }}
+          >
+            {tSeason('goesTo', {
+              contest: finalEnd.mainTitle,
+              country: finalEnd.countryName,
+            })}
+          </p>
+        )}
+
         {/* Start over, and Next year from this contest */}
         <div
           className="grid grid-cols-2 gap-2.5"
@@ -397,18 +427,57 @@ const WinnerModal = () => {
             animation: 'winner-slide-up 0.45s ease 1.35s both',
           }}
         >
-          <Button
-            label={t('startOver')}
-            onClick={handleClose}
-            variant="winner"
-            className="!text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
-          />
-          <Button
-            label={tNextYear('button')}
-            onClick={handleNextYear}
-            variant="winner"
-            className="!text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
-          />
+          {finalEnd ? (
+            <>
+              {/* Next is the filled button (below the rest); with no final
+                  left, Back is, beside Start over. */}
+              {!finalEnd.nextTitle && (
+                <Button
+                  label={t('startOver')}
+                  onClick={handleClose}
+                  variant="winner"
+                  className="!text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full"
+                />
+              )}
+              <Button
+                label={tSeason('backTo', { contest: finalEnd.mainTitle })}
+                onClick={handleBack}
+                variant={finalEnd.nextTitle ? 'winner' : 'cta'}
+                className="!text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full"
+              />
+              {finalEnd.nextTitle && (
+                <>
+                  <Button
+                    label={t('startOver')}
+                    onClick={handleClose}
+                    variant="winner"
+                    className="!text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full"
+                  />
+                  <Button
+                    label={tSeason('next', { final: finalEnd.nextTitle })}
+                    onClick={handleNext}
+                    variant="cta"
+                    className="col-span-2 order-last !text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full"
+                  />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <Button
+                label={t('startOver')}
+                onClick={handleClose}
+                variant="winner"
+                className="!text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
+              />
+              <Button
+                label={tNextYear('button')}
+                onClick={handleNextYear}
+                variant="winner"
+                className="!text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
+              />
+            </>
+          )}
           {canWatchQuickResult && (
             <Button
               label={tQuick('watchItAnyway')}

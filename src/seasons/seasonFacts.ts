@@ -79,3 +79,53 @@ export const changedSinceResult = (
   mainOf(season)?.winner && ranWith
     ? changedEntries(season.countries, editionSongs, ranWith)
     : [];
+
+type TileState = 'progress' | 'unset' | 'finished' | 'withdrawn';
+
+export interface FinalTile {
+  code: string;
+  country: SeasonCountry;
+  contest?: SeasonContestSummary;
+  state: TileState;
+}
+
+const TILE_ORDER: TileState[] = ['progress', 'unset', 'finished', 'withdrawn'];
+
+/** The national finals in the row's order: in progress, not set up, finished, withdrawn. */
+export const finalTiles = (season: ContestSeason): FinalTile[] =>
+  Object.entries(season.countries)
+    .filter(
+      ([, c]) =>
+        c.selection === 'national-final' ||
+        (c.selection === 'withdrawn' && !!c.contestId),
+    )
+    .map(([code, country]) => {
+      const contest = finalOf(season, country);
+      const state: TileState =
+        country.selection === 'withdrawn'
+          ? 'withdrawn'
+          : !contest
+          ? 'unset'
+          : contest.winner
+          ? 'finished'
+          : 'progress';
+
+      return { code, country, contest, state };
+    })
+    .sort(
+      (a, b) =>
+        TILE_ORDER.indexOf(a.state) - TILE_ORDER.indexOf(b.state) ||
+        (a.contest?.name ?? a.code).localeCompare(b.contest?.name ?? b.code),
+    );
+
+/**
+ * The national final after the open one (`currentId`), in the row's order:
+ * set up, not finished, not withdrawn ("Next: Vidbir" when a final ends).
+ */
+export const nextUnfinishedFinal = (
+  season: ContestSeason,
+  currentId: string,
+): SeasonContestSummary | undefined =>
+  finalTiles(season).find(
+    (tile) => tile.state === 'progress' && tile.contest?._id !== currentId,
+  )?.contest;
