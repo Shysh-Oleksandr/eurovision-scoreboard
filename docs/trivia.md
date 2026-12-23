@@ -140,19 +140,21 @@ Pure functions, no screens; the interface words everything.
   - `streakOf(results, today)`: days in a row with at least one finished puzzle, solved or not, up to today, or up to yesterday while today isn't played: a streak breaks only once a whole day passes without one.
   - `bestStreakOf`, `statsOf(results, level?)` (played, solved, puzzles per score), `resultOf`.
   - `mergeProgress(a, b)` joins this device's copy and the account's: every finished puzzle from either (the better score when both have one, a finished game in either copy included) and each level's latest game (the finished copy, else the longer one, since guesses only grow). Nothing is ever lost.
-  - The store's persisted copy is version 2 (three levels); an earlier copy (never released) starts over.
+  - The store's persisted copy is version 3 (2: three levels, an earlier copy starts over; 3: lost road tiles put back, §7).
 
-**Tests:** `daily.test.ts` (days across clock changes and leap days, Denmark 2013's six clues, title shapes, shared places, initials, what still fits, every mark and its edges, every guess number's points, skips, the shared rows), `progress.test.ts` (streaks across levels with an unplayed today, a gap, a nul-points day; best streak; stats per level; two devices) and `play.test.ts` (guesses per level, search, country names); the year boards' engine has `boards/board.test.ts` (§9).
+**Tests:** `daily.test.ts` (days across clock changes and leap days, Denmark 2013's six clues, title shapes, shared places, initials, what still fits, every mark and its edges, every guess number's points, skips, the shared rows), `progress.test.ts` (streaks across levels with an unplayed today, a gap, a nul-points day; best streak; stats per level; two devices; road tiles put back from kept guesses), `play.test.ts` (guesses per level, the road and boards kept when a puzzle ends, search, country names) and `progressSync.test.ts` (two devices syncing through an account that replaces its copy whole); the year boards' engine has `boards/board.test.ts` (§9).
 
-## 7. Saving the streak (`SyncTriviaProgress`)
+## 7. Saving the progress (`SyncTriviaProgress`)
 
-Progress (`results` and `current`, §6) lives in `useTriviaStore` (`trivia-storage`, this device) and, signed in, in a section of its own in the account's preferences: `preferences.trivia` (the backend's `UpdatePreferencesDto.trivia`, replaced as a whole like any section; an older backend drops it and the device copy keeps working: deploy the backend first).
+Progress (`results` and `current`, §6; `boards`, §9; `road`, §10) lives in `useTriviaStore` (`trivia-storage`, this device) and, signed in, in a section of its own in the account's preferences: `preferences.trivia` (the backend's `UpdatePreferencesDto.trivia`, replaced as a whole like any section; an older backend drops it and the device copy keeps working: deploy the backend first).
 
-Unlike the settings it isn't "the account wins" (`SyncUserPreferences`), because a puzzle played offline or on another device must never be lost:
+Unlike the settings it isn't "the account wins" (`SyncUserPreferences`), because a puzzle played offline or on another device must never be lost. Every sync is one round of `syncTriviaProgress` (`src/trivia/progressSync.ts`): **fetch** the account's copy (always from the server, never the cached or IndexedDB-restored query), **merge** it into the device's (`mergeProgress`: every day, row and tile from either, the better score, the longer game), and **send** the result only if the account lacks something (`progressKey` compares). Because the section is replaced whole, it is always read just before it's written, so a device never overwrites what another saved since it last looked. Rounds run one at a time (`serialized`).
 
-- **On login** the account's copy is merged into the device's (`mergeProgress`: every day from either, the better score, the longer game), and sent back only if it holds more than the account had (`progressKey` compares).
-- **After that** changes save on a one-second debounce. A save with no answer (offline) retries at the next change or on reconnect.
+- **When:** on login and at launch with a session; after a change (one-second debounce); when the puzzle screen opens; when the page returns to the foreground (at most every 30 s); on reconnect. A failed round retries at the next of these.
+- A cached copy of the preferences that arrives another way (restored at launch, a refetch) is merged in too, never trusted for a save.
+- Nothing is written while neither copy holds any progress.
 - Signed out, nothing leaves the device. Signing out keeps the progress on the device.
+- **The 2026-12-23 repair:** until then `applyGuess` dropped `boards` and `road` whenever a daily puzzle finished, and the sync only merged at login (and from the possibly days-old IndexedDB copy), so the road reset to stage 1 and devices drifted apart. Store version 3 puts back the road tiles from the guesses kept on the device (`withKeptRoadTiles`, `roadGuesses`); the rest comes back from whichever device or account copy still has it on its next sync.
 
 Privacy: the results are new account data. The privacy policy and `docs/store-submission.md` (App Store "Gameplay Content", Play's "Other user-generated content") name it.
 

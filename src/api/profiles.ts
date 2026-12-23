@@ -11,14 +11,16 @@ export type UpdateProfileInput = Partial<
   Pick<Profile, 'username' | 'name' | 'country' | 'preferredLocale'>
 >;
 
+export const fetchMyPreferences = async (): Promise<UserPreferences> => {
+  const { data } = await api.get('/profiles/me/preferences');
+
+  return (data ?? {}) as UserPreferences;
+};
+
 export function useMyPreferencesQuery(enabled: boolean) {
   return useQuery<UserPreferences>({
     queryKey: queryKeys.user.preferences(),
-    queryFn: async () => {
-      const { data } = await api.get('/profiles/me/preferences');
-
-      return (data ?? {}) as UserPreferences;
-    },
+    queryFn: fetchMyPreferences,
     enabled,
   });
 }

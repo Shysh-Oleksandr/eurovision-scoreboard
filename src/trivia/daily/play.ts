@@ -32,7 +32,10 @@ export const applyGuess = (
 
   current[level] = { puzzle, guesses, points };
 
+  // Keep the rest (the boards' rows, the road's tiles): leaving them out
+  // wiped the road whenever a daily puzzle finished.
   return {
+    ...progress,
     results: { ...progress.results, [resultKey(puzzle, level)]: points },
     current,
   };

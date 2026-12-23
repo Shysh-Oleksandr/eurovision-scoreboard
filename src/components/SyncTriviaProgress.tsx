@@ -1,105 +1,145 @@
 'use client';
 import { useEffect, useRef } from 'react';
 
-import { isNetworkError } from '@/api/client';
+import { useQueryClient } from '@tanstack/react-query';
+
 import {
+  fetchMyPreferences,
   useMyPreferencesQuery,
   useUpdatePreferencesMutation,
 } from '@/api/profiles';
+import { queryKeys } from '@/api/queryKeys';
 import { useDebounce } from '@/hooks/useDebounce';
 import { onReconnect } from '@/state/connectivityStore';
+import type { UserPreferences } from '@/state/syncedSettings';
 import { useAuthStore } from '@/state/useAuthStore';
 import { DailyProgress, progressKey } from '@/trivia/daily/progress';
+import { serialized, syncTriviaProgress } from '@/trivia/progressSync';
 import { useTriviaStore } from '@/trivia/triviaStore';
 
 const SAVE_DEBOUNCE_MS = 1000;
+/** Coming back to the foreground pulls the account's copy at most this often. */
+const FOREGROUND_PULL_MS = 30_000;
 
 /**
- * Headless: keeps the daily puzzle's progress (results and today's game) in
- * the account's `trivia` preferences section, so a streak follows the player
- * to every device (docs/trivia.md §7).
+ * Headless: keeps trivia's progress (the daily results and games, the
+ * boards' rows, the road's tiles) in the account's `trivia` preferences
+ * section, so it is the same on every device (docs/trivia.md §7).
  *
  * Unlike the settings, it isn't "the account wins": a puzzle played offline
- * or on another device must never be lost. On login the account's copy is
- * merged into this device's (every day from either, the better score, the
- * longer game), and the result is sent back if it holds anything the account
- * didn't. After that, changes save on a debounce. Signed out, the progress
- * stays on the device (the store persists it).
+ * or on another device must never be lost. Every sync fetches the account's
+ * copy, merges it into this device's (every day, row and tile from either,
+ * the better score) and sends the result back if the account lacks
+ * anything (`syncTriviaProgress`). It runs on login, after each change (on
+ * a debounce), when the page comes back to the foreground, when the puzzle
+ * screen opens and on reconnect. Signed out, the progress stays on the
+ * device (the store persists it).
  */
 export const SyncTriviaProgress = () => {
   const user = useAuthStore((s) => s.user);
+  const queryClient = useQueryClient();
+  // The cached copy (also restored offline from IndexedDB): merged in as it
+  // comes, but never trusted for a save, which always reads the account first.
   const { data } = useMyPreferencesQuery(!!user);
   const updatePrefs = useUpdatePreferencesMutation();
   const progress = useTriviaStore((s) => s.progress);
-  const mergeRemote = useTriviaStore((s) => s.mergeRemote);
-  const hydratedRef = useRef(false);
-  const lastSentRef = useRef<string | null>(null);
+  const dailyOpen = useTriviaStore((s) => s.dailyOpen);
+  /** What this device and the account both held after the last sync. */
+  const syncedRef = useRef<string | null>(null);
+  const userRef = useRef(user);
 
-  const send = (value: DailyProgress) => {
-    const key = progressKey(value);
+  userRef.current = user;
 
-    lastSentRef.current = key;
-    updatePrefs.mutate(
-      { trivia: value },
-      {
-        onError: (error) => {
-          // Offline: try again at the next change or when back online.
-          if (isNetworkError(error)) lastSentRef.current = null;
+  const syncRef = useRef<(() => Promise<void>) | null>(null);
+
+  syncRef.current ??= serialized(async () => {
+    if (!userRef.current) return;
+    const { mergeRemote } = useTriviaStore.getState();
+
+    try {
+      syncedRef.current = await syncTriviaProgress({
+        fetchRemote: async () => {
+          const prefs = await queryClient.fetchQuery({
+            queryKey: queryKeys.user.preferences(),
+            queryFn: fetchMyPreferences,
+            staleTime: 0,
+          });
+
+          return prefs.trivia;
         },
-      },
-    );
-  };
-
-  // Signed out: the next login hydrates again.
-  useEffect(() => {
-    if (!user) {
-      hydratedRef.current = false;
-      lastSentRef.current = null;
+        save: async (value) => {
+          await updatePrefs.mutateAsync({ trivia: value });
+          queryClient.setQueryData<UserPreferences>(
+            queryKeys.user.preferences(),
+            (old) => ({ ...(old ?? {}), trivia: value }),
+          );
+        },
+        getLocal: () => useTriviaStore.getState().progress,
+        mergeRemote,
+      });
+    } catch {
+      // Offline or refused: try again at the next change, on reconnect or
+      // back in the foreground.
+      syncedRef.current = null;
     }
-  }, [user]);
+  });
 
-  // Once per login, as soon as the account's preferences arrive.
+  const sync = () => void syncRef.current?.();
+
+  // Signed in (a login, or a launch with a session): sync now. Signed out:
+  // the next login starts over.
   useEffect(() => {
-    if (!user || hydratedRef.current || !data) return;
-    hydratedRef.current = true;
+    syncedRef.current = null;
+    if (user) sync();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?._id]);
 
-    const remote = data.trivia;
+  // A copy of the account's that came another way (the cache restored at
+  // launch, another refetch): merging never loses anything.
+  useEffect(() => {
+    const remote = data?.trivia as DailyProgress | undefined;
 
-    if (remote) mergeRemote(remote);
-
-    const merged = useTriviaStore.getState().progress;
-
-    // Send it back only when it holds more than the account has.
-    if (!remote || progressKey(remote) !== progressKey(merged)) {
-      send(merged);
-    } else {
-      lastSentRef.current = progressKey(merged);
+    if (user && remote?.results) {
+      useTriviaStore.getState().mergeRemote(remote);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, data]);
+  }, [data]);
 
-  const serialized = JSON.stringify(progress);
-  const debounced = useDebounce(serialized, SAVE_DEBOUNCE_MS);
+  // A change on this device.
+  const debounced = useDebounce(progressKey(progress), SAVE_DEBOUNCE_MS);
 
   useEffect(() => {
-    if (!user || !hydratedRef.current) return;
-    const value = JSON.parse(debounced) as DailyProgress;
-
-    if (progressKey(value) === lastSentRef.current) return;
-    send(value);
+    if (!user || debounced === syncedRef.current) return;
+    sync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced, user]);
 
-  // Back online after a save that got no answer.
-  useEffect(
-    () =>
-      onReconnect(() => {
-        if (!hydratedRef.current || lastSentRef.current !== null) return;
-        send(useTriviaStore.getState().progress);
-      }),
+  // Opening the puzzle screen shows what other devices played.
+  useEffect(() => {
+    if (user && dailyOpen) sync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  }, [dailyOpen]);
+
+  // Back in the foreground (an app resumed, a tab returned to), and back
+  // online.
+  useEffect(() => {
+    let pulledAt = 0;
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - pulledAt < FOREGROUND_PULL_MS) return;
+      pulledAt = Date.now();
+      sync();
+    };
+    const offReconnect = onReconnect(sync);
+
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      offReconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return null;
 };
