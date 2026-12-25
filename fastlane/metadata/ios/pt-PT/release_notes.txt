@@ -1,5 +1,8 @@
-• Um ecrã de simulação redesenhado, com uma nova vista mínima
-• Modo offline: mantém a sessão iniciada e tem os seus concursos e temas à mão, sem ligação
-• Mais estatísticas por país: posição média, sequências, resultados nas semifinais, júri vs. televoto
-• Eurovisão Ásia 2026: odds e ordem de votação
-• Correções e maior estabilidade
+• Temporadas: as seleções nacionais e o concurso principal de um ano num só lugar
+• História: todas as Eurovisões desde 1956 e Eurovisões Júnior desde 2003, com resultados, votos e recordes
+• Jogos: um enigma diário, um quiz e tabelas para completar
+• Reveja o espetáculo real, até só com os júris ou o televoto
+• Calendário: contagem decrescente para as seleções nacionais
+• Resultado rápido de qualquer fase
+• Estatísticas, partilha de imagens e bibliotecas redesenhadas
+• Várias correções

@@ -1,5 +1,8 @@
-• Un écran de simulation repensé, avec une nouvelle vue minimale
-• Mode hors ligne : vous restez connecté et retrouvez vos concours et thèmes sans réseau
-• Plus de statistiques par pays : place moyenne, séries, résultats en demi-finale, jury contre télévote
-• Eurovision Asia 2026 : cotes et ordre de vote
-• Corrections et meilleure stabilité
+• Saisons : les sélections nationales et le concours principal d’une année au même endroit
+• Histoire : l’Eurovision depuis 1956 et l’Eurovision Junior depuis 2003, avec résultats, votes et records
+• Jeux : une énigme par jour, un quiz et des tableaux à compléter
+• Rejouez le vrai concours, même avec les jurys ou le télévote seuls
+• Calendrier : compte à rebours des sélections
+• Résultat rapide pour chaque étape
+• Statistiques, partage d’images et bibliothèques repensés
+• Corrections diverses

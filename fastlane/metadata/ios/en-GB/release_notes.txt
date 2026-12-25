@@ -1,5 +1,8 @@
-• A redesigned simulation screen, with a new minimal view
-• Offline mode: stay signed in and see your contests and themes without a connection
-• More country stats: average place, streaks, semi-final results, jury vs televote
-• Eurovision Asia 2026 odds and voting order
-• Fixes and stability improvements
+• Seasons: a year’s national finals and the main contest in one place
+• History: every Eurovision since 1956 and Junior Eurovision since 2003, with results, votes and records
+• Trivia: a daily puzzle, a quiz and past scoreboards to complete
+• Replay the real show, or see who wins with only the juries or the televote
+• Calendar: count down to national finals
+• Quick result: skip to the result of any stage
+• Redesigned stats, image sharing and libraries
+• Fixes and small improvements
