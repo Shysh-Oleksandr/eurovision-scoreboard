@@ -5,7 +5,11 @@ import { persist } from 'zustand/middleware';
 import { DailyGuess, addGuess, canGuess, dailyGameState } from './daily/game';
 import { applyGuess } from './daily/play';
 import { DailyLevel } from './daily/pools';
-import { DailyProgress, mergeProgress } from './daily/progress';
+import {
+  DailyProgress,
+  mergeProgress,
+  withKeptRoadTiles,
+} from './daily/progress';
 import { QUIZ_ROUND_LENGTH, QuizRound, parseQuizLink } from './quiz/round';
 import type { QuizFilter, QuizResponse } from './quiz/types';
 
@@ -283,7 +287,9 @@ export const useTriviaStore = create<TriviaState>()(
       storage: safeLocalStorage(),
       // 2: three levels a day (results keyed `<puzzle>:<level>`). Nothing
       // older was ever released, so earlier copies simply start over.
-      version: 2,
+      // 3: the road's tiles a finished daily puzzle wiped come back from the
+      // guesses kept on the device (`withKeptRoadTiles`).
+      version: 3,
       migrate: (persisted, version) => {
         if (version < 2) {
           return {
@@ -295,7 +301,16 @@ export const useTriviaStore = create<TriviaState>()(
           } as unknown as TriviaState;
         }
 
-        return persisted as TriviaState;
+        const state = persisted as TriviaState;
+
+        if (version < 3 && state?.progress) {
+          return {
+            ...state,
+            progress: withKeptRoadTiles(state.progress, state.roadGuesses),
+          };
+        }
+
+        return state;
       },
       partialize: (state) => ({
         progress: state.progress,

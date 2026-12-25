@@ -1,4 +1,4 @@
-import { DAILY_POINTS, DailyGuess } from './game';
+import { DAILY_POINTS, DailyGuess, dailyGameState } from './game';
 import { DAILY_LEVELS, DailyLevel } from './pools';
 
 /**
@@ -214,6 +214,30 @@ export const mergeProgress = (
     ...(Object.keys(boards).length ? { boards } : {}),
     ...(Object.keys(road).length ? { road } : {}),
   };
+};
+
+/**
+ * The road's finished tiles, with any this device finished that the progress
+ * lost: the kept guesses (`roadGuesses`) of a finished tile give its points.
+ * Repairs the copies a finished daily puzzle wiped (before 2026-12-23,
+ * `applyGuess` dropped `road`). The same object when nothing was missing.
+ */
+export const withKeptRoadTiles = (
+  progress: DailyProgress,
+  kept: Record<string, DailyGuess[]> | undefined,
+): DailyProgress => {
+  const found: Record<string, number> = {};
+
+  Object.entries(kept ?? {}).forEach(([id, guesses]) => {
+    if (!Array.isArray(guesses) || progress.road?.[id] !== undefined) return;
+    const { points } = dailyGameState(guesses, id);
+
+    if (points !== null) found[id] = points;
+  });
+
+  return Object.keys(found).length
+    ? { ...progress, road: { ...progress.road, ...found } }
+    : progress;
 };
 
 /**

@@ -9,6 +9,7 @@ import {
   resultOf,
   statsOf,
   streakOf,
+  withKeptRoadTiles,
 } from './progress';
 
 /** Results for a run of puzzle numbers at a level, all with the same points. */
@@ -199,5 +200,34 @@ describe('the progress key', () => {
 
     expect(a).toBe(b);
     expect(progressKey({ results: { '1:hard': 12 } })).not.toBe(a);
+  });
+});
+
+describe('road tiles kept on the device', () => {
+  it('puts back the finished tiles the progress lost', () => {
+    const progress = { results: { '3:easy': 8 }, road: { '2019-NL': 12 } };
+    const repaired = withKeptRoadTiles(progress, {
+      '2019-NL': ['2019-NL'],
+      '2018-IL': [null, '2018-IL'],
+      '2017-PT': [null, null, null, null, null, null],
+      '2016-UA': [null, null],
+    });
+
+    expect(repaired.road).toEqual({
+      '2019-NL': 12,
+      '2018-IL': 10,
+      '2017-PT': 0,
+    });
+    expect(repaired.results).toEqual(progress.results);
+  });
+
+  it('never lowers a score the progress has, and changes nothing else', () => {
+    const progress = { results: {}, road: { '2018-IL': 5 } };
+
+    expect(withKeptRoadTiles(progress, { '2018-IL': ['2018-IL'] })).toBe(
+      progress,
+    );
+    expect(withKeptRoadTiles(progress, {})).toBe(progress);
+    expect(withKeptRoadTiles(progress, undefined)).toBe(progress);
   });
 });

@@ -56,6 +56,25 @@ describe('playing a guess', () => {
     });
   });
 
+  it("keeps the road's tiles and the boards' rows when a puzzle ends", () => {
+    const before = {
+      results: {},
+      road: { '2019-NL': 12, '2018-IL': 0 },
+      boards: { '2013-DK': 10 },
+    };
+    const solved = applyGuess(before, 42, 'easy', ANSWER, ANSWER);
+    let missed: ReturnType<typeof applyGuess> = before;
+
+    [null, null, null, null, null, null].forEach((guess) => {
+      missed = applyGuess(missed, 42, 'hard', ANSWER, guess);
+    });
+
+    [solved, missed].forEach((progress) => {
+      expect(progress.road).toEqual(before.road);
+      expect(progress.boards).toEqual(before.boards);
+    });
+  });
+
   it('ends on nul points after six misses', () => {
     let progress = { results: {} } as ReturnType<typeof applyGuess>;
 
