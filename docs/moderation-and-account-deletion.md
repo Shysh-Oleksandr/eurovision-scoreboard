@@ -10,7 +10,7 @@ to `douze-points-backend/`.
 
 ## 1. Reports
 
-Users can report themes, contests, designs, fonts, calendar events and profiles.
+Users can report themes, contests, designs, fonts, calendar events, seasons, public year recaps and profiles.
 
 - **Opening the dialog.** Any component calls
   `openReportDialog({ type, id, name, creator })`
@@ -21,10 +21,13 @@ Users can report themes, contests, designs, fonts, calendar events and profiles.
   grow. The modal sits at `z-[1110]`, above the profile modals
   (1100 to 1102).
 - **Where Report appears.** The "…" menu of `ThemeListItem`,
-  `ContestListItem` and the design cards (`CloudDesignCards.tsx`), the
+  `ContestListItem`, `SeasonCard` (someone's public season) and the design cards (`CloudDesignCards.tsx`), the
   byline of the design sheet (`TemplateSheet.tsx`), a "…" next to public
   fonts (`PublicFontsTab.tsx`), and "Report user" in the "…" of another
-  user's profile header (`UserModerationMenu`). Report shows to signed-out
+  user's profile header (`UserModerationMenu`), and a flag in the header of
+  someone's public Your year recap (`YourYearModal`, signed in only; it
+  sits at the same `z-[1110]` and the report host is mounted after it, so
+  the dialog opens on top; [your-year.md](your-year.md)). Report shows to signed-out
   users too. The modal then asks them to sign in, so a reviewer browsing
   without an account still finds it.
 - **The dialog.** It has four reasons, an optional note (500 characters)
@@ -36,7 +39,13 @@ Users can report themes, contests, designs, fonts, calendar events and profiles.
 - **Backend** (`src/reports`). `POST /reports` checks that the target
   exists and that the reporter can see it. Private contests and private
   fonts can only be reported by their owner. Private themes and designs
-  stay reachable by link, so anyone can report them. Every report stores
+  stay reachable by link, so anyone can report them. Private seasons are
+  owner-only too; Remove content deletes a reported season with all its
+  contests (`SeasonsService.removeByModerator`: a main contest can't go on
+  its own). A year recap (`year-recap`, the `YearRecap` id) is owner-only
+  while private; Remove content doesn't delete it but makes it private,
+  drops its AI text and sets `moderated`, so it stays template-only if the
+  owner shows it again (`YourYearService.moderate`). Every report stores
   `targetOwnerId`. `ReportsService` reads the content models directly
   rather than through the feature services, so the account and moderation
   modules can import it without cycles.
@@ -51,7 +60,7 @@ the reporters, the owner and a link to the item. The actions are:
 | Action | Endpoint | Effect |
 | --- | --- | --- |
 | Dismiss | `POST /moderation/reports/dismiss` | Closes the target's open reports (`resolution: 'dismissed'`). |
-| Remove content | `POST /moderation/content/remove` | Deletes the item through its owner's normal delete path, so R2 uploads are released too, then closes its reports (`'removed'`). For a profile, this deletes the account. |
+| Remove content | `POST /moderation/content/remove` | Deletes the item through its owner's normal delete path, so R2 uploads are released too, then closes its reports (`'removed'`). For a profile, this deletes the account. For a year recap ("Make private, drop AI text"), it makes the recap private and template-only instead. |
 | Delete creator's account | `DELETE /moderation/users/:id` | Removes the user and everything they own (§4). |
 
 Every `/moderation/*` route needs `JwtAuthGuard` and `AdminGuard`
@@ -118,10 +127,21 @@ same local cleanup as logout (`clearSignedInState`).
      users' themes with their counts decremented, remix provenance);
    - fonts (blobs are released once no other font references them, and
      `forkedFromUserId` is cleared on forks);
+   - seasons (logos, everyone's likes and saves of them, and the user's
+     likes and saves of other seasons with their counts decremented), before
+     the contests ([seasons.md](seasons.md));
    - contests (snapshots, logos, groups, pins, likes and saves);
    - designs (uploads, likes, saves, duplicate markers, remix provenance);
    - calendar events (everyone's saves of them, and the user's saves of
      other events with their counts decremented; [calendar.md](calendar.md));
+   - year recaps (`YourYearService.deleteAllForUser`); the AI spend log
+     (`ai_usage`) keeps its rows with `userId` set to null
+     (`AiService.anonymizeUser`), so the month's spend stays right
+     ([ai-module.md](ai-module.md));
+   - the lineup library: the user's lineup and entry suggestions of any
+     status are deleted; official lineups and entries made from them stay
+     (ADR 0003, the Terms' §3) with the user's credit turned into a
+     former fan's (`userId: null`); [national-final-library.md](national-final-library.md);
    - custom entries and their groups (flags no other entry uses), then the
      flags uploaded for contests' own country flags (`EntryFlagsService`,
      [entry-overrides.md](entry-overrides.md) §5).

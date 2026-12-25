@@ -1,0 +1,55 @@
+{
+  "series": "jesc",
+  "year": 2007,
+  "host": "NL",
+  "city": "Rotterdam",
+  "arena": "Ahoy Arena",
+  "date": "2007-12-08",
+  "entries": [
+    {"id":"2007-AM","code":"AM","artist":"Arevik","song":"Erazanq","languages":["hy"],"video":"KIjPAT6gM1w"},
+    {"id":"2007-BE","code":"BE","artist":"Trust","song":"Anders","languages":["nl"],"video":"8mUGmE0djUA"},
+    {"id":"2007-BG","code":"BG","artist":"Bon","song":"Bon","languages":["bg"],"video":"1GU2223JcBM"},
+    {"id":"2007-BY","code":"BY","artist":"Alexey Zhigalkovich","song":"S druz'yami","languages":["ru"],"video":"-SqnGcd-HBs"},
+    {"id":"2007-CY","code":"CY","artist":"Yiorgos Ioannides","song":"I mousiki dinei ftera","languages":["el"],"video":"KEQR5eV3GNg"},
+    {"id":"2007-GE","code":"GE","artist":"Mariam Romelashvili","song":"Odelia Ranuni","languages":["ka"],"video":"4No2PyIMu0E"},
+    {"id":"2007-GR","code":"GR","artist":"Made in Greece","song":"Kapou berdeftika","languages":["el"],"video":"C3Wh1xui7T4"},
+    {"id":"2007-LT","code":"LT","artist":"Lina Joy","song":"Kai miestas snaudžia","languages":["lt"],"video":"y80skUaUz1w"},
+    {"id":"2007-MK","code":"MK","artist":"Rosica Kulakova & Dimitar Stojmenovski","song":"Ding Ding Dong","languages":["mk"],"video":"OzrfJqmgU5w"},
+    {"id":"2007-MT","code":"MT","artist":"Cute","song":"Music","languages":["en"],"video":"QSzXXooqRII"},
+    {"id":"2007-NL","code":"NL","artist":"Lisa, Amy & Shelley","song":"Adem in, adem uit","languages":["nl"],"video":"s-EhwKHqxBA"},
+    {"id":"2007-PT","code":"PT","artist":"Jorge Leiria","song":"Só quero é cantar","languages":["pt"],"video":"M1j2nbE6MGw"},
+    {"id":"2007-RO","code":"RO","artist":"4Kids","song":"Sha","languages":["ro"],"video":"9VNi7nJhFRA"},
+    {"id":"2007-RS","code":"RS","artist":"Nevena Božović","song":"Piši mi","languages":["sr"],"video":"lnHn37ZFECE"},
+    {"id":"2007-RU","code":"RU","artist":"Alexandra Golovchenko","song":"Otlichnitsa","languages":["ru"],"video":"TC3j6wsDYTM"},
+    {"id":"2007-SE","code":"SE","artist":"Frida Sandén","song":"Nu eller aldrig","languages":["sv"],"video":"-yMAhp-6A_A"},
+    {"id":"2007-UA","code":"UA","artist":"Ilona Halytska","song":"Urok hlamuru","languages":["uk"],"video":"9wWIfJgjcLo"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2007-12-08",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2007-GE","running":1,"place":4,"points":116},
+        {"id":"2007-BE","running":2,"place":15,"points":19},
+        {"id":"2007-AM","running":3,"place":2,"points":136},
+        {"id":"2007-CY","running":4,"place":14,"points":29},
+        {"id":"2007-PT","running":5,"place":16,"points":15},
+        {"id":"2007-RU","running":6,"place":6,"points":105},
+        {"id":"2007-RO","running":7,"place":10,"points":54},
+        {"id":"2007-BG","running":8,"place":7,"points":86},
+        {"id":"2007-RS","running":9,"place":3,"points":120},
+        {"id":"2007-NL","running":10,"place":11,"points":39},
+        {"id":"2007-MK","running":11,"place":5,"points":111},
+        {"id":"2007-UA","running":12,"place":9,"points":56},
+        {"id":"2007-SE","running":13,"place":8,"points":83},
+        {"id":"2007-MT","running":14,"place":12,"points":37},
+        {"id":"2007-GR","running":15,"place":17,"points":14},
+        {"id":"2007-LT","running":16,"place":13,"points":33},
+        {"id":"2007-BY","running":17,"place":1,"points":137}
+      ],
+      "ballots": {}
+    }
+  ]
+}

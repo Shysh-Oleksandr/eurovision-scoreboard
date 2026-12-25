@@ -6,6 +6,8 @@ import {
   buildRollbackReport,
   canSendReport,
   contextCrumbs,
+  deviceKey,
+  diedDuringExport,
   loadNote,
   createSessionTracker,
   MAX_SENT_PER_DAY,
@@ -18,6 +20,9 @@ import {
   readSessionRecord,
   removePendingReport,
   SESSION_KEY,
+  stageEntryCrash,
+  stampReport,
+  withSentAt,
   type KeyValueStorage,
   type LastExit,
   type LiveUpdateRollback,
@@ -530,5 +535,153 @@ describe('report queue', () => {
     }
     expect(canSendReport(storage, MAX_SENT_PER_DAY)).toBe(false);
     expect(canSendReport(storage, day + 1)).toBe(true);
+  });
+});
+
+describe('stageEntryCrash', () => {
+  // The 12-21 iPhone: the Grand Final started at 288 s, the last sample came
+  // 2 s later, and the 5 s one never did.
+  const entry = record({
+    startedAt: 0,
+    updatedAt: 290_000,
+    ctx: context({ stage: 'Grand Final (JURY_AND_TELEVOTE)' }),
+    crumbs: [
+      [270, 'dialog:Grand Final'],
+      [288, 'overlays:0 i29 d772 k0'],
+      [288, 'stage:Grand Final (JURY_AND_TELEVOTE) i29 d772 k0'],
+    ],
+  });
+
+  it('finds a death seconds after a stage started', () => {
+    expect(stageEntryCrash(entry, true, 'built-in')).toBe('stage-entry');
+  });
+
+  it('finds a relaunch dying before its first sample', () => {
+    const relaunch = record({
+      startedAt: 0,
+      updatedAt: 0,
+      ctx: context({ stage: 'Grand Final (JURY_AND_TELEVOTE)', domNodes: 87 }),
+      crumbs: [[0, 'start:visible']],
+    });
+
+    expect(stageEntryCrash(relaunch, true, 'built-in')).toBe('relaunch');
+    // A launch death with no stage on isn't the board.
+    expect(
+      stageEntryCrash({ ...relaunch, ctx: context() }, true, 'built-in'),
+    ).toBe(null);
+  });
+
+  it('needs the crash evidence: same WebView, same bundle, still on screen', () => {
+    expect(stageEntryCrash(entry, false, 'built-in')).toBe(null);
+    expect(stageEntryCrash(entry, true, '20261224.120000')).toBe(null);
+    expect(
+      stageEntryCrash({ ...entry, state: 'hidden' }, true, 'built-in'),
+    ).toBe(null);
+    expect(stageEntryCrash(null, true, 'built-in')).toBe(null);
+  });
+
+  it('ignores deaths long after the stage started, or away from the board', () => {
+    expect(
+      stageEntryCrash({ ...entry, updatedAt: 400_000 }, true, 'built-in'),
+    ).toBe(null);
+    expect(
+      stageEntryCrash(
+        {
+          ...entry,
+          crumbs: [...entry.crumbs, [289, 'stage:null i29 d772 k0']],
+        },
+        true,
+        'built-in',
+      ),
+    ).toBe(null);
+  });
+});
+
+describe('diedDuringExport', () => {
+  const crashed = (crumbs: [number, string][], seconds = 1240) =>
+    record({ startedAt: 0, updatedAt: seconds * 1000, crumbs });
+
+  it('finds an export that never finished', () => {
+    expect(
+      diedDuringExport(
+        crashed([
+          [1240, 'dialog:Export'],
+          [1240, 'export:1080x1350@2'],
+        ]),
+      ),
+    ).toBe(true);
+    // A crumb after the export (an overlay) doesn't clear it.
+    expect(
+      diedDuringExport(
+        crashed(
+          [
+            [1597, 'export:1080x1350@2'],
+            [1597, 'overlays:4'],
+          ],
+          1597,
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it('ignores finished, failed and old exports', () => {
+    expect(
+      diedDuringExport(
+        crashed(
+          [
+            [100, 'export:800x800@2'],
+            [101, 'export:done 1600x1600 435KB 618ms'],
+            [102, 'save:file'],
+          ],
+          102,
+        ),
+      ),
+    ).toBe(false);
+    expect(
+      diedDuringExport(
+        crashed(
+          [
+            [100, 'export:800x800@2'],
+            [101, 'export:failed'],
+          ],
+          101,
+        ),
+      ),
+    ).toBe(false);
+    expect(diedDuringExport(crashed([[100, 'export:800x800@2']], 600))).toBe(
+      false,
+    );
+    expect(diedDuringExport(null)).toBe(false);
+  });
+});
+
+describe('report ids', () => {
+  it('gives a device a stable key of its own', () => {
+    const a = deviceKey('Mozilla/5.0 (iPhone)|390x844|3');
+
+    expect(a).toBe(deviceKey('Mozilla/5.0 (iPhone)|390x844|3'));
+    expect(a).not.toBe(deviceKey('Mozilla/5.0 (iPhone)|393x852|3'));
+    expect(a).toMatch(/^[0-9a-z]+$/);
+  });
+
+  it('stamps the id and times without touching the rest', () => {
+    const report = {
+      message: 'App crash: app ended on screen',
+      generalInfo: { kind: 'app-crash', foregroundAtExit: true },
+    };
+    const stamped = stampReport(report, '1000000:abc', 0);
+    const sent = withSentAt(stamped, 60_000);
+
+    expect(sent).toEqual({
+      message: 'App crash: app ended on screen',
+      generalInfo: {
+        kind: 'app-crash',
+        foregroundAtExit: true,
+        reportId: '1000000:abc',
+        queuedAt: '1970-01-01T00:00:00.000Z',
+        sentAt: '1970-01-01T00:01:00.000Z',
+      },
+    });
+    expect(report.generalInfo).not.toHaveProperty('reportId');
   });
 });

@@ -1,0 +1,49 @@
+{
+  "series": "esc",
+  "year": 1956,
+  "host": "CH",
+  "city": "Lugano",
+  "arena": "Teatro Kursaal",
+  "date": "1956-05-24",
+  "entries": [
+    {"id":"1956-BE","code":"BE","artist":"Fud Leclerc","song":"Messieurs les noyés de la Seine","languages":["fr"],"video":"U9O3sqlyra0"},
+    {"id":"1956-BE-2","code":"BE","artist":"Mony Marc","song":"Le Plus Beau Jour de ma vie","languages":["fr"],"video":"BkXU4JAvnks"},
+    {"id":"1956-CH","code":"CH","artist":"Lys Assia","song":"Das alte Karussell","languages":["de"],"video":"lVpf8uzHnX0"},
+    {"id":"1956-CH-2","code":"CH","artist":"Lys Assia","song":"Refrain","languages":["fr"],"video":"EXS3v09LKS8"},
+    {"id":"1956-DE","code":"DE","artist":"Walter Andreas Schwarz","song":"Im Wartesaal zum großen Glück","languages":["de"],"video":"jqo-whfb0mk"},
+    {"id":"1956-DE-2","code":"DE","artist":"Freddy Quinn","song":"So geht das jede Nacht","languages":["de"],"video":"DJFGwPVKfyk"},
+    {"id":"1956-FR","code":"FR","artist":"Mathé Altéry","song":"Le Temps perdu","languages":["fr"],"video":"x1e8gPquGVY"},
+    {"id":"1956-FR-2","code":"FR","artist":"Dany Dauberson","song":"Il est là","languages":["fr"],"video":"c4EpfbOZVZA"},
+    {"id":"1956-IT","code":"IT","artist":"Franca Raimondi","song":"Aprite le finestre","languages":["it"],"video":"OuVmJmW-8wo"},
+    {"id":"1956-IT-2","code":"IT","artist":"Tonina Torielli","song":"Amami se vuoi","languages":["it"],"video":"k19AnMpqnE4"},
+    {"id":"1956-LU","code":"LU","artist":"Michèle Arnaud","song":"Ne crois pas","languages":["fr"],"video":"Pv7GJkqtNuc"},
+    {"id":"1956-LU-2","code":"LU","artist":"Michèle Arnaud","song":"Les Amants de minuit","languages":["fr"],"video":"r99NL_NvJps"},
+    {"id":"1956-NL","code":"NL","artist":"Jetty Paerl","song":"De vogels van Holland","languages":["nl"],"video":"u45UQVGRVPA"},
+    {"id":"1956-NL-2","code":"NL","artist":"Corry Brokken","song":"Voorgoed voorbij","languages":["nl"],"video":"jI4_Z-OCev4"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1956-05-24",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1956-NL","running":1},
+        {"id":"1956-CH","running":2},
+        {"id":"1956-BE","running":3},
+        {"id":"1956-DE","running":4},
+        {"id":"1956-FR","running":5},
+        {"id":"1956-LU","running":6},
+        {"id":"1956-IT","running":7},
+        {"id":"1956-NL-2","running":8},
+        {"id":"1956-CH-2","running":9,"place":1},
+        {"id":"1956-BE-2","running":10},
+        {"id":"1956-DE-2","running":11},
+        {"id":"1956-FR-2","running":12},
+        {"id":"1956-LU-2","running":13},
+        {"id":"1956-IT-2","running":14}
+      ],
+      "ballots": {}
+    }
+  ]
+}

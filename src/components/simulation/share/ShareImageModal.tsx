@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Copy,
   Download,
+  Link as LinkIcon,
   PencilLine,
   Share2,
   X,
@@ -13,7 +14,7 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { ShareRowButton } from './controls';
+import { ShareGroup, ShareRowButton } from './controls';
 import SharePicture, { ShareDataProps } from './SharePicture';
 import { useShareExport } from './useShareExport';
 
@@ -23,7 +24,7 @@ import { cappedExportScale } from '@/graphics/export/exportSize';
 import { canCopyImages, copyImageFrom } from '@/graphics/export/imageActions';
 import { DesignExportOptions } from '@/graphics/export/useDesignExport';
 import { Design } from '@/graphics/model/design';
-import { saveFile, shareFile } from '@/helpers/fileActions';
+import { copyText, saveFile, shareFile } from '@/helpers/fileActions';
 import { toast } from '@/helpers/toast';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useTouchDevice } from '@/hooks/useTouchDevice';
@@ -103,13 +104,16 @@ export interface ShareImageModalProps {
   onMeasured?: (size: { width: number; height: number }) => void;
   /** Always in view: first in the column, or right under the picture. */
   primaryOptions?: React.ReactNode;
-  /** The rest of the column, or behind Customize under the picture. */
-  moreOptions: React.ReactNode;
+  /** The rest of the column, or behind Customize under the picture; none: no Customize. */
+  moreOptions?: React.ReactNode;
   /** Customize's second line: what it holds ("Text, countries, layout"). */
-  customizeSummary: string;
-  customizeOpen: boolean;
-  onCustomizeOpenChange: (open: boolean) => void;
-  onOpenEditor: () => void;
+  customizeSummary?: string;
+  customizeOpen?: boolean;
+  onCustomizeOpenChange?: (open: boolean) => void;
+  /** None: the picture can't be opened in the graphics editor. */
+  onOpenEditor?: () => void;
+  /** The shared page's own link, to copy on its own (History). */
+  link?: string;
   /** File name for Save (website downloads, Android's Pictures folder). */
   saveFileName: () => string;
   share: { fileName: string; title: string; text?: string; url?: string };
@@ -138,9 +142,10 @@ const ShareImageModal: React.FC<ShareImageModalProps> = ({
   primaryOptions,
   moreOptions,
   customizeSummary,
-  customizeOpen,
+  customizeOpen = false,
   onCustomizeOpenChange,
   onOpenEditor,
+  link,
   saveFileName,
   share,
 }) => {
@@ -264,7 +269,35 @@ const ShareImageModal: React.FC<ShareImageModalProps> = ({
       copyFailed: t('copyFailed'),
     });
 
-  const editorRow = (
+  const handleCopyLink = async () => {
+    try {
+      await copyText(link ?? '');
+      toast.success(t('linkCopied'));
+    } catch {
+      toast.error(t('linkCopyFailed'));
+    }
+  };
+
+  const linkGroup = link && (
+    <ShareGroup label={t('pageLink')}>
+      <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-black/25 py-1.5 pl-3 pr-1.5">
+        <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-white/70">
+          {link.replace(/^https?:\/\//, '')}
+        </span>
+        <Button
+          variant="surface"
+          size="sm"
+          className="flex-none"
+          Icon={<LinkIcon className="size-4" aria-hidden="true" />}
+          onClick={() => void handleCopyLink()}
+        >
+          {t('copyLink')}
+        </Button>
+      </div>
+    </ShareGroup>
+  );
+
+  const editorRow = onOpenEditor && (
     <ShareRowButton
       icon={
         <PencilLine
@@ -439,6 +472,7 @@ const ShareImageModal: React.FC<ShareImageModalProps> = ({
                   {moreOptions}
                 </>,
               )}
+              {linkGroup}
               {editorRow}
             </div>
           </div>
@@ -448,20 +482,23 @@ const ShareImageModal: React.FC<ShareImageModalProps> = ({
               {picture}
             </div>
             {edits(primaryOptions)}
-            <ShareRowButton
-              title={t('customize')}
-              sub={customizeSummary}
-              ariaExpanded={customizeOpen}
-              trailing={
-                <ChevronDown
-                  className={`size-5 flex-none text-white/70 transition-transform ${
-                    customizeOpen ? 'rotate-180' : ''
-                  }`}
-                  aria-hidden="true"
-                />
-              }
-              onClick={() => onCustomizeOpenChange(!customizeOpen)}
-            />
+            {linkGroup}
+            {moreOptions && (
+              <ShareRowButton
+                title={t('customize')}
+                sub={customizeSummary}
+                ariaExpanded={customizeOpen}
+                trailing={
+                  <ChevronDown
+                    className={`size-5 flex-none text-white/70 transition-transform ${
+                      customizeOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                }
+                onClick={() => onCustomizeOpenChange?.(!customizeOpen)}
+              />
+            )}
             {customizeOpen && (
               <div className="flex flex-col gap-[18px] pt-1">
                 {edits(moreOptions)}

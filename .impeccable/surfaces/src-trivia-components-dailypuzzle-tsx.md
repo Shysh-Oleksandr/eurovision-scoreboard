@@ -40,3 +40,17 @@ Mock: `.impeccable/mocks/trivia-road.html`; plan `.scratch/trivia/road.md`. Owne
 - Sticky "N of 1,185 puzzles" with the points and one bar; on phones a pinned line for the current chapter.
 - Chapters named on the scoring ladder, their header carrying the points-strip chip; desktop shows the ladder (12 points at the top, 1 point at the bottom) beside the chapter's road.
 - Only open stages and the next closed one draw tiles; the rest of the chapter is one line; later chapters are folded rows with a one-line description.
+
+## The Quiz (2026-12-24)
+
+Mock: `.impeccable/mocks/trivia-quiz.html` (real questions from the engine, round K7Q-2MX). Engine: `src/trivia/quiz/` (docs/trivia.md §11). Extends this surface: same frame, a fourth tab (Today | Road | Years | Quiz), no new visual world.
+
+Owner answers: score on the points ladder (question 1 worth 1 point … question 10 douze, 58 at most); one tap reveals at once, then Next (Four in order alone has Check); the round's end lists the ten answers (tap to reread a fact) and offers share text (hearts + a link replaying the same round). Not chosen: best score and rounds played.
+
+- The question is read out in the clue window (24px), "Question N of 10" and "for N points" on top, the ladder as its points strip: upcoming chips faint, the one played for ringed in the accent, won ones in the given-points colours (douze colours for 12), missed ones struck out.
+- Countries and entries are the theme's board rows (an entry with artist – song under it), the points box empty until the answer; cities, years, artists and songs are quiet tiles (years two to a row).
+- The moment: the right option's points box fills with what it scored (douze colours for the last question) and its chip turns; a wrong pick is struck through with 0 in the out colours, the rest fade. Verdict at thumb height: "3 points" / "Nul points" / "Douze points", one fact line, Next.
+- Four in order: the empty points box holds a grip (the whole row drags), Check; the answer re-sorts into the real order with places in the box, a tick or "You put it 4th".
+- Desktop: the question, verdict and Next in the spokesperson column, the options as the board.
+
+Settled (owner took the recommendations, 2026-12-24): the frame is titled Trivia, a round left mid-way stays on the device, Four in order scores all or nothing. Built the same day (`src/trivia/components/Quiz*.tsx`).

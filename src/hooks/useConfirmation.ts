@@ -9,6 +9,10 @@ export interface ConfirmationOptions {
   description?: string;
   type?: 'alert' | 'info' | 'danger';
   onConfirm: () => Promise<void> | void;
+  /** The confirm button's words (default: Confirm). */
+  confirmText?: string;
+  /** A second way on, as a quieter button above the bar. */
+  secondaryAction?: { text: string; onSelect: () => void };
 }
 
 interface ConfirmationState {
@@ -18,6 +22,7 @@ interface ConfirmationState {
   closeModal: () => void;
   handleConfirm: (dontShowAgainChecked: boolean) => void;
   handleCancel: () => void;
+  handleSecondary: () => void;
 }
 
 const useConfirmationStoreInternal = create<ConfirmationState>((set, get) => ({
@@ -72,6 +77,13 @@ const useConfirmationStoreInternal = create<ConfirmationState>((set, get) => ({
   handleCancel: () => {
     get().closeModal();
   },
+
+  handleSecondary: () => {
+    const { currentConfirmation } = get();
+
+    get().closeModal();
+    currentConfirmation?.secondaryAction?.onSelect();
+  },
 }));
 
 export const useConfirmation = () => {
@@ -81,6 +93,7 @@ export const useConfirmation = () => {
     closeModal,
     handleConfirm,
     handleCancel,
+    handleSecondary,
   } = useConfirmationStoreInternal();
 
   return {
@@ -89,5 +102,6 @@ export const useConfirmation = () => {
     closeModal,
     handleConfirm,
     handleCancel,
+    handleSecondary,
   };
 };

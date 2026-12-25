@@ -3,8 +3,14 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  applyContestSnapshotToStores,
+  buildContestSnapshotFromStores,
+  SimulationLoadOptions,
+} from './contestSnapshot';
 import { startRealShow } from './realShow';
 
+import { stageHasSplit } from '@/components/simulation/finalStats/statsRankings';
 import {
   EditionHistory,
   HISTORY_YEARS,
@@ -14,7 +20,10 @@ import { qualifiersByRanking } from '@/data/history/realShowSnapshot';
 import { StageId, StageVotingMode } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { getVoterChannelMode } from '@/state/scoreboard/voterChannels';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import type { Contest } from '@/types/contest';
+import type { ContestSnapshot } from '@/types/contestSnapshot';
 
 vi.mock('@/theme/playThemeSound', () => ({
   playThemeSound: vi.fn(),
@@ -175,6 +184,59 @@ describe('replaying a real show', () => {
     playStage();
     expectRealPoints(final);
     expect(useScoreboardStore.getState().winnerCountry?.code).toBe('RU');
+  });
+
+  it.each([
+    [2009, undefined, 'points'],
+    [2011, 'points', 'points'],
+    [2012, 'points', 'points'],
+    [2013, undefined, undefined],
+    [2014, undefined, undefined],
+  ] as const)(
+    '%i combines each country’s halves by that year’s rule',
+    async (year, semiCombineBy, finalCombineBy) => {
+      await startRealShow({ year });
+
+      const stages = useScoreboardStore.getState().eventStages;
+      const configured = useCountriesStore.getState().configuredEventStages;
+      const final = stages.find((stage) => stage.id === StageId.GF)!;
+      const semi = stages.find((stage) => stage.id === StageId.SF1)!;
+
+      // Points added up to 2012 (2009's semi-finals were televote only),
+      // ranks added (nothing stored) from 2013.
+      expect(final.combineBy).toBe(finalCombineBy);
+      expect(semi.combineBy).toBe(semiCombineBy);
+      expect(
+        configured.find((stage) => stage.id === StageId.GF)?.combineBy,
+      ).toBe(finalCombineBy);
+    },
+  );
+
+  it('shows a 2004–2008 final as one televote ballot per country', async () => {
+    useGeneralStore.setState({ isGfOnly: true });
+
+    await startRealShow({ year: 2006 });
+
+    const [final] = useScoreboardStore.getState().eventStages;
+    const votes = useScoreboardStore.getState().predefinedVotes[final.id];
+    const voters = final.votingCountries ?? [];
+
+    expect(final.votingMode).toBe(StageVotingMode.COMBINED);
+    // Every voter votes with its televote, which is its whole ballot.
+    expect(voters.length).toBeGreaterThan(30);
+    voters.forEach((voter) =>
+      expect(getVoterChannelMode(voter.code, final.voterChannels)).toBe(
+        'televote',
+      ),
+    );
+    expect(votes.fromHalves).toBe(true);
+    expect(votes.jury).toBeUndefined();
+    expect(votes.combined).toEqual(votes.televote);
+    // So the stats split it: all of it is televote.
+    expect(stageHasSplit(final, votes)).toBe(true);
+
+    playStage();
+    expect(useScoreboardStore.getState().winnerCountry?.code).toBe('FI');
   });
 
   it('starts over as the real show', async () => {
@@ -346,5 +408,93 @@ describe('what if…', () => {
     });
     expect(currentStage().isOver).toBe(false);
     expect(currentStage().votingMode).toBe(StageVotingMode.JURY_ONLY);
+  });
+});
+
+describe('saving a real show', () => {
+  beforeEach(() => {
+    servePublicFiles();
+    useGeneralStore.setState({ isGfOnly: false });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const savedSetup = () =>
+    (buildContestSnapshotFromStores() as ContestSnapshot).setup;
+
+  /** Saves what's on the board and opens it again, as the Contests list does. */
+  const saveAndLoad = async (
+    simulationLoadOption = SimulationLoadOptions.RESULTS,
+  ) => {
+    const saved = buildContestSnapshotFromStores() as ContestSnapshot;
+
+    await applyContestSnapshotToStores(
+      saved,
+      {
+        name: 'Eurovision',
+        year: 2023,
+        hostingCountryCode: 'GB',
+      } as Contest,
+      false,
+      {
+        generalInfo: true,
+        theme: false,
+        setup: true,
+        simulation: true,
+        simulationLoadOption,
+      },
+    );
+  };
+
+  it('marks a replay and a what-if as the real show', async () => {
+    await startRealShow({ year: 2023 });
+    expect(useScoreboardStore.getState().holdsRealShowVotes).toBe(true);
+    expect(savedSetup().realShow).toBe(true);
+
+    playStage();
+    expect(savedSetup().realShow).toBe(true);
+
+    await startRealShow({ year: 2019, whatIf: { only: 'jury' } });
+    expect(savedSetup().realShow).toBe(true);
+  });
+
+  it('keeps the mark on a saved replay opened and saved again', async () => {
+    await startRealShow({ year: 2023 });
+    playStage();
+    await saveAndLoad();
+
+    // Opened, it's an ordinary contest on screen, but its votes are real.
+    expect(useScoreboardStore.getState().realShow).toBeNull();
+    expect(useScoreboardStore.getState().holdsRealShowVotes).toBe(true);
+    expect(savedSetup().realShow).toBe(true);
+
+    await saveAndLoad(SimulationLoadOptions.PRESENTATION);
+    expect(savedSetup().realShow).toBe(true);
+  });
+
+  it('drops the mark with a new Start or Leave', async () => {
+    await startRealShow({ year: 2023 });
+    await useScoreboardStore.getState().startEvent();
+
+    expect(useScoreboardStore.getState().holdsRealShowVotes).toBe(false);
+    expect(savedSetup()).not.toHaveProperty('realShow');
+
+    await startRealShow({ year: 2023 });
+    await saveAndLoad();
+    useScoreboardStore.getState().leaveEvent();
+
+    expect(savedSetup()).not.toHaveProperty('realShow');
+  });
+
+  it('never marks an ordinary contest, even one opened after a replay', async () => {
+    await startRealShow({ year: 2023 });
+    await useScoreboardStore.getState().startEvent();
+    // An ordinary save of this edition, opened again.
+    await saveAndLoad();
+
+    expect(useScoreboardStore.getState().holdsRealShowVotes).toBe(false);
+    expect(savedSetup()).not.toHaveProperty('realShow');
   });
 });

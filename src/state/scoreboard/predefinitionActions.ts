@@ -1,24 +1,33 @@
 import { StateCreator } from 'zustand';
 
-import { EventStage } from '../../models';
+import { EventStage, VotingCountry } from '../../models';
 import { useCountriesStore } from '../countriesStore';
 import { useGeneralStore } from '../generalStore';
 
+import { deriveCombined, hasHalves, stageCombineBy } from './combinedBallot';
 import { resolveDiaspora } from './diaspora';
-import { resolveStageOdds, resolveStagePointsSystem } from './stageOverrides';
-import { ManualShareTotalsRow, ScoreboardState } from './types';
+import {
+  resolveStageDrawPoints,
+  resolveStageOdds,
+  resolveStagePointsSystem,
+} from './stageOverrides';
+import {
+  CountryPoints,
+  ManualShareTotalsRow,
+  ScoreboardState,
+  StageVotes,
+  Vote,
+} from './types';
 import { getEffectiveVoterChannels } from './voterChannels';
-import { predefineStageVotes } from './votesPredefinition';
+import { createRestDrawer, predefineStageVotes } from './votesPredefinition';
 
-// Helper function to calculate and store country points from predefined votes
-const calculateAndStoreCountryPoints = (
+/** Each entry's jury, televote and combined points in a stage's votes. */
+export const tallyCountryPoints = (
   stage: EventStage,
-  predefinedVotes: any,
-  set: any,
-) => {
-  const countryPoints: Record<string, any> = {};
+  votes: Partial<StageVotes>,
+): Record<string, CountryPoints> => {
+  const countryPoints: Record<string, CountryPoints> = {};
 
-  // Initialize all countries with 0 points
   stage.countries.forEach((country) => {
     countryPoints[country.code] = {
       juryPoints: 0,
@@ -27,47 +36,124 @@ const calculateAndStoreCountryPoints = (
     };
   });
 
-  // Calculate jury points
-  if (predefinedVotes.jury) {
-    Object.values(predefinedVotes.jury).forEach((votes: any) => {
-      votes.forEach((vote: any) => {
-        if (countryPoints[vote.countryCode]) {
-          countryPoints[vote.countryCode].juryPoints += vote.points;
-        }
-      });
-    });
-  }
+  const add = (
+    ballots: Record<string, Vote[]> | undefined,
+    field: keyof CountryPoints,
+  ) =>
+    Object.values(ballots ?? {}).forEach((ballot) =>
+      ballot.forEach((vote) => {
+        const entry = countryPoints[vote.countryCode];
 
-  // Calculate televote points
-  if (predefinedVotes.televote) {
-    Object.values(predefinedVotes.televote).forEach((votes: any) => {
-      votes.forEach((vote: any) => {
-        if (countryPoints[vote.countryCode]) {
-          countryPoints[vote.countryCode].televotePoints += vote.points;
-        }
-      });
-    });
-  }
+        if (entry) entry[field] += vote.points;
+      }),
+    );
 
-  // Calculate combined points
-  if (predefinedVotes.combined) {
-    Object.values(predefinedVotes.combined).forEach((votes: any) => {
-      votes.forEach((vote: any) => {
-        if (countryPoints[vote.countryCode]) {
-          countryPoints[vote.countryCode].combinedPoints += vote.points;
-        }
-      });
-    });
-  }
+  add(votes.jury, 'juryPoints');
+  add(votes.televote, 'televotePoints');
+  add(votes.combined, 'combinedPoints');
 
-  // Store the calculated points
-  set((s: any) => ({
+  return countryPoints;
+};
+
+/**
+ * Draws a stage's votes with the vote engine: the stage's odds and points
+ * (its own overrides, else Settings'), the diaspora setting, and its voters
+ * (every channel: the engine sorts them itself).
+ */
+export const drawStageVotes = (
+  stage: EventStage,
+  votingCountries: VotingCountry[] = stage.votingCountries ?? [],
+): Partial<StageVotes> => {
+  const { countryOdds: globalCountryOdds } = useCountriesStore.getState();
+  const generalState = useGeneralStore.getState();
+  const { diaspora } = generalState.settings;
+
+  const { countryOdds, randomnessLevel, pointsSpread } = resolveStageOdds(
+    stage,
+    {
+      countryOdds: globalCountryOdds,
+      randomnessLevel: generalState.settings.randomnessLevel,
+      pointsSpread: generalState.settings.pointsSpread,
+    },
+  );
+
+  // A picked stage may draw N…1 so its hidden ballots rank every place it
+  // sends on (`resolveStageDrawPoints`).
+  const { pointsSystem, televotePointsSystem, allowMultiplePointsToSameEntry } =
+    resolveStageDrawPoints(stage, generalState);
+
+  return predefineStageVotes(
+    stage.countries,
+    votingCountries,
+    stage.votingMode,
+    countryOdds,
+    randomnessLevel,
+    pointsSpread,
+    pointsSystem,
+    televotePointsSystem,
+    allowMultiplePointsToSameEntry,
+    resolveDiaspora(diaspora),
+    getEffectiveVoterChannels(stage),
+    stageCombineBy(stage),
+  );
+};
+
+/**
+ * A combined stage's votes worked out again from its halves with the stage's
+ * method (after "How votes combine" changed). Votes made directly, and
+ * stages without halves, come back as they are (docs/combined-voting.md).
+ */
+export const rederiveCombinedVotes = (
+  stage: EventStage,
+  votes: Partial<StageVotes>,
+): Partial<StageVotes> => {
+  if (!hasHalves(votes, stage.votingMode)) return votes;
+
+  const { countryOdds: globalCountryOdds } = useCountriesStore.getState();
+  const generalState = useGeneralStore.getState();
+  const { countryOdds, randomnessLevel, pointsSpread } = resolveStageOdds(
+    stage,
+    {
+      countryOdds: globalCountryOdds,
+      randomnessLevel: generalState.settings.randomnessLevel,
+      pointsSpread: generalState.settings.pointsSpread,
+    },
+  );
+  const { pointsSystem } = resolveStagePointsSystem(stage, generalState);
+
+  return deriveCombined({
+    votes,
+    stageCodes: stage.countries.map((country) => country.code),
+    votingCountries: stage.votingCountries ?? [],
+    voterChannels: getEffectiveVoterChannels(stage),
+    combineBy: stageCombineBy(stage),
+    pointsSystem,
+    halfPointsSystem: () => pointsSystem,
+    drawRest: createRestDrawer({
+      stageCountries: stage.countries,
+      countryOdds,
+      randomnessLevel,
+      pointsSpread,
+      diaspora: resolveDiaspora(generalState.settings.diaspora),
+    }),
+  });
+};
+
+type SetState = (
+  fn: (state: ScoreboardState) => Partial<ScoreboardState>,
+) => void;
+
+const storeCountryPoints = (
+  stage: EventStage,
+  votes: Partial<StageVotes>,
+  set: SetState,
+) =>
+  set((state) => ({
     countryPoints: {
-      ...s.countryPoints,
-      [stage.id]: countryPoints,
+      ...state.countryPoints,
+      [stage.id]: tallyCountryPoints(stage, votes),
     },
   }));
-};
 
 export type PredefinitionActions = {
   predefineVotesForStage: (
@@ -92,44 +178,11 @@ export const createPredefinitionActions: StateCreator<
   PredefinitionActions
 > = (set) => ({
   predefineVotesForStage: (stage: EventStage, resetOtherStages = false) => {
-    const { countryOdds: globalCountryOdds, getStageVotingCountries } =
-      useCountriesStore.getState();
-    const generalState = useGeneralStore.getState();
-    const { diaspora } = generalState.settings;
-
-    const { countryOdds, randomnessLevel, pointsSpread } = resolveStageOdds(
-      stage,
-      {
-        countryOdds: globalCountryOdds,
-        randomnessLevel: generalState.settings.randomnessLevel,
-        pointsSpread: generalState.settings.pointsSpread,
-      },
-    );
-
-    const {
-      pointsSystem,
-      televotePointsSystem,
-      allowMultiplePointsToSameEntry,
-    } = resolveStagePointsSystem(stage, generalState);
-
-    // The engine filters per channel itself, so hand it every voter.
-    const votingCountries = getStageVotingCountries(stage.id, {
-      channel: 'all',
-    });
-
-    const predefinedVotes = predefineStageVotes(
-      stage.countries,
-      votingCountries,
-      stage.votingMode,
-      countryOdds,
-      randomnessLevel,
-      pointsSpread,
-      pointsSystem,
-      televotePointsSystem,
-      allowMultiplePointsToSameEntry,
-      resolveDiaspora(diaspora),
-      getEffectiveVoterChannels(stage),
-    );
+    // The voters as the board holds them (every channel).
+    const votingCountries = useCountriesStore
+      .getState()
+      .getStageVotingCountries(stage.id, { channel: 'all' });
+    const predefinedVotes = drawStageVotes(stage, votingCountries);
 
     set((state) => ({
       predefinedVotes: resetOtherStages
@@ -142,8 +195,7 @@ export const createPredefinitionActions: StateCreator<
           },
     }));
 
-    // Calculate and store country points for this stage
-    calculateAndStoreCountryPoints(stage, predefinedVotes, set);
+    storeCountryPoints(stage, predefinedVotes, set);
   },
 
   setPredefinedVotesForStage: (
@@ -162,7 +214,7 @@ export const createPredefinitionActions: StateCreator<
           },
     }));
 
-    calculateAndStoreCountryPoints(stage, votes, set);
+    storeCountryPoints(stage, votes, set);
   },
 
   setManualShareTotalsForStage: (

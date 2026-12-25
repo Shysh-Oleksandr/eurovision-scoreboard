@@ -27,10 +27,17 @@ export interface PickerItem {
   color?: string;
   /** Built-in themes: a small copy of the background. */
   thumbnailUrl?: string;
+  /** Quick select: a quiet line under the name (a season's progress). */
+  caption?: string;
 }
 
-/** Quick select first, then the series. */
-export type PickerTab = ContestType | 'pinned';
+/** Quick select first, then the series, then the national finals (contests only). */
+export type PickerTab = ContestType | 'pinned' | 'finals';
+
+/** The value a national final carries in the contest picker (`nf:<id>`). */
+export const NATIONAL_FINAL_PREFIX = 'nf:';
+/** A season in the quick select (seasons sit beside saved contests). */
+export const SEASON_PREFIX = 'season:';
 
 const seriesIndex = (item: PickerItem) =>
   item.series ? PICKER_SERIES.indexOf(item.series) : -1;
@@ -92,10 +99,13 @@ export const getTabItems = (
   tab: PickerTab,
   pinned: readonly PickerItem[],
   editions: readonly PickerItem[],
-): PickerItem[] =>
-  tab === 'pinned'
-    ? [...pinned]
-    : sortNewestFirst(editions.filter((item) => item.series === tab));
+): PickerItem[] => {
+  if (tab === 'pinned') return [...pinned];
+  // The national finals tab draws its own list.
+  if (tab === 'finals') return [];
+
+  return sortNewestFirst(editions.filter((item) => item.series === tab));
+};
 
 /**
  * The tab the picker opens on: the one holding `value` (Quick select before

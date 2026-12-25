@@ -6,6 +6,7 @@ import {
   getQualifierTargetStageId,
   getTotalQualifiersAmount,
   groupQualifiersBySection,
+  namedFinalTarget,
   qualifiesOnlyToGrandFinal,
   resolveTargetStageIdForRank,
   shouldShowQualifierTargetLabels,
@@ -232,6 +233,35 @@ describe('qualifierTargetResolution', () => {
         ['a', 'b'],
         ['c', 'd', 'e'],
       ]);
+    });
+  });
+
+  describe('namedFinalTarget', () => {
+    const stages = [
+      { id: 'WC', name: 'Online wildcard' },
+      { id: 'F', name: 'Final' },
+      { id: 'GF', name: 'Grand Final' },
+    ] as EventStage[];
+
+    it("names a national final's own final", () => {
+      expect(
+        namedFinalTarget([{ targetStageId: 'F', amount: 1 }], stages),
+      ).toBe('Final');
+    });
+
+    it("leaves Eurovision's Grand Final and several targets alone", () => {
+      expect(
+        namedFinalTarget([{ targetStageId: 'gf', amount: 10 }], stages),
+      ).toBeNull();
+      expect(
+        namedFinalTarget(
+          [
+            { targetStageId: 'F', amount: 1 },
+            { targetStageId: 'WC', amount: 1 },
+          ],
+          stages,
+        ),
+      ).toBeNull();
     });
   });
 });

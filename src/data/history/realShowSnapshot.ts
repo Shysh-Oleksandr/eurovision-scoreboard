@@ -87,7 +87,8 @@ export const whatIfOptions = (history: EditionHistory) => {
 /**
  * How the replay shows a round. The 2004–2008 finals had no juries, but each
  * country still read out one 12-point ballot, which the app shows as
- * COMBINED: one ballot per country, spokesperson by spokesperson.
+ * COMBINED with every voter on the televote: one ballot per country,
+ * spokesperson by spokesperson, all televote (`isTelevoteByBallot`).
  */
 export const replayVotingMode = (round: HistoryRound): StageVotingMode =>
   round.stage === StageId.GF &&
@@ -168,14 +169,32 @@ export const replayVoters = (round: HistoryRound, lineup: BaseCountry[]) => {
 };
 
 /**
+ * A final shown as COMBINED that only had a televote (2004–2008): each
+ * country's televote is its whole ballot (docs/combined-voting.md).
+ */
+const isTelevoteByBallot = (round: HistoryRound, votingMode: StageVotingMode) =>
+  votingMode === StageVotingMode.COMBINED &&
+  !!round.ballots.televote &&
+  !round.ballots.jury;
+
+/**
  * Who votes in which channel, when the round has both. So far only the Rest
  * of the World differs (televote only), which is the app's default anyway:
- * only what differs from the defaults is kept (`normalizeVoterChannels`).
+ * only what differs from the defaults is kept (`normalizeVoterChannels`). A
+ * televote-only final shown as COMBINED has every voter on the televote.
  */
 const replayVoterChannels = (
   round: HistoryRound,
   voters: string[],
+  votingMode: StageVotingMode,
 ): VoterChannels | undefined => {
+  if (isTelevoteByBallot(round, votingMode)) {
+    return normalizeVoterChannels(
+      voters.map((code) => ({ code } as VotingCountry)),
+      Object.fromEntries(voters.map((code) => [code, 'televote' as const])),
+    );
+  }
+
   if (!round.ballots.jury || !round.ballots.televote) return undefined;
 
   const jury = new Set(Object.keys(round.ballots.jury));
@@ -206,34 +225,54 @@ const replayBallots = (
   const votes = historyStageVotes(round, pointsSystem);
   const compact: Partial<CompactStageVotes> = {};
 
-  (Object.keys(votes) as (keyof CompactStageVotes)[]).forEach((channel) => {
-    const byVoter = votes[channel] ?? {};
-    // A final without juries goes in the combined channel (replayVotingMode).
-    const target =
-      channel === 'televote' && votingMode === StageVotingMode.COMBINED
-        ? 'combined'
-        : channel;
+  (['jury', 'televote', 'combined'] as const).forEach((channel) => {
+    if (!votes[channel]) return;
 
-    compact[target] = Object.fromEntries(
-      Object.entries(byVoter).map(([voter, ballot]) => [
+    compact[channel] = Object.fromEntries(
+      Object.entries(votes[channel] ?? {}).map(([voter, ballot]) => [
         voter,
         ballot.map((vote) => [vote.countryCode, vote.pointsId]),
       ]),
     );
   });
 
+  // A final without juries shown as COMBINED: each country's televote is
+  // its televote half and its whole ballot, so the stats call it televote.
+  if (isTelevoteByBallot(round, votingMode)) {
+    compact.combined = compact.televote;
+    compact.fromHalves = true;
+  }
+
   return compact;
 };
+
+/**
+ * How a real combined round joined each country's jury and televote: points
+ * added up to 2012, ranks added from 2013 (docs/combined-voting.md). Only
+ * points added is stored; a missing `combineBy` means ranks added.
+ */
+export const replayCombineBy = (
+  year: number,
+  round: HistoryRound,
+  votingMode: StageVotingMode,
+): { combineBy?: 'points' } =>
+  votingMode === StageVotingMode.COMBINED &&
+  round.votingMode === StageVotingMode.COMBINED &&
+  year <= 2012
+    ? { combineBy: 'points' }
+    : {};
 
 /** One round as a snapshot stage, with how it's voted and its ballots. */
 const replayStage = (
   round: HistoryRound,
   {
+    year,
     order,
     votingMode,
     lineup,
     isSingleSemi,
   }: {
+    year: number;
     order: number;
     votingMode: StageVotingMode;
     lineup: BaseCountry[];
@@ -241,7 +280,7 @@ const replayStage = (
   },
 ) => {
   const voters = replayVoters(round, lineup);
-  const voterChannels = replayVoterChannels(round, voters);
+  const voterChannels = replayVoterChannels(round, voters, votingMode);
 
   return {
     id: round.stage,
@@ -253,6 +292,7 @@ const replayStage = (
         : SEMI_NAMES[round.stage] ?? round.stage,
     order,
     votingMode,
+    ...replayCombineBy(year, round, votingMode),
     ...(round.stage === StageId.GF
       ? {}
       : {
@@ -307,6 +347,7 @@ export const buildRealShowSnapshot = ({
 
   const setupStages = setupRounds.map((round, order) =>
     replayStage(round, {
+      year: history.year,
       order,
       votingMode: replayVotingMode(round),
       lineup,
@@ -315,6 +356,7 @@ export const buildRealShowSnapshot = ({
   );
   const shownStages = shownRounds.map((round, order) =>
     replayStage(round, {
+      year: history.year,
       order,
       votingMode: isWhatIf(whatIf)
         ? whatIfVotingMode(round, whatIf)
@@ -335,6 +377,8 @@ export const buildRealShowSnapshot = ({
       allowMultiplePointsToSameEntry: false,
       stages: setupStages,
       ...(Object.keys(entryOverrides).length > 0 ? { entryOverrides } : {}),
+      // Its votes are the real ones: loading it sets `holdsRealShowVotes`.
+      realShow: true,
     },
     simulation: {
       pointsSystem,

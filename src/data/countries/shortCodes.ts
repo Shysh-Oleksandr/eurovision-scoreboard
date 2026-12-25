@@ -1,3 +1,6 @@
+import type { Juror } from '@/models';
+import { isJurorCode, jurorCodes } from '@/state/jurors';
+
 /**
  * Sports-style three-letter codes (the Olympics' IOC codes, the football
  * ones where there is none: England, Scotland, Wales, Northern Ireland,
@@ -328,6 +331,20 @@ export const getShortCodes = (
   const codes: Record<string, string> = {};
   const taken = new Set<string>();
   const unknown: { code: string; name: string }[] = [];
+
+  // Jurors (docs/jurors.md) are coded by their initials, unique among the
+  // list's jurors ("J1", "AS", "AS2"), never by the name's first letters.
+  const jurors = countries.filter((country) => isJurorCode(country.code));
+
+  jurorCodes(
+    jurors.map((juror) => ({
+      code: juror.code as Juror['code'],
+      name: juror.name,
+    })),
+  ).forEach((jurorCode, code) => {
+    codes[code] = jurorCode;
+    taken.add(jurorCode);
+  });
 
   countries.forEach((country) => {
     if (country.code in codes) return;

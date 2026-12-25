@@ -13,6 +13,7 @@ import PickerMark from './PickerMark';
 
 import { PinIcon } from '@/assets/icons/PinIcon';
 import SegmentedTabs from '@/components/common/SegmentedTabs';
+import { QueryNotice } from '@/components/offline/OfflineNotice';
 import { CONTEST_TYPE_TAB_NAMES } from '@/data/contestTypes';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 
@@ -85,6 +86,8 @@ type PickerBodyProps = {
   value: string;
   query: string;
   results: PickerItem[];
+  /** More results may still come: don't say nothing matches yet. */
+  resultsLoading?: boolean;
   latest: PickerItem[];
   tabs: PickerTab[];
   tab?: PickerTab;
@@ -94,6 +97,8 @@ type PickerBodyProps = {
   onPick: (item: PickerItem) => void;
   /** The heading that names the picker ("Contest"). */
   labelledBy: string;
+  /** The contest picker's National finals tab: its name and content. */
+  finalsTab?: { label: string; content: React.ReactNode };
 };
 
 /**
@@ -109,6 +114,7 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
       value,
       query,
       results,
+      resultsLoading = false,
       latest,
       tabs,
       tab,
@@ -117,6 +123,7 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
       editions,
       onPick,
       labelledBy,
+      finalsTab,
     },
     ref,
   ) => {
@@ -203,6 +210,12 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
                 ),
               )}
             </div>
+          ) : resultsLoading ? (
+            <QueryNotice
+              view="loading"
+              onRetry={() => undefined}
+              className="py-8"
+            />
           ) : (
             <p className="px-2.5 py-5 text-[14px] leading-normal text-white/70">
               {t('setup.eventSetupModal.picker.noResults', {
@@ -298,7 +311,11 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
                 tabs={tabs.map((id) => ({
                   value: id,
                   label:
-                    id === 'pinned' ? (
+                    id === 'finals' ? (
+                      <span className="dp-pick-tab-text block truncate">
+                        {finalsTab?.label}
+                      </span>
+                    ) : id === 'pinned' ? (
                       <span className="flex min-w-0 items-center justify-center gap-1.5">
                         <PinIcon className="size-[15px] flex-none" />
                         <span className="dp-pick-tab-text dp-pick-quick-text truncate">
@@ -331,14 +348,16 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
               className="-mx-0.5 mt-2 overflow-y-auto overscroll-contain p-0.5"
               style={{ height: height + RING_ROOM * 2 }}
             >
-              {tab === 'pinned' ? (
+              {tab === 'finals' ? (
+                finalsTab?.content
+              ) : tab === 'pinned' ? (
                 <div
                   role="listbox"
                   aria-labelledby={tabId(tab)}
                   onKeyDown={(e) => moveFocus(e, 1)}
                   className="dp-pick-options flex flex-col gap-0.5"
                 >
-                  {tabItems.map((item) => row(item, tabEntry))}
+                  {tabItems.map((item) => row(item, tabEntry, item.caption))}
                 </div>
               ) : (
                 <div

@@ -12,6 +12,7 @@ import {
 import { CATEGORY_ORDER } from '@/components/setup/constants';
 import { getQualifiersBreakdown } from '@/components/setup/utils/getQualifiersBreakdown';
 import { BaseCountry, CountryAssignmentGroup, EventStage } from '@/models';
+import { useOpenNationalFinalCountry } from '@/seasons/seasonStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import type { CustomEntryGroup } from '@/types/customEntry';
 
@@ -115,6 +116,8 @@ export const useLineupModel = ({
   const customCountries = useCountriesStore((state) => state.customCountries);
   const entryOverrides = useCountriesStore((state) => state.entryOverrides);
   const getAllCountries = useCountriesStore((state) => state.getAllCountries);
+  // A national final's own entries are listed even before it has any.
+  const inNationalFinal = useOpenNationalFinalCountry() !== null;
   const stable = useStableLists();
 
   const byCode = useMemo(
@@ -171,6 +174,7 @@ export const useLineupModel = ({
     const buckets = new Map<string, string[]>();
 
     buckets.set(CUSTOM_CATEGORY, []);
+    if (inNationalFinal) buckets.set(IMPORTED_CATEGORY, []);
 
     for (const country of notParticipatingCountries) {
       const category = poolCategoryOf(country);
@@ -187,6 +191,7 @@ export const useLineupModel = ({
       .filter(
         (category) =>
           category !== IMPORTED_CATEGORY ||
+          inNationalFinal ||
           buckets.get(IMPORTED_CATEGORY)!.length > 0,
       )
       .sort((a, b) => {
@@ -243,7 +248,13 @@ export const useLineupModel = ({
       return entry;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notParticipatingCountries, customEntryGroups, isSignedIn, byCode]);
+  }, [
+    notParticipatingCountries,
+    customEntryGroups,
+    isSignedIn,
+    byCode,
+    inNationalFinal,
+  ]);
 
   const moveTargets = useMemo<MoveTarget[]>(
     () => [

@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import type { VotingCountryColors } from '../utils/votingCountryColors';
+
 type Props = {
   isJuryVoting: boolean;
   /** Holding points from the current jury: the total takes the "received" colours. */
@@ -7,6 +9,8 @@ type Props = {
   isCountryVotingFinished: boolean;
   isActive: boolean;
   isUnqualified: boolean;
+  /** The jury's voting country: its total in the voting colours. */
+  votingColors?: VotingCountryColors | null;
 };
 
 export const useCountryItemColors = ({
@@ -15,10 +19,12 @@ export const useCountryItemColors = ({
   isCountryVotingFinished,
   isActive,
   isUnqualified,
+  votingColors = null,
 }: Props) => {
   const pointsBgClass = useMemo(() => {
     if (isUnqualified)
       return 'bg-countryItem-unqualifiedPointsBg text-countryItem-unqualifiedPointsBg';
+    if (votingColors) return votingColors.pointsBg;
     if (isJuryVoting)
       return hasReceivedPoints
         ? 'bg-countryItem-juryReceivedPointsBg text-countryItem-juryReceivedPointsBg'
@@ -30,6 +36,7 @@ export const useCountryItemColors = ({
 
     return 'bg-countryItem-televoteUnfinishedPointsBg text-countryItem-televoteUnfinishedPointsBg';
   }, [
+    votingColors,
     isUnqualified,
     isJuryVoting,
     hasReceivedPoints,
@@ -39,6 +46,7 @@ export const useCountryItemColors = ({
 
   const pointsTextClass = useMemo(() => {
     if (isUnqualified) return 'text-countryItem-unqualifiedPointsText';
+    if (votingColors) return votingColors.pointsText;
     if (isJuryVoting)
       return hasReceivedPoints
         ? 'text-countryItem-juryReceivedPointsText'
@@ -49,6 +57,7 @@ export const useCountryItemColors = ({
 
     return 'text-countryItem-televoteUnfinishedPointsText';
   }, [
+    votingColors,
     isUnqualified,
     isJuryVoting,
     hasReceivedPoints,

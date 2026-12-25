@@ -11,6 +11,7 @@ import React, {
 
 import Modal from '../../common/Modal/Modal';
 
+import { votersToKeepInSetup } from './defaultStageVoters';
 import {
   PostSetupFormContext,
   usePostSetupStageForm,
@@ -27,23 +28,37 @@ import StageSetupHeader from './StageSetupHeader';
 import { VoterChannelsErrorBar } from './VoterChannelsErrorBar';
 import VotersTab from './voters/VotersTab';
 
+import { useJurorsOffered } from '@/components/jurors/useJurorsOffered';
 import { PointsSystemController } from '@/components/settings/pointsSystem/useGlobalPointsSystemController';
 import { OddsController } from '@/components/settings/useGlobalOddsController';
 import ShareResultsModal from '@/components/simulation/share/ShareResultsModal';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
-import { EventStage, StageOverrides, StageVotingMode } from '@/models';
+import {
+  CombineBy,
+  EventStage,
+  JuryAnnouncement,
+  StageOverrides,
+  StageVotingMode,
+} from '@/models';
 import { useShortcut } from '@/shortcuts/registry';
 import { useCountriesStore } from '@/state/countriesStore';
 import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
+import type { QuickResultScope } from '@/state/quickResultStore';
+import { stageCombineBy } from '@/state/scoreboard/combinedBallot';
 import { createCountriesComparator } from '@/state/scoreboard/helpers';
+import { rederiveCombinedVotes } from '@/state/scoreboard/predefinitionActions';
+import { getQualifiersAmount } from '@/state/scoreboard/qualifiersAmount';
 import {
   filterVotersByChannel,
   normalizeVoterChannels,
 } from '@/state/scoreboard/voterChannels';
+import { applyWithdrawalsToOrder } from '@/state/scoreboard/withdrawal';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { getWithdrawableStagesOnBoard } from '@/state/withdrawEntryOnBoard';
+import { openWithdraw } from '@/state/withdrawStore';
 
 const TABS = ['runningOrder', 'voters', 'odds', 'general'] as const;
 
@@ -55,6 +70,8 @@ interface PostSetupModalProps {
   stage: EventStage;
   onLoaded?: () => void;
   onSave: () => void;
+  /** Saves the setup like Start, then gives the stage's (or every stage's) result at once. */
+  onQuickResult?: (scope: QuickResultScope) => void;
 }
 
 /**
@@ -70,6 +87,7 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
   stage,
   onLoaded,
   onSave,
+  onQuickResult,
 }) => {
   const t = useTranslations('setup.eventStageModal');
   const tSetup = useTranslations('setup.stageSetup');
@@ -93,14 +111,29 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
   const [localVotingMode, setLocalVotingMode] = useState<StageVotingMode>(
     stage.votingMode,
   );
+  const [localCombineBy, setLocalCombineBy] = useState<CombineBy>(
+    stageCombineBy(stage),
+  );
   const [localEnablePredefined, setLocalEnablePredefined] = useState<
     boolean | undefined
   >(stage.overrides?.enablePredefinedVotes);
+  const [localPickQualifiers, setLocalPickQualifiers] = useState<
+    boolean | undefined
+  >(stage.overrides?.pickQualifiers);
+  const [localJuryAnnouncement, setLocalJuryAnnouncement] =
+    useState<JuryAnnouncement>(stage.overrides?.juryAnnouncement ?? 'each');
+  const juryAnnouncementOffered = useJurorsOffered();
+  const juryScaleRevealOn = useGeneralStore(
+    (state) => state.settings.enableJuryScaleReveal,
+  );
 
   useEffect(() => {
     if (!isOpen) return;
     setLocalVotingMode(stage.votingMode);
+    setLocalCombineBy(stageCombineBy(stage));
     setLocalEnablePredefined(stage.overrides?.enablePredefinedVotes);
+    setLocalPickQualifiers(stage.overrides?.pickQualifiers);
+    setLocalJuryAnnouncement(stage.overrides?.juryAnnouncement ?? 'each');
   }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const configuredEventStages = useCountriesStore(
@@ -116,19 +149,53 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
   const globalEnablePredefined = useGeneralStore(
     (state) => state.settings.enablePredefinedVotes,
   );
+  const globalPickQualifiers = useGeneralStore(
+    (state) => state.settings.isPickQualifiersMode,
+  );
+  // Only a stage that sends entries on can have its qualifiers picked.
+  const canPickQualifiers = getQualifiersAmount(stage.qualifiesTo) > 0;
 
   const configuredStage = useMemo(
     () => configuredEventStages.find((s) => s.id === stage.id),
     [configuredEventStages, stage.id],
   );
 
+  // Entries withdrawn from this stage (docs/withdrawals.md): the saved order
+  // shows their replacements in their slots.
+  const { withdrawals } = stage;
+  const savedRunningOrder = useMemo(
+    () => applyWithdrawalsToOrder(configuredStage?.runningOrder, withdrawals),
+    [configuredStage?.runningOrder, withdrawals],
+  );
+  const replacements = useMemo(
+    () =>
+      Object.fromEntries(
+        (withdrawals ?? []).flatMap((w) =>
+          w.replacedBy ? [[w.code, w.replacedBy]] : [],
+        ),
+      ),
+    [withdrawals],
+  );
+
   const ro = useRunningOrder({
     isOpen,
     stageId: stage.id,
     stageCountries: stage.countries,
-    savedRunningOrder: configuredStage?.runningOrder,
+    savedRunningOrder,
     savedFirstHalfSize: configuredStage?.firstHalfSize,
+    replacements,
   });
+
+  // Withdraw or disqualify, for the stage coming next in a running show
+  // (not the first stage's setup: its line-up is the setup's).
+  const currentSetupStageType = useCountriesStore(
+    (state) => state.currentSetupStageType,
+  );
+  const canWithdraw = useScoreboardStore(
+    (state) =>
+      currentSetupStageType === 'next' &&
+      getWithdrawableStagesOnBoard(state).some((s) => s.id === stage.id),
+  );
   const { orderedCodes, orderedCountries, firstHalfSize } = ro;
 
   const form = usePostSetupStageForm({
@@ -190,7 +257,9 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
       voters.map((voter) => voter.code),
       normalizeVoterChannels(voters, form.getVoterChannels()) ?? null,
       localVotingMode,
+      localVotingMode === StageVotingMode.COMBINED ? localCombineBy : null,
       localEnablePredefined ?? null,
+      localPickQualifiers ?? null,
       getOverride() ?? null,
       getOddsOverride() ?? null,
     ]);
@@ -271,115 +340,181 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
     setLocalVotingMode(mode);
   };
 
+  const changeCombineBy = (value: CombineBy) => {
+    touch();
+    setLocalCombineBy(value);
+  };
+
   // ----- start -----
 
-  const handleSave = useCallback(() => {
-    const votingCountries = form.getVotingCountries();
-    const voterChannels = normalizeVoterChannels(
-      votingCountries,
-      form.getVoterChannels(),
+  // Start and Quick result both save the drafts first, then go on.
+  const commitAndThen = useCallback(
+    (proceed: () => void) => {
+      const votingCountries = form.getVotingCountries();
+      const voterChannels = normalizeVoterChannels(
+        votingCountries,
+        form.getVoterChannels(),
+      );
+      const data = { votingCountries, voterChannels };
+
+      if (votingCountries.length === 0) {
+        toast.error(t('pleaseSelectAtLeastOneVotingCountry'));
+
+        return;
+      }
+
+      // Start is disabled while the error bar is up; this guards the ⌘S path.
+      if (channelError) {
+        toast.error(
+          tSetup(channelError === 'jury' ? 'noJuryVoter' : 'noTelevoteVoter'),
+        );
+
+        return;
+      }
+
+      onClose();
+
+      setTimeout(() => {
+        const runningOrder = orderedCodes;
+        const pointsOverride = getOverride();
+        const oddsOverride = getOddsOverride();
+
+        const enablePredefinedOverride =
+          localEnablePredefined !== undefined &&
+          localEnablePredefined !== globalEnablePredefined
+            ? localEnablePredefined
+            : undefined;
+
+        const buildOverrides = (): StageOverrides | undefined => {
+          const result: StageOverrides = {};
+
+          if (pointsOverride) result.pointsSystem = pointsOverride;
+
+          if (enablePredefinedOverride !== undefined)
+            result.enablePredefinedVotes = enablePredefinedOverride;
+
+          // Kept as stored (a lineup's picked stage stays picked when
+          // Settings agree); the switch itself clears it back to Settings'.
+          if (localPickQualifiers !== undefined)
+            result.pickQualifiers = localPickQualifiers;
+
+          // All at once (docs/jurors.md); juror by juror is the default.
+          if (localJuryAnnouncement === 'together')
+            result.juryAnnouncement = 'together';
+
+          if (oddsOverride) result.odds = oddsOverride;
+
+          return Object.keys(result).length > 0 ? result : undefined;
+        };
+        const stageOverrides = buildOverrides();
+
+        const halves = firstHalfSize === null ? undefined : { firstHalfSize };
+        // Stored only on a combined stage, and only when not the default.
+        const combineBy =
+          localVotingMode === StageVotingMode.COMBINED &&
+          localCombineBy === 'points'
+            ? ('points' as const)
+            : undefined;
+        const updatedStages = configuredEventStages.map((s) =>
+          s.id === stage.id
+            ? {
+                ...s,
+                // The show gets the list; the setup keeps only one the user
+                // made (defaults follow next time's entries).
+                votingCountries: votersToKeepInSetup(
+                  { ...stage, runningOrder },
+                  data.votingCountries,
+                ),
+                voterChannels: data.voterChannels,
+                runningOrder,
+                firstHalfSize: halves?.firstHalfSize,
+                votingMode: localVotingMode,
+                combineBy,
+                overrides: stageOverrides,
+              }
+            : s,
+        );
+        const updatedEventStages = eventStages.map((s) =>
+          s.id === stage.id
+            ? {
+                ...s,
+                votingCountries: data.votingCountries,
+                voterChannels: data.voterChannels,
+                runningOrder,
+                firstHalfSize: halves?.firstHalfSize,
+                votingMode: localVotingMode,
+                combineBy,
+                isJuryVoting: localVotingMode !== StageVotingMode.TELEVOTE_ONLY,
+                countries: s.countries
+                  .slice()
+                  .sort(createCountriesComparator(runningOrder)),
+                overrides: stageOverrides,
+              }
+            : s,
+        );
+
+        setConfiguredEventStages(updatedStages);
+        setEventStages(updatedEventStages);
+
+        // A new method recomputes ballots already worked out from halves
+        // (a replay's saved votes, hand-set ones): nothing is redrawn.
+        const boardStage = updatedEventStages.find((s) => s.id === stage.id);
+        const board = useScoreboardStore.getState();
+        const stageVotes = board.predefinedVotes[stage.id];
+
+        if (
+          boardStage &&
+          stageVotes &&
+          stageCombineBy(boardStage) !== stageCombineBy(stage)
+        ) {
+          const rederived = rederiveCombinedVotes(boardStage, stageVotes);
+
+          if (rederived !== stageVotes) {
+            board.setPredefinedVotesForStage(boardStage, rederived);
+          }
+        }
+
+        proceed();
+      }, 300);
+    },
+    [
+      t,
+      tSetup,
+      form,
+      channelError,
+      onClose,
+      orderedCodes,
+      firstHalfSize,
+      getOverride,
+      getOddsOverride,
+      localEnablePredefined,
+      globalEnablePredefined,
+      localPickQualifiers,
+      localJuryAnnouncement,
+      configuredEventStages,
+      eventStages,
+      setConfiguredEventStages,
+      setEventStages,
+      stage,
+      localVotingMode,
+      localCombineBy,
+    ],
+  );
+
+  const handleSave = useCallback(
+    () => commitAndThen(onSave),
+    [commitAndThen, onSave],
+  );
+
+  // The stage that follows this one in the show, if any.
+  const nextStageName = useMemo(() => {
+    const ordered = [...configuredEventStages].sort(
+      (a, b) => (a.order ?? 0) - (b.order ?? 0),
     );
-    const data = { votingCountries, voterChannels };
+    const index = ordered.findIndex((s) => s.id === stage.id);
 
-    if (votingCountries.length === 0) {
-      toast.error(t('pleaseSelectAtLeastOneVotingCountry'));
-
-      return;
-    }
-
-    // Start is disabled while the error bar is up; this guards the ⌘S path.
-    if (channelError) {
-      toast.error(
-        tSetup(channelError === 'jury' ? 'noJuryVoter' : 'noTelevoteVoter'),
-      );
-
-      return;
-    }
-
-    onClose();
-
-    setTimeout(() => {
-      const runningOrder = orderedCodes;
-      const pointsOverride = getOverride();
-      const oddsOverride = getOddsOverride();
-
-      const enablePredefinedOverride =
-        localEnablePredefined !== undefined &&
-        localEnablePredefined !== globalEnablePredefined
-          ? localEnablePredefined
-          : undefined;
-
-      const buildOverrides = (): StageOverrides | undefined => {
-        const result: StageOverrides = {};
-
-        if (pointsOverride) result.pointsSystem = pointsOverride;
-
-        if (enablePredefinedOverride !== undefined)
-          result.enablePredefinedVotes = enablePredefinedOverride;
-
-        if (oddsOverride) result.odds = oddsOverride;
-
-        return Object.keys(result).length > 0 ? result : undefined;
-      };
-      const stageOverrides = buildOverrides();
-
-      const halves = firstHalfSize === null ? undefined : { firstHalfSize };
-      const updatedStages = configuredEventStages.map((s) =>
-        s.id === stage.id
-          ? {
-              ...s,
-              votingCountries: data.votingCountries,
-              voterChannels: data.voterChannels,
-              runningOrder,
-              firstHalfSize: halves?.firstHalfSize,
-              votingMode: localVotingMode,
-              overrides: stageOverrides,
-            }
-          : s,
-      );
-      const updatedEventStages = eventStages.map((s) =>
-        s.id === stage.id
-          ? {
-              ...s,
-              votingCountries: data.votingCountries,
-              voterChannels: data.voterChannels,
-              runningOrder,
-              firstHalfSize: halves?.firstHalfSize,
-              votingMode: localVotingMode,
-              isJuryVoting: localVotingMode !== StageVotingMode.TELEVOTE_ONLY,
-              countries: s.countries
-                .slice()
-                .sort(createCountriesComparator(runningOrder)),
-              overrides: stageOverrides,
-            }
-          : s,
-      );
-
-      setConfiguredEventStages(updatedStages);
-      setEventStages(updatedEventStages);
-
-      onSave();
-    }, 300);
-  }, [
-    t,
-    tSetup,
-    form,
-    channelError,
-    onClose,
-    orderedCodes,
-    firstHalfSize,
-    getOverride,
-    getOddsOverride,
-    localEnablePredefined,
-    globalEnablePredefined,
-    configuredEventStages,
-    eventStages,
-    setConfiguredEventStages,
-    setEventStages,
-    onSave,
-    stage.id,
-    localVotingMode,
-  ]);
+    return index === -1 ? undefined : ordered[index + 1]?.name;
+  }, [configuredEventStages, stage.id]);
 
   useEffectOnce(onLoaded);
 
@@ -427,6 +562,11 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
                 onTouch={touch}
                 onShare={() => setIsShareModalOpen(true)}
                 onEditSongs={() => openEntrySongsEditor({ stageId: stage.id })}
+                onWithdraw={
+                  canWithdraw
+                    ? () => openWithdraw({ stageId: stage.id })
+                    : undefined
+                }
               />
             </div>
           </div>
@@ -469,12 +609,31 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
                 }}
                 votingMode={localVotingMode}
                 onVotingModeChange={changeVotingMode}
+                combineBy={localCombineBy}
+                onCombineByChange={changeCombineBy}
                 enablePredefinedVotes={localEnablePredefined}
                 globalEnablePredefinedVotes={globalEnablePredefined}
                 onEnablePredefinedVotesChange={(value) => {
                   touch();
                   setLocalEnablePredefined(value);
                 }}
+                canPickQualifiers={canPickQualifiers}
+                pickQualifiers={localPickQualifiers}
+                globalPickQualifiers={globalPickQualifiers}
+                onPickQualifiersChange={(value) => {
+                  touch();
+                  setLocalPickQualifiers(value);
+                }}
+                canChooseJuryAnnouncement={
+                  juryAnnouncementOffered ||
+                  localJuryAnnouncement === 'together'
+                }
+                juryAnnouncement={localJuryAnnouncement}
+                onJuryAnnouncementChange={(value) => {
+                  touch();
+                  setLocalJuryAnnouncement(value);
+                }}
+                juryScaleRevealOn={juryScaleRevealOn}
               />
             </div>
           </div>
@@ -530,6 +689,11 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
             onCancel={requestClose}
             onStart={handleSave}
             startDisabled={!!channelError}
+            onQuickResult={
+              onQuickResult &&
+              ((scope) => commitAndThen(() => onQuickResult(scope)))
+            }
+            nextStageName={nextStageName}
           />
         </>
       }

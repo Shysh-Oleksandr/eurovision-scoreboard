@@ -183,6 +183,9 @@ export const DEFAULT_ELEMENT_NAMES: Record<ElementType, string> = {
   branding: 'Branding',
   draw: 'Draw',
   participants: 'Participants',
+  yearStrip: 'Year strip',
+  meetings: 'Meetings',
+  recordList: 'Records',
   stack: 'Stack',
 };
 

@@ -1,0 +1,78 @@
+{
+  "series": "esc",
+  "year": 1966,
+  "host": "LU",
+  "city": "Luxembourg",
+  "arena": "Grand Auditorium de RTL, Villa Louvigny",
+  "date": "1966-03-05",
+  "entries": [
+    {"id":"1966-AT","code":"AT","artist":"Udo Jürgens","song":"Merci Chérie","languages":["de"],"video":"py7osl51W8A"},
+    {"id":"1966-BE","code":"BE","artist":"Tonia","song":"Un peu de poivre, un peu de sel","languages":["fr"],"video":"_eO73QFd5OY"},
+    {"id":"1966-CH","code":"CH","artist":"Madeleine Pascal","song":"Ne vois-tu pas ?","languages":["fr"],"video":"hs4xAH_yAiI"},
+    {"id":"1966-DE","code":"DE","artist":"Margot Eskens","song":"Die Zeiger der Uhr","languages":["de"],"video":"4H1vm10LRNw"},
+    {"id":"1966-DK","code":"DK","artist":"Ulla Pia","song":"Stop, mens legen er go'","languages":["da"],"video":"XrR8OkoX4y0"},
+    {"id":"1966-ES","code":"ES","artist":"Raphael","song":"Yo soy aquél","languages":["es"],"video":"EqmbC813p0w"},
+    {"id":"1966-FI","code":"FI","artist":"Ann-Christine Nyström","song":"Playboy","languages":["fi"],"video":"w8Uz9f0sLdc"},
+    {"id":"1966-FR","code":"FR","artist":"Dominique Walter","song":"Chez nous","languages":["fr"],"video":"HkDpDiTez8I"},
+    {"id":"1966-GB","code":"GB","artist":"Kenneth McKellar","song":"A Man Without Love","languages":["en"],"video":"ZGmmW6RFz0E"},
+    {"id":"1966-IE","code":"IE","artist":"Dickie Rock","song":"Come Back to Stay","languages":["en"],"video":"-G2-nTW6QxM"},
+    {"id":"1966-IT","code":"IT","artist":"Domenico Modugno","song":"Dio, come ti amo","languages":["it"],"video":"AFBB52CRaQE"},
+    {"id":"1966-LU","code":"LU","artist":"Michèle Torr","song":"Ce soir je t'attendais","languages":["fr"],"video":"4syW1DjPiOA"},
+    {"id":"1966-MC","code":"MC","artist":"Tereza","song":"Bien plus fort","languages":["fr"],"video":"n0EoZQiH7ro"},
+    {"id":"1966-NL","code":"NL","artist":"Milly Scott","song":"Fernando en Philippo","languages":["nl"],"video":"2TvG-AWdk-g"},
+    {"id":"1966-NO","code":"NO","artist":"Åse Kleveland","song":"Intet er nytt under solen","languages":["no"],"video":"tsEARycMg_8"},
+    {"id":"1966-PT","code":"PT","artist":"Madalena Iglésias","song":"Ele e ela","languages":["pt"],"video":"Gkm1C6PdnJc"},
+    {"id":"1966-SE","code":"SE","artist":"Lill Lindfors & Svante Thuresson","song":"Nygammal vals","languages":["sv"],"video":"hPfg829wkC0"},
+    {"id":"1966-YU","code":"YU","artist":"Berta Ambrož","song":"Brez besed","languages":["sl"],"video":"qXjTSWUHY0c"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1966-03-05",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1966-DE","running":1,"place":10,"points":7},
+        {"id":"1966-DK","running":2,"place":14,"points":4},
+        {"id":"1966-BE","running":3,"place":4,"points":14},
+        {"id":"1966-LU","running":4,"place":10,"points":7},
+        {"id":"1966-YU","running":5,"place":7,"points":9},
+        {"id":"1966-NO","running":6,"place":3,"points":15},
+        {"id":"1966-FI","running":7,"place":10,"points":7},
+        {"id":"1966-PT","running":8,"place":13,"points":6},
+        {"id":"1966-AT","running":9,"place":1,"points":31},
+        {"id":"1966-SE","running":10,"place":2,"points":16},
+        {"id":"1966-ES","running":11,"place":7,"points":9},
+        {"id":"1966-CH","running":12,"place":6,"points":12},
+        {"id":"1966-MC","running":13,"place":17,"points":0},
+        {"id":"1966-IT","running":14,"place":17,"points":0},
+        {"id":"1966-FR","running":15,"place":16,"points":1},
+        {"id":"1966-NL","running":16,"place":15,"points":2},
+        {"id":"1966-IE","running":17,"place":4,"points":14},
+        {"id":"1966-GB","running":18,"place":9,"points":8}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"CH":5,"NO":3,"LU":1},
+          "BE": {"AT":5,"IE":3,"DE":1},
+          "CH": {"DE":5,"AT":3,"SE":1},
+          "DE": {"BE":5,"YU":3,"NO":1},
+          "DK": {"SE":5,"FI":3,"PT":1},
+          "ES": {"PT":5,"NO":3,"AT":1},
+          "FI": {"SE":5,"DK":3,"YU":1},
+          "FR": {"IE":5,"AT":3,"LU":1},
+          "GB": {"YU":5,"ES":3,"NL":1},
+          "IE": {"GB":5,"CH":3,"NL":1},
+          "IT": {"NO":5,"AT":3,"DE":1},
+          "LU": {"AT":5,"GB":3,"CH":1},
+          "MC": {"AT":5,"CH":3,"FR":1},
+          "NL": {"BE":5,"IE":3,"FI":1},
+          "NO": {"SE":5,"FI":3,"DK":1},
+          "PT": {"ES":5,"BE":3,"AT":1},
+          "SE": {"LU":5,"NO":3,"BE":1},
+          "YU": {"AT":5,"IE":3,"ES":1}
+        }
+      }
+    }
+  ]
+}

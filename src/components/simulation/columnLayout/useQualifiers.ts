@@ -9,6 +9,7 @@ import { useQualifierSections } from '../qualification/useQualifierSections';
 import {
   getQualifierTargetStageNames,
   getTotalQualifiersAmount,
+  namedFinalTarget,
   qualifiesOnlyToGrandFinal,
 } from '@/helpers/qualifierTargetResolution';
 import { BaseCountry } from '@/models';
@@ -96,7 +97,11 @@ export const useQualifiers = () => {
       !showQualifierTargetStages ||
       qualifiesOnlyToGrandFinal(stage?.qualifiesTo, eventStages)
     ) {
-      return t.rich('qualifiedForTheGrandFinal', rich);
+      const named = namedFinalTarget(stage?.qualifiesTo, eventStages);
+
+      return named
+        ? t.rich('qualifiedForStage', { ...rich, stageName: named })
+        : t.rich('qualifiedForTheGrandFinal', rich);
     }
 
     if (names.length === 1) {

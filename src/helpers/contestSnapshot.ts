@@ -17,6 +17,8 @@ import {
   PointsItem,
   StageOverrides,
   StageVotingMode,
+  StageWithdrawal,
+  Juror,
   VotingCountry,
 } from '@/models';
 import {
@@ -30,15 +32,24 @@ import {
 } from '@/state/allocationDrawStore';
 import { CountryOdds, useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
+import {
+  cleanJurors,
+  isJurorCode,
+  normalizeJuror,
+  voterLookup,
+} from '@/state/jurors';
+import { normalizeCombinedVotes } from '@/state/scoreboard/combinedBallot';
 import { ensureScoreboardEngine } from '@/state/scoreboard/engineLoader';
 import { getWinnerCountry } from '@/state/scoreboard/helpers';
 import {
   buildStageTiebreak,
   createTiebreakComparator,
 } from '@/state/scoreboard/tiebreak';
+import type { StageVotes } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { Contest } from '@/types/contest';
 import type {
+  CompactStageVotes,
   ContestSnapshot,
   CompactVote,
   CountriesStateItem,
@@ -48,17 +59,93 @@ const DEFAULT_VOTING_MODE = 'JURY_AND_TELEVOTE';
 
 const hasVoterChannels = (stage: Pick<EventStage, 'voterChannels'>): boolean =>
   !!stage.voterChannels && Object.keys(stage.voterChannels).length > 0;
+
+/** A stage's `combineBy` as saved: on a combined stage, only when it isn't ranks added. */
+const combineByPayload = (
+  stage: Pick<EventStage, 'votingMode' | 'combineBy'>,
+): { combineBy?: 'points' } =>
+  stage.votingMode === StageVotingMode.COMBINED && stage.combineBy === 'points'
+    ? { combineBy: 'points' }
+    : {};
+
+/** A saved stage's `combineBy`: only points added is ever stored. */
+const readCombineBy = (saved: unknown): { combineBy?: 'points' } =>
+  (saved as { combineBy?: unknown } | undefined)?.combineBy === 'points'
+    ? { combineBy: 'points' }
+    : {};
+
+/** A stage's withdrawals for `simulation.stages` (docs/withdrawals.md), only when it has any. */
+const withdrawalsPayload = (stage: Pick<EventStage, 'withdrawals'>) =>
+  stage.withdrawals && stage.withdrawals.length > 0
+    ? { withdrawals: stage.withdrawals }
+    : {};
+
+/** The withdrawals a saved stage holds, keeping only well-formed ones. */
+const readWithdrawals = (
+  saved: unknown,
+): { withdrawals?: StageWithdrawal[] } => {
+  const list = (saved as { withdrawals?: unknown })?.withdrawals;
+
+  if (!Array.isArray(list)) return {};
+
+  const withdrawals = list
+    .filter(
+      (w): w is StageWithdrawal =>
+        !!w && typeof w === 'object' && typeof w.code === 'string',
+    )
+    .map(
+      (w): StageWithdrawal => ({
+        code: w.code,
+        label: w.label === 'disqualified' ? 'disqualified' : 'withdrawn',
+        ...(typeof w.fromStageId === 'string'
+          ? { fromStageId: w.fromStageId }
+          : {}),
+        ...(typeof w.replacedBy === 'string'
+          ? { replacedBy: w.replacedBy }
+          : {}),
+        votes: w.votes !== false,
+      }),
+    );
+
+  return withdrawals.length > 0 ? { withdrawals } : {};
+};
+
 const DEFAULT_ODDS = { juryOdds: 50, televoteOdds: 50 };
 const DEFAULT_RANDOMNESS_LEVEL = 50;
 const DEFAULT_POINTS_SPREAD = 50;
 
+/** A combined stage's halves as saved: the mark, and each half's rest as codes. */
+const encodeHalvesExtras = (stageVotes: Partial<StageVotes>) => {
+  if (!stageVotes.fromHalves) return {};
+
+  const rankingRest: CompactStageVotes['rankingRest'] = {};
+
+  for (const half of ['jury', 'televote'] as const) {
+    const byVoter = stageVotes.rankingRest?.[half];
+
+    if (byVoter) rankingRest[half] = { ...byVoter };
+  }
+
+  return {
+    fromHalves: true as const,
+    ...(Object.keys(rankingRest).length > 0 ? { rankingRest } : {}),
+  };
+};
+
 const encodePredefinedVotes = (
   predefinedVotes: Record<string, any>,
+  votingModeByStage?: Map<string, StageVotingMode>,
 ): Record<string, any> => {
   const out: Record<string, any> = {};
 
-  for (const [stageId, stageVotes] of Object.entries(predefinedVotes || {})) {
-    const encodedStage: any = {};
+  for (const [stageId, savedVotes] of Object.entries(predefinedVotes || {})) {
+    // A combined stage's halves are saved only when they made its ballots
+    // (ADR 0004); older unmarked ones are dropped here.
+    const stageVotes = normalizeCombinedVotes(
+      savedVotes as Partial<StageVotes>,
+      votingModeByStage?.get(stageId),
+    );
+    const encodedStage: any = stageVotes ? encodeHalvesExtras(stageVotes) : {};
 
     for (const source of ['jury', 'televote', 'combined'] as const) {
       const byVoter = (stageVotes as any)?.[source];
@@ -88,6 +175,8 @@ const decodePredefinedVotes = (
     string,
     { juryById: Map<number, PointsItem>; televoteById: Map<number, PointsItem> }
   >,
+  /** Combined stages give both halves the main (jury) points system. */
+  combinedStageIds?: ReadonlySet<string>,
 ) => {
   const globalJuryById = new Map(juryPointsSystem.map((p) => [p.id, p]));
   const globalTelevoteById = new Map(
@@ -98,7 +187,9 @@ const decodePredefinedVotes = (
   for (const [stageId, stageVotes] of Object.entries(encoded || {})) {
     const stageMaps = stagePointsMaps?.get(stageId);
     const juryById = stageMaps?.juryById ?? globalJuryById;
-    const televoteById = stageMaps?.televoteById ?? globalTelevoteById;
+    const televoteById = combinedStageIds?.has(stageId)
+      ? juryById
+      : stageMaps?.televoteById ?? globalTelevoteById;
 
     const decodedStage: any = {};
 
@@ -123,6 +214,20 @@ const decodePredefinedVotes = (
         });
       }
       decodedStage[source] = decodedByVoter;
+    }
+    if ((stageVotes as any)?.fromHalves === true) {
+      decodedStage.fromHalves = true;
+
+      const rankingRest = (stageVotes as any)?.rankingRest;
+
+      if (rankingRest && typeof rankingRest === 'object') {
+        decodedStage.rankingRest = {};
+        for (const half of ['jury', 'televote'] as const) {
+          if (rankingRest[half]) {
+            decodedStage.rankingRest[half] = { ...rankingRest[half] };
+          }
+        }
+      }
     }
     out[stageId] = decodedStage;
   }
@@ -241,6 +346,18 @@ const buildStageOverridesFromSnapshot = (
     };
   }
 
+  if (typeof raw.enablePredefinedVotes === 'boolean') {
+    result.enablePredefinedVotes = raw.enablePredefinedVotes;
+  }
+
+  if (typeof raw.pickQualifiers === 'boolean') {
+    result.pickQualifiers = raw.pickQualifiers;
+  }
+
+  if (raw.juryAnnouncement === 'together') {
+    result.juryAnnouncement = 'together';
+  }
+
   return Object.keys(result).length > 0 ? result : undefined;
 };
 
@@ -302,6 +419,11 @@ export function buildContestSnapshotFromStores() {
   // not: whoever opens it gets its name and flag.
   if (general.settings.hostingCountryCode?.startsWith('custom-'))
     customCodes.add(general.settings.hostingCountryCode);
+  // The contest's own entries (ADR 0002: a national final's) live only
+  // here, so one waiting in the pool stays with it too.
+  countriesStore.customCountries.forEach((c) => {
+    if (c.isImported) customCodes.add(c.code);
+  });
 
   const customEntriesUsed = countriesStore.customCountries
     .filter((c) => customCodes.has(c.code))
@@ -312,6 +434,26 @@ export function buildContestSnapshotFromStores() {
       ...(c.shortCode ? { shortCode: c.shortCode } : {}),
       ...(c.colors?.length ? { colors: c.colors } : {}),
     }));
+
+  // The contest's jurors, and any a running stage still has after it left
+  // the contest (removeJuror keeps the show's copy), so every saved voter
+  // code comes back with its name.
+  const jurors: Juror[] = [...countriesStore.jurors];
+  const jurorCodesSaved = new Set(jurors.map((j) => j.code));
+
+  for (const stage of scoreboard.eventStages || []) {
+    stage.votingCountries?.forEach((voter) => {
+      if (!isJurorCode(voter.code) || jurorCodesSaved.has(voter.code)) return;
+      jurorCodesSaved.add(voter.code);
+      jurors.push(
+        normalizeJuror({
+          code: voter.code,
+          name: voter.name,
+          picture: voter.flag,
+        }),
+      );
+    });
+  }
 
   // Compact odds for setup participants (includes custom entries)
   const participantCodes = Array.from(
@@ -475,6 +617,21 @@ export function buildContestSnapshotFromStores() {
       };
     }
 
+    // The stage's own switches; unset follows Settings.
+    if (stage.overrides?.enablePredefinedVotes !== undefined) {
+      overridesPayload.enablePredefinedVotes =
+        stage.overrides.enablePredefinedVotes;
+    }
+
+    if (stage.overrides?.pickQualifiers !== undefined) {
+      overridesPayload.pickQualifiers = stage.overrides.pickQualifiers;
+    }
+
+    // All at once (docs/jurors.md); juror by juror is the default.
+    if (stage.overrides?.juryAnnouncement === 'together') {
+      overridesPayload.juryAnnouncement = 'together';
+    }
+
     const stageOverridesPayload =
       Object.keys(overridesPayload).length > 0
         ? { overrides: overridesPayload }
@@ -486,6 +643,7 @@ export function buildContestSnapshotFromStores() {
       ...(stage.votingMode !== DEFAULT_VOTING_MODE
         ? { votingMode: stage.votingMode }
         : {}),
+      ...combineByPayload(stage),
       ...(stage.qualifiesTo ? { qualifiesTo: stage.qualifiesTo } : {}),
       participants,
       ...(stage.votingCountries && stage.votingCountries.length > 0
@@ -529,12 +687,21 @@ export function buildContestSnapshotFromStores() {
         }
       : undefined;
 
+  const waitingForDraw = Object.entries(eventAssignments ?? {})
+    .filter(([, group]) => group === CountryAssignmentGroup.TO_BE_DRAWN)
+    .map(([code]) => code);
+
   const snapshot: any = {
     schemaVersion: 1,
     setup: {
       baseYear: general.year,
       ...(general.settings.contestType !== 'esc'
         ? { contestType: general.settings.contestType }
+        : {}),
+      // The real ballots (a replay, a what-if, or a contest saved from one):
+      // kept out of the fans' numbers per edition (backend).
+      ...(scoreboard.realShow !== null || scoreboard.holdsRealShowVotes
+        ? { realShow: true }
         : {}),
       ...(general.settings.randomnessLevel !== DEFAULT_RANDOMNESS_LEVEL
         ? { randomnessLevel: general.settings.randomnessLevel }
@@ -558,6 +725,9 @@ export function buildContestSnapshotFromStores() {
         : {}),
       stages: setupStagesPayload,
       ...(allocationDraw ? { allocationDraw } : {}),
+      // The countries waiting for the draw: a pre-draw lineup (a season's
+      // 2027 main contest) keeps them across a save and a load.
+      ...(waitingForDraw.length > 0 ? { toBeDrawn: waitingForDraw } : {}),
       // Every override, not just the line-up's: one picked for a pool
       // country is part of the contest too.
       ...(Object.keys(countriesStore.entryOverrides).length > 0
@@ -567,6 +737,11 @@ export function buildContestSnapshotFromStores() {
       ...(Object.keys(countriesStore.contestSongs).length > 0
         ? { entrySongs: countriesStore.contestSongs }
         : {}),
+      // The Voting data's jury size, only when one was picked.
+      ...(countriesStore.jurySize !== undefined
+        ? { jurySize: countriesStore.jurySize }
+        : {}),
+      ...(jurors.length > 0 ? { jurors } : {}),
     },
     ...(customEntriesUsed.length > 0 ? { customEntriesUsed } : {}),
   };
@@ -627,7 +802,9 @@ export function buildContestSnapshotFromStores() {
           setupStage.voters || [],
           (stage.votingCountries || []).map((v) => v.code),
         ) &&
-        isDeepEqual(setupStage.voterChannels, stage.voterChannels);
+        isDeepEqual(setupStage.voterChannels, stage.voterChannels) &&
+        (setupStage.combineBy ?? null) ===
+          (combineByPayload(stage).combineBy ?? null);
 
       if (isSameAsSetupWithoutParticipants) {
         const participants = getOrderedStageParticipantCodes(stage);
@@ -644,6 +821,7 @@ export function buildContestSnapshotFromStores() {
             : { isSameAsSetupWithoutParticipants: true, participants }),
           isOver: !!stage.isOver,
           isJuryVoting: !!stage.isJuryVoting,
+          ...withdrawalsPayload(stage),
         };
       }
 
@@ -653,6 +831,7 @@ export function buildContestSnapshotFromStores() {
         name: stage.name,
         order: stage.order ?? 0,
         votingMode: stage.votingMode,
+        ...combineByPayload(stage),
         qualifiesTo: stage.qualifiesTo,
         participants: getOrderedStageParticipantCodes(stage),
         voters: (stage.votingCountries || []).map((v) => v.code),
@@ -661,6 +840,7 @@ export function buildContestSnapshotFromStores() {
           : {}),
         isOver: !!stage.isOver,
         isJuryVoting: !!stage.isJuryVoting,
+        ...withdrawalsPayload(stage),
       };
     });
 
@@ -676,13 +856,30 @@ export function buildContestSnapshotFromStores() {
         : {}),
       stages: simulationStages,
       results: {
-        predefinedVotes: encodePredefinedVotes(scoreboard.predefinedVotes),
+        predefinedVotes: encodePredefinedVotes(
+          scoreboard.predefinedVotes,
+          new Map(
+            scoreboard.eventStages.map((stage) => [stage.id, stage.votingMode]),
+          ),
+        ),
         currentStageId: scoreboard.currentStageId,
         votingCountryIndex: scoreboard.votingCountryIndex,
         votingPointsIndex: scoreboard.votingPointsIndex,
         televotingProgress: scoreboard.televotingProgress,
         currentRevealTelevotePoints: scoreboard.currentRevealTelevotePoints,
         winnerCountryCode: scoreboard.winnerCountry?.code,
+        // What only the resume load reads, kept out unless it says something.
+        ...(Object.values(scoreboard.qualificationOrder ?? {}).some(
+          (order) => Object.keys(order).length > 0,
+        )
+          ? { qualificationOrder: scoreboard.qualificationOrder }
+          : {}),
+        ...(scoreboard.juryScaleReveal
+          ? { juryScaleReveal: scoreboard.juryScaleReveal }
+          : {}),
+        ...(scoreboard.isReplayingSavedVotes
+          ? { replayingSavedVotes: true }
+          : {}),
       },
       countriesStateByStage,
     };
@@ -694,6 +891,13 @@ export function buildContestSnapshotFromStores() {
 export enum SimulationLoadOptions {
   RESULTS = 'results',
   PRESENTATION = 'presentation',
+  /**
+   * Exactly where the show was left (seasons switch contests this way):
+   * the same stage, voter, value and televote progress, the qualifiers
+   * picked so far, the jury scale reveal's cursor, no presentation running
+   * and no undo history.
+   */
+  RESUME = 'resume',
 }
 
 export interface LoadContestOptions {
@@ -748,7 +952,12 @@ export async function applyContestSnapshotToStores(
 
   // Apply custom entries if setup is enabled
   if (loadOptions.setup || loadOptions.simulation) {
-    const existing = countriesStore.customCountries || [];
+    // The account's own entries stay; the entries another loaded contest
+    // brought along (a season's national finals: ADR 0002) go when this
+    // contest's setup replaces its setup.
+    const existing = (countriesStore.customCountries || []).filter(
+      (c) => !loadOptions.setup || !c.isImported,
+    );
 
     // Merge custom entries into local custom countries (portable)
     const importedCustoms: BaseCountry[] = (
@@ -789,13 +998,24 @@ export async function applyContestSnapshotToStores(
     useCountriesStore
       .getState()
       .setContestSongs(sanitizeContestSongs(snapshot.setup.entrySongs));
+    // And its jury size (none saved: the default for its year).
+    useCountriesStore.getState().setJurySize(snapshot.setup.jurySize);
   }
+
+  // Its jurors (none saved: none). Only with the setup, since they go with
+  // its stages' voter lists.
+  const savedJurors = cleanJurors(snapshot.setup.jurors);
+
+  if (loadOptions.setup) useCountriesStore.getState().setJurors(savedJurors);
 
   const allCountries = countriesStore.getAllCountries(true);
   const byCode = new Map(allCountries.map((c) => [c.code, c]));
+  // Voters come back by code: a country (with the contest's own names), a
+  // custom entry, or one of the contest's jurors.
+  const voterByCode = voterLookup(allCountries, savedJurors);
 
   const toVotingCountry = (code: string): VotingCountry => {
-    const found = byCode.get(code);
+    const found = voterByCode.get(code);
 
     return {
       code,
@@ -806,6 +1026,8 @@ export async function applyContestSnapshotToStores(
 
   const isPresentationMode =
     loadOptions.simulationLoadOption === SimulationLoadOptions.PRESENTATION;
+  const isResume =
+    loadOptions.simulationLoadOption === SimulationLoadOptions.RESUME;
 
   // Apply general info settings
   const generalSettingsUpdate: any = {};
@@ -905,7 +1127,7 @@ export async function applyContestSnapshotToStores(
       },
       presentationSettings: {
         ...general.presentationSettings,
-        isPresenting: general.settings.autoStartPresentation,
+        isPresenting: isResume ? false : general.settings.autoStartPresentation,
       },
     });
   }
@@ -984,6 +1206,11 @@ export async function applyContestSnapshotToStores(
         }
       });
     });
+    (snapshot.setup.toBeDrawn ?? []).forEach((code) => {
+      if (assignments[code] === CountryAssignmentGroup.NOT_PARTICIPATING) {
+        assignments[code] = CountryAssignmentGroup.TO_BE_DRAWN;
+      }
+    });
 
     const simStagesById =
       snapshot.simulation?.stages && Array.isArray(snapshot.simulation.stages)
@@ -1009,6 +1236,7 @@ export async function applyContestSnapshotToStores(
         name: s.name,
         order: s.order,
         votingMode: (s.votingMode || DEFAULT_VOTING_MODE) as any,
+        ...readCombineBy(s),
         qualifiesTo: s.qualifiesTo,
         countries: [],
         votingCountries: (s.voters || []).map(toVotingCountry),
@@ -1116,11 +1344,24 @@ export async function applyContestSnapshotToStores(
       });
     }
 
+    const setupVotingModes = new Map(
+      snapshot.setup.stages.map((s) => [s.id, s.votingMode]),
+    );
+    const combinedStageIds = new Set(
+      (snapshot.simulation!.stages as any[])
+        .filter(
+          (s) =>
+            (s.votingMode ?? setupVotingModes.get(s.id)) ===
+            StageVotingMode.COMBINED,
+        )
+        .map((s) => s.id as string),
+    );
     const decodedPredefinedVotes = decodePredefinedVotes(
       snapshot.simulation!.results.predefinedVotes as any,
       decodeJurySystem,
       decodeTelevoteSystem,
       stagePointsMaps.size > 0 ? stagePointsMaps : undefined,
+      combinedStageIds,
     );
 
     // Create lookup map for setup stages
@@ -1226,6 +1467,7 @@ export async function applyContestSnapshotToStores(
             name: setupStage.name,
             order: setupStage.order ?? 0,
             votingMode: (setupStage.votingMode || DEFAULT_VOTING_MODE) as any,
+            ...readCombineBy(setupStage),
             qualifiesTo: setupStage.qualifiesTo,
             votingCountries: (setupStage.voters || []).map(toVotingCountry),
             ...(setupStage.voterChannels
@@ -1237,6 +1479,7 @@ export async function applyContestSnapshotToStores(
             countries,
             runningOrder: participantsOrder ?? setupStage.participants,
             ...(stageOverrides ? { overrides: stageOverrides } : {}),
+            ...readWithdrawals(simStage),
           } as EventStage;
         }
         // Use full stage data from simulation
@@ -1258,6 +1501,7 @@ export async function applyContestSnapshotToStores(
           name: s.name,
           order: s.order ?? 0,
           votingMode: (s.votingMode || DEFAULT_VOTING_MODE) as any,
+          ...readCombineBy(s),
           qualifiesTo: s.qualifiesTo,
           votingCountries: (s.voters || []).map(toVotingCountry),
           ...(s.voterChannels ? { voterChannels: s.voterChannels } : {}),
@@ -1270,8 +1514,22 @@ export async function applyContestSnapshotToStores(
           countries,
           runningOrder: simStage.participants ?? countries.map((c) => c.code),
           ...(stageOverrides ? { overrides: stageOverrides } : {}),
+          ...readWithdrawals(simStage),
         } as EventStage;
       });
+
+    // A combined stage saved before its halves decided its ballots (no
+    // `fromHalves`) keeps only its combined ballots (ADR 0004).
+    scoreboardStages.forEach((stage) => {
+      const stageVotes = decodedPredefinedVotes[stage.id];
+
+      if (stageVotes) {
+        decodedPredefinedVotes[stage.id] = normalizeCombinedVotes(
+          stageVotes,
+          stage.votingMode,
+        );
+      }
+    });
 
     const countryPoints = calculateCountryPointsByStage(
       scoreboardStages,
@@ -1347,17 +1605,33 @@ export async function applyContestSnapshotToStores(
         : snapshot.simulation!.results.televotingProgress,
       currentRevealTelevotePoints: isPresentationMode
         ? 0
+        : isResume
+        ? snapshot.simulation!.results.currentRevealTelevotePoints
         : snapshot.simulation!.results.currentRevealTelevotePoints ?? 0,
       predefinedVotes: decodedPredefinedVotes,
       // In presentation mode these loaded votes are replayed as-is across every
       // stage; flag it so stage transitions don't regenerate them (and so the
       // predefinition modal prefills from them when the user has it enabled).
-      isReplayingSavedVotes: isPresentationMode,
+      isReplayingSavedVotes:
+        isPresentationMode ||
+        (isResume && !!snapshot.simulation!.results.replayingSavedVotes),
       // A contest is never the real show; `startRealShow` sets it after this.
       realShow: null,
+      // But its votes may be one's, saved: they keep the marker on a re-save
+      // until a new Start (`startRealShow`'s own snapshot carries it too).
+      holdsRealShowVotes: snapshot.setup.realShow === true,
       countryPoints: countryPoints, // TODO: we used to clear country points for fresh presentation(`isPresentationMode ? {} : countryPoints`), but it caused a bug when presenting a contest with no-points semis, so we keep the country points for now, but needs to check if it doesn't cause any other bugs later
       winnerCountry: isPresentationMode ? null : loadedWinner,
       showQualificationResults: false,
+      ...(isResume
+        ? {
+            qualificationOrder:
+              snapshot.simulation!.results.qualificationOrder ?? {},
+            juryScaleReveal:
+              snapshot.simulation!.results.juryScaleReveal ?? null,
+            viewedStageId: null,
+          }
+        : {}),
     } as any);
   } else {
     // No simulation state - just clear the scoreboard
@@ -1373,6 +1647,7 @@ export async function applyContestSnapshotToStores(
       showQualificationResults: false,
       isReplayingSavedVotes: false,
       realShow: null,
+      holdsRealShowVotes: false,
     } as any);
   }
 
@@ -1381,4 +1656,8 @@ export async function applyContestSnapshotToStores(
       eventSetupModalOpen: false,
     });
   }
+
+  // A resumed contest starts its own undo history: Undo never reaches into
+  // the contest open before it.
+  if (isResume) useScoreboardStore.temporal.getState().clear();
 }

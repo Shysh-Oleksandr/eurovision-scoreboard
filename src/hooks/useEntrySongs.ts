@@ -2,17 +2,18 @@ import { useCallback } from 'react';
 
 import { EntrySong, effectiveEntrySong } from '@/data/countries/entrySongs';
 import { useCountriesStore } from '@/state/countriesStore';
+import { useLineupSongs } from '@/state/editionSongs';
 import { useGeneralStore } from '@/state/generalStore';
 
 /**
  * Looks up the artist and song this contest shows for an entry
- * (`effectiveEntrySong`: the contest's own, else the lineup's while the
- * contest is that edition's year).
+ * (`effectiveEntrySong`: the contest's own, else the year's official entry
+ * or the lineup's while the contest is that edition's year).
  */
 export const useEntrySongs = (): ((
   code: string | undefined,
 ) => EntrySong | undefined) => {
-  const lineupSongs = useCountriesStore((state) => state.lineupSongs);
+  const lineupSongs = useLineupSongs();
   const contestSongs = useCountriesStore((state) => state.contestSongs);
   const contestYear = useGeneralStore((state) => state.settings.contestYear);
 

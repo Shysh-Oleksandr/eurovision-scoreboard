@@ -102,6 +102,11 @@ type Props = {
    * `text: 'points'` layers; without it they aren't drawn.
    */
   pointsLabel?: string;
+  /**
+   * The 12 moves the row to a new place (the board tells the row as the 12
+   * lands): layers with `when` play only in their case. Default: it stays.
+   */
+  rowMoves?: boolean;
   /** Hold the animation at this moment (ms) instead of playing it (the lab). */
   heldAtMs?: number | null;
   playbackRate?: number;
@@ -138,6 +143,7 @@ const DouzeSpecPlayer: React.FC<Props> = ({
   lite = false,
   entryColors = null,
   pointsLabel,
+  rowMoves = false,
   heldAtMs = null,
   playbackRate = 1,
   runKey = 0,
@@ -169,9 +175,10 @@ const DouzeSpecPlayer: React.FC<Props> = ({
       spec.layers.filter(
         (layer) =>
           !(lite && layer.heavy) &&
-          !(layer.kind === 'text' && layer.text === 'points' && !pointsLabel),
+          !(layer.kind === 'text' && layer.text === 'points' && !pointsLabel) &&
+          !(layer.when && layer.when !== (rowMoves ? 'moves' : 'stays')),
       ),
-    [spec, lite, pointsLabel],
+    [spec, lite, pointsLabel, rowMoves],
   );
 
   // Measure the row once per run: the animation is short, and its boxes

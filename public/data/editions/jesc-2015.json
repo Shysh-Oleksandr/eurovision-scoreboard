@@ -1,0 +1,55 @@
+{
+  "series": "jesc",
+  "year": 2015,
+  "host": "BG",
+  "city": "Sofia",
+  "arena": "Arena Armeec",
+  "date": "2015-11-21",
+  "entries": [
+    {"id":"2015-AL","code":"AL","artist":"Mishela Rapo","song":"Dambaje","languages":["sq","en"],"video":"tnwLLBsjqO0"},
+    {"id":"2015-AM","code":"AM","artist":"Mika","song":"Love","languages":["hy","en"],"video":"yBVCpJ6CPWM"},
+    {"id":"2015-AU","code":"AU","artist":"Bella Paige","song":"My Girls","languages":["en"],"video":"t3B8swgwt64"},
+    {"id":"2015-BG","code":"BG","artist":"Gabriela Yordanova & Ivan Stoyanov","song":"Colour of Hope","languages":["bg"],"video":"S7tUB4wpNdc"},
+    {"id":"2015-BY","code":"BY","artist":"Ruslan Aslanov","song":"Volshebstvo","languages":["ru"],"video":"poQxR2VSvVg"},
+    {"id":"2015-GE","code":"GE","artist":"The Virus","song":"Gabede","languages":["ka"],"video":"oX4-hfJGy9s"},
+    {"id":"2015-IE","code":"IE","artist":"Aimee Banks","song":"Réalta na Mara","languages":["ga"],"video":"n9qTAPhtFd0"},
+    {"id":"2015-IT","code":"IT","artist":"Chiara & Martina","song":"Viva","languages":["it"],"video":"xdCf55-18nM"},
+    {"id":"2015-ME","code":"ME","artist":"Jana Mirković","song":"Oluja","languages":["cnr"],"video":"V74zqK58jNE"},
+    {"id":"2015-MK","code":"MK","artist":"Ivana Petkovska & Magdalena Aleksovska","song":"Pletenka – Braid of Love","languages":["mk"],"video":"jlJsth-ESuI"},
+    {"id":"2015-MT","code":"MT","artist":"Destiny Chukunyere","song":"Not My Soul","languages":["en"],"video":"85Sxw9asfX0"},
+    {"id":"2015-NL","code":"NL","artist":"Shalisa","song":"Million Lights","languages":["nl","en"],"video":"J-ytjg9BX4k"},
+    {"id":"2015-RS","code":"RS","artist":"Lena Stamenković","song":"Lenina pesma","languages":["sr"],"video":"R7AUTZfy-0E"},
+    {"id":"2015-RU","code":"RU","artist":"Mikhail Smirnov","song":"Mechta","languages":["ru","en"],"video":"fJiqeiyPpSU"},
+    {"id":"2015-SI","code":"SI","artist":"Lina Kuduzović","song":"Prva ljubezen","languages":["sl","en","it"],"video":"YCgR94sJRlA"},
+    {"id":"2015-SM","code":"SM","artist":"Kamilla Ismailova","song":"Mirror","languages":["it","en"],"video":"_SYekWoAtqQ"},
+    {"id":"2015-UA","code":"UA","artist":"Anna Trincher","song":"Pochny z sebe","languages":["uk","en"],"video":"B8zbOL9t_VA"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2015-11-21",
+      "channels": ["kids","national"],
+      "disqualified": [],
+      "results": [
+        {"id":"2015-RS","running":1,"place":7,"points":79,"kids":4,"national":75},
+        {"id":"2015-GE","running":2,"place":10,"points":51,"kids":0,"national":51},
+        {"id":"2015-SI","running":3,"place":3,"points":112,"kids":6,"national":106},
+        {"id":"2015-IT","running":4,"place":16,"points":34,"kids":0,"national":34},
+        {"id":"2015-NL","running":5,"place":15,"points":35,"kids":1,"national":34},
+        {"id":"2015-AU","running":6,"place":8,"points":64,"kids":7,"national":57},
+        {"id":"2015-IE","running":7,"place":12,"points":36,"kids":0,"national":36},
+        {"id":"2015-RU","running":8,"place":6,"points":80,"kids":5,"national":75},
+        {"id":"2015-MK","running":9,"place":17,"points":26,"kids":0,"national":26},
+        {"id":"2015-BY","running":10,"place":4,"points":105,"kids":8,"national":97},
+        {"id":"2015-AM","running":11,"place":2,"points":176,"kids":10,"national":166},
+        {"id":"2015-UA","running":12,"place":11,"points":38,"kids":2,"national":36},
+        {"id":"2015-BG","running":13,"place":9,"points":62,"kids":0,"national":62},
+        {"id":"2015-SM","running":14,"place":14,"points":36,"kids":0,"national":36},
+        {"id":"2015-MT","running":15,"place":1,"points":185,"kids":12,"national":173},
+        {"id":"2015-AL","running":16,"place":5,"points":93,"kids":3,"national":90},
+        {"id":"2015-ME","running":17,"place":13,"points":36,"kids":0,"national":36}
+      ],
+      "ballots": {}
+    }
+  ]
+}

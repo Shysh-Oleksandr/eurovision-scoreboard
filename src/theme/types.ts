@@ -21,6 +21,7 @@ export type BoardAnimationMode = 'flip' | 'teleport';
 export type DouzePointsAnimationMode =
   | 'parallelograms'
   | 'heartsGrid'
+  | 'year2013'
   | 'year2016'
   | 'year2017'
   | 'year2018'
@@ -90,6 +91,15 @@ export interface ThemeColors {
     juryReceivedPointsText: string;
     juryPlaceContainerBg: string;
     juryPlaceText: string;
+    /**
+     * The country giving its jury points right now. Optional, each on its
+     * own: a theme without them shows the jury colours, and without
+     * `juryVotingBg` the row is dimmed (`resolveVotingCountryColors`).
+     */
+    juryVotingBg?: string;
+    juryVotingText?: string;
+    juryVotingPointsBg?: string;
+    juryVotingPointsText?: string;
 
     televoteUnfinishedBg: string;
     televoteUnfinishedText: string;
@@ -127,6 +137,15 @@ export interface ThemeColors {
     unqualifiedLastPointsText: string;
     unqualifiedPlaceContainerBg: string;
     unqualifiedPlaceText: string;
+
+    /**
+     * The first place's number box once it has points (ESC Asia 2026: pink
+     * over purple). Optional: a theme without it keeps each state's own
+     * place colours for the leader too (`resolvePlaceColors`).
+     */
+    leaderPlaceContainerBg?: string;
+    /** Absent: the state's own place text colour. */
+    leaderPlaceText?: string;
 
     douzePointsBg: string;
     douzePointsText: string;

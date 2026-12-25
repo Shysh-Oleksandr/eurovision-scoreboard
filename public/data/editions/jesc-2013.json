@@ -1,0 +1,45 @@
+{
+  "series": "jesc",
+  "year": 2013,
+  "host": "UA",
+  "city": "Kyiv",
+  "arena": "Palace Ukraina",
+  "date": "2013-11-30",
+  "entries": [
+    {"id":"2013-AM","code":"AM","artist":"Monica Avanesyan","song":"Choco Factory","languages":["hy","en"],"video":"YYxb7Dr5KgY"},
+    {"id":"2013-AZ","code":"AZ","artist":"Rustam Karimov","song":"Me and My Guitar","languages":["az","en"],"video":"NyUAaV7JBtc"},
+    {"id":"2013-BY","code":"BY","artist":"Ilya Volkov","song":"Poy so mnoy","languages":["ru"],"video":"lx5hM-M8LtY"},
+    {"id":"2013-GE","code":"GE","artist":"Smile Shop","song":"Give Me Your Smile","languages":["ka","en"],"video":"mV3fSzqmX6o"},
+    {"id":"2013-MD","code":"MD","artist":"Rafael Bobeica","song":"Cum să fim","languages":["ro","en"],"video":"Yx60KKZ-6vk"},
+    {"id":"2013-MK","code":"MK","artist":"Barbara Popović","song":"Ohrid i muzika","languages":["mk"],"video":"4d1wiUBsILg"},
+    {"id":"2013-MT","code":"MT","artist":"Gaia Cauchi","song":"The Start","languages":["en"],"video":"thje0DAh_lU"},
+    {"id":"2013-NL","code":"NL","artist":"Mylène & Rosanne","song":"Double Me","languages":["nl","en"],"video":"aTtiRu7Sfs8"},
+    {"id":"2013-RU","code":"RU","artist":"Dayana Kirillova","song":"Dream On","languages":["ru"],"video":"LCJttGChahQ"},
+    {"id":"2013-SE","code":"SE","artist":"Eliias","song":"Det är dit vi ska","languages":["sv"],"video":"4OU0xewdG_0"},
+    {"id":"2013-SM","code":"SM","artist":"Michele Perniola","song":"O","languages":["it"],"video":"9UXMp_nTbsE"},
+    {"id":"2013-UA","code":"UA","artist":"Sofia Tarasova","song":"We Are One","languages":["uk","en"],"video":"ottakpwZLrc"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2013-11-30",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2013-SE","running":1,"place":9,"points":46},
+        {"id":"2013-AZ","running":2,"place":7,"points":66},
+        {"id":"2013-AM","running":3,"place":6,"points":69},
+        {"id":"2013-SM","running":4,"place":10,"points":42},
+        {"id":"2013-MK","running":5,"place":12,"points":19},
+        {"id":"2013-UA","running":6,"place":2,"points":121},
+        {"id":"2013-BY","running":7,"place":3,"points":108},
+        {"id":"2013-MD","running":8,"place":11,"points":41},
+        {"id":"2013-GE","running":9,"place":5,"points":91},
+        {"id":"2013-NL","running":10,"place":8,"points":59},
+        {"id":"2013-MT","running":11,"place":1,"points":130},
+        {"id":"2013-RU","running":12,"place":4,"points":106}
+      ],
+      "ballots": {}
+    }
+  ]
+}

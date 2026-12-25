@@ -1426,6 +1426,8 @@ export const asiaThemes: Partial<ThemeRecord> = {
         televoteFinishedPlaceText: 'hsl(0, 0%, 100%)',
         unqualifiedPlaceContainerBg: 'hsl(265, 64%, 32%)',
         unqualifiedPlaceText: 'hsl(0, 0%, 100%)',
+        leaderPlaceContainerBg: 'hsl(306, 95%, 66%)',
+        leaderPlaceText: 'hsl(0, 0%, 100%)',
         unqualifiedBg: 'hsl(0, 0%, 100%)',
         unqualifiedText: 'hsl(236, 66%, 17%)',
       },

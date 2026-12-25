@@ -63,12 +63,15 @@ const ContentItems: React.FC<ContentItemsProps> = ({
   const openSheet = useGraphicsStudioStore((s) => s.openSheet);
   const currentCustomTheme = useGeneralStore((state) => state.customTheme);
   const activeContest = useGeneralStore((state) => state.activeContest);
+  // A fan's profile sits at z 1100: the design page has to open above it.
+  const inFanProfile = useGeneralStore((state) => !!state.selectedProfileUser);
 
   const useTemplate = (record: CloudDesign) => {
     try {
       openSheet({
         design: parseDesign(record.design),
         source: { kind: 'cloud', record },
+        layer: inFanProfile ? 'profile' : undefined,
       });
     } catch (err) {
       console.error('Unreadable design', err);

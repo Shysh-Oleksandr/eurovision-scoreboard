@@ -4,6 +4,7 @@ import { createThemes } from 'tw-colors';
 import plugin from 'tailwindcss/plugin';
 
 import { getThemeInterfaceVars } from './src/theme/oklch';
+import { withOptionalTokens } from './src/theme/optionalTokens';
 import { getThemeForYear, YEARS_WITH_THEME } from './src/theme/themes';
 
 /**
@@ -84,7 +85,10 @@ export default {
       Object.fromEntries(
         YEARS_WITH_THEME.map((year) => [
           year.toString(),
-          toTwColorsColors(getThemeForYear(year.toString()).colors),
+          // Optional tokens filled in so their utilities exist (optionalTokens.ts).
+          toTwColorsColors(
+            withOptionalTokens(getThemeForYear(year.toString()).colors),
+          ),
         ]),
       ),
       {

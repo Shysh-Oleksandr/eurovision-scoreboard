@@ -1,0 +1,78 @@
+{
+  "series": "esc",
+  "year": 1972,
+  "host": "GB",
+  "city": "Edinburgh",
+  "arena": "Usher Hall",
+  "date": "1972-03-25",
+  "entries": [
+    {"id":"1972-AT","code":"AT","artist":"The Milestones","song":"Falter im Wind","languages":["de"],"video":"5caNpcR3bGs"},
+    {"id":"1972-BE","code":"BE","artist":"Serge and Christine Ghisoland","song":"À la folie ou pas du tout","languages":["fr"],"video":"IKWfbesTZow"},
+    {"id":"1972-CH","code":"CH","artist":"Véronique Müller","song":"C'est la chanson de mon amour","languages":["fr"],"video":"6gRJ9j0A834"},
+    {"id":"1972-DE","code":"DE","artist":"Mary Roos","song":"Nur die Liebe läßt uns leben","languages":["de"],"video":"bMLx7Isyfvc"},
+    {"id":"1972-ES","code":"ES","artist":"Jaime Morey","song":"Amanece","languages":["es"],"video":"gQhFbPhyhfI"},
+    {"id":"1972-FI","code":"FI","artist":"Päivi Paunu and Kim Floor","song":"Muistathan","languages":["fi"],"video":"RUomCAgQwKs"},
+    {"id":"1972-FR","code":"FR","artist":"Betty Mars","song":"Comé-comédie","languages":["fr"],"video":"GUwgrOmiodk"},
+    {"id":"1972-GB","code":"GB","artist":"The New Seekers","song":"Beg, Steal or Borrow","languages":["en"],"video":"so2LUz73WS0"},
+    {"id":"1972-IE","code":"IE","artist":"Sandie Jones","song":"Ceol an Ghrá","languages":["ga"],"video":"Kvtj9wE6C3I"},
+    {"id":"1972-IT","code":"IT","artist":"Nicola di Bari","song":"I giorni dell'arcobaleno","languages":["it"],"video":"O6UUdV92CdA"},
+    {"id":"1972-LU","code":"LU","artist":"Vicky Leandros","song":"Après toi","languages":["fr"],"video":"52W1665yI1Y"},
+    {"id":"1972-MC","code":"MC","artist":"Anne-Marie Godart and Peter MacLane","song":"Comme on s'aime","languages":["fr"],"video":"RuxHF5-HbMk"},
+    {"id":"1972-MT","code":"MT","artist":"Helen & Joseph","song":"L-imħabba","languages":["mt"],"video":"pxBXNX8ZZLM"},
+    {"id":"1972-NL","code":"NL","artist":"Sandra & Andres","song":"Als het om de liefde gaat","languages":["nl"],"video":"qXRl5l-I8S4"},
+    {"id":"1972-NO","code":"NO","artist":"Grethe Kausland & Benny Borg","song":"Småting","languages":["no"],"video":"EROlZbIbjH0"},
+    {"id":"1972-PT","code":"PT","artist":"Carlos Mendes","song":"A festa da vida","languages":["pt"],"video":"sE60nsaf7q0"},
+    {"id":"1972-SE","code":"SE","artist":"Family Four","song":"Härliga sommardag","languages":["sv"],"video":"7xpOEArqJQc"},
+    {"id":"1972-YU","code":"YU","artist":"Tereza","song":"Muzika i ti","languages":["hr"],"video":"ns24mfDkgWA"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1972-03-25",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1972-DE","running":1,"place":3,"points":107},
+        {"id":"1972-FR","running":2,"place":11,"points":81},
+        {"id":"1972-IE","running":3,"place":15,"points":72},
+        {"id":"1972-ES","running":4,"place":10,"points":83},
+        {"id":"1972-GB","running":5,"place":2,"points":114},
+        {"id":"1972-NO","running":6,"place":14,"points":73},
+        {"id":"1972-PT","running":7,"place":7,"points":90},
+        {"id":"1972-CH","running":8,"place":8,"points":88},
+        {"id":"1972-MT","running":9,"place":18,"points":48},
+        {"id":"1972-FI","running":10,"place":12,"points":78},
+        {"id":"1972-AT","running":11,"place":5,"points":100},
+        {"id":"1972-IT","running":12,"place":6,"points":92},
+        {"id":"1972-YU","running":13,"place":9,"points":87},
+        {"id":"1972-SE","running":14,"place":13,"points":75},
+        {"id":"1972-MC","running":15,"place":16,"points":65},
+        {"id":"1972-BE","running":16,"place":17,"points":55},
+        {"id":"1972-LU","running":17,"place":1,"points":128},
+        {"id":"1972-NL","running":18,"place":4,"points":106}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"CH":8,"LU":8,"GB":7,"IT":6,"NL":6,"DE":5,"ES":5,"IE":4,"PT":4,"SE":4,"FI":3,"MC":3,"NO":3,"YU":3,"BE":2,"FR":2,"MT":2},
+          "BE": {"FI":8,"LU":8,"YU":8,"DE":7,"FR":7,"PT":7,"SE":7,"IT":6,"AT":4,"CH":4,"GB":4,"IE":4,"MC":4,"NO":4,"ES":3,"MT":2,"NL":2},
+          "CH": {"IT":9,"GB":8,"AT":7,"LU":6,"NL":6,"PT":6,"DE":5,"BE":3,"ES":3,"FI":3,"FR":3,"IE":3,"MC":2,"MT":2,"NO":2,"SE":2,"YU":2},
+          "DE": {"LU":9,"GB":8,"ES":7,"YU":7,"AT":6,"NL":6,"FR":5,"SE":5,"CH":4,"FI":4,"IE":4,"IT":4,"MC":4,"NO":4,"MT":3,"PT":3,"BE":2},
+          "ES": {"DE":9,"NL":8,"YU":8,"PT":7,"AT":6,"FI":6,"CH":5,"NO":5,"IE":4,"MC":3,"SE":3,"BE":2,"FR":2,"GB":2,"IT":2,"LU":2,"MT":2},
+          "FI": {"NL":9,"CH":7,"GB":7,"NO":7,"IT":6,"LU":6,"DE":5,"MC":5,"MT":5,"SE":5,"AT":4,"BE":4,"ES":4,"FR":4,"IE":3,"YU":3,"PT":2},
+          "FR": {"GB":9,"DE":8,"LU":8,"AT":6,"NL":6,"CH":5,"ES":5,"IT":5,"PT":4,"YU":4,"BE":3,"FI":3,"IE":3,"MC":3,"NO":3,"SE":3,"MT":2},
+          "GB": {"LU":10,"FR":9,"NL":9,"MT":6,"BE":5,"DE":5,"FI":5,"MC":5,"YU":5,"CH":4,"IE":4,"NO":4,"PT":4,"AT":3,"ES":3,"IT":3,"SE":3},
+          "IE": {"LU":9,"NL":8,"PT":7,"AT":6,"CH":6,"DE":6,"GB":6,"NO":6,"ES":5,"FR":5,"SE":5,"YU":5,"BE":4,"MC":4,"MT":4,"FI":3,"IT":3},
+          "IT": {"LU":9,"PT":9,"DE":7,"GB":7,"AT":6,"CH":5,"BE":3,"ES":3,"FI":3,"FR":3,"IE":3,"MC":3,"NL":3,"SE":3,"MT":2,"NO":2,"YU":2},
+          "LU": {"PT":10,"FR":8,"GB":8,"YU":8,"CH":7,"DE":7,"NL":7,"BE":6,"FI":6,"IE":6,"IT":6,"NO":6,"AT":5,"ES":5,"SE":5,"MC":4,"MT":2},
+          "MC": {"GB":9,"YU":9,"DE":8,"ES":8,"LU":7,"CH":6,"FR":6,"IT":6,"AT":5,"FI":5,"IE":5,"NL":5,"SE":5,"BE":4,"NO":4,"PT":4,"MT":3},
+          "MT": {"IE":6,"IT":6,"AT":5,"BE":5,"FR":5,"MC":5,"NO":5,"PT":5,"CH":4,"DE":4,"ES":4,"LU":4,"SE":4,"YU":4,"FI":3,"NL":3,"GB":2},
+          "NL": {"AT":9,"LU":9,"FI":8,"GB":8,"DE":6,"FR":6,"YU":6,"CH":5,"ES":5,"IE":5,"IT":5,"MC":5,"PT":5,"SE":5,"MT":4,"NO":4,"BE":3},
+          "NO": {"GB":10,"ES":8,"LU":8,"NL":8,"CH":7,"FR":7,"DE":6,"FI":6,"IE":6,"IT":6,"MC":6,"AT":5,"SE":5,"YU":4,"BE":2,"MT":2,"PT":2},
+          "PT": {"IT":7,"LU":7,"DE":6,"ES":6,"AT":5,"NL":5,"NO":5,"YU":5,"FI":4,"GB":4,"IE":4,"SE":4,"BE":3,"CH":2,"FR":2,"MC":2,"MT":2},
+          "SE": {"AT":10,"DE":8,"IT":8,"LU":8,"ES":7,"PT":7,"GB":6,"NL":6,"IE":5,"CH":4,"FI":4,"NO":4,"YU":4,"MC":3,"MT":3,"BE":2,"FR":2},
+          "YU": {"LU":10,"GB":9,"NL":9,"AT":8,"SE":7,"CH":5,"DE":5,"FR":5,"NO":5,"FI":4,"IT":4,"MC":4,"PT":4,"IE":3,"BE":2,"ES":2,"MT":2}
+        }
+      }
+    }
+  ]
+}

@@ -1,17 +1,20 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import dynamic from 'next/dynamic';
 import { useShallow } from 'zustand/shallow';
 
-import { BaseCountry, EventStage, StageVotingMode } from '../../models';
+import { BaseCountry, EventStage } from '../../models';
 import { useCountriesStore } from '../../state/countriesStore';
 import { useScoreboardStore } from '../../state/scoreboardStore';
 import AppPromoCard from '../appPromo/AppPromoCard';
 import Modal from '../common/Modal/Modal';
+import SuggestLineupHost from '../lineupLibrary/SuggestLineupHost';
+import SyncOfficialEntries from '../lineupLibrary/SyncOfficialEntries';
 import { useCanStartNextYear } from '../nextYear/useCanStartNextYear';
 import { useContinueToNextPhase } from '../simulation/hooks/useContinueToNextPhase';
+import YourYearHubCard from '../yourYear/YourYearHubCard';
 
 import { AllocationDrawProvider } from './allocation-draw/AllocationDrawContext';
 import DrawModeDialogs from './allocation-draw/DrawModeDialogs';
@@ -37,26 +40,37 @@ import SetupHubHeader from './hub/SetupHubHeader';
 import { useSetupUiStore } from './hub/state/setupUiStore';
 import { useStageAccordionStore } from './hub/state/stageAccordionStore';
 import { SyncCustomEntries } from './SyncCustomEntries';
-import { buildEventStagesFromAssignments } from './utils/buildEventStagesFromAssignments';
-import { validateEventSetup } from './utils/eventValidation';
+import {
+  rankedPointsOverride,
+  validateEventSetup,
+} from './utils/eventValidation';
 import ContestCard from './widgets-section/contests/ContestCard';
 import ContestLoadFlow from './widgets-section/contests/ContestLoadFlow';
 import WidgetsSection from './widgets-section/WidgetsSection';
 
 import { useCustomEntryGroupsQuery } from '@/api/customEntries';
+import SeasonLayer from '@/components/seasons/SeasonLayer';
+import SeasonSection from '@/components/seasons/SeasonSection';
+import { useSeasonUiStore } from '@/components/seasons/seasonUiStore';
+import { startEventFromSetup } from '@/components/setup/utils/startEventFromSetup';
 import { getContestKey } from '@/data/contestTypes';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
 import { toast } from '@/helpers/toast';
 import { importPostSetupModal } from '@/hooks/simulationChunkImports';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useDebounce } from '@/hooks/useDebounce';
+import { seasonFacts } from '@/seasons/seasonFacts';
+import { useSeasonStore } from '@/seasons/seasonStore';
+import { useContestEntryEditorStore } from '@/state/contestEntryEditorStore';
 import { useEntrySongsEditorStore } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openNextYear } from '@/state/nextYearStore';
+import type { QuickResultScope } from '@/state/quickResultStore';
 import { StageVotes } from '@/state/scoreboard/types';
 import { useSettingsModalStore } from '@/state/settingsModalStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { useWhatIfStore } from '@/state/whatIfStore';
+import { useWithdrawStore } from '@/state/withdrawStore';
 import { stripCopySuffix } from '@/theme/themeFingerprint';
 
 const EventStageModal = dynamic(() => import('./event-stage/EventStageModal'), {
@@ -65,6 +79,10 @@ const EventStageModal = dynamic(() => import('./event-stage/EventStageModal'), {
 const CustomCountryModal = dynamic(() => import('./CustomCountryModal'), {
   ssr: false,
 });
+const ContestEntryModal = dynamic(
+  () => import('./contest-entry/ContestEntryModal'),
+  { ssr: false },
+);
 const EntryOverrideModal = dynamic(
   () => import('./entry-override/EntryOverrideModal'),
   { ssr: false },
@@ -75,6 +93,10 @@ const WhatIfModal = dynamic(() => import('../realShow/WhatIfModal'), {
 const EntrySongsModal = dynamic(() => import('./entry-songs/EntrySongsModal'), {
   ssr: false,
 });
+const WithdrawEntryModal = dynamic(
+  () => import('../withdraw/WithdrawEntryModal'),
+  { ssr: false },
+);
 const SettingsModal = dynamic(() => import('../settings/SettingsModal'), {
   ssr: false,
 });
@@ -110,6 +132,9 @@ const ContestShareModal = dynamic(
 const EventSetupModal = () => {
   const t = useTranslations();
   const isEntrySongsOpen = useEntrySongsEditorStore((state) => state.isOpen);
+  const isContestEntryOpen = useContestEntryEditorStore(
+    (state) => !!state.request,
+  );
 
   const {
     eventSetupModalOpen,
@@ -140,11 +165,9 @@ const EventSetupModal = () => {
   );
 
   const currentStageId = useScoreboardStore((state) => state.currentStageId);
-  const startEvent = useScoreboardStore((state) => state.startEvent);
   const continueToNextPhase = useScoreboardStore(
     (state) => state.continueToNextPhase,
   );
-  const setEventStages = useScoreboardStore((state) => state.setEventStages);
   const restartCounter = useScoreboardStore((state) => state.restartCounter);
   const winnerCountry = useScoreboardStore((state) => state.winnerCountry);
 
@@ -197,7 +220,6 @@ const EventSetupModal = () => {
   const setSelectedShareContest = useGeneralStore(
     (state) => state.setSelectedShareContest,
   );
-  const { clear } = useScoreboardStore.temporal.getState();
   const user = useAuthStore((state) => state.user);
   const contestKey = useGeneralStore(
     (state) =>
@@ -254,36 +276,6 @@ const EventSetupModal = () => {
     null,
   );
 
-  const handleStageOrderChange = useCallback(
-    (oldIndex: number, newIndex: number) => {
-      // Get sorted stages
-      const sortedStages = [...configuredEventStages].sort(
-        (a, b) => (a.order ?? 0) - (b.order ?? 0),
-      );
-
-      // Calculate new order values based on positions
-      // Use a simple incrementing sequence starting from 0
-      const updatedStages = sortedStages.map((stage, index) => ({
-        ...stage,
-        order: index,
-      }));
-
-      // Move the item from oldIndex to newIndex
-      const [movedStage] = updatedStages.splice(oldIndex, 1);
-
-      updatedStages.splice(newIndex, 0, movedStage);
-
-      // Update orders based on new positions
-      const finalStages = updatedStages.map((stage, index) => ({
-        ...stage,
-        order: index,
-      }));
-
-      setConfiguredEventStages(finalStages);
-    },
-    [configuredEventStages, setConfiguredEventStages],
-  );
-
   const participatingCountries = useMemo(
     () =>
       [...eventStagesWithCountries.flatMap((stage) => stage.countries)].sort(
@@ -320,6 +312,7 @@ const EventSetupModal = () => {
   const handleProfileLoadContest = useLoadContest();
   const { restart: restartRealShow } = useReplayRealShow();
   const isWhatIfOpen = useWhatIfStore((state) => state.isOpen);
+  const isWithdrawOpen = useWithdrawStore((state) => state.request !== null);
 
   const isInitialSetupStage = currentSetupStageType === 'initial';
   const currentSetupStage = isInitialSetupStage
@@ -340,45 +333,7 @@ const EventSetupModal = () => {
   const closeAndStartEvent = () => {
     onClose();
 
-    // Always use the latest configured stages and assignments from the store.
-    // This avoids relying on potentially stale hook values when called
-    // immediately after updating voting countries in the PostSetupModal.
-    const countriesStoreState = useCountriesStore.getState();
-    const {
-      configuredEventStages: latestConfiguredStages,
-      eventAssignments,
-      getAllCountries: getAllCountriesFromStore,
-    } = countriesStoreState;
-
-    const latestAssignments = eventAssignments || {};
-    const allCountries = getAllCountriesFromStore();
-
-    const { eventStagesWithCountries: eventStagesWithCountriesFresh } =
-      buildEventStagesFromAssignments(
-        allCountries,
-        latestConfiguredStages as EventStage[],
-        latestAssignments,
-      );
-
-    const eventStages = eventStagesWithCountriesFresh.map((stage) => ({
-      ...stage,
-      isOver: false,
-      isJuryVoting: stage.votingMode !== StageVotingMode.TELEVOTE_ONLY,
-      countries: stage.countries.map((country) => ({
-        ...country,
-        juryPoints: 0,
-        televotePoints: 0,
-        points: 0,
-        lastReceivedPoints: null,
-      })),
-    }));
-
-    setEventStages(eventStages);
-
-    // startEvent awaits the lazily-installed engine, so the history wipe must
-    // wait for its state writes — clearing first would leave the whole stage
-    // start undoable, walking the board back to a pre-start state.
-    void startEvent().then(() => clear());
+    return startEventFromSetup();
   };
 
   const proceedToPostSetup = useCallback(() => {
@@ -429,7 +384,51 @@ const EventSetupModal = () => {
     splitPointsSystem,
   ]);
 
+  // Start on a season's main contest with national finals unfinished asks
+  // once (spec §4): get their results, or start with the stand-in songs.
   const handleStartEvent = () => {
+    const { season, openContestId } = useSeasonStore.getState();
+
+    if (
+      season &&
+      openContestId === season.mainContestId &&
+      !useScoreboardStore.getState().currentStageId &&
+      seasonFacts(season).unfinishedFinals.length > 0
+    ) {
+      useSeasonUiStore.setState({ askOnce: { onStart: handleStartEventNow } });
+
+      return;
+    }
+    handleStartEventNow();
+  };
+
+  // Use <n> to 1 points: the stage gets them as its own, then Start goes
+  // on with the setup as it is now (the next render's).
+  const startAgainRef = useRef<() => void>(() => {});
+  const applyRankedPoints = ({
+    stageId,
+    count,
+  }: {
+    stageId: string;
+    count: number;
+  }) => {
+    setConfiguredEventStages(
+      useCountriesStore.getState().configuredEventStages.map((stage) =>
+        stage.id === stageId
+          ? {
+              ...stage,
+              overrides: {
+                ...stage.overrides,
+                pointsSystem: rankedPointsOverride(count),
+              },
+            }
+          : stage,
+      ),
+    );
+    setTimeout(() => startAgainRef.current(), 0);
+  };
+
+  const handleStartEventNow = () => {
     const validationResult = validateEventSetup(
       {
         settings,
@@ -452,12 +451,26 @@ const EventSetupModal = () => {
     }
 
     if (validationResult?.kind === 'warning') {
+      const fewer = validationResult.fewerEntries;
+
       confirm({
         key: 'setup-low-participants-warning',
         type: 'alert',
         title: validationResult.title,
         description: validationResult.description,
-        onConfirm: proceedToPostSetup,
+        // The fix first: the stage's own points, as many as it has entries.
+        ...(fewer
+          ? {
+              confirmText: t('setup.eventSetupModal.useRankedPoints', {
+                count: fewer.count,
+              }),
+              onConfirm: () => applyRankedPoints(fewer),
+              secondaryAction: {
+                text: t('setup.eventSetupModal.continueAnyway'),
+                onSelect: proceedToPostSetup,
+              },
+            }
+          : { onConfirm: proceedToPostSetup }),
       });
 
       return;
@@ -465,6 +478,8 @@ const EventSetupModal = () => {
 
     proceedToPostSetup();
   };
+
+  startAgainRef.current = handleStartEventNow;
 
   const onPostSetupSave = () => {
     const stageId = currentSetupStage?.id;
@@ -487,6 +502,23 @@ const EventSetupModal = () => {
     } else {
       continueToNextPhase();
     }
+  };
+
+  // Quick result from the stage setup: the stage starts as with Start (its
+  // predefinition step skipped), then ends at once (seasons spec §5).
+  const onPostSetupQuickResult = (scope: QuickResultScope) => {
+    setPostSetupModalOpen(false);
+
+    // Loaded while the stage starts, so nothing (an auto-started
+    // presentation) gives a vote in between.
+    const loading = import('../simulation/quickResult/runQuickResult');
+    const started = isInitialSetupStage
+      ? closeAndStartEvent()
+      : continueToNextPhase();
+
+    void Promise.all([loading, started]).then(([{ runQuickResult }]) =>
+      runQuickResult(scope, { fromSetup: true }),
+    );
   };
 
   const onVotingPredefSaveStart = (votes: Partial<StageVotes>) => {
@@ -522,6 +554,7 @@ const EventSetupModal = () => {
   return (
     <AllocationDrawProvider value={drawModel}>
       <SyncCustomEntries />
+      <SyncOfficialEntries />
       <DrawModeDialogs />
       <LineupDrawShare stages={eventStagesWithCountries} />
       {(drawWindowOpen || isDrawWindowLoaded) && (
@@ -555,6 +588,7 @@ const EventSetupModal = () => {
           stage={currentSetupStage}
           onLoaded={() => setIsPostSetupModalLoaded(true)}
           onSave={onPostSetupSave}
+          onQuickResult={onPostSetupQuickResult}
         />
       )}
 
@@ -605,6 +639,7 @@ const EventSetupModal = () => {
         />
 
         <AppPromoCard />
+        <YourYearHubCard />
 
         {isCustomCountryModalOpen && (
           <CustomCountryModal
@@ -614,6 +649,7 @@ const EventSetupModal = () => {
             initialGroupId={initialGroupId}
           />
         )}
+        {isContestEntryOpen && <ContestEntryModal />}
         {entryOverrideCode && (
           <EntryOverrideModal
             isOpen
@@ -637,7 +673,7 @@ const EventSetupModal = () => {
             isOpen={isStageReorderModalOpen}
             onClose={() => setIsStageReorderModalOpen(false)}
             stages={configuredEventStages}
-            onReorder={handleStageOrderChange}
+            onChange={setConfiguredEventStages}
             onDelete={handleDeleteStage}
           />
         )}
@@ -649,6 +685,8 @@ const EventSetupModal = () => {
             onAddStageClick={handleOpenCreateEventStageModal}
             hasUnsavedChanges={hasUnsavedChanges}
           />
+          {/* The open season: its header line and row of contests */}
+          <SeasonSection />
 
           <LineupProvider
             model={lineupModel}
@@ -671,9 +709,16 @@ const EventSetupModal = () => {
 
       {/* Loads a picked contest: one tap, or the dialog when there's a choice */}
       <ContestLoadFlow />
+      {/* Seasons: autosave and sync, the countries board and dialogs */}
+      <SeasonLayer />
+      {/* Suggest as the real lineup: from the card, the list, the save dialog */}
+      <SuggestLineupHost />
 
       {/* What if… for a real final: from the contest card and the results. */}
       {isWhatIfOpen && <WhatIfModal />}
+
+      {/* Withdraw or disqualify: from the simulation ⋯ and the running order. */}
+      {isWithdrawOpen && <WithdrawEntryModal />}
 
       {/* User Profile Modal (global so LoadContestModal can show when loading from profile) */}
       {selectedProfileUser && (

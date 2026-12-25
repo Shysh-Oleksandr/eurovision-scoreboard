@@ -7,9 +7,9 @@ import { ALL_COUNTRIES } from '../data/countries/common-countries';
 import {
   BaseCountry,
   CountriesPreset,
-  Country,
   CountryAssignmentGroup,
   EventStage,
+  Juror,
   StageId,
   StageVotingMode,
   VotingCountry,
@@ -18,6 +18,7 @@ import {
 import { useAllocationDrawStore } from './allocationDrawStore';
 import deepMerge from './deepMerge';
 import { useGeneralStore } from './generalStore';
+import { redrawShowCopies, type ShowCopies } from './redrawShowCopies';
 import { useScoreboardStore } from './scoreboardStore';
 
 import type { ContestType } from '@/data/contestTypes';
@@ -42,7 +43,9 @@ import {
   sanitizeContestSongs,
   splitLineupSongs,
 } from '@/data/countries/entrySongs';
+import { cleanJurors } from '@/state/jurors';
 import { safeLocalStorage } from '@/state/safeLocalStorage';
+import { clampJurySize } from '@/state/scoreboard/jurySize';
 import {
   filterVotersByChannel,
   getEffectiveVoterChannels,
@@ -114,6 +117,18 @@ interface CountriesState {
    * from the lineup's). Saved with the contest, reset by a new edition.
    */
   contestSongs: ContestSongs;
+  /**
+   * How many jurors each jury has in the stats' Voting data
+   * (`docs/voting-data.md`); undefined is the default for the contest's
+   * year. Saved with the contest, reset by a new edition.
+   */
+  jurySize?: number;
+  /**
+   * The contest's jurors (`docs/jurors.md`): voters that aren't countries,
+   * picked by code in the stages' voter lists. Saved with the contest as
+   * `setup.jurors`, reset by a new edition.
+   */
+  jurors: Juror[];
 
   // Actions
   setEventSetupModalOpen: (open: boolean) => void;
@@ -160,6 +175,10 @@ interface CountriesState {
   ) => void;
   /** Replaces the contest's songs (the songs editor, a loaded contest, Next year). */
   setContestSongs: (songs: ContestSongs) => void;
+  /** undefined (or an invalid size) means the default. */
+  setJurySize: (size: number | undefined) => void;
+  /** Replaces the contest's jurors (a loaded contest; edits go through `contestJurors.ts`). */
+  setJurors: (jurors: Juror[]) => void;
   /** Swaps the whole map (a loaded contest, a new edition) and redraws the copies. */
   replaceEntryOverrides: (overrides: EntryOverrides) => void;
   /**
@@ -198,21 +217,12 @@ const standardCountriesFor = (overrides: EntryOverrides): BaseCountry[] => {
   return overriddenStandard.countries;
 };
 
-type SimulationCopies = {
-  eventStages?: EventStage[];
-  winnerCountry?: Country | null;
-};
-
-/**
- * Redraws the running show's copies of the changed countries: its stages,
- * the winner and every undo/redo step, so Undo never brings an old name
- * back. Recording is paused: a redraw isn't a step of its own.
- */
+/** Redraws the running show's copies of the countries whose override changed. */
 const redrawSimulationCopies = (
   previous: EntryOverrides,
   next: EntryOverrides,
-) => {
-  const redraw = <S extends SimulationCopies>(state: S): S => {
+) =>
+  redrawShowCopies(<S extends ShowCopies>(state: S): S => {
     const eventStages = state.eventStages
       ? reapplyEntryOverridesToStages(state.eventStages, previous, next)
       : state.eventStages;
@@ -228,30 +238,7 @@ const redrawSimulationCopies = (
       winnerCountry === state.winnerCountry
       ? state
       : { ...state, eventStages, winnerCountry };
-  };
-
-  const history = useScoreboardStore.temporal.getState();
-  const current = useScoreboardStore.getState();
-  const redrawn = redraw(current);
-
-  if (redrawn !== current) {
-    const wasTracking = history.isTracking;
-
-    if (wasTracking) history.pause();
-    useScoreboardStore.setState({
-      eventStages: redrawn.eventStages,
-      winnerCountry: redrawn.winnerCountry,
-    });
-    if (wasTracking) history.resume();
-  }
-
-  if (history.pastStates.length > 0 || history.futureStates.length > 0) {
-    useScoreboardStore.temporal.setState({
-      pastStates: history.pastStates.map(redraw),
-      futureStates: history.futureStates.map(redraw),
-    });
-  }
-};
+  });
 
 export const useCountriesStore = create<CountriesState>()(
   devtools(
@@ -346,6 +333,8 @@ export const useCountriesStore = create<CountriesState>()(
           entryOverrides: {},
           lineupSongs: NO_LINEUP_SONGS,
           contestSongs: {},
+          jurySize: undefined,
+          jurors: [],
           // Actions
           setEventSetupModalOpen: (open: boolean) => {
             set({
@@ -441,7 +430,7 @@ export const useCountriesStore = create<CountriesState>()(
             }: StageVotingCountriesOptions = {},
           ) => {
             const { configuredEventStages } = get();
-            const { eventStages, currentStageId } =
+            const { eventStages, currentStageId, predefinedVotes } =
               useScoreboardStore.getState();
 
             const relevantStageId = stageId ?? currentStageId;
@@ -458,10 +447,29 @@ export const useCountriesStore = create<CountriesState>()(
               return [];
             }
 
-            return filterVotersByChannel(
+            const resolvedChannel =
+              channel ?? getStagePhaseChannel(relevantStage);
+            const voters = filterVotersByChannel(
               relevantStage.votingCountries || [],
-              channel ?? getStagePhaseChannel(relevantStage),
+              resolvedChannel,
               getEffectiveVoterChannels(relevantStage),
+            );
+
+            // A combined stage calls only voters with a ballot: a contest
+            // saved before every voter gave one (the Rest of the World)
+            // would otherwise stall on them (docs/combined-voting.md).
+            const combined = predefinedVotes?.[relevantStage.id]?.combined;
+
+            if (
+              resolvedChannel !== 'combined' ||
+              !combined ||
+              Object.keys(combined).length === 0
+            ) {
+              return voters;
+            }
+
+            return voters.filter(
+              (voter) => (combined[voter.code]?.length ?? 0) > 0,
             );
           },
 
@@ -525,6 +533,9 @@ export const useCountriesStore = create<CountriesState>()(
               lineupSongs: { year, songs: preset.songs },
               // A new edition sings its own songs.
               contestSongs: {},
+              // ...and starts on the default jury size, with no jurors.
+              jurySize: undefined,
+              jurors: [],
               semiFinalVotingMode:
                 preset.semiFinalVotingMode ?? StageVotingMode.TELEVOTE_ONLY,
               configuredEventStages: [],
@@ -618,6 +629,14 @@ export const useCountriesStore = create<CountriesState>()(
             set({ contestSongs: songs });
           },
 
+          setJurySize: (size) => {
+            set({ jurySize: clampJurySize(size) });
+          },
+
+          setJurors: (jurors) => {
+            set({ jurors });
+          },
+
           setEntryOverride: (code, override) => {
             const previous = get().entryOverrides;
             const normalized = normalizeEntryOverride(code, override);
@@ -695,6 +714,8 @@ export const useCountriesStore = create<CountriesState>()(
           customCountries: state.customCountries,
           entryOverrides: state.entryOverrides,
           contestSongs: state.contestSongs,
+          jurySize: state.jurySize,
+          jurors: state.jurors,
         }),
         merge: (persistedState, currentState) => {
           const m = deepMerge(currentState, persistedState);
@@ -708,6 +729,12 @@ export const useCountriesStore = create<CountriesState>()(
             contestSongs: sanitizeContestSongs(
               (persistedState as Partial<CountriesState> | undefined)
                 ?.contestSongs,
+            ),
+            jurySize: clampJurySize(
+              (persistedState as Partial<CountriesState> | undefined)?.jurySize,
+            ),
+            jurors: cleanJurors(
+              (persistedState as Partial<CountriesState> | undefined)?.jurors,
             ),
           };
         },

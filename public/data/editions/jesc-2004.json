@@ -1,0 +1,57 @@
+{
+  "series": "jesc",
+  "year": 2004,
+  "host": "NO",
+  "city": "Lillehammer",
+  "arena": "Håkons Hall",
+  "date": "2004-11-20",
+  "entries": [
+    {"id":"2004-BE","code":"BE","artist":"Free Spirits","song":"Accroche","languages":["fr"],"video":"HaVLHH7xflE"},
+    {"id":"2004-BY","code":"BY","artist":"Egor Volchek","song":"Spiavajcie sa mnoju","languages":["be"],"video":"CZ7Fdbo0U5A"},
+    {"id":"2004-CH","code":"CH","artist":"Demis Mirarchi","song":"Birichino","languages":["it"],"video":"MzL8bZagCuo"},
+    {"id":"2004-CY","code":"CY","artist":"Marios Tofi","song":"Onira","languages":["el"],"video":"QxOLLhTWXc4"},
+    {"id":"2004-DK","code":"DK","artist":"Cool Kids","song":"Pigen er min","languages":["da"],"video":"U5D0mkmql-w"},
+    {"id":"2004-ES","code":"ES","artist":"María Isabel","song":"Antes muerta que sencilla","languages":["es"],"video":"rY5B5BX5A1g"},
+    {"id":"2004-FR","code":"FR","artist":"Thomas Pontier","song":"Si on voulait bien","languages":["fr"],"video":"W-2LsAQhnv4"},
+    {"id":"2004-GB","code":"GB","artist":"Cory Spedding","song":"The Best Is Yet to Come","languages":["en"],"video":"OBqIBWHZYlM"},
+    {"id":"2004-GR","code":"GR","artist":"Secret Band","song":"O palios mou eaftos","languages":["el"],"video":"MmPIlsb4ey0"},
+    {"id":"2004-HR","code":"HR","artist":"Nika Turković","song":"Hej mali","languages":["hr"],"video":"eVI7bVDMEyg"},
+    {"id":"2004-LV","code":"LV","artist":"Mārtiņš Tālbergs & C","song":"Stones Juniors","languages":["lv"],"video":"rK9umVpnRHQ"},
+    {"id":"2004-MK","code":"MK","artist":"Martina Siljanovska","song":"Zabava","languages":["mk"],"video":"vrT1e7sItxs"},
+    {"id":"2004-MT","code":"MT","artist":"Young Talent Team","song":"Power of a Song","languages":["en"],"video":"kVr_RVPiXIc"},
+    {"id":"2004-NL","code":"NL","artist":"Klaartje & Nicky","song":"Hij is een kei","languages":["nl"],"video":"go0_ABNDlVY"},
+    {"id":"2004-NO","code":"NO","artist":"@lek","song":"En stjerne skal jeg bli","languages":["no"],"video":"u6DNJtgblJQ"},
+    {"id":"2004-PL","code":"PL","artist":"KWADro","song":"Łap życie","languages":["pl"],"video":"aTmALwbQKJQ"},
+    {"id":"2004-RO","code":"RO","artist":"Noni Răzvan Ene","song":"Îți mulțumesc","languages":["ro"],"video":"oSiDrhMeUlk"},
+    {"id":"2004-SE","code":"SE","artist":"Limelights","song":"Varför jag?","languages":["sv"],"video":"uz7HmhmkAcc"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2004-11-20",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2004-GR","running":1,"place":9,"points":48},
+        {"id":"2004-MT","running":2,"place":12,"points":14},
+        {"id":"2004-NL","running":3,"place":11,"points":27},
+        {"id":"2004-CH","running":4,"place":16,"points":4},
+        {"id":"2004-NO","running":5,"place":13,"points":12},
+        {"id":"2004-FR","running":6,"place":6,"points":78},
+        {"id":"2004-MK","running":7,"place":7,"points":64},
+        {"id":"2004-PL","running":8,"place":17,"points":3},
+        {"id":"2004-CY","running":9,"place":8,"points":61},
+        {"id":"2004-BY","running":10,"place":14,"points":9},
+        {"id":"2004-HR","running":11,"place":3,"points":126},
+        {"id":"2004-LV","running":12,"place":17,"points":3},
+        {"id":"2004-GB","running":13,"place":2,"points":140},
+        {"id":"2004-DK","running":14,"place":5,"points":116},
+        {"id":"2004-ES","running":15,"place":1,"points":171},
+        {"id":"2004-SE","running":16,"place":15,"points":8},
+        {"id":"2004-BE","running":17,"place":10,"points":37},
+        {"id":"2004-RO","running":18,"place":4,"points":123}
+      ],
+      "ballots": {}
+    }
+  ]
+}

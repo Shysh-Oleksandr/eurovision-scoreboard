@@ -8,6 +8,7 @@ import { StatsSource, useDesignData } from '../render/DesignDataContext';
 
 import SplitStats from '@/components/simulation/finalStats/SplitStats';
 import { buildStatsAccessors } from '@/components/simulation/finalStats/statsAccessors';
+import { stageHasSplit } from '@/components/simulation/finalStats/statsRankings';
 import StatsTable from '@/components/simulation/finalStats/StatsTable';
 import SummaryStats from '@/components/simulation/finalStats/SummaryStats';
 import { StageVotingType, StatsTableType } from '@/models';
@@ -42,6 +43,8 @@ export function useStatsSource(el: StatsElementModel): StatsSource | null {
       selectedStage: statsStage.stage,
       selectedStageId: statsStage.stage.id,
       selectedVoteType: voteType,
+      // A combined stage without halves has no jury/televote columns.
+      aggregateTotalsOnly: !stageHasSplit(statsStage.stage, statsStage.votes),
       votingCountries: voters
         ? voteType === StageVotingType.JURY
           ? voters.jury

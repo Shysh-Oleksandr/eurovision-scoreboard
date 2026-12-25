@@ -13,6 +13,12 @@
  *   from one performer with a surname from another of the same class.
  *   Only the names as separate tokens are kept, never anyone's full name,
  *   and Junior Eurovision's performers (children) are left out.
+ * - `languages`: per country, how often its last 12 entries since 1999
+ *   (when the free language rule came back) sang in each language, from
+ *   the names of the lyrics files the dataset marks as original
+ *   (`lyrics/o_<language>[_<script>].txt`): an entry's share is split
+ *   between its languages. Only the file names are read, never the
+ *   lyrics. Countries that only sang in English are left out.
  * - `realArtists` / `realTitles`: 32-bit hashes (`hashString` in
  *   src/state/allocationDraw/rng.ts) of every real artist, performer and
  *   song title, so a made-up one is never a real one.
@@ -119,6 +125,10 @@ const splitName = (name) => {
 };
 
 const people = {};
+/** Per country, every adult entry since 1999: [year, its languages]. */
+const languageEntries = {};
+const LANGUAGE_RULE_YEAR = 1999;
+const LANGUAGE_WINDOW = 12;
 const realArtists = new Set();
 const realTitles = new Set();
 
@@ -147,6 +157,26 @@ for (const folder of ['senior', 'junior']) {
 
       if (folder !== 'senior') continue;
 
+      const lyricsDir = path.join(contestantsDir, entryDir, 'lyrics');
+
+      if (Number(year) >= LANGUAGE_RULE_YEAR && existsSync(lyricsDir)) {
+        // "o_serbian,english_srpski,english.txt" → serbian, english.
+        const languages = new Set(
+          readdirSync(lyricsDir)
+            .filter((name) => /^o_.+\.txt$/.test(name))
+            .flatMap((name) => name.slice(2, -4).split('_')[0].split(','))
+            .map((language) => language.trim().toLowerCase())
+            .filter(Boolean),
+        );
+
+        if (languages.size > 0) {
+          (languageEntries[entry.country] ??= []).push([
+            Number(year),
+            [...languages],
+          ]);
+        }
+      }
+
       for (const person of entry.artistPeople ?? []) {
         addHash(realArtists, person);
         const parts = splitName(person.normalize('NFC'));
@@ -170,6 +200,39 @@ for (const folder of ['senior', 'junior']) {
 const sortedList = (set) =>
   [...set].sort((x, y) => x.localeCompare(y, 'en', { sensitivity: 'base' }));
 
+const roundShare = (value) => Math.round(value * 1000) / 1000;
+
+const languages = Object.fromEntries(
+  Object.keys(languageEntries)
+    .sort()
+    .map((code) => {
+      const recent = languageEntries[code]
+        .sort(([a], [b]) => a - b)
+        .slice(-LANGUAGE_WINDOW);
+      const shares = {};
+
+      for (const [, entryLanguages] of recent) {
+        // An entry's share is split between its languages.
+        const share = 1 / entryLanguages.length / recent.length;
+
+        for (const language of entryLanguages) {
+          shares[language] = (shares[language] ?? 0) + share;
+        }
+      }
+
+      return [
+        code,
+        Object.fromEntries(
+          Object.entries(shares)
+            .map(([language, share]) => [language, roundShare(share)])
+            .filter(([, share]) => share > 0)
+            .sort(([a, x], [b, y]) => y - x || a.localeCompare(b)),
+        ),
+      ];
+    })
+    .filter(([, shares]) => Object.keys(shares).some((l) => l !== 'english')),
+);
+
 const out = {
   people: Object.fromEntries(
     Object.keys(people)
@@ -187,6 +250,7 @@ const out = {
         ),
       ]),
   ),
+  languages,
   realArtists: [...realArtists].sort((x, y) => x - y),
   realTitles: [...realTitles].sort((x, y) => x - y),
 };
@@ -200,7 +264,9 @@ writeFileSync(outFile, text);
 console.log(
   `Wrote ${path.relative(root, outFile)}: ${
     Object.keys(out.people).length
-  } countries, ${out.realArtists.length} artists and ${
-    out.realTitles.length
-  } titles to avoid`,
+  } countries of names, ${
+    Object.keys(out.languages).length
+  } that sing in other languages than English, ${
+    out.realArtists.length
+  } artists and ${out.realTitles.length} titles to avoid`,
 );

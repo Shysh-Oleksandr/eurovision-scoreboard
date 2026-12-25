@@ -5,6 +5,7 @@ import { Country, StageVotingType, VotingCountry } from '../../../models';
 import CountryStatsRow from './CountryStatsRow';
 import { useBorderOpacity } from './useBorderOpacity';
 
+import { VoterMark } from '@/components/jurors/JurorMark';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -112,22 +113,29 @@ const StatsTable: React.FC<StatsTableProps> = ({
                         {country.code === 'WW' ? 'ROTW' : country.name}
                       </h5>
                     )}
-                    <img
-                      loading="lazy"
-                      src={logo}
-                      alt={country.name}
-                      className={`${
-                        isExisting
-                          ? 'w-8 h-8'
-                          : 'w-8 h-6 object-cover rounded-sm'
-                      } mx-auto flex-shrink-0`}
-                      width={32}
-                      height={24}
-                      title={country.name}
-                      onError={(e) => {
-                        e.currentTarget.src = getFlagPath('ww');
-                      }}
-                    />
+                    <VoterMark
+                      voter={country}
+                      size={30}
+                      className="mx-auto"
+                      forExport={!enableHover}
+                    >
+                      <img
+                        loading="lazy"
+                        src={logo}
+                        alt={country.name}
+                        className={`${
+                          isExisting
+                            ? 'w-8 h-8'
+                            : 'w-8 h-6 object-cover rounded-sm'
+                        } mx-auto flex-shrink-0`}
+                        width={32}
+                        height={24}
+                        title={country.name}
+                        onError={(e) => {
+                          e.currentTarget.src = getFlagPath('ww');
+                        }}
+                      />
+                    </VoterMark>
                   </div>
                 </th>
               );

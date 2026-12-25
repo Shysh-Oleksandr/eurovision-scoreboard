@@ -17,6 +17,7 @@ import { useEventText } from '../useEventText';
 
 import { EventMark } from './EventFlag';
 
+import HistoryCard from '@/history/components/HistoryCard';
 import { useGeneralStore } from '@/state/generalStore';
 import TriviaCard from '@/trivia/components/TriviaCard';
 
@@ -66,13 +67,16 @@ const CalendarRow: React.FC = () => {
     };
   }, [syncEdges, items.length, show]);
 
-  // The calendar switched off still leaves Trivia's card, on its own.
+  // The calendar switched off still leaves Trivia's and History's cards.
   if (!show) {
     return (
       <div className="dp-cal-row">
         <div className="dp-cal-scroll" role="list" aria-label={t('rowLabel')}>
           <div role="listitem" className="flex flex-none">
             <TriviaCard />
+          </div>
+          <div role="listitem" className="flex flex-none">
+            <HistoryCard />
           </div>
         </div>
       </div>
@@ -138,6 +142,9 @@ const CalendarRow: React.FC = () => {
         </div>
         <div role="listitem" className="flex flex-none">
           <TriviaCard />
+        </div>
+        <div role="listitem" className="flex flex-none">
+          <HistoryCard />
         </div>
         {items.map((item) => (
           <div key={item.event._id} role="listitem" className="flex flex-none">

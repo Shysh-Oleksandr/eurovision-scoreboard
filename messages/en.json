@@ -147,13 +147,13 @@
       "votesInJury": "Votes in the jury",
       "votesInTelevote": "Votes in the televote",
       "lastChannelLocked": "A voter needs at least one channel. Remove the country to exclude it.",
-      "voterChannelsPaused": "This stage is set to <b>{mode}</b> on the General tab, so per-voter channels are paused. Your saved channel settings are kept and apply again in <b>{juryAndTelevote}</b> mode.",
+      "voterChannelsPaused": "This stage is set to <b>{mode}</b> on the General tab, so per-voter channels are paused. Your saved channel settings are kept and apply again in <b>{juryAndTelevote}</b> or <b>{combined}</b> mode.",
       "giveAllVotersBoth": "Give all voters both",
       "votingModeHint": {
         "JURY_AND_TELEVOTE": "The juries vote country by country, then the televote is revealed.",
         "TELEVOTE_ONLY": "No juries: only the televote is revealed.",
         "JURY_ONLY": "No televote: only the juries vote.",
-        "COMBINED": "Each country gives its jury and televote points in one go."
+        "COMBINED": "Each country gives one set of points, half from its jury, half from its televote."
       },
       "nameRequired": "Give the stage a name.",
       "qualifyBy": "Choose who goes through by",
@@ -181,7 +181,14 @@
       "undo": "Undo",
       "dragHint": "Drag the stages to change their order.",
       "lastStageNote": "The last stage decides the winner, so nobody goes through from it.",
-      "deleteStage": "Delete stage"
+      "deleteStage": "Delete stage",
+      "combineBy": "How votes combine",
+      "combineByPoints": "Points added (2009–2012)",
+      "combineByRanks": "Ranks added (2013–2015)",
+      "combineByHint": {
+        "points": "Each country’s jury and televote give 12 to 1 to their top ten. The two scores are added.",
+        "ranks": "Each country’s jury and televote rank every song. The best combined rank gets 12."
+      }
     },
     "validation": {
       "noCountriesInStage": "There are no countries in {stageName}.",
@@ -211,7 +218,9 @@
       "confirmGFOnlyDescription": "This will reset your setup and keep only the Grand Final.",
       "confirmNotGFOnlyDescription": "This will reset your setup and restore all shows (Semi-Finals + Grand Final).",
       "confirmLowParticipantsTitle": "Fewer participants than recommended",
-      "confirmLowParticipantsDescription": "The number of participants in {stageName} is less than {count} (one more than the number of items in the points system). In the next step you can override the points system for this stage on the General tab. If you continue without changing it, the simulation may not work correctly while there are fewer participants than the number of unique points system items plus one ({uniqueCount} + 1).",
+      "confirmLowParticipantsDescription": "{stageName} has {entries, plural, one {# entry} other {# entries}}, but its points need at least {needed}.",
+      "useRankedPoints": "Use {count} to 1 points",
+      "continueAnyway": "Continue anyway",
       "notQualified": "Not Qualified",
       "notParticipating": "Not Participating",
       "youNeedToBeLoggedInToCreateAndUseCustomEntries": "You need to be logged in to create and use custom entries.",
@@ -221,7 +230,13 @@
       "autoQualifiers": "Auto-Qualifiers",
       "qualifiers": "Qualifiers",
       "enterThePointsEachVotingCountryAwardsToParticipants": "Enter the points each voting country awards to participants",
-      "reorderStages": "Reorder Stages",
+      "reorderStages": "Reorder stages",
+      "runsLast": "Runs last",
+      "moveStage": "Move {stage}. Use the up and down arrow keys.",
+      "stageMovedTo": "{stage} is now stage {index}.",
+      "deleteStageNamed": "Delete {stage}",
+      "stageGoesTo": "{count, plural, one {# goes to {stage}} other {# go to {stage}}}",
+      "reorderNeedsStages": "Add another stage to change the order.",
       "importedEntriesDescription": "Imported entries are custom entries that have been imported from other contests. They are not editable.",
       "areYouSureYouWantToSaveImportedEntries": "Save {count, plural, =1 {this imported entry} other {# imported entries}}?",
       "areYouSureYouWantToSaveImportedEntriesDescription": "This will add the imported entries to your custom entries.",
@@ -413,7 +428,13 @@
       "randomizeAllSub": "new votes",
       "toastVotesFilled": "Missing votes filled at random",
       "toastNothingToFill": "Every vote is already complete",
-      "saveBlockedCalloutShort": "Can’t save yet: {count, plural, one {# vote isn’t} other {# votes aren’t}} complete. The amber and red dots mark them."
+      "saveBlockedCalloutShort": "Can’t save yet: {count, plural, one {# vote isn’t} other {# votes aren’t}} complete. The amber and red dots mark them.",
+      "combinedFromHalves": "Worked out from the jury and televote. Edit those, or set the ballots by hand.",
+      "setByHand": "Set by hand",
+      "setByHandTitle": "Set the ballots by hand?",
+      "setByHandDescription": "The jury and televote votes are removed. The combined ballots stay as they are, for you to edit. This can’t be undone.",
+      "dropHalvesTitle": "Replace the jury and televote?",
+      "dropHalvesDescription": "This sets the combined ballots directly, so the jury and televote votes behind them are removed. This can’t be undone."
     },
     "customCountryModal": {
       "pleaseSignInToCreateCustomEntries": "Please sign in to create custom entries.",
@@ -513,7 +534,13 @@
       "empty": "No entries yet. Add countries to the contest first.",
       "confirmCloseTitle": "Discard your changes?",
       "confirmCloseDescription": "The artists and songs you changed won’t be saved.",
-      "loadFailed": "Couldn’t load the names to make them up. Check your connection and try again."
+      "loadFailed": "Couldn’t load the names to make them up. Check your connection and try again.",
+      "officialEntry": "Official entry",
+      "suggestFor": "Suggest {country}'s real entry",
+      "suggestTitle": "Suggest {country}'s real entry",
+      "suggestDescription": "{artist} – {song}. If it's chosen, fans' {year} contests show this artist and song for {country} until they type their own. Your contest doesn't change.",
+      "suggestSent": "Suggested {country}'s real entry.",
+      "signInToSuggest": "Sign in to suggest a real entry."
     },
     "customEntryGroupModal": {
       "createGroup": "Create Group",
@@ -827,6 +854,12 @@
       "predefinedFollowsOff": "Off in Settings; this stage follows it.",
       "predefinedOwnOn": "On for this stage only; off in Settings.",
       "predefinedOwnOff": "Off for this stage only; on in Settings.",
+      "pickQualifiers": "Pick the qualifiers",
+      "pickQualifiersHint": "Tap the entries that go through instead of awarding points.",
+      "pickQualifiersFollowsOn": "On in Settings; this stage follows it.",
+      "pickQualifiersFollowsOff": "Off in Settings; this stage follows it.",
+      "pickQualifiersOwnOn": "On for this stage only; off in Settings.",
+      "pickQualifiersOwnOff": "Off for this stage only; on in Settings.",
       "points": "Points",
       "pointsSame": "Same as Settings.",
       "pointsOwn": "Only this stage.",
@@ -847,7 +880,37 @@
       "pointValue": "Value {position}",
       "douzeFor": "Douze points animation for {value}",
       "removePoint": "Remove {value}",
-      "groupCount": "{count, plural, one {# country} other {# countries}}"
+      "groupCount": "{count, plural, one {# country} other {# countries}}",
+      "notOnCombinedStages": "Not available on combined stages.",
+      "channelsHintCombined": "Each voter’s ballot comes from its jury, its televote or both. Drag a voter to change the order.",
+      "groupJurors": "Jurors",
+      "jurorsPoolEmpty": "No jurors yet. A juror is a voter that isn't a country: a person or a panel.",
+      "jurorsPoolDone": "Every juror votes in this stage already.",
+      "newJuror": "New juror",
+      "newJurorLimit": "A contest can have up to {max} jurors",
+      "jurorDefaultName": "Juror {n}",
+      "editJuror": "Edit {name}",
+      "doneRemoveJuror": "{name} was removed from the contest.",
+      "fillJurors": "All jurors",
+      "fillJurorsHint": "{count, plural, one {The contest's juror} other {The contest's # jurors}}, and the televote stays",
+      "fillJurorsNone": "The contest has no jurors yet",
+      "doneJurors": "The list is now the contest's jurors.",
+      "jurorJuryOnly": "A juror votes with the jury only.",
+      "jurorsPaused": "Jurors don't vote on a Televote only stage. They vote again if the stage has a jury.",
+      "juryAnnouncement": "Jury announcement",
+      "juryEach": "Juror by juror",
+      "juryTogether": "All at once",
+      "juryEachHint": "Each juror or jury gives its points in turn, as at Eurovision.",
+      "juryTogetherHint": "Every jury ballot lands at once, then the televote, as at Vidbir.",
+      "juryTogetherScaleNote": "The scale countdown from Settings doesn't apply on this stage."
+    },
+    "jurorDialog": {
+      "title": "Edit juror",
+      "intro": "A juror's name and picture change in every stage it votes in.",
+      "picture": "Picture link",
+      "pictureHint": "An image's https link. Without one, the initials show.",
+      "pictureInvalid": "Use a link that starts with https://",
+      "remove": "Remove from the contest"
     }
   },
   "simulation": {
@@ -970,6 +1033,7 @@
       "cellSelf": "{country} can’t vote for itself",
       "columnFrom": "Points from {voter}",
       "votesTab": "Votes",
+      "votingDataTab": "Voting data",
       "topPoints": {
         "tab": "Top points",
         "points": "{points, plural, one {# point} other {# points}}",
@@ -1024,7 +1088,44 @@
         "orderResult": "By result",
         "orderAZ": "A to Z",
         "entries": "Entries",
-        "votingOnly": "Voting only"
+        "votingOnly": "Voting only",
+        "votingData": "Voting data"
+      },
+      "votingData": {
+        "country": "Country",
+        "previous": "Previous country",
+        "next": "Next country",
+        "entries": "Entries",
+        "votingOnly": "Only voting",
+        "jurors": "Jurors",
+        "fewerJurors": "Fewer jurors",
+        "moreJurors": "More jurors",
+        "jurorsGroup": "Jurors",
+        "juror": "Juror {letter}",
+        "rank": "Rank",
+        "points": "Points",
+        "ranks": "Ranks",
+        "ballot": "Ballot",
+        "hintJurors": "Each juror ranks every song. Their ranks combined give the jury’s points.",
+        "hintJury": "The jury’s rank of every song, and its points.",
+        "hintTelevote": "The televote’s rank of every song, and its points.",
+        "hintRanksAdded": "Half jury, half televote, added by rank. The best combined ranks get the points.",
+        "hintPointsAdded": "Half jury, half televote: each gives its points to its top ten, and the two are added.",
+        "hintCombined": "The country’s one ballot: its rank of every song, and its points.",
+        "realOnly": "Only the points are real: the jurors’ rankings aren’t in the app’s data.",
+        "realOnlyRankings": "Only the points are real: the rest of each ranking isn’t in the app’s data.",
+        "noRankingsJury": "The jury was entered as totals, so it has no country rankings.",
+        "noRankingsTelevote": "The televote was entered as totals, so it has no country rankings.",
+        "noRankingsCombined": "The votes were entered as totals, so they have no country rankings.",
+        "televoteOnly": "{country} votes with a televote only.",
+        "juryOnly": "{country} votes with a jury only.",
+        "noBallot": "No ballot from {country}.",
+        "jurorPut": "Juror {juror} put {country} {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}.",
+        "channelPut": "{channel}: {country} {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}, {points, plural, =0 {no points} one {# point} other {# points}}.",
+        "channelPlace": "{channel}: {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}, {points, plural, =0 {no points} one {# point} other {# points}}.",
+        "sortBy": "Sort by {column}",
+        "caption": "{country}’s voting data, {stage}",
+        "openVoter": "Show {country}’s voting data"
       }
     },
     "view": {
@@ -1056,7 +1157,21 @@
       "countOfTotal": "{count} of {total}",
       "nextQualifier": "Next qualifier",
       "allLeft": "{count, plural, =1 {The last one} other {All # left}}",
-      "oneOfThese": "One of these {count}"
+      "oneOfThese": "One of these {count}",
+      "wholeJury": "The whole jury"
+    },
+    "safeLaunch": {
+      "title": "The last show closed unexpectedly",
+      "body": "It closed as the board was starting. This time it opens with simpler animations.",
+      "continue": "Continue the show",
+      "openSetup": "Open setup"
+    },
+    "ordinalOfJurors": "<span>{index, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}</span> of <span>{length}</span> jurors",
+    "ordinalOfVoters": "<span>{index, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}</span> of <span>{length}</span> voters",
+    "juryTogether": {
+      "show": "Show the jury's points",
+      "theJury": "The jury",
+      "count": "{kind, select, jurors {{count, plural, one {# juror} other {# jurors}}} countries {{count, plural, one {# jury} other {# juries}}} other {{count, plural, one {# voter} other {# voters}}}}"
     }
   },
   "widgets": {
@@ -1482,6 +1597,15 @@
       "interfaceFont": "Interface font",
       "interfaceColor": "Interface Color",
       "backgroundImage": "Background Image",
+      "portraitBackground": {
+        "open": "Different image on phones",
+        "title": "On phones",
+        "hint": "Shown on screens taller than they are wide. Leave it empty to use the image above.",
+        "upload": "Upload an image for phones",
+        "remove": "Remove the image for phones",
+        "errorHttps": "Use a link that starts with https://",
+        "errorInvalid": "This link can’t be used as an image"
+      },
       "soundDouzePoints": "Douze points animation",
       "soundStageStart": "Stage start",
       "soundPointsAwarded": "Jury points awarded (non-douze)",
@@ -1566,6 +1690,8 @@
         "televoteActiveColors": "Televote Active",
         "finishedColors": "Finished",
         "unqualifiedColors": "Unqualified",
+        "leaderColors": "Leader",
+        "votingCountryColors": "Voting country",
         "rankColors": "Rank",
         "juryPointsPanelColors": "Jury Points Panel",
         "juryBg": "Jury Background",
@@ -1580,6 +1706,10 @@
         "juryReceivedPointsText": "Jury Points Text (Received Points)",
         "juryPlaceContainerBg": "Jury Place Background",
         "juryPlaceText": "Jury Place Text",
+        "juryVotingBg": "Voting Country Background",
+        "juryVotingText": "Voting Country Text",
+        "juryVotingPointsBg": "Voting Country Points Background",
+        "juryVotingPointsText": "Voting Country Points Text",
         "douzePointsBg": "Douze Points Background",
         "douzePointsText": "Douze Points Text",
         "douzePointsBlock1": "Douze Points Block 1",
@@ -1617,6 +1747,8 @@
         "unqualifiedLastPointsText": "Unqualified Last Points Text",
         "unqualifiedPlaceContainerBg": "Unqualified Place Background",
         "unqualifiedPlaceText": "Unqualified Place Text",
+        "leaderPlaceContainerBg": "Leader Place Background",
+        "leaderPlaceText": "Leader Place Text",
         "activeBg": "Active Background",
         "activeText": "Active Text",
         "inactiveBg": "Inactive Background",
@@ -1645,6 +1777,7 @@
         "douzePointsAnimations": {
           "parallelograms": "Parallelograms (ESC 2023)",
           "heartsGrid": "Hearts grid (ESC 2025)",
+          "year2013": "Ice shatter (ESC 2013)",
           "year2016": "Sparkle sweep (ESC 2016)",
           "year2017": "Color fill (ESC 2017)",
           "year2018": "Glitter fill (ESC 2018)",
@@ -1951,7 +2084,11 @@
     "updating": "Updating the image",
     "failedTryAgain": "Couldn’t make the image. Try again",
     "viewFullSize": "View full size",
-    "closeFullSize": "Close full size"
+    "closeFullSize": "Close full size",
+    "pageLink": "Link to this page",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "linkCopyFailed": "Couldn’t copy the link"
   },
   "guide": {
     "title": "Feature Guide",
@@ -2016,6 +2153,10 @@
       "runningOrder": {
         "title": "Running order",
         "content": "Before starting a stage, open the Running Order tab to drag and drop entries into your preferred performance order. The running order is also used as a tiebreaker: if two entries have identical total points and televote points, the one that performed earlier ranks higher."
+      },
+      "seasons": {
+        "title": "Seasons: national finals and the main contest",
+        "content": "A season puts a year's national finals and the main contest they lead up to in one place, played in any order.<list><item><strong>Start one</strong> from the contest card's ⋯ → Make it a season, or Contests → New season. The contest on screen becomes the main contest.</item><item><strong>The row</strong> under the contest card holds Countries, the main contest and a tile for each national final. Tap a tile to switch: the open contest is saved first, and the other one opens where you left it.</item><item><strong>+ National final</strong> starts one for a country: from the library's official lineup, from last year's format with made-up entries, from a generic format, or from scratch. Its entries belong to that final; Save to my entries, in an entry's menu, copies one to your custom entries.</item><item><strong>Countries</strong> shows what every country sends: its national final's winner, the official entry, the edition's song or a made-up one. Change a song, withdraw a country, or get every unfinished final's result at once.</item><item>A season saves on its own when a stage ends, when a winner is decided and a few seconds after a setup change: on this device first, and in your account when you're signed in.</item></list>"
       }
     },
     "voting": {
@@ -2041,7 +2182,7 @@
       },
       "pickQualifiers": {
         "title": "Pick Qualifiers Without Awarding Points",
-        "content": "Enable 'Pick qualifiers without awarding points' in 'Settings → Voting' to select which entries advance to the next stage without running the full voting process. During a Semi-Final, click any entry on the board to qualify it directly, or press 'Choose randomly'. This is ideal when you only care about who advances, not the detailed scores. Note: the stage's voting mode still affects how random qualifiers are selected."
+        "content": "Enable 'Pick qualifiers without awarding points' in 'Settings → Voting' to select which entries advance to the next stage without running the full voting process. During a Semi-Final, click any entry on the board to qualify it directly, or press 'Choose randomly'. This is ideal when you only care about who advances, not the detailed scores. Note: the stage's voting mode still affects how random qualifiers are selected. A single stage can also be set to pick its qualifiers on its own: \"Pick the qualifiers\" on its stage setup's General tab. Official national final lineups do this for online wildcards."
       },
       "moreOptions": {
         "title": "More Voting Options",
@@ -2308,7 +2449,7 @@
       "dragAndDropToReorder": "Drag and drop to reorder",
       "splitPointsSystem": "Separate jury / televote points system",
       "allowMultiplePointsToSameEntry": "Allow points to the same entry multiple times",
-      "allowMultiplePointsToSameEntryTooltip": "When enabled, a voting country can award multiple point tokens to the same entry. This simulates the pre-1975 Eurovision voting system (used in 1957–1961, 1967–1970, and 1974), where each jury (and televote, if active) distributed ten equal tokens freely.",
+      "allowMultiplePointsToSameEntryTooltip": "When enabled, a voting country can award multiple point tokens to the same entry. This simulates the pre-1975 Eurovision voting system (used in 1957–1961, 1967–1970, and 1974), where each jury (and televote, if active) distributed ten equal tokens freely. Not available on combined stages.",
       "juryPointsSystem": "Jury points system",
       "televotePointsSystem": "Televote points system",
       "sparklesIconTooltip": "The <span></span> icon indicates that the points will be animated when the country receives them. Click to toggle.",
@@ -2592,19 +2733,24 @@
       "unpublish": "Unpublish",
       "nFields": "{count, plural, =1 {# field} other {# fields}}",
       "scoreboard": "Scoreboard",
-      "stats": "Stats",
+      "stats": {
+        "twelve": "{count} gave 12 points",
+        "saves": "{count} saved",
+        "used": "{count} used it",
+        "none": "No 12 points yet",
+        "first": "Be the first to give it 12 points"
+      },
       "private": "Private",
       "remix": "Remix",
-      "like": "Like",
       "save": "Save",
-      "signInToReact": "Sign in to like and save designs.",
+      "signInToReact": "Sign in to give 12 points and save designs.",
       "unpublishTitle": "Unpublish “{name}”?",
       "unpublishBody": "The published copy and its link stop working for everyone. Your local draft stays in this browser.",
       "searchDesigns": "Search designs",
       "sort": {
         "newest": "Newest",
         "used": "Most used",
-        "liked": "Most liked"
+        "liked": "Most points"
       },
       "sizes": {
         "any": "Any size",
@@ -2658,7 +2804,13 @@
       "makePrivate": "Make private",
       "communitySub": "Public designs by everyone · use or remix any of them",
       "startersSub": "Built-in starting points · maintained by DouzePoints",
-      "updated": "Updated {time}"
+      "updated": "Updated {time}",
+      "twelve": {
+        "give": "Give 12 points",
+        "given": "12 points given"
+      },
+      "moreBy": "More by {name}",
+      "seeAll": "See all"
     },
     "editor": {
       "aria": "Design editor",
@@ -3183,8 +3335,7 @@
       "useManual": "Use a manual list",
       "sample": "Sample results.",
       "sampleBody": "No contest is running, so this shows the Eurovision 2026 Grand Final with made-up votes. Start a contest to use your own.",
-      "fields": "Fields",
-      "nFields": "{count, plural, =1 {# field} other {# fields}} · everything else is in the editor",
+      "nFields": "{count, plural, =1 {# field} other {# fields}}, everything else is in the editor",
       "preview": "Preview",
       "sizedToTable": "sized to the table",
       "theme": "theme “{name}”",
@@ -3192,7 +3343,10 @@
       "generate": "Generate image",
       "generateAgain": "Generate again",
       "openInEditor": "Open in editor",
-      "remixedFrom": "Remixed from {name}"
+      "remixedFrom": "Remixed from {name}",
+      "makeItYours": "Make it yours",
+      "withYourContest": "with your contest",
+      "withSample": "with sample results"
     },
     "publish": {
       "title": "Publish design",
@@ -3367,7 +3521,23 @@
     "newGroupPlaceholder": "e.g. {name} through the years",
     "start": "Start {year}",
     "saveAndStart": "Save and start {year}",
-    "startFallback": "Start next year"
+    "startFallback": "Start next year",
+    "participation": "Withdrawals, returns and debuts",
+    "participationHint": "Some countries withdraw, return or debut, as in a real season.",
+    "participationNone": "No changes this time.",
+    "withdraws": "{country} withdraws",
+    "returns": "{country} returns",
+    "returnsAfter": "{country} returns after {count, plural, one {# year} other {# years}}",
+    "debuts": "{country} debuts",
+    "participationKeep": "Leave {country} as it is",
+    "participationReroll": "Draw other changes",
+    "participationAdd": "Add a change",
+    "participationAddWithdraws": "Withdraws",
+    "participationAddReturns": "Returns",
+    "participationAddDebuts": "Debuts",
+    "participationTitle": "Who takes part",
+    "joins": "{country} joins",
+    "participationAddCustom": "Custom entries"
   },
   "calendar": {
     "title": "Calendar",
@@ -3475,6 +3645,7 @@
       "officialOnly": "Official only",
       "realShows": "Real shows",
       "fictional": "Fictional",
+      "notOfficial": "Real, not official yet",
       "lostOfficial": "Lost the Official label",
       "withLineup": "With a lineup",
       "newEvent": "New event",
@@ -3843,7 +4014,8 @@
     },
     "tabs": {
       "today": "Today",
-      "road": "Road"
+      "road": "Road",
+      "quiz": "Quiz"
     },
     "road": {
       "puzzles": "{done, number} <rest>of {total, number} puzzles</rest>",
@@ -3879,6 +4051,1036 @@
         "c8": "The 1990s middle of the table, the bottom places of the 2000s",
         "c9": "The middle of the table from 1975 to 1989, the bottom places of the 2000s",
         "c10": "The bottom places from 1975 to 1999"
+      }
+    },
+    "frameTitle": "Trivia",
+    "quiz": {
+      "loading": "Loading the questions",
+      "error": "Couldn’t load the questions. Check your connection and try again.",
+      "intro": "Ten questions, easiest first",
+      "introText": "Each right answer scores its place on the ladder: 1 point for the first, douze points for the last.",
+      "ladderFirst": "Question 1",
+      "ladderMax": "{points} points at most",
+      "ladderLast": "Question 10",
+      "years": "Which years",
+      "filter": {
+        "all": "All",
+        "since2000": "Since 2000",
+        "classics": "Classics"
+      },
+      "filterName": {
+        "all": "All years",
+        "since2000": "Since 2000",
+        "classics": "Classics"
+      },
+      "filterLine": {
+        "all": "Every contest from 1956 to {last}",
+        "since2000": "2000 to {last}",
+        "classics": "1956 to 1999"
+      },
+      "examplesTitle": "Questions like",
+      "examples": {
+        "one": "Who won Eurovision 1998?",
+        "two": "Which country gave Lordi 12 points?",
+        "three": "Put these 2015 finalists in order"
+      },
+      "play": "Play a round",
+      "score": "{points, plural, one {# point} other {# points}}",
+      "ladder": "The round’s points",
+      "chip": "Question {n}, {points, plural, one {# point} other {# points}}: {state}",
+      "chipState": {
+        "won": "right",
+        "lost": "wrong",
+        "now": "being played",
+        "next": "to come"
+      },
+      "questionOf": "Question {n} of {total}",
+      "worth": "for {points, plural, one {# point} other {# points}}",
+      "worthDouze": "for douze points",
+      "hint": "One tap answers",
+      "points": "{points, plural, one {# point} other {# points}}",
+      "nul": "Nul points",
+      "douze": "Douze points",
+      "next": "Next",
+      "seeScore": "See your score",
+      "check": "Check the order",
+      "highest": "Highest place",
+      "lowest": "Lowest place",
+      "youPut": "You put it {place}",
+      "placedRight": "{count} of {total} in the right place.",
+      "move": "{country}, number {n}. Drag, or use the up and down arrows, to move it.",
+      "moved": "{country} moved to number {n}",
+      "finished": "Round finished",
+      "scoreOf": "points of {max}, {right} of {total} right",
+      "answers": "Your answers",
+      "nextRound": "Next round",
+      "again": "Play another round",
+      "share": "Share",
+      "shareTitle": "DouzePoints Quiz, {filter}: {points, plural, one {# point} other {# points}}",
+      "shareTitleNul": "DouzePoints Quiz, {filter}: nul points",
+      "q": {
+        "winner": "Who won Eurovision {year}?",
+        "songCountry": "Which country sang “{song}”?",
+        "songCountryYear": "Which country sang “{song}” in {year}?",
+        "songArtist": "Who sang “{song}”?",
+        "songArtistYear": "Who sang “{song}” in {year}?",
+        "artistSong": "Which song did {artist} sing?",
+        "artistSongYear": "Which song did {artist} sing in {year}?",
+        "order": "Put these {year} finalists in the order they finished",
+        "higherLower": "Who finished higher in the {year} final?",
+        "twelve": "Which country gave {country} 12 points in {year}?",
+        "twelveJury": "Which country’s jury gave {country} 12 points in {year}?",
+        "twelveTelevote": "Which country’s televote gave {country} 12 points in {year}?",
+        "twelveNot": "Which of these didn’t give {country} 12 points in {year}?",
+        "twelveNotJury": "Which of these juries didn’t give {country} 12 points in {year}?",
+        "twelveNotTelevote": "Which of these televotes didn’t give {country} 12 points in {year}?",
+        "hostCity": "Where was Eurovision {year}?",
+        "cityYear": "Which year was Eurovision in {city}?",
+        "slogan": "Which year’s slogan was “{slogan}”?",
+        "runningFirst": "Who opened the {year} final?",
+        "runningLast": "Who sang last in the {year} final?",
+        "notQualified": "Which of these didn’t reach the {year} final?",
+        "nulPoints": "Which of these got nul points in the {year} final?"
+      },
+      "fact": {
+        "edition": "{city} hosted in {year}. {country} won with <b>{entry}</b>, {points, plural, one {# point} other {# points}}.",
+        "editionFor": "{city} hosted in {year} for {behalf}. {country} won with <b>{entry}</b>, {points, plural, one {# point} other {# points}}.",
+        "editionNoPoints": "{city} hosted in {year}. {country} won with <b>{entry}</b>.",
+        "editionShared": "{city} hosted in {year}. {countries} won together.",
+        "won": "<b>{entry}</b> sang for {country} in {year} and won with {points, plural, one {# point} other {# points}}.",
+        "place": "<b>{entry}</b> sang for {country} in {year} and finished {place} with {points, plural, one {# point} other {# points}}.",
+        "running": "<b>{entry}</b> sang {running, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {slots} for {country} and finished {place} with {points, plural, one {# point} other {# points}}.",
+        "semi": "<b>{entry}</b> sang for {country} in {year} and was {place} in the {stage} with {points, plural, one {# point} other {# points}}.",
+        "sung": "<b>{entry}</b> sang for {country} in {year}.",
+        "stage": {
+          "SF": "semi-final",
+          "SF1": "first semi-final",
+          "SF2": "second semi-final"
+        },
+        "placesItem": "{country} {place} ({points, plural, one {# point} other {# points}})",
+        "places": "{list}.",
+        "twelves": "{country} got 12 points from <b>{givers}</b>, and finished {place} with {points, plural, one {# point} other {# points}}.",
+        "twelvesJury": "{country} got the juries’ 12 points from <b>{givers}</b>, and finished {place} with {points, plural, one {# point} other {# points}}.",
+        "twelvesTelevote": "{country} got the televotes’ 12 points from <b>{givers}</b>, and finished {place} with {points, plural, one {# point} other {# points}}.",
+        "twelvesMany": "{country} got 12 points from {count} countries, and finished {place} with {points, plural, one {# point} other {# points}}.",
+        "twelvesManyJury": "{country} got the juries’ 12 points from {count} countries, and finished {place} with {points, plural, one {# point} other {# points}}.",
+        "twelvesManyTelevote": "{country} got the televotes’ 12 points from {count} countries, and finished {place} with {points, plural, one {# point} other {# points}}."
+      }
+    }
+  },
+  "lineupLibrary": {
+    "picker": {
+      "tab": "National finals",
+      "emptyTitle": "No national finals yet",
+      "emptyHint": "Fans add them as they build real lineups. Build one and suggest it from your contest's ⋯ menu.",
+      "year": "Year",
+      "listLabel": "National finals {year}",
+      "known": "{count, plural, one {# entry} other {# entries}} so far",
+      "footnote": "Lineups come from fans and are checked before they show here.",
+      "openFailed": "Couldn't open this national final."
+    },
+    "suggest": {
+      "menuItem": "Suggest as the real lineup",
+      "menuHint": "Fans could start their own national final from it",
+      "saveDialogHint": "For fans who want to start from it. Your contest stays as it is.",
+      "title": "Suggest as the real lineup",
+      "facts": "{name}, {stages, plural, one {# stage} other {# stages}}, {entries, plural, one {# entry} other {# entries}}",
+      "country": "Country",
+      "finalName": "National final",
+      "alreadyInLibrary": "Already in the library",
+      "officialMatch": "Official lineup, {entries, plural, one {# entry} other {# entries}}{credited, select, yes {, by @{by}} other {}}. Tick to suggest an update to it",
+      "officialOther": "{name}: official lineup",
+      "suggestedMatch": "{name}: suggested{credited, select, yes { by @{by}} other {}}, waiting for review",
+      "complete": "Complete",
+      "completeHint": "Every entry is known",
+      "announcing": "Still being announced",
+      "announcingHint": "More entries to come",
+      "previewTitle": "What fans will see",
+      "previewMore": "and {count} more in {stages, plural, one {# stage} other {# stages}}",
+      "credit": "Lineup by @{username}",
+      "consent": "Fans could start their own national final from this lineup. If it's chosen, a copy of its entries, stages and voters becomes the official lineup, with your name on it. Your votes and your contest stay yours.",
+      "cta": "Suggest",
+      "ctaUpdate": "Suggest the update",
+      "sent": "Suggested. Your contest card shows whether it's chosen.",
+      "dailyLimit": "That's the most suggestions for one day. Try again tomorrow.",
+      "tooLarge": "This contest is too large to suggest.",
+      "failed": "The suggestion didn't go through. Try again."
+    },
+    "status": {
+      "suggested": "suggested as the real lineup",
+      "official": "chosen as the official lineup",
+      "another-chosen": "another lineup was chosen",
+      "not-chosen": "not chosen"
+    }
+  },
+  "quickResult": {
+    "button": "Quick result",
+    "thisStage": "This stage",
+    "thisStageHint": "The vote engine gives every vote, then {next}'s setup opens",
+    "wholeContest": "The whole contest",
+    "wholeContestHint": "Every stage left at once, straight to the winner",
+    "getStageResult": "Get this stage's result",
+    "keepsVotesHint": "Keeps the votes already given and fills in the rest",
+    "freshHint": "The vote engine gives every vote",
+    "watchItAnyway": "Watch it anyway"
+  },
+  "seasons": {
+    "caption": "Season",
+    "defaultName": "{contest} season",
+    "make": {
+      "menuItem": "Make it a season",
+      "menuHint": "Add national finals before {contest} and play them in any order",
+      "failed": "Couldn't make it a season. Try again.",
+      "limit": "That's the most seasons one account can have ({limit})."
+    },
+    "card": {
+      "savedIn": "Saved {time}",
+      "savedOnDevice": "Saved on this device",
+      "conflict": "Changed on another device",
+      "failed": "Couldn't save on this device",
+      "saveCopy": "Save a copy outside the season",
+      "saveCopyHint": "A contest of its own; the season keeps this one",
+      "copyLink": "Copy link",
+      "copied": "Link copied"
+    },
+    "header": {
+      "finals": "{finished} of {total} national finals finished",
+      "noFinals": "no national finals yet",
+      "menu": "Season options",
+      "editDetails": "Edit details",
+      "countries": "Countries",
+      "delete": "Delete the season"
+    },
+    "row": {
+      "label": "The season's contests",
+      "countries": "Countries",
+      "finished": "Finished",
+      "entriesChanged": "Entries changed",
+      "notSetUp": "Not set up",
+      "notStarted": "Not started",
+      "withdrawn": "Withdrawn",
+      "addFinal": "National final",
+      "addFinalLabel": "Add a national final",
+      "empty": "Add national finals in any order. Every country already has a song.",
+      "useLibrary": "Or use the library's {count, plural, one {# national final} other {# national finals}}",
+      "addingLibrary": "Adding {count, plural, one {# national final} other {# national finals}}…",
+      "undone": "Undone",
+      "earlier": "Earlier",
+      "later": "Later",
+      "switchFailed": "Couldn't open this contest. Try again.",
+      "notOnDevice": "This contest isn't on this device yet. Connect to open it.",
+      "allStandIns": "{count, plural, one {# stand-in song} other {# stand-in songs}}",
+      "allChosen": "{count, plural, one {# entry chosen} other {All # entries chosen}}",
+      "chosen": "{decided} chosen, {standIns, plural, one {# stand-in} other {# stand-ins}}"
+    },
+    "details": {
+      "title": "Season details",
+      "subtitle": "Shown on the season's card and above its contests.",
+      "name": "Name",
+      "year": "Year",
+      "description": "Description",
+      "logo": "Logo",
+      "logoHint": "On the season's card. The main contest keeps its own.",
+      "logoSignIn": "Sign in to add a logo",
+      "remove": "Remove",
+      "save": "Save",
+      "failed": "Couldn't save the details. Try again.",
+      "visibility": "Who can see it",
+      "visibilitySignIn": "Sign in and connect to make it public.",
+      "publicHint": "In Community, with all its contests. Its national finals never count in the stats.",
+      "privateHint": "Only you see the season and its contests.",
+      "madePublic": "The season is public"
+    },
+    "board": {
+      "all": "All",
+      "nationalFinals": "National finals",
+      "internal": "Internal",
+      "withdrawn": "Withdrawn",
+      "summary": "{countries, plural, one {# country} other {# countries}}: {decided} chosen, {standIns, plural, one {# stand-in} other {# stand-ins}}",
+      "forEvery": "For every country",
+      "makeUp": "Make up new stand-in songs",
+      "makeUpHint": "{count, plural, =0 {Every country's entry is chosen} one {# stand-in song} other {# stand-in songs}}",
+      "useLibrary": "Use the library's national finals",
+      "useLibraryHint": "{count, plural, =0 {No official lineups for this year yet} one {# country has an official lineup} other {# countries have an official lineup}}",
+      "quickAll": "Get every unfinished national final's result",
+      "quickAllHint": "{count, plural, =0 {Every national final is finished} one {# national final, with Quick result} other {# national finals, with Quick result}}",
+      "help": "A country without a finished national final sends the song shown here. Open a national final to simulate it.",
+      "empty": "No countries here.",
+      "source": {
+        "official": "official",
+        "edition": "the real one",
+        "made-up": "made up",
+        "season": "yours",
+        "winner": "its national final's winner"
+      },
+      "noSong": "No song yet",
+      "realEntry": "Real entry announced: {entry}.",
+      "useIt": "Use it",
+      "otherSongs": "Other songs for {country}",
+      "atRandom": "At random",
+      "typeOwn": "Type your own",
+      "open": "Open",
+      "setUp": "Set up",
+      "quickResult": "Quick result",
+      "sendAnother": "Send another entry",
+      "sendAnotherHint": "Any entry of {final}",
+      "howPicks": "How {country} picks its entry",
+      "internalSelection": "Internal selection",
+      "nationalFinal": "National final",
+      "undo": "Undo",
+      "withdrawnLine": "Withdrawn from {contest}",
+      "finalLine": "{final}, {state}",
+      "notSetUp": "national final not set up",
+      "working": "Working on it…",
+      "done": "Done",
+      "failed": "That didn't work. Try again.",
+      "typeTitle": "{country}'s entry",
+      "artist": "Artist",
+      "song": "Song",
+      "save": "Save",
+      "sendTitle": "Send another entry",
+      "sendSubtitle": "From {final}, for {country}",
+      "send": "Send this entry",
+      "short": {
+        "finals": "Finals",
+        "internal": "Internal",
+        "withdrawn": "Withdrawn"
+      },
+      "bringBack": "Bring back {country}",
+      "madeUpLine": "{count, plural, one {# song made up.} other {# songs made up.}}",
+      "addedLine": "{count, plural, one {# national final added.} other {# national finals added.}}",
+      "resultsLine": "{count, plural, =0 {No national final finished.} one {# national final finished.} other {# national finals finished.}}",
+      "progress": "Getting results, {done} of {total}",
+      "stop": "Stop",
+      "noFinals": "No national finals in this season yet.",
+      "addFinal": "National final",
+      "selection": {
+        "internalHint": "The broadcaster picks the song: the real one, a made-up one or yours.",
+        "finalHint": "A national final picks it: its winner goes to {contest}.",
+        "finalHintSet": "{final} picks it: its winner goes to {contest}.",
+        "withdrawnHint": "Not in {contest}. You can bring it back any time.",
+        "withdrawnHintFinal": "Not in {contest}. Its national final stays in the season, marked Withdrawn.",
+        "setUp": "Set up the national final"
+      },
+      "useReal": "Back to the real song",
+      "typeSubtitle": "For this season only: it's what {country} sends to {contest}.",
+      "howPicksNow": "How {country} picks its entry: {way}",
+      "finalMenu": "More for {final}"
+    },
+    "askOnce": {
+      "title": "{count, plural, one {# national final isn't finished} other {# national finals aren't finished}}",
+      "subtitle": "{contest}, {stage} next",
+      "row": "{state}, {country} sends {entry}",
+      "notStarted": "Not started",
+      "stageOf": "{stage} of {total}",
+      "madeUp": "a made-up song",
+      "official": "its official entry",
+      "body": "Get their results with the vote engine now, or start with the songs above. You can still simulate them later; {contest} then shows what changed.",
+      "startAnyway": "Start anyway",
+      "getResults": "Get their results",
+      "failed": "Some results couldn't be made. Start anyway, or try again."
+    },
+    "changed": {
+      "line": "Entries changed since this result",
+      "one": "{country} now sends {entry}",
+      "many": "{count} countries send another entry now",
+      "runAgain": "Run it again"
+    },
+    "addFinal": {
+      "title": "New national final",
+      "subtitle": "For {season}",
+      "country": "Country",
+      "countryHint": "Only countries without a national final in this season.",
+      "startFrom": "Start from",
+      "officialHint": "Official lineup, {count, plural, one {# entry} other {# entries}}",
+      "name": "Name",
+      "defaultName": "{country}'s national final",
+      "create": "Create",
+      "failed": "Couldn't add the national final. Try again.",
+      "limit": "That's the most national finals one season can have ({limit}).",
+      "officialSoFar": "Official lineup, {count, plural, one {# entry} other {# entries}} known so far",
+      "officialBy": "{lineup}, by @{user}",
+      "libraryLoading": "Looking in the library…",
+      "libraryOffline": "The library can't be reached right now",
+      "noOfficial": "No official lineup for {country} yet",
+      "format": "{name}'s format",
+      "formatHint": "{year}'s stages and voters with made-up entries",
+      "generic": "A generic format",
+      "genericHint": "One final, Semis and a final, Heats and a final, or Heats, second chance and a final",
+      "genericPicked": "Made-up artists and songs, 8 jury countries and {country}'s televote",
+      "scratch": "From scratch",
+      "scratchHint": "One empty final to build yourself",
+      "formats": {
+        "one-final": "One final",
+        "semis": "Semis and a final",
+        "heats": "Heats and a final",
+        "second-chance": "Heats and a second chance",
+        "hint": {
+          "one-final": "A final of {final}",
+          "semis": "{stages} semis of {each}, then a final of {final}",
+          "heats": "{stages} heats of {each}, then a final of {final}",
+          "second-chance": "{stages} heats of {each} and a second chance, then a final of {final}"
+        }
+      },
+      "stage": {
+        "final": "Final",
+        "semi": "Semi-final {number}",
+        "heat": "Heat {number}",
+        "secondChance": "Second chance"
+      },
+      "change": "Change",
+      "searchCountries": "Search countries",
+      "hasLineup": "Official lineup",
+      "noCountryMatch": "No country matches."
+    },
+    "library": {
+      "kind": "Season, {count, plural, =0 {no national finals} one {# national final} other {# national finals}}",
+      "progress": "{finished} finished, {decided} of {total} entries chosen",
+      "showContests": "Show its contests",
+      "hideContests": "Hide its contests",
+      "open": "Open",
+      "mainContest": "Main contest",
+      "onDevice": "On this device",
+      "newSeason": "New season",
+      "newSeasonHint": "Makes the contest on screen a season's main contest",
+      "shareImage": "Share image",
+      "makeItYours": "Make it yours",
+      "basedOn": "Based on {season} by @{user}",
+      "basedOnNoUser": "Based on {season}",
+      "deletedSeason": "a deleted season",
+      "search": "Search seasons",
+      "nSeasons": "{count, plural, one {# season} other {# seasons}}",
+      "noMatches": "No seasons match your search.",
+      "emptyCommunity": "No public seasons yet. Make one of yours public from its Edit details.",
+      "emptySaved": "Seasons you save from Community show here.",
+      "emptyYours": "No seasons yet. To start one, choose Make it a season in a contest's ⋯ menu.",
+      "notFound": "This season is private now, or it was deleted.",
+      "show": {
+        "caption": "Show",
+        "contests": "Contests",
+        "seasons": "Seasons"
+      }
+    },
+    "delete": {
+      "title": "Delete {season}?",
+      "contests": "{count, plural, one {# contest} other {# contests}}: {finals, plural, =0 {{main}} one {# national final and {main}} other {# national finals and {main}}}",
+      "body": "Their setups and results are deleted for good.",
+      "keepMain": "Keep {main} as a regular contest",
+      "keepMainHint": "With its lineup, songs and results",
+      "cta": "{count, plural, =0 {Delete the season} one {Delete # contest} other {Delete # contests}}",
+      "failed": "Couldn't delete the season. Try again."
+    },
+    "upload": {
+      "done": "{count, plural, one {# season} other {# seasons}} saved to your account",
+      "kept": "{count, plural, one {# season stays} other {# seasons stay}} on this device: your account has the most seasons it can"
+    },
+    "conflict": {
+      "title": "This season changed on another device",
+      "savedThere": "{name}, saved there at {time}",
+      "body": "Load the newer one to carry on from there, or keep what's on this screen and save over it.",
+      "keepMine": "Keep this one",
+      "loadNewer": "Load the newer one",
+      "failed": "Couldn't reach your account. Try again."
+    },
+    "end": {
+      "goesTo": "Goes to {contest} for {country}",
+      "backTo": "Back to {contest}",
+      "next": "Next: {final}",
+      "entryChanges": "A new winner here becomes {country}'s entry"
+    },
+    "copy": {
+      "title": "Make it yours",
+      "subtitle": "{season} by @{user}",
+      "cta": "Make it yours",
+      "fresh": "Start fresh",
+      "freshHint": "The same countries, lineups and formats, with no results yet",
+      "keep": "Keep their results",
+      "keepHint": "Every result and winner as they left them",
+      "where": "It becomes a season of yours, private, saying whose it's based on. Theirs doesn't change.",
+      "keptOnDevice": "Saved on this device: your account has the most seasons it can ({limit}).",
+      "failed": "Couldn't copy the season. Try again.",
+      "notUploaded": "Saved on this device for now: it goes to your account once it can."
+    },
+    "shareImage": {
+      "title": "Share the season",
+      "defaultTitle": "My {contest}",
+      "caption": "{count, plural, one {# country} other {# countries}} and their entries",
+      "customizeSummary": "Text"
+    },
+    "picker": {
+      "caption": "Season, {finished} of {total, plural, one {# national final} other {# national finals}} finished"
+    },
+    "hint": {
+      "season": "It's national final season.",
+      "makeIt": "Make {contest} a season",
+      "hide": "Hide",
+      "lineup": "Picks {country}'s entry for {contest}.",
+      "addTo": "Add it to {season}",
+      "startWith": "Start a season with it",
+      "addFailed": "Couldn't add it to a season. Try again."
+    }
+  },
+  "contestEntries": {
+    "newTitle": "New entry",
+    "editTitle": "Edit entry",
+    "where": "This entry belongs to this contest only. Save to my entries, in its menu, copies it to your account.",
+    "artist": "Artist",
+    "artistPlaceholder": "Artist",
+    "artistRequired": "Type the artist's name",
+    "song": "Song",
+    "remove": "Remove from this contest",
+    "removeTitle": "Remove {name} from this contest?",
+    "removeBody": "It leaves this contest's lineup, with its song. Your own custom entries don't change.",
+    "saveToMine": "Save to my entries",
+    "savedToMine": "{name} saved to your entries",
+    "saveToMineFailed": "Couldn't save it to your entries. Try again.",
+    "poolTitle": "This final's entries",
+    "poolHint": "They belong to this national final, not to your custom entries.",
+    "poolEmpty": "Add this final's entries with +: an artist, a song and a flag."
+  },
+  "withdraw": {
+    "menuItem": "Withdraw or disqualify…",
+    "runningOrderItem": "Withdraw an entry…",
+    "runningOrderHint": "Takes it out of this stage. The next in line can take its place.",
+    "title": "Withdraw or disqualify",
+    "summary": "Takes an entry out of a stage that hasn't started. Its results so far stay.",
+    "nothing": "Every stage has started, so there's no entry left to take out.",
+    "entryCaption": "Entry",
+    "choose": "Choose an entry",
+    "placeLegend": "Its place in the {stage}",
+    "nextInLine": "{country} takes it",
+    "nextInLineHint": "Place {place} in {stage}, the next in line",
+    "noOneLeft": "No one is left in {stage} to take its place.",
+    "notFromAStage": "It didn't qualify from another stage, so no one is next in line.",
+    "leaveEmpty": "Leave it empty",
+    "leaveEmptyHint": "{count, plural, one {# entry} other {# entries}} in the {stage}",
+    "leaveEmptyTooFew": "A stage needs at least two entries",
+    "shownAs": "Shown as",
+    "withdrawn": "Withdrawn",
+    "disqualified": "Disqualified",
+    "stillVotes": "{country} still votes",
+    "stillVotesHint": "It gives its points in the {stage}",
+    "confirmWithdraw": "Withdraw",
+    "confirmDisqualify": "Disqualify",
+    "done": "{country} {label, select, disqualified {is disqualified from} other {withdraws from}} the {stage}.",
+    "doneReplaced": "{country} {label, select, disqualified {is disqualified from} other {withdraws from}} the {stage}. {replacement} takes its place.",
+    "undo": "Undo",
+    "undone": "Undone",
+    "failed": "That entry can't be taken out any more."
+  },
+  "history": {
+    "title": "History",
+    "close": "Close History",
+    "series": {
+      "esc": "Eurovision",
+      "jesc": "Junior Eurovision"
+    },
+    "previous": "Previous edition, {year}",
+    "next": "Next edition, {year}",
+    "credit": "Data from the Unofficial Eurovision Song Contest Dataset (EurovisionAPI). Logos © EBU.",
+    "notFound": "This page isn’t in History.",
+    "toFront": "Go to History",
+    "loadFailed": "History didn’t load. Check your connection and try again.",
+    "tryAgain": "Try again",
+    "editionTitle": "{series} {year}",
+    "front": {
+      "seriesSwitch": "Contest series",
+      "searchPlaceholder": "Search an artist, a song, a country or a year",
+      "clearSearch": "Clear search",
+      "open": "Open",
+      "replay": "Replay the real show",
+      "replayShort": "Replay",
+      "decade": "{decade}s",
+      "cancelled": "Cancelled",
+      "winners": "{count} winners",
+      "noContest": "No contest",
+      "finalOn": "Final on {date}.",
+      "won": "{country} won with {points, plural, one {# point} other {# points}}.",
+      "searchPlaceholderShort": "Artist, song, country or year",
+      "browse": "Browse"
+    },
+    "search": {
+      "countries": "Countries",
+      "entries": "Entries",
+      "editions": "Editions",
+      "countryLine": "{entries, plural, one {# Eurovision entry} other {# Eurovision entries}}, {wins, plural, =0 {no wins} one {# win} other {# wins}}",
+      "juniorCount": "{count} in Junior",
+      "nq": "NQ",
+      "allEntries": "All {count} entries",
+      "tied": "{countries} tied for first.",
+      "winner": "{country} won.",
+      "nothing": "Nothing matches “{query}”. Search covers artists, songs, countries, host cities and years, in Eurovision and Junior Eurovision.",
+      "theirVotes": "Their votes",
+      "theirVotesLine": "Every vote between them, both ways"
+    },
+    "country": {
+      "summaryEsc": "Eurovision since {debut}: {entries, plural, one {# appearance} other {# appearances}}, {wins, plural, =0 {no wins} one {# win} other {# wins}}{hosted, plural, =0 {} one {, hosted once} other {, hosted # times}}.",
+      "summaryJesc": "Junior Eurovision since {debut}: {entries, plural, one {# appearance} other {# appearances}}, {wins, plural, =0 {no wins} one {# win} other {# wins}}{hosted, plural, =0 {} one {, hosted once} other {, hosted # times}}.",
+      "otherNames": "Also competed as {names}.",
+      "place": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+      "strip": {
+        "label": "Every year",
+        "decade": "{decade}s",
+        "readout": "{year}: {artist}, {song}. {result}.",
+        "readoutAbsent": "{year}: didn’t take part.",
+        "resultCancelled": "Chosen, then the contest was cancelled",
+        "resultDq": "Disqualified",
+        "resultNq": "Didn’t qualify",
+        "resultUnknown": "In the final, places not published",
+        "resultPlace": "{place} in the final",
+        "resultPoints": "{place} in the final, {points, plural, one {# point} other {# points}}",
+        "won": "Won",
+        "top5": "Top 5",
+        "top10": "Top 10",
+        "final": "Final",
+        "nq": "Didn’t qualify",
+        "dq": "Disqualified",
+        "cancelled": "2020, cancelled",
+        "absent": "Didn’t take part"
+      },
+      "numbers": {
+        "title": "In numbers",
+        "wins": "Wins",
+        "none": "Not yet",
+        "hosted": "Hosted",
+        "hostedTimes": "{count, plural, one {Once} other {# times}}",
+        "onBehalfOf": "{year} on behalf of {country}.",
+        "heldForIt": "{year} was held in {city} on its behalf.",
+        "best": "Best place",
+        "worst": "Worst place",
+        "times": "{count} times",
+        "inYears": "in {years}",
+        "average": "Average place in the final",
+        "finals": "({count, plural, one {# final} other {# finals}})",
+        "semiFinals": "Semi-finals",
+        "qualifiedFrom": "Qualified from {qualified} of {entered}",
+        "since2004": "(since 2004)"
+      },
+      "votes": {
+        "title": "Votes",
+        "channels": "Votes counted",
+        "combined": "Combined",
+        "jury": "Jury",
+        "televote": "Televote",
+        "loading": "Loading the votes…",
+        "gives": "Gives most to",
+        "gets": "Gets most from",
+        "noteCombined": "Average points per meeting since 1975, finals and semi-finals, at least 5 meetings.",
+        "noteChannel": "Since 2016, at least 3 meetings.",
+        "none": "Not enough meetings yet.",
+        "line": "{points, plural, one {# point} other {# points}} in {meetings, plural, one {# meeting} other {# meetings}}, {twelves, plural, =0 {never 12 points} one {12 points once} other {12 points # times}}",
+        "showAll": "Show all {count}",
+        "showFewer": "Show fewer"
+      },
+      "entries": {
+        "title": "Every entry",
+        "count": "{count, plural, one {# entry} other {# entries}}, newest first",
+        "cancelled": "Cancelled"
+      }
+    },
+    "edition": {
+      "stages": {
+        "final": "Final",
+        "semi": "Semi-final",
+        "semi1": "Semi-final 1",
+        "semi2": "Semi-final 2"
+      },
+      "stagesLabel": "Stages",
+      "stageOn": "{stage} on {date}.",
+      "slogan": "Slogan: {slogan}.",
+      "onBehalfOf": "Hosted on behalf of {country}.",
+      "columns": {
+        "country": "Country",
+        "song": "Artist and song"
+      },
+      "channels": {
+        "jury": "Jury",
+        "televote": "Televote",
+        "online": "Online",
+        "kids": "Kids’ jury",
+        "adults": "Adult jury",
+        "experts": "Expert jury",
+        "national": "National vote"
+      },
+      "dq": "DQ",
+      "dqLine": "Qualified from {stage}, disqualified before the final.",
+      "dqLineFinal": "Disqualified before the final."
+    },
+    "era": {
+      "unpublished": "Only the winner was announced; the scores were never published.",
+      "tenJurors": "Each country had 10 jurors with one vote each.",
+      "threeTwoOne": "Each country’s jury gave 3, 2 and 1 points to its three favourites.",
+      "fiveToOne": "Each country’s jury gave 5, 4, 3, 2 and 1 points to its five favourites.",
+      "ninePoints": "Each country’s jury shared out 9 points, usually 5, 3 and 1.",
+      "twoJurors": "Each country had two jurors, who gave every other song 1 to 5 points.",
+      "juries": "Each country’s jury gave 1–8, 10 and 12 points.",
+      "juriesTelevoteTrial": "Each country gave 1–8, 10 and 12 points, by jury in most countries and by televote in five.",
+      "televoteMostly": "Each country gave 1–8, 10 and 12 points, mostly by televote.",
+      "televote": "Each country gave 1–8, 10 and 12 points by televote.",
+      "televoteJuryPick": "Each country gave 1–8, 10 and 12 points by televote; in each semi-final the juries picked one qualifier.",
+      "combinedFinal": "In the final, each country’s points were half jury, half televote; in each semi-final the juries picked one qualifier.",
+      "combined": "Each country’s points were half jury, half televote.",
+      "combinedRanks": "Each country’s jury and televote rankings were combined into one set of 1–8, 10 and 12 points.",
+      "split": "Juries and televoters each gave 1–8, 10 and 12 points.",
+      "splitFinalRestOfWorld": "In the final, juries and televoters each gave 1–8, 10 and 12 points; the semi-finals were televote only. Viewers in the rest of the world voted online.",
+      "splitRestOfWorld": "Juries and televoters each gave 1–8, 10 and 12 points. Viewers in the rest of the world voted online.",
+      "cancelled": "Cancelled. These are the {count} songs chosen for it.",
+      "juniorTelevote": "Each country gave 1–8, 10 and 12 points by televote.",
+      "juniorHalfJury": "Each country’s points were half jury, half televote.",
+      "juniorKidsJury": "Each country’s vote and a kids’ jury gave points.",
+      "juniorThreeJuries": "An adult jury and a kids’ jury in each country, and an expert jury, gave points.",
+      "juniorOnline": "Juries and an online vote each gave points."
+    },
+    "seriesTab": {
+      "esc": "Eurovision",
+      "jesc": "Junior"
+    },
+    "entry": {
+      "close": "Close",
+      "now": "now {name}",
+      "sung": {
+        "in": "Sung in {languages}.",
+        "withOthers": "Sung in {languages} and other languages.",
+        "several": "Sung in several languages.",
+        "withImaginary": "Sung in {languages} and an imaginary language.",
+        "imaginary": "Sung in an imaginary language."
+      },
+      "placeOf": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {count}",
+      "points": "{points, plural, one {# point} other {# points}}",
+      "won": "won",
+      "qualified": "qualified",
+      "notQualified": "not qualified",
+      "sang": "Sang {running, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}.",
+      "youtube": "Watch on YouTube",
+      "replayYear": "Replay this year",
+      "received": "Points received",
+      "noBallots": "Who gave which points wasn’t published.",
+      "nulPoints": "No points."
+    },
+    "actions": {
+      "whatIf": "What if…",
+      "trivia": "Trivia board",
+      "lineup": "Start a contest with this lineup",
+      "theme": "Use this year’s theme",
+      "more": "More actions",
+      "themeChanged": "Now using the {name} theme.",
+      "undo": "Undo",
+      "undone": "Changed back"
+    },
+    "grid": {
+      "view": "View",
+      "results": "Results",
+      "grid": "Grid",
+      "channel": "Votes",
+      "label": "Points from each country",
+      "cell": "{points} from {voter}"
+    },
+    "waysIn": {
+      "cardStat": "Every contest since 1956",
+      "see": "See in History",
+      "realResults": "See the real results"
+    },
+    "records": {
+      "title": "Records",
+      "ahead": "{year}, ahead of {country}",
+      "allTime": "All time",
+      "biggestMargin": "Biggest winning margin",
+      "byEra": "By era",
+      "eras": "Points eras",
+      "fromYear": "{year} on",
+      "heading": "{series} records",
+      "highestNotWinning": "Highest score without winning",
+      "highestWinning": "Highest winning score",
+      "lede": "{first} to {last}. Counts are all-time; points records are kept per era, because the points system changed.",
+      "longestWait": "Longest wait between wins",
+      "lowestWinning": "Lowest winning score",
+      "mostAppearances": "Most appearances",
+      "mostTwelves": "Most 12 points in one show",
+      "mostWins": "Most wins",
+      "noJuniorNul": "No Junior entry has finished on zero points.",
+      "nulChannels": "From a jury or the televote",
+      "nulChannelsWhy": "Finals since 2016, when the two were counted apart.",
+      "nulClub": "The nul points club",
+      "nulFinals": "In a final",
+      "nulSemis": "In a semi-final",
+      "nulSemisWhy": "Since 2004.",
+      "shared": "{year}, a shared win",
+      "showAll": "All {count}",
+      "since": "since {year}",
+      "smallestMargin": "Smallest winning margin",
+      "tieBreak": "{year}, level with {country}, won on the tie-break",
+      "waitLine": "{from} to {to}, {count} years",
+      "withoutWin": "Most appearances without a win",
+      "zeroJury": "{year}, nothing from the juries, {points, plural, one {# point} other {# points}} in all",
+      "zeroTelevote": "{year}, nothing from the televote, {points, plural, one {# point} other {# points}} in all",
+      "era": {
+        "e1957": "Each country had a few jurors with one or a few votes each, so totals were small.",
+        "e1975": "One ballot per country: 1 to 8, 10 and 12 points.",
+        "e2016": "Juries and televoters each give a full ballot, so scores roughly doubled.",
+        "j2003": "Until 2016 each country gave one ballot, from a jury and, in most years, televoters.",
+        "j2017": "Juries and an online vote each give points."
+      }
+    },
+    "countries": {
+      "title": "Countries",
+      "filter": "Filter by name",
+      "line": "{entries, plural, one {# appearance} other {# appearances}}, {wins, plural, =0 {no wins} one {# win} other {# wins}}, {years}",
+      "nothing": "No country matches “{query}”.",
+      "since": "since {year}",
+      "summaryEsc": "{count} countries have taken part in Eurovision since {year}.",
+      "summaryJesc": "{count} countries have taken part in Junior Eurovision since {year}."
+    },
+    "pair": {
+      "title": "{a} and {b}",
+      "before1975": "Meetings before 1975 are faded and left out of the averages: the points systems were too different.",
+      "direction": "{from} to {to}",
+      "directionLine": "{average} points a meeting, {twelves, plural, =0 {never 12 points} one {12 points once} other {12 points # times}} in {meetings, plural, one {# meeting} other {# meetings}}.",
+      "directionNone": "No meetings counted.",
+      "firstIn": "First in {year}.",
+      "gave": "{country} gave",
+      "meetings": "Every meeting",
+      "never": "{a} and {b} never met in a show with published ballots.",
+      "short": {
+        "final": "Final",
+        "semi": "Semi",
+        "semi1": "Semi 1",
+        "semi2": "Semi 2"
+      },
+      "since2016": "Since 2016.",
+      "splitNote": "From 2016 each side splits in two: the jury nearest the year, the televote outside.",
+      "summary": "{count, plural, one {# meeting} other {# meetings}} since {year}, finals and semi-finals."
+    },
+    "fans": {
+      "columns": {
+        "country": "Country, fans’ average",
+        "real": "Real place",
+        "won": "Fans’ wins"
+      },
+      "failed": "Fans’ numbers didn’t load.",
+      "line": "Average place {average} in the final, won {won}% ({contests} contests).",
+      "lineSemi": "Average place {average} in the final, qualified {qualified}%, won {won}% ({contests} contests).",
+      "notEnough": "Not enough fans’ contests with this entry in the final yet.",
+      "offline": "Fans’ numbers need a connection.",
+      "percent": "{value}%",
+      "restNote": "Entries in fewer than {count} fans’ finals have no average yet.",
+      "title": "In fans’ contests",
+      "view": "Fans",
+      "viewNote": "Ranked by average place in the final across {count} fans’ contests built from this lineup. Updated daily."
+    },
+    "onThisDay": {
+      "count": "{date}, {count, plural, one {# show} other {# shows}}",
+      "first": "{country} came first",
+      "shared": "{count} countries shared the win",
+      "title": "On this day",
+      "won": "{country} won"
+    },
+    "facts": {
+      "title": "Worth knowing",
+      "showAll": "Show all {count}",
+      "showFewer": "Show fewer",
+      "sharedWin": "{countries} all won, level on {points} points.",
+      "toppedNeither": "{country} won without topping either vote: the juries preferred {jury}, {vote, select, online {the online voters} other {the televoters}} {public}.",
+      "split": "The juries preferred {jury}, {vote, select, online {the online voters} other {the televoters}} {public}.",
+      "toppedBoth": "{country} topped both the jury vote and {vote, select, online {the online vote} other {the televote}}.",
+      "winRun": "{country} won for the {run, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} time in a row.",
+      "tieBreak": "{country} and {over} tied on {points} points, and {country} won on the tie-break.",
+      "onePoint": "{country} won by a single point, ahead of {over}.",
+      "firstWin": "{tries, plural, =1 {{country} won on its debut.} other {{country} won for the first time, at its {tries, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} attempt.}}",
+      "winAfter": "{country} won again after {years} years.",
+      "highestWin": "{country} won with {points} points, {stands, select, ever {the highest winning score ever} era {still the highest winning score under the points system used until {until}} other {the highest winning score until then}}.",
+      "biggestMargin": "{country} won by {margin} points, {stands, select, ever {the biggest winning margin ever} era {still the biggest winning margin under the points system used until {until}} other {the biggest winning margin until then}}.",
+      "firstWinnerLang": "This was the first winning song with lyrics in {language}.",
+      "firstLang": "{country} brought the first song with lyrics in {language}.",
+      "nulPoints": "Nul points in the final: {countries}.",
+      "homeWin": "{country} won at home.",
+      "return": "{country} took part again for the first time since {last}.",
+      "bestYet": "{country} came {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}, its best result {stands, select, ever {to this day} other {until then}}.",
+      "debuts": "First time {final, select, yes {in the final} other {at the contest}}: {countries}.",
+      "mostCountries": "{count} countries took part, more than ever before.",
+      "longestWinRun": "{country} won {run, plural, =2 {twice} other {# times}} in a row, {from} to {to}.{only, select, yes { No other country has won that many in a row.} other {}}",
+      "mostWins": "{country} has won {count} times, {shared, select, yes {a record it shares with {countries}} other {more than any other country}}.",
+      "secondNoWin": "{country} has never won, but came second {count, plural, =1 {once} =2 {twice} other {# times}} ({years}).{rank, select, shared { That’s as often as {countries}, and more than any other country without a win.} most { That’s more than any other country without a win.} other {}}",
+      "neverFinal": "{country} has taken part {count} times and never reached the final.",
+      "longWait": "{country} waited {years} years between two wins, from {from} to {to}.",
+      "winlessSince": "{country} hasn’t won since {last}.",
+      "zeros": "{country} has finished the final on nul points {count, plural, =2 {twice} other {# times}}: {years}.",
+      "finalsInRow": "{now, select, yes {{country} has been in every final since {from}, {count} in a row.} other {{country} was in {count} finals in a row, {from} to {to}.}}",
+      "source": "Source:"
+    },
+    "share": {
+      "button": "Share",
+      "title": "Share image",
+      "atEsc": "at Eurovision",
+      "atJesc": "at Junior Eurovision",
+      "appearances": "{count, plural, one {# appearance} other {# appearances}}",
+      "wins": "{count, plural, =0 {no wins} one {# win} other {# wins}}",
+      "lastWin": "{count, plural, one {in {year}} other {the last in {year}}}",
+      "bestPlace": "best place {place} ({when})",
+      "gives": "{from} gives {to}",
+      "perMeeting": {
+        "combined": "points a meeting, with {twelves, plural, =0 {no twelves} one {# twelve} other {# twelves}} since {year}",
+        "jury": "points a meeting in the jury votes, with {twelves, plural, =0 {no twelves} one {# twelve} other {# twelves}} since {year}",
+        "televote": "points a meeting in the televotes, with {twelves, plural, =0 {no twelves} one {# twelve} other {# twelves}} since {year}"
+      },
+      "lastMeetings": "{count, plural, one {Their only meeting} other {Their last # meetings}}",
+      "lastMeetingsSplit": "{count, plural, one {Their only meeting, jury nearest the year} other {Their last # meetings, jury nearest the year}}",
+      "record": "Share “{list}” as an image",
+      "span": "{series}, {from} to {to}",
+      "spanFrom": "{series}, {from} on",
+      "nulFinals": "Every entry that finished a Eurovision final on 0"
+    }
+  },
+  "yourYear": {
+    "title": "Your {year} in DouzePoints",
+    "hub": {
+      "body": "Your contests, your champions and a label that fits.",
+      "open": "See your year",
+      "signedOutBody": "Sign in to see what your contests did this year.",
+      "signIn": "Sign in",
+      "hide": "Hide",
+      "hideTitle": "Hide Your {year}?",
+      "hideBody": "It stays in your Profile: open it from there any time. The card comes back next December."
+    },
+    "profileEntry": "Your {year}",
+    "nothing": "Nothing to look back on in {year} yet. Run a contest and come back.",
+    "loading": "Looking back at your year…",
+    "error": "Your year didn't load.",
+    "retry": "Try again",
+    "offline": "Your year needs a connection the first time you open it.",
+    "capped": "From your last {count} contests.",
+    "customEntry": "a custom entry",
+    "customTheme": "a custom theme",
+    "privateContest": "a private contest",
+    "share": "Share image",
+    "showAll": "Show all",
+    "showCalls": "One at a time",
+    "progress": "{index} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "twelvePoints": "And our 12 points go to…",
+    "viewerTitle": "{name}’s {year}",
+    "showOnProfile": "Show on my profile",
+    "publicOn": "Anyone can see it on your profile.",
+    "publicOff": "Only you can see it.",
+    "publicFailed": "That didn’t save. Try again.",
+    "profileRecap": "{year} recap",
+    "shareTitle": "Share your year",
+    "shareCaption": "Your label and your year in numbers",
+    "customizeSummary": "Text",
+    "shareWhy": "The reason under the label",
+    "cards": {
+      "numbers": {
+        "heading": "Your year in numbers",
+        "made": "{count, plural, one {# contest} other {# contests}}",
+        "finished": "{count, plural, =0 {none finished yet} other {# finished}}",
+        "stages": "{count, plural, one {# stage run} other {# stages run}}",
+        "nationalFinals": "{count, plural, one {# national final} other {# national finals}}",
+        "busiestDay": "Your busiest day was {date}, with {count} contests.",
+        "busiestMonth": "{month} was your busiest month, with {count, plural, one {# contest} other {# contests}}."
+      },
+      "edition": {
+        "heading": "Favourite edition",
+        "body": "{count, plural, one {You started from {edition} once} other {You started from {edition} # times}}, out of {editions} different editions.",
+        "bodyOnly": "Every contest you ran started from {edition}."
+      },
+      "champion": {
+        "heading": "Your champion",
+        "body": "{count, plural, one {Your contests crowned {country} once.} other {Your contests crowned {country} # times.}}",
+        "winners": "{count, plural, one {Nobody else won all year.} other {# different countries won.}}"
+      },
+      "douze": {
+        "heading": "Douze magnet",
+        "body": "{count, plural, one {{country} got douze points once in your contests.} other {{country} got douze points # times in your contests.}}",
+        "bodyTop": "{count, plural, one {{country} got the top score once in your contests.} other {{country} got the top score # times in your contests.}}"
+      },
+      "juryTelevote": {
+        "heading": "Jury or televote",
+        "finals": "{count, plural, one {# final} other {# finals}}",
+        "usual": "Most of your finals were decided by {mode}.",
+        "modes": {
+          "JURY_AND_TELEVOTE": "juries and the televote",
+          "JURY_ONLY": "juries alone",
+          "TELEVOTE_ONLY": "the televote alone",
+          "COMBINED": "a combined vote"
+        },
+        "split": "{count, plural, one {In # final with both votes} other {In # finals with both votes}}, the jury's favourite won {jury} of them and the televote's favourite won {televote}."
+      },
+      "closestFinish": {
+        "heading": "Closest finish",
+        "body": "{margin, plural, one {{first} beat {second} by # point in {contest}.} other {{first} beat {second} by # points in {contest}.}}",
+        "tie": "{first} and {second} finished level in {contest}, and the tie-break went to {first}."
+      },
+      "look": {
+        "heading": "Your look",
+        "theme": "{count, plural, one {Favourite theme: {theme}, in # contest.} other {Favourite theme: {theme}, in # contests.}}",
+        "host": "{count, plural, one {Favourite host: {country}, # contest.} other {Favourite host: {country}, # contests.}}"
+      },
+      "made": {
+        "heading": "What you made",
+        "body": "You made {list}.",
+        "themes": "{count, plural, one {# theme} other {# themes}}",
+        "customEntries": "{count, plural, one {# custom entry} other {# custom entries}}",
+        "designs": "{count, plural, one {# design} other {# designs}}",
+        "seasons": "{count, plural, one {# season} other {# seasons}}",
+        "calendarEvents": "{count, plural, one {# calendar event} other {# calendar events}}"
+      },
+      "community": {
+        "heading": "Community",
+        "likes": "{count, plural, one {# like on what you shared.} other {# likes on what you shared.}}",
+        "followers": "{count, plural, one {# new follower.} other {# new followers.}}"
+      },
+      "summary": {
+        "heading": "Your label"
+      }
+    },
+    "labels": {
+      "marathon-host": {
+        "name": "The marathon host",
+        "why": "One day you ran {contests} contests back to back."
+      },
+      "super-fan": {
+        "name": "The super-fan",
+        "why": "{contests} contests in one year. That's a lot of scoreboards."
+      },
+      "time-traveller": {
+        "name": "The time traveller",
+        "why": "{percent}% of your contests started from an edition at least ten years old."
+      },
+      "junior-at-heart": {
+        "name": "Junior at heart",
+        "why": "{percent}% of your contests were Junior Eurovision."
+      },
+      "far-horizons": {
+        "name": "Far horizons",
+        "why": "{percent}% of your contests were Eurovision Asia."
+      },
+      "televote-romantic": {
+        "name": "The televote romantic",
+        "why": "{finals, plural, one {# final was left to the televote alone.} other {# finals were left to the televote alone.}}"
+      },
+      "jury-room": {
+        "name": "The jury room",
+        "why": "{finals, plural, one {# final was decided by juries alone.} other {# finals were decided by juries alone.}}"
+      },
+      "season-planner": {
+        "name": "The season planner",
+        "why": "You planned whole seasons: {seasons, plural, one {# season} other {# seasons}} and {nationalFinals, plural, one {# national final} other {# national finals}}."
+      },
+      "workshop": {
+        "name": "The workshop",
+        "why": "You built your own: {themes, plural, one {# theme} other {# themes}}, {designs, plural, one {# design} other {# designs}} and {customEntries, plural, one {# custom entry} other {# custom entries}}."
+      },
+      "edition-hopper": {
+        "name": "The edition hopper",
+        "why": "You hopped between {editions} different editions."
+      },
+      "right-on-time": {
+        "name": "Right on time",
+        "why": "{percent}% of your contests started from this year's lineup or next year's."
+      },
+      "regular": {
+        "name": "The regular",
+        "why": "{contests, plural, one {# contest, and you saw it through.} other {# contests, steady all year.}}"
       }
     }
   }

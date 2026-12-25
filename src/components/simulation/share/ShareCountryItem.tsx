@@ -53,7 +53,7 @@ const ShareCountryItem: React.FC<Props> = ({
   withCaption = false,
   caption,
 }) => {
-  const { shouldShowAsNonQualified, shouldShowNQLabel } =
+  const { shouldShowAsNonQualified, shouldShowNQLabel, nqLabel } =
     useQualificationStatus(country, isVotingOver);
 
   const viewedStageId = useScoreboardStore((state) => state.viewedStageId);
@@ -390,6 +390,7 @@ const ShareCountryItem: React.FC<Props> = ({
             pointsBgClass={pointsBgClass}
             pointsTextClass={`${currentSize.pointsText} ${pointsTextClass}`}
             shouldShowNQLabel={shouldShowNQLabel}
+            nqLabel={nqLabel}
             showLastPoints={false}
             isFinished={
               !!('isVotingFinished' in country && country.isVotingFinished)

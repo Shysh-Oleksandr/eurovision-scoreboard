@@ -1,0 +1,81 @@
+{
+  "series": "esc",
+  "year": 1985,
+  "host": "SE",
+  "city": "Gothenburg",
+  "arena": "Scandinavium",
+  "date": "1985-05-04",
+  "entries": [
+    {"id":"1985-AT","code":"AT","artist":"Gary Lux","song":"Kinder dieser Welt","languages":["de"],"video":"bpOHDPQk7Ao"},
+    {"id":"1985-BE","code":"BE","artist":"Linda Lepomme","song":"Laat me nu gaan","languages":["nl"],"video":"tlqa2EVakU4"},
+    {"id":"1985-CH","code":"CH","artist":"Mariella Farré & Pino Gasparini","song":"Piano, piano","languages":["de"],"video":"bpCFuTA900s"},
+    {"id":"1985-CY","code":"CY","artist":"Lia Vishy","song":"To katalava arga","languages":["el"],"video":"2fvFeOLF0X0"},
+    {"id":"1985-DE","code":"DE","artist":"Wind","song":"Für alle","languages":["de"],"video":"8qNpxV9soRA"},
+    {"id":"1985-DK","code":"DK","artist":"Hot Eyes","song":"Sku' du spørg' fra no'en","languages":["da"],"video":"-0ddE9BGLXA"},
+    {"id":"1985-ES","code":"ES","artist":"Paloma San Basilio","song":"La fiesta terminó","languages":["es"],"video":"VOna_jv4L0s"},
+    {"id":"1985-FI","code":"FI","artist":"Sonja Lumme","song":"Eläköön elämä","languages":["fi"],"video":"9amsd3WESyY"},
+    {"id":"1985-FR","code":"FR","artist":"Roger Bens","song":"Femme dans ses rêves aussi","languages":["fr"],"video":"88b5e4c_szw"},
+    {"id":"1985-GB","code":"GB","artist":"Vikki","song":"Love Is...","languages":["en"],"video":"i2fGW93FZxI"},
+    {"id":"1985-GR","code":"GR","artist":"Takis Biniaris","song":"Miazoume","languages":["el"],"video":"_HIqrWzh75w"},
+    {"id":"1985-IE","code":"IE","artist":"Maria Christian","song":"Wait Until the Weekend Comes","languages":["en"],"video":"2R5N-eh4n5I"},
+    {"id":"1985-IL","code":"IL","artist":"Izhar Cohen","song":"Olé, Olé","languages":["he"],"video":"aQ7dpXL1LJ4"},
+    {"id":"1985-IT","code":"IT","artist":"Al Bano and Romina Power","song":"Magic, oh magic","languages":["it"],"video":"y0X_tqgeOsg"},
+    {"id":"1985-LU","code":"LU","artist":"Margo, Franck, Diane, Ireen, Malcolm & Chris","song":"Children, Kinder, Enfants","languages":["fr","en","de"],"video":"XumSPzsl6mQ"},
+    {"id":"1985-NO","code":"NO","artist":"Bobbysocks","song":"La det swinge","languages":["no"],"video":"U94_AErNBZU"},
+    {"id":"1985-PT","code":"PT","artist":"Adelaide","song":"Penso em ti, eu sei","languages":["pt"],"video":"Q5PywI0zZ2E"},
+    {"id":"1985-SE","code":"SE","artist":"Kikki Danielsson","song":"Bra vibrationer","languages":["sv"],"video":"4HzLAePT-5E"},
+    {"id":"1985-TR","code":"TR","artist":"MFÖ","song":"Didai didai dai","languages":["tr"],"video":"6tlDYMZWSzU"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1985-05-04",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1985-IE","running":1,"place":6,"points":91},
+        {"id":"1985-FI","running":2,"place":9,"points":58},
+        {"id":"1985-CY","running":3,"place":16,"points":15},
+        {"id":"1985-DK","running":4,"place":11,"points":41},
+        {"id":"1985-ES","running":5,"place":14,"points":36},
+        {"id":"1985-FR","running":6,"place":10,"points":56},
+        {"id":"1985-TR","running":7,"place":14,"points":36},
+        {"id":"1985-BE","running":8,"place":19,"points":7},
+        {"id":"1985-PT","running":9,"place":18,"points":9},
+        {"id":"1985-DE","running":10,"place":2,"points":105},
+        {"id":"1985-IL","running":11,"place":5,"points":93},
+        {"id":"1985-IT","running":12,"place":7,"points":78},
+        {"id":"1985-NO","running":13,"place":1,"points":123},
+        {"id":"1985-GB","running":14,"place":4,"points":100},
+        {"id":"1985-CH","running":15,"place":12,"points":39},
+        {"id":"1985-SE","running":16,"place":3,"points":103},
+        {"id":"1985-AT","running":17,"place":8,"points":60},
+        {"id":"1985-LU","running":18,"place":13,"points":37},
+        {"id":"1985-GR","running":19,"place":16,"points":15}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"NO":12,"IE":10,"LU":8,"IL":7,"IT":6,"DK":5,"SE":4,"FR":3,"GB":2,"CH":1},
+          "BE": {"NO":12,"DE":10,"IE":8,"SE":7,"GB":6,"CH":5,"AT":4,"DK":3,"IT":2,"TR":1},
+          "CH": {"TR":12,"GB":10,"SE":8,"IL":7,"NO":6,"IE":5,"FR":4,"CY":3,"FI":2,"AT":1},
+          "CY": {"DE":12,"IT":10,"GR":8,"IE":7,"FI":6,"IL":5,"FR":4,"DK":3,"CH":2,"ES":1},
+          "DE": {"NO":12,"AT":10,"SE":8,"IL":7,"DK":6,"GB":5,"IE":4,"LU":3,"TR":2,"CH":1},
+          "DK": {"NO":12,"DE":10,"SE":8,"AT":7,"CH":6,"GB":5,"IL":4,"IE":3,"LU":2,"IT":1},
+          "ES": {"IT":12,"DE":10,"IL":8,"GR":7,"FI":6,"GB":5,"IE":4,"TR":3,"SE":2,"NO":1},
+          "FI": {"SE":12,"DE":10,"ES":8,"GB":7,"IT":6,"FR":5,"NO":4,"CH":3,"TR":2,"IE":1},
+          "FR": {"IL":12,"DK":10,"DE":8,"SE":7,"GB":6,"IT":5,"LU":4,"IE":3,"NO":2,"AT":1},
+          "GB": {"NO":12,"AT":10,"TR":8,"FI":7,"SE":6,"IL":5,"ES":4,"IE":3,"FR":2,"DE":1},
+          "GR": {"FR":12,"FI":10,"CY":8,"PT":7,"ES":6,"AT":5,"GB":4,"CH":3,"IL":2,"NO":1},
+          "IE": {"NO":12,"SE":10,"IL":8,"TR":7,"FI":6,"GB":5,"DE":4,"AT":3,"ES":2,"CY":1},
+          "IL": {"NO":12,"AT":10,"IE":8,"DE":7,"SE":6,"LU":5,"IT":4,"FR":3,"GB":2,"FI":1},
+          "IT": {"IE":12,"FR":10,"GB":8,"FI":7,"NO":6,"IL":5,"SE":4,"CY":3,"DK":2,"LU":1},
+          "LU": {"IT":12,"DE":10,"GB":8,"NO":7,"IL":6,"SE":5,"AT":4,"FR":3,"CH":2,"ES":1},
+          "NO": {"SE":12,"IL":10,"DE":8,"GB":7,"DK":6,"CH":5,"LU":4,"IE":3,"AT":2,"TR":1},
+          "PT": {"IT":12,"LU":10,"IE":8,"DE":7,"GB":6,"IL":5,"CH":4,"FR":3,"ES":2,"DK":1},
+          "SE": {"NO":12,"FI":10,"DE":8,"IE":7,"FR":6,"DK":5,"GB":4,"AT":3,"IL":2,"CH":1},
+          "TR": {"ES":12,"GB":10,"IT":8,"BE":7,"CH":6,"IE":5,"SE":4,"FI":3,"PT":2,"FR":1}
+        }
+      }
+    }
+  ]
+}

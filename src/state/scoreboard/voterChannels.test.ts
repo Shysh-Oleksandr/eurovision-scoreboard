@@ -24,7 +24,8 @@ describe('voterChannels', () => {
     expect(getVoterChannelMode('SE')).toBe('both');
     expect(getVoterChannelMode('WW')).toBe('televote');
     expect(isVoterInChannel('WW', 'jury')).toBe(false);
-    expect(isVoterInChannel('WW', 'combined')).toBe(false);
+    // On a combined stage every voter gives a ballot (WW's is all televote).
+    expect(isVoterInChannel('WW', 'combined')).toBe(true);
     expect(isVoterInChannel('WW', 'televote')).toBe(true);
   });
 
@@ -66,12 +67,18 @@ describe('voterChannels', () => {
     });
   });
 
-  it('pauses overrides outside Jury and Televote mode', () => {
+  it('pauses overrides outside Jury and Televote and Combined', () => {
     const voterChannels = { WW: 'both', GR: 'televote' } as const;
 
     expect(
       getEffectiveVoterChannels({
         votingMode: StageVotingMode.JURY_AND_TELEVOTE,
+        voterChannels,
+      }),
+    ).toBe(voterChannels);
+    expect(
+      getEffectiveVoterChannels({
+        votingMode: StageVotingMode.COMBINED,
         voterChannels,
       }),
     ).toBe(voterChannels);
@@ -108,7 +115,36 @@ describe('voterChannels', () => {
         isJuryVoting: false,
       }),
     ).toBe('televote');
+    // A combined stage reads its combined ballots: no half needs a voter.
     expect(stageUsesChannel(StageVotingMode.COMBINED, 'televote')).toBe(false);
+    expect(stageUsesChannel(StageVotingMode.COMBINED, 'jury')).toBe(false);
     expect(stageUsesChannel(StageVotingMode.JURY_ONLY, 'jury')).toBe(true);
+  });
+
+  it('keeps a juror in the jury, whatever is stored for it (docs/jurors.md)', () => {
+    expect(getVoterChannelMode('juror-1')).toBe('jury');
+    expect(getVoterChannelMode('juror-1', { 'juror-1': 'televote' })).toBe(
+      'jury',
+    );
+    expect(isVoterInChannel('juror-1', 'jury')).toBe(true);
+    expect(isVoterInChannel('juror-1', 'televote')).toBe(false);
+    expect(isVoterInChannel('juror-1', 'combined')).toBe(true);
+    // A Televote only stage reads no juror.
+    expect(
+      filterVotersByChannel(
+        [...voters, { code: 'juror-1', name: 'Juror 1' }],
+        'televote',
+        getEffectiveVoterChannels({
+          votingMode: StageVotingMode.TELEVOTE_ONLY,
+          voterChannels: undefined,
+        }),
+      ).map((v) => v.code),
+    ).toEqual(['SE', 'GR', 'WW']);
+    // Nothing is stored for a juror.
+    expect(
+      normalizeVoterChannels([{ code: 'juror-1', name: 'Juror 1' }], {
+        'juror-1': 'both',
+      }),
+    ).toBeUndefined();
   });
 });

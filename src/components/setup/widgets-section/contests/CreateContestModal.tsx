@@ -29,10 +29,13 @@ import {
 } from '@/api/contests';
 import { UploadIcon } from '@/assets/icons/UploadIcon';
 import Button from '@/components/common/Button';
+import ChoiceRow from '@/components/common/ChoiceRow';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import Modal from '@/components/common/Modal/Modal';
 import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
+import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
 import { Segmented } from '@/components/simulation/columnLayout/controls';
+import { RestOfWorld } from '@/data/countries';
 import { DEFAULT_HOSTING_COUNTRY_CODE } from '@/data/data';
 import {
   markContestSetupClean,
@@ -46,6 +49,7 @@ import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { getChainDefaults } from '@/state/nextYearStore';
 import { useAuthStore } from '@/state/useAuthStore';
+import { isCustomEntryCode } from '@/theme/hosting';
 import { Contest } from '@/types/contest';
 
 /**
@@ -161,6 +165,8 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
     setup.form.contestKind,
   );
   const [groupChoice, setGroupId] = useState(setup.form.groupId);
+  // Then offer it to the national final library (a real show's lineup).
+  const [suggestAfterSave, setSuggestAfterSave] = useState(false);
   const [logoUrl, setLogoUrl] = useState(setup.form.logoUrl);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [logoCleared, setLogoCleared] = useState(false);
@@ -297,6 +303,14 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
   const groupPatch = (previous?: string): { groupId?: string | null } =>
     groupId ? { groupId } : previous ? { groupId: null } : {};
 
+  // A real show's lineup, for a real country, saved as the fan's own.
+  // Shown when the host is a real country (seasons spec §6).
+  const canSuggest =
+    kind !== 'details' &&
+    !!hostingCountryCode &&
+    !isCustomEntryCode(hostingCountryCode) &&
+    hostingCountryCode !== RestOfWorld.code;
+
   const handleSave = async () => {
     if (submitting) return;
 
@@ -416,6 +430,14 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
         },
       );
       onClose();
+      if (canSuggest && suggestAfterSave) {
+        openSuggestLineup({
+          contestId: saved._id,
+          name: saved.name,
+          year: saved.year,
+          hostingCountryCode: saved.hostingCountryCode,
+        });
+      }
     } catch (error) {
       toastContestSaveError(error, t);
     } finally {
@@ -585,28 +607,31 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
             </FieldError>
           )}
 
-          <div className="mt-1">
-            <Segmented
-              ariaLabel={tDialog('visibility')}
-              value={isPublic ? 'public' : 'private'}
-              onChange={(value) => setIsPublic(value === 'public')}
-              options={[
-                {
-                  value: 'private',
-                  label: t('widgets.private'),
-                  icon: <Lock className="size-[15px]" />,
-                },
-                {
-                  value: 'public',
-                  label: t('widgets.public'),
-                  icon: <Globe className="size-[15px]" />,
-                },
-              ]}
-            />
-            <p className="mt-1.5 px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
-              {isPublic ? tDialog('publicHint') : tDialog('privateHint')}
-            </p>
-          </div>
+          {/* A season's contest is as public as its season (seasons spec §12). */}
+          {!(kind === 'details' && contest?.seasonId) && (
+            <div className="mt-1">
+              <Segmented
+                ariaLabel={tDialog('visibility')}
+                value={isPublic ? 'public' : 'private'}
+                onChange={(value) => setIsPublic(value === 'public')}
+                options={[
+                  {
+                    value: 'private',
+                    label: t('widgets.private'),
+                    icon: <Lock className="size-[15px]" />,
+                  },
+                  {
+                    value: 'public',
+                    label: t('widgets.public'),
+                    icon: <Globe className="size-[15px]" />,
+                  },
+                ]}
+              />
+              <p className="mt-1.5 px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
+                {isPublic ? tDialog('publicHint') : tDialog('privateHint')}
+              </p>
+            </div>
+          )}
 
           <div className="mt-1">
             <Segmented
@@ -624,6 +649,16 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
               {tDialog('kindHint')}
             </p>
           </div>
+
+          {canSuggest && (
+            <ChoiceRow
+              type="checkbox"
+              checked={suggestAfterSave}
+              onChange={() => setSuggestAfterSave((on) => !on)}
+              title={t('lineupLibrary.suggest.menuItem')}
+              hint={t('lineupLibrary.suggest.saveDialogHint')}
+            />
+          )}
 
           {showGroup && (
             <div className="dp-field flex flex-col justify-center rounded-xl overflow-hidden">

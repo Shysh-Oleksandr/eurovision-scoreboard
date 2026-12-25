@@ -85,6 +85,7 @@ function buildMyContestsListQueryString(
   params: Omit<MyContestsListQueryParams, 'enabled'>,
 ) {
   const searchParams = new URLSearchParams();
+
   searchParams.append('page', (params.page ?? 1).toString());
   searchParams.append('limit', (params.limit ?? 10).toString());
   if (params.search) searchParams.append('q', params.search);
@@ -94,6 +95,7 @@ function buildMyContestsListQueryString(
   if (params.startDate) searchParams.append('startDate', params.startDate);
   if (params.endDate) searchParams.append('endDate', params.endDate);
   if (params.groupId) searchParams.append('groupId', params.groupId);
+
   return searchParams.toString();
 }
 
@@ -120,11 +122,13 @@ export function useMyContestsListQuery({
     endDate,
     groupId,
   };
+
   return useQuery<ContestListResponse>({
     queryKey: queryKeys.user.contestsMeList(filters),
     queryFn: async () => {
       const qs = buildMyContestsListQueryString(filters);
       const { data } = await api.get(`/contests/me?${qs}`);
+
       return data as ContestListResponse;
     },
     enabled,
@@ -154,11 +158,13 @@ export function useSavedContestsListQuery({
     startDate,
     endDate,
   };
+
   return useQuery<ContestListResponse>({
     queryKey: queryKeys.user.savedContestsList(filters),
     queryFn: async () => {
       const qs = buildMyContestsListQueryString(filters);
       const { data } = await api.get(`/contests/me/saved?${qs}`);
+
       return data as ContestListResponse;
     },
     enabled,
@@ -184,6 +190,7 @@ export function useContestGroupsQuery(enabled = true) {
     queryKey: queryKeys.user.contestGroups(),
     queryFn: async () => {
       const { data } = await api.get('/contests/groups');
+
       return data as ContestGroup[];
     },
     enabled,
@@ -192,9 +199,11 @@ export function useContestGroupsQuery(enabled = true) {
 
 export function useCreateContestGroupMutation() {
   const qc = useQueryClient();
+
   return useMutation({
     mutationFn: async (input: { name: string }) => {
       const { data } = await api.post('/contests/groups', input);
+
       return data as ContestGroup;
     },
     onSuccess: () => {
@@ -205,9 +214,11 @@ export function useCreateContestGroupMutation() {
 
 export function useUpdateContestGroupMutation() {
   const qc = useQueryClient();
+
   return useMutation({
     mutationFn: async ({ id, name }: { id: string; name: string }) => {
       const { data } = await api.patch(`/contests/groups/${id}`, { name });
+
       return data as ContestGroup;
     },
     onSuccess: () => {
@@ -220,6 +231,7 @@ export function useUpdateContestGroupMutation() {
 
 export function useDeleteContestGroupMutation() {
   const qc = useQueryClient();
+
   return useMutation({
     mutationFn: async (id: string) => {
       await api.delete(`/contests/groups/${id}`);
@@ -272,6 +284,7 @@ export function usePublicLeaderboardQuery(opts: {
     queryKey: queryKeys.public.leaderboard(year),
     queryFn: async () => {
       const params = new URLSearchParams();
+
       if (year !== 'global') params.set('year', String(year));
       const qs = params.toString();
       const { data } = await api.get(
@@ -350,6 +363,7 @@ export function useMyLeaderboardQuery(
     queryKey: queryKeys.user.myLeaderboard(groupId),
     queryFn: async () => {
       const params = new URLSearchParams();
+
       if (groupId) params.set('groupId', groupId);
       const qs = params.toString();
       const { data } = await api.get(
@@ -375,6 +389,7 @@ export function useMyEntryStatsQuery(
     queryKey: queryKeys.user.entryStats(entryCode || '', groupId),
     queryFn: async () => {
       const params = new URLSearchParams();
+
       if (groupId) params.set('groupId', groupId);
       const qs = params.toString();
       const { data } = await api.get(
@@ -600,5 +615,51 @@ export function useContestsStateQuery(ids: string[], enabled = true) {
       return data as ContestState;
     },
     enabled: enabled && ids.length > 0,
+  });
+}
+
+/** One country's numbers across fans' contests built from an edition's lineup. */
+export type EditionEntryStats = {
+  code: string;
+  /** Contests that had it. */
+  contests: number;
+  /** Contests where it reached the final. */
+  finals: number;
+  /** Its average final place there (null without a final). */
+  avgFinalPlace: number | null;
+  semiFinals: number;
+  qualified: number;
+  wins: number;
+};
+
+export type EditionEntryStatsResponse = {
+  type: string;
+  year: number;
+  computedAt: string;
+  contestCount: number;
+  entries: EditionEntryStats[];
+};
+
+/**
+ * Fans vs reality (.scratch/history/spec-v2.md §7): how an edition's entries
+ * did in fans' contests built from its lineup. Recomputed daily on the
+ * server; not kept for offline use.
+ */
+export function useEditionEntryStatsQuery(opts: {
+  type: 'esc' | 'jesc';
+  year: number;
+  enabled?: boolean;
+}) {
+  return useQuery<EditionEntryStatsResponse>({
+    queryKey: queryKeys.public.editionEntryStats(opts.type, opts.year),
+    queryFn: async () => {
+      const { data } = await api.get(
+        `/contests/editions/${opts.type}/${opts.year}/entry-stats`,
+      );
+
+      return data as EditionEntryStatsResponse;
+    },
+    enabled: opts.enabled !== false,
+    staleTime: 5 * 60_000,
   });
 }

@@ -19,6 +19,9 @@ import {
   FontSelection,
 } from './fonts/fontPickerTypes';
 import InterfaceColorSliders, { type HsvaValue } from './InterfaceColorSliders';
+import PortraitBackgroundField, {
+  PORTRAIT_BG_LINK_PROBLEM_KEYS,
+} from './PortraitBackgroundField';
 import {
   emptySoundDelaySecTextState,
   emptySoundFileState,
@@ -73,6 +76,7 @@ import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { checkBackgroundVideoLink } from '@/theme/backgroundVideo/backgroundVideoRules';
 import { normalizeFontAlias } from '@/theme/fontAliases';
+import { checkPortraitBgLink } from '@/theme/portraitBackground';
 import { themeContentFingerprint } from '@/theme/themeFingerprint';
 import {
   THEME_SOUND_EVENTS,
@@ -157,6 +161,10 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   const [backgroundImageUrl, setBackgroundImageUrl] = useState('');
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
+  // Optional image for portrait screens: a picked file (uploaded on save) or
+  // an https link.
+  const [backgroundPortraitUrl, setBackgroundPortraitUrl] = useState('');
+  const [portraitFile, setPortraitFile] = useState<File | null>(null);
   // Background video: a picked file (uploaded on save) or an https link.
   const [backgroundVideoUrl, setBackgroundVideoUrl] = useState('');
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -301,6 +309,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   );
 
   const imageUpload = useImageUpload({ maxSizeInMB: 1.5 });
+  const portraitUpload = useImageUpload({ maxSizeInMB: 1.5 });
 
   // Throttle hue/shade/overrides for the live preview. Every preview tick
   // rewrites the theme <style> tag, which invalidates style for the whole
@@ -391,6 +400,8 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       setIsPublic(isEditMode ? initialTheme.isPublic : false);
       setThemeGroupId(initialTheme.groupId || '');
       setBackgroundImageUrl(initialTheme.backgroundImageUrl || '');
+      setBackgroundPortraitUrl(initialTheme.backgroundImagePortraitUrl || '');
+      setPortraitFile(null);
       setBackgroundVideoUrl(initialTheme.backgroundVideoUrl || '');
       setVideoFile(null);
       setVideoUploadPercent(null);
@@ -455,6 +466,8 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       setHsva({ h: themeHue, s: 80, v: 60, a: 1 });
       setIsPublic(true);
       setBackgroundImageUrl('');
+      setBackgroundPortraitUrl('');
+      setPortraitFile(null);
       setBackgroundVideoUrl('');
       setVideoFile(null);
       setVideoUploadPercent(null);
@@ -709,6 +722,20 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       }
     }
 
+    const portraitLinkProblem = portraitFile
+      ? null
+      : checkPortraitBgLink(backgroundPortraitUrl);
+
+    if (portraitLinkProblem) {
+      toast.error(
+        t(
+          `widgets.themes.portraitBackground.${PORTRAIT_BG_LINK_PROBLEM_KEYS[portraitLinkProblem]}`,
+        ),
+      );
+
+      return;
+    }
+
     const videoLinkProblem = videoFile
       ? null
       : checkBackgroundVideoLink(backgroundVideoUrl);
@@ -771,6 +798,9 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         shadeValue: hsva.v,
         overrides,
         background: uploadedFile ? '__file__' : backgroundImageUrl,
+        backgroundPortrait: portraitFile
+          ? '__file__'
+          : backgroundPortraitUrl.trim(),
         backgroundVideo: videoFile ? '__file__' : backgroundVideoUrl.trim(),
         pointsContainerShape,
         lastPointsPosition,
@@ -795,6 +825,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         shadeValue: initialTheme.shadeValue ?? 60,
         overrides: initialTheme.overrides,
         background: initialTheme.backgroundImageUrl || '',
+        backgroundPortrait: initialTheme.backgroundImagePortraitUrl || '',
         backgroundVideo: initialTheme.backgroundVideoUrl || '',
         pointsContainerShape: srcSpecifics.pointsContainerShape,
         lastPointsPosition: srcSpecifics.lastPointsPosition,
@@ -836,6 +867,22 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         overrides,
         fontAlias: payloadFontAlias,
       };
+
+      // Portrait image: like the video below, a picked file uploads after the
+      // save; otherwise the link goes only when it changed, '' removing it.
+      if (!portraitFile) {
+        const nextPortraitUrl = backgroundPortraitUrl.trim();
+
+        if (isUpdate && initialTheme) {
+          if (
+            nextPortraitUrl !== (initialTheme.backgroundImagePortraitUrl || '')
+          ) {
+            payload.backgroundImagePortraitUrl = nextPortraitUrl;
+          }
+        } else if (nextPortraitUrl) {
+          payload.backgroundImagePortraitUrl = nextPortraitUrl;
+        }
+      }
 
       // Background video: a picked file is uploaded after the save (and
       // replaces whatever was there); otherwise send the link only when it
@@ -1162,6 +1209,13 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
             file: uploadedFile,
           });
         }
+        if (portraitFile) {
+          updated = await uploadBackground({
+            id: updated._id,
+            file: portraitFile,
+            variant: 'portrait',
+          });
+        }
 
         if (videoFile) {
           setVideoUploadPercent(0);
@@ -1227,6 +1281,13 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           created = await uploadBackground({
             id: created._id,
             file: uploadedFile,
+          });
+        }
+        if (portraitFile) {
+          created = await uploadBackground({
+            id: created._id,
+            file: portraitFile,
+            variant: 'portrait',
           });
         }
 
@@ -1308,6 +1369,29 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     }
   };
 
+  const handlePickPortrait = async (file: File) => {
+    const { isValid, error } = await portraitUpload.validateAndSetFile(file);
+
+    if (isValid) {
+      setPortraitFile(file);
+      setBackgroundPortraitUrl('');
+    } else if (error) {
+      toast.error(error);
+    }
+  };
+
+  const handlePortraitUrlChange = (url: string) => {
+    setBackgroundPortraitUrl(url);
+    setPortraitFile(null);
+    portraitUpload.clear();
+  };
+
+  const handleRemovePortrait = () => {
+    setBackgroundPortraitUrl('');
+    setPortraitFile(null);
+    portraitUpload.clear();
+  };
+
   // An uploaded video sets the background image to its first frame; another
   // image can still be picked afterwards.
   const handlePickVideo = (file: File, firstFrame: File) => {
@@ -1364,8 +1448,16 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     isUploadingVideo;
 
   const displayBg = uploadedFile ? imageUpload.base64 : backgroundImageUrl;
+  const portraitPreviewSrc = portraitFile
+    ? portraitUpload.base64
+    : !checkPortraitBgLink(backgroundPortraitUrl)
+    ? backgroundPortraitUrl.trim() || null
+    : null;
 
   const [activeTab, setActiveTab] = useState<ThemeTab>('identity');
+  // The Colors tab's open group: on Leader or Voting country, the preview
+  // shows that row.
+  const [colorCategory, setColorCategory] = useState('jury');
   const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(true);
   const activeTabIndex = TAB_ORDER.indexOf(activeTab);
 
@@ -1423,6 +1515,12 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       douzePointsAnimationMode={douzePointsAnimationMode}
       douzeOptions={activeDouzeOptions}
       replayDouzeKey={douzeReplay}
+      previewRow={
+        activeTab === 'colors' &&
+        (colorCategory === 'leader' || colorCategory === 'votingCountry')
+          ? colorCategory
+          : null
+      }
     />
   );
 
@@ -1681,6 +1779,15 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                       placeholder={t('common.pasteImageUrl')}
                       disabled={!!uploadedFile}
                     />
+                    <PortraitBackgroundField
+                      url={backgroundPortraitUrl}
+                      file={portraitFile}
+                      previewSrc={portraitPreviewSrc}
+                      mainSrc={displayBg || null}
+                      onPickFile={(file) => void handlePickPortrait(file)}
+                      onUrlChange={handlePortraitUrlChange}
+                      onRemove={handleRemovePortrait}
+                    />
                   </div>
                 </div>
 
@@ -1925,6 +2032,8 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                 defaultColors={defaultColors}
                 overrides={overrides}
                 onChange={setOverrides}
+                initialCategory={colorCategory}
+                onCategoryChange={setColorCategory}
               />
             )}
             {activeTab === 'sound' && (

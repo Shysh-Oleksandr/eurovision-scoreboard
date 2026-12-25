@@ -1,6 +1,8 @@
-import { EventStage, PointsItem, StageId, StageVotingMode } from '../../models';
+import { EventStage, PointsItem, StageVotingMode } from '../../models';
 import type { VotingCountry } from '../../models';
 
+import { isJuryTogether } from './juryAnnouncement';
+import { resolveStagePickQualifiers } from './stageOverrides';
 import type { JuryScaleReveal, StageVotes, Vote } from './types';
 
 /*
@@ -262,11 +264,11 @@ export const isJuryScaleRevealActive = ({
 }: JuryScaleRevealActivityParams): boolean => {
   if (!enableJuryScaleReveal || !stage) return false;
   if (stage.votingMode === StageVotingMode.TELEVOTE_ONLY) return false;
+  // A stage whose jury announces all at once has no countdown (docs/jurors.md).
+  if (isJuryTogether(stage)) return false;
 
-  // Semi-finals in pick-qualifiers mode never run a jury phase at all.
-  const isGrandFinal = stage.id.toUpperCase() === StageId.GF.toUpperCase();
-
-  if (isPickQualifiersMode && !isGrandFinal) return false;
+  // A stage whose qualifiers are picked never runs a jury phase at all.
+  if (resolveStagePickQualifiers(stage, { isPickQualifiersMode })) return false;
 
   // The bar board renders a single stage's participants, so the cross-stage
   // "show all participants" view and the finished-event stage picker fall back

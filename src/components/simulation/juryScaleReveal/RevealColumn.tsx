@@ -3,6 +3,7 @@ import React, { memo } from 'react';
 
 import type { RevealColumn as RevealColumnModel } from './useRevealColumns';
 
+import { VoterMark } from '@/components/jurors/JurorMark';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { useGeneralStore } from '@/state/generalStore';
 
@@ -52,20 +53,29 @@ const RevealColumn = ({ column, columnRef }: Props) => {
           <>
             <div className="flex flex-col items-center">
               {visibleVoters.map((voter, index) => (
-                <img
+                // A juror's round mark stands where a country's flag would.
+                <VoterMark
                   key={voter.code}
-                  src={getFlagPath(voter, 'round', enableMinimalisticFlags)}
-                  onError={(e) =>
-                    handleFlagError(e.currentTarget, voter, 'round')
-                  }
-                  alt={`${voter.name} flag`}
-                  width={20}
-                  height={20}
-                  loading="lazy"
-                  className={`w-4 h-4 xs:w-5 xs:h-5 rounded-full object-cover shrink-0 ring-1 ring-black/25 ${
+                  voter={voter}
+                  size={20}
+                  className={`!size-4 xs:!size-5 !text-[7px] xs:!text-[8px] ring-1 ring-black/25 ${
                     index > 0 ? '-mt-1.5' : ''
                   }`}
-                />
+                >
+                  <img
+                    src={getFlagPath(voter, 'round', enableMinimalisticFlags)}
+                    onError={(e) =>
+                      handleFlagError(e.currentTarget, voter, 'round')
+                    }
+                    alt={`${voter.name} flag`}
+                    width={20}
+                    height={20}
+                    loading="lazy"
+                    className={`w-4 h-4 xs:w-5 xs:h-5 rounded-full object-cover shrink-0 ring-1 ring-black/25 ${
+                      index > 0 ? '-mt-1.5' : ''
+                    }`}
+                  />
+                </VoterMark>
               ))}
             </div>
             {hiddenVotersCount > 0 && (

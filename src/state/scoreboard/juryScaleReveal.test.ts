@@ -419,7 +419,10 @@ describe('isJuryScaleRevealActive', () => {
       isJuryScaleRevealActive({
         ...baseParams,
         isPickQualifiersMode: true,
-        stage: makeStage({ id: StageId.SF1 }),
+        stage: makeStage({
+          id: StageId.SF1,
+          qualifiesTo: [{ targetStageId: StageId.GF, amount: 10 }],
+        }),
       }),
     ).toBe(false);
     expect(

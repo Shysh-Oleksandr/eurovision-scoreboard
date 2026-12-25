@@ -1,0 +1,59 @@
+{
+  "series": "jesc",
+  "year": 2019,
+  "host": "PL",
+  "city": "Gliwice-Silesia",
+  "arena": "Arena Gliwice",
+  "date": "2019-11-24",
+  "entries": [
+    {"id":"2019-AL","code":"AL","artist":"Isea Çili","song":"Mikja ime fëmijëri","languages":["sq"],"video":"mGJJ05aGU0Y"},
+    {"id":"2019-AM","code":"AM","artist":"Karina Ignatyan","song":"Colours Of Your Dream","languages":["hy","en"],"video":"sWNEG54GEto"},
+    {"id":"2019-AU","code":"AU","artist":"Jordan Anthony","song":"We Will Rise","languages":["en"],"video":"IGU9C6lppwQ"},
+    {"id":"2019-BY","code":"BY","artist":"Liza Misnikova","song":"Pepelny","languages":["ru","en"],"video":"cFer5iAMUNM"},
+    {"id":"2019-ES","code":"ES","artist":"Melani García","song":"Marte","languages":["es"],"video":"Qo_Tod1GxyU"},
+    {"id":"2019-FR","code":"FR","artist":"Carla","song":"Bim Bam Toi","languages":["fr"],"video":"BYQFqHGAdto"},
+    {"id":"2019-GB-WLS","code":"GB-WLS","artist":"Erin Mai","song":"Calon yn Curo","languages":["cy"],"video":"l6eyRQYx4nM"},
+    {"id":"2019-GE","code":"GE","artist":"Giorgi Rostiashvili","song":"We Need Love","languages":["ka","en"],"video":"gYT5Orfd0zY"},
+    {"id":"2019-IE","code":"IE","artist":"Anna Kearney","song":"Banshee","languages":["ga"],"video":"X4gLmtUTAZc"},
+    {"id":"2019-IT","code":"IT","artist":"Marta Viola","song":"La Voce Della Terra","languages":["it","en"],"video":"lRt2PPdex4w"},
+    {"id":"2019-KZ","code":"KZ","artist":"Yerzhan Maxim","song":"Armanyńnan Qalma","languages":["kk","en"],"video":"tSVmX1E25C8"},
+    {"id":"2019-MK","code":"MK","artist":"Mila Moskov","song":"Fire","languages":["mk","en"],"video":"dymh0Qf6p_U"},
+    {"id":"2019-MT","code":"MT","artist":"Eliana Gomez Blanco","song":"We Are More","languages":["mt","en"],"video":"PBkC768pyvI"},
+    {"id":"2019-NL","code":"NL","artist":"Matheu","song":"Dans Met Jou","languages":["nl","en"],"video":"G8-LOGjDlsc"},
+    {"id":"2019-PL","code":"PL","artist":"Viki Gabor","song":"Superhero","languages":["pl","en"],"video":"TvmqnNxnuJM"},
+    {"id":"2019-PT","code":"PT","artist":"Joana Almeida","song":"Vem Comigo (Come With Me)","languages":["pt","en"],"video":"-SBE_03FxgY"},
+    {"id":"2019-RS","code":"RS","artist":"Darija Vračević","song":"Podigni Glas","languages":["sr","en"],"video":"UD2XanNM690"},
+    {"id":"2019-RU","code":"RU","artist":"Tatyana Mezhentseva & Denberel Oorzhak","song":"A Time For Us","languages":["ru","en"],"video":"kJMuUK9-_Gc"},
+    {"id":"2019-UA","code":"UA","artist":"Sophia Ivanko","song":"The Spirit of Music","languages":["uk","en"],"video":"JUo6pKdSRtM"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2019-11-24",
+      "channels": ["jury","online"],
+      "disqualified": [],
+      "results": [
+        {"id":"2019-AU","running":1,"place":8,"points":121,"jury":82,"online":39},
+        {"id":"2019-FR","running":2,"place":5,"points":169,"jury":85,"online":84},
+        {"id":"2019-RU","running":3,"place":13,"points":72,"jury":15,"online":57},
+        {"id":"2019-MK","running":4,"place":6,"points":150,"jury":100,"online":50},
+        {"id":"2019-ES","running":5,"place":3,"points":212,"jury":108,"online":104},
+        {"id":"2019-GE","running":6,"place":14,"points":69,"jury":37,"online":32},
+        {"id":"2019-BY","running":7,"place":11,"points":92,"jury":44,"online":48},
+        {"id":"2019-MT","running":8,"place":19,"points":29,"jury":2,"online":27},
+        {"id":"2019-GB-WLS","running":9,"place":18,"points":35,"jury":9,"online":26},
+        {"id":"2019-KZ","running":10,"place":2,"points":227,"jury":148,"online":79},
+        {"id":"2019-PL","running":11,"place":1,"points":278,"jury":112,"online":166},
+        {"id":"2019-IE","running":12,"place":12,"points":73,"jury":39,"online":34},
+        {"id":"2019-UA","running":13,"place":15,"points":59,"jury":28,"online":31},
+        {"id":"2019-NL","running":14,"place":4,"points":186,"jury":105,"online":81},
+        {"id":"2019-AM","running":15,"place":9,"points":115,"jury":70,"online":45},
+        {"id":"2019-PT","running":16,"place":16,"points":43,"jury":0,"online":43},
+        {"id":"2019-IT","running":17,"place":7,"points":129,"jury":65,"online":64},
+        {"id":"2019-AL","running":18,"place":17,"points":36,"jury":7,"online":29},
+        {"id":"2019-RS","running":19,"place":10,"points":109,"jury":46,"online":63}
+      ],
+      "ballots": {}
+    }
+  ]
+}

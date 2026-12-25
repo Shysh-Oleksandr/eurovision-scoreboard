@@ -4,9 +4,7 @@ import {
   ChevronLeft,
   Copy,
   Download,
-  Flag,
   Image as ImageIcon,
-  Link2,
   PencilLine,
   RotateCcw,
   Share2,
@@ -31,7 +29,8 @@ import {
   shareImage,
   slugify,
 } from '../export/imageActions';
-import { Design } from '../model/design';
+import { Design, parseDesign } from '../model/design';
+import { countDesignDataReaders } from '../model/elements';
 import { newElementId } from '../model/serialize';
 import { DesignDataProvider, useDesignData } from '../render/DesignDataContext';
 import { DesignStage } from '../render/DesignStage';
@@ -41,17 +40,18 @@ import {
 } from '../state/graphicsStudioStore';
 import { applyTemplateField, resolveTemplateFields } from '../templates/fields';
 
+import { DesignCounts, DesignPost, MoreByCreator } from './DesignPost';
 import TemplateFieldsForm from './TemplateFieldsForm';
 
 import { useReportDesignDuplicateMutation } from '@/api/designs';
 import Button from '@/components/common/Button';
 import Modal from '@/components/common/Modal/Modal';
-import UserInfo from '@/components/common/UserInfo';
 import { IconButton } from '@/graphics/editor/ui/controls';
 import { useThemeName } from '@/graphics/editor/useEditorContext';
+import { toast } from '@/helpers/toast';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { IS_NATIVE_APP } from '@/native/platform';
-import { openReportDialog } from '@/state/reportDialogStore';
+import { openProfileContent } from '@/state/profileContentRequestStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
 import '@/graphics/editor/editor.css';
@@ -111,7 +111,12 @@ const Preview: React.FC<{
   );
 
   return (
-    <div className="gfx-pv-box" ref={boxRef}>
+    <div
+      className="gfx-pv-box"
+      ref={boxRef}
+      // Beside the post the box takes the design's shape (editor.css).
+      style={{ '--pv-ar': `${w} / ${h}` } as React.CSSProperties}
+    >
       <div className="gfx-pv-canvas">
         <DesignStage
           design={design}
@@ -146,6 +151,22 @@ const InaccessibleNote: React.FC<{ onManual: () => void }> = ({ onManual }) => {
   );
 };
 
+/** Says whose rows a live-bound preview shows: yours, or the sample's. */
+const LiveDataNote: React.FC<{ design: Design }> = ({ design }) => {
+  const t = useTranslations('graphics.sheet');
+  const { isSample, inaccessible } = useDesignData();
+
+  if (
+    design.data.source !== 'live' ||
+    inaccessible ||
+    countDesignDataReaders(design.elements) === 0
+  ) {
+    return null;
+  }
+
+  return <>{`, ${isSample ? t('withSample') : t('withYourContest')}`}</>;
+};
+
 interface Props {
   request: TemplateSheetRequest;
   onClose: () => void;
@@ -163,10 +184,10 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const tx = useTranslations('graphics.export');
   const tg = useTranslations('graphics.gallery');
   const tc = useTranslations('common');
-  const tm = useTranslations('moderation');
   const phone = !useMediaQuery('(min-width: 576px)');
   const user = useAuthStore((s) => s.user);
   const openEditor = useGraphicsStudioStore((s) => s.openEditor);
+  const openSheet = useGraphicsStudioStore((s) => s.openSheet);
   const setGalleryOpen = useGraphicsStudioStore((s) => s.setGraphicsModalOpen);
   const { mutate: reportDuplicate } = useReportDesignDuplicateMutation();
   // The form edits a map of field values; the design shown is always the
@@ -195,14 +216,32 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const engineRef = useRef<ExportEngine>('snapdom');
   const busyRef = useRef(false);
 
+  const { source } = request;
+  const cloud = source.kind === 'cloud' ? source.record : null;
+  const countsOf = (record: typeof cloud): DesignCounts => ({
+    likes: record?.likes ?? 0,
+    saves: record?.saves ?? 0,
+    used: record?.duplicatesCount ?? 0,
+  });
+  // Reactions made here show at once (the lists are patched separately).
+  const [counts, setCounts] = useState<DesignCounts>(() => countsOf(cloud));
+  const usedReportedRef = useRef(false);
+  const markUsedRef = useRef<() => void>(() => {});
+  const bodyTopRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     setValues(new Map());
     setResult({ kind: 'idle' });
+    setCounts(countsOf(cloud));
+    usedReportedRef.current = false;
+    // Another design opened in place ("More by"): start at its top.
+    bodyTopRef.current
+      ?.closest<HTMLElement>('.gfx-tsheet-body')
+      ?.scrollTo({ top: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request]);
 
   const fields = useMemo(() => resolveTemplateFields(design), [design]);
-  const { source } = request;
-  const cloud = source.kind === 'cloud' ? source.record : null;
   const title =
     source.kind === 'builtin'
       ? tg(`templates.${source.templateId}.name`)
@@ -238,6 +277,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           width: out.width,
           height: out.height,
         });
+        markUsedRef.current();
       } catch (err) {
         console.error('Template export failed', err);
         setResult({ kind: 'failed' });
@@ -253,12 +293,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   useEffect(() => {
     if (result.kind !== 'done') return undefined;
     const section = resultRef.current;
-    const body = section?.closest<HTMLElement>('.gfx-tsheet-body');
     const img = section?.querySelector('img');
 
-    if (!body) return undefined;
+    if (!section) return undefined;
     const scroll = () =>
-      body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' });
+      section.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
     if (img && !img.complete) {
       img.addEventListener('load', scroll, { once: true });
@@ -285,6 +324,41 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
 
   const ownCloud = !!cloud && !!user && cloud.userId === user._id;
 
+  /**
+   * Someone else's design made into a picture or opened in the editor:
+   * counted once per fan (the backend keeps the first time only).
+   */
+  function markUsed() {
+    if (!cloud || ownCloud || !user || usedReportedRef.current) return;
+    usedReportedRef.current = true;
+    reportDuplicate(cloud._id, {
+      onSuccess: (res) =>
+        setCounts((c) => ({ ...c, used: res.duplicatesCount })),
+    });
+  }
+
+  markUsedRef.current = markUsed;
+
+  const openOther = (record: NonNullable<typeof cloud>) => {
+    try {
+      openSheet({
+        design: parseDesign(record.design),
+        source: { kind: 'cloud', record },
+        layer: request.layer,
+      });
+    } catch (err) {
+      console.error('Unreadable design', err);
+      toast.error(tg('toast.unreadable'));
+    }
+  };
+
+  const seeAllByCreator = () => {
+    if (!cloud?.creator) return;
+    // Above a profile the profile is this creator's: show it, on Designs.
+    if (request.layer === 'profile') onClose();
+    openProfileContent(cloud.creator, 'designs');
+  };
+
   const openInEditor = () => {
     // Your own published design: a local copy that still points at the
     // cloud record, so Publish updates it. Anyone else's: a remix.
@@ -304,7 +378,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
             : design.remixedFrom,
         };
 
-    if (cloud && !ownCloud && user) reportDuplicate(cloud._id);
+    markUsed();
     onClose();
     openEditor({
       design: editable,
@@ -332,10 +406,12 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const header = (
     <div className="gfx-tsheet-h">
       <div className="gfx-tsheet-ht">
-        <button type="button" className="gfx-back" onClick={backToCommunity}>
-          <ChevronLeft className="size-4" />
-          {t('community')}
-        </button>
+        {request.layer !== 'profile' && (
+          <button type="button" className="gfx-back" onClick={backToCommunity}>
+            <ChevronLeft className="size-4" />
+            {t('community')}
+          </button>
+        )}
         <div className="gfx-tsheet-tl">
           <h2>{title}</h2>
           {!cloud && (
@@ -351,36 +427,6 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       </IconButton>
     </div>
   );
-
-  // The creator scrolls with the body so the pinned header stays short.
-  const byline = cloud ? (
-    <div className="gfx-tsheet-by">
-      <UserInfo user={cloud.creator} size="sm" />
-      {cloud.remixedFromName && (
-        <span className="gfx-remix">
-          <Link2 className="size-3" />
-          {t('remixedFrom', { name: cloud.remixedFromName })}
-        </span>
-      )}
-      {!ownCloud && (
-        <button
-          type="button"
-          className="gfx-remix hover:text-white"
-          onClick={() =>
-            openReportDialog({
-              type: 'design',
-              id: cloud._id,
-              name: cloud.name,
-              creator: cloud.creator,
-            })
-          }
-        >
-          <Flag className="size-3" />
-          {tm('report')}
-        </button>
-      )}
-    </div>
-  ) : null;
 
   const resultCard =
     result.kind === 'failed' ? (
@@ -473,7 +519,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       containerClassName="!w-[min(100%,1040px)] 2cols:flex 2cols:flex-col 2cols:h-[calc(100dvh-48px)]"
       fullScreenOnPhone
       contentClassName="text-white gfx-tsheet-body 2cols:flex-1 2cols:min-h-0 2cols:!h-auto 2cols:!max-h-none md:!max-h-none"
-      overlayClassName="!z-[1003]"
+      overlayClassName={request.layer === 'profile' ? '!z-[1105]' : '!z-[1003]'}
       topContent={header}
       bottomContent={
         <div className="gfx-tsheet-foot">
@@ -501,48 +547,83 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       }
     >
       <DesignDataProvider binding={design.data}>
-        <div className="gfx-tsheet gfx-gallery">
-          {byline}
-          <InaccessibleNote
-            onManual={() =>
-              setField('data', baseManualRows ?? { source: 'manual', rows: [] })
-            }
-          />
-          {fields.length > 0 && (
-            <section className="gfx-tsheet-sec">
-              <div className="gfx-sec-title">
-                <h3>{t('fields')}</h3>
-                <span>{t('nFields', { count: fields.length })}</span>
-              </div>
-              <TemplateFieldsForm
-                design={design}
-                onField={setField}
-                manualRows={baseManualRows}
-                baseDesign={request.design}
+        <div className="gfx-tsheet gfx-gallery" ref={bodyTopRef}>
+          {/* Two columns when the sheet is wide (the picture, then the
+              post and the form beside it); one column otherwise, in the
+              order the classes give (see editor.css). */}
+          <div className="gfx-tsheet-grid">
+            <div className="gfx-tsheet-main">
+              <InaccessibleNote
+                onManual={() =>
+                  setField(
+                    'data',
+                    baseManualRows ?? { source: 'manual', rows: [] },
+                  )
+                }
               />
-            </section>
-          )}
-          <section className="gfx-tsheet-sec gfx-tsheet-sec--pv">
-            <div className="gfx-sec-title">
-              <h3>{t('preview')}</h3>
-              <span>
-                {design.canvas.autoSize
-                  ? t('sizedToTable')
-                  : `${design.canvas.width} × ${design.canvas.height}`}
-                {' · '}
-                {t('theme', { name: themeName })}
-              </span>
-              {phone && editorButton}
+              <section className="gfx-tsheet-sec gfx-tsheet-sec--pv">
+                <div className="gfx-sec-title">
+                  <h3>{t('preview')}</h3>
+                  <span>
+                    {design.canvas.autoSize
+                      ? t('sizedToTable')
+                      : `${design.canvas.width} × ${design.canvas.height}`}
+                    {', '}
+                    {t('theme', { name: themeName })}
+                    <LiveDataNote design={design} />
+                  </span>
+                  {phone && editorButton}
+                </div>
+                <Preview
+                  design={design}
+                  nodeRef={nodeRef}
+                  onMeasured={(size) => {
+                    measuredRef.current = size;
+                  }}
+                />
+              </section>
+              <div className="gfx-tsheet-res">{resultCard}</div>
             </div>
-            <Preview
-              design={design}
-              nodeRef={nodeRef}
-              onMeasured={(size) => {
-                measuredRef.current = size;
-              }}
-            />
-          </section>
-          {resultCard}
+            <div className="gfx-tsheet-side">
+              {cloud ? (
+                <DesignPost
+                  key={cloud._id}
+                  record={cloud}
+                  own={ownCloud}
+                  signedIn={!!user}
+                  counts={counts}
+                  onCounts={(patch) => setCounts((c) => ({ ...c, ...patch }))}
+                />
+              ) : source.kind === 'builtin' ? (
+                <p className="gfx-post-desc gfx-tsheet-post">
+                  {tg(`templates.${source.templateId}.description`)}
+                </p>
+              ) : null}
+              {fields.length > 0 && (
+                <section className="gfx-tsheet-sec gfx-tsheet-fields">
+                  <div className="gfx-sec-title">
+                    <h3>{t('makeItYours')}</h3>
+                    <span>{t('nFields', { count: fields.length })}</span>
+                  </div>
+                  <TemplateFieldsForm
+                    design={design}
+                    onField={setField}
+                    manualRows={baseManualRows}
+                    baseDesign={request.design}
+                  />
+                </section>
+              )}
+              {cloud && !ownCloud && (
+                <div className="gfx-tsheet-more">
+                  <MoreByCreator
+                    record={cloud}
+                    onOpen={openOther}
+                    onSeeAll={seeAllByCreator}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
           <span className="sr-only" aria-live="polite">
             {result.kind === 'done' ? tx('generated') : ''}
           </span>

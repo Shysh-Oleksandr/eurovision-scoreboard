@@ -1,0 +1,57 @@
+{
+  "series": "esc",
+  "year": 1959,
+  "host": "FR",
+  "city": "Cannes",
+  "arena": "Palais des Festivals",
+  "date": "1959-03-11",
+  "entries": [
+    {"id":"1959-AT","code":"AT","artist":"Ferry Graf","song":"Der K. und K. Kalypso aus Wien","languages":["de"],"video":"vYwxry6G-jQ"},
+    {"id":"1959-BE","code":"BE","artist":"Bob Benny","song":"Hou toch van mij","languages":["nl"],"video":"Ckaxz47Jgbc"},
+    {"id":"1959-CH","code":"CH","artist":"Christa Williams","song":"Irgendwoher","languages":["de"],"video":"xHb8J0Mw_oE"},
+    {"id":"1959-DE","code":"DE","artist":"Alice and Ellen Kessler","song":"Heut' woll'n wir tanzen geh'n","languages":["de"],"video":"aJSN68U31l4"},
+    {"id":"1959-DK","code":"DK","artist":"Birthe Wilke","song":"Uh, jeg ville ønske jeg var dig","languages":["da"],"video":"KZCLte3YzgM"},
+    {"id":"1959-FR","code":"FR","artist":"Jean Philippe","song":"Oui, oui, oui, oui","languages":["fr"],"video":"S9AwgxTre08"},
+    {"id":"1959-GB","code":"GB","artist":"Pearl Carr & Teddy Johnson","song":"Sing Little Birdie","languages":["en"],"video":"MNt9g_03dmc"},
+    {"id":"1959-IT","code":"IT","artist":"Domenico Modugno","song":"Piove","languages":["it"],"video":"96gc_8JL15c"},
+    {"id":"1959-MC","code":"MC","artist":"Jacques Pills","song":"Mon ami Pierrot","languages":["fr"],"video":"nlynzbLJV0o"},
+    {"id":"1959-NL","code":"NL","artist":"Teddy Scholten","song":"Een beetje","languages":["nl"],"video":"JYU-XdnDQ-U"},
+    {"id":"1959-SE","code":"SE","artist":"Brita Borg","song":"Augustin","languages":["sv"],"video":"BG_hh_f9ANg"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1959-03-11",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1959-FR","running":1,"place":3,"points":15},
+        {"id":"1959-DK","running":2,"place":5,"points":12},
+        {"id":"1959-IT","running":3,"place":6,"points":9},
+        {"id":"1959-MC","running":4,"place":11,"points":1},
+        {"id":"1959-NL","running":5,"place":1,"points":21},
+        {"id":"1959-DE","running":6,"place":8,"points":5},
+        {"id":"1959-SE","running":7,"place":9,"points":4},
+        {"id":"1959-CH","running":8,"place":4,"points":14},
+        {"id":"1959-AT","running":9,"place":9,"points":4},
+        {"id":"1959-GB","running":10,"place":2,"points":16},
+        {"id":"1959-BE","running":11,"place":6,"points":9}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"NL":3,"DK":2,"GB":2,"CH":1,"FR":1,"MC":1},
+          "BE": {"NL":3,"FR":2,"GB":2,"CH":1,"DE":1,"IT":1},
+          "CH": {"GB":3,"IT":3,"AT":1,"DE":1,"DK":1,"FR":1},
+          "DE": {"FR":4,"BE":3,"NL":2,"CH":1},
+          "DK": {"FR":4,"BE":2,"CH":2,"GB":1,"SE":1},
+          "FR": {"NL":4,"IT":3,"DE":2,"GB":1},
+          "GB": {"CH":5,"BE":2,"DK":2,"NL":1},
+          "IT": {"NL":7,"DE":1,"DK":1,"FR":1},
+          "MC": {"FR":2,"GB":2,"AT":1,"BE":1,"CH":1,"DK":1,"IT":1,"NL":1},
+          "NL": {"GB":5,"SE":3,"BE":1,"DK":1},
+          "SE": {"DK":4,"CH":3,"AT":2,"IT":1}
+        }
+      }
+    }
+  ]
+}

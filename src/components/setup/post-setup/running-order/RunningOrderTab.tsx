@@ -8,13 +8,14 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Ban,
   ChevronDown,
   Music,
   Share,
   Shuffle,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { noDrag } from '../noDrag';
 
@@ -57,6 +58,8 @@ interface RunningOrderTabProps {
   onShare: () => void;
   /** Opens the Artists and songs editor at this stage. */
   onEditSongs: () => void;
+  /** Withdraw or disqualify one of the stage's entries (a running show's next stage only). */
+  onWithdraw?: () => void;
 }
 
 /** Grid placement for the two-column layout (styles.css `.dp-ss-ro-list`). */
@@ -76,11 +79,13 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
   onTouch,
   onShare,
   onEditSongs,
+  onWithdraw,
 }) => {
   const t = useTranslations('setup.stageSetup');
   const tDraw = useTranslations('setup.allocationDraw');
   const tStage = useTranslations('setup.eventStageModal');
   const tSongs = useTranslations('setup.entrySongs');
+  const tWithdraw = useTranslations('withdraw');
   const look = useBoardRowLook();
   const songOf = useEntrySongs();
   const {
@@ -99,6 +104,10 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
   const real = useRealRunningOrder(stageId);
 
   const [last, setLast] = useState<LastAction | null>(null);
+
+  // An entry withdrawn while open changes the line-up under the last change:
+  // its Undo would bring the old line-up back, so it goes.
+  useEffect(() => setLast(null), [ro.initialOrderedCodes]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
 
@@ -257,6 +266,17 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
       description: t('roBackToSavedHint'),
       onClick: () => run(t('roDoneSaved'), () => handleQuickSort('reset')),
     },
+    ...(onWithdraw
+      ? ([
+          'hr',
+          {
+            label: tWithdraw('runningOrderItem'),
+            description: tWithdraw('runningOrderHint'),
+            icon: <Ban className="size-[17px]" />,
+            onClick: onWithdraw,
+          },
+        ] as AnchoredMenuEntry[])
+      : []),
   ];
 
   // Two columns: the halves, or the order split in two, each reading down.

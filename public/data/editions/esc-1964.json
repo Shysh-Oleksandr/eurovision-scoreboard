@@ -1,0 +1,72 @@
+{
+  "series": "esc",
+  "year": 1964,
+  "host": "DK",
+  "city": "Copenhagen",
+  "arena": "Tivolis Koncertsal",
+  "date": "1964-03-21",
+  "entries": [
+    {"id":"1964-AT","code":"AT","artist":"Udo Jürgens","song":"Warum nur, warum?","languages":["de"],"video":"Cqvp-gJqGlY"},
+    {"id":"1964-BE","code":"BE","artist":"Robert Cogoi","song":"Près de ma rivière","languages":["fr"],"video":"H7pUbwzHOcs"},
+    {"id":"1964-CH","code":"CH","artist":"Anita Traversi","song":"I miei pensieri","languages":["it"],"video":"vF9LTyvuEX8"},
+    {"id":"1964-DE","code":"DE","artist":"Nora Nova","song":"Man gewöhnt sich so schnell an das Schöne","languages":["de"],"video":"8TJWcJm_tl0"},
+    {"id":"1964-DK","code":"DK","artist":"Bjørn Tidmand","song":"Sangen om dig","languages":["da"],"video":"3BfWGu7lhhU"},
+    {"id":"1964-ES","code":"ES","artist":"Tim, Nelly and Tony","song":"Caracola","languages":["es"],"video":"-cFZUp6hNXI"},
+    {"id":"1964-FI","code":"FI","artist":"Lasse Mårtenson","song":"Laiskotellen","languages":["fi"],"video":"c5EPbegQF4M"},
+    {"id":"1964-FR","code":"FR","artist":"Rachel","song":"Le Chant de Mallory","languages":["fr"],"video":"wu7BImCXj9g"},
+    {"id":"1964-GB","code":"GB","artist":"Matt Monro","song":"I Love the Little Things","languages":["en"],"video":"3aopcEG5Yfc"},
+    {"id":"1964-IT","code":"IT","artist":"Gigliola Cinquetti","song":"Non ho l'età","languages":["it"],"video":"K-77-jkb_fs"},
+    {"id":"1964-LU","code":"LU","artist":"Hugues Aufray","song":"Dès que le printemps revient","languages":["fr"],"video":"Hdne0IMQ8Ac"},
+    {"id":"1964-MC","code":"MC","artist":"Romuald","song":"Où sont-elles passées?","languages":["fr"],"video":"zA9guTWE7kM"},
+    {"id":"1964-NL","code":"NL","artist":"Anneke Grönloh","song":"Jij bent mijn leven","languages":["nl"],"video":"gPi1C-AXHmk"},
+    {"id":"1964-NO","code":"NO","artist":"Arne Bendiksen","song":"Spiral","languages":["no"],"video":"OQNNzOH2o0g"},
+    {"id":"1964-PT","code":"PT","artist":"António Calvário","song":"Oração","languages":["pt"],"video":"avK0zW4LRwg"},
+    {"id":"1964-YU","code":"YU","artist":"Sabahudin Kurt","song":"Život je sklopio krug","languages":["bs"],"video":"4yLS6MPutk8"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1964-03-21",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1964-LU","running":1,"place":4,"points":14},
+        {"id":"1964-NL","running":2,"place":10,"points":2},
+        {"id":"1964-NO","running":3,"place":8,"points":6},
+        {"id":"1964-DK","running":4,"place":9,"points":4},
+        {"id":"1964-FI","running":5,"place":7,"points":9},
+        {"id":"1964-AT","running":6,"place":6,"points":11},
+        {"id":"1964-FR","running":7,"place":4,"points":14},
+        {"id":"1964-GB","running":8,"place":2,"points":17},
+        {"id":"1964-DE","running":9,"place":13,"points":0},
+        {"id":"1964-MC","running":10,"place":3,"points":15},
+        {"id":"1964-PT","running":11,"place":13,"points":0},
+        {"id":"1964-IT","running":12,"place":1,"points":49},
+        {"id":"1964-YU","running":13,"place":13,"points":0},
+        {"id":"1964-CH","running":14,"place":13,"points":0},
+        {"id":"1964-BE","running":15,"place":10,"points":2},
+        {"id":"1964-ES","running":16,"place":12,"points":1}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"IT":5,"FR":3,"GB":1},
+          "BE": {"IT":5,"MC":3,"AT":1},
+          "CH": {"GB":5,"IT":3,"MC":1},
+          "DE": {"LU":5,"IT":3,"GB":1},
+          "DK": {"NO":5,"FI":3,"NL":1},
+          "ES": {"AT":5,"DK":3,"FR":1},
+          "FI": {"IT":5,"GB":3,"NO":1},
+          "FR": {"MC":5,"LU":3,"GB":1},
+          "GB": {"IT":5,"FI":3,"NL":1},
+          "IT": {"AT":5,"LU":3,"ES":1},
+          "LU": {"IT":5,"MC":3,"FR":1},
+          "MC": {"FR":5,"IT":3,"BE":1},
+          "NL": {"IT":5,"LU":3,"GB":1},
+          "NO": {"GB":5,"FI":3,"DK":1},
+          "PT": {"IT":5,"FR":3,"BE":1},
+          "YU": {"IT":5,"MC":3,"FR":1}
+        }
+      }
+    }
+  ]
+}

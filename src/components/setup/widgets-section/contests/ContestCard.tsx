@@ -1,5 +1,6 @@
 'use client';
 import {
+  BookOpen,
   Check,
   CopyCheck,
   CalendarPlus,
@@ -14,6 +15,8 @@ import {
   Music,
   PencilLine,
   Users,
+  Send,
+  Layers,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import React, { useMemo, useRef, useState } from 'react';
@@ -33,15 +36,28 @@ import AnchoredMenu, {
 } from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
 import { Tooltip } from '@/components/common/Tooltip';
+import LineupStatusText from '@/components/lineupLibrary/LineupStatusText';
+import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
+import SeasonChangedLine, {
+  NationalFinalRerunLine,
+} from '@/components/seasons/SeasonChangedLine';
+import SeasonHintLine from '@/components/seasons/SeasonHintLine';
+import { useMakeItASeason } from '@/components/seasons/useMakeItASeason';
 import DrawToggleButton, {
   useDrawToggle,
 } from '@/components/setup/allocation-draw/DrawToggleButton';
 import { useReplayRealShow } from '@/components/setup/hooks/useReplayRealShow';
 import { useSetupUiStore } from '@/components/setup/hub/state/setupUiStore';
 import { getFlagPath } from '@/helpers/getFlagPath';
+import type { EditionSeries } from '@/history/editionsData';
+import { hasHistoryEdition } from '@/history/editionYears.generated';
+import { openHistory } from '@/history/navigation';
+import { historyPath } from '@/history/route';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { languageTag } from '@/i18n/catalog';
+import { saveOpenSeasonContest } from '@/seasons/seasonActions';
+import { useSeasonStore } from '@/seasons/seasonStore';
 import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -135,6 +151,16 @@ const ContestCard: React.FC<ContestCardProps> = ({
 
   const { confirm: confirmResetContest } = useConfirmation();
   const realShow = useReplayRealShow();
+  const year = useGeneralStore((state) => state.year);
+  const contestType = useGeneralStore((state) => state.settings.contestType);
+
+  // Inside a season the contest saves on its own (spec §3): no Save, no
+  // "Unsaved changes", a quiet "Saved" naming the season instead.
+  const seasonName = useSeasonStore((state) => state.season?.name ?? null);
+  const seasonStatus = useSeasonStore((state) => state.status);
+  const seasonSavedAt = useSeasonStore((state) => state.lastSavedAt);
+  const inSeason = seasonName !== null;
+  const { make: onMakeItASeason, making: makingSeason } = useMakeItASeason();
 
   const onResetClick = () => {
     if (!activeContest) return;
@@ -168,6 +194,33 @@ const ContestCard: React.FC<ContestCardProps> = ({
     : activeContest.isPublic
     ? { icon: <Globe className="size-[15px]" />, label: t('widgets.public') }
     : { icon: <Lock className="size-[15px]" />, label: t('widgets.private') };
+  const seasonSavedLine = (() => {
+    if (seasonName === null) return null;
+    if (seasonStatus === 'conflict')
+      return { accent: true, text: t('seasons.card.conflict') };
+    if (seasonStatus === 'failed')
+      return { accent: true, text: t('seasons.card.failed') };
+    if (
+      seasonStatus === 'device' ||
+      seasonStatus === 'offline' ||
+      !seasonSavedAt
+    )
+      return {
+        accent: false,
+        text: t('seasons.card.savedOnDevice', { season: seasonName }),
+      };
+
+    return {
+      accent: false,
+      text: t('seasons.card.savedIn', {
+        season: seasonName,
+        time: new Date(seasonSavedAt).toLocaleTimeString(languageTag(locale), {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      }),
+    };
+  })();
   const savedOn =
     activeContest && isOwner
       ? new Date(activeContest.updatedAt).toLocaleDateString(
@@ -183,7 +236,26 @@ const ContestCard: React.FC<ContestCardProps> = ({
 
   const secondaryInMenu = step.tools !== 'all';
   const drawInMenu = step.draw === 'menu';
-  const saveItems: AnchoredMenuEntry[] = ownsOpenContest
+  const seasonItems: AnchoredMenuEntry[] = inSeason
+    ? [
+        {
+          label: t('seasons.card.saveCopy'),
+          icon: <CopyPlus className="size-4" />,
+          description: !user
+            ? t('widgets.contests.pleaseSignInToSaveContests')
+            : offline
+            ? t('offline.needsConnection')
+            : t('seasons.card.saveCopyHint'),
+          disabled: !user || offline,
+          onClick: () => {
+            void saveOpenSeasonContest().then(() => openSaveDialog('new'));
+          },
+        },
+      ]
+    : [];
+  const saveItems: AnchoredMenuEntry[] = inSeason
+    ? seasonItems
+    : ownsOpenContest
     ? [
         {
           label: t('widgets.contests.saveDialog.menuEditDetails'),
@@ -198,6 +270,23 @@ const ContestCard: React.FC<ContestCardProps> = ({
           description: offline ? t('offline.needsConnection') : undefined,
           disabled: offline,
           onClick: () => openSaveDialog('new'),
+        },
+        // Offered to the national final library (ADR 0003).
+        {
+          label: t('lineupLibrary.suggest.menuItem'),
+          icon: <Send className="size-4" />,
+          description: offline
+            ? t('offline.needsConnection')
+            : t('lineupLibrary.suggest.menuHint'),
+          disabled: offline,
+          onClick: () =>
+            activeContest &&
+            openSuggestLineup({
+              contestId: activeContest._id,
+              name: activeContest.name,
+              year: activeContest.year,
+              hostingCountryCode: activeContest.hostingCountryCode,
+            }),
         },
         // A countdown to the real show, with this contest as its lineup.
         {
@@ -278,13 +367,50 @@ const ContestCard: React.FC<ContestCardProps> = ({
           },
         ]
       : []),
+    // The real edition in History (docs/history.md).
+    ...(hasHistoryEdition(contestType, Number(year))
+      ? [
+          {
+            label: t('history.waysIn.see'),
+            icon: <BookOpen className="size-4" />,
+            onClick: () =>
+              openHistory(
+                historyPath({
+                  kind: 'edition',
+                  series: contestType as EditionSeries,
+                  year: Number(year),
+                }),
+              ),
+          },
+        ]
+      : []),
   ];
+  // Last, with what it's for: the only way into seasons from the hub.
+  const makeSeasonItems: AnchoredMenuEntry[] =
+    inSeason || !isOwner
+      ? []
+      : [
+          'hr' as const,
+          {
+            label: t('seasons.make.menuItem'),
+            icon: <Layers className="size-4" />,
+            description:
+              user && offline
+                ? t('offline.needsConnection')
+                : t('seasons.make.menuHint', {
+                    contest: `${contestName} ${contestYear}`.trim(),
+                  }),
+            disabled: makingSeason || (!!user && offline),
+            onClick: () => void onMakeItASeason(),
+          },
+        ];
   const moreItems: AnchoredMenuEntry[] = [
     ...saveItems,
     ...(saveItems.length ? ['hr' as const] : []),
     ...contestItems,
     ...(toolItems.length ? ['hr' as const] : []),
     ...toolItems,
+    ...makeSeasonItems,
   ];
 
   return (
@@ -343,11 +469,28 @@ const ContestCard: React.FC<ContestCardProps> = ({
                 )}
               </div>
               <p className="dp-cc-meta flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[12.5px] 2cols:text-[13px] font-semibold text-white/80">
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  {where.icon}
-                  {where.label}
-                </span>
-                {hasUnsavedChanges ? (
+                {/* A season's saved line says where it lives. */}
+                {!inSeason && (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    {where.icon}
+                    {where.label}
+                  </span>
+                )}
+                {seasonSavedLine ? (
+                  <span
+                    className={`inline-flex items-center gap-1.5 min-w-0 ${
+                      seasonSavedLine.accent ? 'text-white' : 'text-white/60'
+                    }`}
+                  >
+                    {seasonSavedLine.accent && (
+                      <span
+                        aria-hidden="true"
+                        className="w-2 h-2 rounded-full bg-accent flex-none"
+                      />
+                    )}
+                    <span className="truncate">{seasonSavedLine.text}</span>
+                  </span>
+                ) : hasUnsavedChanges ? (
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-white">
                     <span
                       aria-hidden="true"
@@ -364,7 +507,13 @@ const ContestCard: React.FC<ContestCardProps> = ({
                     </span>
                   )
                 )}
+                {ownsOpenContest && (
+                  <LineupStatusText contestId={activeContest?._id} />
+                )}
               </p>
+              <SeasonChangedLine />
+              <NationalFinalRerunLine />
+              <SeasonHintLine />
             </div>
           </div>
 
@@ -422,18 +571,20 @@ const ContestCard: React.FC<ContestCardProps> = ({
             />
             <span className="dp-cc-end">
               <DrawToggleButton className={`dp-cc-draw ${TOOL_CLASS}`} />
-              <Button
-                onClick={onSaveClick}
-                variant="surfaceStrong"
-                size="md"
-                title={offline ? t('offline.needsConnection') : undefined}
-                Icon={<SaveIcon className="size-[17px]" />}
-                disabled={offline}
-                isLoading={isSaving}
-                className={TOOL_CLASS}
-              >
-                {t('common.save')}
-              </Button>
+              {!inSeason && (
+                <Button
+                  onClick={onSaveClick}
+                  variant="surfaceStrong"
+                  size="md"
+                  title={offline ? t('offline.needsConnection') : undefined}
+                  Icon={<SaveIcon className="size-[17px]" />}
+                  disabled={offline}
+                  isLoading={isSaving}
+                  className={TOOL_CLASS}
+                >
+                  {t('common.save')}
+                </Button>
+              )}
               <span ref={moreRef} className="dp-cc-more relative">
                 <Button
                   variant="surface"

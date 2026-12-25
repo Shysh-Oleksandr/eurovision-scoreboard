@@ -7,6 +7,8 @@ import AppPromoReminder from '../appPromo/AppPromoReminder';
 import Button from '../common/Button';
 import EntrySongText from '../common/EntrySongText';
 
+import { useMakeItASeason } from '@/components/seasons/useMakeItASeason';
+import { useNationalFinalEnd } from '@/components/seasons/useNationalFinalEnd';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useEntrySong } from '@/hooks/useEntrySongs';
@@ -14,6 +16,10 @@ import { playHaptic } from '@/native/haptics';
 import { askForReviewSoon } from '@/native/review';
 import { useCountriesStore } from '@/state/countriesStore';
 import { openNextYear } from '@/state/nextYearStore';
+import {
+  useCanWatchQuickResult,
+  watchQuickResult,
+} from '@/state/quickResultStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { useCoversBackgroundVideo } from '@/theme/backgroundVideo/covers';
 
@@ -71,6 +77,12 @@ const generateSparkle = (): Sparkle => ({
 const WinnerModal = () => {
   const t = useTranslations('simulation.winnerModal');
   const tNextYear = useTranslations('nextYear');
+  const tQuick = useTranslations('quickResult');
+  const tSeason = useTranslations('seasons.end');
+  const tSeasonMake = useTranslations('seasons.make');
+  const canWatchQuickResult = useCanWatchQuickResult();
+  // A season's national final: whose entry it is now, and what's next.
+  const finalEnd = useNationalFinalEnd();
   const winnerCountry = useScoreboardStore((state) => state.winnerCountry);
   const winnerSong = useEntrySong(winnerCountry?.code);
   const isWinnerAnimationAlreadyDisplayed = useScoreboardStore(
@@ -162,6 +174,36 @@ const WinnerModal = () => {
   // Next year placement 1 of 4 (docs/event-setup-hub-and-design-tokens.md §8).
   const handleNextYear = useCallback(() => {
     startClose(() => openNextYear('winner'));
+  }, [startClose]);
+
+  // The coming Eurovision's winner: its national finals can come first
+  // (seasonHints.ts). The hub opens on the new season's row.
+  const season = useMakeItASeason();
+  const offerSeason =
+    !finalEnd &&
+    season.canMake &&
+    !season.needsConnection &&
+    season.isComingEurovision;
+  const { make: makeSeason } = season;
+  const handleMakeSeason = useCallback(() => {
+    startClose(() => {
+      void makeSeason().then((made) => {
+        if (made) setEventSetupModalOpen(true);
+      });
+    });
+  }, [startClose, makeSeason, setEventSetupModalOpen]);
+
+  const handleBack = useCallback(() => {
+    startClose(finalEnd?.goBack);
+  }, [startClose, finalEnd]);
+
+  const handleNext = useCallback(() => {
+    startClose(finalEnd?.goNext);
+  }, [startClose, finalEnd]);
+
+  // After a Quick result: the same votes, given one by one.
+  const handleWatch = useCallback(() => {
+    startClose(watchQuickResult);
   }, [startClose]);
 
   // Re-randomize position/size each time a sparkle loops.
@@ -305,6 +347,7 @@ const WinnerModal = () => {
           style={{
             fontSize: '26px',
             fontWeight: 700,
+            textWrap: 'balance',
             color: '#fff',
             marginBottom: '10px',
             letterSpacing: '-0.3px',
@@ -320,6 +363,7 @@ const WinnerModal = () => {
           style={{
             fontSize: '18px',
             fontWeight: 500,
+            textWrap: 'balance',
             color: 'rgba(255,255,255,0.82)',
             marginBottom: winnerSong ? '6px' : '28px',
             lineHeight: 1.5,
@@ -378,6 +422,24 @@ const WinnerModal = () => {
           </p>
         )}
 
+        {/* A national final's one new line: whose entry it is now */}
+        {finalEnd && (
+          <p
+            className="text-balance text-[15px] font-bold leading-snug text-white"
+            style={{
+              marginTop: winnerSong ? '-14px' : '-20px',
+              marginBottom: '26px',
+              opacity: 0,
+              animation: 'winner-slide-up 0.45s ease 1.25s both',
+            }}
+          >
+            {tSeason('goesTo', {
+              contest: finalEnd.mainTitle,
+              country: finalEnd.countryName,
+            })}
+          </p>
+        )}
+
         {/* Start over, and Next year from this contest */}
         <div
           className="grid grid-cols-2 gap-2.5"
@@ -386,18 +448,74 @@ const WinnerModal = () => {
             animation: 'winner-slide-up 0.45s ease 1.35s both',
           }}
         >
-          <Button
-            label={t('startOver')}
-            onClick={handleClose}
-            variant="winner"
-            className="!text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
-          />
-          <Button
-            label={tNextYear('button')}
-            onClick={handleNextYear}
-            variant="winner"
-            className="!text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
-          />
+          {finalEnd ? (
+            <>
+              {/* Next is the filled button (below the rest); with no final
+                  left, Back is, beside Start over. */}
+              {!finalEnd.nextTitle && (
+                <Button
+                  label={t('startOver')}
+                  onClick={handleClose}
+                  variant="winner"
+                  className="!text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full"
+                />
+              )}
+              <Button
+                label={tSeason('backTo', { contest: finalEnd.mainTitle })}
+                onClick={handleBack}
+                variant={finalEnd.nextTitle ? 'winner' : 'cta'}
+                // Uppercase like the popup's other buttons.
+                className="!text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full !uppercase"
+              />
+              {finalEnd.nextTitle && (
+                <>
+                  <Button
+                    label={t('startOver')}
+                    onClick={handleClose}
+                    variant="winner"
+                    className="!text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full"
+                  />
+                  <Button
+                    label={tSeason('next', { final: finalEnd.nextTitle })}
+                    onClick={handleNext}
+                    variant="cta"
+                    className="col-span-2 order-last !text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full !uppercase"
+                  />
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <Button
+                label={t('startOver')}
+                onClick={handleClose}
+                variant="winner"
+                className="!text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
+              />
+              <Button
+                label={tNextYear('button')}
+                onClick={handleNextYear}
+                variant="winner"
+                className="!text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
+              />
+              {offerSeason && (
+                <Button
+                  label={tSeasonMake('menuItem')}
+                  onClick={handleMakeSeason}
+                  variant="winner"
+                  className="col-span-2 !text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full"
+                />
+              )}
+            </>
+          )}
+          {canWatchQuickResult && (
+            <Button
+              label={tQuick('watchItAnyway')}
+              onClick={handleWatch}
+              variant="winner"
+              className="col-span-2 !text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
+            />
+          )}
         </div>
 
         {/* Phones on the website, now and then: the app, for the next show */}

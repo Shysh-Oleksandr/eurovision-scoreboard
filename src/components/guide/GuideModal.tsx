@@ -19,6 +19,7 @@ const TAB_SECTIONS: Record<GuideTab, string[]> = {
     'votingCountries',
     'voterChannels',
     'runningOrder',
+    'seasons',
   ],
   voting: [
     'customPointsSystem',

@@ -68,7 +68,7 @@ flag off → while winners.length < min(pointsSystem.length, choices.length): pi
 count), so every token is always distributed.
 
 The flag is forwarded to **both the jury and televote calls** inside `predefineStageVotes`.
-`generateCombinedVotes` is untouched (combined mode does not support with-replacement).
+Combined stages never sample with replacement: their halves are rankings (`docs/combined-voting.md`).
 
 **Call sites** that must pass the flag:
 - `src/state/scoreboard/predefinitionActions.ts` — destructures it from `useGeneralStore`
@@ -261,8 +261,10 @@ values with distinct `pointsId`s, so the encoder/decoder requires no changes.
 
 ## What is intentionally NOT affected
 
-- **`StageVotingMode.COMBINED`** — `generateCombinedVotes` is untouched; the combined
-  ranking logic (sum of jury rank + televote rank) does not support with-replacement.
+- **`StageVotingMode.COMBINED`** — not supported: a combined ballot is worked out
+  from two rankings, which give each entry one place. Stage setup disables the
+  switch there ("Not available on combined stages"); the engine, the matrix and
+  hand picks on the board ignore it (`docs/combined-voting.md`).
 - **`givePredefinedJuryPointsGrouped` / `giveRandomJuryPoints` / `finishJuryVotingRandomly`**
   — these already read votes by `pointsId` and sum per country, so duplicate entries are
   handled correctly with zero code changes.

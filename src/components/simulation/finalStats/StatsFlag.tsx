@@ -2,9 +2,11 @@ import React from 'react';
 
 import { useShallow } from 'zustand/shallow';
 
+import { JurorMark } from '@/components/jurors/JurorMark';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { BaseCountry } from '@/models';
 import { useGeneralStore } from '@/state/generalStore';
+import { isJurorCode } from '@/state/jurors';
 import { getHostingCountryLogo } from '@/theme/hosting';
 
 export interface FlagSettings {
@@ -30,10 +32,15 @@ interface StatsFlagProps {
 
 /**
  * A country's flag in the stats tables: the heart when the user's setting
- * asks for it and the country has one, else the plain flag. Decorative: the
+ * asks for it and the country has one, else the plain flag; a juror's mark. Decorative: the
  * name (or its code with the name for screen readers) always sits next to it.
  */
 const StatsFlag = ({ country, settings, size = 'md' }: StatsFlagProps) => {
+  // A juror (docs/jurors.md): its picture or initials, round like a heart.
+  if (isJurorCode(country.code)) {
+    return <JurorMark juror={country} size={size === 'sm' ? 24 : 28} />;
+  }
+
   const { logo, isExisting } = getHostingCountryLogo(
     country as BaseCountry,
     settings.heart,

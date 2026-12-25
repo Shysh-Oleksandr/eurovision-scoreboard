@@ -406,9 +406,12 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
         <div className="py-1">
           {nonEmptyGroups.map((group) => (
             <div key={group.label}>
-              <div className="px-3 py-1 text-xs uppercase tracking-wider text-white/70">
-                {group.label}
-              </div>
+              {/* A group without a name (a "Choose…" line first) has no header. */}
+              {group.label && (
+                <div className="px-3 py-1 text-xs uppercase tracking-wider text-white/70">
+                  {group.label}
+                </div>
+              )}
               <ul>
                 {group.options.map((option) => (
                   <li

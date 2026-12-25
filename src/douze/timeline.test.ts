@@ -256,6 +256,66 @@ describe('toWebKeyframes', () => {
       'inset(0px -24px 0px 0px round 0 20px 20px 0)',
     );
   });
+
+  it("cuts the real row only along a part layer's moving edge", () => {
+    // The row may draw past its box (a 12 box taller than the row): its
+    // other sides are a row height out, and so is the edge at rest.
+    const web = toWebKeyframes(
+      {
+        id: 'row',
+        kind: 'part',
+        part: 'row',
+        box: { anchor: 'row' },
+        revealFrom: 'right',
+        keyframes: [
+          { t: 0, revealX: { on: 'row', at: 'left', offsetRh: -1 } },
+          { t: 100, revealX: 0.5 },
+        ],
+      },
+      anchors.row!,
+      anchors,
+      100,
+    );
+
+    expect(web.map((k) => k.clipPath)).toEqual([
+      'inset(-40px -40px -40px -40px round 0px 0 0 0px)',
+      'inset(-40px -40px -40px 200px round 0px 0 0 0px)',
+    ]);
+  });
+
+  it('shows a layer between two edges with revealLeftX', () => {
+    // In behind one sweep (revealX), out behind the next (revealLeftX).
+    const web = toWebKeyframes(
+      rect({
+        keyframes: [
+          { t: 0, revealX: 0, revealLeftX: { on: 'row', at: 'left' } },
+          { t: 50, revealX: { on: 'row', at: 'right' }, revealLeftX: 0 },
+          { t: 100, revealX: 1, revealLeftX: 0.5 },
+        ],
+      }),
+      anchors.row!,
+      anchors,
+      100,
+    );
+
+    expect(web.map((k) => k.clipPath)).toEqual([
+      'inset(0px 400px 0px 0px round 0 0px 0px 0)',
+      'inset(0px 0px 0px 0px round 0 0px 0px 0)',
+      'inset(0px 0px 0px 200px round 0 0px 0px 0)',
+    ]);
+
+    // Without it, the window starts at the row's left edge as before.
+    const plain = toWebKeyframes(
+      rect({ keyframes: [{ t: 0, revealX: 0.5 }] }),
+      anchors.row!,
+      anchors,
+      100,
+    );
+
+    expect(plain[0].clipPath).toBe(
+      'inset(0px 200px 0px 0px round 0 0px 0px 0)',
+    );
+  });
 });
 
 describe('easingFunction', () => {

@@ -1,0 +1,78 @@
+{
+  "series": "esc",
+  "year": 1976,
+  "host": "NL",
+  "city": "The Hague",
+  "arena": "Nederlands Congresgebouw",
+  "date": "1976-04-03",
+  "entries": [
+    {"id":"1976-AT","code":"AT","artist":"Waterloo & Robinson","song":"My Little World","languages":["en"],"video":"HXzdl8Ntoh4"},
+    {"id":"1976-BE","code":"BE","artist":"Pierre Rapsat","song":"Judy et Cie","languages":["fr"],"video":"PMmpH-0k_Jg"},
+    {"id":"1976-CH","code":"CH","artist":"Peter, Sue & Marc","song":"Djambo, Djambo","languages":["en"],"video":"NeFu25qDIkA"},
+    {"id":"1976-DE","code":"DE","artist":"Les Humphries Singers","song":"Sing, Sang, Song","languages":["de"],"video":"qxGSQRo1eCY"},
+    {"id":"1976-ES","code":"ES","artist":"Braulio","song":"Sobran las palabras","languages":["es"],"video":"glDKvjKX20c"},
+    {"id":"1976-FI","code":"FI","artist":"Fredi and The Friends","song":"Pump-Pump","languages":["en"],"video":"RNW3KrUWJco"},
+    {"id":"1976-FR","code":"FR","artist":"Catherine Ferry","song":"Un, deux, trois","languages":["fr"],"video":"glRnQkHDq98"},
+    {"id":"1976-GB","code":"GB","artist":"Brotherhood of Man","song":"Save Your Kisses for Me","languages":["en"],"video":"5yJUi6ke71I"},
+    {"id":"1976-GR","code":"GR","artist":"Mariza Koch","song":"Panaghia mou, panaghia mou","languages":["el"],"video":"aU9bbyojcog"},
+    {"id":"1976-IE","code":"IE","artist":"Red Hurley","song":"When","languages":["en"],"video":"yhOwK6ztiBY"},
+    {"id":"1976-IL","code":"IL","artist":"Chocolate, Menta, Mastik","song":"Emor Shalom","languages":["he"],"video":"TG4TRrNA_5I"},
+    {"id":"1976-IT","code":"IT","artist":"Romina & Al Bano","song":"We'll Live It All Again","languages":["en","it"],"video":"c-0vMIx0e00"},
+    {"id":"1976-LU","code":"LU","artist":"Jürgen Marcus","song":"Chansons pour ceux qui s'aiment","languages":["fr"],"video":"J3uZs6JLN8w"},
+    {"id":"1976-MC","code":"MC","artist":"Mary Christy","song":"Toi, la musique et moi","languages":["fr"],"video":"-dLIPZ5Bqmk"},
+    {"id":"1976-NL","code":"NL","artist":"Sandra Reemer","song":"The Party's Over Now","languages":["en"],"video":"cGTEkQn-Xy4"},
+    {"id":"1976-NO","code":"NO","artist":"Anne-Karine Ström","song":"Mata Hari","languages":["en"],"video":"Ygdpc0cRxno"},
+    {"id":"1976-PT","code":"PT","artist":"Carlos do Carmo","song":"Uma flor de verde pinho","languages":["pt"],"video":"b2J-3jYcmGU"},
+    {"id":"1976-YU","code":"YU","artist":"Ambasadori","song":"Ne mogu skriti svoj bol","languages":["sh"],"video":"CAv26ykB-Ok"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1976-04-03",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1976-GB","running":1,"place":1,"points":164},
+        {"id":"1976-CH","running":2,"place":4,"points":91},
+        {"id":"1976-DE","running":3,"place":15,"points":12},
+        {"id":"1976-IL","running":4,"place":6,"points":77},
+        {"id":"1976-LU","running":5,"place":14,"points":17},
+        {"id":"1976-BE","running":6,"place":8,"points":68},
+        {"id":"1976-IE","running":7,"place":10,"points":54},
+        {"id":"1976-NL","running":8,"place":9,"points":56},
+        {"id":"1976-NO","running":9,"place":18,"points":7},
+        {"id":"1976-GR","running":10,"place":13,"points":20},
+        {"id":"1976-FI","running":11,"place":11,"points":44},
+        {"id":"1976-ES","running":12,"place":16,"points":11},
+        {"id":"1976-IT","running":13,"place":7,"points":69},
+        {"id":"1976-AT","running":14,"place":5,"points":80},
+        {"id":"1976-PT","running":15,"place":12,"points":24},
+        {"id":"1976-MC","running":16,"place":3,"points":93},
+        {"id":"1976-FR","running":17,"place":2,"points":147},
+        {"id":"1976-YU","running":18,"place":17,"points":10}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"FR":12,"GB":10,"CH":8,"FI":7,"IL":6,"MC":5,"NL":4,"BE":3,"IE":2,"IT":1},
+          "BE": {"GB":12,"FR":10,"MC":8,"CH":7,"LU":6,"IL":5,"NL":4,"AT":3,"GR":2,"DE":1},
+          "CH": {"GB":12,"FR":10,"IT":8,"IL":7,"BE":6,"MC":5,"NL":4,"AT":3,"DE":2,"YU":1},
+          "DE": {"FR":12,"AT":10,"GB":8,"MC":7,"FI":6,"CH":5,"NL":4,"IL":3,"YU":2,"IE":1},
+          "ES": {"GB":12,"FR":10,"AT":8,"MC":7,"FI":6,"IE":5,"CH":4,"NL":3,"DE":2,"IL":1},
+          "FI": {"BE":12,"GB":10,"IL":8,"CH":7,"IT":6,"AT":5,"GR":4,"FR":3,"MC":2,"PT":1},
+          "FR": {"PT":12,"IT":10,"GR":8,"GB":7,"CH":6,"BE":5,"YU":4,"IE":3,"DE":2,"ES":1},
+          "GB": {"CH":12,"IE":10,"FR":8,"BE":7,"IL":6,"MC":5,"AT":4,"ES":3,"FI":2,"IT":1},
+          "GR": {"GB":12,"IT":10,"IE":8,"NL":7,"AT":6,"FR":5,"PT":4,"YU":3,"CH":2,"ES":1},
+          "IE": {"IT":12,"AT":10,"MC":8,"FR":7,"LU":6,"FI":5,"IL":4,"GB":3,"NL":2,"CH":1},
+          "IL": {"GB":12,"AT":10,"NL":8,"MC":7,"FI":6,"FR":5,"CH":4,"IE":3,"IT":2,"BE":1},
+          "IT": {"IE":12,"IL":10,"BE":8,"MC":7,"FR":6,"GR":5,"GB":4,"ES":3,"NL":2,"PT":1},
+          "LU": {"MC":12,"FR":10,"GB":8,"IL":7,"PT":6,"AT":5,"NL":4,"IE":3,"DE":2,"CH":1},
+          "MC": {"FR":12,"GB":10,"BE":8,"FI":7,"IE":6,"AT":5,"CH":4,"ES":3,"NL":2,"IL":1},
+          "NL": {"FR":12,"GB":10,"MC":8,"AT":7,"CH":6,"LU":5,"BE":4,"NO":3,"IL":2,"FI":1},
+          "NO": {"GB":12,"CH":10,"FR":8,"IL":7,"BE":6,"MC":5,"FI":4,"IT":3,"AT":2,"NL":1},
+          "PT": {"GB":12,"IT":10,"BE":8,"CH":7,"NL":6,"FR":5,"NO":4,"MC":3,"IL":2,"GR":1},
+          "YU": {"FR":12,"GB":10,"IL":8,"CH":7,"IT":6,"NL":5,"MC":4,"DE":3,"AT":2,"IE":1}
+        }
+      }
+    }
+  ]
+}

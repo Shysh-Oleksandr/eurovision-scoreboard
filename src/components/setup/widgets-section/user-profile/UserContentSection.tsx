@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import WidgetPager from '../WidgetPager';
 
@@ -10,6 +10,7 @@ import { useContentListState } from './useContentListState';
 import { useUserContentQuery } from '@/api/userContent';
 import { QueryNotice } from '@/components/offline/OfflineNotice';
 import { useQueryView } from '@/hooks/useQueryView';
+import { useProfileContentRequestStore } from '@/state/profileContentRequestStore';
 import { Contest } from '@/types/contest';
 import { CustomTheme } from '@/types/customTheme';
 
@@ -31,6 +32,16 @@ const UserContentSection: React.FC<UserContentSectionProps> = ({
 }) => {
   const t = useTranslations();
   const state = useContentListState();
+  // "See all" on a design page asks this fan's list for their designs.
+  const request = useProfileContentRequestStore((s) => s.request);
+  const clearRequest = useProfileContentRequestStore((s) => s.clear);
+  const { setContentType } = state;
+
+  useEffect(() => {
+    if (!request || request.userId !== userId) return;
+    setContentType(request.type);
+    clearRequest();
+  }, [request, userId, setContentType, clearRequest]);
 
   const contentQuery = useUserContentQuery(userId, state.query);
   const { data } = contentQuery;

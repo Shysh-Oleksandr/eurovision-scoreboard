@@ -9,6 +9,7 @@ import {
   sanitizeDouzeOptions,
   withDouzeOptions,
 } from '@/douze/options';
+import { year2013Douze } from '@/douze/specs/year2013';
 import { year2016Douze } from '@/douze/specs/year2016';
 import { year2017Douze } from '@/douze/specs/year2017';
 import { year2018Douze } from '@/douze/specs/year2018';
@@ -28,6 +29,8 @@ import type {
 } from '@/theme/types';
 
 const SPECS: { label: string; year: string; spec: DouzeAnimationSpec }[] = [
+  // No 2013 theme: the 2016 one is the closest (dark, the box over the flag).
+  { label: '2013', year: '2016', spec: year2013Douze },
   { label: '2016', year: '2016', spec: year2016Douze },
   { label: '2017', year: '2017', spec: year2017Douze },
   { label: '2018', year: '2018', spec: year2018Douze },
@@ -118,6 +121,8 @@ const LabRow: React.FC<{
   runKey: number;
   playbackRate: number;
   lite: boolean;
+  /** The 12 moves the row (a spec's `when: 'moves'` layers). */
+  rowMoves: boolean;
   look: RowLook;
   label?: string;
 }> = ({
@@ -129,6 +134,7 @@ const LabRow: React.FC<{
   runKey,
   playbackRate,
   lite,
+  rowMoves,
   look,
   label,
 }) => {
@@ -183,6 +189,7 @@ const LabRow: React.FC<{
           runKey={runKey}
           playbackRate={playbackRate}
           lite={lite}
+          rowMoves={rowMoves}
           pointsLabel="12 points"
         />
       </div>
@@ -198,6 +205,7 @@ const DouzeLab: React.FC = () => {
   const [runKey, setRunKey] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [lite, setLite] = useState(false);
+  const [rowMoves, setRowMoves] = useState(false);
   const [flagShape, setFlagShape] = useState<FlagShape | null>(null);
   const [rounded, setRounded] = useState<boolean | null>(null);
   const [pointsShape, setPointsShape] = useState<PointsContainerShape | null>(
@@ -416,6 +424,15 @@ const DouzeLab: React.FC = () => {
           />
           Lite
         </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={rowMoves}
+            onChange={(e) => setRowMoves(e.target.checked)}
+            data-lab-row-moves=""
+          />
+          Row moves
+        </label>
         <select
           className="rounded bg-black/50 px-2 py-1"
           data-lab-colors=""
@@ -593,7 +610,7 @@ const DouzeLab: React.FC = () => {
       <div className="flex flex-wrap items-start gap-8">
         <div style={{ zoom }} data-lab-main="">
           <LabRow
-            key={`${countryCode}-${width}-${specIndex}-${year}-${lookKey}`}
+            key={`${countryCode}-${width}-${specIndex}-${year}-${lookKey}-${rowMoves}`}
             spec={spec}
             year={year}
             countryCode={countryCode}
@@ -602,6 +619,7 @@ const DouzeLab: React.FC = () => {
             runKey={runKey}
             playbackRate={playbackRate}
             lite={lite}
+            rowMoves={rowMoves}
             look={look}
           />
         </div>
@@ -628,7 +646,7 @@ const DouzeLab: React.FC = () => {
       >
         {timeline.map((t) => (
           <LabRow
-            key={`${t}-${countryCode}-${width}-${specIndex}-${year}-${lookKey}`}
+            key={`${t}-${countryCode}-${width}-${specIndex}-${year}-${lookKey}-${rowMoves}`}
             spec={spec}
             year={year}
             countryCode={countryCode}
@@ -637,6 +655,7 @@ const DouzeLab: React.FC = () => {
             runKey={0}
             playbackRate={1}
             lite={lite}
+            rowMoves={rowMoves}
             look={look}
             label={`${t}`}
           />

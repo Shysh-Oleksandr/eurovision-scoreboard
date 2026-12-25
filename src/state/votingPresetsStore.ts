@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 import { persist } from 'zustand/middleware';
 
-import type { StageVotingMode } from '@/models';
+import { StageVotingMode } from '@/models';
 import { safeLocalStorage } from '@/state/safeLocalStorage';
 import type { StageVotes } from '@/state/scoreboard/types';
 import type { CompactVote } from '@/types/contestSnapshot';
@@ -250,8 +250,15 @@ export function buildDetailedPresetPayload(
 ): DetailedPresetPayload {
   const v = votes || {};
   const compact: CompactStageVotes = {};
-  const j = encodeStageVotesToCompact(v as any, 'jury');
-  const t = encodeStageVotesToCompact(v as any, 'televote');
+  // A combined stage's preset keeps its combined ballots only: loaded, they
+  // are set directly, without halves (ADR 0004).
+  const keepHalves = votingMode !== StageVotingMode.COMBINED;
+  const j = keepHalves
+    ? encodeStageVotesToCompact(v as any, 'jury')
+    : undefined;
+  const t = keepHalves
+    ? encodeStageVotesToCompact(v as any, 'televote')
+    : undefined;
   const c = encodeStageVotesToCompact(v as any, 'combined');
 
   if (j) compact.jury = j;

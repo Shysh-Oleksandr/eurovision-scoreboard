@@ -27,12 +27,13 @@ import {
   importWinnerConfetti,
   importWinnerModal,
 } from '@/hooks/simulationChunkImports';
-import { StageId } from '@/models';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { hideSplashWhenPainted } from '@/native/splash';
 import { useGeneralStore } from '@/state/generalStore';
+import { redrawForPickSetting } from '@/state/redrawForPickSetting';
 import { getFinalRevealInfo } from '@/state/scoreboard/helpers';
 import { isJuryScaleRevealActive } from '@/state/scoreboard/juryScaleReveal';
+import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import {
   stopSimulationBackgroundThemeSound,
@@ -163,10 +164,26 @@ const Simulation = () => {
     };
   }, []);
 
+  // Pick qualifiers switched mid-stage: the stage on the board is drawn
+  // again when the switch changes how it draws (`redrawForPickSetting`).
+  const wasPickingRef = useRef(isPickQualifiersMode);
+
+  useEffect(() => {
+    if (wasPickingRef.current === isPickQualifiersMode) return;
+
+    const wasPicking = wasPickingRef.current;
+
+    wasPickingRef.current = isPickQualifiersMode;
+    void redrawForPickSetting(wasPicking);
+  }, [isPickQualifiersMode]);
+
   const currentStage = getCurrentStage();
 
-  const isSemiFinalStage =
-    currentStage?.id.toUpperCase() !== StageId.GF.toUpperCase();
+  // The stage's qualifiers are picked, not voted for (its own choice or
+  // Settings'; never a stage that sends nobody on).
+  const isPickingQualifiers = resolveStagePickQualifiers(currentStage, {
+    isPickQualifiersMode,
+  });
 
   const isScaleRevealActive = isJuryScaleRevealActive({
     stage: currentStage,
@@ -266,7 +283,6 @@ const Simulation = () => {
   // board and Pick qualifiers mode; the jury scale reveal keeps the classic
   // one.
   const useColumnLayout = simLayout === 'column' && !isScaleRevealActive;
-  const isPickingQualifiers = isPickQualifiersMode && isSemiFinalStage;
 
   const celebrationModals = (
     <>

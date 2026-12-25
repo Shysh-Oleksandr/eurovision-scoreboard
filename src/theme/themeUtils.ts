@@ -4,6 +4,7 @@ import {
   interfaceTokensToCssVars,
   InterfaceTokenVar,
 } from './oklch';
+import { applyPortraitBackground } from './portraitBackground';
 import { getThemeForYear, getThemeBackground } from './themes';
 import { ThemeColors } from './types';
 
@@ -165,7 +166,10 @@ function parseOverrides(
 export function toCssVarMap(colors: ThemeColors): Record<string, string> {
   const vars: Record<string, string> = {};
 
-  const set = (key: string, cssValue: string) => {
+  const set = (key: string, cssValue: string | undefined) => {
+    // Optional tokens (`leaderPlaceContainerBg`) a theme leaves out.
+    if (!cssValue) return;
+
     // Handle different formats and normalize to "h s% l%"
     let triplet = cssValue;
 
@@ -199,7 +203,7 @@ export function toCssVarMap(colors: ThemeColors): Record<string, string> {
 
   // countryItem.*
   Object.entries(colors.countryItem).forEach(([k, value]) =>
-    set(`countryItem-${k}`, value as string),
+    set(`countryItem-${k}`, value),
   );
 
   // panelInfo.*
@@ -331,6 +335,9 @@ export function applyCustomTheme(theme: CustomTheme, preview = false): void {
       document.body.style.backgroundPosition = 'center';
       document.body.style.backgroundAttachment = 'fixed';
     }
+
+    // The optional image for portrait screens (a CSS rule over the above).
+    applyPortraitBackground(theme.backgroundImagePortraitUrl);
   }
 }
 
@@ -362,6 +369,7 @@ export function clearCustomTheme(): void {
   });
 
   // Clear background styles
+  applyPortraitBackground(null);
   document.body.style.backgroundImage = '';
   document.body.style.backgroundSize = '';
   document.body.style.backgroundPosition = '';

@@ -27,6 +27,8 @@ import { useGetCategoryLabel } from '@/components/setup/hooks/useGetCategoryLabe
 import { collapsibleRows } from '@/helpers/collapsibleRows';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
+import { useOpenNationalFinalCountry } from '@/seasons/seasonStore';
+import { openContestEntryEditor } from '@/state/contestEntryEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
 
 interface PoolCategoryProps {
@@ -36,11 +38,13 @@ interface PoolCategoryProps {
 }
 
 /** "Save imported entries to your custom entries" flow (moved from the old NotParticipatingSection). */
-const ImportedNotice: React.FC<{ codes: string[]; isSignedIn: boolean }> = ({
-  codes,
-  isSignedIn,
-}) => {
+const ImportedNotice: React.FC<{
+  codes: string[];
+  isSignedIn: boolean;
+  inNationalFinal: boolean;
+}> = ({ codes, isSignedIn, inNationalFinal }) => {
   const t = useTranslations('setup.eventSetupModal');
+  const tEntries = useTranslations('contestEntries');
   const { byCode } = useLineupModelContext();
   const { confirm } = useConfirmation();
   const bulkCreateMutation = useBulkCreateCustomEntriesMutation();
@@ -89,6 +93,16 @@ const ImportedNotice: React.FC<{ codes: string[]; isSignedIn: boolean }> = ({
     });
   };
 
+  // A national final's entries stay in it (ADR 0002): no bulk copy into
+  // the account, only the tile menu's Save to my entries, one at a time.
+  if (inNationalFinal) {
+    return (
+      <p className="mb-2.5 text-white/70 text-[12.5px] font-semibold text-balance">
+        {tEntries(codes.length > 0 ? 'poolHint' : 'poolEmpty')}
+      </p>
+    );
+  }
+
   return (
     <div className="flex flex-col items-start gap-2 mb-2.5">
       <p className="text-white/70 text-[12.5px] font-semibold">
@@ -122,6 +136,9 @@ const PoolCategory: React.FC<PoolCategoryProps> = ({
   const { openMoveAllMenu, onCreateCustomEntry, onCreateGroup } =
     useLineupActions();
   const isCustom = entry.category === CUSTOM_CATEGORY;
+  const inNationalFinal = useOpenNationalFinalCountry() !== null;
+  const isFinalEntries =
+    inNationalFinal && entry.category === IMPORTED_CATEGORY;
   // Every category, Custom included, starts collapsed.
   const expanded = useListExpanded(entry.listId, false, entry.codes, matches);
   const [hasBeenOpened, setHasBeenOpened] = useState(expanded);
@@ -163,7 +180,11 @@ const PoolCategory: React.FC<PoolCategoryProps> = ({
     return (
       <>
         {entry.category === IMPORTED_CATEGORY && (
-          <ImportedNotice codes={entry.codes} isSignedIn={isSignedIn} />
+          <ImportedNotice
+            codes={entry.codes}
+            isSignedIn={isSignedIn}
+            inNationalFinal={inNationalFinal}
+          />
         )}
         <TileGrid
           codes={entry.codes}
@@ -196,10 +217,26 @@ const PoolCategory: React.FC<PoolCategoryProps> = ({
             }`}
           />
           <span className="truncate text-base font-extrabold tracking-[-.01em]">
-            {getCategoryLabel(entry.category)}
+            {isFinalEntries
+              ? t('contestEntries.poolTitle')
+              : getCategoryLabel(entry.category)}
           </span>
         </button>
         <div className="ml-auto flex items-center gap-1.5 flex-none">
+          {isFinalEntries && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                openContestEntryEditor();
+              }}
+              aria-label={t('contestEntries.newTitle')}
+              title={t('contestEntries.newTitle')}
+              className="dp-icon-btn w-[34px] h-[34px] rounded-[9px] grid place-items-center"
+            >
+              <PlusIcon className="size-4" />
+            </button>
+          )}
           {isCustom && isSignedIn && (
             <>
               <button

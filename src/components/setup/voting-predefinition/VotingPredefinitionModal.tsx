@@ -15,6 +15,7 @@ import {
   ListChecks,
   ListOrdered,
   MoreHorizontal,
+  PencilLine,
   RotateCcw,
   Save,
   Share2,
@@ -182,6 +183,8 @@ const VotingPredefinitionModal = ({
     hasVotesInScope,
     activePointsSystem,
     isCombinedVoting,
+    combinedHasHalves,
+    setCombinedByHand,
     cellTop,
     getBallot,
     getVoterValidity,
@@ -878,6 +881,26 @@ const VotingPredefinitionModal = ({
     });
   };
 
+  /**
+   * Rank and Totals set a combined stage's ballots directly, which drops its
+   * halves: ask first when it has them.
+   */
+  const confirmDropHalves = (action: () => void) => {
+    if (!combinedHasHalves) {
+      action();
+
+      return;
+    }
+
+    confirm({
+      key: 'combined-drop-halves',
+      type: 'alert',
+      title: tSetup('dropHalvesTitle'),
+      description: tSetup('dropHalvesDescription'),
+      onConfirm: action,
+    });
+  };
+
   const handleRandomizeAll = () => {
     randomizeAll();
     setEditing({});
@@ -1030,10 +1053,12 @@ const VotingPredefinitionModal = ({
           <VotingBarButton
             variant="primary"
             collapsible
-            onClick={() => {
-              randomizeRankPoints();
-              toast.success(tSetup('toastRankPointsGenerated'));
-            }}
+            onClick={() =>
+              confirmDropHalves(() => {
+                randomizeRankPoints();
+                toast.success(tSetup('toastRankPointsGenerated'));
+              })
+            }
             icon={<Sparkles className="h-4 w-4" />}
           >
             {tSetup('randomizePoints')}
@@ -1297,10 +1322,40 @@ const VotingPredefinitionModal = ({
     </Button>
   );
 
+  const hasCombinedBallots = Object.values(votes?.combined ?? {}).some(
+    (ballot) => ballot.length > 0,
+  );
+
+  const handleSetByHand = () =>
+    confirm({
+      key: 'combined-set-by-hand',
+      type: 'alert',
+      title: tSetup('setByHandTitle'),
+      description: tSetup('setByHandDescription'),
+      onConfirm: () => {
+        setCombinedByHand();
+        setEditing({});
+        setSelected(null);
+        exitBallot();
+        showNotice(null);
+      },
+    });
+
   const pointsBar: React.ComponentProps<typeof VotingPointsBar> = (() => {
     const chipsLabel = tSetup('pointsLegend');
 
     if (!isEditable) {
+      // A combined stage's ballots are worked out from its halves; "Set by
+      // hand" drops the halves so the ballots can be edited themselves.
+      const combinedActions =
+        isCombinedVoting && hasCombinedBallots
+          ? barAction(
+              tSetup('setByHand'),
+              <PencilLine className="size-4" />,
+              handleSetByHand,
+            )
+          : undefined;
+
       if (activeCell && selectedVoter) {
         const names = {
           voter: selectedVoter.name,
@@ -1318,14 +1373,23 @@ const VotingPredefinitionModal = ({
             })
           : tSetup('cellGives', { ...names, points });
 
-        return { voter: selectedVoter, text, chips: null, chipsLabel };
+        return {
+          voter: selectedVoter,
+          text,
+          chips: null,
+          chipsLabel,
+          actions: combinedActions,
+        };
       }
 
       return {
         voter: null,
-        text: hint(tSetup('barHintTotal'), tSetup('barHintTotalTap')),
+        text: isCombinedVoting
+          ? tSetup('combinedFromHalves')
+          : hint(tSetup('barHintTotal'), tSetup('barHintTotalTap')),
         chips: null,
         chipsLabel,
+        actions: combinedActions,
       };
     }
 
@@ -1629,7 +1693,7 @@ const VotingPredefinitionModal = ({
               orderedCodes={
                 rankOrder ?? (stage.countries as any[]).map((c) => c.code)
               }
-              onReorder={reorderRank}
+              onReorder={(order) => confirmDropHalves(() => reorderRank(order))}
               showPoints={showRankPoints}
               totals={getRankTotals()}
               rankTarget={rankTarget}
@@ -1648,17 +1712,19 @@ const VotingPredefinitionModal = ({
               adjustments={totalsAdjustments}
               showHelp={showTotalsHelp}
               onDismissHelp={() => setShowTotalsHelp(false)}
-              onGenerate={() => {
-                const adjusted = generateFromTotals(localTotals).length;
+              onGenerate={() =>
+                confirmDropHalves(() => {
+                  const adjusted = generateFromTotals(localTotals).length;
 
-                toast.success(
-                  adjusted > 0
-                    ? tSetup('toastBreakdownGeneratedAdjusted', {
-                        count: adjusted,
-                      })
-                    : tSetup('toastBreakdownGenerated'),
-                );
-              }}
+                  toast.success(
+                    adjusted > 0
+                      ? tSetup('toastBreakdownGeneratedAdjusted', {
+                          count: adjusted,
+                        })
+                      : tSetup('toastBreakdownGenerated'),
+                  );
+                })
+              }
             />
           )}
         </div>
@@ -1698,8 +1764,12 @@ const VotingPredefinitionModal = ({
                 getPoints={shareGetPoints}
                 selectedStage={stage}
                 // Typed totals carry no jury/televote split under COMBINED, so
-                // collapse those columns; the matrix source has real ones.
-                aggregateOnly={!useVotesShareSource}
+                // collapse those columns; the matrix source has real ones
+                // when the stage's ballots come from halves.
+                aggregateOnly={
+                  !useVotesShareSource ||
+                  (isCombinedVoting && !combinedHasHalves)
+                }
               />
             )}
           </>

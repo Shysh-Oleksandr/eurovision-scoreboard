@@ -20,7 +20,8 @@ The facts every answer below rests on:
   Email: the address. Every account: a generated username, plus the display
   name, country and profile picture the user sets.
 - **Content saved to the account.** Contests (setup, results, name,
-  description, logo), custom themes with uploaded images, sounds and fonts,
+  description, logo), seasons (name, year, description, logo, each
+  country's entry, which public season a copy is based on), custom themes with uploaded images, sounds and fonts,
   designs with uploaded images, the font library, custom entries and their
   flags, flags uploaded for a contest's own country flags, calendar events
   (name, date and time zone, flag or uploaded image, linked contest) and
@@ -28,7 +29,9 @@ The facts every answer below rests on:
   quick-select pins, the daily Guess the entry puzzle's progress (which
   puzzles were played, the guesses and the points; `preferences.trivia`),
   synced preferences (including the user's own country
-  names and flags for new contests).
+  names and flags for new contests), and the Your year recaps (statistics
+  worked out from the account's own content, the short texts written about
+  them, and whether the recap shows on the profile; [your-year.md](your-year.md)).
 - **Activity.** Follows, likes, saves, remix origins, reports (reason and
   note), blocks.
 - **Technical.** Session records (hashed token, user agent, IP address);
@@ -45,7 +48,12 @@ The facts every answer below rests on:
   live-update plugin's device ID never leaves the device.
 - **No sharing or tracking.** Cloudflare, MongoDB Atlas and the API host
   process data on our behalf (service providers, which both stores exclude
-  from "sharing"); Google and Apple only provide sign-in.
+  from "sharing"); Google and Apple only provide sign-in. Anthropic writes
+  the Your year texts from statistics only (counts, years, standard country
+  and edition names; never IDs, names, emails or anything the user typed),
+  also as a service provider. The recap is derived from content already
+  declared under User Content / Other user-generated content, so it adds no
+  data type and changes neither store form.
 
 ## 2. App Store Connect: App Privacy
 
@@ -60,7 +68,7 @@ The facts every answer below rests on:
 | Contact Info | Email Address | Yes | App Functionality | Sign-in, account linking |
 | User Content | Photos or Videos | Yes | App Functionality | Profile pictures, theme background images and videos, design images, contest logos, flags |
 | User Content | Audio Data | Yes | App Functionality | Theme sounds users upload |
-| User Content | Other User Content | Yes | App Functionality | Contests, themes, designs, fonts, custom entries, report notes |
+| User Content | Other User Content | Yes | App Functionality | Contests, seasons, themes, designs, fonts, custom entries, lineup and entry suggestions for the national final library, report notes |
 | User Content | Gameplay Content | Yes | App Functionality | The daily Guess the entry puzzle: puzzles played, guesses and points (the streak) |
 | Identifiers | User ID | Yes | App Functionality | Account ID, Google and Apple IDs |
 | Usage Data | Product Interaction | Yes | App Functionality | Likes, saves, follows, blocks |
@@ -99,7 +107,7 @@ Usage Data, Other Data), Data Not Linked to You (Diagnostics).
 | Audio → Other audio files | Optional | App functionality | Theme sounds |
 | Files and docs | Optional | App functionality | Uploaded fonts |
 | App activity → App interactions | Optional | App functionality | Likes, saves, follows |
-| App activity → Other user-generated content | Optional | App functionality | Contests, themes, designs, custom entries, report notes, the daily puzzle's progress (guesses and points) |
+| App activity → Other user-generated content | Optional | App functionality | Contests, seasons, themes, designs, custom entries, report notes, the daily puzzle's progress (guesses and points) |
 | App activity → Other actions | Optional | Fraud prevention, security, and compliance | Reports, blocks |
 | App info and performance → Crash logs | Required | Analytics | Error reports |
 | App info and performance → Diagnostics | Required | Analytics | Device details and app state in error reports |
@@ -276,9 +284,12 @@ key words as a board row in that theme's board colours. Output:
 `assets/store/screenshots/<locale>/<device>/<NN>-<scene>.png` (gitignored),
 for all nine app languages, plus two banners (below). `--device`,
 `--locale` and `--scene` take comma-separated names (`--device
-og,play-feature` makes only the banners), `--jobs` sets how many device/language runs go in
-parallel (default 2), `--keep-raw` keeps the bare captures. A full run
-takes about an hour. `yarn fastlane ios screenshots` and `yarn fastlane
+og,play-feature` makes only the banners), `--jobs` sets how many browsers
+are open at a time (default 3; pages time out loading with many more),
+`--keep-raw` keeps the bare captures. One language on one device is eight
+sessions, about 3 minutes of browser time; every language and device takes
+roughly 40 minutes. Don't rebuild `out/` or edit `messages/` during a run. A run removes slides that are no
+longer in the list, as the upload takes the whole folder. `yarn fastlane ios screenshots` and `yarn fastlane
 android screenshots` upload them ([store-builds.md](store-builds.md),
 Listings and screenshots).
 
@@ -308,35 +319,44 @@ Slides, in upload order (the first three are what App Store search shows):
 
 | # | Scene | Shows | Theme |
 |---|---|---|---|
-| 01 | `scoreboard` | The real final after 22 of 35 juries, Denmark's 12 to Bulgaria, hearts frozen mid-sweep | 2026 |
+| 01 | `scoreboard` | The real final after 22 of 35 juries, Denmark's 12 to Bulgaria, the gold sweep frozen over its row | 2026 |
 | 02 | `winner` | Bulgaria, 516 points, confetti | 2026 |
-| 03 | `setup` | Event Setup, signed in, library counts | 2026 |
-| 04 | `publicthemes` | Themes → Community, most liked first | 2026 |
-| 05 | `builder` | The theme builder's Look step editing "2027 Burgas" | that theme |
-| 06 | `contests` | Your Contests: the real final and two random simulations | 2023 |
-| 07 | `stats` | Final stats | 2025 |
-| 08 | `share` | The share image | 2022 |
+| 03 | `setup` | Event Setup, signed in, library counts, the official calendar events | 2026 |
+| 04 | `history` | History, Sweden's page (`HISTORY_PATH`) | 2023 |
+| 05 | `themes` | Themes → Community, most liked first | 2024 |
+| 06 | `trivia` | Trivia → Years, the 2021 final half done, a row in play | 2021 |
+| 07 | `stats` | Final stats, the Votes ring (`STATS_TAB`) | 2025 |
+| 08 | `share` | The share screen | 2022 |
 
+Play takes 8 screenshots per slot, so a new slide replaces another.
+
+- **History** shows a country page because the front page is a wall of
+  official contest logos (§4, Trademarks).
+- **Trivia** is seeded (`trivia-storage`) with a Years board, never a daily
+  puzzle, whose answer it would give away.
 - **Votes.** `esc2026-final.csv` is the real ESC 2026 Grand Final (jury
   and televote per voter, from Wikipedia's detailed voting tables, checked
   against the published totals). It is imported in the predefinition modal
-  and replayed in the spokesperson order: the stage modal's Voters → Load
-  year data, as the default Grand Final voters are the participants A–Z
+  and replayed in the spokesperson order: the stage setup's Voters → Set
+  voters → The year's real voters, as the default Grand Final voters are the participants A–Z
   without the Rest of the World.
-- **Signed-in screens** (03, 05, 06) use a throwaway backend
+- **The signed-in screen** (03) uses a throwaway backend
   (`backend.mjs`): MongoDB 7 in Docker on :27019 and the sibling
   `douze-points-backend` compiled to a temp folder, on :8011, with a
   review address that signs in with a fixed code. Its environment is built
   from scratch and it runs without a .env, so it can't reach production;
   the browser's API calls are routed to it. Docker must be running. A seed
-  session saves the real final and two random simulations (2025, 2024) in
-  the 2023 theme, creates `builder-theme.json`, and gives the account the
-  app logo and the name DouzePoints. The setup's library counts and
-  follower count are mock numbers (`MOCK_SUMMARY` in `app.mjs`, answered
-  in place of `/profiles/me/summary`); the Graphics count is this device's
-  drafts, so the session adds placeholder records to IndexedDB.
-- **Public themes** (04) are read from production with GETs only, so they
-  show real creators' names, as in the app.
+  session creates the account and gives it the app logo and the name
+  DouzePoints. The setup's library counts and follower count are mock
+  numbers (`MOCK_SUMMARY` in `app.mjs`, answered in place of
+  `/profiles/me/summary`); the Graphics count is this device's drafts, so
+  the session adds placeholder records to IndexedDB.
+- **Read from production**, with GETs only and no token: the public themes
+  (05), which show real creators' names as in the app, and the official
+  calendar events (03). Other API calls of the signed-out sessions get a
+  404, as with no answer the app shows its "Can't reach DouzePoints" strip.
+- **Seasonal things stay off**: snow and its toast (`winterEffects`,
+  `winterToastSeason`) and the "Your year" card (`your-year-card`).
 - **Captions** are in `captions.json` (lead line, row label, points) for
   every locale; the translations want a native speaker's check. Lines that
   don't fit shrink (German and Greek run long). Board styles per slide are
@@ -344,14 +364,14 @@ Slides, in upload order (the first three are what App Store search shows):
 - A browser has no status bar or home indicator, so the script draws them
   (9:41 on iOS, 12:00 on Android) and passes the devices' safe areas in
   as `--safe-area-inset-*`. The home indicator / gesture handle turns dark
-  over light content, as on the devices.
+  over light content, as on the devices. Android phones get the tall status
+  bar of a phone with a camera hole (46 px), with the hole, the time and the
+  icons on its middle line (`insets.top`, `statusBarPadding`).
 - The banners' still also differs: by Denmark's 12 the app has moved on
   to France, whose own row is dimmed while it votes; the capture shows it
   at full strength.
-- Stills that differ from the app in motion: the douze points overlay's
-  copy of the name is hidden (frozen mid-fade, the two copies stack and
-  look bold), and the winner's confetti is moved behind the card (in the
-  app it falls in front).
+- One still differs from the app in motion: the winner's confetti is moved
+  behind the card (in the app it falls in front).
 - Apple's spec page also names the 6.1″ "Dynamic Island (medium display)"
   slot as required, filled by scaling down the 6.9″ screenshots. If App
   Store Connect asks for it anyway, add a device with a 402×874 viewport at
@@ -362,9 +382,9 @@ Slides, in upload order (the first three are what App Store search shows):
 - App Store screenshots belong to a version: once it is approved, they
   only change with the next version's submission. Play's can change any
   time (they are reviewed again).
-- The app removes the douze points hearts 3 s after they start
-  (`ANIMATION_DURATION`). The script fails if that happens before the
-  screenshot; run it again with `--scene scoreboard`.
+- The app removes the douze points animation about 3 s after it starts. The
+  script fails if that happens before the screenshot; run it again with
+  `--scene scoreboard`.
 - Adding a scene: a step in a session in `app.mjs` (`SESSIONS` says which
   session makes which scene), a row in `SLIDES` (`frame.mjs`) and its
   captions in `captions.json`.

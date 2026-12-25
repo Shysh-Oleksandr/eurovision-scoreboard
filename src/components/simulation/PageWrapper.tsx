@@ -21,7 +21,11 @@ export const PageWrapper = ({ children }: PageWrapperProps) => {
 
   return (
     <div
-      className={`w-full h-full theme-default safe-area-padding`}
+      // `dp-theme-bg`: a portrait image replaces this background on portrait
+      // screens (theme/portraitBackground.ts); not while it's see-through.
+      className={`w-full h-full theme-default safe-area-padding${
+        backgroundVideo.src ? '' : ' dp-theme-bg'
+      }`}
       id="main"
       // With a background video, the layer behind paints the image (and
       // the video over it), so this wrapper stays see-through.

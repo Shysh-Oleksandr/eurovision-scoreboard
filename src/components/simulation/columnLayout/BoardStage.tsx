@@ -47,6 +47,14 @@ const HEIGHT_FILL = 0.96;
  * filling the screen.
  */
 const MIN_SCALE_ROWS = 13;
+/**
+ * Compact (a phone on its side, a TV it's mirrored to): the board shrinks
+ * below its own size to fit the short screen, down to this, and fills the
+ * height whatever the line-up (no `MIN_SCALE_ROWS`). Columns may be a little
+ * narrower than on desktop: names that don't fit end in an ellipsis.
+ */
+const COMPACT_MIN_ZOOM = 0.4;
+const COMPACT_MIN_COLUMN_WIDTH = 290;
 /** Line-ups from this size use three columns when the board has the width. */
 const THREE_COLUMNS_FROM = 32;
 /** How long rows snap instead of animating after the layout changed. */
@@ -71,6 +79,8 @@ interface BoardStageProps extends RevealProps {
   /** Pick qualifiers mode: the line-up to pick from instead of the board. */
   qualifiers?: boolean;
   isDesktop: boolean;
+  /** A phone on its side: the desktop arrangement, scaled to fit (§8). */
+  compact?: boolean;
   /** Desktop: reports the board's box (the column sizes itself to it). */
   onBoardBox?: (box: BoardBox) => void;
   /** Desktop chrome scale on big screens (caps the board's zoom). */
@@ -481,6 +491,7 @@ const getScrollParent = (el: HTMLElement) => {
 const BoardStage = ({
   qualifiers = false,
   isDesktop,
+  compact = false,
   onBoardBox,
   chromeZoom,
   wide,
@@ -589,8 +600,9 @@ const BoardStage = ({
           )
         : 0;
 
-      // Scale a short line-up as if it had a final's rows.
-      if (rowCount > 0 && rowCount < MIN_SCALE_ROWS) {
+      // Scale a short line-up as if it had a final's rows (not on a short
+      // screen, where every row needs the height it can get).
+      if (!compact && rowCount > 0 && rowCount < MIN_SCALE_ROWS) {
         naturalHeight = (naturalHeight / rowCount) * MIN_SCALE_ROWS;
       }
 
@@ -600,12 +612,13 @@ const BoardStage = ({
           host.getBoundingClientRect().top -
           bottomReserve) *
         HEIGHT_FILL;
-      const minWidth = columns * MIN_COLUMN_WIDTH + (columns - 1) * COLUMN_GAP;
+      const minColumn = compact ? COMPACT_MIN_COLUMN_WIDTH : MIN_COLUMN_WIDTH;
+      const minWidth = columns * minColumn + (columns - 1) * COLUMN_GAP;
       const maxWidth = columns * MAX_COLUMN_WIDTH + (columns - 1) * COLUMN_GAP;
       const next = Math.min(
         MAX_ZOOM_OVER_CHROME * chromeZoom,
         Math.max(
-          1,
+          compact ? COMPACT_MIN_ZOOM : 1,
           Math.min(availableHeight / naturalHeight, hostWidth / minWidth),
         ),
       );
@@ -628,7 +641,7 @@ const BoardStage = ({
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [isDesktop, chromeZoom, columns, bottomReserve, revealData]);
+  }, [isDesktop, compact, chromeZoom, columns, bottomReserve, revealData]);
 
   // Desktop: tell the column where the board is and how tall it shows.
   useLayoutEffect(() => {
@@ -817,7 +830,7 @@ const BoardStage = ({
               pointsNeeded={revealData.pointsNeeded}
               onRevealComplete={onRevealComplete}
               fit={{
-                layout: isDesktop ? 'desktop' : 'phone',
+                layout: compact ? 'compact' : isDesktop ? 'desktop' : 'phone',
                 bottomReserve,
               }}
             />

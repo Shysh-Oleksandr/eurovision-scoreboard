@@ -59,6 +59,17 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
   }, [isJury, finishJuryVotingRandomly, finishTelevoteVotingRandomly]);
 
   return useMemo(() => {
+    // All at once (docs/jurors.md): every scope gives the whole jury.
+    if (isJury && voter.together) {
+      const together = () => finishJuryVotingRandomly({ together: true });
+      const label = t('wholeJury');
+
+      return [
+        { id: 'next', label, run: together },
+        { id: 'all', label, run: together },
+      ];
+    }
+
     if (isJury) {
       return [
         {
@@ -106,6 +117,8 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
     voter.country?.name,
     voter.isCombined,
     voter.phase,
+    voter.together,
+    finishJuryVotingRandomly,
     setQuickRandom,
     givePredefinedJuryPoint,
     useGroupedJuryPoints,

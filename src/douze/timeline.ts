@@ -58,6 +58,7 @@ const ANIMATED_PROPS: AnimatedProp[] = [
   'rotate',
   'reveal',
   'revealX',
+  'revealLeftX',
   'windowLeft',
   'windowRight',
   'pinch',
@@ -73,6 +74,7 @@ const DEFAULTS: Required<Pick<DouzeKeyframe, AnimatedProp>> = {
   rotate: 0,
   reveal: 1,
   revealX: 0,
+  revealLeftX: 0,
   windowLeft: 0,
   windowRight: 0,
   pinch: 0,
@@ -443,6 +445,9 @@ export const toWebKeyframes = (
       if (k.revealX !== undefined && typeof k.revealX !== 'number') {
         resolved.revealX = resolvePosition(k.revealX, anchors) / rowW;
       }
+      if (k.revealLeftX !== undefined && typeof k.revealLeftX !== 'number') {
+        resolved.revealLeftX = resolvePosition(k.revealLeftX, anchors) / rowW;
+      }
 
       return resolved;
     }),
@@ -454,6 +459,8 @@ export const toWebKeyframes = (
   const usesReveal =
     !usesRevealX && layer.keyframes.some((k) => k.reveal !== undefined);
   const rowH = anchors.row?.h ?? 0;
+  const usesRevealLeftX =
+    usesRevealX && layer.keyframes.some((k) => k.revealLeftX !== undefined);
   const revealEdgeClip = edgeClip(layer, layerBox, anchors);
 
   const toWeb = (
@@ -482,7 +489,10 @@ export const toWebKeyframes = (
     }
 
     if (usesRevealX) {
-      web.clipPath = revealEdgeClip((frame.revealX as number) * rowW);
+      web.clipPath = revealEdgeClip(
+        (frame.revealX as number) * rowW,
+        usesRevealLeftX ? (frame.revealLeftX as number) * rowW : undefined,
+      );
     }
 
     return web;
@@ -496,20 +506,24 @@ export const toWebKeyframes = (
  * in the row's frame (its height, from its left or to its right end), so
  * every layer on the same track is cut along the same line whatever its
  * own box. Insets aren't clamped, so the edge interpolates in step on every
- * layer (an inset past the box hides it all).
+ * layer (an inset past the box hides it all). `leftX` (a `revealLeftX`
+ * edge, px from the row's left edge) moves the window's left side.
  */
 const edgeClip = (
   layer: DouzeLayer,
   box: PxRect,
   anchors: AnchorRects,
-): ((edgeX: number) => string) => {
+): ((edgeX: number, leftX?: number) => string) => {
   const row = anchors.row ?? box;
-  const top = round(row.y - box.y);
-  const bottom = round(box.y + box.h - (row.y + row.h));
+  // A part layer clips the real part, which may draw past its box (a 12
+  // box taller than the row, a shadow): only the moving edge may cut it.
+  const pad = layer.kind === 'part' ? round(row.h) : 0;
+  const top = round(row.y - box.y - pad);
+  const bottom = round(box.y + box.h - (row.y + row.h) - pad);
   const r = layer.revealEdge === 'round' ? round(row.h / 2) : 0;
 
   if (layer.revealFrom === 'right') {
-    const right = round(box.x + box.w - (row.x + row.w));
+    const right = round(box.x + box.w - (row.x + row.w) - pad);
 
     return (edgeX) =>
       `inset(${top}px ${right}px ${bottom}px ${round(
@@ -517,12 +531,12 @@ const edgeClip = (
       )}px round ${r}px 0 0 ${r}px)`;
   }
 
-  const left = round(row.x - box.x);
+  const left = round(row.x - box.x - pad);
 
-  return (edgeX) =>
-    `inset(${top}px ${round(
-      box.x + box.w - (row.x + edgeX),
-    )}px ${bottom}px ${left}px round 0 ${r}px ${r}px 0)`;
+  return (edgeX, leftX) =>
+    `inset(${top}px ${round(box.x + box.w - (row.x + edgeX))}px ${bottom}px ${
+      leftX === undefined ? left : round(row.x + leftX - box.x)
+    }px round 0 ${r}px ${r}px 0)`;
 };
 
 /**

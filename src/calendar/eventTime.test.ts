@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   dayRelation,
   formatEventDay,
+  formatEventTime,
   ownZoneTime,
+  safeTimeZone,
   utcToZoned,
   zoneCity,
   zonedToUtc,
@@ -68,5 +70,66 @@ describe('showing an event', () => {
     expect(
       dayRelation(kyivShow, now - 3 * 86_400_000, 'Europe/Kyiv'),
     ).toBeNull();
+  });
+});
+
+describe('safeTimeZone', () => {
+  // Engines that don't know a zone throw a RangeError for it.
+  const withUnknownZones = (unknown: string[], run: () => void) => {
+    const Real = Intl.DateTimeFormat;
+    const Stub = function (
+      locale?: string | string[],
+      options?: Intl.DateTimeFormatOptions,
+    ) {
+      if (options?.timeZone && unknown.includes(options.timeZone)) {
+        throw new RangeError(
+          `Invalid time zone specified: ${options.timeZone}`,
+        );
+      }
+
+      return new Real(locale, options);
+    } as unknown as typeof Intl.DateTimeFormat;
+
+    Intl.DateTimeFormat = Stub;
+    try {
+      run();
+    } finally {
+      Intl.DateTimeFormat = Real;
+    }
+  };
+
+  it('keeps a zone the engine knows', () => {
+    expect(safeTimeZone('Europe/Rome')).toBe('Europe/Rome');
+  });
+
+  it('falls back to the older name, an Etc/GMT zone, then UTC', () => {
+    withUnknownZones(
+      ['America/Ciudad_Juarez', 'Etc/Unknown', 'GMT+04:00'],
+      () => {
+        expect(safeTimeZone('America/Ciudad_Juarez')).toBe('America/Ojinaga');
+        expect(safeTimeZone('GMT+04:00')).toBe('Etc/GMT-4');
+        expect(safeTimeZone('Etc/Unknown')).toBe('UTC');
+      },
+    );
+    expect(safeTimeZone('')).toBe('UTC');
+    expect(safeTimeZone(undefined)).toBe('UTC');
+  });
+
+  it("formats an event in a zone the engine doesn't know instead of throwing", () => {
+    withUnknownZones(['Etc/GMT+77', 'Mars/Olympus'], () => {
+      const event = {
+        startsAt: '2027-03-06T19:00:00.000Z',
+        timeKnown: true,
+        timeZone: 'Mars/Olympus',
+      };
+
+      expect(() =>
+        formatEventDay(event, 'en-GB', 'short', 'Mars/Olympus'),
+      ).not.toThrow();
+      expect(formatEventTime(event.startsAt, 'en-GB', 'Mars/Olympus')).toBe(
+        '19:00',
+      );
+      expect(utcToZoned(event.startsAt, 'Mars/Olympus').time).toBe('19:00');
+    });
   });
 });

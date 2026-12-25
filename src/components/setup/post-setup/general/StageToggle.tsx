@@ -10,6 +10,8 @@ interface StageToggleProps {
   onChange: (pressed: boolean) => void;
   /** The hint under it. */
   describedBy?: string;
+  /** Shown but not available (the hint says why). */
+  disabled?: boolean;
   className?: string;
 }
 
@@ -22,12 +24,14 @@ const StageToggle: React.FC<StageToggleProps> = ({
   pressed,
   onChange,
   describedBy,
+  disabled = false,
   className = '',
 }) => (
   <button
     type="button"
     aria-pressed={pressed}
     aria-describedby={describedBy}
+    disabled={disabled}
     onClick={() => {
       playHaptic({ id: 'selection' });
       onChange(!pressed);

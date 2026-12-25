@@ -26,9 +26,10 @@ import {
 export interface LadderFit {
   /**
    * `desktop`: the column layout's zoomed board; `phone`: the column layout
-   * with the sheet below. Absent: the classic layout.
+   * with the sheet below; `compact`: a phone on its side (the zoomed board,
+   * the stripe below). Absent: the classic layout.
    */
-  layout?: 'desktop' | 'phone';
+  layout?: 'desktop' | 'phone' | 'compact';
   /** Space the floating controls keep at the bottom (screen px). */
   bottomReserve?: number;
 }
@@ -70,6 +71,12 @@ const INITIAL: LadderLayout = {
 
 /** A little air under the panel (the ladder style has no teaser above it). */
 const TEASER_ALLOWANCE = 8;
+/**
+ * Compact: the panel is only ~300px tall, so `u` may grow past the usual
+ * share of the height (`U_PER_HEIGHT_MAX`) until the ladder fills it; at
+ * 1/1000 a short ladder (8 places) came out a third of the screen tall.
+ */
+const COMPACT_U_PER_HEIGHT_MAX = 1 / 560;
 
 /** Width (u) of each measured text, keyed by `data-measure`. */
 type Widths = Record<string, number>;
@@ -145,7 +152,7 @@ export const useLadderLayout = (
           MIN_PANEL_H,
           DESKTOP_PANEL_H,
         );
-      } else if (fitLayout === 'phone') {
+      } else if (fitLayout === 'phone' || fitLayout === 'compact') {
         height = clamp(
           window.innerHeight - pageTop(rect) - bottomReserve - 8,
           MIN_PANEL_H,
@@ -164,7 +171,10 @@ export const useLadderLayout = (
       const uFromHeight = clamp(
         height / ladderU,
         height * U_PER_HEIGHT_MIN,
-        height * U_PER_HEIGHT_MAX,
+        height *
+          (fitLayout === 'compact'
+            ? COMPACT_U_PER_HEIGHT_MAX
+            : U_PER_HEIGHT_MAX),
       );
 
       // The widest side decides: the ladder sits in the middle.
@@ -230,7 +240,8 @@ export const useLadderLayout = (
         row1: offset + (TOP_HEADROOM + TRACK_TOP_PAD) * u,
         names,
         nameMax,
-        sides: fitLayout !== 'phone' && width >= 640,
+        // Not on a short screen: the side flags would crowd the ladder.
+        sides: fitLayout !== 'phone' && fitLayout !== 'compact' && width >= 640,
       };
 
       setLayout((previous) =>

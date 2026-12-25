@@ -1,0 +1,45 @@
+{
+  "series": "jesc",
+  "year": 2012,
+  "host": "NL",
+  "city": "Amsterdam",
+  "arena": "Heineken Music Hall",
+  "date": "2012-12-01",
+  "entries": [
+    {"id":"2012-AL","code":"AL","artist":"Igzidora Gjeta","song":"Kam një këngë vetëm për ju","languages":["sq"],"video":"p3AjiJiQPnM"},
+    {"id":"2012-AM","code":"AM","artist":"Compass Band","song":"Sweetie Baby","languages":["hy","en"],"video":"hOI_82XfuWU"},
+    {"id":"2012-AZ","code":"AZ","artist":"Omar & Suada","song":"Girls and Boys","languages":["az","en"],"video":"E9uLxzR7SiY"},
+    {"id":"2012-BE","code":"BE","artist":"Fabian","song":"Abracadabra","languages":["nl"],"video":"wBovZq4y9Jw"},
+    {"id":"2012-BY","code":"BY","artist":"Egor Zheshko","song":"A more","languages":["ru"],"video":"sm-bmrXe9rg"},
+    {"id":"2012-GE","code":"GE","artist":"The Funkids","song":"Funky Lemonade","languages":["ka","en"],"video":"ayPE5t1plck"},
+    {"id":"2012-IL","code":"IL","artist":"Kids.il","song":"Let the Music Win","languages":["he"],"otherLanguages":true,"video":"2n7YCVZZ0w0"},
+    {"id":"2012-MD","code":"MD","artist":"Denis Midone","song":"Toate vor fi","languages":["ro","en"],"video":"pi2FTTJHUqc"},
+    {"id":"2012-NL","code":"NL","artist":"Femke","song":"Tik Tak Tik","languages":["nl"],"video":"gXim_-NACPo"},
+    {"id":"2012-RU","code":"RU","artist":"Lerika","song":"Sensation","languages":["ru","en"],"video":"FvR6Yv-dLFo"},
+    {"id":"2012-SE","code":"SE","artist":"Lova Sönnerbo","song":"Mitt mod","languages":["sv"],"video":"orBiLpxytgk"},
+    {"id":"2012-UA","code":"UA","artist":"Anastasiya Petryk","song":"Nebo","languages":["uk","en"],"video":"E8BC3rH9K7E"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2012-12-01",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2012-BY","running":1,"place":9,"points":56},
+        {"id":"2012-SE","running":2,"place":6,"points":70},
+        {"id":"2012-AZ","running":3,"place":11,"points":49},
+        {"id":"2012-BE","running":4,"place":5,"points":72},
+        {"id":"2012-RU","running":5,"place":4,"points":88},
+        {"id":"2012-IL","running":6,"place":8,"points":68},
+        {"id":"2012-AL","running":7,"place":12,"points":35},
+        {"id":"2012-AM","running":8,"place":3,"points":98},
+        {"id":"2012-UA","running":9,"place":1,"points":138},
+        {"id":"2012-GE","running":10,"place":2,"points":103},
+        {"id":"2012-MD","running":11,"place":10,"points":52},
+        {"id":"2012-NL","running":12,"place":7,"points":69}
+      ],
+      "ballots": {}
+    }
+  ]
+}

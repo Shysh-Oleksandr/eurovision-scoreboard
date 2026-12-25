@@ -6,6 +6,7 @@ import {
 } from './voteSpreadsheetParse';
 
 import { StageVotingMode } from '@/models';
+import { isJurorCode } from '@/state/jurors';
 import type { StageVotes } from '@/state/scoreboard/types';
 
 /**
@@ -63,6 +64,7 @@ export async function readSpreadsheetGridFromFile(
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: 'array' });
   const sheetName = workbook.SheetNames[0];
+
   if (!sheetName) return [];
 
   const sheet = workbook.Sheets[sheetName];
@@ -96,6 +98,7 @@ export function buildSpreadsheetRows(
       const scoreCells = section.voters.map((voter) => {
         if (participant.code === voter.code) return '';
         const points = section.getCellPoints(participant.code, voter.code);
+
         return points > 0 ? String(points) : '';
       });
 
@@ -121,7 +124,10 @@ export async function downloadVoteSpreadsheet({
   const workbook = XLSX.utils.book_new();
 
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Results');
-  XLSX.writeFile(workbook, filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`);
+  XLSX.writeFile(
+    workbook,
+    filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`,
+  );
 }
 
 export function importVotesFromSpreadsheetGrid(
@@ -133,6 +139,7 @@ export function importVotesFromSpreadsheetGrid(
   }
 
   const parsed = parseVoteSpreadsheetGrid(grid, ctx);
+
   if (!parsed) {
     return { ok: false, error: 'no-sections' };
   }
@@ -147,6 +154,7 @@ export function importVotesFromSpreadsheetGrid(
   }
 
   const votes: Partial<StageVotes> = {};
+
   if (parsed.jury) votes.jury = parsed.jury;
   if (parsed.televote) votes.televote = parsed.televote;
   if (parsed.combined) votes.combined = parsed.combined;
@@ -165,6 +173,7 @@ export async function importVotesFromSpreadsheetFile(
   ctx: VoteSpreadsheetParseContext,
 ): Promise<VoteSpreadsheetImportResult> {
   const grid = await readSpreadsheetGridFromFile(file);
+
   return importVotesFromSpreadsheetGrid(grid, ctx);
 }
 
@@ -185,6 +194,7 @@ export function buildExportSectionsForStageVotes(args: {
     voterCode: string,
   ) => {
     const ballot = args.votes?.[source]?.[voterCode] ?? [];
+
     return ballot
       .filter((vote) => vote.countryCode === participantCode)
       .reduce((sum, vote) => sum + vote.points, 0);
@@ -196,7 +206,12 @@ export function buildExportSectionsForStageVotes(args: {
   ): VoteSpreadsheetSection => ({
     label,
     source,
-    voters: args.voters,
+    // A juror never gives a televote ballot (docs/jurors.md): no empty
+    // column for it there.
+    voters:
+      source === 'televote'
+        ? args.voters.filter((voter) => !isJurorCode(voter.code))
+        : args.voters,
     participants: args.participants.map((participant) => ({
       ...participant,
       total:
@@ -232,8 +247,11 @@ export function buildExportSectionsForStageVotes(args: {
       sections.push(toSection(`TELEVOTE ${shortLabel}`, 'televote'));
       break;
     case StageVotingMode.COMBINED:
-      sections.push(toSection(`JURY ${shortLabel}`, 'jury'));
-      sections.push(toSection(`TELEVOTE ${shortLabel}`, 'televote'));
+      // The halves only when they made the ballots (ADR 0004).
+      if (args.votes?.fromHalves) {
+        sections.push(toSection(`JURY ${shortLabel}`, 'jury'));
+        sections.push(toSection(`TELEVOTE ${shortLabel}`, 'televote'));
+      }
       sections.push(toSection(`COMBINED ${shortLabel}`, 'combined'));
       break;
     default:

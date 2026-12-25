@@ -1,0 +1,55 @@
+{
+  "series": "jesc",
+  "year": 2016,
+  "host": "MT",
+  "city": "Valletta",
+  "arena": "Mediterranean Conference Centre",
+  "date": "2016-11-20",
+  "entries": [
+    {"id":"2016-AL","code":"AL","artist":"Klesta Qehaja","song":"Besoj","languages":["sq","en"],"video":"9HRL-svQNY4"},
+    {"id":"2016-AM","code":"AM","artist":"Anahit & Mary","song":"Tarber","languages":["hy","en"],"video":"iJb9GDt19KU"},
+    {"id":"2016-AU","code":"AU","artist":"Alexa Curtis","song":"We Are","languages":["en"],"video":"6ZnxAW3MZ_c"},
+    {"id":"2016-BG","code":"BG","artist":"Lidia Ganeva","song":"Magical Day","languages":["bg","en"],"video":"YfbkU1Km4xk"},
+    {"id":"2016-BY","code":"BY","artist":"Alexander Minyonok","song":"Musyka moikh pobed","languages":["ru","en"],"video":"n2PH1B6nhE8"},
+    {"id":"2016-CY","code":"CY","artist":"George Michaelides","song":"Dance Floor","languages":["el","en"],"video":"FiNmDC2-aUQ"},
+    {"id":"2016-GE","code":"GE","artist":"Mariam Mamadashvili","song":"Mzeo","languages":["ka"],"video":"6ZqcUxZvc4A"},
+    {"id":"2016-IE","code":"IE","artist":"Zena Donnelly","song":"Bríce ar Bhríce","languages":["ga","en"],"video":"QQv08myY68c"},
+    {"id":"2016-IL","code":"IL","artist":"Shir & Tim","song":"Follow My Heart","languages":["he","en"],"video":"dKK2K1OEKv4"},
+    {"id":"2016-IT","code":"IT","artist":"Fiamma Boccia","song":"Cara Mamma","languages":["it","en"],"video":"qbnpmxyigzc"},
+    {"id":"2016-MK","code":"MK","artist":"Martija Stanojković","song":"Love Will Lead Our Way","languages":["mk","en"],"video":"HoyRtTWnLQs"},
+    {"id":"2016-MT","code":"MT","artist":"Christina Magrin","song":"Parachute","languages":["en"],"video":"7wFcHNEkUwE"},
+    {"id":"2016-NL","code":"NL","artist":"Kisses","song":"Kisses and Dancin'","languages":["nl","en"],"video":"BTu0RbX2YOc"},
+    {"id":"2016-PL","code":"PL","artist":"Olivia Wieczorek","song":"Nie zapomnij","languages":["pl","en"],"video":"iF8o-tBllV8"},
+    {"id":"2016-RS","code":"RS","artist":"Dunja Jeličić","song":"U la la la","languages":["sr"],"video":"zvBUPFyAkoE"},
+    {"id":"2016-RU","code":"RU","artist":"The Water of Life Project","song":"Water of Life","languages":["ru","en"],"video":"Pjf_KcvqIl8"},
+    {"id":"2016-UA","code":"UA","artist":"Sofia Rol","song":"Planet Craves for Love","languages":["uk","en"],"video":"SnFTlD-R4i8"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2016-11-20",
+      "channels": ["kids","adults","experts"],
+      "disqualified": [],
+      "results": [
+        {"id":"2016-IE","running":1,"place":10,"points":122,"kids":57,"adults":56,"experts":9},
+        {"id":"2016-AM","running":2,"place":2,"points":232,"kids":110,"adults":99,"experts":23},
+        {"id":"2016-AL","running":3,"place":13,"points":38,"kids":13,"adults":23,"experts":2},
+        {"id":"2016-RU","running":4,"place":4,"points":202,"kids":105,"adults":68,"experts":29},
+        {"id":"2016-MT","running":5,"place":6,"points":191,"kids":105,"adults":80,"experts":6},
+        {"id":"2016-BG","running":6,"place":9,"points":161,"kids":68,"adults":78,"experts":15},
+        {"id":"2016-MK","running":7,"place":12,"points":41,"kids":24,"adults":17,"experts":0},
+        {"id":"2016-PL","running":8,"place":11,"points":60,"kids":36,"adults":21,"experts":3},
+        {"id":"2016-BY","running":9,"place":7,"points":177,"kids":65,"adults":92,"experts":20},
+        {"id":"2016-UA","running":10,"place":14,"points":30,"kids":12,"adults":18,"experts":0},
+        {"id":"2016-IT","running":11,"place":3,"points":209,"kids":103,"adults":84,"experts":22},
+        {"id":"2016-RS","running":12,"place":17,"points":14,"kids":9,"adults":5,"experts":0},
+        {"id":"2016-IL","running":13,"place":15,"points":27,"kids":20,"adults":6,"experts":1},
+        {"id":"2016-AU","running":14,"place":5,"points":202,"kids":99,"adults":86,"experts":17},
+        {"id":"2016-NL","running":15,"place":8,"points":174,"kids":65,"adults":94,"experts":15},
+        {"id":"2016-CY","running":16,"place":16,"points":27,"kids":12,"adults":15,"experts":0},
+        {"id":"2016-GE","running":17,"place":1,"points":239,"kids":83,"adults":144,"experts":12}
+      ],
+      "ballots": {}
+    }
+  ]
+}

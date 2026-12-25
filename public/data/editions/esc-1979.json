@@ -1,0 +1,81 @@
+{
+  "series": "esc",
+  "year": 1979,
+  "host": "IL",
+  "city": "Jerusalem",
+  "arena": "Binyanei Ha'ouama Centre",
+  "date": "1979-03-31",
+  "entries": [
+    {"id":"1979-AT","code":"AT","artist":"Christina Simon","song":"Heute in Jerusalem","languages":["de"],"video":"X3w26dtqpZY"},
+    {"id":"1979-BE","code":"BE","artist":"Micha Marah","song":"Hey Nana","languages":["nl"],"video":"kHKjdkduPNI"},
+    {"id":"1979-CH","code":"CH","artist":"Peter, Sue & Marc and Pfuri, Gorps & Kniri","song":"Trödler & Co","languages":["de"],"video":"-dbzbx6EEoc"},
+    {"id":"1979-DE","code":"DE","artist":"Dschinghis Khan","song":"Dschinghis Khan","languages":["de"],"video":"NIxZ-0rGcw8"},
+    {"id":"1979-DK","code":"DK","artist":"Tommy Seebach","song":"Disco tango","languages":["da"],"video":"XZ44_wBTHWU"},
+    {"id":"1979-ES","code":"ES","artist":"Betty Missiego","song":"Su canción","languages":["es"],"video":"cCDCQcDzbgs"},
+    {"id":"1979-FI","code":"FI","artist":"Katri Helena","song":"Katson sineen taivaan","languages":["fi"],"video":"nlABB3fv46U"},
+    {"id":"1979-FR","code":"FR","artist":"Anne-Marie David","song":"Je suis l'enfant-soleil","languages":["fr"],"video":"4kVfXz2Gv_U"},
+    {"id":"1979-GB","code":"GB","artist":"Black Lace","song":"Mary Ann","languages":["en"],"video":"nRn-Ia_tpBs"},
+    {"id":"1979-GR","code":"GR","artist":"Elpida","song":"Socrati","languages":["el"],"video":"-Zr6NIkPv-Q"},
+    {"id":"1979-IE","code":"IE","artist":"Cathal Dunne","song":"Happy Man","languages":["en"],"video":"f-z_gZFRptI"},
+    {"id":"1979-IL","code":"IL","artist":"Milk and Honey","song":"Hallelujah","languages":["he"],"video":"w4D_taYMVP8"},
+    {"id":"1979-IT","code":"IT","artist":"Matia Bazar","song":"Raggio di luna","languages":["it"],"video":"TmZjRDy5-ds"},
+    {"id":"1979-LU","code":"LU","artist":"Jeane Manson","song":"J'ai déjà vu ça dans tes yeux","languages":["fr"],"video":"xH7tCl1liAQ"},
+    {"id":"1979-MC","code":"MC","artist":"Laurent Vaguener","song":"Notre vie c'est la musique","languages":["fr"],"video":"53OdfcR1eVo"},
+    {"id":"1979-NL","code":"NL","artist":"Xandra","song":"Colorado","languages":["nl"],"video":"18itteeU7ps"},
+    {"id":"1979-NO","code":"NO","artist":"Anita Skorgan","song":"Oliver","languages":["no"],"video":"dz-BbMIm8JY"},
+    {"id":"1979-PT","code":"PT","artist":"Manuela Bravo","song":"Sobe, sobe, balão sobe","languages":["pt"],"video":"SxkT8LsARIA"},
+    {"id":"1979-SE","code":"SE","artist":"Ted Gärdestad","song":"Satellit","languages":["sv"],"video":"KM7QJQp_mVo"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1979-03-31",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1979-PT","running":1,"place":9,"points":64},
+        {"id":"1979-IT","running":2,"place":15,"points":27},
+        {"id":"1979-DK","running":3,"place":6,"points":76},
+        {"id":"1979-IE","running":4,"place":5,"points":80},
+        {"id":"1979-FI","running":5,"place":14,"points":38},
+        {"id":"1979-MC","running":6,"place":16,"points":12},
+        {"id":"1979-GR","running":7,"place":8,"points":69},
+        {"id":"1979-CH","running":8,"place":10,"points":60},
+        {"id":"1979-DE","running":9,"place":4,"points":86},
+        {"id":"1979-IL","running":10,"place":1,"points":125},
+        {"id":"1979-FR","running":11,"place":3,"points":106},
+        {"id":"1979-BE","running":12,"place":18,"points":5},
+        {"id":"1979-LU","running":13,"place":13,"points":44},
+        {"id":"1979-NL","running":14,"place":12,"points":51},
+        {"id":"1979-SE","running":15,"place":17,"points":8},
+        {"id":"1979-NO","running":16,"place":11,"points":57},
+        {"id":"1979-GB","running":17,"place":7,"points":73},
+        {"id":"1979-AT","running":18,"place":18,"points":5},
+        {"id":"1979-ES","running":19,"place":2,"points":116}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"CH":12,"ES":10,"IL":8,"PT":7,"GB":6,"FR":5,"NL":4,"DK":3,"GR":2,"NO":1},
+          "BE": {"ES":12,"IE":10,"NO":8,"DK":7,"FR":6,"PT":5,"DE":4,"NL":3,"IL":2,"GR":1},
+          "CH": {"ES":12,"FR":10,"FI":8,"GR":7,"IE":6,"IL":5,"PT":4,"LU":3,"GB":2,"DK":1},
+          "DE": {"ES":12,"DK":10,"GB":8,"CH":7,"IE":6,"FI":5,"PT":4,"NL":3,"GR":2,"BE":1},
+          "DK": {"DE":12,"GB":10,"NL":8,"CH":7,"IL":6,"IE":5,"MC":4,"ES":3,"BE":2,"GR":1},
+          "ES": {"DE":12,"IL":10,"IT":8,"GR":7,"PT":6,"GB":5,"DK":4,"FR":3,"MC":2,"NO":1},
+          "FI": {"IL":12,"CH":10,"IT":8,"GB":7,"IE":6,"NL":5,"LU":4,"DE":3,"PT":2,"FR":1},
+          "FR": {"DE":12,"PT":10,"ES":8,"CH":7,"DK":6,"FI":5,"GR":4,"MC":3,"LU":2,"IL":1},
+          "GB": {"IL":12,"LU":10,"DE":8,"NO":7,"FR":6,"ES":5,"IE":4,"DK":3,"BE":2,"AT":1},
+          "GR": {"DK":12,"IE":10,"FR":8,"FI":7,"ES":6,"LU":5,"IL":4,"NL":3,"CH":2,"SE":1},
+          "IE": {"IL":12,"NL":10,"NO":8,"GB":7,"SE":6,"DE":5,"GR":4,"LU":3,"DK":2,"CH":1},
+          "IL": {"DK":12,"GR":10,"ES":8,"NL":7,"DE":6,"FR":5,"CH":4,"IE":3,"NO":2,"SE":1},
+          "IT": {"ES":12,"FR":10,"GB":8,"FI":7,"PT":6,"IE":5,"AT":4,"NO":3,"MC":2,"DE":1},
+          "LU": {"FR":12,"ES":10,"IL":8,"IE":7,"FI":6,"GR":5,"DK":4,"PT":3,"NO":2,"DE":1},
+          "MC": {"DE":12,"FR":10,"IL":8,"GR":7,"NO":6,"PT":5,"LU":4,"DK":3,"CH":2,"GB":1},
+          "NL": {"FR":12,"ES":10,"DK":8,"GR":7,"NO":6,"GB":5,"LU":4,"PT":3,"DE":2,"IL":1},
+          "NO": {"IL":12,"GB":10,"CH":8,"FR":7,"PT":6,"IE":5,"NL":4,"IT":3,"LU":2,"ES":1},
+          "PT": {"IL":12,"GR":10,"IT":8,"LU":7,"FR":6,"IE":5,"GB":4,"NO":3,"DE":2,"MC":1},
+          "SE": {"IL":12,"NO":10,"IE":8,"ES":7,"DE":6,"FR":5,"NL":4,"PT":3,"GR":2,"DK":1}
+        }
+      }
+    }
+  ]
+}

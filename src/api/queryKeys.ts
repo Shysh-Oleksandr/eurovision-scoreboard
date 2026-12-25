@@ -69,6 +69,13 @@ export const queryKeys = {
       groupId?: string;
     }) => ['user', 'contests', 'me', filters] as const,
     contestById: (id: string) => ['user', 'contest', id] as const,
+    /** The account's seasons (`GET /seasons/me`, `src/seasons/`). */
+    seasons: () => ['user', 'seasons'] as const,
+    /** Saved seasons (`GET /seasons/me/saved`). */
+    savedSeasons: (filters: Record<string, unknown> = {}) =>
+      ['user', 'saved-seasons', filters] as const,
+    seasonsState: (ids: string[]) =>
+      ['user', 'seasons-state', { ids: [...ids].sort() }] as const,
     /** Prefix for invalidating all saved-contest list queries */
     savedContests: () => ['user', 'saved-contests'] as const,
     savedContestsList: (filters: {
@@ -104,6 +111,14 @@ export const queryKeys = {
       ['user', 'calendar-events', 'saved', filters] as const,
     calendarEventsState: (ids: string[]) =>
       ['user', 'calendar-events-state', { ids: [...ids].sort() }] as const,
+    /** The current user's lineup and entry suggestions and their statuses. */
+    lineupSuggestions: () => ['user', 'lineup-suggestions'] as const,
+    /** Library lineups like the one being suggested (signed-in route). */
+    lineupMatches: (params: Record<string, unknown>) =>
+      ['user', 'lineup-matches', params] as const,
+    /** One of the user's contests as saved, for the Suggest preview. */
+    contestSnapshot: (contestId: string) =>
+      ['user', 'contest-snapshot', contestId] as const,
     reportsStateAll: () => ['user', 'reports-state'] as const,
     blockedUsers: () => ['user', 'blocked-users'] as const,
     reportsState: (targetType: string, ids: string[]) =>
@@ -115,6 +130,14 @@ export const queryKeys = {
     preferences: () => ['user', 'preferences'] as const,
     profileSummary: () => ['user', 'profile-summary'] as const,
     signInMethods: () => ['user', 'sign-in-methods'] as const,
+    /** "Your year" (`.scratch/your-year/spec.md`); an object so the copy persists. */
+    yourYear: (year: number) => ['user', 'your-year', { year }] as const,
+    yourYearYears: () => ['user', 'your-year-years'] as const,
+    /** Someone's public recap and years (not kept on the device). */
+    publicYourYear: (userId: string, year: number) =>
+      ['public-your-year', userId, year] as const,
+    publicYourYearYears: (userId: string) =>
+      ['public-your-year-years', userId] as const,
     // Add more user-specific queries here in the future:
     // savedEvents: () => ['user', 'saved-events'] as const,
   },
@@ -177,6 +200,11 @@ export const queryKeys = {
     }) => ['public', 'contests', filters] as const,
     designs: (filters: Record<string, unknown>) =>
       ['public', 'designs', filters] as const,
+    /** Community seasons (`GET /seasons/public`). */
+    seasons: (filters: Record<string, unknown> = {}) =>
+      ['public', 'seasons', filters] as const,
+    /** Someone's public season (a card, a `?season=` link). */
+    season: (id: string) => ['public', 'season', id] as const,
     /** Prefix for Community calendar events. */
     calendarEvents: () => ['public', 'calendar-events'] as const,
     calendarEventsList: (filters: Record<string, unknown>) =>
@@ -188,8 +216,19 @@ export const queryKeys = {
       ['public', 'calendar-events', 'row', params] as const,
     calendarMatches: (params: Record<string, unknown>) =>
       ['public', 'calendar-events', 'matches', params] as const,
+    /** Prefix for the national final library (official lineups and entries). */
+    lineups: () => ['public', 'lineups'] as const,
+    officialLineups: (params: { year: number; country?: string }) =>
+      ['public', 'lineups', 'official', params] as const,
+    officialLineupYears: () => ['public', 'lineups', 'years'] as const,
+    officialLineup: (id: string) => ['public', 'lineups', 'one', id] as const,
+    officialEntries: (year: number) =>
+      ['public', 'lineups', 'entries', year] as const,
     leaderboard: (year: number | 'global') =>
       ['public', 'leaderboard', year] as const,
+    /** Fans' numbers for an edition's entries (History's Fans vs reality). */
+    editionEntryStats: (type: string, year: number) =>
+      ['public', 'edition-entry-stats', type, year] as const,
     userContent: (
       userId: string,
       filters: {
@@ -209,10 +248,20 @@ export const queryKeys = {
   },
 
   // Moderation queue (admin only)
+  /** What lives on this device only (IndexedDB), never the account's. */
+  device: {
+    /** Seasons kept on this device (`src/seasons/seasonDevice.ts`). */
+    seasons: (openSeasonId: string | null) =>
+      ['device', 'seasons', openSeasonId] as const,
+  },
   moderation: {
     all: () => ['moderation'] as const,
     reports: (params: { status: 'open' | 'resolved'; page: number }) =>
       ['moderation', 'reports', params] as const,
+    lineupQueueAll: () => ['moderation', 'lineup-queue'] as const,
+    officialList: () => ['moderation', 'lineup-official'] as const,
+    lineupQueue: (kind: 'lineup' | 'entry') =>
+      ['moderation', 'lineup-queue', kind] as const,
   },
 
   // Errors queries (admin only)
@@ -252,17 +301,23 @@ export const getUserQueryKeyPrefixes = () => [
   queryKeys.user.themeGroups(),
   queryKeys.user.fonts(),
   queryKeys.user.contests(),
+  queryKeys.user.seasons(),
+  ['user', 'saved-seasons'] as const,
+  ['user', 'seasons-state'] as const,
   queryKeys.user.savedContests(),
   queryKeys.user.contestGroups(),
   queryKeys.user.designs(),
   queryKeys.user.savedDesigns(),
   queryKeys.user.calendarEvents(),
   ['user', 'calendar-events-state'] as const,
+  queryKeys.user.lineupSuggestions(),
   queryKeys.user.reportsStateAll(),
   queryKeys.user.blockedUsers(),
   queryKeys.user.preferences(),
   queryKeys.user.profileSummary(),
   queryKeys.user.signInMethods(),
+  ['user', 'your-year'] as const,
+  queryKeys.user.yourYearYears(),
   ['user', 'entry-stats'] as const,
   queryKeys.user.myLeaderboard(),
   queryKeys.follows.followingFeed({}),

@@ -1,10 +1,20 @@
 import { countedChannels } from './votes/votesData';
 
-import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { Country, EventStage } from '@/models';
-import type { StageVotes, Vote } from '@/state/scoreboard/types';
+import {
+  boardBallots,
+  BoardChannel,
+  boardPoints,
+} from '@/state/scoreboard/boardBallots';
+import type { StageVotes } from '@/state/scoreboard/types';
 
-export type TopPointsChannel = 'jury' | 'televote' | 'combined';
+export type TopPointsChannel = BoardChannel;
+
+// The board check lives with the scoreboard state; the stats re-export it.
+export { boardBallots, boardPoints };
+
+// Points can be decimals (custom points systems); sums drift.
+const EPSILON = 1e-6;
 
 /** One voter's top scores to one entry (twice when the system allows it). */
 export interface TopPointsGiver {
@@ -40,55 +50,6 @@ export interface TopPointsData {
   /** The top score every list with ballots shares, else null. */
   sharedTop: number | null;
 }
-
-// Points can be decimals (custom points systems); sums drift.
-const EPSILON = 1e-6;
-
-/** The entry's points in a channel as the board shows them. */
-export const boardPoints = (country: Country, channel: TopPointsChannel) => {
-  if (channel === 'televote') return country.televotePoints;
-  if (channel === 'jury') return country.juryPoints ?? country.points;
-
-  return country.points;
-};
-
-/**
- * A channel's ballots, when they're the board's: every entry's points on
- * them add up to its points on the board (as the tie-break reads them).
- * Null without ballots, without a single point, or when they differ (the
- * televote's points typed in by hand have no ballots behind them).
- */
-export const boardBallots = (
-  ranked: readonly Country[],
-  votes: Partial<StageVotes> | null | undefined,
-  channel: TopPointsChannel,
-): Record<string, Vote[]> | null => {
-  const ballots = votes?.[channel];
-
-  if (!ballots) return null;
-
-  const sums = new Map<string, number>();
-
-  Object.entries(ballots).forEach(([voter, list]) => {
-    list?.forEach(({ countryCode, points }) => {
-      if (!points || points <= 0 || countryCode === voter) return;
-      sums.set(
-        countryCode,
-        toFixedIfDecimalFloat((sums.get(countryCode) ?? 0) + points),
-      );
-    });
-  });
-
-  if (!sums.size) return null;
-
-  const onBoard = ranked.every(
-    (country) =>
-      Math.abs((sums.get(country.code) ?? 0) - boardPoints(country, channel)) <
-      EPSILON,
-  );
-
-  return onBoard ? ballots : null;
-};
 
 /**
  * Who got the stage's top score (a 12 in the usual system) and from whom,

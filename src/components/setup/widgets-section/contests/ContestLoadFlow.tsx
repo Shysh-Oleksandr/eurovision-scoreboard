@@ -22,6 +22,8 @@ import {
   LoadContestOptions,
 } from '@/helpers/contestSnapshot';
 import { toast } from '@/helpers/toast';
+import { leaveSeason, openSeasonById } from '@/seasons/seasonActions';
+import { isSeasonOpen } from '@/seasons/seasonStore';
 import { ContestLoadRequest, useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
@@ -60,6 +62,22 @@ const ContestLoadFlow: React.FC = () => {
       const { contest, snapshot } = request;
 
       try {
+        // A season's contest of the fan's opens in its season, where it was
+        // left; someone else's public season's opens on its own.
+        if (
+          mode === 'open' &&
+          contest.seasonId &&
+          String(contest.userId) === useAuthStore.getState().user?._id
+        ) {
+          await openSeasonById(contest.seasonId, contest._id);
+          useGeneralStore.getState().setIsContestsModalOpen(false);
+
+          return true;
+        }
+        // Any other contest leaves the open season, saved.
+        // (Copy parts keeps the open contest, season or not.)
+        if (mode === 'open' && isSeasonOpen()) await leaveSeason();
+
         if (options.theme) {
           await applyTheme(contest.themeId, contest.standardThemeId);
         }

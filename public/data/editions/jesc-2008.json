@@ -1,0 +1,51 @@
+{
+  "series": "jesc",
+  "year": 2008,
+  "host": "CY",
+  "city": "Limassol",
+  "arena": "Spyros Kyprianou Athletic Centre",
+  "date": "2008-11-22",
+  "entries": [
+    {"id":"2008-AM","code":"AM","artist":"Monica","song":"Im ergi hnchyune","languages":["hy"],"video":"HoXlKsYpP3s"},
+    {"id":"2008-BE","code":"BE","artist":"Oliver","song":"Shut Up","languages":["nl"],"video":"goLwuqbf3WI"},
+    {"id":"2008-BG","code":"BG","artist":"Krastyana Krasteva","song":"Edna mechta","languages":["bg"],"video":"VFNRT50niVk"},
+    {"id":"2008-BY","code":"BY","artist":"Dasha, Alina & Karina","song":"Serdtse Belarusi","languages":["ru"],"video":"feV2LmAZSe8"},
+    {"id":"2008-CY","code":"CY","artist":"Elena Mannouri & Charis Savva","song":"Gioupi gia!","languages":["el"],"video":"NLDWhFkfqVQ"},
+    {"id":"2008-GE","code":"GE","artist":"Bzikebi","song":"Bzz..","languages":[],"imaginaryLanguage":true,"video":"LMHcS_QdiIU"},
+    {"id":"2008-GR","code":"GR","artist":"Niki Yiannouchu","song":"Kapoia nychta","languages":["el"],"video":"J4o7w_GQaWI"},
+    {"id":"2008-LT","code":"LT","artist":"Eglė Jurgaitytė","song":"Laiminga diena","languages":["lt"],"video":"iqED7opJFgQ"},
+    {"id":"2008-MK","code":"MK","artist":"Bobi Andonov","song":"Prati mi SMS","languages":["mk"],"video":"iZ8p7_Mvh38"},
+    {"id":"2008-MT","code":"MT","artist":"Daniel Testa","song":"Junior Swing","languages":["en"],"video":"TB-aF3fRX-M"},
+    {"id":"2008-NL","code":"NL","artist":"Marissa","song":"1 dag","languages":["nl"],"video":"WTOgQH5LGNc"},
+    {"id":"2008-RO","code":"RO","artist":"Mădălina & Andrada","song":"Salvaţi Planeta","languages":["ro"],"video":"_5qk-tWefcE"},
+    {"id":"2008-RS","code":"RS","artist":"Maja Mazić","song":"Uvek kad u nebo pogledam","languages":["sr"],"video":"_Sktd1LGWl0"},
+    {"id":"2008-RU","code":"RU","artist":"Mihail Puntov","song":"Spit angel","languages":["ru"],"video":"i4wmnK7n3wE"},
+    {"id":"2008-UA","code":"UA","artist":"Viktoria Petryk","song":"Matrosy","languages":["uk"],"video":"Q4qM87SOMz4"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2008-11-22",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2008-RO","running":1,"place":9,"points":58},
+        {"id":"2008-AM","running":2,"place":8,"points":59},
+        {"id":"2008-BY","running":3,"place":6,"points":86},
+        {"id":"2008-RU","running":4,"place":7,"points":73},
+        {"id":"2008-GR","running":5,"place":14,"points":19},
+        {"id":"2008-GE","running":6,"place":1,"points":154},
+        {"id":"2008-BE","running":7,"place":11,"points":45},
+        {"id":"2008-BG","running":8,"place":15,"points":15},
+        {"id":"2008-RS","running":9,"place":12,"points":37},
+        {"id":"2008-MT","running":10,"place":4,"points":100},
+        {"id":"2008-NL","running":11,"place":13,"points":27},
+        {"id":"2008-UA","running":12,"place":2,"points":135},
+        {"id":"2008-LT","running":13,"place":3,"points":103},
+        {"id":"2008-MK","running":14,"place":5,"points":93},
+        {"id":"2008-CY","running":15,"place":10,"points":46}
+      ],
+      "ballots": {}
+    }
+  ]
+}

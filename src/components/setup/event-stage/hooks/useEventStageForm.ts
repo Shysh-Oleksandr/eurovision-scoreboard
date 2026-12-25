@@ -4,12 +4,13 @@ import { z } from 'zod';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { useCountriesStore } from '@/state/countriesStore';
 import {
   EventStage,
   QualifierTarget,
   StageVotingMode,
 } from '../../../../models';
+
+import { useCountriesStore } from '@/state/countriesStore';
 
 // Schema for qualifier target — amount is authoritative in amount-based mode; in rank-based
 // mode (both ranks set) amount is derived on save and the UI may use 0 until ranges are edited.
@@ -26,10 +27,12 @@ const qualifierTargetSchema = z
       data.maxRank != null &&
       data.minRank >= 1 &&
       data.maxRank >= data.minRank;
+
     if (rankComplete) {
       return;
     }
     const rankPartial = data.minRank != null || data.maxRank != null;
+
     if (rankPartial) {
       return;
     }
@@ -49,6 +52,7 @@ const eventStageSchema = z
     name: z.string().min(1, 'Name is required'),
     order: z.number().int(),
     votingMode: z.enum(Object.values(StageVotingMode)),
+    combineBy: z.enum(['points', 'ranks']).optional(),
     qualifiesTo: z.array(qualifierTargetSchema).optional(),
     eventsOrder: z.array(z.string()),
   })
@@ -115,6 +119,7 @@ const eventStageSchema = z
 
       // Check for gaps (non-consecutive ranges)
       let expectedMinRank = 1;
+
       for (const range of ranges) {
         if (range.minRank !== expectedMinRank) {
           return false; // Gap in ranges
@@ -141,6 +146,10 @@ export const stageFormFingerprint = (data: Partial<EventStageFormData>) =>
   JSON.stringify([
     data.name ?? '',
     data.votingMode ?? '',
+    // Only a combined stage's method counts; ranks is the default.
+    data.votingMode === StageVotingMode.COMBINED
+      ? data.combineBy ?? 'ranks'
+      : '',
     data.order ?? 0,
     data.eventsOrder ?? [],
     [...(data.qualifiesTo ?? [])]
@@ -180,6 +189,7 @@ export const useEventStageForm = ({
     const maxOrder = Math.max(
       ...configuredEventStages.map((s) => s.order ?? 0),
     );
+
     return (eventStageToEdit.order ?? 0) === maxOrder;
   }, [eventStageToEdit, configuredEventStages]);
 
@@ -191,6 +201,7 @@ export const useEventStageForm = ({
     const minOrder = Math.min(
       ...configuredEventStages.map((s) => s.order ?? 0),
     );
+
     return minOrder - 1;
   };
 
@@ -226,6 +237,7 @@ export const useEventStageForm = ({
         name: eventStageToEdit.name,
         order: eventStageToEdit.order ?? 0,
         votingMode: eventStageToEdit.votingMode,
+        combineBy: eventStageToEdit.combineBy ?? 'ranks',
         qualifiesTo: (eventStageToEdit.qualifiesTo as any) || [],
         eventsOrder: sortedStagesIds,
       };
@@ -272,6 +284,7 @@ export const useEventStageForm = ({
         if (target.minRank && target.maxRank) {
           return target.minRank >= 1 && target.maxRank >= target.minRank;
         }
+
         // For amount-based, check amount
         return target.amount > 0;
       })
@@ -283,6 +296,7 @@ export const useEventStageForm = ({
             amount: target.maxRank - target.minRank + 1,
           };
         }
+
         return target;
       });
 
@@ -292,6 +306,12 @@ export const useEventStageForm = ({
       order: data.order,
       qualifiesTo: validQualifiesTo,
       votingMode: data.votingMode,
+      // Stored only when it isn't the default (ranks added).
+      combineBy:
+        data.votingMode === StageVotingMode.COMBINED &&
+        data.combineBy === 'points'
+          ? ('points' as const)
+          : undefined,
     };
   };
 

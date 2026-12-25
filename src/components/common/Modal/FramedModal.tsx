@@ -32,7 +32,11 @@ const BAR_STEPS = [{ layout: 'row' }, { layout: 'foot' }] as const;
 const STACK_STEPS = [
   { layout: 'row', tabs: 'full' },
   { layout: 'stack', tabs: 'full' },
+  // Labels with a short form (`dp-frame-tab-short`) swap it in here.
+  { layout: 'stack', tabs: 'short' },
   { layout: 'stack', tabs: 'tight' },
+  // Never stubs: past the tightest step the tabs scroll sideways.
+  { layout: 'stack', tabs: 'scroll' },
 ] as const;
 const NO_TAB_STEPS = [{ layout: 'row' }] as const;
 

@@ -1,0 +1,54 @@
+{
+  "series": "esc",
+  "year": 1958,
+  "host": "NL",
+  "city": "Hilversum",
+  "arena": "AVRO Studios",
+  "date": "1958-03-12",
+  "entries": [
+    {"id":"1958-AT","code":"AT","artist":"Liane Augustin","song":"Die ganze Welt braucht Liebe","languages":["de"],"video":"5k8cGWdGL84"},
+    {"id":"1958-BE","code":"BE","artist":"Fud Leclerc","song":"Ma petite chatte","languages":["fr"],"video":"q2_oFjwiPa8"},
+    {"id":"1958-CH","code":"CH","artist":"Lys Assia","song":"Giorgio","languages":["de","it"],"video":"14Xn9nkB2f4"},
+    {"id":"1958-DE","code":"DE","artist":"Margot Hielscher","song":"Für zwei Groschen Musik","languages":["de"],"video":"A7tTpPcDjcc"},
+    {"id":"1958-DK","code":"DK","artist":"Raquel Rastenni","song":"Jeg rev et blad ud af min dagbog","languages":["da"],"video":"q30asQ45nyA"},
+    {"id":"1958-FR","code":"FR","artist":"André Claveau","song":"Dors mon amour","languages":["fr"],"video":"UVGYIdu3V8g"},
+    {"id":"1958-IT","code":"IT","artist":"Domenico Modugno","song":"Nel blu, dipinto di blu","languages":["it"],"video":"v2HKRAtUKNw"},
+    {"id":"1958-LU","code":"LU","artist":"Solange Berry","song":"Un grand amour","languages":["fr"],"video":"_1SsaR6Yii8"},
+    {"id":"1958-NL","code":"NL","artist":"Corry Brokken","song":"Heel de wereld","languages":["nl"],"video":"jbrqR2E8WUk"},
+    {"id":"1958-SE","code":"SE","artist":"Alice Babs","song":"Lilla stjärna","languages":["sv"],"video":"z486v131XwQ"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1958-03-12",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1958-IT","running":1,"place":3,"points":13},
+        {"id":"1958-NL","running":2,"place":9,"points":1},
+        {"id":"1958-FR","running":3,"place":1,"points":27},
+        {"id":"1958-LU","running":4,"place":9,"points":1},
+        {"id":"1958-SE","running":5,"place":4,"points":10},
+        {"id":"1958-DK","running":6,"place":8,"points":3},
+        {"id":"1958-BE","running":7,"place":5,"points":8},
+        {"id":"1958-DE","running":8,"place":7,"points":5},
+        {"id":"1958-AT","running":9,"place":5,"points":8},
+        {"id":"1958-CH","running":10,"place":2,"points":24}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"FR":7,"DE":1,"IT":1,"SE":1},
+          "BE": {"IT":4,"CH":2,"AT":1,"DE":1,"FR":1,"SE":1},
+          "CH": {"SE":3,"AT":2,"BE":1,"FR":1,"IT":1,"LU":1,"NL":1},
+          "DE": {"BE":5,"IT":4,"FR":1},
+          "DK": {"FR":9,"BE":1},
+          "FR": {"AT":3,"CH":3,"DE":2,"DK":1,"IT":1},
+          "IT": {"FR":6,"CH":4},
+          "LU": {"CH":5,"SE":3,"AT":1,"FR":1},
+          "NL": {"CH":6,"SE":2,"DK":1,"IT":1},
+          "SE": {"CH":4,"AT":1,"BE":1,"DE":1,"DK":1,"FR":1,"IT":1}
+        }
+      }
+    }
+  ]
+}

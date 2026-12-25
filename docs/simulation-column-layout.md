@@ -49,8 +49,8 @@ else uses them).
 SimulationColumnLayout          usePresentationLoop(), the Share shortcut
 ├─ SimHeader                    logo, stage + contest, minimal view, Setup, ⋯
 ├─ BoardStage                   Board (or FinalTelevoteReveal) + column count + zoom
-├─ VotingColumn | ResultsPanel  desktop ≥1024px, right of the board (.dp-sim-col)
-├─ VotingSheet                  phones/tablets <1024px, on BottomSheet (peek / open)
+├─ VotingColumn | ResultsPanel  desktop ≥1024px or a phone on its side (§8), right of the board (.dp-sim-col)
+├─ VotingSheet                  phones/tablets <1024px held upright, on BottomSheet (peek / open)
 └─ SimStripe                    the minimal view, floating
    Pick qualifiers (mode="qualifiers"): QualifierBoard in BoardStage,
    QualifiersColumn, QualifiersSheet, SimStripe's qualifiers branch (§7)
@@ -481,3 +481,64 @@ column sizing, sheet, stripe, minimal view, presenting) and swaps the parts:
 - **Split screen auto-open** (`qualification/useSplitScreenStep`): shared
   with the classic `PickQualifiersSimulation`; mounted once per layout. A
   presentation opens and resolves it itself (`usePresentationLoop`).
+
+## 8. Compact: a phone on its side
+
+A phone turned sideways (844 × 390 on an iPhone 13) was too short for the
+bottom sheet: the sheet took about 40% of the height and 5 of 15 rows showed.
+The same screen is what a TV shows when the phone is mirrored to it (AirPlay),
+so this layout is also the "TV" layout. Fans asked for both (2026-12-24).
+
+**When.** `useIsCompactLayout()` (`useSimLayout.ts`): landscape, at least
+560px wide, and under 500px tall, or under 640px tall on a touch screen
+(`pointer: coarse`, up to 1399px wide: a Pro Max at a smaller Display size).
+A mouse needs under 500px, so laptops with short browser windows keep the
+desktop layout. Portrait phones never get it.
+
+**What.** The desktop arrangement (`isDesktop` is true: board + column, the
+header row and its actions), with `compact` passed down:
+
+- **Board** (`BoardStage`): zoom-to-fit may go below 1 (down to
+  `COMPACT_MIN_ZOOM`, 0.4), fills the height whatever the line-up (no
+  `MIN_SCALE_ROWS`), and columns may be 290 board px
+  (`COMPACT_MIN_COLUMN_WIDTH`). A final's 13 rows fit 390px; a semi-final is
+  limited by the width instead. Bottom gap 10px plus `--safe-bottom`
+  (`useSafeAreaBottom`, a probe element: `#main` pads the home indicator but
+  the fit measures from the window's edge).
+- **Header**: one short line (17px title, 28px logo), `md` buttons; the
+  title row and the board start 8px from the top.
+- **Column** (`--sim-col-w: clamp(250px, 34vw, 320px)`): always the screen's
+  height under the header (`useColumnFit`'s `fill`), its content scrolling
+  inside when it needs more. `VotingColumn compact`: the sheet's `VoterLine`
+  instead of the window, the round's progress as `EdgeProgress` on its top
+  edge, the smaller voting hint, the jury strip or televote field (no
+  autofocus: it would raise the keyboard; `TelevoteEntry stacked` puts Vote
+  under the field, since one row cut the placeholder to "Enter poin…"),
+  `RandomSplitButton stretch` (the
+  one-tap Random, every scope on its chevron) instead of the three-button
+  group, Present pinned at the bottom. `ResultsPanel compact`: the sheet's
+  arrangement (winner line with the song, Stats and Share labelled under it)
+  in the column's panel. `QualifiersColumn compact`: the window at 2:1 and the
+  rest scrolling.
+- **⋯** opens the phone's sheet, not the desktop menu (it would run off the
+  short screen), in two columns (`QuickActionsSheet twoColumns`), padded
+  clear of the notch (`--safe-left/right`).
+- **Minimal view**: the desktop stripe, tighter (`SimStripe compact`: a 300px
+  middle slot, icon-only Present). On an iPhone SE (667px) the voter is just
+  the flag.
+- **The final reveal**, while it waits for the last points: the stripe
+  stands in for the column (`revealStripe`; no leave button, the header keeps
+  its actions), because beside the column the reveal was width-bound and
+  small. The ladder gets `fit.layout: 'compact'`: its height from the screen
+  as on phones, `u` allowed up to 1/560 of it (`COMPACT_U_PER_HEIGHT_MAX`,
+  not 1/1000) so a short ladder fills the ~300px panel, no side flags, no
+  motion blur. Once the bar runs the stripe steps aside as before, and the
+  results come back in the column.
+
+Turning the phone switches layouts live (the sheet unmounts, the column
+mounts), keeping the vote where it was.
+
+## Jurors and "All at once"
+
+A juror in the voter window, the sheet and the stripe is its picture or initials (`CrossfadeFlag`), and the caption counts jurors or voters (`useVoterInfo().voterKind`). On a stage whose jury announces all at once, the window shows the whole jury and the controls are one button, **Show the jury's points** (`JuryTogetherButton`). See `docs/jurors.md` §7 and §10.
+

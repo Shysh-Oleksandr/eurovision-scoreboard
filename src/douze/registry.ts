@@ -5,6 +5,7 @@ import {
   type DouzeThemeColorField,
   withDouzeOptions,
 } from './options';
+import { year2013Douze } from './specs/year2013';
 import { year2016Douze } from './specs/year2016';
 import { year2017Douze } from './specs/year2017';
 import { year2018Douze } from './specs/year2018';
@@ -23,6 +24,7 @@ import type {
 
 /** Douze modes played from a spec (the rest are the hand-written variants). */
 const SPECS: Partial<Record<DouzePointsAnimationMode, DouzeAnimationSpec>> = {
+  year2013: year2013Douze,
   year2016: year2016Douze,
   year2017: year2017Douze,
   year2018: year2018Douze,
@@ -185,15 +187,25 @@ export const getDouzeOptionsSupport = (
   };
 };
 
-/** The animation plays where the row is, and the row climbs afterwards. */
-export const doesDouzePlayBeforeMove = (
+/**
+ * The animation starts where the row is, as the 12 lands: the row climbs
+ * afterwards (`reorder: 'after'`) or mid-animation (`'during'`), so it
+ * doesn't wait for a teleporting board to move it first.
+ */
+export const doesDouzeStartBeforeMove = (
   mode: DouzePointsAnimationMode | undefined,
-) => getDouzeSpec(mode)?.reorder === 'after';
+) => {
+  const reorder = getDouzeSpec(mode)?.reorder;
+
+  return reorder === 'after' || reorder === 'during';
+};
 
 /**
  * How long the board waits after a 12 before it moves (ms): past the
  * animation for one that plays first (`reorder: 'after'`), the spec's
- * `moveAtMs` on a flipping board (the 2021 row flies raised), else 1000.
+ * `moveAtMs` on any board for one that moves the row mid-way (`'during'`:
+ * the 2013 row, hidden in its ice) and on a flipping board otherwise (the
+ * 2021 row flies raised), else 1000.
  */
 export const getDouzeMoveDelayMs = (
   mode: DouzePointsAnimationMode | undefined,
@@ -203,7 +215,10 @@ export const getDouzeMoveDelayMs = (
   const spec = getDouzeSpec(mode, options);
 
   if (spec?.reorder === 'after') return Math.round(spec.durationMs) + 150;
-  if (spec?.moveAtMs !== undefined && boardAnimationMode === 'flip') {
+  if (
+    spec?.moveAtMs !== undefined &&
+    (spec.reorder === 'during' || boardAnimationMode === 'flip')
+  ) {
     return Math.round(spec.moveAtMs);
   }
 

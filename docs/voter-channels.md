@@ -3,16 +3,24 @@
 A stage has **one ordered voter list** (`EventStage.votingCountries`). Each voter
 additionally has a *channel mode* saying which channel(s) it votes in:
 
-| Mode | Jury / combined ballot | Televote ballot |
-|---|---|---|
-| `both` (default) | yes | yes |
-| `jury` | yes | no |
-| `televote` | no | yes |
+| Mode | Jury ballot | Televote ballot | Combined stage |
+|---|---|---|---|
+| `both` (default) | yes | yes | its ballot comes from both halves |
+| `jury` | yes | no | its ballot is all jury |
+| `televote` | no | yes | its ballot is all televote |
+
+The modes apply in Jury and televote and in Combined (`modeUsesVoterChannels`).
+In Jury only and Televote only they are kept but paused. On a combined stage
+every voter gives one combined ballot, made from the halves it votes with (the
+2009–2015 fallback rule: San Marino voted jury only). The Rest of the World
+keeps its Televote default, so it gives an all-televote ballot, read last
+(`docs/combined-voting.md`).
 
 Overrides live in `EventStage.voterChannels?: Record<code, VoterChannelMode>`.
 Only non-default entries are stored; **absent = default**, where the default is
 `both` for everyone except the Rest of the World voter (`WW`), which defaults to
-`televote`. That default is exactly the legacy behaviour, so stages saved before
+`televote`, and a juror (`juror-n`), which is always `jury` and can't be
+changed (`hasFixedVoterChannel`, `docs/jurors.md`). That default is exactly the legacy behaviour, so stages saved before
 this feature load unchanged (no store/snapshot migration).
 
 Jury spokesperson order = list order filtered to jury-eligible voters. Televote
@@ -24,15 +32,18 @@ Every decision goes through this pure module; nothing else may hard-code `'WW'`:
 
 - `getVoterChannelMode(code, voterChannels)` — override ?? default.
 - `isVoterInChannel(code, channel, voterChannels)` — `channel` is
-  `'jury' | 'televote' | 'combined'`; the combined channel is one
-  spokesperson-style ballot per voter, so it needs jury eligibility.
+  `'jury' | 'televote' | 'combined'`; every voter is in the combined channel
+  (`isVoterInHalf` in `combinedBallot.ts` says which halves it gives).
 - `filterVotersByChannel(voters, channel | 'all', voterChannels)`.
 - `getStagePhaseChannel(stage)` — the channel the stage is voting in right now:
   `JURY_ONLY → jury`, `TELEVOTE_ONLY → televote`, `COMBINED → combined`,
   `JURY_AND_TELEVOTE → isJuryVoting ? jury : televote`.
 - `stageUsesChannel(votingMode, 'jury' | 'televote')` — does the mode have a
   phase reading that channel (save validation: each used channel needs ≥ 1
-  eligible voter).
+  eligible voter). A combined stage reads its combined ballots, so neither
+  half needs a voter: a stage of televote-only voters is fine.
+- `getEffectiveVoterChannels(stage)` — the overrides in Jury and televote and
+  Combined, `undefined` (the defaults) in the others.
 - `normalizeVoterChannels(voters, voterChannels)` — prune codes not in the list
   and drop default entries; `undefined` when nothing is left. Applied on save in
   `PostSetupModal.handleSave`.
@@ -48,11 +59,16 @@ getStageVotingCountries(stageId?, { fromScoreboard = true, channel })
   arguments and automatically walks jury-eligible voters during the jury phase.
 - Pass `channel: 'televote'` when aggregating televote ballots
   (`givePredefinedTelevotePoints`, `finishTelevoteVotingRandomly`,
-  `TelevoteInput`), `'jury'` for the jury-scale reveal, and `'all'` when handing
+  `TelevoteInput`), `'jury'` (or `'combined'` on a combined stage) for the
+  jury-scale reveal, and `'all'` when handing
   voters to the engine (`predefineVotesForStage`, the predefinition modal,
   spreadsheet import/export) — the engine filters per channel itself.
 - `fromScoreboard: false` reads `configuredEventStages` (setup) instead of the
   running `eventStages`.
+- On a combined stage's phase (`'combined'`), once the stage has combined
+  ballots, only voters with one are returned. A contest saved before every
+  voter gave a ballot (the Rest of the World on a combined stage) never stalls
+  on a voter without one, and "N of M voted" counts only voters with a ballot.
 
 The old `allowROTW` flag and the `!predefinedVotes[stage]?.televote` hatch are
 gone: predefinition now asks for `'all'` explicitly, and Rest of the World only
@@ -60,13 +76,15 @@ appears as a jury spokesperson when its mode is `both`.
 
 ## Engine
 
-`predefineStageVotes`, `buildCombinedBallotsFromJuryTelevote`,
+`predefineStageVotes`, `deriveCombined` (`combinedBallot.ts`),
 `generateVotesForTargets` / `computeChannelBudget` /
 `constructChannelTowardTargets` (Totals mode) and `generateRankConsistentVotes`
 (Rank mode) accept an optional trailing `voterChannels` and skip ineligible
 voters per channel. Save validation and preset application
 (`useVotingPredefinition.ts`, `presetMappers.ts`) use `isVoterInChannel` the
-same way, so a missing ballot for an ineligible voter never blocks Save.
+same way, so a missing ballot for an ineligible voter never blocks Save. On a
+combined stage a voter gives a half when it is in both the combined channel
+and that half's (`isVoterInHalf`, `docs/combined-voting.md`).
 
 ## Persistence
 

@@ -1,0 +1,72 @@
+{
+  "series": "esc",
+  "year": 1962,
+  "host": "LU",
+  "city": "Luxembourg",
+  "arena": "Grand Auditorium de RTL, Villa Louvigny",
+  "date": "1962-03-18",
+  "entries": [
+    {"id":"1962-AT","code":"AT","artist":"Eleonore Schwarz","song":"Nur in der Wiener Luft","languages":["de"],"video":"1cRmfgPeK40"},
+    {"id":"1962-BE","code":"BE","artist":"Fud Leclerc","song":"Ton nom","languages":["fr"],"video":"2we37pZJQnA"},
+    {"id":"1962-CH","code":"CH","artist":"Jean Philippe","song":"Le Retour","languages":["fr"],"video":"UMCltpzNK64"},
+    {"id":"1962-DE","code":"DE","artist":"Conny Froboess","song":"Zwei kleine Italiener","languages":["de"],"video":"0WbQwg7SyMU"},
+    {"id":"1962-DK","code":"DK","artist":"Ellen Winther","song":"Vuggevise","languages":["da"],"video":"fdEXLuIFSrA"},
+    {"id":"1962-ES","code":"ES","artist":"Victor Balaguer","song":"Llámame","languages":["es"],"video":"1bqOFeTvXmA"},
+    {"id":"1962-FI","code":"FI","artist":"Marion Rung","song":"Tipi-tii","languages":["fi"],"video":"yj7nnOq26cQ"},
+    {"id":"1962-FR","code":"FR","artist":"Isabelle Aubret","song":"Un premier amour","languages":["fr"],"video":"JmMrx3QUYOM"},
+    {"id":"1962-GB","code":"GB","artist":"Ronnie Carroll","song":"Ring-A-Ding Girl","languages":["en"],"video":"ABJgaFnCn40"},
+    {"id":"1962-IT","code":"IT","artist":"Claudio Villa","song":"Addio, addio","languages":["it"],"video":"npD6wev8Dtw"},
+    {"id":"1962-LU","code":"LU","artist":"Camillo Felgen","song":"Petit bonhomme","languages":["fr"],"video":"iPyam2tNeRg"},
+    {"id":"1962-MC","code":"MC","artist":"François Deguelt","song":"Dis rien","languages":["fr"],"video":"Qeyse4ot0h0"},
+    {"id":"1962-NL","code":"NL","artist":"De Spelbrekers","song":"Katinka","languages":["nl"],"video":"67q3XNXcZ4g"},
+    {"id":"1962-NO","code":"NO","artist":"Inger Jacobsen","song":"Kom sol, kom regn","languages":["no"],"video":"58QSyaUc6Ms"},
+    {"id":"1962-SE","code":"SE","artist":"Inger Berggren","song":"Sol och vår","languages":["sv"],"video":"wSPeU0pqNLA"},
+    {"id":"1962-YU","code":"YU","artist":"Lola Novaković","song":"Ne pali svetla u sumrak","languages":["sr"],"video":"EPUMlv8TbKI"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1962-03-18",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1962-FI","running":1,"place":7,"points":4},
+        {"id":"1962-BE","running":2,"place":13,"points":0},
+        {"id":"1962-ES","running":3,"place":13,"points":0},
+        {"id":"1962-AT","running":4,"place":13,"points":0},
+        {"id":"1962-DK","running":5,"place":10,"points":2},
+        {"id":"1962-SE","running":6,"place":7,"points":4},
+        {"id":"1962-DE","running":7,"place":6,"points":9},
+        {"id":"1962-NL","running":8,"place":13,"points":0},
+        {"id":"1962-FR","running":9,"place":1,"points":26},
+        {"id":"1962-NO","running":10,"place":10,"points":2},
+        {"id":"1962-CH","running":11,"place":10,"points":2},
+        {"id":"1962-YU","running":12,"place":4,"points":10},
+        {"id":"1962-GB","running":13,"place":4,"points":10},
+        {"id":"1962-LU","running":14,"place":3,"points":11},
+        {"id":"1962-IT","running":15,"place":9,"points":3},
+        {"id":"1962-MC","running":16,"place":2,"points":13}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"MC":3,"FR":2,"LU":1},
+          "BE": {"LU":3,"FR":2,"YU":1},
+          "CH": {"FR":3,"GB":2,"LU":1},
+          "DE": {"FR":3,"CH":2,"MC":1},
+          "DK": {"SE":3,"GB":2,"DE":1},
+          "ES": {"LU":3,"FR":2,"GB":1},
+          "FI": {"GB":3,"DE":2,"YU":1},
+          "FR": {"YU":3,"NO":2,"MC":1},
+          "GB": {"FI":3,"DE":2,"FR":1},
+          "IT": {"YU":3,"FR":2,"DK":1},
+          "LU": {"MC":3,"IT":2,"FR":1},
+          "MC": {"LU":3,"DE":2,"FR":1},
+          "NL": {"MC":3,"DE":2,"SE":1},
+          "NO": {"FR":3,"MC":2,"FI":1},
+          "SE": {"FR":3,"YU":2,"DK":1},
+          "YU": {"FR":3,"GB":2,"IT":1}
+        }
+      }
+    }
+  ]
+}

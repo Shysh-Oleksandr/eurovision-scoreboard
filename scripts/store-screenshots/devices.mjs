@@ -49,7 +49,10 @@ export const DEVICES = {
     canvas: { width: 414, height: 736 },
     scale: 3,
     viewport: { width: 414, height: 736 },
-    insets: { top: 24, bottom: 24 },
+    // Phones with a camera hole have a status bar about twice the plain 24dp
+    // one; the hole, the time and the icons share its middle line.
+    insets: { top: 46, bottom: 24 },
+    statusBarPadding: 30,
     chrome: 'android',
     handle: { width: 108, height: 4, bottom: 10 },
     frame: { screen: 350, top: 176, bezel: 8, radius: 34, camera: 'punch' },
@@ -63,7 +66,8 @@ export const DEVICES = {
     canvas: { width: 1280, height: 720 },
     scale: 2,
     viewport: { width: 1280, height: 720 },
-    insets: { top: 24, bottom: 24 },
+    insets: { top: 32, bottom: 24 },
+    statusBarPadding: 26,
     chrome: 'android',
     handle: { width: 108, height: 4, bottom: 10 },
     frame: { screen: 880, top: 150, bezel: 14, radius: 22, camera: 'dot' },

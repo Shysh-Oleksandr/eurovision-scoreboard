@@ -11,7 +11,7 @@ import {
 } from './legal/LegalPage';
 
 const TermsOfUse = () => (
-  <LegalPage title="Terms of Use" updated="October 10, 2026">
+  <LegalPage title="Terms of Use" updated="December 21, 2026">
     <p>
       These terms are an agreement between you and the developer of DouzePoints
       (&quot;we&quot;, &quot;us&quot;) about using the website at{' '}
@@ -67,8 +67,8 @@ const TermsOfUse = () => (
     <H2>3. Your content</H2>
     <List>
       <li>
-        You keep ownership of the contests, themes, designs, fonts, images,
-        sounds and other content you create or upload (&quot;your
+        You keep ownership of the contests, seasons, themes, designs, fonts,
+        images, sounds and other content you create or upload (&quot;your
         content&quot;).
       </li>
       <li>
@@ -80,6 +80,14 @@ const TermsOfUse = () => (
         a design from yours or adding your font to their library). The licence
         ends when you delete the content or your account, except for copies
         other users have already made.
+      </li>
+      <li>
+        You can suggest a contest of yours as a real show&apos;s lineup, or a
+        country&apos;s real entry, for the national final library. If we choose
+        it, a copy of its entries, stages and voters (never your votes) becomes
+        the official lineup or entry, credited to you, and other users can start
+        their own contests from it. That copy stays after you delete the contest
+        or your account; ask us and we remove your name from it.
       </li>
       <li>
         You must have the rights to everything you upload. Fonts in particular
@@ -130,9 +138,9 @@ const TermsOfUse = () => (
     <H2>5. Reporting, blocking and moderation</H2>
     <List>
       <li>
-        <Strong>Report</Strong> any theme, contest, design, font or user from
-        the &quot;…&quot; menu on its card or profile. Reports are reviewed by
-        the DouzePoints team.
+        <Strong>Report</Strong> any theme, contest, season, design, font or user
+        from the &quot;…&quot; menu on its card or profile. Reports are reviewed
+        by the DouzePoints team.
       </li>
       <li>
         <Strong>Block</Strong> a user from the &quot;…&quot; menu on their

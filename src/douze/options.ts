@@ -245,6 +245,18 @@ const atSpeed = (layer: DouzeLayer, speed: number): DouzeLayer => {
     };
   }
 
+  if (layer.kind === 'canvas' && layer.painter.type === 'iceShards') {
+    return {
+      ...layer,
+      keyframes,
+      // The ice shimmers in step with the rest.
+      painter: {
+        ...layer.painter,
+        shimmerMs: layer.painter.shimmerMs / speed,
+      },
+    };
+  }
+
   return { ...layer, keyframes };
 };
 

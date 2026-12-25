@@ -89,16 +89,31 @@ describe.each(DOUZE_SPEC_MODES)('the %s spec', (mode) => {
     }
   });
 
-  it('moves a flipping board mid-animation only when it plays first', () => {
-    if (spec.moveAtMs === undefined) return;
+  it('moves the board mid-animation only when it plays first', () => {
+    if (spec.moveAtMs === undefined) {
+      // A row hidden mid-way needs the board to move it then.
+      expect(spec.reorder).not.toBe('during');
+
+      return;
+    }
 
     // `after` specs make the board wait for the end anyway.
-    expect(spec.reorder).toBe('before');
+    expect(spec.reorder).not.toBe('after');
     expect(spec.moveAtMs).toBeGreaterThan(0);
     expect(spec.moveAtMs).toBeLessThan(spec.durationMs);
     expect(getDouzeMoveDelayMs(mode, null, 'flip')).toBe(spec.moveAtMs);
-    // A teleporting board moves first and the animation plays at the new place.
-    expect(getDouzeMoveDelayMs(mode, null, 'teleport')).toBe(1000);
+    // With `before`, a teleporting board moves first and the animation
+    // plays at the new place; with `during`, it moves the hidden row too.
+    expect(getDouzeMoveDelayMs(mode, null, 'teleport')).toBe(
+      spec.reorder === 'during' ? spec.moveAtMs : 1000,
+    );
+  });
+
+  it('plays its moving and staying layers only on a row that moves', () => {
+    const tagged = spec.layers.filter((layer) => layer.when);
+
+    // Only an animation that moves the row mid-way can tell the cases apart.
+    if (tagged.length > 0) expect(spec.reorder).toBe('during');
   });
 
   it('draws slabs around a part layer of its own', () => {

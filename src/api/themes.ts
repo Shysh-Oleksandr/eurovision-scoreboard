@@ -33,6 +33,8 @@ export type CreateThemeInput = {
   shadeValue?: number;
   overrides?: Record<string, string>;
   backgroundImageUrl?: string;
+  /** Image for portrait screens (https link); uploads go through `useUploadThemeBackgroundMutation` with `variant: 'portrait'`. */
+  backgroundImagePortraitUrl?: string;
   /** https link to a video file; uploads go through `useUploadThemeBackgroundVideoMutation`. */
   backgroundVideoUrl?: string;
   isPublic?: boolean;
@@ -67,6 +69,8 @@ export type UpdateThemeInput = {
   shadeValue?: number;
   overrides?: Record<string, string>;
   backgroundImageUrl?: string;
+  /** '' removes the portrait image (and releases an uploaded file). */
+  backgroundImagePortraitUrl?: string;
   /** '' removes the video (and releases an uploaded file). */
   backgroundVideoUrl?: string;
   isPublic?: boolean;
@@ -428,12 +432,22 @@ export function useUploadThemeBackgroundMutation() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, file }: { id: string; file: File }) => {
+    mutationFn: async ({
+      id,
+      file,
+      variant,
+    }: {
+      id: string;
+      file: File;
+      /** The image for portrait screens instead of the main one. */
+      variant?: 'portrait';
+    }) => {
       const formData = new FormData();
 
       formData.append('file', file);
       const { data } = await api.post(`/themes/${id}/background`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
+        params: variant ? { variant } : undefined,
       });
 
       return data as CustomTheme;

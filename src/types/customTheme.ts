@@ -39,6 +39,12 @@ export interface CustomTheme {
   backgroundImageUrl?: string;
   backgroundImageKey?: string;
   /**
+   * Optional image for portrait screens (phones, tablets held upright); the
+   * main image shows elsewhere and in share images. `src/theme/portraitBackground.ts`.
+   */
+  backgroundImagePortraitUrl?: string;
+  backgroundImagePortraitKey?: string;
+  /**
    * Silent looping video behind the simulation (docs/background-video.md):
    * an uploaded R2 file (`backgroundVideoKey` set) or an https link. The
    * background image is its still.

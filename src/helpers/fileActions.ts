@@ -165,3 +165,33 @@ export async function shareText(text: string): Promise<ShareLinkResult> {
 
   return 'unsupported';
 }
+
+/**
+ * Copies text, in the apps too: a WebView may not offer the clipboard API,
+ * and a clipboard plugin would need a store build. Call it from a tap.
+ */
+export async function copyText(text: string): Promise<void> {
+  if (navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(text);
+
+      return;
+    } catch {
+      // Refused (a WebView without the permission): the old way.
+    }
+  }
+
+  const field = document.createElement('textarea');
+
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.appendChild(field);
+  field.select();
+
+  const copied = document.execCommand('copy');
+
+  field.remove();
+  if (!copied) throw new Error('Copy was refused');
+}

@@ -1,0 +1,78 @@
+{
+  "series": "esc",
+  "year": 1982,
+  "host": "GB",
+  "city": "Harrogate",
+  "arena": "Harrogate Conference Centre",
+  "date": "1982-04-24",
+  "entries": [
+    {"id":"1982-AT","code":"AT","artist":"Mess","song":"Sonntag","languages":["de"],"video":"VcdgXIyWZMc"},
+    {"id":"1982-BE","code":"BE","artist":"Stella","song":"Si tu aimes ma musique","languages":["fr"],"video":"KytpIajLsZc"},
+    {"id":"1982-CH","code":"CH","artist":"Arlette Zola","song":"Amour on t'aime","languages":["fr"],"video":"1NZzdHi_K7o"},
+    {"id":"1982-CY","code":"CY","artist":"Anna Vissi","song":"Mono i agapi","languages":["el"],"video":"D1mOu8-6vVA"},
+    {"id":"1982-DE","code":"DE","artist":"Nicole","song":"Ein bißchen Frieden","languages":["de"],"video":"hp_b-095yPc"},
+    {"id":"1982-DK","code":"DK","artist":"Brixx","song":"Video video","languages":["da"],"video":"5SWSEKDBCGI"},
+    {"id":"1982-ES","code":"ES","artist":"Lucía","song":"Él","languages":["es"],"video":"DYxaX8Jv7jA"},
+    {"id":"1982-FI","code":"FI","artist":"Kojo","song":"Nuku pommiin","languages":["fi"],"video":"MmpyXSXZcAA"},
+    {"id":"1982-GB","code":"GB","artist":"Bardo","song":"One Step Further","languages":["en"],"video":"AFYZy-8sMJI"},
+    {"id":"1982-IE","code":"IE","artist":"The Duskeys","song":"Here Today, Gone Tomorrow","languages":["en"],"video":"Ms_aDsasL4Y"},
+    {"id":"1982-IL","code":"IL","artist":"Avi Toledano","song":"Hora","languages":["he"],"video":"pk2qwxC4Cdk"},
+    {"id":"1982-LU","code":"LU","artist":"Svetlana","song":"Cours après le temps","languages":["fr"],"video":"vQPdRhIwx_w"},
+    {"id":"1982-NL","code":"NL","artist":"Bill van Dijk","song":"Jij en ik","languages":["nl"],"video":"ByECf_srTQM"},
+    {"id":"1982-NO","code":"NO","artist":"Jahn Teigen & Anita Skorgan","song":"Adieu","languages":["no"],"video":"AN8ZuJh1fY4"},
+    {"id":"1982-PT","code":"PT","artist":"Doce","song":"Bem bom","languages":["pt"],"video":"RrJp8DwI5s4"},
+    {"id":"1982-SE","code":"SE","artist":"Chips","song":"Dag efter dag","languages":["sv"],"video":"SWrHV-r5adQ"},
+    {"id":"1982-TR","code":"TR","artist":"Neco","song":"Hani?","languages":["tr"],"video":"sU67JnNuqSA"},
+    {"id":"1982-YU","code":"YU","artist":"Aska","song":"Halo, halo","languages":["sr"],"video":"uR8jtnWlN_8"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1982-04-24",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1982-PT","running":1,"place":13,"points":32},
+        {"id":"1982-LU","running":2,"place":6,"points":78},
+        {"id":"1982-NO","running":3,"place":12,"points":40},
+        {"id":"1982-GB","running":4,"place":7,"points":76},
+        {"id":"1982-TR","running":5,"place":15,"points":20},
+        {"id":"1982-FI","running":6,"place":18,"points":0},
+        {"id":"1982-CH","running":7,"place":3,"points":97},
+        {"id":"1982-CY","running":8,"place":5,"points":85},
+        {"id":"1982-SE","running":9,"place":8,"points":67},
+        {"id":"1982-AT","running":10,"place":9,"points":57},
+        {"id":"1982-BE","running":11,"place":4,"points":96},
+        {"id":"1982-ES","running":12,"place":10,"points":52},
+        {"id":"1982-DK","running":13,"place":17,"points":5},
+        {"id":"1982-YU","running":14,"place":14,"points":21},
+        {"id":"1982-IL","running":15,"place":2,"points":100},
+        {"id":"1982-NL","running":16,"place":16,"points":8},
+        {"id":"1982-IE","running":17,"place":11,"points":49},
+        {"id":"1982-DE","running":18,"place":1,"points":161}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"GB":12,"CH":10,"SE":8,"IL":7,"NO":6,"CY":5,"BE":4,"TR":3,"LU":2,"DE":1},
+          "BE": {"CH":12,"DE":10,"LU":8,"IL":7,"AT":6,"SE":5,"ES":4,"CY":3,"NO":2,"YU":1},
+          "CH": {"DE":12,"IL":10,"CY":8,"ES":7,"IE":6,"GB":5,"SE":4,"TR":3,"BE":2,"PT":1},
+          "CY": {"DE":12,"ES":10,"BE":8,"AT":7,"CH":6,"IE":5,"NO":4,"GB":3,"IL":2,"YU":1},
+          "DE": {"IL":12,"NO":10,"LU":8,"ES":7,"CY":6,"NL":5,"BE":4,"IE":3,"SE":2,"GB":1},
+          "DK": {"DE":12,"BE":10,"SE":8,"CH":7,"AT":6,"IE":5,"LU":4,"YU":3,"GB":2,"IL":1},
+          "ES": {"DE":12,"BE":10,"AT":8,"CY":7,"IL":6,"LU":5,"SE":4,"IE":3,"NO":2,"GB":1},
+          "FI": {"IL":12,"DE":10,"CY":8,"LU":7,"ES":6,"BE":5,"GB":4,"SE":3,"PT":2,"TR":1},
+          "GB": {"CH":12,"AT":10,"DE":8,"IE":7,"LU":6,"SE":5,"PT":4,"CY":3,"BE":2,"IL":1},
+          "IE": {"DE":12,"LU":10,"CH":8,"GB":7,"NO":6,"AT":5,"BE":4,"SE":3,"PT":2,"DK":1},
+          "IL": {"DE":12,"CH":10,"ES":8,"CY":7,"BE":6,"LU":5,"AT":4,"IE":3,"GB":2,"PT":1},
+          "LU": {"GB":12,"IL":10,"TR":8,"PT":7,"NO":6,"BE":5,"CY":4,"SE":3,"CH":2,"ES":1},
+          "NL": {"CY":12,"CH":10,"IL":8,"LU":7,"DE":6,"SE":5,"PT":4,"BE":3,"TR":2,"GB":1},
+          "NO": {"CY":12,"DE":10,"SE":8,"LU":7,"GB":6,"BE":5,"CH":4,"TR":3,"IE":2,"IL":1},
+          "PT": {"DE":12,"IL":10,"BE":8,"SE":7,"LU":6,"CY":5,"GB":4,"DK":3,"CH":2,"IE":1},
+          "SE": {"YU":12,"IL":10,"DE":8,"BE":7,"PT":6,"IE":5,"NO":4,"NL":3,"CH":2,"DK":1},
+          "TR": {"DE":12,"GB":10,"ES":8,"AT":7,"BE":6,"PT":5,"YU":4,"LU":3,"CH":2,"IE":1},
+          "YU": {"DE":12,"CH":10,"IE":8,"BE":7,"GB":6,"CY":5,"AT":4,"IL":3,"SE":2,"ES":1}
+        }
+      }
+    }
+  ]
+}

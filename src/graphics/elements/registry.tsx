@@ -11,11 +11,14 @@ import BrandingElement from './BrandingElement';
 import DrawElement from './DrawElement';
 import FlagElement from './FlagElement';
 import ImageElement from './ImageElement';
+import MeetingsElement from './MeetingsElement';
 import ParticipantsElement from './ParticipantsElement';
+import RecordListElement from './RecordListElement';
 import ScoreboardElement from './ScoreboardElement';
 import ShapeElement from './ShapeElement';
 import StatsElement from './StatsElement';
 import TextElement from './TextElement';
+import YearStripElement from './YearStripElement';
 
 /**
  * Element registry: one renderer per element type. Renderers get only their
@@ -139,6 +142,12 @@ export const ElementView: React.FC<{ el: DesignElement }> = ({ el }) => {
       return <DrawElement el={el} />;
     case 'participants':
       return <ParticipantsElement el={el} />;
+    case 'yearStrip':
+      return <YearStripElement el={el} />;
+    case 'meetings':
+      return <MeetingsElement el={el} />;
+    case 'recordList':
+      return <RecordListElement el={el} />;
     case 'stack':
       return <StackElement el={el} />;
     default:

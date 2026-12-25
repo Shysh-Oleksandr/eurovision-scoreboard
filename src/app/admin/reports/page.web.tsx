@@ -25,6 +25,8 @@ const TYPE_LABELS: Record<ReportTargetType, string> = {
   font: 'Font',
   profile: 'User',
   event: 'Calendar event',
+  season: 'Season',
+  'year-recap': 'Year recap',
 };
 
 /** Share-link query key per type; fonts have no page of their own. */
@@ -34,6 +36,7 @@ const LINK_PARAM: Partial<Record<ReportTargetType, string>> = {
   design: 'design',
   profile: 'profile',
   event: 'event',
+  season: 'season',
 };
 
 const formatDate = (iso?: string) =>
@@ -88,12 +91,20 @@ function AdminReportsPage() {
       title:
         item.targetType === 'profile'
           ? `Delete the account ${userLabel(item.owner)}?`
+          : item.targetType === 'year-recap'
+          ? `Make “${item.target?.name ?? item.targetId}” of ${userLabel(
+              item.owner,
+            )} private?`
           : `Remove ${TYPE_LABELS[item.targetType].toLowerCase()} “${
               item.target?.name ?? item.targetId
             }”?`,
       description:
         item.targetType === 'profile'
           ? 'Deletes the account and everything it owns. This cannot be undone.'
+          : item.targetType === 'season'
+          ? 'Deletes the season with all its contests, and closes its reports.'
+          : item.targetType === 'year-recap'
+          ? 'Makes the recap private and drops its AI text. The owner can show it again, with template text only. Closes its reports.'
           : 'Deletes the item and its uploads, and closes its reports.',
       onConfirm: () => run(remove.mutateAsync(item), 'Removed'),
     });
@@ -269,6 +280,8 @@ function AdminReportsPage() {
                         >
                           {item.targetType === 'profile'
                             ? 'Delete account'
+                            : item.targetType === 'year-recap'
+                            ? 'Make private, drop AI text'
                             : 'Remove content'}
                         </Button>
                         {item.targetType !== 'profile' && item.owner && (

@@ -12,7 +12,6 @@ import {
   Rows3,
   Share2,
   Table2,
-  ThumbsUp,
   Trash2,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -57,6 +56,39 @@ import '@/graphics/editor/editor.css';
  */
 
 const designLink = (id: string) => buildShareUrl({ design: id });
+
+/**
+ * The "12" mark of the douze points button: the number in a small box, like
+ * a points box on the board. Filled with the accent once given.
+ */
+export const TwelvePointsMark: React.FC<{ on?: boolean; pop?: boolean }> = ({
+  on,
+  pop,
+}) => (
+  <span
+    className={`gfx-12${on ? ' is-on' : ''}${pop ? ' is-pop' : ''}`}
+    aria-hidden="true"
+  >
+    12
+  </span>
+);
+
+/**
+ * A design's reactions as one plain line ("34 gave 12 points, 9 saved,
+ * 21 used it"), zeros left out; empty when nobody reacted yet.
+ */
+export const useDesignStatsLine = () => {
+  const t = useTranslations('graphics.gallery.stats');
+
+  return (counts: { likes: number; saves: number; used: number }) =>
+    [
+      counts.likes > 0 ? t('twelve', { count: counts.likes }) : null,
+      counts.saves > 0 ? t('saves', { count: counts.saves }) : null,
+      counts.used > 0 ? t('used', { count: counts.used }) : null,
+    ]
+      .filter(Boolean)
+      .join(', ');
+};
 
 export const CommunityCard: React.FC<{
   record: CloudDesign;
@@ -231,6 +263,11 @@ export const CommunityCard: React.FC<{
               {t('public')}
             </span>
           ) : null}
+          {(record.duplicatesCount ?? 0) > 0 && (
+            <span className="gfx-gused">
+              {t('stats.used', { count: record.duplicatesCount ?? 0 })}
+            </span>
+          )}
         </div>
         <div className="gfx-gby">
           <UserInfo user={record.creator} size="sm" />
@@ -265,21 +302,25 @@ export const CommunityCard: React.FC<{
           </Button>
           <button
             type="button"
-            className={`gfx-cnt${liked ? ' is-on' : ''}`}
+            className={`gfx-cnt gfx-cnt--12${liked ? ' is-on' : ''}`}
             aria-pressed={liked}
-            aria-label={`${t('like')} · ${record.likes}`}
-            title={t('like')}
+            aria-label={`${t('twelve.give')}, ${t('stats.twelve', {
+              count: record.likes,
+            })}`}
+            title={liked ? t('twelve.given') : t('twelve.give')}
             disabled={mine}
             onClick={onLike}
           >
-            <ThumbsUp className="size-4" />
+            <TwelvePointsMark on={liked} />
             <span>{record.likes}</span>
           </button>
           <button
             type="button"
             className={`gfx-cnt${saved ? ' is-on' : ''}`}
             aria-pressed={saved}
-            aria-label={`${t('save')} · ${record.saves}`}
+            aria-label={`${t('save')}, ${t('stats.saves', {
+              count: record.saves,
+            })}`}
             title={t('save')}
             disabled={mine}
             onClick={onSave}
@@ -315,22 +356,29 @@ export const useCommunityActions = () => {
   };
 
   return {
+    /** Gives or takes back 12 points; resolves the new count, or nothing. */
     like: async (id: string) => {
-      if (!guard()) return;
+      if (!guard()) return undefined;
       try {
-        await toggleLike(id);
+        return await toggleLike(id);
       } catch (err: any) {
         toast.error(err?.response?.data?.message || t('toast.failed'));
+
+        return undefined;
       }
     },
     save: async (id: string) => {
-      if (!guard()) return;
+      if (!guard()) return undefined;
       try {
         const res = await toggleSave(id);
 
         toast.success(res.saved ? t('toast.saved') : t('toast.unsaved'));
+
+        return res;
       } catch (err: any) {
         toast.error(err?.response?.data?.message || t('toast.failed'));
+
+        return undefined;
       }
     },
     toggleVisibility: async (record: CloudDesign) => {
@@ -343,8 +391,12 @@ export const useCommunityActions = () => {
         toast.success(
           updated.isPublic ? t('toast.madePublic') : t('toast.madePrivate'),
         );
+
+        return updated;
       } catch (err: any) {
         toast.error(err?.response?.data?.message || t('toast.failed'));
+
+        return undefined;
       }
     },
     unpublish: (record: CloudDesign) =>

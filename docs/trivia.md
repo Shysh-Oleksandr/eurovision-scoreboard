@@ -2,7 +2,9 @@
 
 Eurovision trivia made from the data, never written by hand: **Guess the entry**, a daily puzzle with a streak, and later the **Quiz**, rounds of generated questions. The plan, the decisions and the phases are in `.scratch/trivia/spec.md`; the approved look is `.impeccable/mocks/trivia.html`.
 
-Built: the data, the daily puzzle's engine and schedule, the screens and the account sync (§7–8). The Quiz is the second release.
+History (`docs/history.md`) shows the same editions to browse, from its own import; Trivia's finished boards and Road puzzles link to it ("See in History").
+
+Built: the data, the daily puzzle's engine and schedule, the screens and the account sync (§7–8), the year boards (§9), the road (§10) and the Quiz (§11).
 
 ## 1. What it may use
 
@@ -161,7 +163,7 @@ Privacy: the results are new account data. The privacy policy and `docs/store-su
 ## 8. The screens (`src/trivia/components/`, mock `.impeccable/mocks/trivia.html`, rules in DESIGN.md "Trivia")
 
 - **`TriviaCard`**: in the Calendar row after the Calendar tile (alone when the calendar row is switched off). States from `useDailyCardState`: nothing done today (12 to win, or "Keep your N days going" with a streak), some done ("1 of 3 done", today's points so far), all three done (the total in the douze colours, the streak; once the road is started, "Road: 27 of 1,185" instead, and the card opens the road), before the start (days to go). It loads only `daily.json` (13 KB); `TriviaHost` loads the modal and the 365 KB data on the first opening.
-- **`DailyModal`** (`FramedModal`, full screen on phones), with three tabs: **Today** (the daily puzzles), **Road** (§10) and **Years** (§9). A puzzle is `PuzzlePlay` (shared by the daily and the road): the board of guesses on top and the sheet under it (the left column from `2cols`). `useDailyPuzzle` loads the data and schedule, takes the player's local day (`useDailyDay`: rolls over at midnight, and when the page returns to the foreground) and plays it with `dailyGameState`.
+- **`DailyModal`** (`FramedModal`, full screen on phones), titled **Trivia** (`trivia.frameTitle`; the card keeps saying Guess the entry), with four tabs: **Today** (the daily puzzles), **Road** (§10), **Years** (§9) and **Quiz** (§11). How it works and Your stats (the daily's) hide on the Quiz tab. A puzzle is `PuzzlePlay` (shared by the daily and the road): the board of guesses on top and the sheet under it (the left column from `2cols`). `useDailyPuzzle` loads the data and schedule, takes the player's local day (`useDailyDay`: rolls over at midnight, and when the page returns to the foreground) and plays it with `dailyGameState`.
   - `DailyBoard` + `GuessMarks`: guesses as `TriviaRow`s (the theme's jury row via `useBoardRowLook`; `BoardCap` got a `tone` for the douze and "out" colours) with three marks and the song under them.
   - `ClueWindow` + `PointsStrip`: the open clue, and the theme's points strip with each chip's clue name. Tapping an open chip rereads that clue.
   - `GuessSearch`: `searchEntries` (words start-matched across country, artist, song and year, accents ignored, newest first, 30 at most); results never show a place or points, and a query of numbers alone never matches the year (`isNumbersOnlyQuery`: "1991" would list the whole final and let anyone guess by elimination; it still finds a song like "1944", and "denmark 2013" still narrows), so the field says to add a country, artist or song.
@@ -194,10 +196,50 @@ Every Guess the entry puzzle on one road, easiest first, for players who want mo
 - **The map** (`RoadMap`): a sticky "N of 1,185 puzzles" with the points and a bar; on phones a pinned line for the current chapter, on wider screens the ladder (12 points at the top, 1 point at the bottom, the current chapter barred) picking which chapter's road shows. The chapter's header (the points strip's chip carrying its points, its line, its count), then its stages: open stages draw every tile, the first closed stage its header with one lock and the outline of three tiles, the rest of the chapter one line ("3 more stages, 59 puzzles"); other chapters are folded rows on phones. Tiles are diamonds standing as blocks (`RoadTile`: the board rows' corners, a face over the same colour darker 8px lower; it lifts on hover and presses down on tap) on a zig-zag (`OFFSETS`, 46 px steps) with a dotted trail, the travelled part in the accent: open = the surface with its number, next = the accent with a play mark, done = the points won in the board's points-box colours (douze colours for 12, the out colours for 0). It opens scrolled to the next tile.
 - **The award:** a chapter reached since the map was last seen (`roadAwarded` in the store) shows in full above the next one, its chip filling with the douze colours (`dp-road-award`, a `douzeHit` haptic); the tile just finished drops into place (`roadLanded`, `dp-road-drop`). Both are off under reduced motion.
 
-## 11. After a contest
+## 11. The Quiz (`src/trivia/quiz/`)
+
+Rounds of ten generated questions, as many as people like, no streak, no timer. The engine is pure functions (the interface words everything); the screens are below. Mock: `.impeccable/mocks/trivia-quiz.html`.
+
+- **A question** (`types.ts`) is data: a `prompt` (its type and what the interface needs to word it), four `choices` (two for higher or lower) and the right one's index, or for Four in order the `items` as first shown and the `answer` best first. Choices are countries, entries (board rows), an entry's artist or song alone, cities or years. Each also carries `key` (stable, "winner:1998"), `year`, `about` (the entries its answer gives away), `difficulty` (0–1) and `fact`, the line shown after the answer (`edition`: the host city and the winner; `result`: the entry's place and points; `places`; `twelves`: who gave it 12).
+- **The types**, a generator each in `questions/` (data + seeded random → a question, or null when the filter leaves nothing fair):
+
+  | Type | Asks | Fair because |
+  | --- | --- | --- |
+  | `winner` | Who won {year}? | Wrong options from that final's 2nd–6th. Not 1956 (only the winner placed), 1969, 2020. |
+  | `songCountry` | Which country sang {song}? | Countries of that year, up to two from the answer's region. |
+  | `songArtist` / `artistSong` | Who sang {song}? / Which song did {artist} sing? | Artists or titles of that year, none the same. |
+  | `order` | Put these {year} finalists in order | Four of one final on different places, never shown in order. |
+  | `higherLower` | Who finished higher in {year}? | Two of one final on different places. |
+  | `twelve` | Which country gave {entry} 12 points? | 1975 on; the channel from 2016; never its own country. From 8 givers (`FLIP_AT_GIVERS`) it flips to "which of these didn't". |
+  | `hostCity` / `cityYear` | Where was {year}? / Which year was in {city}? | Cities of nearby years, none the same; years where the city hosted once among the options. |
+  | `slogan` | Which year was "{slogan}"? | 2002 on, slogans used once ("Open Up" and "United By Music" never asked). |
+  | `running` | Who opened / sang last in {year}? | The last to sing, even where the slots skip a number. |
+  | `notQualified` | Which of these didn't reach the {year} final? | 2004 on, all four from one semi-final; the Netherlands 2024 never an option. |
+  | `nulPoints` | Which of these got nul points in {year}? | One 0 and three of the final's lowest that scored. |
+
+  A song title used in another year makes the question name the year (`withYear`); one used twice in a year (Amen, 2021) is never asked; the same for artists (Loreen). Titles, artists, cities and slogans are compared folded (`foldText`: accents, case and punctuation ignored).
+- **"Who gave the 12"** uses only the top marks in the data file (§2), so the wrong options are voters who didn't give 12, not "8 or less" as the plan had it: the file has no full ballots before 2004. Voters are the year's other countries (the finalists before 2004) and the Rest of the World's televote from 2023; one who didn't vote didn't give 12 either.
+- **Difficulty** (`difficulty.ts`): 0.3 × the type's (`TYPE_DIFFICULTY`, winner easiest, order hardest) + 0.4 × the era (2016 on 0 … before 1975 1) + 0.2 × how little known the entry is (a winner 0 … out in a semi-final 1) + 0.1 × how close the wrong options are. A starting point to tune once there are players' results.
+- **A round** (`round.ts`, `makeRound(index, { seed, filter, recent })`): seeded by `quiz:<filter>:<seed>` (`newQuizSeed()` gives "K7Q2MX"), so the same seed, filter and data make the same round. It makes a pool of 40 questions (types weighted by `QUIZ_TYPE_WEIGHTS`, a question asked both ways sharing one weight; in an "All" round, older contests are kept less often, half as often before 1975), then takes one near each tenth of the pool's difficulty, easiest first. At most two of a type and two about a year, no entry given away twice, and a type already in the round waits a little, so a round has 8–10 types. `recent` keys stay out while enough others are left (leave it out to replay a shared round). Filters: `all`, `since2000`, `classics` (before 2000). The first round of a filter builds its lists (about 150 ms on a laptop); later rounds take about 1 ms.
+- **Fresh rounds** (`freshRound(index, filter, recent)`): a new round is made from its seed alone, so a link replays it exactly; of up to 12 new seeds it takes the round with the fewest recently asked questions (the first with none). The store keeps the last 120 question keys (`quizRecent`).
+- **Answers and points:** `isCorrect(question, response)` (a choice's index, or the whole order), `placedRight` (an order's items in the right place), `roundScore` (right answers) and `roundPoints`: each right answer scores its place on the ladder, `QUIZ_LADDER` = 1 2 3 4 5 6 7 8 10 12 (`QUIZ_MAX_POINTS` 58). Four in order scores only when the whole order is right.
+- **Links and sharing:** `?quiz=<filter>-<seed>` (`quizLinkValue`, `parseQuizLink`: `all-K7Q2MX`; web-only until a store build adds it to the app link lists, like `?daily=1`). `buildQuizShareText` (`share.ts`): the translated title ("DouzePoints Quiz, all years: 35 points"), a heart per question (💚 right, 🖤 wrong, no answers) and the link.
+
+**The screens** (`src/trivia/components/Quiz*.tsx`, words in `useQuizText.tsx` and `trivia.quiz.*`):
+
+- **`QuizView`** loads the data (`loadTriviaData`) and shows the start, the question being played or the round's end. A `?quiz=` link (`openQuizLink` → `quizLink`) starts that round (`makeRound` from its seed), replacing any other.
+- **`QuizStart`**: "Ten questions, easiest first", the ladder explaining the scoring (`QuizLadder` without a round), Which years (`QuizYears`: the filter as `SegmentedTabs`, with a line saying what it covers), three example questions, Play a round. One centred column on wider screens.
+- **`QuizQuestion`**: the years and the score so far (`QuizBar`), the question in the clue window ("Question 4 of 10", "for 4 points", the entry under a 12-points question) with the ladder as its points strip (`QuizLadder`: the chip played for ringed in the accent, right ones in the theme's given-points colours, douze colours for 12, wrong ones struck out), the options and the verdict. Countries and entries are `TriviaRow`s (an entry with artist – song under it), cities, years, artists and songs quiet tiles (years two to a row). One tap answers: the right option is ringed with what it scored in its points box, a wrong pick struck out with 0 in the out colours, the rest fade (`dp-quiz-land`, `dp-quiz-chip`: the box pops and the chip turns, only for an answer given now, none under reduced motion). The verdict ("3 points", "Nul points", "Douze points"), the fact line and Next (See your score on the last) sit at thumb height on phones and in the left column from `2cols`, the options on the right. Haptics: `success`, `douzeHit` (10 and 12), `nulPoints`.
+- **`QuizOrder`**: Four in order. Rows drag by pointer (the empty points box holds a grip; the whole row moves, the others make room) or with the up and down arrows on a focused row (announced); Check the order. The answer stands the rows in the real order with each place in the points box, a tick or "You put it 4th", and "1 of 4 in the right place." before the fact.
+- **`QuizEnd`**: the points of 58 with the count right, the ladder as it ended, Your answers (each question in one line with its chip and the answer, a wrong pick struck through before it; tap to read the fact again), the next round's years, Play another round and Share (an icon button: the label doesn't fit beside the CTA in German).
+- **Saved on this device only** (`useTriviaStore`, persisted): `quiz` (the round's questions, the answers so far and `at`, the question shown: `at` lags the answers by one while a verdict shows), `quizFilter` and `quizRecent`. Leaving mid-round keeps it: the tab reopens on the same question. Nothing goes to the account, so no privacy change.
+
+**Tests** (`quiz.test.ts`, `quizStore.test.ts`: answering once per question, the verdict then Next, recent keys, links): for every type and filter, 400 questions each with exactly one right option, worked out again from the data without the generators' code; per type, what it may ask (winners' options from 2nd–6th, no title used twice in a year, options from the subject's year, Four in order's places, the 12s' channel and own country, slogans, one semi-final, 2015's two nul points never together, Dublin's other years never offered); per round and filter: ten, easiest first, the limits, mixed types, the same for the same seed, recent kept out, harder at the end, scoring.
+
+## 12. After a contest
 
 1. `yarn import:trivia <dataset>/data`, then bump `TRIVIA_DATA_VERSION`.
 2. A debuting country: add it to a region (§3) and check its flag exists.
 3. `yarn gen:trivia-daily` to extend the schedule (the new entries join the pools for days not written yet).
 4. `yarn gen:trivia-road` to add the new entries to the road as a stage of their year.
-5. Bump `TRIVIA_DATA_VERSION` (every changed file is fetched again), then `npx vitest run src/trivia`.
+5. Bump `TRIVIA_DATA_VERSION` (every changed file is fetched again), then `npx vitest run src/trivia` (the Quiz's tests check its questions against the new data too).

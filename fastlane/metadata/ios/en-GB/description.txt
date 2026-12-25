@@ -7,12 +7,27 @@ PICK A YEAR, OR BUILD YOUR OWN CONTEST
 • Votes drawn from odds you can tune, or entered by hand
 • The semi-final allocation draw, with pots
 • Custom entries with your own flags for national selections or fictional contests
+• Seasons: a year’s national finals and the main contest in one place, with each winner becoming its country’s entry
+• The real lineups of national finals from 2025 and 2026
 
 RUN THE SHOW
 • Award points yourself, or let presentation mode play the whole night at your speed
 • A different scoreboard theme for every year from 2004 to 2026
 • Split-screen qualifier reveals, a winner moment with confetti, undo and restart
 • Full voting breakdown and jury vs televote stats once the votes are in
+• Quick result: get a stage’s result, or the whole contest’s, without watching the vote
+
+EXPLORE EVERY CONTEST
+• History: every Eurovision since 1956 and Junior Eurovision since 2003, with results, voting grids, records and a page for every country
+• Replay the real show: watch any Eurovision since 2004 again with its real running orders and votes
+• What if…: see who wins when only the juries or only the televote count (from 2016)
+• Calendar: count down to national finals, song reveals and fan contests
+
+PLAY TRIVIA
+• Guess the entry: a daily puzzle with three levels
+• Years: fill in the scoreboard of every final since 1975
+• Road: every finalist since 1975 to guess, from the easiest to the hardest
+• Quiz: ten questions, from 1 point to douze points
 
 MAKE IT YOURS
 • Theme builder: colors, backgrounds, fonts, flag shapes and sounds

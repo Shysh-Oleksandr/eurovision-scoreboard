@@ -4,6 +4,7 @@
  */
 
 import type { ContestType } from '@/data/contestTypes';
+import type { StageWithdrawal } from '@/models';
 
 export type CompactVote = [countryCode: string, pointsId: number];
 
@@ -11,6 +12,13 @@ export type CompactStageVotes = {
   jury?: Record<string, CompactVote[]>;
   televote?: Record<string, CompactVote[]>;
   combined?: Record<string, CompactVote[]>;
+  /** Combined stages: `combined` was worked out from the halves (ADR 0004). */
+  fromHalves?: true;
+  /** Combined stages with halves: per half, per voter, the unpointed codes, best first. */
+  rankingRest?: {
+    jury?: Record<string, string[]>;
+    televote?: Record<string, string[]>;
+  };
 };
 
 export type CountriesStateItem = {
@@ -31,6 +39,12 @@ export interface ContestSnapshot {
     contestType?: ContestType;
     /** Legacy (pre-`contestType`) snapshots; read via `resolveContestType`. */
     isJuniorContest?: boolean;
+    /**
+     * Saved from Replay the real show or What if… (`holdsRealShowVotes`):
+     * the real ballots, left out of the fans' numbers per edition. Only
+     * saved when true; older saves can't be told apart.
+     */
+    realShow?: true;
     randomnessLevel?: number;
     pointsSpread?: number;
     pointsSystem?: Array<{
@@ -56,6 +70,8 @@ export interface ContestSnapshot {
       name: string;
       order: number;
       votingMode?: string;
+      /** Combined stages only, and only when points added (missing = ranks added). */
+      combineBy?: 'points';
       qualifiesTo?: Array<{ targetStageId: string; amount: number }>;
       participants: string[];
       voters?: string[];
@@ -78,6 +94,12 @@ export interface ContestSnapshot {
           splitPointsSystem?: boolean;
           allowMultiplePointsToSameEntry?: boolean;
         };
+        /** The stage's own Predefined votes switch (unset: Settings'). */
+        enablePredefinedVotes?: boolean;
+        /** The stage's own Pick the qualifiers switch (unset: Settings'). */
+        pickQualifiers?: boolean;
+        /** The jury announces all at once (docs/jurors.md); unset: juror by juror. */
+        juryAnnouncement?: 'each' | 'together';
         odds?: {
           // [code, juryOdds, televoteOdds] for each of the stage's countries
           countryOdds?: Array<[string, number, number]>;
@@ -97,7 +119,20 @@ export interface ContestSnapshot {
      * (`data/countries/entrySongs.ts`). Only saved when there are any.
      */
     entrySongs?: Record<string, { artist?: string; song?: string } | null>;
+    /**
+     * How many jurors each jury has in the stats' Voting data (1-10), only
+     * when it differs from the default for the contest's year
+     * (`docs/voting-data.md`).
+     */
+    jurySize?: number;
+    /**
+     * The contest's jurors: voters that aren't countries, listed by code in
+     * the stages' `voters` (`docs/jurors.md`). Only saved when there are any.
+     */
+    jurors?: Array<{ code: string; name: string; picture?: string }>;
     /** Allocation draw: rules that differ from official and what a draw left on each stage. */
+    /** Countries waiting for the allocation draw (assigned to no stage yet). */
+    toBeDrawn?: string[];
     allocationDraw?: {
       rules?: Record<string, unknown>;
       drawn?: Record<
@@ -133,12 +168,16 @@ export interface ContestSnapshot {
       name: string;
       order: number;
       votingMode?: string;
+      /** Combined stages only, and only when points added (missing = ranks added). */
+      combineBy?: 'points';
       qualifiesTo?: Array<{ targetStageId: string; amount: number }>;
       participants: string[];
       voters?: string[];
       voterChannels?: Record<string, 'both' | 'jury' | 'televote'>;
       isOver: boolean;
       isJuryVoting: boolean;
+      /** Entries taken out of the stage before it started (docs/withdrawals.md). */
+      withdrawals?: StageWithdrawal[];
     }>;
     results: {
       predefinedVotes: Record<string, Partial<CompactStageVotes>>;
@@ -152,6 +191,18 @@ export interface ContestSnapshot {
       televotingProgress: number;
       currentRevealTelevotePoints?: number;
       winnerCountryCode?: string;
+      /**
+       * Read only by the resume load (seasons): the qualifiers picked so far
+       * in Pick qualifiers mode, the jury scale reveal's cursor, and a
+       * replay's saved votes deciding the stages left.
+       */
+      qualificationOrder?: Record<string, Record<string, number>>;
+      juryScaleReveal?: {
+        stageId: string;
+        phase: 'scale' | 'douze' | 'awaitingFinish' | 'done';
+        stepIndex: number;
+      };
+      replayingSavedVotes?: true;
     };
     countriesStateByStage: Record<string, CountriesStateItem[]>;
   };

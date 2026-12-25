@@ -1,6 +1,6 @@
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import ThemePreviewCountryItemUI from './ThemePreviewCountryItemUI';
 
@@ -41,6 +41,9 @@ const previewBadges = [
   },
 ];
 
+/** A special row the preview can show (see `previewRow`). */
+export type PreviewRow = 'leader' | 'votingCountry';
+
 type ThemePreviewCountryItemCompactProps = {
   backgroundImage: string | null;
   /** The theme editor's preview only; lists show the still image. */
@@ -70,6 +73,12 @@ type ThemePreviewCountryItemCompactProps = {
    * outgrow and which costs the card no height.
    */
   stateMenu?: boolean;
+  /**
+   * A special row to show while its colours are open in the theme editor:
+   * first place (the place number in the leader's colours) or the jury's
+   * voting country (a jury row in its own colours, no points this round).
+   */
+  previewRow?: PreviewRow | null;
 };
 
 const ThemePreviewCountryItemCompact: React.FC<
@@ -97,12 +106,19 @@ const ThemePreviewCountryItemCompact: React.FC<
   douzePointsAnimationMode = 'heartsGrid',
   douzeOptions,
   stateMenu = false,
+  previewRow = null,
 }) => {
   const t = useTranslations('widgets.themes.previewCountryItemStates');
   const tThemes = useTranslations('widgets.themes');
 
   const [state, setState] = useState<ItemState>('jury');
   const [menuOpen, setMenuOpen] = useState(false);
+  const isVotingCountry = previewRow === 'votingCountry';
+
+  // The voting country only exists during the jury vote.
+  useEffect(() => {
+    if (isVotingCountry) setState('jury');
+  }, [isVotingCountry]);
   const menuAnchorRef = useRef<HTMLButtonElement>(null);
   const stateIndex = Math.max(
     previewBadges.findIndex((badge) => badge.key === state),
@@ -147,10 +163,15 @@ const ThemePreviewCountryItemCompact: React.FC<
       <ThemePreviewCountryItemUI
         baseThemeYear={baseThemeYear}
         state={state}
+        isLeader={previewRow === 'leader'}
+        isVotingCountry={isVotingCountry}
         overrides={overrides}
         points={points}
-        lastPoints={lastPoints}
-        showDouzePointsAnimation={showDouzePointsAnimation}
+        // A country never gets points from itself.
+        lastPoints={isVotingCountry ? null : lastPoints}
+        showDouzePointsAnimation={
+          isVotingCountry ? false : showDouzePointsAnimation
+        }
         previewCountryCode={previewCountryCode}
         uppercaseEntryName={uppercaseEntryName}
         pointsContainerShape={pointsContainerShape}

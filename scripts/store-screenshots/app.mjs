@@ -5,10 +5,10 @@
  * real ESC 2026 final (esc2026-final.csv, from Wikipedia's detailed voting
  * tables), imported through the predefinition modal and replayed in the real
  * spokesperson order. Signed-in sessions talk to the throwaway backend
- * (backend.mjs); signed-out ones may only read the public theme list from
- * production.
+ * (backend.mjs). Production is only read: the public themes and the official
+ * calendar events.
  */
-/* global document, window, innerHeight, localStorage, indexedDB, MutationObserver, fetch, Element -- page functions */
+/* global document, window, innerHeight, innerWidth, localStorage, indexedDB, MutationObserver, getComputedStyle, Element -- page functions */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -25,24 +25,22 @@ import { LOCALES, captureScale } from './devices.mjs';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const VOTES_CSV = path.join(HERE, 'esc2026-final.csv');
-const BUILDER_THEME = JSON.parse(
-  readFileSync(path.join(HERE, 'builder-theme.json'), 'utf8'),
-);
+const TRIVIA_DATA = 'public/data/trivia/esc-trivia.json';
 const API = 'https://api.douzepoints.app';
 
 /** Juries announced before the hero shot: Denmark's 12 goes to Bulgaria next. */
 const JURIES_BEFORE_HERO = 22;
 /**
- * Moment of the douze points hearts to freeze (ms into the animation): the
- * hearts are sweeping across the row and haven't reached the name yet
- * (DouzePointsAnimation.tsx, .douze-heart-animated in styles.css).
+ * Moment of the 2026 douze points animation to freeze, ms into it
+ * (src/douze/specs/year2026.ts): the gold covers the row and the 12 box and
+ * holds there until 1990 ms.
  */
-const DOUZE_FRAME_MS = 600;
-/**
- * The banners' moment: the hearts have filled the row, which shows gold with
- * the name, as the caption's douze points row does.
- */
-const BANNER_DOUZE_FRAME_MS = 1300;
+const DOUZE_FRAME_MS = 1300;
+/** The History slide's page, and the final its Trivia neighbour asks about. */
+const HISTORY_PATH = '/history/country/se';
+const TRIVIA_YEAR = 2021;
+/** The stats view shown (a `simulation.finalStats` message key). */
+const STATS_TAB = 'votesTab';
 /** The winner's real total, shown once the count-up ends. */
 const WINNER_POINTS = '516';
 /** Saved-contest library counts on the signed-in setup (mock numbers). */
@@ -78,6 +76,25 @@ const initPage = ({ insets, bottomBar, locale }) => {
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
   localStorage.setItem('app-locale', locale);
+
+  // The seasonal "Your year" card stays off the setup, whatever the date.
+  const year = new Date().getFullYear();
+
+  localStorage.setItem(
+    'your-year-card',
+    JSON.stringify({ state: { hiddenYears: [year - 1, year] }, version: 0 }),
+  );
+  // Phones' one-tap Random gives the whole vote, and no "Choose a country"
+  // hint: the board as it is after the first vote.
+  if (!localStorage.getItem('sim-view-storage')) {
+    localStorage.setItem(
+      'sim-view-storage',
+      JSON.stringify({
+        state: { minimalView: false, phoneColumns: 'auto', quickRandom: 'voter', boardTapped: true },
+        version: 0,
+      }),
+    );
+  }
 
   // React owns <html>'s attributes, so the insets go in a <style> it doesn't
   // know about, put back if hydration drops it.
@@ -126,7 +143,14 @@ const ICONS = {
  * The status bar, light as the apps' SystemBars style is DARK (light icons)
  * on every theme, and the home indicator / gesture handle in `handleColor`.
  */
-const drawSystemChrome = ({ chrome, insets, handle, handleColor, icons }) => {
+const drawSystemChrome = ({
+  chrome,
+  insets,
+  statusBarPadding,
+  handle,
+  handleColor,
+  icons,
+}) => {
   document.getElementById('store-shot-chrome')?.remove();
   const root = document.createElement('div');
 
@@ -174,7 +198,7 @@ const drawSystemChrome = ({ chrome, insets, handle, handleColor, icons }) => {
         icons.androidSignal,
         icons.androidBattery,
       )}`,
-      `${top}padding:0 20px;`,
+      `${top}padding:0 ${statusBarPadding}px;`,
     );
   }
   bar(
@@ -205,17 +229,27 @@ const settle = async (page) => {
     const onScreen = [...document.images].filter((img) => {
       const box = img.getBoundingClientRect();
 
-      return box.bottom > 0 && box.top < innerHeight && box.width > 0;
+      return (
+        box.bottom > 0 &&
+        box.top < innerHeight &&
+        box.right > 0 &&
+        box.left < innerWidth &&
+        box.width > 0
+      );
     });
 
-    await Promise.all(onScreen.map((img) => img.decode().catch(() => {})));
+    // Capped: a lazy image clipped by a scroller never loads.
+    await Promise.race([
+      Promise.all(onScreen.map((img) => img.decode().catch(() => {}))),
+      new Promise((resolve) => setTimeout(resolve, 5000)),
+    ]);
   });
   await page.waitForTimeout(300);
 };
 
 /**
  * Draws the status bar and home indicator and saves the screen, scrolled to
- * the top unless `keepScroll` (the share dialog scrolls to its result).
+ * the top unless `keepScroll`.
  */
 const capture = async (session, scene, { keepScroll = false } = {}) => {
   const { page, device, rawDir } = session;
@@ -224,6 +258,7 @@ const capture = async (session, scene, { keepScroll = false } = {}) => {
     page.evaluate(drawSystemChrome, {
       chrome,
       insets,
+      statusBarPadding: device.statusBarPadding,
       handle,
       handleColor,
       icons: ICONS,
@@ -262,13 +297,15 @@ const capture = async (session, scene, { keepScroll = false } = {}) => {
 
 /** Opens What's New once, which clears the unread dot on the feedback button. */
 const markWhatsNewSeen = async ({ page, button, t }) => {
+  const tab = page
+    .getByRole('tab', { name: t.feedbackInfo.whatsNew, exact: true })
+    .first();
+
   await button(t.feedbackInfo.buttonTooltip).click();
-  await page.getByText(t.feedbackInfo.whatsNew, { exact: true }).click();
+  await tab.click();
   await page.waitForTimeout(400);
   await button(t.common.close).last().click();
-  await page
-    .getByText(t.feedbackInfo.whatsNew, { exact: true })
-    .waitFor({ state: 'detached' });
+  await tab.waitFor({ state: 'hidden' });
   await page.waitForTimeout(500);
 };
 
@@ -287,6 +324,11 @@ const applySettings = async ({ page, button, t }, { themeYear }) => {
     data.state.settings.syncThemeWithContest = false;
     // No winter snow in the store screenshots, whatever the date.
     data.state.settings.winterEffects = 'off';
+    // Nor the toast that offers it once a winter (named by its December).
+    const now = new Date();
+
+    data.state.settings.winterToastSeason =
+      now.getMonth() === 11 ? now.getFullYear() : now.getFullYear() - 1;
     data.state.themeYear = year;
     localStorage.setItem('general-storage', JSON.stringify(data));
   }, themeYear);
@@ -318,15 +360,21 @@ const signIn = async ({ page, button, t }) => {
   await page.waitForTimeout(1200);
 };
 
+/** The voter's whole vote: the column's button, or the phone sheet's Random. */
+const wholeVoteButton = ({ page, t }) =>
+  page
+    .getByRole('button', {
+      name: new RegExp(`, ${escapeRe(t.simulation.view.wholeVote)}$`),
+    })
+    .first();
+
 /**
  * Grand Final only, the real spokesperson order and the Rest of the World
- * (Voters → Load year data: the default voters are the participants A–Z),
+ * (Voters → Set voters → The year's real voters),
  * then the real votes imported in the predefinition modal.
  */
-const startGrandFinal = async (
-  { page, button, t },
-  { importVotes = true, ready = button(t.simulation.voteRandomly) } = {},
-) => {
+const startGrandFinal = async (session) => {
+  const { page, button, t } = session;
   const gfOnly = button(t.setup.eventSetupModal.grandFinalOnly);
 
   if ((await gfOnly.getAttribute('aria-pressed')) !== 'true') {
@@ -337,7 +385,17 @@ const startGrandFinal = async (
   }
   await button(t.common.start).click();
   await page.getByRole('tab', { name: t.setup.eventStageModal.voters }).click();
-  await button(t.common.loadYearData).click();
+  const setVoters = button(t.setup.stageSetup.setVoters);
+
+  // Scrolling closes the menu, so scroll before opening it (short windows).
+  await page.waitForTimeout(500);
+  await setVoters.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await setVoters.dispatchEvent('click');
+  await page
+    .getByRole('menuitem', { name: t.setup.stageSetup.fillYear })
+    .first()
+    .dispatchEvent('click');
   await page.waitForTimeout(400);
   const [before, after] = t.setup.eventStageModal.startStage.split('{stageName}');
 
@@ -348,109 +406,109 @@ const startGrandFinal = async (
     .last()
     .click();
 
-  if (importVotes) {
-    const input = page.locator('input[type="file"][accept=".xlsx,.xls,.csv"]');
+  const input = page.locator('input[type="file"][accept=".xlsx,.xls,.csv"]');
 
-    await input.first().waitFor({ state: 'attached', timeout: 20000 });
-    await input.first().setInputFiles(VOTES_CSV);
-    await page
-      .getByText(
-        t.setup.votingPredefinition.spreadsheet.importSuccess.split('{')[0],
-      )
-      .first()
-      .waitFor({ timeout: 10000 });
-  } else {
-    // Another year: random votes for the whole matrix.
-    await page.getByRole('button', { name: t.setup.votingPredefinition.randomizePoints }).first().click().catch(async () => {
-      await page.getByRole('button', { name: /randomi[sz]e/i }).first().click();
-    });
-    await page.waitForTimeout(800);
-    const sure = button(t.common.confirm);
-
-    if (await sure.count()) await sure.click();
-  }
+  await input.first().waitFor({ state: 'attached', timeout: 20000 });
+  await input.first().setInputFiles(VOTES_CSV);
+  await page
+    .getByText(
+      t.setup.votingPredefinition.spreadsheet.importSuccess.split('{')[0],
+    )
+    .first()
+    .waitFor({ timeout: 10000 });
   await page.waitForTimeout(800);
   await button(t.setup.votingPredefinition.saveVotes).click();
-  await ready.waitFor({ timeout: 20000 });
+  await wholeVoteButton(session).waitFor({ timeout: 20000 });
   await page.waitForTimeout(1500);
 };
 
 /**
  * Gives the first 22 juries' votes, then Denmark's 1–8 and 10 and its 12 to
- * Bulgaria, and freezes the douze points hearts `frameMs` in. `voteRandomly`
- * gives a jury's 1–10, then its 12. `beforeTwelve` is the wait between
- * Denmark's 1–10 and its 12: rows that moved up show an arrow in place of
- * their number for 3 s (CountryPlaceNumber's ARROW_DISPLAY_DURATION_MS).
+ * Bulgaria, and freezes the douze points animation at DOUZE_FRAME_MS. A
+ * whole vote is two taps: a jury's 1–10, then its 12. Between Denmark's, the
+ * place numbers come back: rows that moved up show an arrow for 3 s
+ * (CountryPlaceNumber's ARROW_DISPLAY_DURATION_MS).
  */
-const playToDouzePoints = async (
-  { page, button, t },
-  {
-    voteRandomly = button(t.simulation.voteRandomly),
-    frameMs = DOUZE_FRAME_MS,
-    beforeTwelve = 1600,
-  } = {},
-) => {
+const playToDouzePoints = async (session) => {
+  const { page } = session;
+  const wholeVote = wholeVoteButton(session);
+
   for (let i = 0; i < JURIES_BEFORE_HERO * 2; i += 1) {
-    await voteRandomly.click();
-    await page.waitForTimeout(i % 2 ? 1300 : 1000);
+    await wholeVote.click();
+    await page.waitForTimeout(i % 2 ? 700 : 350);
   }
-  await voteRandomly.click();
-  await page.waitForTimeout(beforeTwelve);
+  // The last jury's points leave the rows about 3 s after its 12; wait that
+  // out, or it takes Denmark's away too.
+  await page.waitForTimeout(4500);
+  await wholeVote.click();
+  await page.waitForTimeout(3600);
   await scrollToTop(page);
   await page.waitForTimeout(400);
-  await voteRandomly.click();
+  await wholeVote.click();
 
-  // The hearts start once the row has moved up.
+  // The animation starts once the row has moved up. It runs as Web
+  // Animations on one clock per layer (DouzeSpecPlayer), and can remount (a
+  // column-count change), so freeze, let that happen, and freeze again.
   await page
-    .locator('.douze-heart-animated')
+    .locator('[data-douze-player]')
     .first()
     .waitFor({ state: 'attached', timeout: 15000 });
-  // The overlay can remount (a column-count change restarts it), so freeze,
-  // let any remount happen, and freeze again.
   for (let pass = 0; pass < 2; pass += 1) {
     await page.evaluate((ms) => {
       for (const animation of document.getAnimations()) {
-        if (!animation.animationName?.startsWith('douze')) continue;
+        const { target } = animation.effect ?? {};
+
+        if (!target?.closest('[data-douze-player]')) continue;
         animation.pause();
         animation.currentTime = ms;
       }
-    }, frameMs);
-    await page.waitForTimeout(400);
-  }
-  // The overlay draws a copy of the name over the row's own name, fading in;
-  // in a still the two stack and the name looks bolder than in the app, so
-  // only the row's own name shows (the hearts haven't reached it yet). Later
-  // the row's name is under the gold and the overlay's copy is the one shown.
-  if (frameMs < 900) {
-    await page.addStyleTag({
-      content: '.douze-country-name-animated{visibility:hidden!important}',
-    });
+    }, DOUZE_FRAME_MS);
+    await page.waitForTimeout(500);
   }
 };
 
-const resumeAnimations = (page) =>
-  page.evaluate(() => {
-    for (const animation of document.getAnimations()) animation.play();
-  });
+/** Throws if the app removed the animation before the screenshot. */
+const assertDouzeOnScreen = async (page) => {
+  if (!(await page.locator('[data-douze-player]').count())) {
+    throw new Error('The douze points animation ended before the screenshot');
+  }
+};
 
-/** Finishes the jury and the televote and waits for the winner modal. */
+/**
+ * Gives every remaining vote (At random → All juries, then All countries;
+ * on phones both are in the pulled-up sheet) and waits for the winner modal.
+ */
 const finishToWinner = async ({ page, button, t }) => {
   const winner = page.getByText(t.simulation.winnerModal.title);
+  const { allJuries, allCountries, showMoreControls } = t.simulation.view;
 
-  for (let i = 0; i < 4 && !(await winner.count()); i += 1) {
-    const finish = button(t.simulation.finishRandomly);
+  for (const label of [allJuries, allCountries]) {
+    const all = button(label);
 
-    if (await finish.count()) await finish.click().catch(() => {});
+    if (!(await all.isVisible().catch(() => false))) {
+      await button(showMoreControls).first().click();
+    }
+    await all.click();
     await page.waitForTimeout(2500);
   }
   await winner.waitFor({ timeout: 30000 });
   await scrollToTop(page);
-  // The points count up.
-  await page
-    .getByText(new RegExp(`\\b${WINNER_POINTS}\\b`))
-    .first()
-    .waitFor({ timeout: 15000 })
-    .catch(() => {});
+  // The points count up over an invisible copy of the final number.
+  await page.waitForFunction(
+    ({ title, points }) => {
+      const heading = [...document.querySelectorAll('h1')].find(
+        (h) => h.textContent === title,
+      );
+
+      return [...(heading?.nextElementSibling?.querySelectorAll('span') ?? [])].some(
+        (span) =>
+          span.textContent === points &&
+          !span.children.length &&
+          getComputedStyle(span).visibility === 'visible',
+      );
+    },
+    { title: t.simulation.winnerModal.title, points: WINNER_POINTS },
+  );
   await page.waitForTimeout(800);
 };
 
@@ -526,6 +584,17 @@ const openSession = async ({ browser, url, device, locale, rawDir, account, publ
           body: JSON.stringify(MOCK_SUMMARY),
         });
       }
+      // The setup's Calendar shows the real official events: a public list,
+      // read from production without the test account's token.
+      if (account.officialEvents && pathname === '/calendar-events/row') {
+        const events = await fetch(`${API}/calendar-events/row?official=next`);
+
+        return route.fulfill({
+          status: events.status,
+          headers: { ...cors, 'content-type': 'application/json' },
+          body: await events.text(),
+        });
+      }
       const response = await route.fetch({
         url: request.url().replace(API, BACKEND_URL),
       });
@@ -542,11 +611,18 @@ const openSession = async ({ browser, url, device, locale, rawDir, account, publ
       return route.fulfill({ response, headers: { ...response.headers(), ...cors } });
     }
 
-    return route.abort();
+    // An answer, not a failure: with none the app says it can't reach
+    // DouzePoints.
+    return route.fulfill({
+      status: 404,
+      headers: { ...cors, 'content-type': 'application/json' },
+      body: '{}',
+    });
   });
   page = await context.newPage();
+  page.setDefaultTimeout(15000);
   const button = (name) => page.getByRole('button', { name, exact: true });
-  const session = { context, page, button, t, device, locale, rawDir };
+  const session = { context, page, button, t, device, locale, rawDir, url };
 
   await page.goto(url);
   await button(t.common.start).waitFor();
@@ -571,84 +647,139 @@ const pickLibrarySort = async ({ page, button, t }, label) => {
       .locator('.dp-capsel:visible', { hasText: t.widgets.sortBadges.sortBy })
       .first()
       .click();
-    await page.getByRole('menuitem', { name: label, exact: true }).click();
+    await page.getByRole('menuitemcheckbox', { name: label, exact: true }).click();
   }
 };
 
-/** Scores the real final up to Denmark's douze points, then the winner. */
-const mainSession = async (session, want) => {
-  const { page, button, t } = session;
+/** Community themes, most liked first, read from production. */
+const themesSession = async (session) => {
+  const { page, t } = session;
 
-  if (want('publicthemes')) {
-    await page.getByText(t.widgets.themes.title, { exact: true }).first().click();
-    await page
-      .locator('[role="tab"]:visible', { hasText: t.widgets.community })
-      .first()
-      .click();
-    await page.waitForTimeout(1500);
-    const sorted = page.waitForResponse(
-      (r) =>
-        r.url().includes('/themes/public') &&
-        !r.url().includes('sortBy=createdAt'),
-      { timeout: 45000 },
-    );
+  await applySettings(session, { themeYear: '2024' });
+  await page.getByText(t.widgets.themes.title, { exact: true }).first().click();
+  await page
+    .locator('[role="tab"]:visible', { hasText: t.widgets.community })
+    .first()
+    .click();
+  await page.waitForTimeout(1500);
+  const sorted = page.waitForResponse(
+    (r) =>
+      r.url().includes('/themes/public') &&
+      !r.url().includes('sortBy=createdAt'),
+    { timeout: 45000 },
+  );
 
-    await pickLibrarySort(session, t.widgets.sortBadges.mostLiked);
-    await sorted;
-    // The cards and their preview images.
-    await page.waitForTimeout(3500);
-    await capture(session, 'publicthemes');
-    await button(t.common.close).last().click();
-    await page.waitForTimeout(800);
-  }
-  if (!want('scoreboard') && !want('winner')) return;
+  await Promise.all([
+    sorted,
+    pickLibrarySort(session, t.widgets.sortBadges.mostLiked),
+  ]);
+  // The cards and their preview images.
+  await page.waitForTimeout(3500);
+  await capture(session, 'themes');
+};
 
+/** Scores the real final up to Denmark's douze points. */
+const scoreboardSession = async (session) => {
   await applySettings(session, { themeYear: '2026' });
   await startGrandFinal(session);
   await playToDouzePoints(session);
-  if (want('scoreboard')) {
-    await capture(session, 'scoreboard');
-    // The app removes the hearts 3 s after they start (ANIMATION_DURATION),
-    // whatever the paused animations say.
-    if (!(await page.locator('.douze-heart-animated').count())) {
-      throw new Error('The douze points hearts ended before the screenshot');
-    }
-  }
-  await resumeAnimations(page);
-  if (!want('winner')) return;
+  await capture(session, 'scoreboard');
+  await assertDouzeOnScreen(session.page);
+};
 
-  // Let the douze points animation end (ANIMATION_DURATION).
-  await page.waitForTimeout(3500);
+/** The same final's winner. */
+const winnerSession = async (session) => {
+  await applySettings(session, { themeYear: '2026' });
+  await startGrandFinal(session);
   await finishToWinner(session);
-  await confettiBehindCard(page);
-  await page.waitForTimeout(2000);
+  await confettiBehindCard(session.page);
+  await session.page.waitForTimeout(2000);
   await capture(session, 'winner');
 };
 
 /** The finished final in another year's theme: its stats or share image. */
 const resultsSession = async (session, scene, themeYear) => {
   const { page, button, t } = session;
+  const { phaseActions, header, finalStats } = t.simulation;
 
   await applySettings(session, { themeYear });
   await startGrandFinal(session);
   await finishToWinner(session);
   await closeWinner(session);
   if (scene === 'stats') {
-    await page
-      .getByRole('button', { name: t.simulation.phaseActions.viewStats })
-      .first()
-      .click();
-    await page.waitForTimeout(2500);
+    await button(phaseActions.viewStats).first().click();
+    await page.getByRole('tab', { name: finalStats[STATS_TAB], exact: true }).first().click();
+    // The ring of flags sweeps in.
+    await page.waitForTimeout(4000);
   } else {
-    await page
-      .getByRole('button', { name: t.simulation.header.share })
-      .first()
-      .click();
-    // The image is generated after the dialog opens.
+    await button(header.share).first().click();
+    // The picture is drawn once the dialog opens.
     await page.waitForTimeout(5000);
   }
-  await capture(session, scene, { keepScroll: scene === 'share' });
-  await button(t.common.close).last().click().catch(() => {});
+  await capture(session, scene);
+};
+
+/** A country's History page. */
+const historySession = async (session) => {
+  const { page, url } = session;
+
+  await applySettings(session, { themeYear: '2023' });
+  await page.goto(`${url}${HISTORY_PATH}`);
+  await page.waitForTimeout(4000);
+  await capture(session, 'history');
+};
+
+/**
+ * Trivia's Years board of TRIVIA_YEAR, half done: some rows found and one in
+ * play with two wrong guesses, so its clues are open. Never a daily puzzle,
+ * which would give its answer away. Seeded where the app keeps it
+ * (triviaStore.ts, `trivia-storage`).
+ */
+const triviaSession = async (session) => {
+  const { page, button, t } = session;
+  const { entries } = JSON.parse(readFileSync(TRIVIA_DATA, 'utf8'));
+  const rows = entries
+    .filter((entry) => entry.year === TRIVIA_YEAR && entry.final?.place)
+    .sort((a, b) => a.final.place - b.final.place);
+  // Places found and the points each took; the first gap is the row in play.
+  const found = { 1: 12, 2: 10, 4: 8, 5: 12, 7: 12, 8: 10, 11: 7, 12: 12, 16: 8, 20: 10, 24: 12 };
+  const boards = Object.fromEntries(
+    Object.entries(found).map(([place, points]) => [rows[place - 1].id, points]),
+  );
+  const inPlay = rows[2].id;
+  const wrong = [rows[9].id, rows[17].id];
+
+  await applySettings(session, { themeYear: String(TRIVIA_YEAR) });
+  await page.evaluate((state) => {
+    localStorage.setItem('trivia-storage', JSON.stringify({ state, version: 2 }));
+  }, {
+    progress: { results: {}, boards },
+    introSeen: true,
+    boardGuesses: { [inPlay]: wrong },
+    roadGuesses: {},
+    roadAwarded: 0,
+    quiz: null,
+    quizFilter: 'all',
+    quizRecent: [],
+  });
+  await page.reload();
+  await button(t.common.start).waitFor();
+  await page.waitForTimeout(800);
+  await page.getByText(t.trivia.title, { exact: true }).first().click();
+  await page.getByRole('tab', { name: t.trivia.boards.tab, exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(`${TRIVIA_YEAR}\\b`) }).last().click();
+  await page.waitForTimeout(1500);
+  // On short phones the clues cover the row in play: scroll the list to it.
+  await scrollToTop(page);
+  await page
+    .locator('ol button[aria-pressed="true"]')
+    .first()
+    .evaluate((row) => {
+      row.style.scrollMarginBottom = '4px';
+      row.scrollIntoView({ block: 'nearest' });
+    });
+  await page.waitForTimeout(500);
+  await capture(session, 'trivia', { keepScroll: true });
 };
 
 /**
@@ -687,113 +818,21 @@ const mockDesignDrafts = (page, count) =>
     count,
   );
 
-/** Signed in: the setup with the account's library, then the theme builder. */
-const accountSession = async (session, want) => {
-  const { page, button, t } = session;
+/** Signed in: the setup with the account's library. */
+const setupSession = async (session) => {
+  const { page } = session;
 
   await mockDesignDrafts(page, MOCK_SUMMARY.designsCount);
   await applySettings(session, { themeYear: '2026' });
   await signIn(session);
-  if (want('setup')) {
-    await scrollToTop(page);
-    await page.waitForTimeout(1500);
-    await capture(session, 'setup');
-  }
-  if (want('builder')) {
-    await page.getByText(t.widgets.themes.title, { exact: true }).first().click();
-    await page.waitForTimeout(1500);
-    // The theme card's pencil (other "Edit …" buttons sit behind the modal).
-    await page
-      .getByRole('button', { name: t.common.edit, exact: true })
-      .last()
-      .click();
-    await page.waitForTimeout(1500);
-    await page.getByRole('tab', { name: t.widgets.themes.tabs.look, exact: true }).first().click();
-    await page.waitForTimeout(2500);
-    await capture(session, 'builder');
-  }
-};
-
-/** Signed in, 2023 theme: Your Contests, the real final first. */
-const contestsSession = async (session) => {
-  const { page, button, t } = session;
-
-  await applySettings(session, { themeYear: '2023' });
-  await signIn(session);
-  await page.getByText(t.widgets.contests.title, { exact: true }).first().click();
-  await page.waitForTimeout(2500);
-  await pickLibrarySort(session, t.widgets.sortBadges.oldest);
-  await page.waitForTimeout(2500);
-  await capture(session, 'contests');
-};
-
-/** Event Setup → Save, through the save dialog. */
-const saveFromSetup = async ({ page, button, t }) => {
-  await page
-    .getByRole('button', { name: t.simulation.header.setup })
-    .first()
-    .click();
+  await scrollToTop(page);
   await page.waitForTimeout(1500);
-  await button(t.common.save).first().click();
-  await page.waitForTimeout(1500);
-  await page.getByRole('button', { name: t.common.save, exact: true }).last().click();
-  await page.waitForTimeout(2500);
+  await capture(session, 'setup');
 };
 
-/** Another saved contest: a random simulation of another year. */
-const saveRandomContest = async (session, year) => {
-  const { page, button, t } = session;
-  // Phones get a native <select> under the contest combo.
-  const select = page.locator('#year-select-box');
-
-  await select.selectOption(year);
-  await page.waitForTimeout(800);
-  // "Change contest?": the previous one is saved already.
-  const confirm = button(t.common.confirm);
-
-  if (await confirm.count()) await confirm.click();
-  await page.waitForTimeout(1500);
-  await startGrandFinal(session, { importVotes: false });
-  await finishToWinner(session);
-  await closeWinner(session);
-  await saveFromSetup(session);
-};
-
-/**
- * Fills the test account once: the real 2026 final and two random
- * simulations saved (in the 2023 theme), the builder theme, the logo as the
- * avatar.
- */
+/** Creates the test account and gives it its name and avatar. */
 const seedSession = async (session) => {
-  const { page } = session;
-
-  await applySettings(session, { themeYear: '2023' });
   await signIn(session);
-  await startGrandFinal(session);
-  await finishToWinner(session);
-  await closeWinner(session);
-  await saveFromSetup(session);
-  for (const year of ['2025', '2024']) await saveRandomContest(session, year);
-
-  const created = await page.evaluate(
-    async ({ api, theme }) => {
-      const { state } = JSON.parse(localStorage.getItem('auth-store'));
-      const { $comment, ...body } = theme;
-      const response = await fetch(`${api}/themes`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${state.accessToken}`,
-        },
-        body: JSON.stringify(body),
-      });
-
-      return response.status;
-    },
-    { api: API, theme: BUILDER_THEME },
-  );
-
-  if (created >= 300) throw new Error(`Creating the builder theme: HTTP ${created}`);
   dressTestAccount();
 };
 
@@ -804,22 +843,11 @@ const seedSession = async (session) => {
  * Saves banner.png and banner.json (the rows' boxes in CSS px).
  */
 const bannerSession = async (session) => {
-  const { page, t, rawDir } = session;
-  // The column's "At random" button for the voter's whole vote.
-  const wholeVote = page
-    .getByRole('button', {
-      name: new RegExp(`, ${escapeRe(t.simulation.view.wholeVote)}$`),
-    })
-    .first();
+  const { page, rawDir } = session;
 
   await applySettings(session, { themeYear: '2026' });
-  await startGrandFinal(session, { ready: wholeVote });
-  await playToDouzePoints(session, {
-    voteRandomly: wholeVote,
-    frameMs: BANNER_DOUZE_FRAME_MS,
-    // Every place number back, no rank arrows.
-    beforeTwelve: 3600,
-  });
+  await startGrandFinal(session);
+  await playToDouzePoints(session);
   // By the 12 the app has moved on to France, whose own row is dimmed while
   // it votes; in the still every row shows at full strength.
   await page.addStyleTag({
@@ -849,9 +877,7 @@ const bannerSession = async (session) => {
     path: path.join(rawDir, 'banner.png'),
     omitBackground: true,
   });
-  if (!(await page.locator('.douze-heart-animated').count())) {
-    throw new Error('The douze points animation ended before the screenshot');
-  }
+  await assertDouzeOnScreen(page);
   writeFileSync(path.join(rawDir, 'banner.json'), JSON.stringify(layout));
 };
 
@@ -859,9 +885,12 @@ export const BANNER_SESSION = { name: 'banner', scenes: ['banner'], run: bannerS
 
 /** Which session makes which scene. */
 export const SESSIONS = [
-  { name: 'main', scenes: ['publicthemes', 'scoreboard', 'winner'], publicReads: true, run: mainSession },
-  { name: 'account', scenes: ['setup', 'builder'], account: { mockSummary: true }, run: accountSession },
-  { name: 'contests', scenes: ['contests'], account: {}, run: contestsSession },
+  { name: 'scoreboard', scenes: ['scoreboard'], run: scoreboardSession },
+  { name: 'winner', scenes: ['winner'], run: winnerSession },
+  { name: 'setup', scenes: ['setup'], account: { mockSummary: true, officialEvents: true }, run: setupSession },
+  { name: 'history', scenes: ['history'], run: historySession },
+  { name: 'themes', scenes: ['themes'], publicReads: true, run: themesSession },
+  { name: 'trivia', scenes: ['trivia'], run: triviaSession },
   { name: 'stats', scenes: ['stats'], run: (s) => resultsSession(s, 'stats', '2025') },
   { name: 'share', scenes: ['share'], run: (s) => resultsSession(s, 'share', '2022') },
 ];
@@ -876,9 +905,7 @@ export const runSession = async (spec, options) => {
 
   try {
     session = await openSession({ ...options, browser, account: spec.account, publicReads: spec.publicReads });
-    const want = (scene) => options.scenes.includes(scene);
-
-    await spec.run(session, want);
+    await spec.run(session);
   } catch (error) {
     if (session) {
       await session.page

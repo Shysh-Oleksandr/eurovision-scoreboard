@@ -1,0 +1,75 @@
+{
+  "series": "esc",
+  "year": 1974,
+  "host": "GB",
+  "city": "Brighton",
+  "arena": "The Dome",
+  "date": "1974-04-06",
+  "entries": [
+    {"id":"1974-BE","code":"BE","artist":"Jacques Hustin","song":"Fleur de liberté","languages":["fr"],"video":"G2kzBupIjC8"},
+    {"id":"1974-CH","code":"CH","artist":"Piera Martell","song":"Mein Ruf nach dir","languages":["de"],"video":"wP_h6mpDIoY"},
+    {"id":"1974-DE","code":"DE","artist":"Cindy & Bert","song":"Die Sommermelodie","languages":["de"],"video":"E4hf9NKYgdc"},
+    {"id":"1974-ES","code":"ES","artist":"Peret","song":"Canta y sé feliz","languages":["es"],"video":"omMet0dAklI"},
+    {"id":"1974-FI","code":"FI","artist":"Carita","song":"Älä mene pois (Keep Me Warm)","languages":["en"],"video":"UIoOiymvwdw"},
+    {"id":"1974-GB","code":"GB","artist":"Olivia Newton-John","song":"Long Live Love","languages":["en"],"video":"1eOMLWh0YIE"},
+    {"id":"1974-GR","code":"GR","artist":"Marinella","song":"Krassi, thalassa ke t' agori mou","languages":["el"],"video":"Bxw9lsDiYA4"},
+    {"id":"1974-IE","code":"IE","artist":"Tina","song":"Cross Your Heart","languages":["en"],"video":"NgQFrqPaFwc"},
+    {"id":"1974-IL","code":"IL","artist":"Kaveret (Poogy)","song":"Natati La Khayay","languages":["he"],"video":"Pc0A5a-lZGo"},
+    {"id":"1974-IT","code":"IT","artist":"Gigliola Cinquetti","song":"Sì","languages":["it"],"video":"YJ-fWh3j7ZM"},
+    {"id":"1974-LU","code":"LU","artist":"Ireen Sheer","song":"Bye Bye I Love You","languages":["fr","en"],"video":"ODcfXdEHwz0"},
+    {"id":"1974-MC","code":"MC","artist":"Romuald","song":"Celui qui reste et celui qui s'en va","languages":["fr"],"video":"LLaL74ZTkU8"},
+    {"id":"1974-NL","code":"NL","artist":"Mouth & MacNeal","song":"I See a Star","languages":["en"],"video":"Hqj_UNeWA9w"},
+    {"id":"1974-NO","code":"NO","artist":"Anne-Karine Ström and the Bendik Singers","song":"The First Day of Love","languages":["en"],"video":"alKvTLD-Jgk"},
+    {"id":"1974-PT","code":"PT","artist":"Paulo de Carvalho","song":"E depois do adeus","languages":["pt"],"video":"97-W9A5qWgI"},
+    {"id":"1974-SE","code":"SE","artist":"ABBA","song":"Waterloo","languages":["en"],"video":"Kb-Mj0Nd5gw"},
+    {"id":"1974-YU","code":"YU","artist":"Korni","song":"Generacija '42","languages":["sr"],"video":"4y8ySFKIEkc"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1974-04-06",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1974-FI","running":1,"place":13,"points":4},
+        {"id":"1974-GB","running":2,"place":4,"points":14},
+        {"id":"1974-ES","running":3,"place":9,"points":10},
+        {"id":"1974-NO","running":4,"place":14,"points":3},
+        {"id":"1974-GR","running":5,"place":11,"points":7},
+        {"id":"1974-IL","running":6,"place":7,"points":11},
+        {"id":"1974-YU","running":7,"place":12,"points":6},
+        {"id":"1974-SE","running":8,"place":1,"points":24},
+        {"id":"1974-LU","running":9,"place":4,"points":14},
+        {"id":"1974-MC","running":10,"place":4,"points":14},
+        {"id":"1974-BE","running":11,"place":9,"points":10},
+        {"id":"1974-NL","running":12,"place":3,"points":15},
+        {"id":"1974-IE","running":13,"place":7,"points":11},
+        {"id":"1974-DE","running":14,"place":14,"points":3},
+        {"id":"1974-CH","running":15,"place":14,"points":3},
+        {"id":"1974-PT","running":16,"place":14,"points":3},
+        {"id":"1974-IT","running":17,"place":2,"points":18}
+      ],
+      "ballots": {
+        "total": {
+          "BE": {"MC":2,"CH":1,"DE":1,"GB":1,"IT":1,"LU":1,"NL":1,"NO":1,"YU":1},
+          "CH": {"SE":5,"PT":2,"DE":1,"GB":1,"MC":1},
+          "DE": {"GB":2,"MC":2,"SE":2,"CH":1,"ES":1,"LU":1,"NL":1},
+          "ES": {"IE":2,"IT":2,"MC":2,"LU":1,"PT":1,"SE":1,"YU":1},
+          "FI": {"SE":5,"IT":2,"GB":1,"NL":1,"YU":1},
+          "GB": {"IT":5,"IL":2,"CH":1,"FI":1,"IE":1},
+          "GR": {"BE":5,"NL":2,"DE":1,"GB":1,"LU":1},
+          "IE": {"LU":3,"FI":1,"GB":1,"IL":1,"IT":1,"MC":1,"NL":1,"SE":1},
+          "IL": {"FI":2,"LU":2,"SE":2,"IE":1,"IT":1,"MC":1,"NL":1},
+          "IT": {"GB":3,"IL":3,"LU":2,"YU":2},
+          "LU": {"BE":3,"IE":2,"MC":2,"ES":1,"IT":1,"SE":1},
+          "MC": {"IT":4,"ES":3,"IE":1,"LU":1,"NO":1},
+          "NL": {"GR":4,"SE":3,"IL":2,"ES":1},
+          "NO": {"BE":2,"ES":2,"IE":2,"SE":2,"MC":1,"NL":1},
+          "PT": {"ES":2,"IL":2,"GR":1,"IT":1,"MC":1,"NL":1,"SE":1,"YU":1},
+          "SE": {"NL":3,"GR":2,"IE":2,"IL":1,"MC":1,"NO":1},
+          "YU": {"GB":4,"NL":3,"LU":2,"SE":1}
+        }
+      }
+    }
+  ]
+}

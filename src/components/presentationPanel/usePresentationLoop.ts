@@ -3,9 +3,11 @@ import { useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import { douzeDurationScale } from '@/douze/options';
-import { EventStage, StageId } from '@/models';
+import { EventStage } from '@/models';
 import { useGeneralStore } from '@/state/generalStore';
+import { isJuryTogetherPhase } from '@/state/scoreboard/juryAnnouncement';
 import { isJuryScaleRevealActive } from '@/state/scoreboard/juryScaleReveal';
+import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
@@ -153,10 +155,7 @@ export const usePresentationLoop = () => {
         return Math.max(MIN_SPEED_SECONDS, nextDelaySeconds) * 1000;
       };
 
-      if (
-        generalStore.settings.isPickQualifiersMode &&
-        latestStage.id.toUpperCase() !== StageId.GF.toUpperCase()
-      ) {
+      if (resolveStagePickQualifiers(latestStage, generalStore.settings)) {
         const isSplitScreenEnabled =
           generalStore.settings.enableSplitScreenQualifierRevealMode;
 
@@ -188,6 +187,11 @@ export const usePresentationLoop = () => {
       } else if (isScaleRevealRunning(latestStage)) {
         useScoreboardStore.getState().advanceJuryScaleReveal();
         isScaleRevealStep = true;
+      } else if (isJuryTogetherPhase(latestStage)) {
+        // All at once (docs/jurors.md): the whole jury is one step.
+        useScoreboardStore
+          .getState()
+          .finishJuryVotingRandomly({ together: true });
       } else if (latestStage.isJuryVoting) {
         if (presentationJuryGrouping === 'grouped') {
           givePredefinedJuryPointsGrouped();

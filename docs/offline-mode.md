@@ -130,6 +130,18 @@ came only from the server list. `customCountries` is now persisted
 (`countries-storage`), and `SyncCustomEntries` replaces it only when the list
 loaded or the user is signed out.
 
+## 7b. Seasons
+
+A season saves on the device first (IndexedDB `seasons` and
+`seasonContests`, `src/seasons/seasonDevice.ts`): offline, signed out or
+signed in, every save lands there marked `pending`, and the season keeps
+working. Signed in, `seasonSync.flush` sends what's pending on the next
+save and on reconnect (`onReconnect` in `SeasonHost`), one request per
+contest. The season's header line says "offline, saved on this device".
+Making a season, deleting one and + National final need the account when
+signed in (they're refused offline, not queued); signed out they're
+device-only. Details: [seasons.md](seasons.md) §3.
+
 ## 8. Testing
 
 - Unit: `connectivityStore.test.ts`, `authOffline.test.ts`,

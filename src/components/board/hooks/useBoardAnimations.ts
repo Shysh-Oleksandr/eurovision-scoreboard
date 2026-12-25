@@ -908,9 +908,28 @@ export const useBoardAnimations = (
     [boardItemAnimationMode, isEntranceActive],
   );
 
+  /**
+   * Rows the board is yet to move: their place in the order shown isn't
+   * their place in the new one. A douze spec plays differently on a row
+   * that keeps its place (`DouzeLayer.when`: the 2013 row only dissolves
+   * when it moves).
+   */
+  const pendingMoveCodes = useMemo(() => {
+    const shownIndex = new Map(
+      displayOrder.map((code, index) => [code, index]),
+    );
+
+    return new Set(
+      sortedCountries
+        .filter((country, index) => shownIndex.get(country.code) !== index)
+        .map((country) => country.code),
+    );
+  }, [displayOrder, sortedCountries]);
+
   return {
     delayedSortedCountries,
     finalCountries,
+    pendingMoveCodes,
     showPlace,
     flipKey,
     containerRef,

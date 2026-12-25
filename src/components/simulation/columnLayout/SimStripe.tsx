@@ -5,6 +5,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import {
   EdgeProgress,
+  JuryTogetherButton,
   PresentationOptions,
   RandomSplitButton,
 } from './controls';
@@ -42,14 +43,23 @@ interface SimStripeProps {
   /** Desktop chrome scale on big screens. */
   zoom: number;
   isDesktop: boolean;
+  /**
+   * A phone on its side: the desktop stripe, tighter (icon-only Present, a
+   * narrower middle slot) so the voter's name keeps some room.
+   */
+  compact?: boolean;
   /** Auto-presentation is running (show mode). */
   isPresenting: boolean;
   isOver: boolean;
   onShare: () => void;
   /** After the final reveal: back from the reveal to the board. */
   onBackToScoreboard?: () => void;
-  /** Leaves the minimal view (a presentation keeps running). */
-  onLeave: () => void;
+  /**
+   * Leaves the minimal view (a presentation keeps running). Absent when the
+   * stripe stands in for the column (compact, the final reveal): no leave
+   * button then.
+   */
+  onLeave?: () => void;
   onHeight: (height: number) => void;
 }
 
@@ -64,6 +74,7 @@ const SimStripe = ({
   mode,
   zoom,
   isDesktop,
+  compact = false,
   isPresenting,
   isOver,
   onShare,
@@ -107,9 +118,11 @@ const SimStripe = ({
   const isJury = voter.phase === 'jury';
 
   // Android back: pause a presentation first, then leave the minimal view.
-  useBackHandler(true, () => (isPresenting ? pause() : onLeave()), {
-    blocksShortcuts: false,
-  });
+  useBackHandler(
+    isPresenting || !!onLeave,
+    () => (isPresenting ? pause() : onLeave?.()),
+    { blocksShortcuts: false },
+  );
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -128,7 +141,7 @@ const SimStripe = ({
     return () => observer.disconnect();
   }, [onHeight]);
 
-  const leaveButton = (
+  const leaveButton = onLeave && (
     <Button
       variant="surface"
       // Matches its neighbours: the voting controls, the results row (md).
@@ -167,8 +180,13 @@ const SimStripe = ({
     // Random, Present / Pause, presentation options, leave. Nothing moves
     // when a presentation starts: what steps out leaves its place empty.
     // Pick qualifiers: the latest qualifier | the places as flags | the same.
+    // All at once (docs/jurors.md): the jury's one button in the strip's place.
     let middle: React.ReactNode = isJury ? (
-      <ThemePointsStrip />
+      voter.together ? (
+        !isPresenting && <JuryTogetherButton size="md" />
+      ) : (
+        <ThemePointsStrip />
+      )
     ) : (
       !isPresenting && <TelevoteEntry variant="stripe" />
     );
@@ -177,7 +195,7 @@ const SimStripe = ({
 
     content = (
       <div
-        className="flex items-center gap-3.5"
+        className={`flex items-center ${compact ? 'gap-2.5' : 'gap-3.5'}`}
         style={{
           // At most the screen less 16px a side. `vw` isn't zoomed, the
           // stripe is: divide, then take off its padding and border.
@@ -190,7 +208,9 @@ const SimStripe = ({
         {middle && (
           <>
             {hairline}
-            <div className="w-[330px] shrink-0">{middle}</div>
+            <div className={`shrink-0 ${compact ? 'w-[300px]' : 'w-[330px]'}`}>
+              {middle}
+            </div>
           </>
         )}
         <div className="ml-auto h-8 w-px shrink-0 bg-hair" />
@@ -199,7 +219,7 @@ const SimStripe = ({
             (isQualifiers ? (
               <QualifierRandomSplitButton q={q} />
             ) : (
-              <RandomSplitButton voter={voter} />
+              !voter.together && <RandomSplitButton voter={voter} />
             ))}
           {canPresent && (
             <>
@@ -207,6 +227,20 @@ const SimStripe = ({
                 variant="cta"
                 size="md"
                 className={CONTROL}
+                title={
+                  compact
+                    ? isPresenting
+                      ? t('presentation.pause')
+                      : t('view.present')
+                    : undefined
+                }
+                aria-label={
+                  compact
+                    ? isPresenting
+                      ? t('presentation.pause')
+                      : t('view.present')
+                    : undefined
+                }
                 Icon={
                   isPresenting ? (
                     <Pause className="size-[18px]" fill="currentColor" />
@@ -217,7 +251,11 @@ const SimStripe = ({
                 onClick={isPresenting ? pause : present}
                 shortcut="present"
               >
-                {isPresenting ? t('presentation.pause') : t('view.present')}
+                {compact
+                  ? undefined
+                  : isPresenting
+                  ? t('presentation.pause')
+                  : t('view.present')}
               </Button>
               <div ref={optionsRef} className="contents">
                 <Button
@@ -241,7 +279,11 @@ const SimStripe = ({
     // Phones: the voter line with Present / Pause and leave, the round's
     // control under it (the jury strip stays while presenting).
     let second: React.ReactNode = isJury ? (
-      <ThemePointsStrip />
+      voter.together ? (
+        !isPresenting && <JuryTogetherButton className="w-full" />
+      ) : (
+        <ThemePointsStrip />
+      )
     ) : (
       !isPresenting && <TelevoteEntry variant="stripe" size="lg" />
     );

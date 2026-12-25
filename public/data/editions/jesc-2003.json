@@ -1,0 +1,53 @@
+{
+  "series": "jesc",
+  "year": 2003,
+  "host": "DK",
+  "city": "Copenhagen",
+  "arena": "Forum",
+  "date": "2003-11-15",
+  "entries": [
+    {"id":"2003-BE","code":"BE","artist":"X!NK","song":"De vriendschapsband","languages":["nl"],"video":"vE4XmNA94qU"},
+    {"id":"2003-BY","code":"BY","artist":"Volha Satsiuk","song":"Tantsuy","languages":["be"],"video":"guRtqN9hNgY"},
+    {"id":"2003-CY","code":"CY","artist":"Theodora Rafti","song":"Mia efhi","languages":["el"],"video":"r5YdvamDuVg"},
+    {"id":"2003-DK","code":"DK","artist":"Anne Gadegaard","song":"Arabiens drøm","languages":["da"],"video":"AXu6z1LUzcc"},
+    {"id":"2003-ES","code":"ES","artist":"Sergio","song":"Desde el cielo","languages":["es"],"video":"Pub_FWm2RRM"},
+    {"id":"2003-GB","code":"GB","artist":"Tom Morley","song":"My Song for the World","languages":["en"],"video":"q_lBaxbKOP4"},
+    {"id":"2003-GR","code":"GR","artist":"Nicolas Ganopoulos","song":"Fili gia panta","languages":["el"],"video":"osbJckkWj4I"},
+    {"id":"2003-HR","code":"HR","artist":"Dino Jelusić","song":"Ti si moja prva ljubav","languages":["hr"],"video":"GqBSjgwwBjU"},
+    {"id":"2003-LV","code":"LV","artist":"Dzintars Čīča","song":"Tu esi vasarā","languages":["lv"],"video":"qFIa7lCpYZ4"},
+    {"id":"2003-MK","code":"MK","artist":"Marija & Viktorija","song":"Ti ne me poznavaš","languages":["mk"],"video":"GMjPkYBpDUo"},
+    {"id":"2003-MT","code":"MT","artist":"Sarah Harrison","song":"Like a Star","languages":["en"],"video":"XlAEW1K30aA"},
+    {"id":"2003-NL","code":"NL","artist":"Roel Felius","song":"Mijn ogen zeggen alles","languages":["nl"],"video":"ZiG11wvtlMM"},
+    {"id":"2003-NO","code":"NO","artist":"2U","song":"Sinnsykt gal forelsket","languages":["no"],"video":"Bx25CaaN3g4"},
+    {"id":"2003-PL","code":"PL","artist":"Katarzyna Żurawik","song":"Coś mnie nosi","languages":["pl"],"video":"RzplD0_kbIE"},
+    {"id":"2003-RO","code":"RO","artist":"Bubu","song":"Tobele sunt viața mea","languages":["ro"],"video":"_mIFnrn6HAE"},
+    {"id":"2003-SE","code":"SE","artist":"The Honeypies","song":"Stoppa mig","languages":["sv"],"video":"q8TPnKTH9Cw"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2003-11-15",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2003-GR","running":1,"place":8,"points":53},
+        {"id":"2003-HR","running":2,"place":1,"points":134},
+        {"id":"2003-CY","running":3,"place":14,"points":16},
+        {"id":"2003-BY","running":4,"place":4,"points":103},
+        {"id":"2003-LV","running":5,"place":9,"points":37},
+        {"id":"2003-MK","running":6,"place":12,"points":19},
+        {"id":"2003-PL","running":7,"place":16,"points":3},
+        {"id":"2003-NO","running":8,"place":13,"points":18},
+        {"id":"2003-ES","running":9,"place":2,"points":125},
+        {"id":"2003-RO","running":10,"place":10,"points":35},
+        {"id":"2003-BE","running":11,"place":6,"points":83},
+        {"id":"2003-GB","running":12,"place":3,"points":118},
+        {"id":"2003-DK","running":13,"place":5,"points":93},
+        {"id":"2003-SE","running":14,"place":15,"points":12},
+        {"id":"2003-MT","running":15,"place":7,"points":56},
+        {"id":"2003-NL","running":16,"place":11,"points":23}
+      ],
+      "ballots": {}
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "series": "jesc",
+  "year": 2010,
+  "host": "BY",
+  "city": "Minsk",
+  "arena": "Minsk Arena",
+  "date": "2010-11-20",
+  "entries": [
+    {"id":"2010-AM","code":"AM","artist":"Vladimir Arzumanyan","song":"Mama","languages":["hy"],"video":"YpwkMlfxFs8"},
+    {"id":"2010-BE","code":"BE","artist":"Jill & Lauren","song":"Get Up!","languages":["nl","en"],"video":"fpOXfsVpSJk"},
+    {"id":"2010-BY","code":"BY","artist":"Daniil Kozlov","song":"Muzyki svet","languages":["ru"],"video":"6y3ixvmPykI"},
+    {"id":"2010-GE","code":"GE","artist":"Mariam Kakhelishvili","song":"Mari Dari","languages":[],"imaginaryLanguage":true,"video":"ULc3TUY-7Ho"},
+    {"id":"2010-LT","code":"LT","artist":"Bartas","song":"Oki Doki","languages":["lt"],"video":"PYw-QAlLZlQ"},
+    {"id":"2010-LV","code":"LV","artist":"Sarlote & Sea Stones","song":"Viva la Dance (Dejo tā)","languages":["lv"],"video":"splCSKK8jVQ"},
+    {"id":"2010-MD","code":"MD","artist":"Ștefan Roșcovan","song":"Ali Baba","languages":["ro","en"],"video":"J_pOtU6GMQY"},
+    {"id":"2010-MK","code":"MK","artist":"Anja Veterova","song":"Еооо, Еооо","languages":["mk"],"video":"G1wUu9qF7W0"},
+    {"id":"2010-MT","code":"MT","artist":"Nicole Azzopardi","song":"Knock Knock!....Boom! Boom!","languages":["en","mt"],"video":"bkXYU0pwvtg"},
+    {"id":"2010-NL","code":"NL","artist":"Anna & Senna","song":"My Family","languages":["nl","en"],"video":"uHBvr5Esm_c"},
+    {"id":"2010-RS","code":"RS","artist":"Sonja Škorić","song":"Čarobna noć","languages":["sr"],"video":"H_N565Yuymg"},
+    {"id":"2010-RU","code":"RU","artist":"Sasha Lazin & Liza Drozd","song":"Boy and Girl","languages":["ru","en"],"video":"Q7hf1UN6vXg"},
+    {"id":"2010-SE","code":"SE","artist":"Josefine Ridell","song":"Allt jag vill ha","languages":["sv"],"video":"DFGl4ls1hlE"},
+    {"id":"2010-UA","code":"UA","artist":"Yulia Gurska","song":"Miy litak","languages":["uk"],"video":"d9VrbL6SYgE"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2010-11-20",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2010-LT","running":1,"place":6,"points":67},
+        {"id":"2010-MD","running":2,"place":8,"points":54},
+        {"id":"2010-NL","running":3,"place":9,"points":52},
+        {"id":"2010-RS","running":4,"place":3,"points":113},
+        {"id":"2010-UA","running":5,"place":14,"points":28},
+        {"id":"2010-SE","running":6,"place":11,"points":48},
+        {"id":"2010-RU","running":7,"place":2,"points":119},
+        {"id":"2010-LV","running":8,"place":10,"points":51},
+        {"id":"2010-BE","running":9,"place":7,"points":61},
+        {"id":"2010-AM","running":10,"place":1,"points":120},
+        {"id":"2010-MT","running":11,"place":13,"points":35},
+        {"id":"2010-BY","running":12,"place":5,"points":85},
+        {"id":"2010-GE","running":13,"place":4,"points":109},
+        {"id":"2010-MK","running":14,"place":12,"points":38}
+      ],
+      "ballots": {}
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 'use client';
-import { ChevronLeft, History, LayoutList } from 'lucide-react';
+import { BookOpen, ChevronLeft, History, LayoutList } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -27,6 +27,8 @@ import Button from '@/components/common/Button';
 import { useReplayRealShow } from '@/components/setup/hooks/useReplayRealShow';
 import { hasEditionHistory } from '@/data/history/editionHistory';
 import { getFlagPath } from '@/helpers/getFlagPath';
+import { openHistory } from '@/history/navigation';
+import { historyPath } from '@/history/route';
 import { playHaptic } from '@/native/haptics';
 
 interface YearBoardProps {
@@ -86,6 +88,7 @@ const YearBoard: React.FC<YearBoardProps> = ({
   const allGuesses = useTriviaStore((s) => s.boardGuesses);
   const boardGuess = useTriviaStore((s) => s.boardGuess);
   const { replay } = useReplayRealShow();
+  const tHistory = useTranslations('history');
   const edition = index.editions.get(year);
   const rows = useMemo(() => boardRows(index, year), [index, year]);
   const progress = boardProgressOf(rows, results);
@@ -275,6 +278,19 @@ const YearBoard: React.FC<YearBoardProps> = ({
                   {t('result.replay')}
                 </Button>
               )}
+              <Button
+                variant="ghost"
+                size="lg"
+                className="justify-center normal-case"
+                onClick={() =>
+                  openHistory(
+                    historyPath({ kind: 'edition', series: 'esc', year }),
+                  )
+                }
+                Icon={<BookOpen className="size-[18px]" aria-hidden="true" />}
+              >
+                {tHistory('waysIn.see')}
+              </Button>
               <Button
                 variant="ghost"
                 size="lg"

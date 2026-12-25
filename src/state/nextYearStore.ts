@@ -17,6 +17,8 @@ export interface NextYearPrefs {
   isPublic: boolean;
   /** After the dialog: the allocation draw, or the setup to change things first. */
   then: 'draw' | 'setup';
+  /** "Changes in who takes part": withdrawals, returns and debuts. */
+  participation: boolean;
 }
 
 /**
@@ -48,6 +50,8 @@ export const DEFAULT_NEXT_YEAR_PREFS: NextYearPrefs = {
   // Public is the save dialog's default too.
   isPublic: true,
   then: 'draw',
+  // It can take out the country the user follows: theirs to turn on.
+  participation: false,
 };
 
 export const useNextYearStore = create<NextYearState>()(
@@ -69,14 +73,14 @@ export const useNextYearStore = create<NextYearState>()(
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<NextYearState>;
 
-        const { save, isPublic, then } = {
+        const { save, isPublic, then, participation } = {
           ...DEFAULT_NEXT_YEAR_PREFS,
           ...p.prefs,
         };
 
         return {
           ...current,
-          prefs: { save, isPublic, then },
+          prefs: { save, isPublic, then, participation: !!participation },
           chain: p.chain ?? null,
         };
       },

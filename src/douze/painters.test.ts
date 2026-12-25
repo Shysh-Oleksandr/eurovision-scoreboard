@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   convexHull,
   glitterDots,
+  iceLight,
+  iceShards,
+  iceTints,
   type RoundedBox,
   slabChains,
   slabLineColor,
@@ -123,5 +126,57 @@ describe('glitter', () => {
     expect(at(100)).toBeCloseTo(1);
     expect(at(300)).toBeCloseTo(0.2);
     expect(at(400)).toBeCloseTo(at(0));
+  });
+});
+
+describe('ice shards', () => {
+  const ice = {
+    type: 'iceShards' as const,
+    colors: ['#a6dcef', '#d8f8fc', '#2c5a6e'],
+    density: 3,
+    length: 1.5,
+    grow: 1,
+    softness: 0.5,
+    shimmerMs: 900,
+    seed: 13,
+  };
+
+  it('scatters the same shards every frame, a little past the edges', () => {
+    const shards = iceShards(ice, 400, 40, 40);
+
+    expect(shards).toHaveLength(30);
+    expect(iceShards(ice, 400, 40, 40)).toEqual(shards);
+    shards.forEach((shard) => {
+      expect(shard.x).toBeGreaterThanOrEqual(-12);
+      expect(shard.x).toBeLessThanOrEqual(412);
+      expect(shard.length).toBeLessThanOrEqual(60);
+      expect(shard.tint).toBeLessThan(iceTints(ice.colors).length);
+    });
+  });
+
+  it('lights nothing ahead of the front, most just behind it', () => {
+    const at = (x: number) => iceLight(x, 200, 0, 40, ice);
+
+    // Ahead of the soft edge (20 px), and behind the tail: nothing.
+    expect(at(230).light).toBe(0);
+    expect(iceLight(50, 200, 100, 40, ice).light).toBe(0);
+    // On the soft edge: partly lit, barely grown.
+    expect(at(210).light).toBeGreaterThan(0);
+    expect(at(210).light).toBeLessThan(at(195).light);
+    expect(at(210).grown).toBeLessThan(0.5);
+    // Dimmer far behind the front, full grown.
+    expect(at(40).light).toBeLessThan(at(195).light);
+    expect(at(40).grown).toBe(1);
+  });
+
+  it('turns the ice toward lavender and green, from any colour', () => {
+    const [body, light, deep, lavender, green, white] = iceTints(ice.colors);
+
+    expect([body, light, deep]).toEqual(ice.colors);
+    expect(lavender).not.toBe(body);
+    expect(green).not.toBe(body);
+    expect(white).toMatch(/^#[0-9a-f]{6}$/);
+    // A colour it can't read stands in for its turns.
+    expect(iceTints(['var(--x)'])[3]).toBe('var(--x)');
   });
 });

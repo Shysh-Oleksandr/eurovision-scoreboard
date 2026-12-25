@@ -70,6 +70,38 @@ describe('the ballot tie-break', () => {
     ).toEqual(['BB', 'AA']);
   });
 
+  it('counts each juror as one voter, and a juror’s 12s in the countback', () => {
+    // A national final judged by jurors (docs/jurors.md) on a jury-only
+    // stage: AA has points from three jurors, BB from two.
+    const jury = ballots([
+      ['juror-1', 'AA', 6],
+      ['juror-2', 'AA', 6],
+      ['juror-3', 'AA', 6],
+      ['juror-1', 'BB', 12],
+      ['juror-2', 'BB', 6],
+      ['juror-1', 'CC', 10],
+      ['juror-2', 'CC', 8],
+      ['juror-3', 'DD', 12],
+      ['juror-2', 'DD', 6],
+    ]);
+
+    expect(
+      rank(
+        [entry('AA', 18, 0), entry('BB', 18, 0)],
+        { jury },
+        StageVotingMode.JURY_ONLY,
+      ),
+    ).toEqual(['AA', 'BB']);
+    // Two jurors each: the 12 decides.
+    expect(
+      rank(
+        [entry('CC', 18, 0), entry('DD', 18, 0)],
+        { jury },
+        StageVotingMode.JURY_ONLY,
+      ),
+    ).toEqual(['DD', 'CC']);
+  });
+
   it('then counts back from the 12s', () => {
     const televote = ballots([
       ['X1', 'AA', 10],

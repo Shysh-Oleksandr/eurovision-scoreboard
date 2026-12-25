@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ANIMATION_DURATION } from '@/data/data';
 import { type DouzeOptions, douzeDurationScale } from '@/douze/options';
-import { doesDouzePlayBeforeMove, getDouzeSpec } from '@/douze/registry';
+import { doesDouzeStartBeforeMove, getDouzeSpec } from '@/douze/registry';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
@@ -87,9 +87,10 @@ const useDouzePointsAnimation = (
   // is already at the options' speed.
   const specMs =
     getDouzeSpec(douzePointsAnimationMode, options)?.durationMs ?? 0;
-  // Spec animations that play before the move (2022) start at once; the
-  // board waits for them instead (useBoardAnimations' move delay).
-  const playsBeforeMove = doesDouzePlayBeforeMove(douzePointsAnimationMode);
+  // Spec animations that play before the move (2022) or move the row
+  // mid-way (2013) start at once; the board waits for them instead
+  // (useBoardAnimations' move delay).
+  const playsBeforeMove = doesDouzeStartBeforeMove(douzePointsAnimationMode);
 
   const shouldDelayForTeleport =
     !ignoreBoardTeleportDelay &&

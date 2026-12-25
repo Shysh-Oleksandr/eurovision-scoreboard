@@ -5,6 +5,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   DEFAULT_SORT,
   isFilterSet,
+  type LibrarySelectFilter,
   resetFilter,
   contestServerSort,
   useCreatedFilter,
@@ -35,13 +36,19 @@ import { Contest } from '@/types/contest';
 interface PublicContestsProps {
   onEdit: (contest: Contest) => void;
   onLoad: (contest: Contest) => void;
+  /** Contests / Seasons (Phase 4 of seasons). */
+  showFilter?: LibrarySelectFilter;
 }
 
 /**
  * The Contests library's Community place: everyone's public contests, with
  * the country leaderboard they add up to on the count line.
  */
-const PublicContests: React.FC<PublicContestsProps> = ({ onEdit, onLoad }) => {
+const PublicContests: React.FC<PublicContestsProps> = ({
+  onEdit,
+  onLoad,
+  showFilter,
+}) => {
   const t = useTranslations();
   const activeContest = useGeneralStore((state) => state.activeContest);
   const [search, setSearch] = useState('');
@@ -125,7 +132,12 @@ const PublicContests: React.FC<PublicContestsProps> = ({ onEdit, onLoad }) => {
             }}
             searchPlaceholder={t('widgets.contests.searchCommunity')}
             shortSearchPlaceholder={t('widgets.library.search')}
-            filters={[sortFilter, kindFilter, createdFilter]}
+            filters={[
+              ...(showFilter ? [showFilter] : []),
+              sortFilter,
+              kindFilter,
+              createdFilter,
+            ]}
           />
         }
       >

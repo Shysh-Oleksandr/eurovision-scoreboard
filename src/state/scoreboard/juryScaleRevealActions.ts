@@ -231,9 +231,15 @@ export const createJuryScaleRevealActions: StateCreator<
       currentStage,
       useGeneralStore.getState(),
     );
+    // The jury's voters, or a combined stage's (every voter with a ballot).
     const voters = useCountriesStore
       .getState()
-      .getStageVotingCountries(undefined, { channel: 'jury' });
+      .getStageVotingCountries(undefined, {
+        channel:
+          currentStage.votingMode === StageVotingMode.COMBINED
+            ? 'combined'
+            : 'jury',
+      });
 
     return {
       state,

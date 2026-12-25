@@ -23,6 +23,8 @@ import type { CreateErrorInput } from '@/api/errors';
 export const SESSION_KEY = 'dp:app-session';
 export const PENDING_KEY = 'dp:app-crash-reports';
 export const SENT_KEY = 'dp:app-crash-sent';
+/** The page's session, in sessionStorage: survives reloads, not relaunches. */
+export const PAGE_SESSION_KEY = 'dp:app-session-page';
 
 const MAX_CRUMBS = 30;
 const MAX_LABEL = 80;
@@ -162,6 +164,82 @@ export function assessPreviousSession(
   return null;
 }
 
+/** A death this soon after a new stage counts as the stage's board killing the page. */
+export const STAGE_ENTRY_DEATH_S = 12;
+/** A death this soon after launch, with a stage on, is a relaunch dying too. */
+export const LAUNCH_DEATH_S = 6;
+
+/** How a crash ended a stage's start (ticket 11). */
+export type StageEntryCrash = 'stage-entry' | 'relaunch';
+
+const sessionSeconds = (record: SessionRecord) =>
+  (record.updatedAt - record.startedAt) / 1000;
+
+/**
+ * Whether the previous page died while a stage's board was mounting: iOS
+ * reports show the web content process ending 2–10 s after the Grand Final
+ * starts, and every relaunch, which restores the same board, dying again
+ * within its first sample. Read at launch from the record alone (the same
+ * evidence as `assessPreviousSession`'s iOS case: the same WebView loaded
+ * the page again, on the same bundle), so the board can be held back before
+ * it mounts. Null for anything else.
+ */
+export function stageEntryCrash(
+  previous: SessionRecord | null,
+  sameWebView: boolean,
+  bundle: string,
+): StageEntryCrash | null {
+  if (
+    !previous ||
+    previous.state !== 'visible' ||
+    !sameWebView ||
+    previous.bundle !== bundle
+  ) {
+    return null;
+  }
+
+  const seconds = sessionSeconds(previous);
+
+  if (seconds <= LAUNCH_DEATH_S && previous.ctx?.stage) return 'relaunch';
+
+  for (let index = previous.crumbs.length - 1; index >= 0; index -= 1) {
+    const [at, label] = previous.crumbs[index];
+
+    if (!label.startsWith('stage:')) continue;
+    // The last stage change took the board away (a stage dialog).
+    if (label.startsWith('stage:null')) return null;
+
+    return seconds - at <= STAGE_ENTRY_DEATH_S ? 'stage-entry' : null;
+  }
+
+  return null;
+}
+
+/** How long an export may run before the death no longer counts as its. */
+const EXPORT_DEATH_S = 30;
+
+/**
+ * Whether a crashed session died in an image export: its last `export:`
+ * crumb (`export:1080x1350@2`) never got its `export:done` or
+ * `export:failed`, and came just before the end (ticket 10).
+ */
+export function diedDuringExport(previous: SessionRecord | null): boolean {
+  if (!previous) return false;
+
+  for (let index = previous.crumbs.length - 1; index >= 0; index -= 1) {
+    const [at, label] = previous.crumbs[index];
+
+    if (label.startsWith('export:done') || label.startsWith('export:failed')) {
+      return false;
+    }
+    if (label.startsWith('export:')) {
+      return sessionSeconds(previous) - at <= EXPORT_DEATH_S;
+    }
+  }
+
+  return false;
+}
+
 const iso = (ms: number) => new Date(ms).toISOString();
 
 /** A session record as it goes into a report. */
@@ -197,6 +275,51 @@ export function buildCrashReport(
       foregroundAtExit: exit.foreground,
       renderer: renderer && { ...renderer, at: iso(renderer.at) },
     },
+  };
+}
+
+/**
+ * A short, stable key for this device (FNV-1a of its user agent, screen and
+ * pixel ratio): with the session's start time it makes a report id no other
+ * device will share.
+ */
+export function deviceKey(parts: string): string {
+  let hash = 0x811c9dc5;
+
+  for (let i = 0; i < parts.length; i += 1) {
+    hash ^= parts.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+
+  return (hash >>> 0).toString(36);
+}
+
+/**
+ * The report with the id the backend stores it under once, and when it was
+ * queued. A report can be sent more than once: the app that sent it may die
+ * before its queue's removal reaches the disk, and then the next launch sends
+ * it again (ticket 12: up to four copies). The id comes from the session, so
+ * a session queued twice gets the same one too.
+ */
+export function stampReport(
+  report: CreateErrorInput,
+  reportId: string,
+  queuedAt: number,
+): CreateErrorInput {
+  return {
+    ...report,
+    generalInfo: { ...report.generalInfo, reportId, queuedAt: iso(queuedAt) },
+  };
+}
+
+/** The report as it goes out: when it was sent, to tell late ones apart. */
+export function withSentAt(
+  report: CreateErrorInput,
+  sentAt: number,
+): CreateErrorInput {
+  return {
+    ...report,
+    generalInfo: { ...report.generalInfo, sentAt: iso(sentAt) },
   };
 }
 

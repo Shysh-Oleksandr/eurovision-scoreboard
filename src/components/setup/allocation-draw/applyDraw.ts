@@ -14,6 +14,7 @@ import {
 } from '@/state/allocationDrawStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { voterLookup } from '@/state/jurors';
 import { normalizeVoterChannels } from '@/state/scoreboard/voterChannels';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
@@ -60,8 +61,11 @@ export const stagesWithVotes = (stageIds: readonly string[]): string[] => {
 
 export const applyDrawPlan = (plan: DrawPlan, input: DrawInput): void => {
   const countriesStore = useCountriesStore.getState();
-  const byCode = new Map(
-    countriesStore.getAllCountries().map((c) => [c.code, c]),
+  // Voters by code: the countries, then the contest's jurors (an extra
+  // voter the draw keeps can be one).
+  const byCode = voterLookup(
+    countriesStore.getAllCountries(),
+    countriesStore.jurors,
   );
   const nameOrder = byName(byCode);
   const assignments = { ...countriesStore.eventAssignments };

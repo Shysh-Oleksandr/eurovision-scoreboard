@@ -1,0 +1,47 @@
+{
+  "series": "jesc",
+  "year": 2011,
+  "host": "AM",
+  "city": "Yerevan",
+  "arena": "Karen Demirchyan Sports and Concerts Complex",
+  "date": "2011-12-03",
+  "entries": [
+    {"id":"2011-AM","code":"AM","artist":"Dalita","song":"Welcome to Armenia","languages":["hy","en"],"video":"KEJu8e_ZTXQ"},
+    {"id":"2011-BE","code":"BE","artist":"Femke","song":"Een kusje meer","languages":["nl"],"video":"YbZCZjrGiiw"},
+    {"id":"2011-BG","code":"BG","artist":"Ivan Ivanov","song":"Superhero","languages":["bg"],"video":"wQ0iLG8tNeQ"},
+    {"id":"2011-BY","code":"BY","artist":"Lidiya Zablotskaya","song":"Angely dobra","languages":["ru"],"video":"zdr6erOa7KM"},
+    {"id":"2011-GE","code":"GE","artist":"Candy","song":"Candy Music","languages":["ka"],"video":"5Cs5XeJJlsQ"},
+    {"id":"2011-LT","code":"LT","artist":"Paulina Skrabytė","song":"Debesys","languages":["lt"],"video":"tWr64a1sI5o"},
+    {"id":"2011-LV","code":"LV","artist":"Amanda Bašmakova","song":"Moondog","languages":["lv"],"video":"Mcop8euWDQs"},
+    {"id":"2011-MD","code":"MD","artist":"Lerika","song":"No, No","languages":["ro","en"],"video":"IcbgqSLW6b8"},
+    {"id":"2011-MK","code":"MK","artist":"Dorijan Dlaka","song":"Žimi ovoj frak","languages":["mk"],"video":"NCCioQoGYxA"},
+    {"id":"2011-NL","code":"NL","artist":"Rachel","song":"Teenager","languages":["nl"],"video":"dKFViBAUcl0"},
+    {"id":"2011-RU","code":"RU","artist":"Katya Ryabova","song":"Romeo and Juliet","languages":["ru"],"video":"Lwf_R4uR9vg"},
+    {"id":"2011-SE","code":"SE","artist":"Erik Rapp","song":"Faller","languages":["sv"],"video":"Rvo8dLS25HM"},
+    {"id":"2011-UA","code":"UA","artist":"Kristall","song":"Europa","languages":["uk","en"],"video":"xd3vI8qLbw0"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2011-12-03",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2011-RU","running":1,"place":4,"points":99},
+        {"id":"2011-LV","running":2,"place":13,"points":31},
+        {"id":"2011-MD","running":3,"place":6,"points":78},
+        {"id":"2011-AM","running":4,"place":5,"points":85},
+        {"id":"2011-BG","running":5,"place":8,"points":60},
+        {"id":"2011-LT","running":6,"place":10,"points":53},
+        {"id":"2011-UA","running":7,"place":11,"points":42},
+        {"id":"2011-MK","running":8,"place":12,"points":31},
+        {"id":"2011-NL","running":9,"place":2,"points":103},
+        {"id":"2011-BY","running":10,"place":3,"points":99},
+        {"id":"2011-SE","running":11,"place":9,"points":57},
+        {"id":"2011-GE","running":12,"place":1,"points":108},
+        {"id":"2011-BE","running":13,"place":7,"points":64}
+      ],
+      "ballots": {}
+    }
+  ]
+}

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { cappedExportScale } from './exportSize';
+import {
+  cappedExportScale,
+  EXPORT_CAP_LEVEL_KEY,
+  raiseExportCapLevel,
+  readExportCapLevel,
+  TOUCH_EXPORT_PIXELS_BY_LEVEL,
+} from './exportSize';
 
 const CAP = 8_000_000;
 
@@ -33,5 +39,39 @@ describe('cappedExportScale', () => {
 
   it('does nothing without a cap (desktop)', () => {
     expect(cappedExportScale(2236, 1358, 3, null)).toBe(3);
+  });
+});
+
+describe('export cap level', () => {
+  const memory = (initial: Record<string, string> = {}) => {
+    const data = new Map(Object.entries(initial));
+
+    return {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+    };
+  };
+
+  it('drops a level per export that ended the app, down to the last', () => {
+    const storage = memory();
+
+    expect(readExportCapLevel(storage)).toBe(0);
+    expect(raiseExportCapLevel(storage)).toBe(1);
+    expect(raiseExportCapLevel(storage)).toBe(2);
+    expect(raiseExportCapLevel(storage)).toBe(2);
+    expect(readExportCapLevel(storage)).toBe(2);
+  });
+
+  it('reads a broken value as no level', () => {
+    expect(readExportCapLevel(memory({ [EXPORT_CAP_LEVEL_KEY]: 'x' }))).toBe(0);
+    expect(readExportCapLevel(memory({ [EXPORT_CAP_LEVEL_KEY]: '9' }))).toBe(2);
+    expect(readExportCapLevel(null)).toBe(0);
+  });
+
+  it("fits the Redmi's 1080 × 1350 @2 under the lower caps", () => {
+    const [, four, two] = TOUCH_EXPORT_PIXELS_BY_LEVEL;
+
+    expect(cappedExportScale(1080, 1350, 2, four)).toBe(1.65);
+    expect(cappedExportScale(1080, 1350, 2, two)).toBe(1.17);
   });
 });

@@ -12,7 +12,7 @@ import {
 } from './legal/LegalPage';
 
 const PrivacyPolicy = () => (
-  <LegalPage title="Privacy Policy" updated="November 18, 2026">
+  <LegalPage title="Privacy Policy" updated="December 24, 2026">
     <p>
       This policy explains what information DouzePoints collects when you use
       the website at <A href="https://douzepoints.app">douzepoints.app</A> and
@@ -39,8 +39,8 @@ const PrivacyPolicy = () => (
           you save to your account.
         </li>
         <li>
-          What you publish (your profile, public contests, themes, designs,
-          fonts and calendar events) is visible to everyone.
+          What you publish (your profile, public contests and seasons, themes,
+          designs, fonts and calendar events) is visible to everyone.
         </li>
         <li>
           We don&apos;t sell your data and there are no ads. The iOS and Android
@@ -96,14 +96,21 @@ const PrivacyPolicy = () => (
     <H3>Content you create</H3>
     <p>
       When you save or publish content, we store it with your account: contests
-      (their setup, results, name, description and logo), custom themes
-      (including the images, videos, sounds and fonts you upload), graphics
-      designs (including uploaded images), fonts in your font library, custom
-      entries and their flags, calendar events (their name, date, flag or image
-      and linked contest) and the events you save, folders, quick-select pins,
-      your results in the daily Guess the entry puzzle (which puzzles you
-      played, your guesses and your points, for your streak) and the preferences
-      you choose to sync to your account.
+      (their setup, results, name, description and logo), seasons (their name,
+      year, description, logo, each country&apos;s entry and, for a copy, the
+      public season it&apos;s based on), custom themes (including the images,
+      videos, sounds and fonts you upload), graphics designs (including uploaded
+      images), fonts in your font library, custom entries and their flags,
+      calendar events (their name, date, flag or image and linked contest) and
+      the events you save, folders, quick-select pins, your results in the daily
+      Guess the entry puzzle (which puzzles you played, your guesses and your
+      points, for your streak), the lineups and entries you suggest for the
+      national final library (kept until they are reviewed, then with their
+      outcome until you delete your account) and the preferences you choose to
+      sync to your account. When you open Your year, we also store that
+      year&apos;s recap: statistics worked out from your contests and the rest
+      of your account, the short texts written about them, and whether you show
+      it on your profile.
     </p>
 
     <H3>Activity</H3>
@@ -183,11 +190,21 @@ const PrivacyPolicy = () => (
         picture, the date you joined and your follower count) is public.
       </li>
       <li>
-        <Strong>Content you make public</Strong> (public contests, themes,
-        designs, fonts and calendar events, including the files you uploaded for
-        them) can be seen, used and remixed by anyone, including people without
-        an account, and shared with links. Completed public contests also count
-        towards the global leaderboard.
+        <Strong>Content you make public</Strong> (public contests and seasons,
+        themes, designs, fonts and calendar events, including the files you
+        uploaded for them) can be seen, used and remixed by anyone, including
+        people without an account, and shared with links. Completed public
+        contests also count towards the global leaderboard.
+      </li>
+      <li>
+        <Strong>Your year recap</Strong>, only if you choose Show on my profile:
+        anyone who opens your profile can see it. The names of your private
+        contests and of your custom entries and themes are left out.
+      </li>
+      <li>
+        <Strong>Lineups and entries chosen as official</Strong> for the national
+        final library are copied and shown to everyone with your username as a
+        credit. Deleting your account removes the credit, not the copy.
       </li>
       <li>
         <Strong>Uploaded files</Strong> (images, videos, sounds and fonts) are
@@ -224,6 +241,13 @@ const PrivacyPolicy = () => (
       <li>
         <Strong>Umami</Strong> provides anonymous website analytics.
       </li>
+      <li>
+        <Strong>Anthropic</Strong> writes the short texts of your Your year
+        recap. It receives only statistics worked out from your contests
+        (counts, years, standard country and edition names), never your name,
+        email address, account ID or anything you typed, such as contest or
+        custom entry names.
+      </li>
     </List>
     <p>
       We may also disclose information if the law requires it, to protect the
@@ -253,11 +277,11 @@ const PrivacyPolicy = () => (
       <li>
         When you delete your account, we delete your profile, your content, your
         uploaded files (unless another user&apos;s copy still uses them), your
-        likes, saves, follows, blocks and reports, and your sessions, and revoke
-        our access to your Apple ID. Copies may remain in backups for a limited
-        time before they are overwritten. Copies other users made of your public
-        content (for example a remixed theme) belong to them and are not
-        deleted.
+        likes, saves, follows, blocks and reports, your year recaps and your
+        sessions, and revoke our access to your Apple ID. Copies may remain in
+        backups for a limited time before they are overwritten. Copies other
+        users made of your public content (for example a remixed theme) belong
+        to them and are not deleted.
       </li>
     </List>
 

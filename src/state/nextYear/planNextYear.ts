@@ -63,6 +63,15 @@ export interface NextYearInput {
   previousHostLeavesFinal: boolean;
   /** Send the semi-finalists into the allocation draw, when it's available. */
   useDraw?: boolean;
+  /**
+   * "Changes in who takes part" (`participation.ts`): countries that leave,
+   * and countries that join (returns and debuts) like a semi-finalist, into
+   * the draw or the smallest semi (the final in Grand Final only mode).
+   */
+  participation?: {
+    withdraws: readonly string[];
+    joins: readonly string[];
+  };
 }
 
 export interface NextYearPlan {
@@ -98,6 +107,7 @@ export const planNextYear = ({
   previousHostCode,
   previousHostLeavesFinal,
   useDraw = true,
+  participation,
 }: NextYearInput): NextYearPlan => {
   const next: Record<string, string> = { ...assignments };
   const waitingFrom: Record<string, string> = {};
@@ -200,6 +210,22 @@ export const planNextYear = ({
       : null;
 
   if (winnerLeaves) leaveFinal(winnerCode);
+
+  // Changes in who takes part. The pre-qualified stay whatever is asked.
+  const staying = new Set(preQualified.map(({ code }) => code));
+
+  participation?.withdraws.forEach((code) => {
+    if (staying.has(code) || !(code in next)) return;
+    next[code] = CountryAssignmentGroup.NOT_PARTICIPATING;
+    delete waitingFrom[code];
+  });
+  participation?.joins.forEach((code) => {
+    const group = next[code];
+
+    if (group && group !== CountryAssignmentGroup.NOT_PARTICIPATING) return;
+    if (canLeaveFinal) leaveFinal(code);
+    else next[code] = final.id;
+  });
 
   return {
     assignments: next,

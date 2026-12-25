@@ -13,6 +13,8 @@ scoreboards resemble real ones in shape (winner margins, mid-table spread, nul-p
 
 **File:** `src/state/scoreboard/votesPredefinition.ts` → `predefineStageVotes(...)`.
 
+The engine draws one jury ranking per country and never draws jurors. The juror columns of the stats' Voting data are worked out afterwards from the saved ballots, for display only (`docs/voting-data.md`).
+
 Each participant has per-channel **odds** (`juryOdds`, `televoteOdds`, 1–99-ish, default 50). The
 old engine multiplied `odds^exponent` and sampled with a temperature + a "baked luck" perturbation
 — three overlapping, opaque knobs that fought each other. It was replaced by a structural
@@ -55,9 +57,13 @@ that over-sharpens and manufactures zeros the data doesn't want (verified in `tu
 ### Voting modes
 
 `JURY_ONLY`, `TELEVOTE_ONLY`, `JURY_AND_TELEVOTE`, and `COMBINED` are all supported. `COMBINED`
-draws a jury ranking and a televote ranking per voter and merges them by **rank-sum** (tie-break by
-televote), matching the pre-2016 single-vote regime. `allowMultiplePointsToSameEntry` samples the
-point slots with replacement (independent PL draws).
+draws a jury ranking and a televote ranking per voter, once: the top of each is that half's ballot,
+the remainder its `rankingRest`, and the combined ballot is worked out from the two by the stage's
+`combineBy`: points added (2009–2012) or ranks added (2013–2015, the default). Both halves use the
+stage's main points system. See `docs/combined-voting.md` (§7 compares the result's shape with the
+real 2009–2015 finals).
+`allowMultiplePointsToSameEntry` samples the point slots with replacement (independent PL draws),
+except on combined stages.
 
 ### Calibration
 

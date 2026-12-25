@@ -1,0 +1,81 @@
+{
+  "series": "esc",
+  "year": 1975,
+  "host": "SE",
+  "city": "Stockholm",
+  "arena": "St. Eriks Mässan Alvsjö",
+  "date": "1975-03-22",
+  "entries": [
+    {"id":"1975-BE","code":"BE","artist":"Ann Christy","song":"Gelukkig zijn","languages":["nl","en"],"video":"UMgAM5LkDO4"},
+    {"id":"1975-CH","code":"CH","artist":"Simone Drexel","song":"Mikado","languages":["de"],"video":"fBGONZ6boSc"},
+    {"id":"1975-DE","code":"DE","artist":"Joy Fleming","song":"Ein Lied kann eine Brücke sein","languages":["de","en"],"video":"y2I53RbxGYo"},
+    {"id":"1975-ES","code":"ES","artist":"Sergio & Estíbaliz","song":"Tú volverás","languages":["es"],"video":"sZ2IljyBKYY"},
+    {"id":"1975-FI","code":"FI","artist":"Pihasoittajat","song":"Old Man Fiddle","languages":["en"],"video":"luNTJefNlKU"},
+    {"id":"1975-FR","code":"FR","artist":"Nicole Rieu","song":"Et bonjour à toi l'artiste","languages":["fr"],"video":"exd-6ev_Ja4"},
+    {"id":"1975-GB","code":"GB","artist":"The Shadows","song":"Let Me Be the One","languages":["en"],"video":"aWHZhyhGBF0"},
+    {"id":"1975-IE","code":"IE","artist":"The Swarbriggs","song":"That's What Friends Are For","languages":["en"],"video":"sT34ZLdAg2U"},
+    {"id":"1975-IL","code":"IL","artist":"Shlomo Artzi","song":"At Va'Ani","languages":["he"],"video":"uXkULDSYGCk"},
+    {"id":"1975-IT","code":"IT","artist":"Wess & Dori Ghezzi","song":"Era","languages":["it"],"video":"Xp5xejPoOgY"},
+    {"id":"1975-LU","code":"LU","artist":"Géraldine","song":"Toi","languages":["fr"],"video":"cowZzbKD9w4"},
+    {"id":"1975-MC","code":"MC","artist":"Sophie","song":"Une chanson c'est une lettre","languages":["fr"],"video":"iPb7zd89LuQ"},
+    {"id":"1975-MT","code":"MT","artist":"Renato","song":"Singing This Song","languages":["en"],"video":"VbhlDCqGDS0"},
+    {"id":"1975-NL","code":"NL","artist":"Teach-In","song":"Ding-a-dong","languages":["en"],"video":"BPxuq4uQ0OU"},
+    {"id":"1975-NO","code":"NO","artist":"Ellen Nikolaysen","song":"Touch My Life with Summer","languages":["en"],"video":"rGGE7hZVP3I"},
+    {"id":"1975-PT","code":"PT","artist":"Duarte Mendes","song":"Madrugada","languages":["pt"],"video":"0GBNvbY4psM"},
+    {"id":"1975-SE","code":"SE","artist":"Lars Berghagen and the Dolls","song":"Jennie, Jennie","languages":["en"],"video":"8SzFkI2dsD4"},
+    {"id":"1975-TR","code":"TR","artist":"Semiha Yankı","song":"Seninle bir dakika","languages":["tr"],"video":"9CDIda8--hI"},
+    {"id":"1975-YU","code":"YU","artist":"Pepel In Kri","song":"Dan ljubezni","languages":["sl"],"video":"PH89OtPhEk0"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1975-03-22",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1975-NL","running":1,"place":1,"points":152},
+        {"id":"1975-IE","running":2,"place":9,"points":68},
+        {"id":"1975-FR","running":3,"place":4,"points":91},
+        {"id":"1975-DE","running":4,"place":17,"points":15},
+        {"id":"1975-LU","running":5,"place":5,"points":84},
+        {"id":"1975-NO","running":6,"place":18,"points":11},
+        {"id":"1975-CH","running":7,"place":6,"points":77},
+        {"id":"1975-YU","running":8,"place":13,"points":22},
+        {"id":"1975-GB","running":9,"place":2,"points":138},
+        {"id":"1975-MT","running":10,"place":12,"points":32},
+        {"id":"1975-BE","running":11,"place":15,"points":17},
+        {"id":"1975-IL","running":12,"place":11,"points":40},
+        {"id":"1975-TR","running":13,"place":19,"points":3},
+        {"id":"1975-MC","running":14,"place":13,"points":22},
+        {"id":"1975-FI","running":15,"place":7,"points":74},
+        {"id":"1975-PT","running":16,"place":16,"points":16},
+        {"id":"1975-ES","running":17,"place":10,"points":53},
+        {"id":"1975-SE","running":18,"place":8,"points":72},
+        {"id":"1975-IT","running":19,"place":3,"points":115}
+      ],
+      "ballots": {
+        "total": {
+          "BE": {"IE":12,"GB":10,"CH":8,"MT":7,"IT":6,"YU":5,"ES":4,"NL":3,"FR":2,"IL":1},
+          "CH": {"FI":12,"IT":10,"GB":8,"IE":7,"NL":6,"ES":5,"MT":4,"FR":3,"IL":2,"SE":1},
+          "DE": {"FI":12,"GB":10,"NL":8,"BE":7,"CH":6,"ES":5,"IT":4,"MC":3,"YU":2,"IL":1},
+          "ES": {"NL":12,"GB":10,"FR":8,"IT":7,"LU":6,"SE":5,"DE":4,"IE":3,"PT":2,"FI":1},
+          "FI": {"IT":12,"NL":10,"ES":8,"GB":7,"SE":6,"LU":5,"CH":4,"IL":3,"MC":2,"IE":1},
+          "FR": {"GB":12,"CH":10,"MT":8,"SE":7,"IE":6,"NL":5,"IT":4,"LU":3,"PT":2,"IL":1},
+          "GB": {"NL":12,"IT":10,"FR":8,"SE":7,"IE":6,"CH":5,"FI":4,"LU":3,"MC":2,"IL":1},
+          "IE": {"FR":12,"LU":10,"NL":8,"ES":7,"IT":6,"FI":5,"YU":4,"GB":3,"CH":2,"IL":1},
+          "IL": {"NL":12,"GB":10,"FI":8,"FR":7,"LU":6,"IT":5,"ES":4,"SE":3,"MC":2,"MT":1},
+          "IT": {"CH":12,"LU":10,"FR":8,"NO":7,"ES":6,"MC":5,"IE":4,"GB":3,"IL":2,"NL":1},
+          "LU": {"GB":12,"NL":10,"DE":8,"SE":7,"FI":6,"MT":5,"MC":4,"IT":3,"CH":2,"IL":1},
+          "MC": {"GB":12,"NL":10,"FI":8,"FR":7,"SE":6,"CH":5,"ES":4,"TR":3,"NO":2,"IT":1},
+          "MT": {"NL":12,"IT":10,"GB":8,"FR":7,"CH":6,"LU":5,"IE":4,"DE":3,"SE":2,"MC":1},
+          "NL": {"LU":12,"IL":10,"FR":8,"CH":7,"IE":6,"BE":5,"GB":4,"YU":3,"NO":2,"MT":1},
+          "NO": {"NL":12,"FI":10,"SE":8,"GB":7,"IT":6,"IL":5,"IE":4,"ES":3,"MT":2,"CH":1},
+          "PT": {"FR":12,"IT":10,"LU":8,"NL":7,"SE":6,"GB":5,"IE":4,"MC":3,"CH":2,"YU":1},
+          "SE": {"NL":12,"IE":10,"FR":8,"YU":7,"IL":6,"GB":5,"LU":4,"FI":3,"BE":2,"IT":1},
+          "TR": {"PT":12,"IT":10,"SE":8,"CH":7,"IL":6,"LU":5,"NL":4,"ES":3,"MT":2,"FR":1},
+          "YU": {"GB":12,"IT":10,"NL":8,"LU":7,"SE":6,"FI":5,"ES":4,"BE":3,"MT":2,"IE":1}
+        }
+      }
+    }
+  ]
+}

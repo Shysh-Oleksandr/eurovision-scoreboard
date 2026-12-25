@@ -8,7 +8,7 @@ import StageToggle from './StageToggle';
 
 import { PointsSystemController } from '@/components/settings/pointsSystem/useGlobalPointsSystemController';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
-import { PointsItem } from '@/models';
+import { PointsItem, StageVotingMode } from '@/models';
 
 const PRESETS = ['default', 'reversed', 'old', 'melodifestivalen'] as const;
 
@@ -100,6 +100,8 @@ interface StagePointsSectionProps {
   /** The points differ from Settings'. */
   overridden: boolean;
   onUseSettings: () => void;
+  /** The stage's voting mode: combined stages give each entry one slot. */
+  votingMode?: StageVotingMode;
 }
 
 /**
@@ -111,6 +113,7 @@ const StagePointsSection: React.FC<StagePointsSectionProps> = ({
   controller,
   overridden,
   onUseSettings,
+  votingMode,
 }) => {
   const t = useTranslations('setup.stageSetup');
   const ids = useId();
@@ -125,6 +128,13 @@ const StagePointsSection: React.FC<StagePointsSectionProps> = ({
     setSplitPointsSystem,
     setAllowMultiplePointsToSameEntry,
   } = controller;
+
+  // A combined ballot is worked out from rankings, which give each entry one
+  // place: the pre-1975 rule can't apply (ADR 0004). Its halves share one
+  // points system, so separate jury and televote points are hidden there
+  // (the setting is kept for when the stage switches back).
+  const isCombined = votingMode === StageVotingMode.COMBINED;
+  const showSplit = splitPointsSystem && !isCombined;
 
   // The jury's (or the only) preset also sets the pre-1975 rule.
   const pickMain = (preset: Exclude<Preset, 'custom'>) => {
@@ -160,22 +170,24 @@ const StagePointsSection: React.FC<StagePointsSectionProps> = ({
       </div>
 
       <div className="mt-3 flex flex-col gap-2 2cols:flex-row">
-        {!splitPointsSystem && (
+        {!showSplit && (
           <PresetSelect
             caption={t('pointsSystem')}
             points={pointsSystem}
             onPick={pickMain}
           />
         )}
-        <StageToggle
-          label={t('separatePoints')}
-          pressed={splitPointsSystem}
-          onChange={setSplitPointsSystem}
-          className={splitPointsSystem ? '' : '2cols:w-auto 2cols:flex-none'}
-        />
+        {!isCombined && (
+          <StageToggle
+            label={t('separatePoints')}
+            pressed={splitPointsSystem}
+            onChange={setSplitPointsSystem}
+            className={splitPointsSystem ? '' : '2cols:w-auto 2cols:flex-none'}
+          />
+        )}
       </div>
 
-      {splitPointsSystem ? (
+      {showSplit ? (
         <>
           <div className="mt-4">
             <PresetSelect
@@ -226,12 +238,13 @@ const StagePointsSection: React.FC<StagePointsSectionProps> = ({
       <div className="mt-4">
         <StageToggle
           label={t('sameEntry')}
-          pressed={allowMultiplePointsToSameEntry}
+          pressed={allowMultiplePointsToSameEntry && !isCombined}
           onChange={setAllowMultiplePointsToSameEntry}
           describedBy={sameEntryHintId}
+          disabled={isCombined}
         />
         <p id={sameEntryHintId} className="dp-ss-hint">
-          {t('sameEntryHint')}
+          {isCombined ? t('notOnCombinedStages') : t('sameEntryHint')}
         </p>
       </div>
     </section>

@@ -18,13 +18,18 @@ import {
   buildRollbackReport,
   canSendReport,
   createSessionTracker,
+  deviceKey,
+  diedDuringExport,
   NO_LAST_EXIT,
   noteReportSent,
+  PAGE_SESSION_KEY,
   parseLastExit,
   queueReport,
   readPendingReports,
   readSessionRecord,
   removePendingReport,
+  stampReport,
+  withSentAt,
   type KeyValueStorage,
   type LastExit,
   type LiveUpdateRollback,
@@ -33,22 +38,23 @@ import {
   type SessionRecord,
   type SessionState,
 } from './core';
-import { setCrumbSink } from './crumbs';
+import { noteCrumb, setCrumbSink } from './crumbs';
 
+import { raiseExportCapLevel } from '@/graphics/export/exportSize';
 import { openOverlayCount } from '@/hooks/useBackHandler';
 import { LIVE_BUNDLE_VERSION, liveUpdateBoot } from '@/native/liveUpdate';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { noteReviewSetback } from '@/native/review';
+import { useSafeLaunchStore } from '@/native/safeLaunch';
 import { isOffline, onReconnect } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 
 /** How often the record notes what the app shows, while on screen. */
 const SAMPLE_MS = 5000;
 /** Reports wait for the launch to settle (and a live-update switch). */
 const SEND_DELAY_MS = 5000;
-/** The page's session, in sessionStorage: survives reloads, not relaunches. */
-const PAGE_SESSION_KEY = 'dp:app-session-page';
 
 type DouzeDiagnosticsPlugin = {
   takeLastExit(): Promise<unknown>;
@@ -116,7 +122,11 @@ function readHeap(): { used: number | null; limit: number | null } {
 
 /** What the page keeps alive, and the settings that change what it draws. */
 function readLoad(): SessionLoad {
-  const { settings } = useGeneralStore.getState();
+  const { settings, themeYear, customTheme } = useGeneralStore.getState();
+  const specifics = resolveThemeSpecificsForGeneralState({
+    themeYear,
+    customTheme,
+  });
   const heap = readHeap();
   const kept = document.querySelectorAll('[data-kept-modal]');
   let animations: number | null = null;
@@ -144,6 +154,13 @@ function readLoad(): SessionLoad {
       snowCaps: settings.winterSnowCaps,
       bgVideo: settings.playBackgroundVideos,
       displaySize: settings.displaySize,
+      // What the board draws (ticket 11): its animation, the douze overlay,
+      // a custom background image, the font faces the page holds.
+      boardMode: specifics.boardAnimationMode,
+      douze: specifics.douzePointsAnimationMode,
+      customBg: !!customTheme?.backgroundImageUrl,
+      fonts: document.fonts?.size ?? 0,
+      safe: useSafeLaunchStore.getState().mode,
     },
   };
 }
@@ -173,6 +190,13 @@ function readContext(): SessionContext {
     canvases: document.getElementsByTagName('canvas').length,
     load: readLoad(),
   };
+}
+
+/** This device's part of a report id (`deviceKey`). */
+function thisDevice(): string {
+  return deviceKey(
+    `${navigator.userAgent}|${window.screen?.width}x${window.screen?.height}|${window.devicePixelRatio}`,
+  );
 }
 
 function userDetails(): Record<string, unknown> {
@@ -269,7 +293,7 @@ async function sendPendingReports(storage: KeyValueStorage): Promise<void> {
         continue;
       }
 
-      await api.post('/errors', pending.report);
+      await api.post('/errors', withSentAt(pending.report, Date.now()));
       removePendingReport(storage, pending.id);
       noteReportSent(storage, Date.now());
       debugLog('sent', pending.report.message);
@@ -302,12 +326,22 @@ async function reportPreviousSession(
   debugLog('previous session', { previous, exit, sameWebView, message });
 
   if (message) {
+    const id = String(previous?.startedAt ?? exit.renderer?.at ?? Date.now());
+
     queueReport(storage, {
-      id: String(previous?.startedAt ?? exit.renderer?.at ?? Date.now()),
-      report: buildCrashReport(message, previous, exit, userDetails()),
+      id,
+      report: stampReport(
+        buildCrashReport(message, previous, exit, userDetails()),
+        `${id}:${thisDevice()}`,
+        Date.now(),
+      ),
     });
     // A crash: the apps won't ask for a store rating this session.
     noteReviewSetback();
+    // It died in an image export: this device's exports go a size smaller.
+    if (diedDuringExport(previous)) {
+      noteCrumb(`export:cap${raiseExportCapLevel()}`);
+    }
   }
 
   if (!readPendingReports(storage).length) return;
@@ -335,9 +369,16 @@ export function reportLiveUpdateRollback(rollback: LiveUpdateRollback): void {
   // Before startCrashWatch() the saved record is still the last session's.
   const previous = started ? previousRecord : readSessionRecord(storage);
 
+  const id = `rollback:${rollback.failedBundle}`;
+  const queuedAt = Date.now();
+
   queueReport(storage, {
-    id: `rollback:${rollback.failedBundle}`,
-    report: buildRollbackReport(rollback, previous, userDetails()),
+    id,
+    report: stampReport(
+      buildRollbackReport(rollback, previous, userDetails()),
+      `${id}:${rollback.downloadedAt ?? queuedAt}:${thisDevice()}`,
+      queuedAt,
+    ),
   });
   debugLog('rollback', rollback);
 
@@ -378,6 +419,16 @@ export function startCrashWatch(): void {
     tracker.note(label);
     debugLog('crumb', label);
   });
+
+  // A safe relaunch (ticket 11): note it and when the board goes on.
+  const safe = useSafeLaunchStore.getState();
+
+  if (safe.reason) {
+    tracker.note(`safe:${safe.mode} ${safe.reason}`);
+    useSafeLaunchStore.subscribe((state, prev) => {
+      if (state.mode !== prev.mode) tracker.note(`safe:${state.mode}`);
+    });
+  }
 
   document.addEventListener('visibilitychange', () => setState(visibility()));
   // Unloads (reloads, live-update switches) are clean ends too.

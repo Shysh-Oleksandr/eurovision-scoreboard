@@ -1,0 +1,75 @@
+{
+  "series": "esc",
+  "year": 1968,
+  "host": "GB",
+  "city": "London",
+  "arena": "Royal Albert Hall",
+  "date": "1968-04-06",
+  "entries": [
+    {"id":"1968-AT","code":"AT","artist":"Karel Gott","song":"Tausend Fenster","languages":["de"],"video":"9sAPi8SCJgo"},
+    {"id":"1968-BE","code":"BE","artist":"Claude Lombard","song":"Quand tu reviendras","languages":["fr"],"video":"MySlh7ah_MQ"},
+    {"id":"1968-CH","code":"CH","artist":"Gianni Mascolo","song":"Guardando il sole","languages":["it"],"video":"v9xl0pR0U4s"},
+    {"id":"1968-DE","code":"DE","artist":"Wencke Myhre","song":"Ein Hoch der Liebe","languages":["de"],"video":"E2v4PNffkqQ"},
+    {"id":"1968-ES","code":"ES","artist":"Massiel","song":"La, la, la","languages":["es"],"video":"JhPAZOwEY0I"},
+    {"id":"1968-FI","code":"FI","artist":"Kristina Hautala","song":"Kun kello käy","languages":["fi"],"video":"yvhqQZ0PdOA"},
+    {"id":"1968-FR","code":"FR","artist":"Isabelle Aubret","song":"La Source","languages":["fr"],"video":"Ioyf4dkJYLY"},
+    {"id":"1968-GB","code":"GB","artist":"Cliff Richard","song":"Congratulations","languages":["en"],"video":"_xJcE9tnY6E"},
+    {"id":"1968-IE","code":"IE","artist":"Pat McGeegan","song":"Chance of a Lifetime","languages":["en"],"video":"sibyBO_do5M"},
+    {"id":"1968-IT","code":"IT","artist":"Sergio Endrigo","song":"Marianne","languages":["it"],"video":"9rXq0RVY-4g"},
+    {"id":"1968-LU","code":"LU","artist":"Chris Baldo & Sophie Garel","song":"Nous vivrons d'amour","languages":["fr"],"video":"K1opU8M6T6c"},
+    {"id":"1968-MC","code":"MC","artist":"Line & Willy","song":"À chacun sa chanson","languages":["fr"],"video":"8_3iE_L1Mbg"},
+    {"id":"1968-NL","code":"NL","artist":"Ronnie Tober","song":"Morgen","languages":["nl"],"video":"affwKYSz2P0"},
+    {"id":"1968-NO","code":"NO","artist":"Odd Børre","song":"Stress","languages":["no"],"video":"rLX2diZZ5TY"},
+    {"id":"1968-PT","code":"PT","artist":"Carlos Mendes","song":"Verão","languages":["pt"],"video":"ppiDaJG7YAU"},
+    {"id":"1968-SE","code":"SE","artist":"Claes-Göran Hederström","song":"Det börjar verka kärlek, banne mej","languages":["sv"],"video":"c1IzEh6aTXU"},
+    {"id":"1968-YU","code":"YU","artist":"Lući Kapurso & Hamo Hajdarhodžić","song":"Jedan dan","languages":["hr"],"video":"T8vLS6M5P8A"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1968-04-06",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1968-PT","running":1,"place":11,"points":5},
+        {"id":"1968-NL","running":2,"place":16,"points":1},
+        {"id":"1968-BE","running":3,"place":7,"points":8},
+        {"id":"1968-AT","running":4,"place":13,"points":2},
+        {"id":"1968-LU","running":5,"place":11,"points":5},
+        {"id":"1968-CH","running":6,"place":13,"points":2},
+        {"id":"1968-MC","running":7,"place":7,"points":8},
+        {"id":"1968-SE","running":8,"place":5,"points":15},
+        {"id":"1968-FI","running":9,"place":16,"points":1},
+        {"id":"1968-FR","running":10,"place":3,"points":20},
+        {"id":"1968-IT","running":11,"place":10,"points":7},
+        {"id":"1968-GB","running":12,"place":2,"points":28},
+        {"id":"1968-NO","running":13,"place":13,"points":2},
+        {"id":"1968-IE","running":14,"place":4,"points":18},
+        {"id":"1968-ES","running":15,"place":1,"points":29},
+        {"id":"1968-DE","running":16,"place":6,"points":11},
+        {"id":"1968-YU","running":17,"place":7,"points":8}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"IE":4,"ES":2,"FR":2,"LU":1,"YU":1},
+          "BE": {"FR":6,"GB":2,"IE":1,"YU":1},
+          "CH": {"GB":4,"FR":3,"IT":2,"DE":1},
+          "DE": {"ES":6,"AT":2,"GB":2},
+          "ES": {"PT":3,"DE":2,"IT":2,"BE":1,"NO":1,"YU":1},
+          "FI": {"ES":3,"MC":3,"GB":2,"BE":1,"SE":1},
+          "FR": {"ES":4,"GB":4,"BE":1,"LU":1},
+          "GB": {"DE":5,"SE":2,"BE":1,"LU":1,"MC":1},
+          "IE": {"SE":4,"YU":3,"ES":1,"GB":1,"MC":1},
+          "IT": {"BE":3,"ES":3,"FR":2,"GB":1,"NL":1},
+          "LU": {"FR":3,"DE":1,"ES":1,"GB":1,"IE":1,"MC":1,"NO":1,"YU":1},
+          "MC": {"GB":5,"ES":4,"LU":1},
+          "NL": {"FR":3,"GB":2,"MC":2,"IE":1,"LU":1,"SE":1},
+          "NO": {"SE":6,"PT":2,"ES":1,"FI":1},
+          "PT": {"ES":4,"BE":1,"GB":1,"IE":1,"IT":1,"SE":1,"YU":1},
+          "SE": {"IE":4,"GB":3,"DE":2,"FR":1},
+          "YU": {"IE":6,"CH":2,"IT":2}
+        }
+      }
+    }
+  ]
+}

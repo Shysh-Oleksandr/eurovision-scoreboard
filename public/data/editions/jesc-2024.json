@@ -1,0 +1,56 @@
+{
+  "series": "jesc",
+  "year": 2024,
+  "host": "ES",
+  "city": "Madrid",
+  "arena": "Caja Mágica",
+  "slogan": "Let's Bloom",
+  "date": "2024-11-16",
+  "entries": [
+    {"id":"2024-AL","code":"AL","artist":"Nikol Çabeli","song":"Vallëzoj","languages":["sq"],"video":"sfxW5eme17Q"},
+    {"id":"2024-AM","code":"AM","artist":"Leo","song":"Cosmic Friend","languages":["hy","en"],"video":"P1wT0VYqwjM"},
+    {"id":"2024-CY","code":"CY","artist":"Maria Pissarides","song":"Crystal Waters","languages":["el","en"],"video":"rrvDH9KsplE"},
+    {"id":"2024-DE","code":"DE","artist":"Bjarne","song":"Save the Best for Us","languages":["de","en"],"video":"F4UKzdVarzo"},
+    {"id":"2024-EE","code":"EE","artist":"Annabelle","song":"Tänavad","languages":["et"],"video":"GozNntDgx54"},
+    {"id":"2024-ES","code":"ES","artist":"Chloe DelaRosa","song":"Como la Lola","languages":["es"],"video":"76YXbamX5po"},
+    {"id":"2024-FR","code":"FR","artist":"Titouan","song":"Comme ci, comme ça","languages":["fr"],"video":"U54ifNXEO-c"},
+    {"id":"2024-GE","code":"GE","artist":"Andria Putkaradze","song":"To My Mom","languages":["ka"],"video":"9_HAidm8FE0"},
+    {"id":"2024-IE","code":"IE","artist":"Enya Cox Dempsey","song":"Le chéile","languages":["ga"],"video":"gcyTfQOE1GM"},
+    {"id":"2024-IT","code":"IT","artist":"Simone Grande","song":"Pigiama Party","languages":["it","en"],"video":"oTxr7PG2X30"},
+    {"id":"2024-MK","code":"MK","artist":"Ana & Aleksej","song":"Marathon","languages":["mk","en"],"video":"1HYc31zselw"},
+    {"id":"2024-MT","code":"MT","artist":"Ramires Sciberras","song":"Stilla ċkejkna","languages":["mt"],"video":"wSa4ulh5y98"},
+    {"id":"2024-NL","code":"NL","artist":"Stay Tuned","song":"Music","languages":["nl","en"],"video":"ut_x4g8mhk8"},
+    {"id":"2024-PL","code":"PL","artist":"Dominik Arim","song":"All Together","languages":["pl","en"],"video":"UZjyPt5bblc"},
+    {"id":"2024-PT","code":"PT","artist":"Victoria Nicole","song":"Esperança","languages":["pt","es"],"video":"Ysnj4_JK_0g"},
+    {"id":"2024-SM","code":"SM","artist":"Idols SM","song":"Come noi","languages":["it"],"video":"hp0YiNWSwlA"},
+    {"id":"2024-UA","code":"UA","artist":"Artem Kotenko","song":"Hear Me Now","languages":["uk","en"],"video":"wXAjWwMuHqE"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2024-11-16",
+      "channels": ["jury","online"],
+      "disqualified": [],
+      "results": [
+        {"id":"2024-IT","running":1,"place":9,"points":98,"jury":52,"online":46},
+        {"id":"2024-EE","running":2,"place":14,"points":55,"jury":14,"online":41},
+        {"id":"2024-AL","running":3,"place":7,"points":126,"jury":82,"online":44},
+        {"id":"2024-AM","running":4,"place":8,"points":125,"jury":76,"online":49},
+        {"id":"2024-CY","running":5,"place":13,"points":60,"jury":10,"online":50},
+        {"id":"2024-FR","running":6,"place":4,"points":177,"jury":103,"online":74},
+        {"id":"2024-MK","running":7,"place":16,"points":54,"jury":20,"online":34},
+        {"id":"2024-PL","running":8,"place":12,"points":61,"jury":13,"online":48},
+        {"id":"2024-GE","running":9,"place":1,"points":239,"jury":180,"online":59},
+        {"id":"2024-ES","running":10,"place":6,"points":144,"jury":80,"online":64},
+        {"id":"2024-DE","running":11,"place":11,"points":71,"jury":14,"online":57},
+        {"id":"2024-NL","running":12,"place":10,"points":91,"jury":34,"online":57},
+        {"id":"2024-SM","running":13,"place":17,"points":47,"jury":1,"online":46},
+        {"id":"2024-UA","running":14,"place":3,"points":203,"jury":122,"online":81},
+        {"id":"2024-PT","running":15,"place":2,"points":213,"jury":96,"online":117},
+        {"id":"2024-IE","running":16,"place":15,"points":55,"jury":15,"online":40},
+        {"id":"2024-MT","running":17,"place":5,"points":153,"jury":74,"online":79}
+      ],
+      "ballots": {}
+    }
+  ]
+}

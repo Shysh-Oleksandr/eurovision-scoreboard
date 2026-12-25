@@ -26,9 +26,10 @@ import { toEditableDesign } from '@/graphics/templates/editor';
 import { buildResultsDesign } from '@/graphics/templates/results';
 import { buildShareUrl } from '@/helpers/shareUrl';
 import { useEntrySongs } from '@/hooks/useEntrySongs';
-import { Country, StageId, StageVotingMode } from '@/models';
+import { Country, StageVotingMode } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
 import { ShareImageAspectRatio, useGeneralStore } from '@/state/generalStore';
+import { isFinalStage } from '@/state/scoreboard/qualifiersAmount';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 interface ShareResultsModalProps {
@@ -114,15 +115,17 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
   const openEditor = useGraphicsStudioStore((state) => state.openEditor);
 
   const currentStage = eventStages.find((stage) => stage.id === currentStageId);
-  const { id, name, isOver, isJuryVoting, votingMode, countries } =
+  const { name, isOver, isJuryVoting, votingMode, countries } =
     currentStage || {};
+  // The final sends nobody on, whatever its id (a national final's is `F`).
+  const isFinal = !!currentStage && isFinalStage(currentStage);
 
   const { title: defaultTitle, subtitle: defaultSubtitle } = useMemo(() => {
     if (titleOverride !== undefined && subtitleOverride !== undefined) {
       return { title: titleOverride, subtitle: subtitleOverride };
     }
 
-    const isGf = id?.toUpperCase() === StageId.GF.toUpperCase();
+    const isGf = isFinal;
 
     let title = `${contestName} ${contestYear}`;
     let subtitle = isGf ? `Final Results - ${name}` : name;
@@ -150,7 +153,7 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
   }, [
     titleOverride,
     subtitleOverride,
-    id,
+    isFinal,
     contestName,
     contestYear,
     name,

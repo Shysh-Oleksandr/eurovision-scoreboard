@@ -70,6 +70,9 @@ export type CalendarShow =
   | 'official'
   | 'real'
   | 'fictional'
+  /** Admins only: real shows without the Official label. */
+  | 'notOfficial'
+  /** Admins only. */
   | 'lostOfficial';
 
 export interface CalendarEventInput {

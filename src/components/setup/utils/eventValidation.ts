@@ -2,6 +2,7 @@ import { EventStage, PointsItem, StageVotingMode } from '../../../models';
 
 import { getQualifiersBreakdown } from './getQualifiersBreakdown';
 
+import { getSetupStageVoters } from '@/components/setup/post-setup/defaultStageVoters';
 import { GeneralState } from '@/state/generalStore';
 import { resolveStagePointsSystem } from '@/state/scoreboard/stageOverrides';
 
@@ -18,11 +19,36 @@ type ValidationGeneralState = Pick<
 
 export type EventSetupValidationResult =
   | { kind: 'error'; message: string }
-  | { kind: 'warning'; title: string; description: string }
+  | {
+      kind: 'warning';
+      title: string;
+      description: string;
+      /**
+       * The stage, and how many entries each voter can give points to: the
+       * warning offers that many to 1 as the stage's own points.
+       */
+      fewerEntries?: { stageId: string; count: number };
+    }
   | null;
 
-const getUniquePointsCount = (pointsSystem: PointsItem[]) =>
-  new Set(pointsSystem.map((p) => p.value)).size;
+/**
+ * A stage's own points, `count` to 1 for the jury and the televote alike
+ * (lowest first, as points systems are kept; no douze).
+ */
+export const rankedPointsOverride = (count: number) => {
+  const points: PointsItem[] = Array.from({ length: count }, (_, id) => ({
+    id,
+    value: id + 1,
+    showDouzePoints: false,
+  }));
+
+  return {
+    pointsSystem: points,
+    televotePointsSystem: points.map((p) => ({ ...p })),
+    splitPointsSystem: true,
+    allowMultiplePointsToSameEntry: false,
+  };
+};
 
 export const validateEventSetup = (
   general: ValidationGeneralState,
@@ -48,6 +74,13 @@ export const validateEventSetup = (
 
   // Sort stages by order
   const sortedStages = [...stages].sort((a, b) => a.order - b.order);
+
+  // Every entry of the contest: a voter among them can't vote for itself,
+  // so a stage it votes in needs one entry more than its point values (a
+  // national final's voters are countries, its entries contest entries).
+  const contestEntries = new Set(
+    sortedStages.flatMap((stage) => stage.countries.map((c) => c.code)),
+  );
 
   // Validate each stage
   for (const stage of sortedStages) {
@@ -80,9 +113,14 @@ export const validateEventSetup = (
           };
         }
       } else {
-        const minStageParticipants = pointsSystem.length + 1;
+        const selfVote = getSetupStageVoters(stage).some((voter) =>
+          contestEntries.has(voter.code),
+        );
+        const minStageParticipants = pointsSystem.length + (selfVote ? 1 : 0);
 
         if (totalParticipants < minStageParticipants) {
+          const count = totalParticipants - (selfVote ? 1 : 0);
+
           return {
             kind: 'warning',
             title: t('setup.eventSetupModal.confirmLowParticipantsTitle'),
@@ -90,10 +128,14 @@ export const validateEventSetup = (
               'setup.eventSetupModal.confirmLowParticipantsDescription',
               {
                 stageName: stage.name,
-                count: minStageParticipants,
-                uniqueCount: getUniquePointsCount(pointsSystem),
+                entries: totalParticipants,
+                points: pointsSystem.length,
+                needed: minStageParticipants,
               },
             ),
+            ...(count > 0
+              ? { fewerEntries: { stageId: stage.id, count } }
+              : {}),
           };
         }
       }

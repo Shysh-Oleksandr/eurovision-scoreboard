@@ -1,0 +1,54 @@
+{
+  "series": "esc",
+  "year": 1957,
+  "host": "DE",
+  "city": "Frankfurt",
+  "arena": "Großer Sendesaal des Hessischen Rundfunks",
+  "date": "1957-03-03",
+  "entries": [
+    {"id":"1957-AT","code":"AT","artist":"Bob Martin","song":"Wohin, kleines Pony?","languages":["de"],"video":"5mETWk_nB1Q"},
+    {"id":"1957-BE","code":"BE","artist":"Bobbejaan Schoepen","song":"Straatdeuntje","languages":["nl"],"video":"uReyESf0aV0"},
+    {"id":"1957-CH","code":"CH","artist":"Lys Assia","song":"L'Enfant que j'étais","languages":["fr"],"video":"16ltDhw2lxs"},
+    {"id":"1957-DE","code":"DE","artist":"Margot Hielscher","song":"Telefon, Telefon","languages":["de"],"video":"nKU5QAGt7Cw"},
+    {"id":"1957-DK","code":"DK","artist":"Birthe Wilke & Gustav Winckler","song":"Skibet skal sejle i nat","languages":["da"],"video":"1ITBDl33WFc"},
+    {"id":"1957-FR","code":"FR","artist":"Paule Desjardins","song":"La Belle Amour","languages":["fr"],"video":"g2-XDnBHEbc"},
+    {"id":"1957-GB","code":"GB","artist":"Patricia Bredin","song":"All","languages":["en"],"video":"4irsVGPcK8U"},
+    {"id":"1957-IT","code":"IT","artist":"Nunzio Gallo","song":"Corde della mia chitarra","languages":["it"],"video":"uUPzp2XJIyo"},
+    {"id":"1957-LU","code":"LU","artist":"Danièle Dupré","song":"Tant de peine","languages":["fr"],"video":"-0nMxZ8L1cI"},
+    {"id":"1957-NL","code":"NL","artist":"Corry Brokken","song":"Net als toen","languages":["nl"],"video":"etHrsNTsJqM"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1957-03-03",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1957-BE","running":1,"place":8,"points":5},
+        {"id":"1957-LU","running":2,"place":4,"points":8},
+        {"id":"1957-GB","running":3,"place":7,"points":6},
+        {"id":"1957-IT","running":4,"place":6,"points":7},
+        {"id":"1957-AT","running":5,"place":10,"points":3},
+        {"id":"1957-NL","running":6,"place":1,"points":31},
+        {"id":"1957-DE","running":7,"place":4,"points":8},
+        {"id":"1957-FR","running":8,"place":2,"points":17},
+        {"id":"1957-DK","running":9,"place":3,"points":10},
+        {"id":"1957-CH","running":10,"place":8,"points":5}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"NL":6,"LU":3,"GB":1},
+          "BE": {"NL":5,"FR":2,"DE":1,"GB":1,"IT":1},
+          "CH": {"NL":7,"GB":2,"BE":1},
+          "DE": {"FR":6,"BE":2,"CH":1,"NL":1},
+          "DK": {"NL":3,"BE":2,"CH":2,"FR":2,"IT":1},
+          "FR": {"DE":6,"NL":4},
+          "GB": {"AT":2,"DK":2,"FR":2,"IT":2,"LU":1,"NL":1},
+          "IT": {"LU":4,"DK":3,"CH":1,"DE":1,"NL":1},
+          "LU": {"FR":4,"NL":3,"CH":1,"GB":1,"IT":1},
+          "NL": {"DK":5,"IT":2,"AT":1,"FR":1,"GB":1}
+        }
+      }
+    }
+  ]
+}

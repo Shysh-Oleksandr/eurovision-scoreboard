@@ -1,5 +1,6 @@
 'use client';
 import {
+  Ban,
   CalendarPlus,
   Expand,
   LogOut,
@@ -9,6 +10,7 @@ import {
   Share2,
   Shrink,
   Undo2,
+  SkipForward,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -33,11 +35,14 @@ import { useRealShowLabel } from '@/components/realShow/useRealShowLabel';
 import { useContestSave } from '@/components/setup/widgets-section/contests/useContestSave';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { useSeasonStore } from '@/seasons/seasonStore';
 import type { ShortcutId } from '@/shortcuts/actions';
 import { ShortcutHintText, useShortcutHintFormatter } from '@/shortcuts/hints';
 import { useGeneralStore } from '@/state/generalStore';
 import { openNextYear } from '@/state/nextYearStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { getWithdrawableStagesOnBoard } from '@/state/withdrawEntryOnBoard';
+import { openWithdraw } from '@/state/withdrawStore';
 import { getHostingCountryLogo } from '@/theme/hosting';
 
 interface SimHeaderProps {
@@ -109,10 +114,13 @@ const QuickActionsSheet = ({
   open,
   onClose,
   items,
+  twoColumns = false,
 }: {
   open: boolean;
   onClose: () => void;
   items: AnchoredMenuEntry[];
+  /** A phone on its side: two columns, so every action fits its height. */
+  twoColumns?: boolean;
 }) => {
   const t = useTranslations('simulation.view');
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -194,7 +202,7 @@ const QuickActionsSheet = ({
         role="dialog"
         aria-modal="true"
         aria-label={t('moreActions')}
-        className={`dp-sim-sheet dp-sim-menu-sheet absolute inset-x-0 bottom-0 touch-none rounded-t-[22px] outline-none px-2.5 pb-[calc(var(--safe-bottom-bar)+10px)] pt-2 text-white ${
+        className={`dp-sim-sheet dp-sim-menu-sheet absolute inset-x-0 bottom-0 touch-none rounded-t-[22px] outline-none pb-[calc(var(--safe-bottom-bar)+10px)] pl-[calc(var(--safe-left)+10px)] pr-[calc(var(--safe-right)+10px)] pt-2 text-white ${
           pull.live ? 'select-none' : ''
         }`}
         style={
@@ -208,43 +216,52 @@ const QuickActionsSheet = ({
         }
       >
         <div className="dp-sim-grab mx-auto mb-2 h-[5px] w-10 rounded-full" />
-        {items.map((item) => {
-          if (item === 'hr') {
-            return <div key="hr" className="mx-2 my-1.5 h-px bg-hair" />;
-          }
+        <div className={twoColumns ? 'grid grid-cols-2 gap-x-2' : undefined}>
+          {items.map((item) => {
+            if (item === 'hr') {
+              return (
+                <div
+                  key="hr"
+                  className={`mx-2 my-1.5 h-px bg-hair ${
+                    twoColumns ? 'col-span-2' : ''
+                  }`}
+                />
+              );
+            }
 
-          if (
-            !('label' in item) ||
-            ('variant' in item && item.variant === 'header')
-          ) {
-            return null;
-          }
+            if (
+              !('label' in item) ||
+              ('variant' in item && item.variant === 'header')
+            ) {
+              return null;
+            }
 
-          return (
-            <button
-              key={item.label}
-              type="button"
-              disabled={item.disabled}
-              onClick={() => {
-                onClose();
-                item.onClick?.();
-              }}
-              className={`flex h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-bold transition-colors hover:bg-white/[0.07] focus-visible:bg-white/[0.07] focus-visible:outline-none disabled:opacity-40 ${
-                item.variant === 'danger' ? 'text-[var(--badge-red-ink)]' : ''
-              }`}
-            >
-              <span className="grid size-5 place-items-center text-current opacity-80">
-                {item.icon}
-              </span>
-              {item.label}
-              {item.trailing && (
-                <span className="ml-auto text-[13px] text-white/40">
-                  {item.trailing}
+            return (
+              <button
+                key={item.label}
+                type="button"
+                disabled={item.disabled}
+                onClick={() => {
+                  onClose();
+                  item.onClick?.();
+                }}
+                className={`flex h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-bold transition-colors hover:bg-white/[0.07] focus-visible:bg-white/[0.07] focus-visible:outline-none disabled:opacity-40 ${
+                  item.variant === 'danger' ? 'text-[var(--badge-red-ink)]' : ''
+                }`}
+              >
+                <span className="grid size-5 place-items-center text-current opacity-80">
+                  {item.icon}
                 </span>
-              )}
-            </button>
-          );
-        })}
+                {item.label}
+                {item.trailing && (
+                  <span className="ml-auto text-[13px] text-white/40">
+                    {item.trailing}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>,
     document.body,
@@ -255,9 +272,12 @@ const QuickActionsSheet = ({
 export const SimHeaderTitle = React.memo(
   ({
     isDesktop,
+    compact = false,
     centered = false,
   }: {
     isDesktop: boolean;
+    /** A phone on its side: one short line. */
+    compact?: boolean;
     /** The minimal view on desktop: the title over the centred board. */
     centered?: boolean;
   }) => {
@@ -278,9 +298,11 @@ export const SimHeaderTitle = React.memo(
       <div
         className={`flex min-w-0 items-center gap-2.5 ${
           centered ? 'mx-auto' : 'flex-1'
-        } ${isDesktop ? 'min-h-[46px]' : 'min-h-[44px]'}`}
+        } ${
+          compact ? 'min-h-[40px]' : isDesktop ? 'min-h-[46px]' : 'min-h-[44px]'
+        }`}
       >
-        <HostingLogo size={isDesktop ? 40 : 32} />
+        <HostingLogo size={compact ? 28 : isDesktop ? 40 : 32} />
         {/* Soft shadow keeps the white title legible over bright backgrounds. */}
         <h2
           className={`min-w-0 text-white [text-wrap:balance] [text-shadow:0_1px_2px_rgb(0_0_0/0.35),0_0_12px_rgb(0_0_0/0.2)] ${
@@ -289,7 +311,7 @@ export const SimHeaderTitle = React.memo(
         >
           <span
             className={`font-extrabold tracking-[-0.022em] ${
-              isDesktop
+              isDesktop && !compact
                 ? 'text-[24px] leading-tight'
                 : 'text-[17px] leading-tight'
             }`}
@@ -298,7 +320,11 @@ export const SimHeaderTitle = React.memo(
           </span>{' '}
           <span
             className={`font-semibold text-white/70 ${
-              isDesktop ? 'ml-1 text-[15px]' : 'block text-[12.5px]'
+              compact
+                ? 'ml-1 text-[13px]'
+                : isDesktop
+                ? 'ml-1 text-[15px]'
+                : 'block text-[12.5px]'
             }`}
           >
             {contestLabel}
@@ -313,6 +339,8 @@ SimHeaderTitle.displayName = 'SimHeaderTitle';
 
 interface SimHeaderActionsProps {
   isDesktop: boolean;
+  /** A phone on its side: smaller buttons, the ⋯ sheet in two columns. */
+  compact?: boolean;
   onShare: () => void;
 }
 
@@ -322,13 +350,34 @@ interface SimHeaderActionsProps {
  * and ⋯ as icons; ⋯ opens a quick-action sheet.
  */
 export const SimHeaderActions = React.memo(
-  ({ isDesktop, onShare }: SimHeaderActionsProps) => {
+  ({ isDesktop, compact = false, onShare }: SimHeaderActionsProps) => {
     const t = useTranslations('simulation');
     const tSettings = useTranslations('settings.ui');
     const tRoot = useTranslations();
     const { canUndo, undo, restart, cancel, openSetup } =
       useSimulationActions();
     const canStartNextYear = useCanStartNextYear();
+    const tQuick = useTranslations('quickResult');
+    // Quick result for the stage on the board (seasons spec §5): while it
+    // runs, and not over the final reveal.
+    const quickResult = useScoreboardStore((state) => {
+      const stage = state.getCurrentStage();
+
+      if (!stage || stage.isOver || state.revealData) return 'none';
+
+      const started =
+        state.votingCountryIndex > 0 ||
+        state.votingPointsIndex > 0 ||
+        stage.countries.some((c) => c.points > 0);
+
+      return started ? 'started' : 'fresh';
+    });
+    // Withdraw or disqualify (docs/withdrawals.md): while a stage that
+    // hasn't started has entries to take out.
+    const canWithdraw = useScoreboardStore((state) =>
+      getWithdrawableStagesOnBoard(state).some((s) => s.countries.length > 0),
+    );
+    const tWithdraw = useTranslations('withdraw');
     const setMinimalView = useSimViewStore((state) => state.setMinimalView);
     const fullscreen = useFullscreenToggle();
     // The keys show at the end of the menu rows (website, mouse only).
@@ -348,6 +397,9 @@ export const SimHeaderActions = React.memo(
         moreRef.current?.firstElementChild as HTMLElement | null,
     });
 
+    // A season saves on its own (seasons spec §3): no Save there.
+    const inSeason = useSeasonStore((state) => !!state.season);
+
     const iconClass = 'size-[18px]';
     const items: AnchoredMenuEntry[] = [
       {
@@ -363,17 +415,45 @@ export const SimHeaderActions = React.memo(
         onClick: restart,
         trailing: hint('restart'),
       },
-      {
-        label: contestSave.isCopy
-          ? tRoot('widgets.contests.saveDialog.buttonCopy')
-          : tRoot('widgets.contests.saveDialog.buttonSave'),
-        icon: <SaveIcon className={iconClass} />,
-        onClick: contestSave.save,
-        disabled: contestSave.offline || contestSave.isSaving,
-        description: contestSave.offline
-          ? tRoot('offline.needsConnection')
-          : undefined,
-      },
+      ...(quickResult !== 'none'
+        ? [
+            {
+              label: tQuick('getStageResult'),
+              description: tQuick(
+                quickResult === 'started' ? 'keepsVotesHint' : 'freshHint',
+              ),
+              icon: <SkipForward className={iconClass} />,
+              onClick: () =>
+                void import('../quickResult/runQuickResult').then(
+                  ({ runQuickResult }) => runQuickResult('stage'),
+                ),
+            },
+          ]
+        : []),
+      ...(inSeason
+        ? []
+        : [
+            {
+              label: contestSave.isCopy
+                ? tRoot('widgets.contests.saveDialog.buttonCopy')
+                : tRoot('widgets.contests.saveDialog.buttonSave'),
+              icon: <SaveIcon className={iconClass} />,
+              onClick: contestSave.save,
+              disabled: contestSave.offline || contestSave.isSaving,
+              description: contestSave.offline
+                ? tRoot('offline.needsConnection')
+                : undefined,
+            },
+          ]),
+      ...(canWithdraw
+        ? [
+            {
+              label: tWithdraw('menuItem'),
+              icon: <Ban className={iconClass} />,
+              onClick: () => openWithdraw(),
+            },
+          ]
+        : []),
       // Next year placement 3 of 4 (docs/event-setup-hub-and-design-tokens.md §8).
       ...(canStartNextYear
         ? [
@@ -426,12 +506,14 @@ export const SimHeaderActions = React.memo(
       },
     ];
 
+    const buttonSize = compact ? 'md' : 'lg';
+
     return (
       <div className="flex flex-none items-center gap-2">
         {isDesktop && (
           <Button
             variant="surface"
-            size="lg"
+            size={buttonSize}
             title={t('view.minimalView')}
             aria-label={t('view.minimalView')}
             Icon={<Maximize2 className="size-5" />}
@@ -441,11 +523,17 @@ export const SimHeaderActions = React.memo(
         )}
         <Button
           variant="surfaceStrong"
-          size="lg"
+          size={buttonSize}
           title={isDesktop ? undefined : t('header.setup')}
           aria-label={t('header.setup')}
-          className={isDesktop ? '!px-[18px] !text-[14.5px]' : '!w-[60px]'}
-          Icon={<SlidersIcon className="size-6" />}
+          className={
+            compact
+              ? '!px-3.5'
+              : isDesktop
+              ? '!px-[18px] !text-[14.5px]'
+              : '!w-[60px]'
+          }
+          Icon={<SlidersIcon className={compact ? 'size-5' : 'size-6'} />}
           onClick={openSetup}
           shortcut="setup"
         >
@@ -454,7 +542,7 @@ export const SimHeaderActions = React.memo(
         <div ref={moreRef} className="contents">
           <Button
             variant="surface"
-            size="lg"
+            size={buttonSize}
             title={t('view.moreActions')}
             aria-label={t('view.moreActions')}
             aria-expanded={menuOpen}
@@ -465,7 +553,9 @@ export const SimHeaderActions = React.memo(
           />
         </div>
 
-        {isDesktop ? (
+        {/* A phone on its side keeps the touch sheet: the menu would run
+            off its short screen. */}
+        {isDesktop && !compact ? (
           <AnchoredMenu
             open={menuOpen}
             anchor={(moreRef.current?.firstElementChild as HTMLElement) ?? null}
@@ -480,6 +570,7 @@ export const SimHeaderActions = React.memo(
             open={menuOpen}
             onClose={() => setMenuOpen(false)}
             items={items}
+            twoColumns={compact}
           />
         )}
         {contestSave.dialogElement}

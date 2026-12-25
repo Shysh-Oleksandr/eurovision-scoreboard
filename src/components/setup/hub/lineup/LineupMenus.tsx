@@ -8,6 +8,7 @@ import {
   Music,
   Pencil,
   RotateCcw,
+  Save,
   Trash2,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -31,9 +32,12 @@ import AnchoredMenu, {
 import { useAllocationDrawContext } from '@/components/setup/allocation-draw/AllocationDrawContext';
 import { getCustomEntryId } from '@/components/setup/utils/getCustomEntryId';
 import { canOverrideEntry } from '@/data/countries/entryOverrides';
+import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { CountryAssignmentGroup } from '@/models';
 import { useAllocationDrawStore } from '@/state/allocationDrawStore';
+import { saveContestEntryToAccount } from '@/state/contestEntries';
+import { openContestEntryEditor } from '@/state/contestEntryEditorStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 
@@ -202,6 +206,33 @@ const LineupMenus: React.FC<LineupMenusProps> = ({ isSignedIn }) => {
         icon: <Music className="size-4" />,
         onClick: () => openEntrySongsEditor({ code }),
       });
+    }
+
+    // The contest's own entries (ADR 0002): edited here, never in the
+    // account; Save to my entries copies one there.
+    if (activeMenu.kind === 'tile' && byCode.get(activeMenu.code)?.isImported) {
+      const country = byCode.get(activeMenu.code)!;
+
+      entries.push('hr', {
+        label: t('setup.eventSetupModal.editEntry'),
+        icon: <Pencil className="size-4" />,
+        onClick: () => openContestEntryEditor(country.code),
+      });
+      if (isSignedIn) {
+        entries.push({
+          label: t('contestEntries.saveToMine'),
+          icon: <Save className="size-4" />,
+          onClick: () => {
+            saveContestEntryToAccount(country.code)
+              .then(() =>
+                toast.success(
+                  t('contestEntries.savedToMine', { name: country.name }),
+                ),
+              )
+              .catch(() => toast.error(t('contestEntries.saveToMineFailed')));
+          },
+        });
+      }
     }
 
     // Custom-entry extras: regroup / delete / edit.

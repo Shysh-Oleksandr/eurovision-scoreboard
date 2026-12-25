@@ -3,13 +3,14 @@ import { useTranslations } from 'next-intl';
 import React, { useId } from 'react';
 import { useFormContext } from 'react-hook-form';
 
-import { EventStage, StageVotingMode } from '../../../models';
+import { CombineBy, EventStage, StageVotingMode } from '../../../models';
 import {
   Field,
   FieldError,
   INPUT_CLASS,
 } from '../widgets-section/contests/dialogFields';
 
+import CombineBySelect from './CombineBySelect';
 import QualifierTargetsSection from './QualifierTargetsSection';
 
 const VOTING_MODES = [
@@ -56,6 +57,7 @@ const EventStageSettings: React.FC<EventStageSettingsProps> = ({
   const votingMode =
     (watch('votingMode') as StageVotingMode) ??
     StageVotingMode.JURY_AND_TELEVOTE;
+  const combineBy = (watch('combineBy') as CombineBy | undefined) ?? 'ranks';
   const votingLabel = (mode: StageVotingMode) =>
     t(VOTING_MODE_LABEL_KEYS[mode] ?? 'juryAndTelevote');
 
@@ -128,6 +130,15 @@ const EventStageSettings: React.FC<EventStageSettingsProps> = ({
           >
             {t(`votingModeHint.${votingMode}`)}
           </p>
+          {votingMode === StageVotingMode.COMBINED && (
+            <CombineBySelect
+              value={combineBy}
+              onChange={(value) =>
+                setValue('combineBy', value, { shouldDirty: true })
+              }
+              hintClassName="mt-1.5 px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty"
+            />
+          )}
         </div>
       </div>
 

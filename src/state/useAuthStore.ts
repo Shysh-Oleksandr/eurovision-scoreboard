@@ -460,6 +460,15 @@ function clearSignedInState() {
   // locally.
   useGeneralStore.getState().setDiaspora({ customGroups: [] });
 
+  // The account's seasons leave this device (device seasons stay), and an
+  // open one of the account's closes. Loaded on demand: IndexedDB code.
+  void import('@/seasons/seasonDevice').then(
+    ({ clearAccountSeasonsFromDevice }) => clearAccountSeasonsFromDevice(),
+  );
+  void import('@/seasons/seasonStore').then(({ closeAccountSeason }) =>
+    closeAccountSeason(),
+  );
+
   // Add more store cleanups here as needed in the future:
   // e.g., useSavedEventsStore.setState({ savedEvents: [] });
 }

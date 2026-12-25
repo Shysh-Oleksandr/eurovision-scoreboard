@@ -1,8 +1,9 @@
 import { StateCreator } from 'zustand';
 
-import { Country, EventStage, StageId } from '../../models';
+import { Country, EventStage } from '../../models';
 import { useGeneralStore } from '../generalStore';
 
+import { isFinalStage } from './qualifiersAmount';
 import { resolveStagePointsSystem } from './stageOverrides';
 import { ScoreboardState } from './types';
 
@@ -65,7 +66,7 @@ export const createGetters: StateCreator<
     // Consider only non-final stages, ordered by stage order,
     // and return the country from the *latest* such stage.
     const nonFinalStages = eventStages
-      .filter((stage) => stage.id.toUpperCase() !== StageId.GF.toUpperCase())
+      .filter((stage) => !isFinalStage(stage))
       .slice()
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 

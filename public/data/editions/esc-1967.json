@@ -1,0 +1,75 @@
+{
+  "series": "esc",
+  "year": 1967,
+  "host": "AT",
+  "city": "Vienna",
+  "arena": "Großer Festsaal der Wiener Hofburg",
+  "date": "1967-04-08",
+  "entries": [
+    {"id":"1967-AT","code":"AT","artist":"Peter Horten","song":"Warum es hunderttausend Sterne gibt","languages":["de"],"video":"ZgnZfdkQ530"},
+    {"id":"1967-BE","code":"BE","artist":"Louis Neefs","song":"Ik heb zorgen","languages":["nl"],"video":"SDXe3A8a5NM"},
+    {"id":"1967-CH","code":"CH","artist":"Géraldine","song":"Quel cœur vas-tu briser ?","languages":["fr"],"video":"gWonRzGuSw4"},
+    {"id":"1967-DE","code":"DE","artist":"Inge Brück","song":"Anouschka","languages":["de"],"video":"snx9B6tKuGU"},
+    {"id":"1967-ES","code":"ES","artist":"Raphael","song":"Hablemos del amor","languages":["es"],"video":"rlvaSsUB86U"},
+    {"id":"1967-FI","code":"FI","artist":"Fredi","song":"Varjoon-suojaan","languages":["fi"],"video":"-GrU7Jfc9HM"},
+    {"id":"1967-FR","code":"FR","artist":"Noëlle Cordier","song":"Il doit faire beau là-bas","languages":["fr"],"video":"9eWFFOduXWI"},
+    {"id":"1967-GB","code":"GB","artist":"Sandie Shaw","song":"Puppet on a String","languages":["en"],"video":"gPbtFAQekqI"},
+    {"id":"1967-IE","code":"IE","artist":"Sean Dunphy","song":"If I Could Choose","languages":["en"],"video":"KtQ-EYcUnWQ"},
+    {"id":"1967-IT","code":"IT","artist":"Claudio Villa","song":"Non andare più lontano","languages":["it"],"video":"FlnJLOjsV44"},
+    {"id":"1967-LU","code":"LU","artist":"Vicky","song":"L'amour est bleu","languages":["fr"],"video":"8uncLrAqIU8"},
+    {"id":"1967-MC","code":"MC","artist":"Minouche Barelli","song":"Boum-badaboum","languages":["fr"],"video":"K3sDCRt_yhc"},
+    {"id":"1967-NL","code":"NL","artist":"Thérèse Steinmetz","song":"Ring-dinge","languages":["nl"],"video":"54AX_A4Fcks"},
+    {"id":"1967-NO","code":"NO","artist":"Kirsti Sparboe","song":"Dukkemann","languages":["no"],"video":"Y7I__FNMevk"},
+    {"id":"1967-PT","code":"PT","artist":"Eduardo Nascimento","song":"O vento mudou","languages":["pt"],"video":"vylnyd4skSo"},
+    {"id":"1967-SE","code":"SE","artist":"Östen Warnerbring","song":"Som en dröm","languages":["sv"],"video":"egGTA2yU0RU"},
+    {"id":"1967-YU","code":"YU","artist":"Lado Leskovar","song":"Vse rože sveta","languages":["sl"],"video":"GjKYl7gdMwg"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1967-04-08",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1967-NL","running":1,"place":14,"points":2},
+        {"id":"1967-LU","running":2,"place":4,"points":17},
+        {"id":"1967-AT","running":3,"place":14,"points":2},
+        {"id":"1967-FR","running":4,"place":3,"points":20},
+        {"id":"1967-PT","running":5,"place":12,"points":3},
+        {"id":"1967-CH","running":6,"place":17,"points":0},
+        {"id":"1967-SE","running":7,"place":8,"points":7},
+        {"id":"1967-FI","running":8,"place":12,"points":3},
+        {"id":"1967-DE","running":9,"place":8,"points":7},
+        {"id":"1967-BE","running":10,"place":7,"points":8},
+        {"id":"1967-GB","running":11,"place":1,"points":47},
+        {"id":"1967-ES","running":12,"place":6,"points":9},
+        {"id":"1967-NO","running":13,"place":14,"points":2},
+        {"id":"1967-MC","running":14,"place":5,"points":10},
+        {"id":"1967-YU","running":15,"place":8,"points":7},
+        {"id":"1967-IT","running":16,"place":11,"points":4},
+        {"id":"1967-IE","running":17,"place":2,"points":22}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"GB":3,"IE":3,"MC":2,"ES":1,"FR":1},
+          "BE": {"GB":3,"IE":3,"DE":1,"ES":1,"LU":1,"YU":1},
+          "CH": {"GB":7,"FR":1,"IT":1,"PT":1},
+          "DE": {"IE":4,"GB":3,"FR":2,"BE":1},
+          "ES": {"MC":5,"YU":2,"IT":1,"LU":1,"PT":1},
+          "FI": {"BE":3,"GB":2,"IE":2,"LU":2,"SE":1},
+          "FR": {"GB":7,"MC":1,"PT":1,"YU":1},
+          "GB": {"FR":2,"IE":2,"LU":2,"BE":1,"DE":1,"IT":1,"NL":1},
+          "IE": {"LU":2,"SE":2,"BE":1,"DE":1,"FR":1,"GB":1,"IT":1,"NL":1},
+          "IT": {"LU":3,"GB":2,"DE":1,"FI":1,"IE":1,"MC":1,"YU":1},
+          "LU": {"GB":5,"FR":2,"ES":1,"IE":1,"YU":1},
+          "MC": {"GB":3,"ES":2,"FR":2,"IE":2,"LU":1},
+          "NL": {"LU":4,"GB":2,"ES":1,"FI":1,"FR":1,"NO":1},
+          "NO": {"GB":7,"SE":2,"DE":1},
+          "PT": {"ES":2,"AT":1,"BE":1,"DE":1,"FI":1,"GB":1,"IE":1,"SE":1,"YU":1},
+          "SE": {"FR":4,"IE":2,"DE":1,"GB":1,"MC":1,"NO":1},
+          "YU": {"FR":4,"AT":1,"BE":1,"ES":1,"IE":1,"LU":1,"SE":1}
+        }
+      }
+    }
+  ]
+}

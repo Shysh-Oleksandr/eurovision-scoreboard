@@ -6,14 +6,17 @@ import dynamic from 'next/dynamic';
 
 import EventSetupModal from '../components/setup/EventSetupModal';
 import { PageWrapper } from '../components/simulation/PageWrapper';
+import SafeLaunchNotice from '../components/simulation/SafeLaunchNotice';
 
 import { SlidersIcon } from '@/assets/icons/SlidersIcon';
 import Button from '@/components/common/Button';
 import SnowfallAnimation from '@/components/effects/snow/SnowfallAnimation';
 import WinterSeasonToast from '@/components/effects/snow/WinterSeasonToast';
 import GraphicsEditorHost from '@/graphics/components/GraphicsEditorHost';
+import HistoryHost from '@/history/components/HistoryHost';
 import { importSimulation } from '@/hooks/simulationChunkImports';
 import { useSimulationChunksPreload } from '@/hooks/useSimulationChunksPreload';
+import { useSafeLaunchStore } from '@/native/safeLaunch';
 import KeyboardShortcuts from '@/shortcuts/KeyboardShortcuts';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -36,6 +39,9 @@ const Main = () => {
     (state) => state.setEventSetupModalOpen,
   );
 
+  // A relaunch after the board's start ended the last page (iOS): ask first.
+  const boardHeld = useSafeLaunchStore((state) => state.mode === 'held');
+
   useSimulationChunksPreload();
 
   return (
@@ -43,11 +49,16 @@ const Main = () => {
       <KeyboardShortcuts />
       <EventSetupModal />
       <GraphicsEditorHost />
+      <HistoryHost />
       <SnowfallAnimation showRunning={hasStages && !eventSetupModalOpen} />
       <WinterSeasonToast />
 
       {deferredHasStages ? (
-        <Simulation />
+        boardHeld ? (
+          <SafeLaunchNotice />
+        ) : (
+          <Simulation />
+        )
       ) : (
         !hasStages &&
         !eventSetupModalOpen && (

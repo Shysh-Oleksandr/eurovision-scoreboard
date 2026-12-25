@@ -1,0 +1,81 @@
+{
+  "series": "esc",
+  "year": 1980,
+  "host": "NL",
+  "city": "The Hague",
+  "arena": "Nederlands Congresgebouw",
+  "date": "1980-04-19",
+  "entries": [
+    {"id":"1980-AT","code":"AT","artist":"Blue Danube","song":"Du bist Musik","languages":["de"],"video":"WyWDQGmKsCQ"},
+    {"id":"1980-BE","code":"BE","artist":"Telex","song":"Euro-vision","languages":["fr"],"video":"5zB6f3yIgwk"},
+    {"id":"1980-CH","code":"CH","artist":"Paola","song":"Cinéma","languages":["fr"],"video":"iy6BqRltwts"},
+    {"id":"1980-DE","code":"DE","artist":"Katja Ebstein","song":"Theater","languages":["de"],"video":"I-YAecPqn54"},
+    {"id":"1980-DK","code":"DK","artist":"Bamses Venner","song":"Tænker altid på dig","languages":["da"],"video":"ZKLyYj5-Yz0"},
+    {"id":"1980-ES","code":"ES","artist":"Trigo Limpio","song":"Quédate esta noche","languages":["es"],"video":"SjfcjhM-DRg"},
+    {"id":"1980-FI","code":"FI","artist":"Vesa-Matti Loiri","song":"Huilumies","languages":["fi"],"video":"LhVSm6LdgqQ"},
+    {"id":"1980-FR","code":"FR","artist":"Profil","song":"Hé, hé m'sieurs dames","languages":["fr"],"video":"r7Fb-rmoGoo"},
+    {"id":"1980-GB","code":"GB","artist":"Prima Donna","song":"Love Enough for Two","languages":["en"],"video":"3tOyTEXQRLo"},
+    {"id":"1980-GR","code":"GR","artist":"Anna Vissi and the Epikouri","song":"Autostop","languages":["el"],"video":"eNJ1CtYhScs"},
+    {"id":"1980-IE","code":"IE","artist":"Johnny Logan","song":"What's Another Year","languages":["en"],"video":"R7k1DH71bO8"},
+    {"id":"1980-IT","code":"IT","artist":"Alan Sorrenti","song":"Non so che darei","languages":["it"],"video":"f3lzcABXEA4"},
+    {"id":"1980-LU","code":"LU","artist":"Sophie & Magaly","song":"Papa Pingouin","languages":["fr"],"video":"K8XRWZ-0Faw"},
+    {"id":"1980-MA","code":"MA","artist":"Samira Bensaïd","song":"Bitakat Hob","languages":["ar"],"video":"PJTJTjnTa9c"},
+    {"id":"1980-NL","code":"NL","artist":"Maggie MacNeal","song":"Amsterdam","languages":["nl"],"video":"0pVWW_bj6eE"},
+    {"id":"1980-NO","code":"NO","artist":"Sverre Kjellsberg & Mattis Hætta","song":"Sámiid ædnan","languages":["no","se"],"video":"b0L81ql8QGY"},
+    {"id":"1980-PT","code":"PT","artist":"José Cid","song":"Um grande, grande amor","languages":["pt"],"otherLanguages":true,"video":"nnu4HNTVnco"},
+    {"id":"1980-SE","code":"SE","artist":"Tomas Ledin","song":"Just nu!","languages":["sv"],"video":"ELz4zAnvJf0"},
+    {"id":"1980-TR","code":"TR","artist":"Ajda Pekkan","song":"Petr'oil","languages":["tr"],"video":"qrzbmeYTHio"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1980-04-19",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1980-AT","running":1,"place":8,"points":64},
+        {"id":"1980-TR","running":2,"place":15,"points":23},
+        {"id":"1980-GR","running":3,"place":13,"points":30},
+        {"id":"1980-LU","running":4,"place":9,"points":56},
+        {"id":"1980-MA","running":5,"place":18,"points":7},
+        {"id":"1980-IT","running":6,"place":6,"points":87},
+        {"id":"1980-DK","running":7,"place":14,"points":25},
+        {"id":"1980-SE","running":8,"place":10,"points":47},
+        {"id":"1980-CH","running":9,"place":4,"points":104},
+        {"id":"1980-FI","running":10,"place":19,"points":6},
+        {"id":"1980-NO","running":11,"place":16,"points":15},
+        {"id":"1980-DE","running":12,"place":2,"points":128},
+        {"id":"1980-GB","running":13,"place":3,"points":106},
+        {"id":"1980-PT","running":14,"place":7,"points":71},
+        {"id":"1980-NL","running":15,"place":5,"points":93},
+        {"id":"1980-FR","running":16,"place":11,"points":45},
+        {"id":"1980-IE","running":17,"place":1,"points":143},
+        {"id":"1980-ES","running":18,"place":12,"points":38},
+        {"id":"1980-BE","running":19,"place":17,"points":14}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"NL":12,"IE":10,"DE":8,"GB":7,"CH":6,"GR":5,"ES":4,"TR":3,"IT":2,"LU":1},
+          "BE": {"IE":12,"IT":10,"LU":8,"DE":7,"GB":6,"FR":5,"PT":4,"NL":3,"CH":2,"AT":1},
+          "CH": {"IE":12,"GB":10,"IT":8,"DE":7,"DK":6,"SE":5,"AT":4,"NL":3,"PT":2,"FR":1},
+          "DE": {"IE":12,"CH":10,"NL":8,"IT":7,"NO":6,"DK":5,"AT":4,"GB":3,"SE":2,"PT":1},
+          "DK": {"IE":12,"GB":10,"CH":8,"DE":7,"PT":6,"AT":5,"LU":4,"IT":3,"GR":2,"FR":1},
+          "ES": {"DE":12,"IT":10,"GB":8,"IE":7,"FR":6,"NL":5,"AT":4,"LU":3,"CH":2,"SE":1},
+          "FI": {"CH":12,"NL":10,"IE":8,"DK":7,"IT":6,"AT":5,"GB":4,"LU":3,"DE":2,"PT":1},
+          "FR": {"NL":12,"DE":10,"IE":8,"LU":7,"PT":6,"GB":5,"AT":4,"NO":3,"IT":2,"FI":1},
+          "GB": {"IE":12,"DE":10,"LU":8,"CH":7,"AT":6,"FR":5,"IT":4,"GR":3,"NL":2,"BE":1},
+          "GR": {"IE":12,"SE":10,"ES":8,"FR":7,"NL":6,"PT":5,"DK":4,"BE":3,"IT":2,"AT":1},
+          "IE": {"CH":12,"AT":10,"LU":8,"PT":7,"GB":6,"DE":5,"GR":4,"FR":3,"IT":2,"NL":1},
+          "IT": {"DE":12,"PT":10,"TR":8,"MA":7,"ES":6,"SE":5,"AT":4,"CH":3,"GR":2,"IE":1},
+          "LU": {"NL":12,"SE":10,"GB":8,"IE":7,"ES":6,"CH":5,"PT":4,"DE":3,"FR":2,"GR":1},
+          "MA": {"TR":12,"DE":10,"GB":8,"CH":7,"SE":6,"ES":5,"NO":4,"AT":3,"DK":2,"FR":1},
+          "NL": {"DE":12,"CH":10,"GR":8,"GB":7,"IE":6,"PT":5,"FR":4,"AT":3,"NO":2,"IT":1},
+          "NO": {"IE":12,"CH":10,"PT":8,"LU":7,"AT":6,"FI":5,"GR":4,"FR":3,"IT":2,"DK":1},
+          "PT": {"IT":12,"BE":10,"DE":8,"GB":7,"CH":6,"IE":5,"NL":4,"AT":3,"ES":2,"GR":1},
+          "SE": {"GB":12,"IT":10,"PT":8,"IE":7,"LU":6,"DE":5,"FR":4,"NL":3,"CH":2,"AT":1},
+          "TR": {"NL":12,"DE":10,"SE":8,"ES":7,"IT":6,"GB":5,"PT":4,"FR":3,"CH":2,"LU":1}
+        }
+      }
+    }
+  ]
+}

@@ -54,6 +54,7 @@ not used yet; Phase 3 turns them into user-publishable templates.
 | `templates/results.ts` | `buildResultsDesign` (share results / running order) |
 | `templates/stats.ts` | `buildStatsDesign` (share stats; content-sized) |
 | `templates/draw.ts` | `buildDrawDesign` (share the allocation draw) |
+| `templates/history.ts` | `buildCountryDesign`, `buildPairDesign`, `buildRecordDesign` (History's share images) |
 | `model/drawFit.ts` | the draw element's columns and its one-row-height fit (pure, tested) |
 | `render/fitArea.ts` | `measureFitArea` / `useFitArea`: the space an auto-fit element (scoreboard, draw) has |
 | `templates/editor.ts` | built-in templates (Blank, Results, Running order, Participating countries, Qualifiers, Top 10, Announcement poster, Stats) with their `templateFields`, and `toEditableDesign` for "Open in editor" |
@@ -61,7 +62,8 @@ not used yet; Phase 3 turns them into user-publishable templates.
 | `data/contestRows.ts` | saved-contest snapshot → ranked rows / stage list |
 | `cloud/publishDesign.ts` | publish pipeline: create/update, upload `asset:` images, rewrite refs, thumbnail |
 | `components/TemplateSheet.tsx`, `TemplateFieldsForm.tsx`, `DataSourceControl.tsx`, `ContestPicker.tsx` | the design sheet ("Use" / "Open" on any starter or cloud design) and its form controls |
-| `components/CloudDesignCards.tsx` | the cloud design card (like / save / report; owner: make public/private, unpublish) and `CloudGrid` |
+| `components/CloudDesignCards.tsx` | the cloud design card (12 points / save / report; owner: make public/private, unpublish), `CloudGrid`, `TwelvePointsMark`, `useDesignStatsLine` |
+| `components/DesignPost.tsx` | the design page's post (creator, description, 12 points, Save, ⋯, the reactions line) and More by |
 | `export/imageActions.ts` | download / Web Share / copy helpers shared by the editor and the sheet |
 | `model/elements.ts` | tree helpers (`findElement`, `mapElements`, `removeElementsIn`), per-type capability rules (`resizeModeOf`, `canRotate`, `canDelete`…) |
 | `model/geometry.ts` | pure transform math: resize around the anchored side, rotate, snap + distance hint, bounding/union boxes |
@@ -177,6 +179,14 @@ participants elements) and takes the app's "2026 style (white outline)"
 heart setting (`TemplateContext.white2026Hearts`). Designs without a scoreboard or stats element hide
 the stage select (sheet and Data panel, `usesStageData`): the
 participants list the whole contest.
+
+`yearStrip`, `meetings` and `recordList` are History's share images
+(docs/history.md §12): a country's year strip, two countries' last meetings
+as bars, one of the records as board rows (`BoardCap` and the theme's flag,
+laid out at 36 px and scaled whole) or a grid of flags. They carry their
+data, size everything from their `w` / `h` and the number of rows (nothing
+is measured), and are drawn only by `templates/history.ts`: the Add panel
+doesn't offer them and the inspector has no section for them.
 
 Adding an element type: extend `design.ts` (schema + union), add a renderer,
 add a `case` in `ElementView`. The stack is defined in `registry.tsx`
@@ -298,6 +308,9 @@ image, Share, Copy image).
   predefinition offers Breakdown only once there are votes), Background
   picture Off / Faint (0.3) / Strong (0.65), Grid lines Faint (0.5) / Strong
   (1, `borderOpacity`) and, for Breakdown, voter names.
+- **A window can do with less** (History's): without `moreOptions` there is
+  no Customize, without `onOpenEditor` no editor row; `link` adds the shared
+  page's URL with Copy link (`copyText`).
 - **Copy** builds the `ClipboardItem` in the click with a promise of the PNG
   (`copyImageFrom` in `export/imageActions.ts`): Safari refuses a clipboard
   write that only starts after an await. **Share** only shows where it works
@@ -575,6 +588,49 @@ designs. `?design=<id>` share links open the sheet over Community
 "Designs"; the profile summary carries `designsCount`,
 `publicDesignsCount` and `savedDesignsCount`, and the Graphics widget shows
 "N designs · M public".
+
+**The design page (2026-12).** The design sheet is also a design's page:
+tapping a card (Community, Saved, Published by you, a profile) or opening a
+`?design=` link shows it. From 760px of sheet (a container query on
+`.gfx-tsheet`) it has two columns: the live preview in the design's own
+shape (`--pv-ar`) with the result card under it, and a 320px column with
+the post (`DesignPost.tsx`: creator via `UserInfo`, which opens the profile;
+the date, "Remixed from"; the description; **12 points**, Save and ⋯ with
+Share, Copy link and Report, or for your own design the visibility), then
+the fields as "Make it yours", then **More by** (`MoreByCreator`: the
+creator's six newest other public designs from `/profiles/:id/content?type=designs`,
+`useCreatorDesignsQuery`, and See all). Narrower, one column in the order
+picture, post, form, result, More by (the two wrappers are
+`display: contents` and their children carry `order`). A built-in starter
+shows its description where the post goes. The preview caption says whose
+rows a live-bound design shows ("with your contest" / "with sample
+results") when it reads the design's data.
+
+- **12 points** is the like, renamed on designs only (themes and contests
+  keep the thumbs-up): the `likes` counter, `DesignLike` and `POST
+  /designs/:id/like` are unchanged. The mark is the number in a small box
+  (`TwelvePointsMark`, `.gfx-12`), filled with the accent once given, with a
+  short pop right after a tap (not on load, none with reduced motion).
+  Cards show it with the count; the page shows "Give 12 points" / "12 points
+  given". The sort chip "Most points" sorts by `likes`.
+- **Reactions as one line** (`useDesignStatsLine`): "34 gave 12 points,
+  9 saved, 21 used it", zeros left out; nobody yet: "Be the first to give it
+  12 points" (others) or "No 12 points yet" (yours). The page keeps its own
+  counts from the mutation results, so they move at once; the lists are
+  patched by the mutations as before.
+- **Used** is `duplicatesCount`: a signed-in fan generating an image from
+  someone else's design, or opening it in the editor, calls `POST
+  /designs/:id/duplicate` once per page (the backend counts each fan once,
+  never the owner). Signed-out uses aren't counted. Cards show "21 used it"
+  at the end of their facts; "Most used" sorts by it.
+- **Layers.** The sheet sits at z 1003, above the Graphics modal and under a
+  fan's profile (`UserProfileModal`, z 1100), so the creator's profile opens
+  over the page and closing it comes back. Opened from a profile
+  (`ContentItems`), the request carries `layer: 'profile'` and the sheet sits
+  at z 1105 without the Community back link. See all opens the creator's
+  profile on Designs (`openProfileContent` in
+  `state/profileContentRequestStore.ts`, read once by `UserContentSection`);
+  above a profile it closes the page instead, showing that profile.
 
 **Other.** `contest:logo` image source (the loaded contest's logo, else the
 hosting country's). "Open in editor" on the Share stats modal binds the

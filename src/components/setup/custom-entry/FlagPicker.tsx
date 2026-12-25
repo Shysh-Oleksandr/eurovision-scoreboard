@@ -35,7 +35,11 @@ interface FlagPickerProps {
   yourFlags: readonly YourFlag[];
   /** A staged upload's data URL: the first tile of Your flags, in use. */
   staged: string | null;
+  /** The sources offered (default: all three; a contest's own entry has no uploads). */
+  tabs?: readonly FlagTab[];
 }
+
+const ALL_TABS: readonly FlagTab[] = ['yours', 'presets', 'countries'];
 
 /**
  * One picker for every flag an entry can reuse: the user's own (uploads and
@@ -50,6 +54,7 @@ const FlagPicker: React.FC<FlagPickerProps> = ({
   onPick,
   yourFlags,
   staged,
+  tabs = ALL_TABS,
 }) => {
   const t = useTranslations('setup.customCountryModal');
   // The flags as they ship, whatever names and flags the contest gave them.
@@ -128,11 +133,13 @@ const FlagPicker: React.FC<FlagPickerProps> = ({
         value={tab}
         onChange={changeTab}
         ariaLabel={t('flagSource')}
-        options={[
-          { value: 'yours', label: t('yourFlags') },
-          { value: 'presets', label: t('presets') },
-          { value: 'countries', label: t('countries') },
-        ]}
+        options={(
+          [
+            { value: 'yours', label: t('yourFlags') },
+            { value: 'presets', label: t('presets') },
+            { value: 'countries', label: t('countries') },
+          ] as const
+        ).filter((option) => tabs.includes(option.value))}
       />
 
       {showSearch && (

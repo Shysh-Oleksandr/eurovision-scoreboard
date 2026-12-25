@@ -1,5 +1,6 @@
 import { enterDrawMode } from '@/components/setup/allocation-draw/drawMode';
 import { useDrawUiStore } from '@/components/setup/allocation-draw/drawUiStore';
+import { forgetDefaultVoters } from '@/components/setup/post-setup/defaultStageVoters';
 import { historicalNamesFor } from '@/data/countries/entryOverrides';
 import type { ContestSongs } from '@/data/countries/entrySongs';
 import { useAllocationDrawStore } from '@/state/allocationDrawStore';
@@ -40,6 +41,22 @@ export const applyNextYear = ({
   const draw = useAllocationDrawStore.getState();
   const { eventAssignments: before, setEventAssignments } =
     useCountriesStore.getState();
+
+  // Voters the stage setups kept that were only this show's defaults (its
+  // entries, its participants) follow next year's line-up instead. Read
+  // before the assignments change: the defaults are this year's.
+  {
+    const { configuredEventStages, setConfiguredEventStages } =
+      useCountriesStore.getState();
+    const forgotten = forgetDefaultVoters(
+      configuredEventStages,
+      useScoreboardStore.getState().eventStages,
+    );
+
+    if (forgotten.some((stage, i) => stage !== configuredEventStages[i])) {
+      setConfiguredEventStages(forgotten);
+    }
+  }
 
   // "Votes in" pins belong to pre-qualified countries: the old host isn't
   // one any more and the new ones start on Drawn.

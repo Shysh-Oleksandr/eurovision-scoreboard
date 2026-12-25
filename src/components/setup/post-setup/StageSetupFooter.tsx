@@ -1,9 +1,14 @@
 'use client';
+import { ChevronDown, SkipForward } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useRef, useState } from 'react';
 
 import { PlayIcon } from '@/assets/icons/PlayIcon';
+import AnchoredMenu, {
+  AnchoredMenuEntry,
+} from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
+import type { QuickResultScope } from '@/state/quickResultStore';
 
 interface StageSetupFooterProps {
   stageName: string;
@@ -13,13 +18,17 @@ interface StageSetupFooterProps {
   onCancel: () => void;
   onStart: () => void;
   startDisabled: boolean;
+  /** Quick result (seasons spec §5); absent where there is none. */
+  onQuickResult?: (scope: QuickResultScope) => void;
+  /** The stage after this one, when there is one: Quick result then offers a choice. */
+  nextStageName?: string;
 }
 
 /**
  * The last look before the show: on the left the stage read back in one
- * line ("15 entries, 17 voters" and the voting mode), then a quiet Cancel and
- * Start, the one filled button. Phones keep only Start, under the thumb; ×
- * at the top closes.
+ * line ("15 entries, 17 voters" and the voting mode), then a quiet Cancel,
+ * Quick result and Start, the one filled button. Phones keep Quick result
+ * as an icon and Start, under the thumb; × at the top closes.
  */
 const StageSetupFooter: React.FC<StageSetupFooterProps> = ({
   stageName,
@@ -29,9 +38,33 @@ const StageSetupFooter: React.FC<StageSetupFooterProps> = ({
   onCancel,
   onStart,
   startDisabled,
+  onQuickResult,
+  nextStageName,
 }) => {
   const t = useTranslations('setup');
   const tCommon = useTranslations('common');
+  const tQuick = useTranslations('quickResult');
+  const quickRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // On the last stage there's nothing to choose: one tap.
+  const hasChoice = !!nextStageName;
+  const quickItems: AnchoredMenuEntry[] = onQuickResult
+    ? [
+        {
+          label: tQuick('thisStage'),
+          description: tQuick('thisStageHint', { next: nextStageName ?? '' }),
+          icon: <SkipForward className="size-[18px]" />,
+          onClick: () => onQuickResult('stage'),
+        },
+        {
+          label: tQuick('wholeContest'),
+          description: tQuick('wholeContestHint'),
+          icon: <SkipForward className="size-[18px]" />,
+          onClick: () => onQuickResult('contest'),
+        },
+      ]
+    : [];
 
   return (
     <div className="dp-ss-foot flex flex-none items-center gap-2.5 px-3.5 pb-[calc(10px+var(--modal-safe-bottom,0px))] pt-2.5 2cols:px-5">
@@ -52,6 +85,42 @@ const StageSetupFooter: React.FC<StageSetupFooterProps> = ({
           {tCommon('cancel')}
         </Button>
       </div>
+      {onQuickResult && (
+        <div ref={quickRef} className="flex-none">
+          <Button
+            variant="surface"
+            size="lg"
+            title={tQuick('button')}
+            aria-label={tQuick('button')}
+            aria-haspopup={hasChoice ? 'menu' : undefined}
+            aria-expanded={hasChoice ? menuOpen : undefined}
+            className={`!w-[50px] justify-center !gap-0 !px-0 2cols:!w-auto 2cols:!gap-2 2cols:!px-4 ${
+              menuOpen ? 'is-on' : ''
+            }`}
+            disabled={startDisabled}
+            Icon={<SkipForward className="size-[18px]" />}
+            onClick={() =>
+              hasChoice ? setMenuOpen((open) => !open) : onQuickResult('stage')
+            }
+          >
+            <span className="hidden items-center gap-1.5 2cols:flex">
+              {tQuick('button')}
+              {hasChoice && <ChevronDown className="size-4 text-white/70" />}
+            </span>
+          </Button>
+          <AnchoredMenu
+            open={menuOpen}
+            anchor={
+              (quickRef.current?.firstElementChild as HTMLElement) ?? null
+            }
+            onClose={() => setMenuOpen(false)}
+            items={quickItems}
+            placement="top-end"
+            minWidth={300}
+            ariaLabel={tQuick('button')}
+          />
+        </div>
+      )}
       <Button
         variant="cta"
         size="lg"
