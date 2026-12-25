@@ -8,7 +8,63 @@ import { useShownVoter } from './useShownVoter';
 import { VoterInfo } from './useVoterInfo';
 import WaitingFlagsMosaic from './WaitingFlagsMosaic';
 
+import { VoterMark } from '@/components/jurors/JurorMark';
+import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { VotingCountry } from '@/models';
+
+/** At most this many marks in the jury's window ("All at once"). */
+const JURY_MARKS = 5;
+
+/**
+ * "All at once" (docs/jurors.md): the jury as one voter. One jury voter is
+ * itself; several are "The jury" with their count ("8 jurors", "8 juries",
+ * "8 voters"), their marks over the flat panel.
+ */
+export const useJuryTogetherLine = (voter: VoterInfo) => {
+  const t = useTranslations('simulation.juryTogether');
+  const voters = voter.juryVoters;
+
+  if (!voter.together || voters.length === 0) return null;
+  if (voters.length === 1) {
+    return { single: voters[0], title: voters[0].name, caption: undefined };
+  }
+
+  return {
+    single: undefined,
+    title: t('theJury'),
+    caption: t('count', { kind: voter.voterKind, count: voters.length }),
+  };
+};
+
+/** The jury's marks: jurors' pictures or initials, countries' round flags. */
+export const JuryMarks = ({ voters }: { voters: VotingCountry[] }) => (
+  <div
+    aria-hidden="true"
+    style={{ containerType: 'size' }}
+    className="absolute inset-0 flex items-center justify-center gap-[3cqw] bg-[var(--p-900)] px-[6cqw]"
+  >
+    {voters.slice(0, JURY_MARKS).map((voter) => (
+      <span
+        key={voter.code}
+        className="block aspect-square w-[15cqw] max-w-[30cqh] shrink-0 overflow-hidden rounded-full [&>*]:!size-full [&>*]:!text-[5cqw]"
+      >
+        <VoterMark voter={voter} size={48}>
+          <img
+            src={getFlagPath(voter, 'round')}
+            onError={(e) => handleFlagError(e.currentTarget, voter, 'round')}
+            alt=""
+            className="size-full rounded-full object-cover"
+          />
+        </VoterMark>
+      </span>
+    ))}
+    {voters.length > JURY_MARKS && (
+      <span className="shrink-0 text-[5cqw] font-extrabold text-white/75">
+        +{voters.length - JURY_MARKS}
+      </span>
+    )}
+  </div>
+);
 
 interface WindowFrameProps {
   /** Flag shown full-bleed where the broadcast shows the spokesperson. */
@@ -88,7 +144,14 @@ interface VoterWindowProps {
 export const useOrdinalCaption = (voter: VoterInfo) => {
   const t = useTranslations('simulation');
 
-  return t.rich('ordinalOfCountries', {
+  const key =
+    voter.voterKind === 'jurors'
+      ? 'ordinalOfJurors'
+      : voter.voterKind === 'voters'
+      ? 'ordinalOfVoters'
+      : 'ordinalOfCountries';
+
+  return t.rich(key, {
     index: voter.index,
     length: voter.total,
     span: (chunks) => <>{chunks}</>,
@@ -105,6 +168,7 @@ const VoterWindow = ({
   // The jury that gave the 12 stays up until it's done; the line moves on.
   const shown = useShownVoter(voter);
   const ordinal = useOrdinalCaption(shown);
+  const jury = useJuryTogetherLine(voter);
 
   // Lowest to highest: no voter to show, so the window shows who the value
   // could go to, the countries still waiting; the caption names the value.
@@ -116,6 +180,22 @@ const VoterWindow = ({
         feature={<WaitingFlagsMosaic className="absolute inset-0" />}
         title={t('pointsGoTo', { count: voter.points })}
         caption={ordinal}
+        progress={progress}
+      />
+    );
+  }
+
+  if (jury) {
+    return (
+      <WindowFrame
+        className={className}
+        windowClassName={windowClassName}
+        country={jury.single}
+        feature={
+          jury.single ? undefined : <JuryMarks voters={voter.juryVoters} />
+        }
+        title={jury.title}
+        caption={jury.caption}
         progress={progress}
       />
     );

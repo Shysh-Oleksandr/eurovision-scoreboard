@@ -7,11 +7,20 @@ import { OG_IMAGE_URL, pageMetadata, SITE_URL } from './seo';
 
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
+import { parseHistoryPath } from '@/history/route';
 
 const appDir = path.join(__dirname, '..', 'app');
 
 /** Whether a website path has a page file (the home page lives in `(main)`). */
 const hasPage = (pathname: string) => {
+  // History's editions, entries and countries: one catch-all page.
+  if (pathname.startsWith('/history/')) {
+    return (
+      parseHistoryPath(pathname) !== null &&
+      existsSync(path.join(appDir, 'history', '[...path]', 'page.web.tsx'))
+    );
+  }
+
   const dir =
     pathname === '/'
       ? path.join(appDir, '(main)')
@@ -46,8 +55,8 @@ describe('pageMetadata', () => {
 });
 
 describe('sitemap.xml', () => {
-  it('lists only pages that exist, on the public origin', () => {
-    const entries = sitemap();
+  it('lists only pages that exist, on the public origin', async () => {
+    const entries = await sitemap();
 
     expect(entries.length).toBeGreaterThan(0);
 

@@ -1,0 +1,60 @@
+{
+  "series": "esc",
+  "year": 1970,
+  "host": "NL",
+  "city": "Amsterdam",
+  "arena": "RAI Congrescentrum",
+  "date": "1970-03-21",
+  "entries": [
+    {"id":"1970-BE","code":"BE","artist":"Jean Vallée","song":"Viens l'oublier","languages":["fr"],"video":"1uK41BM4c44"},
+    {"id":"1970-CH","code":"CH","artist":"Henri Dès","song":"Retour","languages":["fr"],"video":"X0ItTfqLk1I"},
+    {"id":"1970-DE","code":"DE","artist":"Katja Ebstein","song":"Wunder gibt es immer wieder","languages":["de"],"video":"IuNyRmeDuRs"},
+    {"id":"1970-ES","code":"ES","artist":"Julio Iglesias","song":"Gwendolyne","languages":["es"],"video":"jxntJli1Mdw"},
+    {"id":"1970-FR","code":"FR","artist":"Guy Bonnet","song":"Marie-Blanche","languages":["fr"],"video":"r3c9eeVsqCk"},
+    {"id":"1970-GB","code":"GB","artist":"Mary Hopkin","song":"Knock, Knock (Who's There?)","languages":["en"],"video":"Kvo8pzEyxF4"},
+    {"id":"1970-IE","code":"IE","artist":"Dana","song":"All Kinds of Everything","languages":["en"],"video":"sZ8W9oOgjM4"},
+    {"id":"1970-IT","code":"IT","artist":"Gianni Morandi","song":"Occhi di ragazza","languages":["it"],"video":"UO57JtKbWTQ"},
+    {"id":"1970-LU","code":"LU","artist":"David-Alexandre Winter","song":"Je suis tombé du ciel","languages":["fr"],"video":"9-nTwltlavQ"},
+    {"id":"1970-MC","code":"MC","artist":"Dominique Dussault","song":"Marlène","languages":["fr"],"video":"UUfQ6k6KP_E"},
+    {"id":"1970-NL","code":"NL","artist":"Patricia & Hearts of Soul","song":"Waterman","languages":["nl"],"video":"CXiyNAMk7ok"},
+    {"id":"1970-YU","code":"YU","artist":"Eva Sršen","song":"Pridi, dala ti bom cvet","languages":["sl"],"video":"Pi3xEwDI1kU"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1970-03-21",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1970-NL","running":1,"place":7,"points":7},
+        {"id":"1970-CH","running":2,"place":4,"points":8},
+        {"id":"1970-IT","running":3,"place":8,"points":5},
+        {"id":"1970-YU","running":4,"place":11,"points":4},
+        {"id":"1970-BE","running":5,"place":8,"points":5},
+        {"id":"1970-FR","running":6,"place":4,"points":8},
+        {"id":"1970-GB","running":7,"place":2,"points":26},
+        {"id":"1970-LU","running":8,"place":12,"points":0},
+        {"id":"1970-ES","running":9,"place":4,"points":8},
+        {"id":"1970-MC","running":10,"place":8,"points":5},
+        {"id":"1970-DE","running":11,"place":3,"points":12},
+        {"id":"1970-IE","running":12,"place":1,"points":32}
+      ],
+      "ballots": {
+        "total": {
+          "BE": {"IE":9,"MC":1},
+          "CH": {"IE":6,"GB":2,"DE":1,"MC":1},
+          "DE": {"GB":4,"CH":2,"IE":2,"IT":2},
+          "ES": {"DE":4,"IE":3,"IT":2,"MC":1},
+          "FR": {"BE":3,"CH":2,"GB":2,"MC":2,"IE":1},
+          "GB": {"IE":4,"YU":4,"CH":1,"NL":1},
+          "IE": {"FR":3,"GB":3,"DE":2,"BE":1,"CH":1},
+          "IT": {"ES":3,"NL":3,"GB":2,"DE":1,"FR":1},
+          "LU": {"DE":3,"ES":2,"GB":2,"IE":2,"BE":1},
+          "MC": {"GB":4,"ES":3,"FR":2,"DE":1},
+          "NL": {"IE":5,"GB":3,"CH":2},
+          "YU": {"GB":4,"NL":3,"FR":2,"IT":1}
+        }
+      }
+    }
+  ]
+}

@@ -27,6 +27,8 @@ export interface PickerItem {
   color?: string;
   /** Built-in themes: a small copy of the background. */
   thumbnailUrl?: string;
+  /** Quick select: a quiet line under the name (a season's progress). */
+  caption?: string;
 }
 
 /** Quick select first, then the series, then the national finals (contests only). */

@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, ChartColumn, Share2 } from 'lucide-react';
+import { Ban, CalendarHeart, ChartColumn, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useId, useState } from 'react';
 
@@ -14,11 +14,13 @@ import UserProfileHeader, { ProfileActions } from './UserProfileHeader';
 
 import { useBlockedUserIds } from '@/api/blocks';
 import { useUserContentQuery } from '@/api/userContent';
+import { usePublicYourYearYearsQuery } from '@/api/yourYear';
 import Button from '@/components/common/Button';
 import FollowButton from '@/components/common/FollowButton';
 import Modal from '@/components/common/Modal/Modal';
 import { useBlockActions } from '@/components/moderation/useBlockActions';
 import UserModerationMenu from '@/components/moderation/UserModerationMenu';
+import { useYourYearUiStore } from '@/components/yourYear/yourYearUiStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import type { Contest } from '@/types/contest';
 import type { ThemeCreator, CustomTheme } from '@/types/customTheme';
@@ -84,6 +86,12 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
   const isBlocked = !!user && blockedIds.has(user._id);
   const publicItems = usePublicItemsCount(user?._id ?? '', !isBlocked);
+  const tYourYear = useTranslations('yourYear');
+  const openRecap = useYourYearUiStore((state) => state.openViewer);
+  // The years this fan shows on their profile ("2026 recap").
+  const { data: recapYears } = usePublicYourYearYearsQuery(
+    user && !isBlocked ? user._id : null,
+  );
 
   if (!user) return null;
 
@@ -147,6 +155,28 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   >
                     <span className="dp-act-label">{t('buttonTitle')}</span>
                   </Button>
+                  {(recapYears ?? []).map(({ year }) => (
+                    <Button
+                      key={year}
+                      variant="surface"
+                      size="lg"
+                      onClick={() =>
+                        openRecap(
+                          {
+                            userId: user._id,
+                            name: user.name || user.username || '',
+                          },
+                          year,
+                        )
+                      }
+                      aria-label={tYourYear('profileRecap', { year })}
+                      Icon={<CalendarHeart className="size-[18px] flex-none" />}
+                    >
+                      <span className="dp-act-label">
+                        {tYourYear('profileRecap', { year })}
+                      </span>
+                    </Button>
+                  ))}
                 </ProfileActions>
               }
             />

@@ -44,8 +44,8 @@ the final reveal:
 1. **Total points** (descending)
 2. **Televote points** (descending)
 3. **Points from more countries** (the ballots: how many voters gave the entry
-   points; the Rest of the World is one country, a voter that gave one entry
-   several scores counts once)
+   points; the Rest of the World is one country, and so is each juror
+   (`docs/jurors.md`), a voter that gave one entry several scores counts once)
 4. **Countback** (the ballots: more 12s, then more 10s, 8s … down to 1s; with a
    custom points system, the highest scores first)
 5. **Running order** (ascending; earlier in running order wins)

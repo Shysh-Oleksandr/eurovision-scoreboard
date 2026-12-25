@@ -17,6 +17,8 @@ interface TriviaRowProps {
   /** The row's name, if not the country's. */
   name?: string;
   className?: string;
+  /** Extra classes for the name (a wrong pick in the Quiz is struck out). */
+  nameClassName?: string;
 }
 
 /**
@@ -31,6 +33,7 @@ const TriviaRow: React.FC<TriviaRowProps> = ({
   tone = 'jury',
   name,
   className = '',
+  nameClassName = '',
 }) => {
   const look = useBoardRowLook();
   const label = name ?? triviaCountryName(code);
@@ -54,7 +57,7 @@ const TriviaRow: React.FC<TriviaRowProps> = ({
           look.uppercase
             ? 'uppercase text-[12px] 2cols:text-[12.5px]'
             : 'text-[13px]'
-        } ${look.flagShape === 'none' ? 'pl-3' : ''}`}
+        } ${look.flagShape === 'none' ? 'pl-3' : ''} ${nameClassName}`}
       >
         {label}
       </span>

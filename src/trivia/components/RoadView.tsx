@@ -1,5 +1,13 @@
 'use client';
-import { Check, ChevronLeft, History, Lock, Play, Route } from 'lucide-react';
+import {
+  BookOpen,
+  Check,
+  ChevronLeft,
+  History,
+  Lock,
+  Play,
+  Route,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -26,6 +34,9 @@ import Button from '@/components/common/Button';
 import { getSpecialBackgroundStyle } from '@/components/countryItem/utils/gradientUtils';
 import { useReplayRealShow } from '@/components/setup/hooks/useReplayRealShow';
 import { hasEditionHistory } from '@/data/history/editionHistory';
+import { entrySegmentOf } from '@/history/editionsData';
+import { openHistory } from '@/history/navigation';
+import { historyPath } from '@/history/route';
 import { playHaptic } from '@/native/haptics';
 import { useGeneralStore } from '@/state/generalStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
@@ -700,6 +711,7 @@ const RoadPuzzle: React.FC<{
   const roadGuess = useTriviaStore((s) => s.roadGuess);
   const setRoadTile = useTriviaStore((s) => s.setRoadTile);
   const { replay } = useReplayRealShow();
+  const tHistory = useTranslations('history');
   const answer = index.byId.get(tileId);
   const clues = useMemo(
     () => (answer ? cluesFor(index, answer) ?? [] : []),
@@ -824,6 +836,24 @@ const RoadPuzzle: React.FC<{
                 {t('result.replay')}
               </Button>
             )}
+            <Button
+              variant="ghost"
+              size="lg"
+              className="justify-center normal-case"
+              onClick={() =>
+                openHistory(
+                  historyPath({
+                    kind: 'edition',
+                    series: 'esc',
+                    year: answer.year,
+                    entry: entrySegmentOf(answer.id),
+                  }),
+                )
+              }
+              Icon={<BookOpen className="size-[18px]" aria-hidden="true" />}
+            >
+              {tHistory('waysIn.see')}
+            </Button>
             <p className="text-center text-[13px] font-semibold text-white/70">
               <b className="font-extrabold text-white">
                 {t('road.stageLine', {

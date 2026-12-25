@@ -7,6 +7,7 @@ import AppPromoReminder from '../appPromo/AppPromoReminder';
 import Button from '../common/Button';
 import EntrySongText from '../common/EntrySongText';
 
+import { useMakeItASeason } from '@/components/seasons/useMakeItASeason';
 import { useNationalFinalEnd } from '@/components/seasons/useNationalFinalEnd';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
@@ -78,6 +79,7 @@ const WinnerModal = () => {
   const tNextYear = useTranslations('nextYear');
   const tQuick = useTranslations('quickResult');
   const tSeason = useTranslations('seasons.end');
+  const tSeasonMake = useTranslations('seasons.make');
   const canWatchQuickResult = useCanWatchQuickResult();
   // A season's national final: whose entry it is now, and what's next.
   const finalEnd = useNationalFinalEnd();
@@ -173,6 +175,23 @@ const WinnerModal = () => {
   const handleNextYear = useCallback(() => {
     startClose(() => openNextYear('winner'));
   }, [startClose]);
+
+  // The coming Eurovision's winner: its national finals can come first
+  // (seasonHints.ts). The hub opens on the new season's row.
+  const season = useMakeItASeason();
+  const offerSeason =
+    !finalEnd &&
+    season.canMake &&
+    !season.needsConnection &&
+    season.isComingEurovision;
+  const { make: makeSeason } = season;
+  const handleMakeSeason = useCallback(() => {
+    startClose(() => {
+      void makeSeason().then((made) => {
+        if (made) setEventSetupModalOpen(true);
+      });
+    });
+  }, [startClose, makeSeason, setEventSetupModalOpen]);
 
   const handleBack = useCallback(() => {
     startClose(finalEnd?.goBack);
@@ -443,7 +462,8 @@ const WinnerModal = () => {
                 label={tSeason('backTo', { contest: finalEnd.mainTitle })}
                 onClick={handleBack}
                 variant={finalEnd.nextTitle ? 'winner' : 'cta'}
-                className="!text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full"
+                // Uppercase like the popup's other buttons.
+                className="!text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full !uppercase"
               />
               {finalEnd.nextTitle && (
                 <>
@@ -457,7 +477,7 @@ const WinnerModal = () => {
                     label={tSeason('next', { final: finalEnd.nextTitle })}
                     onClick={handleNext}
                     variant="cta"
-                    className="col-span-2 order-last !text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full"
+                    className="col-span-2 order-last !text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full !uppercase"
                   />
                 </>
               )}
@@ -476,6 +496,14 @@ const WinnerModal = () => {
                 variant="winner"
                 className="!text-[13px] !py-[13px] !px-0 !rounded-[10px] w-full"
               />
+              {offerSeason && (
+                <Button
+                  label={tSeasonMake('menuItem')}
+                  onClick={handleMakeSeason}
+                  variant="winner"
+                  className="col-span-2 !text-[13px] !py-[13px] !px-2 !rounded-[10px] w-full"
+                />
+              )}
             </>
           )}
           {canWatchQuickResult && (

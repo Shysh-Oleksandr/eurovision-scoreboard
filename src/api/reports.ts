@@ -14,7 +14,8 @@ export type ReportTargetType =
   | 'font'
   | 'profile'
   | 'event'
-  | 'season';
+  | 'season'
+  | 'year-recap';
 export type ReportReason = 'spam' | 'offensive' | 'copyright' | 'other';
 export const REPORT_REASONS: ReportReason[] = [
   'spam',

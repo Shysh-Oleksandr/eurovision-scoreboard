@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import SeasonDialog from './SeasonDialog';
 import { useSeasonUiStore } from './seasonUiStore';
@@ -26,6 +26,7 @@ import { useCountriesStore } from '@/state/countriesStore';
 const AskOnceDialog: React.FC = () => {
   const t = useTranslations('seasons.askOnce');
   const tSource = useTranslations('seasons.board.source');
+  const tBoard = useTranslations('seasons.board');
   const request = useSeasonUiStore((state) => state.askOnce);
   const season = useSeasonStore((state) => state.season);
   const getAllCountries = useCountriesStore((state) => state.getAllCountries);
@@ -33,6 +34,13 @@ const AskOnceDialog: React.FC = () => {
     (state) => state.configuredEventStages,
   );
   const [busy, setBusy] = useState(false);
+  // "Getting results, 3 of 14" on the button while it runs; Stop keeps the
+  // finals already finished and starts nothing.
+  const [progress, setProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const stopRef = useRef(false);
 
   if (!season || !request) return null;
 
@@ -55,12 +63,22 @@ const AskOnceDialog: React.FC = () => {
   };
   const getResults = async () => {
     setBusy(true);
+    stopRef.current = false;
     try {
       const ids = unfinished.map(([, c]) => c.contestId!);
       const done = await quickResultForSeasonContests(ids, {
         returnTo: season.mainContestId,
+        onProgress: (doneSoFar, total) =>
+          setProgress({ done: doneSoFar, total }),
+        shouldStop: () => stopRef.current,
       });
 
+      // Stopped: the dialog stays, listing what's still unfinished.
+      if (stopRef.current) {
+        setBusy(false);
+
+        return;
+      }
       if (done < ids.length) {
         toast.error(t('failed'));
         setBusy(false);
@@ -73,6 +91,7 @@ const AskOnceDialog: React.FC = () => {
       toast.error(t('failed'));
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   };
 
@@ -89,11 +108,23 @@ const AskOnceDialog: React.FC = () => {
             })
           : undefined
       }
-      quiet={{ label: t('startAnyway'), onClick: startAnyway }}
+      quiet={
+        busy
+          ? {
+              label: tBoard('stop'),
+              onClick: () => {
+                stopRef.current = true;
+              },
+            }
+          : { label: t('startAnyway'), onClick: startAnyway }
+      }
       cta={{
-        label: t('getResults'),
+        label: progress
+          ? tBoard('progress', { done: progress.done, total: progress.total })
+          : t('getResults'),
         onClick: () => void getResults(),
-        isLoading: busy,
+        // The label carries the progress, so no spinner over it.
+        disabled: busy,
       }}
     >
       <ul className="flex flex-col gap-2">

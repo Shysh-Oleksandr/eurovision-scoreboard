@@ -4,8 +4,13 @@ import { EventStage, VotingCountry } from '../../models';
 import { useCountriesStore } from '../countriesStore';
 import { useGeneralStore } from '../generalStore';
 
+import { deriveCombined, hasHalves, stageCombineBy } from './combinedBallot';
 import { resolveDiaspora } from './diaspora';
-import { resolveStageOdds, resolveStagePointsSystem } from './stageOverrides';
+import {
+  resolveStageDrawPoints,
+  resolveStageOdds,
+  resolveStagePointsSystem,
+} from './stageOverrides';
 import {
   CountryPoints,
   ManualShareTotalsRow,
@@ -14,7 +19,7 @@ import {
   Vote,
 } from './types';
 import { getEffectiveVoterChannels } from './voterChannels';
-import { predefineStageVotes } from './votesPredefinition';
+import { createRestDrawer, predefineStageVotes } from './votesPredefinition';
 
 /** Each entry's jury, televote and combined points in a stage's votes. */
 export const tallyCountryPoints = (
@@ -72,8 +77,10 @@ export const drawStageVotes = (
     },
   );
 
+  // A picked stage may draw N…1 so its hidden ballots rank every place it
+  // sends on (`resolveStageDrawPoints`).
   const { pointsSystem, televotePointsSystem, allowMultiplePointsToSameEntry } =
-    resolveStagePointsSystem(stage, generalState);
+    resolveStageDrawPoints(stage, generalState);
 
   return predefineStageVotes(
     stage.countries,
@@ -87,7 +94,49 @@ export const drawStageVotes = (
     allowMultiplePointsToSameEntry,
     resolveDiaspora(diaspora),
     getEffectiveVoterChannels(stage),
+    stageCombineBy(stage),
   );
+};
+
+/**
+ * A combined stage's votes worked out again from its halves with the stage's
+ * method (after "How votes combine" changed). Votes made directly, and
+ * stages without halves, come back as they are (docs/combined-voting.md).
+ */
+export const rederiveCombinedVotes = (
+  stage: EventStage,
+  votes: Partial<StageVotes>,
+): Partial<StageVotes> => {
+  if (!hasHalves(votes, stage.votingMode)) return votes;
+
+  const { countryOdds: globalCountryOdds } = useCountriesStore.getState();
+  const generalState = useGeneralStore.getState();
+  const { countryOdds, randomnessLevel, pointsSpread } = resolveStageOdds(
+    stage,
+    {
+      countryOdds: globalCountryOdds,
+      randomnessLevel: generalState.settings.randomnessLevel,
+      pointsSpread: generalState.settings.pointsSpread,
+    },
+  );
+  const { pointsSystem } = resolveStagePointsSystem(stage, generalState);
+
+  return deriveCombined({
+    votes,
+    stageCodes: stage.countries.map((country) => country.code),
+    votingCountries: stage.votingCountries ?? [],
+    voterChannels: getEffectiveVoterChannels(stage),
+    combineBy: stageCombineBy(stage),
+    pointsSystem,
+    halfPointsSystem: () => pointsSystem,
+    drawRest: createRestDrawer({
+      stageCountries: stage.countries,
+      countryOdds,
+      randomnessLevel,
+      pointsSpread,
+      diaspora: resolveDiaspora(generalState.settings.diaspora),
+    }),
+  });
 };
 
 type SetState = (

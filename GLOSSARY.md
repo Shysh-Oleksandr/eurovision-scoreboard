@@ -17,6 +17,68 @@ The small gray text on a button, menu row or tooltip that names the button's
 keyboard shortcut. Only shown on the website with a mouse or trackpad.
 _Avoid_: key label, keycap, badge
 
+## Voting
+
+**Combined**:
+A stage's voting mode where each country gives one set of points, half
+from its jury and half from its televote, as at Eurovision 2009–2015.
+_Avoid_: 50/50, mixed vote, merged vote
+
+**Combined ballot**:
+The one set of points a country gives on a combined stage, read out by its
+spokesperson.
+_Avoid_: merged ballot, total ballot
+
+**Half**:
+A country's jury result or its televote result on a combined stage. Its two
+halves make its combined ballot; a country can also vote with one half
+alone.
+_Avoid_: part, side, component
+
+**Points added**:
+How Eurovision 2009–2012 joined the halves: each gives 12 to 1 to its top
+ten, and the two scores are added.
+_Avoid_: points sum, 2009 rule
+
+**Ranks added**:
+How Eurovision 2013–2015 joined the halves: each ranks every song, and the
+two ranks are added, lowest best. A half's rank is its order of
+preference, not a place on the scoreboard.
+_Avoid_: rank sum, average rank, 2013 rule
+
+**Voting data**:
+One voting country's rankings and points on one stage, as eurovision.tv
+publishes them: each juror's ranks, the jury's and the televote's. Worked
+out from the ballots, never saved.
+_Avoid_: voting breakdown, detailed results
+
+**Country juror**:
+One member of a country's jury in Voting data. Each country juror ranks
+every song but their own country's; they are made up from the ballot,
+never saved, and shown as Juror A, B, C…, never with names.
+_Avoid_: juror (for this sense), jury member, judge
+
+**Juror**:
+A voter that isn't a country: a person or a group (a panel, a regional or
+national jury), giving one jury ballot. A contest has one list of jurors;
+its stages pick them by code, beside countries. Shown by name, with a
+picture or initials.
+_Avoid_: judge, jury member, custom voter
+
+**Jury size**:
+How many country jurors each jury has in Voting data, set per contest
+(1–10; 7 for Eurovision from 2026, else 5).
+_Avoid_: juror count, jury members
+
+**Full ranking**:
+A country's order of preference over every song it can vote for. A jury's
+combines its country jurors' rankings; the top of it is the ballot.
+_Avoid_: complete ranking, top 24
+
+**Ranked songs**:
+The songs a ballot gives points to, best first: the top of a full ranking.
+_Avoid_: top ten, ballot order
+
 ## Results
 
 **Tie-break**:
@@ -66,6 +128,12 @@ The still picture behind the app for a theme. Every theme has one; when the
 theme also has a background video, the image is that video's still and
 stands in for it wherever the video doesn't play.
 _Avoid_: wallpaper, backdrop, poster
+
+**Phone image** (`backgroundImagePortraitUrl`):
+An optional second background image a custom theme shows on portrait
+screens (phones, tablets held upright, narrow windows) instead of its
+background image. Without one, the background image shows everywhere.
+_Avoid_: mobile background, portrait background (in UI copy)
 
 **Background video**:
 An optional silent, looping video a custom theme can play behind the
@@ -141,6 +209,19 @@ _Avoid_: imported entry (in UI text), local entry, temporary entry
 A country taken out of the main contest during a season. Its national
 final stays in the season.
 _Avoid_: removed, disqualified (unless the story says so)
+
+**Picked stage**:
+A stage whose qualifiers the fan picks (or Choose randomly) instead of
+awarding points: Settings' "Pick qualifiers without awarding points", or a
+stage's own Pick the qualifiers switch, as an official lineup sets for an
+online wildcard. A stage that sends nobody on (a final) is never picked.
+_Avoid_: pick mode stage, skipped stage
+
+**Final** (of a contest):
+The stage that sends nobody on, whatever it's called (`GF` in Eurovision,
+`F` or `SF` in a national final): its entries are never shown as not
+qualified.
+_Avoid_: Grand Final (for a national final's), last stage
 
 **Quick result**:
 A contest's or stage's full result from the vote engine, without watching
@@ -233,5 +314,77 @@ tab, "Complete the scoreboard"). Doesn't count for the streak.
 _Avoid_: practice, level, lesson
 
 **Quiz**:
-Rounds of generated questions (the second release of Trivia).
+Rounds of generated questions, the Trivia tab beside Today, Road and Years.
 _Avoid_: trivia (that names the whole feature)
+
+**Quiz round**:
+Ten Quiz questions from one seed and year filter, easiest first, each
+worth its place on the points ladder (1 to 12, 58 at most). Kept on the
+device until it's finished or another starts; a `?quiz=` link replays it.
+_Avoid_: game, quiz (that's the tab), level (that's the daily's)
+
+## History
+
+**History**:
+The part of the app where every real Eurovision (since 1956) and Junior
+Eurovision (since 2003) edition can be looked up: results, songs, ballots.
+Opens over the scoreboard; its pages have URLs under `/history`.
+_Avoid_: library (the Themes, Contests and national final libraries), archive
+
+**Edition**:
+One real contest of a series in a year (Eurovision 2024, Junior Eurovision
+2016), with its stages and results. A user's contest of that year is not an
+edition.
+_Avoid_: year page, show
+
+**Entry view**:
+One entry of an edition in History: the side panel on wide screens, the sheet
+on phones.
+_Avoid_: entry page, detail
+
+**Meeting**:
+In History, a round where one country voted and the other competed: what two
+countries' votes are averaged over (from 1975; jury and televote from 2016).
+_Avoid_: encounter, duel
+
+**Year strip**:
+A country page's row of cells, one per year of the series, coloured by the
+result (won, top 5, top 10, final, didn't qualify, disqualified, absent).
+_Avoid_: timeline, heatmap
+
+**Fact**:
+In History, something remarkable about an edition, an entry or a country that a
+rule works out from the data ("won again after 48 years"). Shown under "Worth
+knowing".
+_Avoid_: trivia (that's the game), fun fact
+
+**Story**:
+In History, a researched line about an edition that the data can't say, with
+its source, approved by the owner. Comes before the facts.
+_Avoid_: fact, article
+
+**Fans vs reality**:
+An entry's real place next to its average place in fans' contests on
+DouzePoints built from that edition's lineup (saved real shows and What if…
+left out); the entry's Fans line and the edition's Fans view.
+_Avoid_: fan ranking, community score
+
+## Your year
+
+**Year recap**:
+A signed-in fan's look back at one calendar year in DouzePoints, built from
+their own contests and content, private unless they show it on their profile.
+_Avoid_: wrapped, year in review (in code)
+
+**Call**:
+One fact of a year recap shown in the voter window: a picture, a title and
+caption, and one line, like a jury spokesperson's call.
+
+**Personality label**:
+The recap's title for the fan ("The time traveller"), picked by rules from
+what they chose, never from simulation outcomes.
+
+**Blurb**:
+A sentence Claude wrote for one call of a year recap, kept only when it passes
+the server's fact check; otherwise the call keeps its template line.
+

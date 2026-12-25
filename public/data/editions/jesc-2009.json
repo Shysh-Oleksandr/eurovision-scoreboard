@@ -1,0 +1,47 @@
+{
+  "series": "jesc",
+  "year": 2009,
+  "host": "UA",
+  "city": "Kyiv",
+  "arena": "Palace of Sports",
+  "date": "2009-11-21",
+  "entries": [
+    {"id":"2009-AM","code":"AM","artist":"Luara Hayrapetyan","song":"Barcelona","languages":["hy"],"video":"yvaxURpZhC0"},
+    {"id":"2009-BE","code":"BE","artist":"Laura Omloop","song":"Zo verliefd (Yodelo)","languages":["nl"],"video":"h8Jv2LKjOdw"},
+    {"id":"2009-BY","code":"BY","artist":"Yury Demidovich","song":"Volshebnyy krolik","languages":["ru"],"video":"iYjKkKbKPEA"},
+    {"id":"2009-CY","code":"CY","artist":"Rafaella Costa","song":"Thalassa, helios, aeras, fotia","languages":["el"],"video":"zQrSKrxwa58"},
+    {"id":"2009-GE","code":"GE","artist":"Group Princesses","song":"Lurji Prinveli","languages":["ka"],"video":"C2XNBMOFS4I"},
+    {"id":"2009-MK","code":"MK","artist":"Sara Markoska","song":"Za ljubovta","languages":["mk"],"video":"ujCiek0y_5o"},
+    {"id":"2009-MT","code":"MT","artist":"Francesca & Mikaela","song":"Double Trouble","languages":["en"],"video":"vRLoykyb6GQ"},
+    {"id":"2009-NL","code":"NL","artist":"Ralf Mackenbach","song":"Click Clack","languages":["nl","en"],"video":"T7JVCz5ImBA"},
+    {"id":"2009-RO","code":"RO","artist":"Ioana Anuța","song":"Ai puterea în mâna ta","languages":["ro"],"video":"PtI-sKnz6Sc"},
+    {"id":"2009-RS","code":"RS","artist":"Ništa Lično","song":"Onaj pravi","languages":["sr"],"video":"DVjf4uUGIVM"},
+    {"id":"2009-RU","code":"RU","artist":"Ekaterina Ryabova","song":"Malenkiy prints","languages":["ru"],"video":"mK0WRIH5orY"},
+    {"id":"2009-SE","code":"SE","artist":"Mimmi Sandén","song":"Du","languages":["sv"],"video":"bMHdpD7wUKY"},
+    {"id":"2009-UA","code":"UA","artist":"Andranik Alexanyan","song":"Try topoli, try surmy","languages":["uk"],"video":"7K9ylQJDupY"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2009-11-21",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2009-SE","running":1,"place":6,"points":68},
+        {"id":"2009-RU","running":2,"place":2,"points":116},
+        {"id":"2009-AM","running":3,"place":2,"points":116},
+        {"id":"2009-RO","running":4,"place":13,"points":19},
+        {"id":"2009-RS","running":5,"place":10,"points":34},
+        {"id":"2009-GE","running":6,"place":6,"points":68},
+        {"id":"2009-NL","running":7,"place":1,"points":121},
+        {"id":"2009-CY","running":8,"place":11,"points":32},
+        {"id":"2009-MT","running":9,"place":8,"points":55},
+        {"id":"2009-UA","running":10,"place":5,"points":89},
+        {"id":"2009-BE","running":11,"place":4,"points":113},
+        {"id":"2009-BY","running":12,"place":9,"points":48},
+        {"id":"2009-MK","running":13,"place":12,"points":31}
+      ],
+      "ballots": {}
+    }
+  ]
+}

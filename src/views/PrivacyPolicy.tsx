@@ -12,7 +12,7 @@ import {
 } from './legal/LegalPage';
 
 const PrivacyPolicy = () => (
-  <LegalPage title="Privacy Policy" updated="December 21, 2026">
+  <LegalPage title="Privacy Policy" updated="December 24, 2026">
     <p>
       This policy explains what information DouzePoints collects when you use
       the website at <A href="https://douzepoints.app">douzepoints.app</A> and
@@ -107,7 +107,10 @@ const PrivacyPolicy = () => (
       points, for your streak), the lineups and entries you suggest for the
       national final library (kept until they are reviewed, then with their
       outcome until you delete your account) and the preferences you choose to
-      sync to your account.
+      sync to your account. When you open Your year, we also store that
+      year&apos;s recap: statistics worked out from your contests and the rest
+      of your account, the short texts written about them, and whether you show
+      it on your profile.
     </p>
 
     <H3>Activity</H3>
@@ -194,6 +197,11 @@ const PrivacyPolicy = () => (
         contests also count towards the global leaderboard.
       </li>
       <li>
+        <Strong>Your year recap</Strong>, only if you choose Show on my profile:
+        anyone who opens your profile can see it. The names of your private
+        contests and of your custom entries and themes are left out.
+      </li>
+      <li>
         <Strong>Lineups and entries chosen as official</Strong> for the national
         final library are copied and shown to everyone with your username as a
         credit. Deleting your account removes the credit, not the copy.
@@ -233,6 +241,13 @@ const PrivacyPolicy = () => (
       <li>
         <Strong>Umami</Strong> provides anonymous website analytics.
       </li>
+      <li>
+        <Strong>Anthropic</Strong> writes the short texts of your Your year
+        recap. It receives only statistics worked out from your contests
+        (counts, years, standard country and edition names), never your name,
+        email address, account ID or anything you typed, such as contest or
+        custom entry names.
+      </li>
     </List>
     <p>
       We may also disclose information if the law requires it, to protect the
@@ -262,11 +277,11 @@ const PrivacyPolicy = () => (
       <li>
         When you delete your account, we delete your profile, your content, your
         uploaded files (unless another user&apos;s copy still uses them), your
-        likes, saves, follows, blocks and reports, and your sessions, and revoke
-        our access to your Apple ID. Copies may remain in backups for a limited
-        time before they are overwritten. Copies other users made of your public
-        content (for example a remixed theme) belong to them and are not
-        deleted.
+        likes, saves, follows, blocks and reports, your year recaps and your
+        sessions, and revoke our access to your Apple ID. Copies may remain in
+        backups for a limited time before they are overwritten. Copies other
+        users made of your public content (for example a remixed theme) belong
+        to them and are not deleted.
       </li>
     </List>
 

@@ -1,5 +1,6 @@
 'use client';
 import {
+  BookOpen,
   Check,
   CopyCheck,
   CalendarPlus,
@@ -40,18 +41,22 @@ import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore
 import SeasonChangedLine, {
   NationalFinalRerunLine,
 } from '@/components/seasons/SeasonChangedLine';
+import SeasonHintLine from '@/components/seasons/SeasonHintLine';
+import { useMakeItASeason } from '@/components/seasons/useMakeItASeason';
 import DrawToggleButton, {
   useDrawToggle,
 } from '@/components/setup/allocation-draw/DrawToggleButton';
 import { useReplayRealShow } from '@/components/setup/hooks/useReplayRealShow';
 import { useSetupUiStore } from '@/components/setup/hub/state/setupUiStore';
 import { getFlagPath } from '@/helpers/getFlagPath';
-import { toast } from '@/helpers/toast';
+import type { EditionSeries } from '@/history/editionsData';
+import { hasHistoryEdition } from '@/history/editionYears.generated';
+import { openHistory } from '@/history/navigation';
+import { historyPath } from '@/history/route';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { languageTag } from '@/i18n/catalog';
-import { makeItASeason, saveOpenSeasonContest } from '@/seasons/seasonActions';
-import { seasonErrorData } from '@/seasons/seasonApi';
+import { saveOpenSeasonContest } from '@/seasons/seasonActions';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -146,6 +151,8 @@ const ContestCard: React.FC<ContestCardProps> = ({
 
   const { confirm: confirmResetContest } = useConfirmation();
   const realShow = useReplayRealShow();
+  const year = useGeneralStore((state) => state.year);
+  const contestType = useGeneralStore((state) => state.settings.contestType);
 
   // Inside a season the contest saves on its own (spec §3): no Save, no
   // "Unsaved changes", a quiet "Saved" naming the season instead.
@@ -153,28 +160,7 @@ const ContestCard: React.FC<ContestCardProps> = ({
   const seasonStatus = useSeasonStore((state) => state.status);
   const seasonSavedAt = useSeasonStore((state) => state.lastSavedAt);
   const inSeason = seasonName !== null;
-  const [makingSeason, setMakingSeason] = useState(false);
-
-  const onMakeItASeason = async () => {
-    setMakingSeason(true);
-    try {
-      await makeItASeason(
-        t('seasons.defaultName', {
-          contest: `${contestName} ${contestYear}`.trim(),
-        }),
-      );
-    } catch (error) {
-      const data = seasonErrorData(error);
-
-      toast.error(
-        data.code === 'season_limit'
-          ? t('seasons.make.limit', { limit: data.limit ?? 50 })
-          : t('seasons.make.failed'),
-      );
-    } finally {
-      setMakingSeason(false);
-    }
-  };
+  const { make: onMakeItASeason, making: makingSeason } = useMakeItASeason();
 
   const onResetClick = () => {
     if (!activeContest) return;
@@ -381,6 +367,23 @@ const ContestCard: React.FC<ContestCardProps> = ({
           },
         ]
       : []),
+    // The real edition in History (docs/history.md).
+    ...(hasHistoryEdition(contestType, Number(year))
+      ? [
+          {
+            label: t('history.waysIn.see'),
+            icon: <BookOpen className="size-4" />,
+            onClick: () =>
+              openHistory(
+                historyPath({
+                  kind: 'edition',
+                  series: contestType as EditionSeries,
+                  year: Number(year),
+                }),
+              ),
+          },
+        ]
+      : []),
   ];
   // Last, with what it's for: the only way into seasons from the hub.
   const makeSeasonItems: AnchoredMenuEntry[] =
@@ -510,6 +513,7 @@ const ContestCard: React.FC<ContestCardProps> = ({
               </p>
               <SeasonChangedLine />
               <NationalFinalRerunLine />
+              <SeasonHintLine />
             </div>
           </div>
 

@@ -20,6 +20,8 @@ interface TopPointsViewProps {
   show: TopPointsShow;
   /** An entry picked: the Votes tab opens on it. */
   onOpen: (code: string) => void;
+  /** A giver picked: the Voting data tab opens on it. */
+  onOpenVoter?: (code: string) => void;
 }
 
 /**
@@ -29,7 +31,8 @@ interface TopPointsViewProps {
  * side, or the one picked in the switch on narrow screens (CSS,
  * `data-show`). Pointing at (or tapping) a country lights it everywhere it
  * appears, so a voter's jury and televote top scores are one glance apart.
- * An entry's name opens it in the Votes tab.
+ * An entry's name opens it in the Votes tab; a giver opens its Voting data
+ * (with a mouse at once, on touch with a second tap, the first lights it).
  */
 const TopPointsView = ({
   data,
@@ -37,6 +40,7 @@ const TopPointsView = ({
   voters,
   show,
   onOpen,
+  onOpenVoter,
 }: TopPointsViewProps) => {
   const t = useTranslations('simulation.finalStats');
   const flagSettings = useFlagSettings();
@@ -93,6 +97,10 @@ const TopPointsView = ({
     litRef.current = null;
   }, [data]);
 
+  // The last pointer's kind: a mouse click on a giver opens it, a tap
+  // lights it first.
+  const pointerTypeRef = useRef<string>('mouse');
+
   const codeFromEvent = (event: React.SyntheticEvent) =>
     ((event.target as Element).closest('[data-code]') as HTMLElement | null)
       ?.dataset.code ?? null;
@@ -110,7 +118,25 @@ const TopPointsView = ({
         onPointerLeave={(event) => {
           if (event.pointerType === 'mouse') light(null);
         }}
-        onClick={(event) => light(codeFromEvent(event))}
+        onPointerDown={(event) => {
+          pointerTypeRef.current = event.pointerType;
+        }}
+        onClick={(event) => {
+          const code = codeFromEvent(event);
+          const giver = (event.target as Element).closest('.dp-top-chip');
+
+          if (
+            giver &&
+            code &&
+            onOpenVoter &&
+            (pointerTypeRef.current === 'mouse' || litRef.current === code)
+          ) {
+            onOpenVoter(code);
+
+            return;
+          }
+          light(code);
+        }}
       >
         {lists.map((list) => (
           <section
@@ -188,7 +214,16 @@ const TopPointsView = ({
                               <li
                                 key={giver.code}
                                 data-code={giver.code}
-                                className="dp-top-chip"
+                                className={`dp-top-chip${
+                                  onOpenVoter ? ' cursor-pointer' : ''
+                                }`}
+                                title={
+                                  onOpenVoter
+                                    ? t('votingData.openVoter', {
+                                        country: giver.name,
+                                      })
+                                    : undefined
+                                }
                               >
                                 {voter && (
                                   <StatsFlag

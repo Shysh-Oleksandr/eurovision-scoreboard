@@ -28,6 +28,9 @@ export interface CalendarEventsQueryParams {
   show?: CalendarShow;
   lineup?: boolean;
   country?: string;
+  /** Admins only: when the event was created, as ISO instants. */
+  createdFrom?: string;
+  createdTo?: string;
   /** Yours only. */
   when?: 'upcoming' | 'ended';
   enabled?: boolean;
@@ -41,6 +44,8 @@ const filtersOf = (params: CalendarEventsQueryParams) => ({
   show: params.show ?? 'all',
   lineup: params.lineup || undefined,
   country: params.country || undefined,
+  createdFrom: params.createdFrom,
+  createdTo: params.createdTo,
   when: params.when,
 });
 
@@ -54,6 +59,8 @@ const buildQuery = (filters: ReturnType<typeof filtersOf>) => {
   if (filters.search) q.append('search', filters.search);
   if (filters.lineup) q.append('lineup', 'true');
   if (filters.country) q.append('country', filters.country);
+  if (filters.createdFrom) q.append('createdFrom', filters.createdFrom);
+  if (filters.createdTo) q.append('createdTo', filters.createdTo);
   if (filters.when) q.append('when', filters.when);
 
   return q.toString();

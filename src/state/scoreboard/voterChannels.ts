@@ -5,6 +5,7 @@ import {
   VoterChannels,
   VotingCountry,
 } from '@/models';
+import { isJurorCode } from '@/state/jurors';
 
 /** A concrete vote channel a stage phase reads ballots from. */
 export type VoteChannel = 'jury' | 'televote' | 'combined';
@@ -12,25 +13,40 @@ export type VoteChannel = 'jury' | 'televote' | 'combined';
 /** Country code of the "Rest of the World" voter. */
 export const ROTW_CODE = 'WW';
 
-/** Rest of the World is a televote-only voter unless the user says otherwise. */
-export const getDefaultVoterChannelMode = (code: string): VoterChannelMode =>
-  code === ROTW_CODE ? 'televote' : 'both';
+/**
+ * Rest of the World is a televote-only voter unless the user says otherwise;
+ * a juror always votes with the jury (docs/jurors.md).
+ */
+export const getDefaultVoterChannelMode = (code: string): VoterChannelMode => {
+  if (code === ROTW_CODE) return 'televote';
+
+  return isJurorCode(code) ? 'jury' : 'both';
+};
+
+/** Whether the voter's channel can be changed (a juror's can't). */
+export const hasFixedVoterChannel = (code: string): boolean =>
+  isJurorCode(code);
 
 export const getVoterChannelMode = (
   code: string,
   voterChannels?: VoterChannels,
 ): VoterChannelMode =>
-  voterChannels?.[code] ?? getDefaultVoterChannelMode(code);
+  hasFixedVoterChannel(code)
+    ? getDefaultVoterChannelMode(code)
+    : voterChannels?.[code] ?? getDefaultVoterChannelMode(code);
 
 /**
- * Whether a voter casts a ballot in `channel`. The combined channel is one
- * spokesperson-style ballot per voter, so it needs jury eligibility.
+ * Whether a voter casts a ballot in `channel`. On a combined stage every
+ * voter gives one ballot, made from the halves it votes with (a Jury voter's
+ * is all jury, a Televote voter's all televote: docs/combined-voting.md).
  */
 export const isVoterInChannel = (
   code: string,
   channel: VoteChannel,
   voterChannels?: VoterChannels,
 ): boolean => {
+  if (channel === 'combined') return true;
+
   const mode = getVoterChannelMode(code, voterChannels);
 
   return channel === 'televote' ? mode !== 'jury' : mode !== 'televote';
@@ -47,17 +63,21 @@ export const filterVotersByChannel = <T extends { code: string }>(
         isVoterInChannel(voter.code, channel, voterChannels),
       );
 
+/** The modes whose voters can vote with the jury, the televote or both. */
+export const modeUsesVoterChannels = (votingMode: StageVotingMode): boolean =>
+  votingMode === StageVotingMode.JURY_AND_TELEVOTE ||
+  votingMode === StageVotingMode.COMBINED;
+
 /**
- * Per-voter overrides only apply in Jury and Televote mode — the one mode with
- * two channels. In other modes they are kept but paused, so only the defaults
- * (Rest of the World = televote) remain in effect.
+ * Per-voter overrides apply in the modes with two channels: Jury and
+ * televote, and Combined (each voter's halves). In the others they are kept
+ * but paused, so only the defaults (Rest of the World = televote) remain in
+ * effect.
  */
 export const getEffectiveVoterChannels = (
   stage: Pick<EventStage, 'votingMode' | 'voterChannels'>,
 ): VoterChannels | undefined =>
-  stage.votingMode === StageVotingMode.JURY_AND_TELEVOTE
-    ? stage.voterChannels
-    : undefined;
+  modeUsesVoterChannels(stage.votingMode) ? stage.voterChannels : undefined;
 
 /** The channel the stage is currently voting in. */
 export const getStagePhaseChannel = (
@@ -81,7 +101,8 @@ export const stageUsesChannel = (
   channel: 'jury' | 'televote',
 ): boolean => {
   if (votingMode === StageVotingMode.JURY_AND_TELEVOTE) return true;
-  if (votingMode === StageVotingMode.COMBINED) return channel === 'jury';
+  // Its phase reads the combined ballots: any voter will do.
+  if (votingMode === StageVotingMode.COMBINED) return false;
 
   return channel === 'jury'
     ? votingMode === StageVotingMode.JURY_ONLY
@@ -102,7 +123,11 @@ export const normalizeVoterChannels = (
   const normalized: VoterChannels = {};
 
   Object.entries(voterChannels).forEach(([code, mode]) => {
-    if (codes.has(code) && mode !== getDefaultVoterChannelMode(code)) {
+    if (
+      codes.has(code) &&
+      !hasFixedVoterChannel(code) &&
+      mode !== getDefaultVoterChannelMode(code)
+    ) {
       normalized[code] = mode;
     }
   });

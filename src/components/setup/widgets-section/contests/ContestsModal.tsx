@@ -14,7 +14,9 @@ import { api } from '@/api/client';
 import SeasonsPlace from '@/components/seasons/SeasonsPlace';
 import { toast } from '@/helpers/toast';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
+import { useDeviceSeasonsQuery } from '@/seasons/seasonQueries';
 import { useGeneralStore } from '@/state/generalStore';
+import { useAuthStore } from '@/state/useAuthStore';
 import { Contest } from '@/types/contest';
 
 const CreateContestModal = dynamic(() => import('./CreateContestModal'), {
@@ -42,6 +44,16 @@ const ContestsModal: React.FC<ContestsModalProps> = ({
   const [place, setPlace] = useState<LibraryPlace>('yours');
   // Contests or seasons, the same choice in every place (seasons spec §4).
   const [show, setShow] = useState<'contests' | 'seasons'>('contests');
+  // Signed out, Yours' contests are a sign-in prompt, but seasons kept on
+  // this device are right there: Yours opens on them until the fan picks.
+  const user = useAuthStore((state) => state.user);
+  const deviceSeasons = useDeviceSeasonsQuery();
+  const [showPicked, setShowPicked] = useState(false);
+  const hasDeviceSeasons = (deviceSeasons.data?.length ?? 0) > 0;
+
+  useEffect(() => {
+    if (!user && hasDeviceSeasons && !showPicked) setShow('seasons');
+  }, [user, hasDeviceSeasons, showPicked]);
   const showFilter: LibrarySelectFilter = {
     kind: 'select',
     id: 'show',
@@ -52,7 +64,10 @@ const ContestsModal: React.FC<ContestsModalProps> = ({
       { value: 'contests', label: t('seasons.library.show.contests') },
       { value: 'seasons', label: t('seasons.library.show.seasons') },
     ],
-    onChange: (value) => setShow(value as 'contests' | 'seasons'),
+    onChange: (value) => {
+      setShowPicked(true);
+      setShow(value as 'contests' | 'seasons');
+    },
   };
   const [isCustomizeModalOpen, setIsCustomizeModalOpen] = useState(false);
   const [initialContest, setInitialContest] = useState<Contest | undefined>();

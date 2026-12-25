@@ -130,6 +130,14 @@ export const queryKeys = {
     preferences: () => ['user', 'preferences'] as const,
     profileSummary: () => ['user', 'profile-summary'] as const,
     signInMethods: () => ['user', 'sign-in-methods'] as const,
+    /** "Your year" (`.scratch/your-year/spec.md`); an object so the copy persists. */
+    yourYear: (year: number) => ['user', 'your-year', { year }] as const,
+    yourYearYears: () => ['user', 'your-year-years'] as const,
+    /** Someone's public recap and years (not kept on the device). */
+    publicYourYear: (userId: string, year: number) =>
+      ['public-your-year', userId, year] as const,
+    publicYourYearYears: (userId: string) =>
+      ['public-your-year-years', userId] as const,
     // Add more user-specific queries here in the future:
     // savedEvents: () => ['user', 'saved-events'] as const,
   },
@@ -218,6 +226,9 @@ export const queryKeys = {
       ['public', 'lineups', 'entries', year] as const,
     leaderboard: (year: number | 'global') =>
       ['public', 'leaderboard', year] as const,
+    /** Fans' numbers for an edition's entries (History's Fans vs reality). */
+    editionEntryStats: (type: string, year: number) =>
+      ['public', 'edition-entry-stats', type, year] as const,
     userContent: (
       userId: string,
       filters: {
@@ -305,6 +316,8 @@ export const getUserQueryKeyPrefixes = () => [
   queryKeys.user.preferences(),
   queryKeys.user.profileSummary(),
   queryKeys.user.signInMethods(),
+  ['user', 'your-year'] as const,
+  queryKeys.user.yourYearYears(),
   ['user', 'entry-stats'] as const,
   queryKeys.user.myLeaderboard(),
   queryKeys.follows.followingFeed({}),

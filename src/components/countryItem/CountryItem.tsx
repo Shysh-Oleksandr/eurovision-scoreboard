@@ -54,6 +54,11 @@ type Props = {
   /** Registers the item root node so the board can drive teleport styles without re-rendering. */
   rootRef?: React.Ref<HTMLDivElement>;
   themeLayoutKey?: string;
+  /**
+   * The row's 12 moves it to a new place: the board is yet to move it
+   * (a douze spec's `when` layers, read as the 12 lands).
+   */
+  douzeMoves?: boolean;
 };
 
 const CountryItem = ({
@@ -65,6 +70,7 @@ const CountryItem = ({
   hasCountryFinishedVoting,
   rootRef,
   themeLayoutKey = '',
+  douzeMoves = false,
   ...props
 }: Props) => {
   const alwaysShowRankings = useGeneralStore(
@@ -134,9 +140,9 @@ const CountryItem = ({
       }
     : null;
 
-  const { shouldShowAsNonQualified, shouldShowNQLabel } =
+  const { shouldShowAsNonQualified, shouldShowNQLabel, nqLabel } =
     useQualificationStatus(country, !!isVotingOver);
-  const { isDisabled, buttonClassName, isActive } = useItemState({
+  const { isDisabled, buttonClassName, isActive, votingColors } = useItemState({
     country,
     votingCountryCode,
     isJuryVoting,
@@ -158,6 +164,7 @@ const CountryItem = ({
     isCountryVotingFinished: !!country.isVotingFinished,
     isActive,
     isUnqualified: shouldShowAsNonQualified,
+    votingColors,
   });
 
   const overrides = useGeneralStore((s) => s.customTheme?.overrides || null);
@@ -357,6 +364,7 @@ const CountryItem = ({
                 options={douzeOptions}
                 pointsAmount={douzePoints ?? 0}
                 entryColors={entryColors}
+                rowMoves={douzeMoves}
               />
             )
           : undefined
@@ -423,6 +431,7 @@ const CountryItem = ({
           pointsBgClass={pointsBgClass}
           pointsTextClass={pointsTextClass}
           shouldShowNQLabel={shouldShowNQLabel}
+          nqLabel={nqLabel}
           showLastPoints={!isLastPointsOverFlag}
           isFinished={
             !!('isVotingFinished' in country && country.isVotingFinished)

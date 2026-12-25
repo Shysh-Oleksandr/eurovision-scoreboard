@@ -29,6 +29,11 @@ export type TemplateSheetSource =
   | { kind: 'cloud'; record: CloudDesign };
 
 export interface TemplateSheetRequest {
+  /**
+   * `profile`: opened from a fan's profile (z 1100), so the sheet sits above
+   * it; otherwise it sits above the Graphics modal and under a profile.
+   */
+  layer?: 'profile';
   design: Design;
   source: TemplateSheetSource;
 }

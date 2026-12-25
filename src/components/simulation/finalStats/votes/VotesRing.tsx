@@ -15,6 +15,7 @@ import { layoutRing, RingLayout, RingSlot } from './ringLayout';
 import VotesCard from './VotesCard';
 import type { VotesDirection, VotesLink, VotesStageData } from './votesData';
 
+import { VoterMark } from '@/components/jurors/JurorMark';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 
@@ -1029,18 +1030,28 @@ const VotesRing: React.FC<VotesRingProps> = ({
               }}
             >
               <span className="dp-votes-disc">
-                <img
+                <VoterMark
+                  voter={country.country}
+                  size={BASE}
                   className="dp-votes-img"
-                  src={getFlagPath(country.country, 'round', minimalisticFlags)}
-                  alt=""
-                  aria-hidden="true"
-                  draggable={false}
-                  width={BASE}
-                  height={BASE}
-                  onError={(event) => {
-                    event.currentTarget.src = getFlagPath('ww');
-                  }}
-                />
+                >
+                  <img
+                    className="dp-votes-img"
+                    src={getFlagPath(
+                      country.country,
+                      'round',
+                      minimalisticFlags,
+                    )}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    width={BASE}
+                    height={BASE}
+                    onError={(event) => {
+                      event.currentTarget.src = getFlagPath('ww');
+                    }}
+                  />
+                </VoterMark>
               </span>
               <span
                 className="dp-votes-num dp-scoreboard-font"

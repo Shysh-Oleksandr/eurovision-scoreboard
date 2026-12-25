@@ -11,6 +11,7 @@ import ReportDialogHost from '@/components/moderation/ReportDialogHost';
 import NextYearHost from '@/components/nextYear/NextYearHost';
 import { SyncTriviaProgress } from '@/components/SyncTriviaProgress';
 import { SyncUserPreferences } from '@/components/SyncUserPreferences';
+import YourYearHost from '@/components/yourYear/YourYearHost';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -18,6 +19,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <SyncUserPreferences />
       <SyncTriviaProgress />
       <ConfirmationProvider>{children}</ConfirmationProvider>
+      <YourYearHost />
       <ReportDialogHost />
       <EmailSignInHost />
       <NextYearHost />

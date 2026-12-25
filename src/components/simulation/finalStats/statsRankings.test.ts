@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildStageRankings } from './statsRankings';
+import { buildStageRankings, stageHasSplit } from './statsRankings';
 
 import { Country, EventStage, StageVotingMode } from '@/models';
 
@@ -78,5 +78,22 @@ describe('buildStageRankings', () => {
     expect(rankings.hasSplit).toBe(false);
     expect(rankings.byJury).toEqual([]);
     expect(rankings.juryPlace.size).toBe(0);
+  });
+});
+
+describe('stageHasSplit', () => {
+  it('splits a combined stage only when its ballots came from halves', () => {
+    const combined = stage(StageVotingMode.COMBINED);
+
+    expect(stageHasSplit(combined, { fromHalves: true })).toBe(true);
+    // Made directly, a replay, or saved before the halves decided the ballot.
+    expect(stageHasSplit(combined, { combined: {} })).toBe(false);
+    expect(stageHasSplit(combined, { combined: {}, jury: {} })).toBe(false);
+    expect(stageHasSplit(stage(StageVotingMode.JURY_AND_TELEVOTE), null)).toBe(
+      true,
+    );
+    expect(
+      buildStageRankings(combined, [], getPoints, undefined, null).hasSplit,
+    ).toBe(false);
   });
 });

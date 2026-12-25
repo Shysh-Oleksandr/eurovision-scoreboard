@@ -7,6 +7,7 @@ import {
   formatEventDay,
   formatEventTime,
   ownZoneTime,
+  safeTimeZone,
   viewerTimeZone,
   zoneCity,
 } from './eventTime';
@@ -49,7 +50,7 @@ export function useEventText() {
         ? new Intl.DateTimeFormat(lang, {
             day: 'numeric',
             month: 'short',
-            timeZone: event.timeKnown ? zone : event.timeZone,
+            timeZone: safeTimeZone(event.timeKnown ? zone : event.timeZone),
           }).format(new Date(event.startsAt))
         : formatEventDay(event, lang, 'short', zone);
 

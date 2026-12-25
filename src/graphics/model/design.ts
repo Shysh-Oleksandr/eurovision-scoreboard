@@ -341,6 +341,80 @@ export const participantsElementSchema = z.object({
   paddingY: z.number().min(0).default(0),
 });
 
+/* History's share images (docs/history.md §12): three elements that carry
+ * their data and are drawn only by `templates/history.ts`. The editor doesn't
+ * offer them. */
+
+export const STRIP_KINDS = [
+  'won',
+  'top5',
+  'top10',
+  'final',
+  'nq',
+  'dq',
+  'cancelled',
+  'absent',
+] as const;
+
+/** A country's year strip: one line, or a row per decade with the places. */
+export const yearStripElementSchema = z.object({
+  ...elementBase,
+  type: z.literal('yearStrip'),
+  layout: z.enum(['line', 'decades']),
+  /** A cell per year, oldest first, no year left out. */
+  cells: z.array(
+    z.object({
+      year: z.number().int(),
+      kind: z.enum(STRIP_KINDS),
+      place: z.number().int().optional(),
+    }),
+  ),
+  /** `decades`: each row's label ("1950s"). */
+  decadeLabels: z.array(z.string()).default([]),
+  /** The disqualified cell's text ("DQ"). */
+  dqLabel: z.string().default('DQ'),
+  /** The kinds to name under it. */
+  legend: z
+    .array(z.object({ kind: z.enum(STRIP_KINDS), label: z.string() }))
+    .default([]),
+});
+
+/** Two countries' meetings as bars growing out from the year. */
+export const meetingsElementSchema = z.object({
+  ...elementBase,
+  type: z.literal('meetings'),
+  rows: z.array(
+    z.object({
+      year: z.number().int(),
+      stage: z.string(),
+      /** Points from the year outwards; null: it gave none there. */
+      left: z.array(z.number()).nullable(),
+      right: z.array(z.number()).nullable(),
+    }),
+  ),
+  /** The points a full half holds. */
+  scale: z.number().positive(),
+});
+
+/** One of History's records: ranked board rows, or a grid of flags. */
+export const recordListElementSchema = z.object({
+  ...elementBase,
+  type: z.literal('recordList'),
+  layout: z.enum(['rows', 'grid']).default('rows'),
+  columns: z.number().int().min(1).max(12),
+  rows: z.array(
+    z.object({
+      code: z.string().min(2),
+      name: z.string(),
+      rank: z.number().int().optional(),
+      value: z.string(),
+      tone: z.enum(['jury', 'douze', 'out']),
+      /** Under the row: the years, or the song. `grid`: the year. */
+      line: z.string(),
+    }),
+  ),
+});
+
 const leafElementSchema = z.discriminatedUnion('type', [
   textElementSchema,
   imageElementSchema,
@@ -351,6 +425,9 @@ const leafElementSchema = z.discriminatedUnion('type', [
   brandingElementSchema,
   drawElementSchema,
   participantsElementSchema,
+  yearStripElementSchema,
+  meetingsElementSchema,
+  recordListElementSchema,
 ]);
 
 export type LeafElement = z.infer<typeof leafElementSchema>;
@@ -396,6 +473,9 @@ export type StatsElement = z.infer<typeof statsElementSchema>;
 export type BrandingElement = z.infer<typeof brandingElementSchema>;
 export type DrawElement = z.infer<typeof drawElementSchema>;
 export type ParticipantsElement = z.infer<typeof participantsElementSchema>;
+export type YearStripElement = z.infer<typeof yearStripElementSchema>;
+export type MeetingsElement = z.infer<typeof meetingsElementSchema>;
+export type RecordListElement = z.infer<typeof recordListElementSchema>;
 export type ElementType = DesignElement['type'];
 
 /* ------------------------------------------------------------------ */

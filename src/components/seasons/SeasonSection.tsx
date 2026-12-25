@@ -32,14 +32,18 @@ import {
 } from './seasonUiStore';
 import { useSeasonChanges } from './useSeasonChanges';
 
+import { useOfficialLineupsQuery } from '@/api/lineupLibrary';
 import AnchoredMenu from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
+import { toastWithAction } from '@/components/common/ToastBody';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { buildShareUrl } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
+import { addLibraryFinals, undoLibraryFinals } from '@/seasons/libraryFinals';
 import { switchToSeasonContest } from '@/seasons/seasonActions';
 import {
+  availableLibraryFinals,
   contestTitle,
   finalTiles,
   mainOf,
@@ -80,8 +84,6 @@ const SeasonSection: React.FC = () => {
 
 const SeasonHeader: React.FC<{ season: ContestSeason }> = ({ season }) => {
   const t = useTranslations('seasons');
-  const status = useSeasonStore((state) => state.status);
-  const offline = useIsOffline();
   const ref = useRef<HTMLDivElement>(null);
   const step =
     HEADER_STEPS[
@@ -91,12 +93,10 @@ const SeasonHeader: React.FC<{ season: ContestSeason }> = ({ season }) => {
   const main = mainOf(season);
   const facts = seasonFacts(season);
 
+  // Always the season's progress: where it's saved is the contest card's
+  // line, said once (signed out too).
   const fact =
-    status === 'device'
-      ? t('header.device')
-      : status === 'offline' || offline
-      ? t('header.offline')
-      : facts.finals === 0
+    facts.finals === 0
       ? t('header.noFinals')
       : t('header.finals', {
           finished: facts.finishedFinals,
@@ -203,7 +203,9 @@ const SeasonRow: React.FC<{ season: ContestSeason }> = ({ season }) => {
   const changes = useSeasonChanges();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
-  const tiles = finalTiles(season);
+  // Started from the empty row: it says what it's doing until it's done.
+  const [filling, setFilling] = useState(false);
+  const tiles = filling ? [] : finalTiles(season);
   const main = mainOf(season);
   const facts = seasonFacts(season);
 
@@ -266,18 +268,25 @@ const SeasonRow: React.FC<{ season: ContestSeason }> = ({ season }) => {
   const countryName = (code: string) =>
     getAllCountries().find((c) => c.code === code)?.name ?? code;
 
+  // The box says something or stays empty, like the points box before
+  // points: "3/7" while it runs, ✓ once it has a winner.
   const mainBox = (() => {
-    if (!main) return '–';
+    if (!main) return '';
     if (main.winner) return <Check className="size-5" aria-hidden="true" />;
-    if (main.currentStageIndex === undefined) return '–';
+    if (main.currentStageIndex === undefined) return '';
 
     return `${main.currentStageIndex + 1}/${main.stageNames.length}`;
   })();
+  const standIns = facts.countries - facts.decided;
   const mainState = main?.winner
     ? changes.length > 0
       ? t('row.entriesChanged')
       : t('row.finished')
-    : t('row.decided', { decided: facts.decided, total: facts.countries });
+    : facts.decided === 0
+    ? t('row.allStandIns', { count: standIns })
+    : standIns === 0
+    ? t('row.allChosen', { count: facts.decided })
+    : t('row.chosen', { decided: facts.decided, standIns });
 
   return (
     <div className="dp-cal-row">
@@ -357,19 +366,18 @@ const SeasonRow: React.FC<{ season: ContestSeason }> = ({ season }) => {
               : tile.state === 'finished'
               ? tile.contest?.winner?.name ?? t('row.finished')
               : stage ?? t('row.notStarted');
+          // Every entry of a national final carries its country's flag, so
+          // a finished one gets ✓ rather than a flag that says nothing.
           const box =
             tile.state === 'finished' ? (
-              <WinnerFlag
-                flag={tile.contest?.winner?.flag}
-                fallback={getFlagPath(tile.code)}
-              />
+              <Check className="size-5" aria-hidden="true" />
             ) : tile.state === 'progress' &&
               tile.contest?.currentStageIndex !== undefined ? (
               `${tile.contest.currentStageIndex + 1}/${
                 tile.contest.stageNames.length
               }`
             ) : (
-              '–'
+              ''
             );
 
           return (
@@ -394,21 +402,19 @@ const SeasonRow: React.FC<{ season: ContestSeason }> = ({ season }) => {
         })}
 
         {tiles.length === 0 && (
-          <div
-            role="listitem"
-            className="flex min-w-[200px] max-w-[340px] flex-1"
-          >
-            <p className="dp-season-empty self-center px-1 text-[12.5px] font-semibold leading-[1.35] text-white/70">
-              {t('row.empty')}
-            </p>
-          </div>
+          <EmptyRow
+            season={season}
+            filling={filling}
+            onFillingChange={setFilling}
+          />
         )}
 
         <div role="listitem" className="flex flex-none">
           <button
             type="button"
             onClick={() => openAddNationalFinal()}
-            className="dp-cal-add dp-season-add flex items-center gap-1.5 !w-auto px-3.5 text-[13px] font-bold"
+            disabled={filling}
+            className="dp-cal-add dp-season-add flex items-center gap-1.5 !w-auto px-3.5 text-[13px] font-bold disabled:opacity-50"
             aria-label={t('row.addFinalLabel')}
           >
             <Plus className="size-[18px] flex-none" aria-hidden="true" />
@@ -427,6 +433,69 @@ const SeasonRow: React.FC<{ season: ContestSeason }> = ({ season }) => {
       >
         <ChevronRight className="size-[18px]" aria-hidden="true" />
       </button>
+    </div>
+  );
+};
+
+/**
+ * No national finals yet: what the row is for and, when the library has
+ * official ones for this year, a quiet link that adds them all (the
+ * countries board's "Use the library's national finals"). It's an offer,
+ * never a step: + National final stays beside it.
+ */
+const EmptyRow: React.FC<{
+  season: ContestSeason;
+  filling: boolean;
+  onFillingChange: (filling: boolean) => void;
+}> = ({ season, filling, onFillingChange }) => {
+  const t = useTranslations('seasons');
+  const lineups = useOfficialLineupsQuery(season.year);
+  const offline = useIsOffline();
+  const adding = useSeasonStore((state) => state.addingFinals);
+  const finals = availableLibraryFinals(season, lineups.data ?? []);
+
+  const addFromLibrary = async () => {
+    onFillingChange(true);
+    try {
+      const added = await addLibraryFinals(finals);
+
+      if (added.length > 0) {
+        toastWithAction({
+          message: t('board.addedLine', { count: added.length }),
+          action: t('board.undo'),
+          doneLabel: t('row.undone'),
+          onAction: () => undoLibraryFinals(season._id, added),
+        });
+      }
+    } catch {
+      toast.error(t('board.failed'));
+    } finally {
+      onFillingChange(false);
+    }
+  };
+
+  return (
+    <div
+      role="listitem"
+      className="flex min-w-[340px] max-w-[360px] flex-1 flex-col items-start justify-center px-1 text-[12.5px] font-semibold leading-[1.35] text-white/70"
+    >
+      {filling && adding ? (
+        <p>{t('row.addingLibrary', { count: adding })}</p>
+      ) : (
+        <>
+          <p>{t('row.empty')}</p>
+          {finals.length > 0 && !offline && (
+            <button
+              type="button"
+              disabled={!!adding}
+              onClick={() => void addFromLibrary()}
+              className="-mb-1 py-1 text-left font-bold text-accent underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
+            >
+              {t('row.useLibrary', { count: finals.length })}
+            </button>
+          )}
+        </>
+      )}
     </div>
   );
 };
@@ -496,19 +565,27 @@ const SeasonTile: React.FC<{
         <TileCrossfade fadeKey={fadeKey} className="min-w-0">
           <span className="block truncate">{state}</span>
         </TileCrossfade>
+        {/* The box is drawn for the eye; its "3/7" is read here. */}
+        {typeof box === 'string' && box && (
+          <span className="sr-only">, {box}</span>
+        )}
       </span>
     </span>
-    <span className="dp-cal-count" aria-hidden="true">
-      <TileCrossfade fadeKey={fadeKey}>
-        {typeof box === 'string' ? (
-          <span className="whitespace-nowrap text-[18px] font-extrabold leading-none tracking-[-0.02em] 2cols:text-[20px]">
-            {box}
-          </span>
-        ) : (
-          box
-        )}
-      </TileCrossfade>
-    </span>
+    {/* Nothing to say (not started, not set up): no box, and the state
+        line gets its width. */}
+    {box !== '' && (
+      <span className="dp-cal-count" aria-hidden="true">
+        <TileCrossfade fadeKey={fadeKey}>
+          {typeof box === 'string' ? (
+            <span className="whitespace-nowrap text-[18px] font-extrabold leading-none tracking-[-0.02em] 2cols:text-[20px]">
+              {box}
+            </span>
+          ) : (
+            box
+          )}
+        </TileCrossfade>
+      </span>
+    )}
   </button>
 );
 
@@ -563,19 +640,5 @@ const TileCrossfade: React.FC<{
     </span>
   );
 };
-
-const WinnerFlag: React.FC<{ flag?: string; fallback: string }> = ({
-  flag,
-  fallback,
-}) => (
-  <img
-    src={flag || fallback}
-    alt=""
-    className="w-8 h-6 rounded-[3px] object-cover"
-    onError={(e) => {
-      e.currentTarget.src = fallback;
-    }}
-  />
-);
 
 export default SeasonSection;

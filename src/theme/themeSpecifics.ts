@@ -66,6 +66,7 @@ export const resolveLastPointsPosition = ({
  * THEME_DOUZE_POINTS_ANIMATION_MODES.
  */
 export const DOUZE_POINTS_ANIMATION_MODES = [
+  'year2013',
   'year2016',
   'year2017',
   'year2018',
@@ -200,6 +201,20 @@ export const resolveThemeSpecifics = (
   };
 };
 
+/**
+ * Specifics laid over the active theme's for this launch only: the apps'
+ * safe relaunch (`src/native/safeLaunch.ts`) mounts the board without the
+ * flip animation and the theme's douze overlay after a crash at a stage's
+ * start. Theme previews and editors don't read it.
+ */
+let activeThemeOverride: Partial<ThemeSpecifics> | null = null;
+
+export const setActiveThemeSpecificsOverride = (
+  override: Partial<ThemeSpecifics> | null,
+) => {
+  activeThemeOverride = override;
+};
+
 export const resolveThemeSpecificsForGeneralState = ({
   themeYear,
   customTheme,
@@ -209,8 +224,14 @@ export const resolveThemeSpecificsForGeneralState = ({
 }): ThemeSpecifics => {
   const baseThemeYear = customTheme?.baseThemeYear ?? themeYear;
   const baseTheme = getThemeForYear(baseThemeYear);
+  const specifics = resolveThemeSpecifics(
+    baseTheme.themeSpecifics,
+    customTheme,
+  );
 
-  return resolveThemeSpecifics(baseTheme.themeSpecifics, customTheme);
+  return activeThemeOverride
+    ? { ...specifics, ...activeThemeOverride }
+    : specifics;
 };
 
 export const resolveThemeSpecificsForCustomTheme = (

@@ -7,6 +7,7 @@ import FlagWithLastPoints from '@/components/countryItem/FlagWithLastPoints';
 import useDouzePointsAnimation from '@/components/countryItem/hooks/useDouzePointsAnimation';
 import useFlagClassName from '@/components/countryItem/hooks/useFlagClassName';
 import PointsSection from '@/components/countryItem/PointsSection';
+import { buildBackgroundColorLookup } from '@/components/countryItem/utils/gradientUtils';
 import {
   buildActiveTelevoteDropShadowFilter,
   resolveTelevoteOutlineColor,
@@ -16,6 +17,7 @@ import {
   roundedGlowStyle,
   splitRoundedCountryItemSurfaceClasses,
 } from '@/components/countryItem/utils/roundedCountryItemGlow';
+import { resolveVotingCountryColors } from '@/components/countryItem/utils/votingCountryColors';
 import { ALL_COUNTRIES } from '@/data/countries/common-countries';
 import DouzeRowOverlay from '@/douze/DouzeRowOverlay';
 import type { DouzeOptions } from '@/douze/options';
@@ -68,6 +70,10 @@ type ThemePreviewCountryItemUIProps = {
   roundedCountryContainer?: boolean;
   douzePointsAnimationMode?: DouzePointsAnimationMode;
   douzeOptions?: DouzeOptions | null;
+  /** The place number in the leader's colours. */
+  isLeader?: boolean;
+  /** A jury row as the country giving its points (its own colours). */
+  isVotingCountry?: boolean;
 };
 
 const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
@@ -86,6 +92,8 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
   roundedCountryContainer = false,
   douzePointsAnimationMode = 'heartsGrid',
   douzeOptions,
+  isLeader = false,
+  isVotingCountry = false,
 }) => {
   const { user } = useAuthStore();
   const enableMinimalisticFlags = useGeneralStore(
@@ -205,6 +213,8 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
     let lastPointsText = 'text-countryItem-televoteLastPointsText';
 
     let buttonBgStyle: React.CSSProperties | undefined;
+    /** Kept when a gradient replaces the background class. */
+    let dimClass = '';
     /** The row's background colour key, for gradients the class can't paint. */
     let bgKey: keyof ThemeColors['countryItem'] | undefined;
 
@@ -221,7 +231,19 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
       bgKey = 'unqualifiedBg';
     }
 
-    if (state === 'jury' && hasLastPoints) {
+    if (state === 'jury' && isVotingCountry) {
+      // As on the board (useItemState): dimmed without a background of its own.
+      const voting = resolveVotingCountryColors(
+        buildBackgroundColorLookup(overrides, baseThemeYear),
+      );
+
+      buttonBg = voting.rowBg;
+      dimClass = voting.dim ? ' opacity-70 !opacity-70' : '';
+      buttonText = voting.rowText;
+      ({ pointsBg, pointsText } = voting);
+
+      bgKey = voting.dim ? 'juryBg' : 'juryVotingBg';
+    } else if (state === 'jury' && hasLastPoints) {
       // Holding this jury's points, as on the board (useItemState).
       buttonBg = 'bg-countryItem-juryReceivedBg';
       buttonText = 'text-countryItem-juryReceivedText';
@@ -300,7 +322,9 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
       buttonBgStyle = specialStyle;
     }
 
-    if (state === 'jury') {
+    buttonBg += dimClass;
+
+    if (state === 'jury' && !isVotingCountry) {
       buttonBg += ' brighten-on-hover';
     }
 
@@ -313,7 +337,14 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
       lastPointsText,
       buttonBgStyle,
     };
-  }, [state, hasLastPoints, overrides, baseThemeYear, roundedCountryContainer]);
+  }, [
+    state,
+    hasLastPoints,
+    overrides,
+    baseThemeYear,
+    roundedCountryContainer,
+    isVotingCountry,
+  ]);
 
   const televoteOutlineColor = useMemo(
     () => resolveTelevoteOutlineColor(baseThemeYear, overrides),
@@ -379,6 +410,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
           state={state}
           overrides={overrides}
           roundedCountryContainer={roundedCountryContainer}
+          isLeader={isLeader}
         />
       )}
       renderDouzePointsAnimation={() =>

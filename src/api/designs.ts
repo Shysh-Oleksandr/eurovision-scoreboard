@@ -119,6 +119,45 @@ export function useSavedDesignsQuery(params: DesignsQueryParams) {
   });
 }
 
+/**
+ * A creator's newest public designs (the design page's "More by"). Shaped
+ * like the other design lists and keyed under `['public', 'designs']`, so
+ * likes, saves and invalidations reach it with the rest.
+ */
+export function useCreatorDesignsQuery(
+  userId: string | undefined,
+  limit: number,
+  enabled = true,
+) {
+  return useQuery<DesignListResponse>({
+    queryKey: ['public', 'designs', 'by', userId ?? '', limit] as const,
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        page: '1',
+        limit: String(limit),
+        type: 'designs',
+        sortBy: 'createdAt',
+        sortOrder: 'desc',
+      });
+      const { data } = await api.get(
+        `/profiles/${userId}/content?${params.toString()}`,
+      );
+      const items = (data?.items ?? []) as {
+        type: string;
+        data: CloudDesign;
+      }[];
+
+      return {
+        designs: items.filter((i) => i.type === 'design').map((i) => i.data),
+        total: data?.total ?? 0,
+        page: data?.page ?? 1,
+        totalPages: data?.totalPages ?? 0,
+      };
+    },
+    enabled: !!userId && enabled,
+  });
+}
+
 export function useDesignsStateQuery(ids: string[], enabled = true) {
   return useQuery<DesignState>({
     queryKey: queryKeys.user.designsState(ids),

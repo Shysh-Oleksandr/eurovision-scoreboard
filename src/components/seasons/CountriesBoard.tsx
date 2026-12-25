@@ -4,20 +4,21 @@ import {
   ChevronDown,
   Dice5,
   ExternalLink,
-  MoreHorizontal,
+  ListChecks,
   PencilLine,
+  Plus,
   RefreshCw,
+  RotateCcw,
   SkipForward,
   Undo2,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import SeasonDialog from './SeasonDialog';
 import { openAddNationalFinal, useSeasonUiStore } from './seasonUiStore';
 
 import {
-  fetchOfficialLineup,
   useOfficialEntriesQuery,
   useOfficialLineupsQuery,
 } from '@/api/lineupLibrary';
@@ -26,19 +27,20 @@ import AnchoredMenu, {
 } from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
 import ChoiceRow from '@/components/common/ChoiceRow';
-import { InputField } from '@/components/common/InputField';
 import FramedModal from '@/components/common/Modal/FramedModal';
 import { BoardCap, BoardFlag } from '@/components/setup/hub/lineup/CountryTile';
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
+import {
+  Field,
+  INPUT_CLASS,
+} from '@/components/setup/widgets-section/contests/dialogFields';
 import type { EntrySong } from '@/data/countries/entrySongs';
 import { loadSongPools, makeUpEntrySong } from '@/data/songGenerator/generator';
 import { toast } from '@/helpers/toast';
-import { fromOfficialLineup } from '@/seasons/nationalFinalSetups';
+import { addLibraryFinals, undoLibraryFinals } from '@/seasons/libraryFinals';
 import {
-  addNationalFinal,
   currentLineupCodes,
   entryOf,
-  seasonContestCopy,
   seasonContestSnapshot,
   setCountryEntries,
   setCountryEntry,
@@ -48,6 +50,7 @@ import {
 } from '@/seasons/seasonActions';
 import { snapshotLineupCodes } from '@/seasons/seasonCountries';
 import {
+  availableLibraryFinals,
   contestTitle,
   finalOf,
   isDecided,
@@ -56,7 +59,7 @@ import {
 } from '@/seasons/seasonFacts';
 import { quickResultForSeasonContests } from '@/seasons/seasonQuickResult';
 import { useSeasonStore } from '@/seasons/seasonStore';
-import { seasonEntryFor } from '@/seasons/songResolver';
+import { restorableRealSong, seasonEntryFor } from '@/seasons/songResolver';
 import type {
   ContestSeason,
   EntrySource,
@@ -110,8 +113,23 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
   const lineups = useOfficialLineupsQuery(season.year);
   const [tab, setTab] = useState<Tab>('all');
   const [bulkAnchor, setBulkAnchor] = useState<HTMLElement | null>(null);
-  const [working, setWorking] = useState(false);
+  const [running, setRunning] = useState(false);
+  // The empty row's link may still be adding the library's finals.
+  const adding = useSeasonStore((state) => !!state.addingFinals);
+  const working = running || adding;
+  // A bulk run's progress ("3 of 14") while it goes, Stop checked between
+  // contests; then its line, with Undo where it can be undone.
+  const [progress, setProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const stopRef = useRef(false);
+  const [line, setLine] = useState<{
+    text: string;
+    undo?: () => Promise<unknown>;
+  } | null>(null);
   const [typing, setTyping] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState<string | null>(null);
   const [sending, setSending] = useState<string | null>(null);
 
   const close = () => useSeasonUiStore.setState({ board: false });
@@ -176,25 +194,37 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
 
     return country.selection !== 'withdrawn' && !isDecided(season, country);
   });
-  const libraryFinals = (lineups.data ?? []).filter((l) => {
-    const country = season.countries[l.countryCode];
-
-    return country && country.selection !== 'withdrawn' && !country.contestId;
-  });
+  const libraryFinals = availableLibraryFinals(season, lineups.data ?? []);
 
   const run = async (work: () => Promise<unknown>) => {
-    setWorking(true);
+    setRunning(true);
     try {
       await work();
     } catch {
       toast.error(t('failed'));
     } finally {
-      setWorking(false);
+      setRunning(false);
     }
+  };
+
+  // A change on one row makes a bulk change's Undo stale.
+  const rowRun = (work: () => Promise<unknown>) => {
+    setLine(null);
+
+    return run(work);
   };
 
   const makeUpForUndecided = () =>
     run(async () => {
+      const before = Object.fromEntries(
+        undecided.map((code) => [
+          code,
+          {
+            entry: season.countries[code].entry,
+            source: season.countries[code].entrySource,
+          },
+        ]),
+      );
       const pools = await loadSongPools();
       const taken = new Set<string>();
       const seed = Date.now().toString(36);
@@ -215,29 +245,42 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
           ]),
         ),
       );
+      setLine({
+        text: t('madeUpLine', { count: undecided.length }),
+        undo: () => setCountryEntries(before),
+      });
     });
 
   const startFromLibrary = () =>
     run(async () => {
-      const main = await seasonContestCopy(season.mainContestId);
+      const added = await addLibraryFinals(libraryFinals);
 
-      for (const summary of libraryFinals) {
-        const lineupCopy = await fetchOfficialLineup(summary._id);
-        const start = fromOfficialLineup(lineupCopy, {
-          themeId: main?.meta.themeId,
-          standardThemeId: main?.meta.standardThemeId,
+      if (added.length > 0) {
+        setLine({
+          text: t('addedLine', { count: added.length }),
+          undo: () => undoLibraryFinals(season._id, added),
         });
-
-        await addNationalFinal(summary.countryCode, start.meta, start.snapshot);
       }
     });
 
   const quickAll = () =>
-    run(() =>
-      quickResultForSeasonContests(
-        facts.unfinishedFinals.map((c) => c.contestId!),
-      ),
-    );
+    run(async () => {
+      stopRef.current = false;
+      try {
+        const done = await quickResultForSeasonContests(
+          facts.unfinishedFinals.map((c) => c.contestId!),
+          {
+            onProgress: (doneSoFar, total) =>
+              setProgress({ done: doneSoFar, total }),
+            shouldStop: () => stopRef.current,
+          },
+        );
+
+        setLine({ text: t('resultsLine', { count: done }) });
+      } finally {
+        setProgress(null);
+      }
+    });
 
   const bulkItems: AnchoredMenuEntry[] = [
     {
@@ -263,21 +306,41 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
     },
   ];
 
+  // Phones swap the short names in (the frame's fit steps), so the counts
+  // always show; past that the tabs scroll, never cut to stubs.
+  const tabLabel = (full: string, short: string, count: number) => (
+    <>
+      <span className="dp-frame-tab-full">{full}</span>
+      <span className="dp-frame-tab-short">{short}</span>{' '}
+      <span className="tabular-nums text-white/65">{count}</span>
+    </>
+  );
   const tabs = [
-    { value: 'all' as const, label: `${t('all')} ${counts.all}` },
+    { value: 'all' as const, label: tabLabel(t('all'), t('all'), counts.all) },
     {
       value: 'finals' as const,
-      label: `${t('nationalFinals')} ${counts.finals}`,
+      label: tabLabel(t('nationalFinals'), t('short.finals'), counts.finals),
     },
     {
       value: 'internal' as const,
-      label: `${t('internal')} ${counts.internal}`,
+      label: tabLabel(t('internal'), t('short.internal'), counts.internal),
     },
     {
       value: 'withdrawn' as const,
-      label: `${t('withdrawn')} ${counts.withdrawn}`,
+      label: tabLabel(t('withdrawn'), t('short.withdrawn'), counts.withdrawn),
     },
   ];
+  const addFinalButton = (
+    <button
+      type="button"
+      onClick={() => openAddNationalFinal()}
+      disabled={working}
+      className="dp-season-board-add flex h-10 items-center gap-1.5 self-start rounded-xl px-3.5 text-[13px] font-bold"
+    >
+      <Plus className="size-[18px] flex-none" aria-hidden="true" />
+      {t('addFinal')}
+    </button>
+  );
 
   return (
     <FramedModal
@@ -295,12 +358,26 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
             {t('summary', {
               countries: facts.countries,
               decided: facts.decided,
+              standIns: facts.countries - facts.decided,
             })}
           </h3>
+          {progress && (
+            <Button
+              variant="surface"
+              size="md"
+              className="!h-10 px-3.5 dp-act--quiet flex-none"
+              onClick={() => {
+                stopRef.current = true;
+              }}
+            >
+              {t('stop')}
+            </Button>
+          )}
           <button
             type="button"
             aria-haspopup="menu"
             aria-expanded={!!bulkAnchor}
+            aria-live="polite"
             disabled={working}
             onClick={(e) => {
               const target = e.currentTarget;
@@ -311,7 +388,11 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
               bulkAnchor ? 'is-on' : ''
             } flex h-10 flex-none items-center gap-2 rounded-xl pl-3 pr-2.5 text-[13.5px] font-extrabold normal-case`}
           >
-            {working ? t('working') : t('forEvery')}
+            {progress
+              ? t('progress', { done: progress.done, total: progress.total })
+              : working
+              ? t('working')
+              : t('forEvery')}
             <ChevronDown
               className="size-4 flex-none text-white/70"
               aria-hidden="true"
@@ -326,14 +407,47 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
             minWidth={300}
           />
         </div>
-        <p className="text-[12.5px] font-semibold leading-[1.45] text-white/70">
-          {t('help')}
-        </p>
+        {/* The help until a bulk change; then that change, with Undo. */}
+        {line ? (
+          <p className="flex flex-wrap items-center gap-x-2 text-[12.5px] font-semibold leading-[1.45] text-white">
+            <span>{line.text}</span>
+            {line.undo && (
+              <button
+                type="button"
+                disabled={working}
+                className="font-bold text-accent underline-offset-2 hover:underline disabled:opacity-50"
+                onClick={() => {
+                  const { undo } = line;
+
+                  void run(async () => {
+                    await undo?.();
+                    setLine(null);
+                  });
+                }}
+              >
+                {t('undo')}
+              </button>
+            )}
+          </p>
+        ) : (
+          <p className="text-[12.5px] font-semibold leading-[1.45] text-white/70">
+            {t('help')}
+          </p>
+        )}
 
         {shown.length === 0 ? (
-          <p className="py-10 text-center text-[14px] font-semibold text-white/70">
-            {t('empty')}
-          </p>
+          tab === 'finals' ? (
+            <div className="flex flex-col items-start gap-3 py-6">
+              <p className="text-[14px] font-semibold text-white/70">
+                {t('noFinals')}
+              </p>
+              {addFinalButton}
+            </div>
+          ) : (
+            <p className="py-10 text-center text-[14px] font-semibold text-white/70">
+              {t('empty')}
+            </p>
+          )
         ) : (
           <ul className="grid grid-cols-1 gap-x-7 gap-y-3 md:grid-cols-2">
             {shown.map((code) => (
@@ -346,19 +460,28 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
                 editionSong={edition[code]}
                 disabled={working}
                 onType={() => setTyping(code)}
+                onChooseSelection={() => setChoosing(code)}
                 onSendAnother={() => setSending(code)}
-                run={run}
+                run={rowRun}
               />
             ))}
           </ul>
         )}
+        {tab === 'finals' && shown.length > 0 && addFinalButton}
       </div>
 
       <TypeEntryDialog
+        season={season}
         code={typing}
         name={typing ? countries.get(typing)?.name ?? typing : ''}
         current={typing ? season.countries[typing]?.entry : undefined}
         onClose={() => setTyping(null)}
+      />
+      <SelectionDialog
+        season={season}
+        code={choosing}
+        name={choosing ? countries.get(choosing)?.name ?? choosing : ''}
+        onClose={() => setChoosing(null)}
       />
       <SendAnotherDialog
         season={season}
@@ -378,6 +501,7 @@ const CountryRow: React.FC<{
   editionSong?: EntrySong;
   disabled: boolean;
   onType: () => void;
+  onChooseSelection: () => void;
   onSendAnother: () => void;
   run: (work: () => Promise<unknown>) => Promise<void>;
 }> = ({
@@ -388,6 +512,7 @@ const CountryRow: React.FC<{
   editionSong,
   disabled,
   onType,
+  onChooseSelection,
   onSendAnother,
   run,
 }) => {
@@ -405,6 +530,27 @@ const CountryRow: React.FC<{
     official: officialSong,
     edition: editionSong,
   });
+  // After a made-up or typed song: the official (else the edition's) one
+  // is a tap away.
+  const real = restorableRealSong({
+    stored: country,
+    official: officialSong,
+    edition: editionSong,
+  });
+  const restoreItems: AnchoredMenuEntry[] = real
+    ? [
+        'hr',
+        {
+          label: t('useReal'),
+          description: songText(real.song),
+          icon: <RotateCcw className="size-4" />,
+          onClick: () =>
+            void run(() =>
+              setCountryEntry(code, { ...real.song }, real.source),
+            ),
+        },
+      ]
+    : [];
   const fromWinner =
     country.entrySource === 'season' &&
     !!final?.winner &&
@@ -443,8 +589,9 @@ const CountryRow: React.FC<{
     const seed = `${Date.now()}`;
     const taken = new Set<string>();
 
+    // Three to pick from and a fourth for "At random", never one of them.
     setOptions(
-      [0, 1, 2].map((i) =>
+      [0, 1, 2, 3].map((i) =>
         makeUpEntrySong(pools, code, createRng(`${seed}:${code}:${i}`), taken),
       ),
     );
@@ -462,75 +609,37 @@ const CountryRow: React.FC<{
         })
       : Promise.resolve(openAddNationalFinal(code));
 
-  const howItems: AnchoredMenuEntry[] = [
-    { variant: 'header', label: t('howPicks', { country: name }) },
-    {
-      label: t('internalSelection'),
-      checked: country.selection === 'internal',
-      onClick: () =>
-        void run(async () => {
-          if (country.selection === 'withdrawn')
-            await setCountryWithdrawn(code, false);
-          await setCountrySelection(code, 'internal');
-        }),
-    },
-    {
-      label: t('nationalFinal'),
-      checked: country.selection === 'national-final',
-      onClick: () =>
-        void run(async () => {
-          if (country.selection === 'withdrawn')
-            await setCountryWithdrawn(code, false);
-          await setCountrySelection(code, 'national-final');
-        }),
-    },
-    {
-      label: t('withdraw', { country: name }),
-      variant: 'danger',
-      checked: country.selection === 'withdrawn',
-      onClick: () =>
-        void run(() =>
-          setCountryWithdrawn(code, country.selection !== 'withdrawn'),
-        ),
-    },
-  ];
-  const kindItems: AnchoredMenuEntry[] =
-    country.selection === 'national-final'
-      ? [
-          'hr',
-          {
-            label: final ? t('open') : t('setUp'),
-            icon: <ExternalLink className="size-4" />,
-            onClick: () => void openFinal(),
-          },
-          ...(final
-            ? ([
-                {
-                  label: t('quickResult'),
-                  icon: <SkipForward className="size-4" />,
-                  disabled: !!final.winner,
-                  onClick: () =>
-                    void run(() => quickResultForSeasonContests([final._id])),
-                },
-                {
-                  label: t('sendAnother'),
-                  description: t('sendAnotherHint', { final: final.name }),
-                  icon: <RefreshCw className="size-4" />,
-                  onClick: onSendAnother,
-                },
-              ] as AnchoredMenuEntry[])
-            : []),
-        ]
-      : country.selection === 'internal'
-      ? [
-          'hr',
-          {
-            label: t('typeOwn'),
-            icon: <PencilLine className="size-4" />,
-            onClick: onType,
-          },
-        ]
-      : [];
+  // How the country picks its entry, named on its own button: a choice with
+  // consequences, so it opens a dialog of three rows that say what each
+  // means.
+  const way =
+    country.selection === 'withdrawn'
+      ? t('withdrawn')
+      : country.selection === 'national-final'
+      ? t('nationalFinal')
+      : t('short.internal');
+  const howLabel = t('howPicksNow', {
+    country: name,
+    way: country.selection === 'internal' ? t('internalSelection') : way,
+  });
+  // A national final's actions besides Open.
+  const finalItems: AnchoredMenuEntry[] = final
+    ? [
+        {
+          label: t('quickResult'),
+          icon: <SkipForward className="size-4" />,
+          disabled: !!final.winner,
+          onClick: () =>
+            void run(() => quickResultForSeasonContests([final._id])),
+        },
+        {
+          label: t('sendAnother'),
+          description: t('sendAnotherHint', { final: final.name }),
+          icon: <RefreshCw className="size-4" />,
+          onClick: onSendAnother,
+        },
+      ]
+    : [];
 
   return (
     <li className="dp-season-row flex min-w-0 flex-col gap-1">
@@ -555,64 +664,86 @@ const CountryRow: React.FC<{
           </span>
           <BoardCap look={look} />
         </div>
-        <span className="hidden 2cols:inline-flex">
-          {country.selection === 'internal' && (
+        {/* What this kind of selection does, then how it picks. */}
+        {country.selection === 'internal' && (
+          <Button
+            variant="surface"
+            size="md"
+            className="!h-9 !w-9 flex-none"
+            title={t('otherSongs', { country: name })}
+            aria-label={t('otherSongs', { country: name })}
+            Icon={<RefreshCw className="size-4" />}
+            disabled={disabled}
+            onClick={(e) => void openReroll(e.currentTarget)}
+          />
+        )}
+        {country.selection === 'national-final' && (
+          <span className="flex flex-none">
             <Button
               variant="surface"
               size="md"
-              className="!h-9 !w-9"
-              title={t('otherSongs', { country: name })}
-              aria-label={t('otherSongs', { country: name })}
-              Icon={<RefreshCw className="size-4" />}
-              disabled={disabled}
-              onClick={(e) => void openReroll(e.currentTarget)}
-            />
-          )}
-          {country.selection === 'national-final' && (
-            <Button
-              variant="surface"
-              size="md"
-              className="!h-9 px-3"
+              className={`!h-9 px-3 ${final ? '!rounded-r-none' : ''}`}
               disabled={disabled}
               onClick={() => void openFinal()}
             >
               {final ? t('open') : t('setUp')}
             </Button>
-          )}
-          {country.selection === 'withdrawn' && (
-            <Button
-              variant="surface"
-              size="md"
-              className="!h-9 px-3 dp-act--quiet"
-              Icon={<Undo2 className="size-4" />}
-              disabled={disabled}
-              onClick={() => void run(() => setCountryWithdrawn(code, false))}
-            >
-              {t('undo')}
-            </Button>
-          )}
-        </span>
-        <Button
-          variant="surface"
-          size="md"
-          className="!h-9 !w-9 dp-act--quiet"
-          title={t('rowMenu', { country: name })}
-          aria-label={t('rowMenu', { country: name })}
-          Icon={<MoreHorizontal className="size-[18px]" />}
-          disabled={disabled}
-          onClick={(e) => {
-            const target = e.currentTarget;
+            {final && (
+              <Button
+                variant="surface"
+                size="md"
+                className="!h-9 !w-7 !rounded-l-none border-l border-[var(--hair)] !px-0"
+                title={t('finalMenu', { final: contestTitle(final) })}
+                aria-label={t('finalMenu', { final: contestTitle(final) })}
+                aria-haspopup="menu"
+                Icon={<ChevronDown className="size-4" />}
+                disabled={disabled}
+                onClick={(e) => {
+                  const target = e.currentTarget;
 
-            setMenuAnchor((v) => (v ? null : target));
-          }}
-        />
+                  setMenuAnchor((v) => (v ? null : target));
+                }}
+              />
+            )}
+          </span>
+        )}
+        {country.selection === 'withdrawn' && (
+          <Button
+            variant="surface"
+            size="md"
+            className="!h-9 px-3 dp-act--quiet flex-none"
+            Icon={<Undo2 className="size-4" />}
+            disabled={disabled}
+            onClick={() => void run(() => setCountryWithdrawn(code, false))}
+          >
+            {t('undo')}
+          </Button>
+        )}
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onChooseSelection}
+          title={howLabel}
+          aria-label={howLabel}
+          aria-haspopup="dialog"
+          className="dp-act flex h-9 w-9 flex-none items-center justify-center gap-1 rounded-xl text-[13px] font-bold normal-case 2cols:w-auto 2cols:min-w-[104px] 2cols:justify-between 2cols:pl-3 2cols:pr-2"
+        >
+          <ListChecks
+            className="size-4 flex-none 2cols:hidden"
+            aria-hidden="true"
+          />
+          <span className="hidden min-w-0 truncate 2cols:block">{way}</span>
+          <ChevronDown
+            className="hidden size-4 flex-none text-white/60 2cols:block"
+            aria-hidden="true"
+          />
+        </button>
         <AnchoredMenu
           open={!!menuAnchor}
           anchor={menuAnchor}
           onClose={() => setMenuAnchor(null)}
-          items={[...howItems, ...kindItems]}
+          items={finalItems}
           placement="bottom-end"
-          plainHeaders
           minWidth={260}
         />
         <AnchoredMenu
@@ -622,7 +753,7 @@ const CountryRow: React.FC<{
           placement="bottom-end"
           minWidth={260}
           items={[
-            ...options.map((song) => ({
+            ...options.slice(0, 3).map((song) => ({
               label: songText(song),
               onClick: () => void pickMadeUp(song),
             })),
@@ -630,13 +761,14 @@ const CountryRow: React.FC<{
             {
               label: t('atRandom'),
               icon: <Dice5 className="size-4" />,
-              onClick: () => void pickMadeUp(options[0]),
+              onClick: () => void pickMadeUp(options[3] ?? options[0]),
             },
             {
               label: t('typeOwn'),
               icon: <PencilLine className="size-4" />,
               onClick: onType,
             },
+            ...restoreItems,
           ]}
         />
       </div>
@@ -678,11 +810,12 @@ const CountryRow: React.FC<{
 
 /** Type your own artist and song for an internal selection. */
 const TypeEntryDialog: React.FC<{
+  season: ContestSeason;
   code: string | null;
   name: string;
   current?: EntrySong;
   onClose: () => void;
-}> = ({ code, name, current, onClose }) => {
+}> = ({ season, code, name, current, onClose }) => {
   const t = useTranslations('seasons.board');
   const tc = useTranslations('common');
   const ids = useId();
@@ -690,6 +823,7 @@ const TypeEntryDialog: React.FC<{
   const [song, setSong] = useState('');
   const [busy, setBusy] = useState(false);
   const [openFor, setOpenFor] = useState<string | null>(null);
+  const main = mainOf(season);
 
   if (code && openFor !== code) {
     setOpenFor(code);
@@ -697,8 +831,18 @@ const TypeEntryDialog: React.FC<{
     setSong(current?.song ?? '');
   }
 
+  const close = () => {
+    setOpenFor(null);
+    onClose();
+  };
+  // Save waits for a change, and for at least an artist or a song.
+  const canSave =
+    !!(artist.trim() || song.trim()) &&
+    (artist.trim() !== (current?.artist ?? '') ||
+      song.trim() !== (current?.song ?? ''));
+
   const save = async () => {
-    if (!code || !(artist.trim() || song.trim())) return;
+    if (!code || !canSave) return;
     setBusy(true);
     try {
       await setCountryEntry(
@@ -709,8 +853,117 @@ const TypeEntryDialog: React.FC<{
         },
         'season',
       );
-      setOpenFor(null);
-      onClose();
+      close();
+    } catch {
+      toast.error(t('failed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  // Enter in either field saves (two fields and no submit button: the
+  // browser wouldn't).
+  const onEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      void save();
+    }
+  };
+
+  return (
+    <SeasonDialog
+      isOpen={!!code}
+      onClose={close}
+      title={t('typeTitle', { country: name })}
+      subtitle={t('typeSubtitle', {
+        country: name,
+        contest: main ? contestTitle(main) : season.name,
+      })}
+      quiet={{ label: tc('cancel'), onClick: close }}
+      cta={{
+        label: t('save'),
+        onClick: () => void save(),
+        disabled: !canSave,
+        isLoading: busy,
+      }}
+    >
+      <div className="flex flex-col gap-2.5">
+        <Field label={t('artist')} htmlFor={`${ids}-artist`}>
+          <input
+            id={`${ids}-artist`}
+            className={INPUT_CLASS}
+            value={artist}
+            maxLength={100}
+            autoComplete="off"
+            onChange={(e) => setArtist(e.target.value)}
+            onKeyDown={onEnter}
+          />
+        </Field>
+        <Field label={t('song')} htmlFor={`${ids}-song`}>
+          <input
+            id={`${ids}-song`}
+            className={INPUT_CLASS}
+            value={song}
+            maxLength={100}
+            autoComplete="off"
+            onChange={(e) => setSong(e.target.value)}
+            onKeyDown={onEnter}
+          />
+        </Field>
+      </div>
+    </SeasonDialog>
+  );
+};
+
+type Selection = SeasonCountry['selection'];
+
+/**
+ * How a country picks its entry, from its row's ⋯: three rows that say
+ * what each means. Picking a national final the country doesn't have yet
+ * goes on to set it up.
+ */
+const SelectionDialog: React.FC<{
+  season: ContestSeason;
+  code: string | null;
+  name: string;
+  onClose: () => void;
+}> = ({ season, code, name, onClose }) => {
+  const t = useTranslations('seasons.board');
+  const tc = useTranslations('common');
+  const ids = useId();
+  const country = code ? season.countries[code] : undefined;
+  const final = finalOf(season, country);
+  const main = mainOf(season);
+  const contest = main ? contestTitle(main) : season.name;
+  const [picked, setPicked] = useState<Selection>('internal');
+  const [openFor, setOpenFor] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (code && country && openFor !== code) {
+    setOpenFor(code);
+    setPicked(country.selection);
+  }
+
+  const close = () => {
+    setOpenFor(null);
+    onClose();
+  };
+  const goesToSetUp = picked === 'national-final' && !final;
+  const unchanged = picked === country?.selection && !goesToSetUp;
+
+  const apply = async () => {
+    if (!code || !country) return;
+    setBusy(true);
+    try {
+      if (picked === 'withdrawn') {
+        if (country.selection !== 'withdrawn')
+          await setCountryWithdrawn(code, true);
+      } else {
+        if (country.selection === 'withdrawn')
+          await setCountryWithdrawn(code, false);
+        await setCountrySelection(code, picked);
+      }
+      close();
+      if (goesToSetUp) openAddNationalFinal(code);
     } catch {
       toast.error(t('failed'));
     } finally {
@@ -718,54 +971,54 @@ const TypeEntryDialog: React.FC<{
     }
   };
 
+  const rows: Array<{ value: Selection; title: string; hint: string }> = [
+    {
+      value: 'internal',
+      title: t('internalSelection'),
+      hint: t('selection.internalHint'),
+    },
+    {
+      value: 'national-final',
+      title: t('nationalFinal'),
+      hint: final
+        ? t('selection.finalHintSet', { final: contestTitle(final), contest })
+        : t('selection.finalHint', { contest }),
+    },
+    {
+      value: 'withdrawn',
+      title: t('withdrawn'),
+      hint: final
+        ? t('selection.withdrawnHintFinal', { contest })
+        : t('selection.withdrawnHint', { contest }),
+    },
+  ];
+
   return (
     <SeasonDialog
-      isOpen={!!code}
-      onClose={() => {
-        setOpenFor(null);
-        onClose();
-      }}
-      title={t('typeTitle', { country: name })}
-      quiet={{
-        label: tc('cancel'),
-        onClick: () => {
-          setOpenFor(null);
-          onClose();
-        },
-      }}
+      isOpen={!!code && !!country}
+      onClose={close}
+      title={t('howPicks', { country: name })}
+      quiet={{ label: tc('cancel'), onClick: close }}
       cta={{
-        label: t('save'),
-        onClick: () => void save(),
-        disabled: !(artist.trim() || song.trim()),
+        label: goesToSetUp ? t('selection.setUp') : t('save'),
+        onClick: () => void apply(),
+        disabled: unchanged,
         isLoading: busy,
       }}
     >
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save();
-        }}
-      >
-        <InputField
-          id={`${ids}-artist`}
-          label={t('artist')}
-          inputProps={{
-            value: artist,
-            maxLength: 100,
-            onChange: (e) => setArtist(e.target.value),
-          }}
-        />
-        <InputField
-          id={`${ids}-song`}
-          label={t('song')}
-          inputProps={{
-            value: song,
-            maxLength: 100,
-            onChange: (e) => setSong(e.target.value),
-          }}
-        />
-      </form>
+      <div role="radiogroup" className="flex flex-col gap-2">
+        {rows.map((row) => (
+          <ChoiceRow
+            key={row.value}
+            type="radio"
+            name={`${ids}-selection`}
+            checked={picked === row.value}
+            onChange={() => setPicked(row.value)}
+            title={row.title}
+            hint={row.hint}
+          />
+        ))}
+      </div>
     </SeasonDialog>
   );
 };

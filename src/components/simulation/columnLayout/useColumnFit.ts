@@ -59,6 +59,12 @@ interface ColumnFitOptions {
   enabled: boolean;
   /** Results: keep the natural height (nothing in them stretches). */
   natural: boolean;
+  /**
+   * Compact (a phone on its side): the column always takes the screen's
+   * height under the header, down to this gap above the bottom edge, and
+   * its content scrolls inside when it needs more.
+   */
+  fill?: number;
 }
 
 /**
@@ -79,13 +85,14 @@ export const useColumnFit = ({
   chromeZoom,
   enabled,
   natural,
+  fill,
 }: ColumnFitOptions): ColumnFit => {
   const [need, setNeed] = useState(0);
 
   useLayoutEffect(() => {
     const column = columnRef.current;
 
-    if (!enabled || !column) return undefined;
+    if (!enabled || !column || fill !== undefined) return undefined;
 
     const measure = () => {
       const next = natural ? column.offsetHeight : measureVotingNeed(column);
@@ -117,9 +124,21 @@ export const useColumnFit = ({
       resizeObserver.disconnect();
       mutationObserver.disconnect();
     };
-  }, [columnRef, enabled, natural]);
+  }, [columnRef, enabled, natural, fill]);
 
   if (!enabled || !boardBox) return { sticky: false };
+
+  if (fill !== undefined) {
+    return {
+      style: {
+        height: Math.max(
+          0,
+          (boardBox.viewportHeight - boardBox.top - fill) / chromeZoom,
+        ),
+      },
+      sticky: false,
+    };
+  }
 
   // Board sizes are on-screen px; the column's are its own (zoomed) px.
   const toColumn = (px: number) => px / chromeZoom;

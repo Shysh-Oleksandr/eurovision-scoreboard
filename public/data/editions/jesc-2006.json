@@ -1,0 +1,51 @@
+{
+  "series": "jesc",
+  "year": 2006,
+  "host": "RO",
+  "city": "Bucharest",
+  "arena": "Sala Polivalentă",
+  "date": "2006-12-02",
+  "entries": [
+    {"id":"2006-BE","code":"BE","artist":"Thor!","song":"Een tocht door het donker","languages":["nl"],"video":"4ftm_Oxnwxw"},
+    {"id":"2006-BY","code":"BY","artist":"Andrey Kunets","song":"Noviy den","languages":["ru"],"video":"jwMAvVQBEHU"},
+    {"id":"2006-CY","code":"CY","artist":"Louis Panagiotou & Christina Christofi","song":"Agoria koritsia","languages":["el"],"video":"HCe9fUBLNGw"},
+    {"id":"2006-ES","code":"ES","artist":"Dani Fernández","song":"Te doy mi voz","languages":["es"],"video":"d-Gj-fMJkkA"},
+    {"id":"2006-GR","code":"GR","artist":"Chloe Sofia Boleti","song":"Den peirazei","languages":["el"],"video":"Vz92Bpni5_M"},
+    {"id":"2006-HR","code":"HR","artist":"Mateo Đido","song":"Lea","languages":["hr"],"video":"pTKmyvrqaxU"},
+    {"id":"2006-MK","code":"MK","artist":"Zana Aliu","song":"Vljubena","languages":["mk"],"video":"s3M3EqSdipY"},
+    {"id":"2006-MT","code":"MT","artist":"Sophie Debattista","song":"Extra Cute","languages":["en"],"video":"Hw5Addp7h1s"},
+    {"id":"2006-NL","code":"NL","artist":"Kimberly Nieuwenhuis","song":"Goed","languages":["nl"],"video":"7vvgsc8lNRc"},
+    {"id":"2006-PT","code":"PT","artist":"Pedro Madeira","song":"Deixa","languages":["pt"],"video":"xILIDv-_6ys"},
+    {"id":"2006-RO","code":"RO","artist":"New Star Music","song":"Povestea mea","languages":["ro"],"video":"pNhpEDpXMds"},
+    {"id":"2006-RS","code":"RS","artist":"Neustrašivi učitelji stranih jezika","song":"Učimo strane jezike","languages":[],"otherLanguages":true,"video":"9ViBx27Welk"},
+    {"id":"2006-RU","code":"RU","artist":"Tolmachevy Twins","song":"Vesenniy Jazz","languages":["ru"],"video":"xQmKJlyq1Ug"},
+    {"id":"2006-SE","code":"SE","artist":"Molly Sandén","song":"Det finaste någon kan få","languages":["sv"],"video":"aN5TA6GeH_A"},
+    {"id":"2006-UA","code":"UA","artist":"Nazar Slyusarchuk","song":"Khlopchyk Rock 'n' Roll","languages":["uk"],"video":"JbrM4GotPrk"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2006-12-02",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2006-PT","running":1,"place":14,"points":22},
+        {"id":"2006-CY","running":2,"place":8,"points":58},
+        {"id":"2006-NL","running":3,"place":12,"points":44},
+        {"id":"2006-RO","running":4,"place":6,"points":80},
+        {"id":"2006-UA","running":5,"place":9,"points":58},
+        {"id":"2006-ES","running":6,"place":4,"points":90},
+        {"id":"2006-RS","running":7,"place":5,"points":81},
+        {"id":"2006-MT","running":8,"place":11,"points":48},
+        {"id":"2006-MK","running":9,"place":15,"points":14},
+        {"id":"2006-SE","running":10,"place":3,"points":116},
+        {"id":"2006-GR","running":11,"place":13,"points":35},
+        {"id":"2006-BY","running":12,"place":2,"points":129},
+        {"id":"2006-BE","running":13,"place":7,"points":71},
+        {"id":"2006-HR","running":14,"place":10,"points":50},
+        {"id":"2006-RU","running":15,"place":1,"points":154}
+      ],
+      "ballots": {}
+    }
+  ]
+}

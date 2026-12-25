@@ -249,6 +249,26 @@ export const qualifiesOnlyToGrandFinal = (
   return targetStageIds.size === 1 && targetStageIds.has(grandFinalStage.id);
 };
 
+/**
+ * The one stage a stage's qualifiers go to when it isn't Eurovision's
+ * Grand Final (`GF`): a national final's last stage has its own name
+ * ("Final"), so headings say that instead of "the Grand Final".
+ */
+export const namedFinalTarget = (
+  qualifiesTo: QualifierTarget[] | undefined,
+  eventStages: EventStage[],
+): string | null => {
+  const ids = new Set((qualifiesTo ?? []).map((t) => t.targetStageId));
+
+  if (ids.size !== 1) return null;
+
+  const [id] = [...ids];
+
+  if (id.toUpperCase() === 'GF') return null;
+
+  return eventStages.find((stage) => stage.id === id)?.name ?? null;
+};
+
 export const shouldShowQualifierTargetLabels = (
   qualifiesTo: QualifierTarget[] | undefined,
   eventStages: EventStage[],

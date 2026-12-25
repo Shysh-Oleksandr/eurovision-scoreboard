@@ -10,7 +10,6 @@ import {
 import { RankChannel, totalsForChannels } from './rankToStageVotes';
 import { ManualShareTotalsRow, StageVotes, Vote } from './types';
 import { filterVotersByChannel } from './voterChannels';
-import { predefineStageVotes } from './votesPredefinition';
 
 /*
  * Totals-based voting predefinition.
@@ -20,9 +19,8 @@ import { predefineStageVotes } from './votesPredefinition';
  * assignment: each voter hands its highest point value to the country furthest
  * below its target, and so on. This is a deterministic apportionment with no
  * local minima — unlike a random draw plus swap-repair, it hits the targets
- * tightly in a single O(voters × points × countries) pass. (For COMBINED voting
- * the untargeted jury/televote channels, needed only for save-validation, are
- * still filled by the random engine `predefineStageVotes`.)
+ * tightly in a single O(voters × points × countries) pass. (On a combined stage
+ * it sets the combined ballots directly, so the stage has no halves: ADR 0004.)
  *
  * Unlike the rank feature (which only enforces an ORDER), arbitrary target
  * magnitudes are not always achievable by a valid ballot matrix: each voter hands
@@ -52,8 +50,8 @@ interface ResolvedTargetChannels {
 
 /**
  * Resolve which engine mode a voting mode uses, which channels to keep, and which
- * channels are target-fitted. Mirrors `resolveRankTarget`: COMBINED keeps
- * jury+televote (they gate save-validation) but only fits the `combined` channel.
+ * channels are target-fitted. Mirrors `resolveRankTarget`: COMBINED fits and
+ * keeps the `combined` channel only, so the stage has no halves (ADR 0004).
  */
 export const resolveTargetChannels = (
   votingMode: StageVotingMode,
@@ -63,7 +61,7 @@ export const resolveTargetChannels = (
   if (votingMode === StageVotingMode.COMBINED) {
     return {
       engineMode: StageVotingMode.COMBINED,
-      mergeChannels: ['jury', 'televote', 'combined'],
+      mergeChannels: ['combined'],
       // The engine builds combined ballots from the jury points system.
       targetChannels: [
         {
@@ -113,7 +111,7 @@ export const resolveTargetChannels = (
 };
 
 // Only voters eligible for the channel award points (by default the "WW"
-// Rest of the World voter is televote-only), mirroring `predefineStageVotes`.
+// Rest of the World voter is televote-only), mirroring the vote engine.
 const channelVoterCount = (
   channel: RankChannel,
   votingCountries: VotingCountry[],
@@ -301,8 +299,11 @@ export interface GenerateTargetVotesArgs {
   votingMode: StageVotingMode;
   juryPointsSystem: PointsItem[];
   televotePointsSystem: PointsItem[];
-  randomnessLevel: number;
-  pointsSpread: number;
+  /** Unused: the construction is deterministic. Kept so callers can pass the stage's odds knobs. */
+  randomnessLevel?: number;
+  /** Unused, as `randomnessLevel`. */
+  pointsSpread?: number;
+  /** Unused: every voter gives each points slot to a different entry. */
   allowMultiplePointsToSameEntry?: boolean;
 }
 
@@ -338,13 +339,10 @@ export const generateVotesForTargets = ({
   votingMode,
   juryPointsSystem,
   televotePointsSystem,
-  randomnessLevel,
-  pointsSpread,
-  allowMultiplePointsToSameEntry = false,
 }: GenerateTargetVotesArgs): TargetVotesResult => {
   const codes = stageCountries.map((c) => c.code);
   const participantsCount = codes.length;
-  const { engineMode, mergeChannels, targetChannels } = resolveTargetChannels(
+  const { mergeChannels, targetChannels } = resolveTargetChannels(
     votingMode,
     juryPointsSystem,
     televotePointsSystem,
@@ -377,36 +375,7 @@ export const generateVotesForTargets = ({
     clampedByChannel[channel] = clampChannelTargets(pinned, budget);
   });
 
-  const targetChannelSet = new Set(targetChannels.map((tc) => tc.channel));
   const votes: Partial<StageVotes> = {};
-
-  // Non-target merge channels (COMBINED's jury/televote) only need to be valid
-  // and complete for save-validation, so fill them with the random engine.
-  const nonTargetMerge = mergeChannels.filter(
-    (ch) => !targetChannelSet.has(ch),
-  );
-
-  if (nonTargetMerge.length > 0) {
-    const generated = predefineStageVotes(
-      stageCountries,
-      votingCountries,
-      engineMode,
-      {},
-      randomnessLevel,
-      pointsSpread,
-      juryPointsSystem,
-      televotePointsSystem,
-      allowMultiplePointsToSameEntry,
-      null, // diaspora off: the targets are explicit user intent
-      voterChannels,
-    );
-
-    nonTargetMerge.forEach((channel) => {
-      if ((generated as any)[channel]) {
-        (votes as any)[channel] = (generated as any)[channel];
-      }
-    });
-  }
 
   // Construct each target channel so its column sums best-fit the targets.
   const achievedByChannel: Record<string, Record<string, number>> = {};

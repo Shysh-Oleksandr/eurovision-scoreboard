@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { nextUnfinishedFinal } from './seasonFacts';
+import { availableLibraryFinals, nextUnfinishedFinal } from './seasonFacts';
 import type { ContestSeason, SeasonContestSummary } from './types';
+
+import type { LineupSummary } from '@/types/lineupLibrary';
 
 /*
  * Mock 02 §5: a national final's end offers "Next: <the next unfinished
@@ -78,5 +80,35 @@ describe('nextUnfinishedFinal', () => {
     );
 
     expect(nextUnfinishedFinal(s, 'mf')).toBeUndefined();
+  });
+});
+
+describe('availableLibraryFinals', () => {
+  const lineup = (_id: string, countryCode: string) =>
+    ({ _id, countryCode } as LineupSummary);
+
+  it('offers one lineup per country that can take a national final', () => {
+    const s = season(
+      {
+        SE: nf('mf'),
+        NO: { selection: 'internal', entrySource: 'edition' },
+        PL: nf(),
+        UA: { selection: 'withdrawn', entrySource: 'made-up' },
+      },
+      [contest('mf', 'Melodifestivalen')],
+    );
+    const lineups = [
+      lineup('mf', 'SE'), // has its final already
+      lineup('mgp', 'NO'),
+      lineup('mgp-2', 'NO'), // a second show of the same country
+      lineup('pl', 'PL'), // chosen, not set up
+      lineup('vidbir', 'UA'), // withdrawn
+      lineup('dora', 'HR'), // not in the main contest
+    ];
+
+    expect(availableLibraryFinals(s, lineups).map((l) => l._id)).toEqual([
+      'mgp',
+      'pl',
+    ]);
   });
 });

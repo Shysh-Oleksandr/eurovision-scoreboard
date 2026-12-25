@@ -1,6 +1,6 @@
 # Edition history: the real results
 
-Every official Eurovision edition the app has a lineup for, as it really ended: the running order, the places, the points and every country's ballot, round by round. The app replays them as the real show (§6). They are also the base for comparing a simulation with reality, a quiz and history pages, and they check the app's ranking and the lineup files (§4).
+Every official Eurovision edition the app has a lineup for, as it really ended: the running order, the places, the points and every country's ballot, round by round. The app replays them as the real show (§6). They are also the base for comparing a simulation with reality and a quiz, and they check the app's ranking and the lineup files (§4). History (`docs/history.md`), the browsable reference of every edition since 1956, has its own files (`yarn import:editions`), held to these by its tests.
 
 ## 1. Where they come from
 
@@ -109,10 +109,11 @@ A failing lineup check means the lineup file is wrong, or the dataset is: compar
 ### What the replay holds
 
 - **Stages:** one per round, named as the app names them ("Semi-Final" for the single semi-final of 2004–2007). In Grand Final only mode, the final alone.
-- **Voting modes:** from the file, with one exception. The 2004–2008 finals were televote only, but every country still read out one 12-point ballot, so the replay runs them as `COMBINED` (`replayVotingMode`).
+- **Voting modes:** from the file, with one exception. The 2004–2008 finals were televote only, but every country still read out one 12-point ballot, so the replay runs them as `COMBINED` with every voter set to Televote (`replayVotingMode`, `isTelevoteByBallot`). Each country's real ballot is its televote half (`fromHalves`) and its whole combined ballot, so the stats call it televote. A Start after the replay draws all-televote ballots, not 50/50.
 - **Running order:** the real one for every stage. The final holds every real finalist from the start.
 - **Voters:** every country with a ballot. The final's come in the lineup's spokesperson order, a semi-final's in lineup order, and the Rest of the World last. Voter channels are stored only where they differ from the defaults, and so far none do: the Rest of the World is televote only, which is the default.
 - **Points system and odds:** the 12, 10, 8 … 1 system, which replaces a custom one as loading a contest does. The odds are the edition's.
+- **How the halves combine:** a combined round of 2009–2012 gets `combineBy: 'points'` (points added), and 2013–2015 keeps the default, ranks added (`replayCombineBy`, `docs/combined-voting.md`). The replayed ballots are the real ones either way. The method matters once a Start after the replay simulates that format.
 - **Qualifiers:** each semi-final puts through `qualifiersByRanking`: 10, or 9 in 2008 SF2 and 2009 SF1 and SF2. In those three semi-finals the jury's pick (Sweden, Finland, Croatia) came from outside the top 10, and it is already in the final. In 2008 SF1 the jury's pick, Poland, was the televote's 10th anyway.
 
 ### While a real show runs (`realShow` set)
@@ -132,6 +133,8 @@ The flag goes with:
 - A new Start from the setup. `startEvent` now resets `realShow` and `isReplayingSavedVotes` because a Start is always a new show with new votes. Before 2026-11-30, a Start after a saved contest's Replay kept `isReplayingSavedVotes` and drew no votes.
 
 After the show, the setup holds the real format: its stages, voting modes, voters and running orders. Start simulates the edition in that format, and Save saves it like any contest.
+
+**Saved, it stays marked.** A real show or what-if saved as a contest carries `setup.realShow: true`, so the backend leaves it out of the fans' numbers per edition (`contests-leaderboard-and-entry-stats.md` §2b). The scoreboard's `holdsRealShowVotes` drives it: `buildRealShowSnapshot` writes the marker into its own snapshot, so loading it sets the flag, and so does opening a saved contest that has the marker (the votes are still the real ones, though `realShow` resets). `startEvent`, `leaveEvent` and loading a contest without the marker clear it. Contests saved before 2026-12-24 have no marker. An older bundle loads a marked snapshot fine (the field is ignored) but drops the marker if it saves it again.
 
 `realShow` and `isReplayingSavedVotes` are persisted in `scoreboard-storage`, so a reload mid-show keeps the real votes for the next stage. Before, a saved contest's Replay reloaded mid-show drew new votes at the next stage.
 

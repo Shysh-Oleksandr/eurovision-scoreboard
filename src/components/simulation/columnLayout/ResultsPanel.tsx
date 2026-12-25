@@ -2,6 +2,7 @@
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   CalendarPlus,
   ChartBar,
   ChevronDown,
@@ -10,6 +11,7 @@ import {
   LayoutList,
   Share2,
   Split,
+  Layers,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useId, useState } from 'react';
@@ -27,10 +29,14 @@ import {
   useIsShowOver,
 } from '@/components/nextYear/useCanStartNextYear';
 import { useRealShowLabel } from '@/components/realShow/useRealShowLabel';
+import { useMakeItASeason } from '@/components/seasons/useMakeItASeason';
 import { useNationalFinalEnd } from '@/components/seasons/useNationalFinalEnd';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
+import { openHistory } from '@/history/navigation';
+import { historyPath } from '@/history/route';
 import { useEntrySong } from '@/hooks/useEntrySongs';
 import { useShortcut } from '@/shortcuts/registry';
+import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openNextYear } from '@/state/nextYearStore';
 import {
@@ -46,6 +52,11 @@ const FinalStatsModal = dynamic(() => import('../finalStats/FinalStatsModal'), {
 
 interface ResultsPanelProps {
   variant: 'column' | 'sheet' | 'stripe';
+  /**
+   * Column on a phone on its side: the sheet's arrangement (winner line,
+   * icon buttons) in the column's panel, scrolling when it runs long.
+   */
+  compact?: boolean;
   onShare: () => void;
   /**
    * After the final reveal (still on screen): back to the board. The main
@@ -123,6 +134,7 @@ const StageSelect = ({
  */
 const ResultsPanel = ({
   variant,
+  compact = false,
   onShare,
   onBackToScoreboard,
   trailing,
@@ -141,9 +153,15 @@ const ResultsPanel = ({
   const finalEnd = showOver && !onBackToScoreboard ? nationalFinalEnd : null;
   const isRealShow = useScoreboardStore((state) => state.realShow !== null);
   const tRealShow = useTranslations('realShow');
+  const tHistory = useTranslations('history');
   const winnerSong = useEntrySong(results.winner?.code);
   const tQuick = useTranslations('quickResult');
   const canWatchQuickResult = useCanWatchQuickResult();
+  const tSeasonMake = useTranslations('seasons.make');
+  const season = useMakeItASeason();
+  const setEventSetupModalOpen = useCountriesStore(
+    (state) => state.setEventSetupModalOpen,
+  );
   const [statsOpen, setStatsOpen] = useState(false);
   const [statsLoaded, setStatsLoaded] = useState(false);
 
@@ -336,6 +354,44 @@ const ResultsPanel = ({
     </>
   );
 
+  // The coming Eurovision, finished outside a season: its national finals
+  // can come first (seasonHints.ts). Quiet, beside Next year; the hub
+  // opens on the new season's row.
+  const offerSeason =
+    canStartNextYear &&
+    !isRealShow &&
+    season.canMake &&
+    !season.needsConnection &&
+    season.isComingEurovision;
+  const makeSeason = () =>
+    void season.make().then((made) => {
+      if (made) setEventSetupModalOpen(true);
+    });
+  const makeSeasonButton =
+    offerSeason &&
+    (variant === 'stripe' ? (
+      <Button
+        variant="surface"
+        size="md"
+        title={tSeasonMake('menuItem')}
+        aria-label={tSeasonMake('menuItem')}
+        Icon={<Layers className="size-[18px]" />}
+        disabled={season.making}
+        onClick={makeSeason}
+      />
+    ) : (
+      <Button
+        variant="surface"
+        size="lg"
+        className="w-full justify-center dp-act--quiet"
+        Icon={<Layers className="size-[18px]" />}
+        disabled={season.making}
+        onClick={makeSeason}
+      >
+        {tSeasonMake('menuItem')}
+      </Button>
+    ));
+
   // After a real final (or a what-if): the same final with some of its
   // votes left out (docs/edition-history.md §7).
   const whatIfButton =
@@ -361,6 +417,27 @@ const ResultsPanel = ({
         {tRealShow('whatIfMenuItem')}
       </Button>
     ));
+
+  // After a real final: the real results in History (docs/history.md).
+  const realShowYear = useScoreboardStore((state) => state.realShow?.year);
+  const realResultsButton = canStartNextYear &&
+    isRealShow &&
+    realShowYear !== undefined &&
+    variant !== 'stripe' && (
+      <Button
+        variant="surface"
+        size="lg"
+        className="w-full justify-center"
+        Icon={<BookOpen className="size-[18px]" />}
+        onClick={() =>
+          openHistory(
+            historyPath({ kind: 'edition', series: 'esc', year: realShowYear }),
+          )
+        }
+      >
+        {tHistory('waysIn.realResults')}
+      </Button>
+    );
 
   // After a Quick result: the same votes, given one by one.
   const watchButton =
@@ -395,7 +472,7 @@ const ResultsPanel = ({
     />
   );
 
-  if (variant === 'column') {
+  if (variant === 'column' && !compact) {
     return (
       <aside className="dp-sim-panel flex min-h-0 flex-1 flex-col overflow-hidden rounded-[16px]">
         {winner ? (
@@ -454,6 +531,7 @@ const ResultsPanel = ({
           {(continueButton || nextYearButton || seasonButtons) && (
             <div className="mt-auto flex flex-col gap-2 pt-1">
               {!continueButton && whatIfButton}
+              {!continueButton && makeSeasonButton}
               {continueButton || nextYearButton || seasonButtons}
             </div>
           )}
@@ -505,12 +583,12 @@ const ResultsPanel = ({
           </p>
         )}
         {/* The stripe keeps its height: only the sheet adds the song. */}
-        {songLine && variant === 'sheet' && (
+        {songLine && variant !== 'stripe' && (
           <p className="truncate text-[12.5px] font-semibold text-white/75">
             {songLine}
           </p>
         )}
-        {goesToLine && variant === 'sheet' && (
+        {goesToLine && variant !== 'stripe' && (
           <p className="truncate text-[12.5px] font-bold text-white">
             {goesToLine}
           </p>
@@ -530,6 +608,8 @@ const ResultsPanel = ({
         {shareButton}
         {continueButton && <div className="shrink-0">{continueButton}</div>}
         {whatIfButton}
+        {realResultsButton}
+        {makeSeasonButton}
         {nextYearButton}
         {seasonButtons}
         {viewScoreboardButton && (
@@ -541,13 +621,43 @@ const ResultsPanel = ({
     );
   }
 
-  return (
+  const sheetLayout = (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        {summary}
-        {statsButton}
-        {shareButton}
-      </div>
+      {compact ? (
+        // The narrow column: the winner's line gets the width, Stats and
+        // Share go under it with their labels.
+        <>
+          {summary}
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="surface"
+              size="lg"
+              className="justify-center"
+              Icon={<ChartBar className="size-[18px]" />}
+              onClick={() => setStatsOpen(true)}
+              shortcut="stats"
+            >
+              {t('phaseActions.viewStats')}
+            </Button>
+            <Button
+              variant="surface"
+              size="lg"
+              className="justify-center"
+              Icon={<Share2 className="size-[18px]" />}
+              onClick={onShare}
+              shortcut="share"
+            >
+              {t('header.share')}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <div className="flex items-center gap-2">
+          {summary}
+          {statsButton}
+          {shareButton}
+        </div>
+      )}
       {(stageSelect || nqToggle) && (
         <div className="grid grid-cols-2 gap-2 [&>*]:min-w-0">
           {stageSelect}
@@ -558,10 +668,20 @@ const ResultsPanel = ({
       {continueButton}
       {viewScoreboardButton}
       {whatIfButton}
+      {realResultsButton}
+      {makeSeasonButton}
       {nextYearButton}
       {seasonButtons}
       {statsModal}
     </div>
+  );
+
+  return compact ? (
+    <aside className="dp-sim-panel flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain rounded-[16px] p-3">
+      {sheetLayout}
+    </aside>
+  ) : (
+    sheetLayout
   );
 };
 

@@ -148,6 +148,7 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
       zIndex: 10000,
       visibility: 'visible',
       minWidth,
+      maxWidth: viewportWidth - VIEWPORT_MARGIN * 2,
     });
   }, [anchor, placement, minWidth]);
 
@@ -158,9 +159,14 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
 
       return;
     }
+    // Measured at the width it will show at, or a min-width applied after
+    // the measurement pushes the menu past the screen's edge.
+    if (menuRef.current && minWidth) {
+      menuRef.current.style.minWidth = `${minWidth}px`;
+    }
 
     updatePosition();
-  }, [open, updatePosition, items]);
+  }, [open, updatePosition, items, minWidth]);
 
   // Focus the first enabled item once the menu is visible.
   useEffect(() => {
@@ -182,7 +188,12 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
 
       if (!insideAnchor && !insideMenu) onClose();
     };
-    const handleScroll = () => onClose();
+    // A long menu scrolls itself (`className` with a max height): only
+    // scrolling elsewhere closes it.
+    const handleScroll = (e: Event) => {
+      if (menuRef.current?.contains(e.target as Node)) return;
+      onClose();
+    };
     const handleResize = () => onClose();
     const handleDocumentKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;

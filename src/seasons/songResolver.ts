@@ -72,6 +72,32 @@ export function seasonEntryFor({
 }
 
 /**
+ * The real song an internal selection can go back to after the fan picked
+ * a made-up one or typed their own: the year's official entry, else the
+ * edition's. None when the country already sends it, or has no real song.
+ */
+export function restorableRealSong({
+  stored,
+  official,
+  edition,
+}: {
+  stored?: SeasonCountry;
+  official?: EntrySong;
+  edition?: EntrySong;
+}): { song: EntrySong; source: 'official' | 'edition' } | undefined {
+  if (!stored || stored.selection !== 'internal') return undefined;
+  if (stored.entrySource !== 'made-up' && stored.entrySource !== 'season')
+    return undefined;
+  const real = hasSong(official)
+    ? { song: official, source: 'official' as const }
+    : hasSong(edition)
+    ? { song: edition, source: 'edition' as const }
+    : undefined;
+
+  return real && !sameSong(stored.entry, real.song) ? real : undefined;
+}
+
+/**
  * The main contest's own songs (`contestSongs`, docs/entry-songs.md): each
  * country's entry, except what the edition already sings and withdrawn
  * countries (no longer in the lineup).

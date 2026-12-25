@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { mainContestSongs, seasonEntryFor } from './songResolver';
+import {
+  mainContestSongs,
+  restorableRealSong,
+  seasonEntryFor,
+} from './songResolver';
 
 /*
  * Spec §2, a country's song: the season's own choice → the year's official
@@ -125,5 +129,70 @@ describe('mainContestSongs', () => {
         { SE: loreen },
       ),
     ).toEqual({ NO: madeUp });
+  });
+});
+
+describe('restorableRealSong', () => {
+  const official = { artist: 'Official', song: 'Real' };
+  const edition = { artist: 'Edition', song: 'Lineup' };
+  const mine = { artist: 'Mine', song: 'Typed' };
+
+  it('offers the official entry back over a made-up or typed song', () => {
+    for (const entrySource of ['made-up', 'season'] as const) {
+      expect(
+        restorableRealSong({
+          stored: { selection: 'internal', entry: mine, entrySource },
+          official,
+          edition,
+        }),
+      ).toEqual({ song: official, source: 'official' });
+    }
+  });
+
+  it('falls back to the edition’s song', () => {
+    expect(
+      restorableRealSong({
+        stored: { selection: 'internal', entry: mine, entrySource: 'season' },
+        edition,
+      }),
+    ).toEqual({ song: edition, source: 'edition' });
+  });
+
+  it('offers nothing when it already sends it, has no real song, or isn’t an internal selection', () => {
+    expect(
+      restorableRealSong({
+        stored: {
+          selection: 'internal',
+          entry: official,
+          entrySource: 'season',
+        },
+        official,
+      }),
+    ).toBeUndefined();
+    expect(
+      restorableRealSong({
+        stored: { selection: 'internal', entry: mine, entrySource: 'made-up' },
+      }),
+    ).toBeUndefined();
+    expect(
+      restorableRealSong({
+        stored: {
+          selection: 'internal',
+          entry: edition,
+          entrySource: 'edition',
+        },
+        official,
+      }),
+    ).toBeUndefined();
+    expect(
+      restorableRealSong({
+        stored: {
+          selection: 'national-final',
+          entry: mine,
+          entrySource: 'season',
+        },
+        official,
+      }),
+    ).toBeUndefined();
   });
 });

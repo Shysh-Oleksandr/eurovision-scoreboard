@@ -1,0 +1,53 @@
+{
+  "series": "jesc",
+  "year": 2005,
+  "host": "BE",
+  "city": "Hasselt",
+  "arena": "Ethias Arena",
+  "date": "2005-11-26",
+  "entries": [
+    {"id":"2005-BE","code":"BE","artist":"Lindsay","song":"Mes rêves","languages":["fr"],"video":"G1Znif6pJzc"},
+    {"id":"2005-BY","code":"BY","artist":"Ksenia Sitnik","song":"My vmeste","languages":["ru"],"video":"Z9Mg16nupxo"},
+    {"id":"2005-CS","code":"CS","artist":"Filip Vučić","song":"Ljubav pa fudbal","languages":["sh"],"video":"RATYzuOnFOk"},
+    {"id":"2005-DK","code":"DK","artist":"Nicolai","song":"Shake Shake Shake","languages":["da","en"],"video":"IHlkrmy9DHw"},
+    {"id":"2005-ES","code":"ES","artist":"Antonio José","song":"Te traigo flores","languages":["es"],"video":"T9xaODN4CIw"},
+    {"id":"2005-GB","code":"GB","artist":"Joni Fuller","song":"How Does It Feel?","languages":["en"],"video":"WRGjrpU3X58"},
+    {"id":"2005-GR","code":"GR","artist":"Alexandros & Kalli","song":"Tora einai i seira mas","languages":["el"],"video":"MAD-PU5EAjI"},
+    {"id":"2005-HR","code":"HR","artist":"Lorena Jelusić","song":"Rock Baby","languages":["hr"],"video":"5lbDeCMv9yg"},
+    {"id":"2005-LV","code":"LV","artist":"Kids4Rock","song":"Es esmu maza jauka meitene","languages":["lv"],"video":"QPOWQi20Z4g"},
+    {"id":"2005-MK","code":"MK","artist":"Denis Dimoski","song":"Rodendeski baknež","languages":["mk"],"video":"tqAXY72Q_PI"},
+    {"id":"2005-MT","code":"MT","artist":"Thea and Friends","song":"Make It Right!","languages":["en"],"video":"GRbdYfbCV8g"},
+    {"id":"2005-NL","code":"NL","artist":"Tess","song":"Stupid","languages":["nl"],"video":"D9M2Jr627L4"},
+    {"id":"2005-NO","code":"NO","artist":"Malin","song":"Sommer og skolefri","languages":["no"],"video":"F31exPFdNzc"},
+    {"id":"2005-RO","code":"RO","artist":"Alina Eremia","song":"Țurai!","languages":["ro"],"video":"EgrgYSN5scI"},
+    {"id":"2005-RU","code":"RU","artist":"Vladislav Krutskikh","song":"Doroga k solntsu","languages":["ru"],"video":"5_Q5m2Tg1VI"},
+    {"id":"2005-SE","code":"SE","artist":"M+","song":"Gränslös kärlek","languages":["sv"],"video":"8vQrWyYuhyc"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2005-11-26",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2005-GR","running":1,"place":6,"points":88},
+        {"id":"2005-DK","running":2,"place":4,"points":121},
+        {"id":"2005-HR","running":3,"place":12,"points":36},
+        {"id":"2005-RO","running":4,"place":5,"points":89},
+        {"id":"2005-GB","running":5,"place":14,"points":28},
+        {"id":"2005-SE","running":6,"place":15,"points":22},
+        {"id":"2005-RU","running":7,"place":9,"points":66},
+        {"id":"2005-MK","running":8,"place":8,"points":68},
+        {"id":"2005-NL","running":9,"place":7,"points":82},
+        {"id":"2005-CS","running":10,"place":13,"points":29},
+        {"id":"2005-LV","running":11,"place":11,"points":50},
+        {"id":"2005-BE","running":12,"place":10,"points":63},
+        {"id":"2005-MT","running":13,"place":16,"points":18},
+        {"id":"2005-NO","running":14,"place":3,"points":123},
+        {"id":"2005-ES","running":15,"place":2,"points":146},
+        {"id":"2005-BY","running":16,"place":1,"points":149}
+      ],
+      "ballots": {}
+    }
+  ]
+}

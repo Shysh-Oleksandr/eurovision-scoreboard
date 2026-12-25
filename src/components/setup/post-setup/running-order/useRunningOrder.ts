@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { orderByRealRunningOrder } from './realRunningOrder';
 
@@ -13,6 +13,73 @@ type UseRunningOrderParams = {
   savedRunningOrder?: string[];
   /** Allocation-draw halves: size of the first half, if the stage has halves. */
   savedFirstHalfSize?: number;
+  /** Withdrawn entry → the one that took its place (docs/withdrawals.md). */
+  replacements?: Record<string, string>;
+};
+
+/**
+ * The draft order after the stage's entries changed while the setup is open
+ * (an entry withdrawn): the order the user made stays, a replacement takes
+ * the slot of the entry it replaced, an entry gone without one closes its
+ * gap (and its half shrinks), anything else new goes last by name.
+ */
+const sameCodes = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((c, i) => c === b[i]);
+
+export const reconcileRunningOrder = (
+  prevCodes: string[],
+  prevFirstHalfSize: number | null,
+  countries: { code: string; name: string }[],
+  replacements: Record<string, string> = {},
+): { codes: string[]; firstHalfSize: number | null } => {
+  const current = new Set(countries.map((c) => c.code));
+  const codes: string[] = [];
+  let firstHalfSize = prevFirstHalfSize;
+
+  prevCodes.forEach((code, index) => {
+    if (current.has(code)) {
+      if (!codes.includes(code)) codes.push(code);
+
+      return;
+    }
+
+    const replacement = replacements[code];
+
+    if (
+      replacement &&
+      current.has(replacement) &&
+      !prevCodes.includes(replacement) &&
+      !codes.includes(replacement)
+    ) {
+      codes.push(replacement);
+
+      return;
+    }
+
+    if (
+      firstHalfSize !== null &&
+      prevFirstHalfSize !== null &&
+      index < prevFirstHalfSize
+    ) {
+      firstHalfSize -= 1;
+    }
+  });
+
+  const nameOf = (code: string) =>
+    countries.find((c) => c.code === code)?.name ?? code;
+  const rest = countries
+    .map((c) => c.code)
+    .filter((code) => !codes.includes(code))
+    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  const all = [...codes, ...rest];
+
+  return {
+    codes: all,
+    firstHalfSize:
+      firstHalfSize === null
+        ? null
+        : Math.max(0, Math.min(firstHalfSize, all.length)),
+  };
 };
 
 export const useRunningOrder = ({
@@ -21,6 +88,7 @@ export const useRunningOrder = ({
   stageCountries,
   savedRunningOrder,
   savedFirstHalfSize,
+  replacements,
 }: UseRunningOrderParams) => {
   const initialOrderedCodes = useMemo(() => {
     const baseOrder =
@@ -63,20 +131,62 @@ export const useRunningOrder = ({
     initialFirstHalfSize,
   );
 
-  useEffect(() => {
-    if (!isOpen) return;
+  // The draft as it stands, for the reconcile below.
+  const draftRef = useRef({ orderedCodes, firstHalfSize });
 
-    setOrderedCodes((prev) => {
-      if (
-        prev.length === initialOrderedCodes.length &&
-        prev.every((c, i) => c === initialOrderedCodes[i])
-      ) {
-        return prev;
+  draftRef.current = { orderedCodes, firstHalfSize };
+
+  const replacementsRef = useRef(replacements);
+
+  replacementsRef.current = replacements;
+
+  // The stage this open started from: another open (or stage) starts afresh.
+  const openedStageRef = useRef<string | null>(null);
+  // The order the draft last started from: a draft still equal to it is
+  // untouched, and simply follows a new one.
+  const lastInitialRef = useRef<string[]>(initialOrderedCodes);
+
+  useEffect(() => {
+    if (!isOpen) {
+      openedStageRef.current = null;
+
+      return;
+    }
+
+    const untouched = sameCodes(
+      draftRef.current.orderedCodes,
+      lastInitialRef.current,
+    );
+
+    lastInitialRef.current = initialOrderedCodes;
+
+    if (openedStageRef.current === stageId && !untouched) {
+      // Same open, the line-up changed (an entry withdrawn) after the user
+      // reordered: keep their order.
+      const next = reconcileRunningOrder(
+        draftRef.current.orderedCodes,
+        draftRef.current.firstHalfSize,
+        stageCountries,
+        replacementsRef.current,
+      );
+      const prev = draftRef.current.orderedCodes;
+
+      if (!sameCodes(next.codes, prev)) {
+        setOrderedCodes(next.codes);
+        setFirstHalfSize(next.firstHalfSize);
       }
 
-      return initialOrderedCodes;
-    });
+      return;
+    }
+
+    openedStageRef.current = stageId;
+
+    setOrderedCodes((prev) =>
+      sameCodes(prev, initialOrderedCodes) ? prev : initialOrderedCodes,
+    );
     setFirstHalfSize(initialFirstHalfSize);
+    // stageCountries is read only through initialOrderedCodes' changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, stageId, initialOrderedCodes, initialFirstHalfSize]);
 
   const orderedCountries = useMemo(() => {

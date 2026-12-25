@@ -53,6 +53,10 @@ export const TYPE_ICONS: Record<ElementType, React.ReactNode> = {
   branding: <Mic className="size-[14px]" />,
   draw: <Dices className="size-[14px]" />,
   participants: <Users className="size-[14px]" />,
+  // History's share images only; the editor never adds them.
+  yearStrip: <Rows3 className="size-[14px]" />,
+  meetings: <Rows3 className="size-[14px]" />,
+  recordList: <Rows3 className="size-[14px]" />,
   stack: <Group className="size-[14px]" />,
 };
 

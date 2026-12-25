@@ -18,12 +18,12 @@ import { Columns2Icon } from '@/assets/icons/Columns2Icon';
 import { PauseIcon } from '@/assets/icons/PauseIcon';
 import { PlayIcon } from '@/assets/icons/PlayIcon';
 import { Rows2Icon } from '@/assets/icons/Rows2Icon';
-import { StageId } from '@/models';
 import {
   PresentationPointsGrouping,
   ScoreboardMobileLayout,
   useGeneralStore,
 } from '@/state/generalStore';
+import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { useQualifiedCountriesPanelGlowStyle } from '@/theme/useQualifiedCountriesPanelGlowStyle';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
@@ -62,17 +62,6 @@ const PresentationPanel = (): JSX.Element | null => {
 
   // The panel only renders from these stage facts; subscribing to them keeps
   // the memoized panel out of per-award commits.
-  const { stageId, stageIsJuryVoting } = useScoreboardStore(
-    useShallow((state) => {
-      const stage = state.getCurrentStage();
-
-      return {
-        stageId: stage?.id,
-        stageIsJuryVoting: stage?.isJuryVoting,
-      };
-    }),
-  );
-
   const {
     presentationSettings,
     isPickQualifiersMode,
@@ -87,6 +76,19 @@ const PresentationPanel = (): JSX.Element | null => {
     })),
   );
 
+  const { isPickingQualifiers, stageIsJuryVoting } = useScoreboardStore(
+    useShallow((state) => {
+      const stage = state.getCurrentStage();
+
+      return {
+        isPickingQualifiers: resolveStagePickQualifiers(stage, {
+          isPickQualifiersMode,
+        }),
+        stageIsJuryVoting: stage?.isJuryVoting,
+      };
+    }),
+  );
+
   const {
     isPresenting,
     pauseAfterAnimatedPoints,
@@ -99,9 +101,7 @@ const PresentationPanel = (): JSX.Element | null => {
       ? PresentationPointsGrouping.GROUPED
       : PresentationPointsGrouping.INDIVIDUAL;
 
-  const isNotQualifierModeStage =
-    !isPickQualifiersMode ||
-    stageId?.toUpperCase() === StageId.GF.toUpperCase();
+  const isNotQualifierModeStage = !isPickingQualifiers;
 
   const withPointsGrouping = stageIsJuryVoting && isNotQualifierModeStage;
 

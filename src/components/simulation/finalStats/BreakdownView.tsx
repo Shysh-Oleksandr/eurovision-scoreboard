@@ -97,7 +97,7 @@ const BreakdownView = ({
     [stage, votes],
   );
 
-  const hasSplit = stageHasSplit(stage);
+  const hasSplit = stageHasSplit(stage, votes);
   const isSummedTotal =
     voteType === 'Total' &&
     stage.votingMode === StageVotingMode.JURY_AND_TELEVOTE;

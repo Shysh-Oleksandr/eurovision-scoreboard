@@ -13,6 +13,7 @@ import PickerMark from './PickerMark';
 
 import { PinIcon } from '@/assets/icons/PinIcon';
 import SegmentedTabs from '@/components/common/SegmentedTabs';
+import { QueryNotice } from '@/components/offline/OfflineNotice';
 import { CONTEST_TYPE_TAB_NAMES } from '@/data/contestTypes';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 
@@ -85,6 +86,8 @@ type PickerBodyProps = {
   value: string;
   query: string;
   results: PickerItem[];
+  /** More results may still come: don't say nothing matches yet. */
+  resultsLoading?: boolean;
   latest: PickerItem[];
   tabs: PickerTab[];
   tab?: PickerTab;
@@ -111,6 +114,7 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
       value,
       query,
       results,
+      resultsLoading = false,
       latest,
       tabs,
       tab,
@@ -206,6 +210,12 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
                 ),
               )}
             </div>
+          ) : resultsLoading ? (
+            <QueryNotice
+              view="loading"
+              onRetry={() => undefined}
+              className="py-8"
+            />
           ) : (
             <p className="px-2.5 py-5 text-[14px] leading-normal text-white/70">
               {t('setup.eventSetupModal.picker.noResults', {
@@ -347,7 +357,7 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
                   onKeyDown={(e) => moveFocus(e, 1)}
                   className="dp-pick-options flex flex-col gap-0.5"
                 >
-                  {tabItems.map((item) => row(item, tabEntry))}
+                  {tabItems.map((item) => row(item, tabEntry, item.caption))}
                 </div>
               ) : (
                 <div

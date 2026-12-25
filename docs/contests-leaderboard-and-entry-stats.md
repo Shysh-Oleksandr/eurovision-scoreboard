@@ -80,7 +80,7 @@ Constants in `douze-points-backend/src/contests/leaderboard.constants.ts`:
 
 **Reads** (`getPublicLeaderboard`): load snapshot; if missing or stale, recompute and upsert, then return.
 
-**Cron** (`@Cron` every 6 hours, `CronExpression.EVERY_6_HOURS`): **single pass** over all completed contests — updates **global** and **only hot-window years**. **Cold years** (e.g. 1978) are **not** updated by cron; they refresh only when a read finds them missing/stale (24h rule).
+**Cron** (`@Cron` every 10 hours, `CronExpression.EVERY_10_HOURS`): **single pass** over all completed contests — updates **global** and **only hot-window years**. **Cold years** (e.g. 1978) are **not** updated by cron; they refresh only when a read finds them missing/stale (24h rule).
 
 ### 1.7 HTTP API
 
@@ -144,6 +144,19 @@ Strings: `widgets.contests.entryStats` in locale files.
 
 ---
 
+## 2b. Fans' numbers per edition (Fans vs reality)
+
+How each entry of an official edition does in the fans' contests built from that edition's lineup (History spec v2 §7, `.scratch/history/spec-v2.md`). Backend only so far; the History pages read it.
+
+- **Which edition a contest was built from:** `Contest.baseYear` + `Contest.contestType` (`esc` when the snapshot leaves `setup.contestType` out, else `jesc` / `asia`; the legacy `isJuniorContest` reads as `jesc`), filled by `extractContestStats` from `snapshot.setup.baseYear` / `setup.contestType` (`contest-edition.ts`, shared with Your year's `year-facts.ts`). Not `Contest.year`: users edit it and Next year chains move it. Unset without a usable base year. Indexed `{ contestType: 1, baseYear: 1 }`. Stats version 4; older contests get them from `npm run backfill:contest-stats -- --apply` (the report counts `withEdition` and `realShow`).
+- **Saved real shows:** a contest saved from Replay the real show or What if… carries `setup.realShow: true` (frontend `holdsRealShowVotes`, `edition-history.md` §6), copied to `Contest.realShow`. Older saves can't be told apart. A re-save that drops the marker or the edition `$unset`s the field (`editionUnset`).
+- **What counts:** a winner, not a national final, `realShow` not true, public and private alike (`editionContestFilter`). Counted by country code; `custom-*` codes are ignored.
+- **Per code:** `contests` (in the lineup or on a board), `finals`, `avgFinalPlace` (rank = index in `gfResults` + 1, 2 decimals, null without finals), `semiFinals` and `qualified` (`semiQualifications()`), `wins` (`Contest.winner`). Rows come best average place first, codes without a final last (`EditionEntryStatsAggregator`, sorted in code: Atlas Flex can't spill a sort to disk). Contests are streamed with a cursor from the stored stats; no snapshot is decoded.
+- **Storage:** `edition_entry_stats`, one document per `(contestType, baseYear)` (unique index). A sibling of `leaderboard_snapshots`, whose unique `{ scope, year }` index can't hold two series of one year. Recomputed when a read finds it stale (6 h for the current year, the year before and later; 24 h for older editions) and daily at 04:00 for every series, the year before to the year after (`EditionStatsService.recomputeRecentEditions`). Concurrent stale reads share one recompute.
+- **HTTP:** `GET /contests/editions/:type/:year/entry-stats`, no guard, `Cache-Control: public, max-age=300`. Response `{ type, year, computedAt, contestCount, entries: [{ code, contests, finals, avgFinalPlace, semiFinals, qualified, wins }] }`. 400 `Invalid edition` for a type other than `esc` / `jesc` / `asia` or a year that isn't four digits from 1956 to the current year + 2; an edition without contests returns `entries: []`. The 20-contest threshold (spec §7.1) is the frontend's to apply.
+
+---
+
 ## 3. Shared algorithm detail (GF rank)
 
 For both systems, GF rank is the position in the stored `gfResults`, which `extractContestStats` writes in the scoreboard's order:
@@ -177,6 +190,7 @@ Semi-final ranks use the same order without step 2. Contests whose stats predate
 | Hot/cold constants | `douze-points-backend/src/contests/leaderboard.constants.ts` |
 | Snapshot schema | `douze-points-backend/src/contests/schemas/leaderboard-snapshot.schema.ts` |
 | Public route | `douze-points-backend/src/contests/contests.controller.ts` (`GET leaderboard/public`) |
+| Fans' numbers per edition | `douze-points-backend/src/contests/edition-stats.service.ts` → `edition-entry-stats.ts`; edition fields `contest-edition.ts`; schema `schemas/edition-entry-stats.schema.ts` |
 | Entry stats | `douze-points-backend/src/contests/contests.service.ts` (`getMyEntryStats`, `computeEntryStats`) → `entry-stats.ts` (`aggregateEntryStats`) |
 | Public leaderboard UI | `eurovision-scoreboard/src/components/setup/widgets-section/contests/GlobalLeaderboardModal.tsx` |
 | Entry stats UI | `eurovision-scoreboard/src/components/setup/widgets-section/contests/CountryStatsModal.tsx`, `EntryResultsChart.tsx` |

@@ -110,3 +110,23 @@ describe('picked short codes', () => {
     ).toEqual({ 'custom-1': 'FLO' });
   });
 });
+
+describe('short codes for jurors', () => {
+  it('codes jurors by their initials, unique among them, beside countries', () => {
+    const codes = getShortCodes([
+      { code: 'SE', name: 'Sweden' },
+      { code: 'juror-1', name: 'Juror 1' },
+      { code: 'juror-2', name: 'Ana Sánchez' },
+      { code: 'juror-3', name: 'Andrew Smith' },
+      { code: 'juror-4', name: 'Zagreb jury' },
+    ]);
+
+    expect(codes).toEqual({
+      SE: 'SWE',
+      'juror-1': 'J1',
+      'juror-2': 'AS',
+      'juror-3': 'AS2',
+      'juror-4': 'ZJ',
+    });
+  });
+});

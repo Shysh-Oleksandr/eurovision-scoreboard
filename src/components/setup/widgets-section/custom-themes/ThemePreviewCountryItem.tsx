@@ -1,7 +1,9 @@
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 
-import ThemePreviewCountryItemCompact from './ThemePreviewCountryItemCompact';
+import ThemePreviewCountryItemCompact, {
+  type PreviewRow,
+} from './ThemePreviewCountryItemCompact';
 
 import { RestartIcon } from '@/assets/icons/RestartIcon';
 import { SparklesIcon } from '@/assets/icons/SparklesIcon';
@@ -32,6 +34,8 @@ type ThemePreviewCountryItemProps = {
   douzeOptions?: DouzeOptions | null;
   /** Gives the row a 12 whenever it changes (not on mount): the animation's options were changed. */
   replayDouzeKey?: number;
+  /** A special row to show (first place, the voting country). */
+  previewRow?: PreviewRow | null;
 };
 
 const ThemePreviewCountryItem: React.FC<ThemePreviewCountryItemProps> = ({
@@ -51,6 +55,7 @@ const ThemePreviewCountryItem: React.FC<ThemePreviewCountryItemProps> = ({
   douzePointsAnimationMode = 'heartsGrid',
   douzeOptions,
   replayDouzeKey,
+  previewRow = null,
 }) => {
   const t = useTranslations('widgets.themes');
 
@@ -129,6 +134,7 @@ const ThemePreviewCountryItem: React.FC<ThemePreviewCountryItemProps> = ({
         roundedCountryContainer={roundedCountryContainer}
         douzePointsAnimationMode={douzePointsAnimationMode}
         douzeOptions={douzeOptions}
+        previewRow={previewRow}
       />
 
       {/* Actions */}

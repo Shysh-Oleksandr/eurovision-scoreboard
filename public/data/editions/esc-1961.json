@@ -1,0 +1,72 @@
+{
+  "series": "esc",
+  "year": 1961,
+  "host": "FR",
+  "city": "Cannes",
+  "arena": "Palais des Festivals",
+  "date": "1961-03-18",
+  "entries": [
+    {"id":"1961-AT","code":"AT","artist":"Jimmy Makulis","song":"Sehnsucht","languages":["de"],"video":"GYYr9pLQNOQ"},
+    {"id":"1961-BE","code":"BE","artist":"Bob Benny","song":"September, gouden roos","languages":["nl"],"video":"lwEBgI8-KLs"},
+    {"id":"1961-CH","code":"CH","artist":"Franca di Rienzo","song":"Nous aurons demain","languages":["fr"],"video":"03-NjbYQz14"},
+    {"id":"1961-DE","code":"DE","artist":"Lale Andersen","song":"Einmal sehen wir uns wieder","languages":["de","fr"],"video":"FGAfCD0mzVc"},
+    {"id":"1961-DK","code":"DK","artist":"Dario Campeotto","song":"Angelique","languages":["da"],"video":"OdhVPUcimAM"},
+    {"id":"1961-ES","code":"ES","artist":"Conchita Bautista","song":"Estando contigo","languages":["es"],"video":"FAvnLCTvIwo"},
+    {"id":"1961-FI","code":"FI","artist":"Laila Kinnunen","song":"Valoa ikkunassa","languages":["fi"],"video":"xMu44znU-8A"},
+    {"id":"1961-FR","code":"FR","artist":"Jean-Paul Mauric","song":"Printemps, avril carillonne","languages":["fr"],"video":"Ci-6Sl2jO_4"},
+    {"id":"1961-GB","code":"GB","artist":"The Allisons","song":"Are You Sure?","languages":["en"],"video":"K1tw0zLcVEQ"},
+    {"id":"1961-IT","code":"IT","artist":"Betty Curtis","song":"Al di là","languages":["it"],"video":"yUt5XlrAAY4"},
+    {"id":"1961-LU","code":"LU","artist":"Jean-Claude Pascal","song":"Nous les amoureux","languages":["fr"],"video":"W7jR8W2PNYk"},
+    {"id":"1961-MC","code":"MC","artist":"Colette Deréal","song":"Allons, allons les enfants","languages":["fr"],"video":"mg1ydx9FCyA"},
+    {"id":"1961-NL","code":"NL","artist":"Greetje Kauffeld","song":"Wat een dag","languages":["nl"],"video":"eBnIF9gQxkg"},
+    {"id":"1961-NO","code":"NO","artist":"Nora Brockstedt","song":"Sommer i Palma","languages":["no"],"video":"5i_BCD46-fo"},
+    {"id":"1961-SE","code":"SE","artist":"Lill-Babs","song":"April, april","languages":["sv"],"video":"JzldSvZG6cc"},
+    {"id":"1961-YU","code":"YU","artist":"Ljiljana Petrović","song":"Neke davne zvezde","languages":["sr"],"video":"0F7t2NFx8Ew"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1961-03-18",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1961-ES","running":1,"place":9,"points":8},
+        {"id":"1961-MC","running":2,"place":10,"points":6},
+        {"id":"1961-AT","running":3,"place":15,"points":1},
+        {"id":"1961-FI","running":4,"place":10,"points":6},
+        {"id":"1961-YU","running":5,"place":8,"points":9},
+        {"id":"1961-NL","running":6,"place":10,"points":6},
+        {"id":"1961-SE","running":7,"place":14,"points":2},
+        {"id":"1961-DE","running":8,"place":13,"points":3},
+        {"id":"1961-FR","running":9,"place":4,"points":13},
+        {"id":"1961-CH","running":10,"place":3,"points":16},
+        {"id":"1961-BE","running":11,"place":15,"points":1},
+        {"id":"1961-NO","running":12,"place":7,"points":10},
+        {"id":"1961-DK","running":13,"place":5,"points":12},
+        {"id":"1961-LU","running":14,"place":1,"points":31},
+        {"id":"1961-GB","running":15,"place":2,"points":24},
+        {"id":"1961-IT","running":16,"place":5,"points":12}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"LU":4,"YU":3,"CH":2,"DE":1},
+          "BE": {"NO":5,"IT":4,"GB":1},
+          "CH": {"GB":7,"LU":1,"MC":1,"YU":1},
+          "DE": {"LU":5,"FR":4,"NL":1},
+          "DK": {"IT":4,"DE":1,"FI":1,"GB":1,"LU":1,"NO":1,"YU":1},
+          "ES": {"GB":3,"FR":2,"LU":2,"CH":1,"MC":1,"NO":1},
+          "FI": {"LU":3,"MC":3,"NO":2,"DK":1,"FR":1},
+          "FR": {"ES":2,"SE":2,"YU":2,"FI":1,"IT":1,"LU":1,"NL":1},
+          "GB": {"CH":2,"FI":2,"FR":2,"AT":1,"ES":1,"MC":1,"YU":1},
+          "IT": {"LU":3,"CH":2,"FI":2,"NL":2,"GB":1},
+          "LU": {"GB":8,"BE":1,"FR":1},
+          "MC": {"LU":4,"CH":2,"FR":2,"ES":1,"IT":1},
+          "NL": {"GB":3,"CH":2,"DK":1,"ES":1,"IT":1,"LU":1,"YU":1},
+          "NO": {"DK":8,"ES":2},
+          "SE": {"CH":4,"DK":2,"DE":1,"ES":1,"FR":1,"LU":1},
+          "YU": {"LU":5,"NL":2,"CH":1,"IT":1,"NO":1}
+        }
+      }
+    }
+  ]
+}

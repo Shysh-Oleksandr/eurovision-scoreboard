@@ -4,7 +4,12 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import BottomSheet from './BottomSheet';
-import { AtRandomGroup, PresentationOptions, Segmented } from './controls';
+import {
+  AtRandomGroup,
+  JuryTogetherButton,
+  PresentationOptions,
+  Segmented,
+} from './controls';
 import CrossfadeFlag from './CrossfadeFlag';
 import ResultsPanel from './ResultsPanel';
 import { PhoneBoardColumns, useSimViewStore } from './simViewStore';
@@ -13,7 +18,11 @@ import { useQuickRandomAction } from './useRandomActions';
 import { useRoundProgress } from './useRoundProgress';
 import { useShownVoter } from './useShownVoter';
 import { useVoterInfo, VoterInfo } from './useVoterInfo';
-import { useOrdinalCaption } from './VoterWindow';
+import {
+  JuryMarks,
+  useJuryTogetherLine,
+  useOrdinalCaption,
+} from './VoterWindow';
 import { ThemePointsStrip, VotingHint } from './VotingColumn';
 
 import Button from '@/components/common/Button';
@@ -31,6 +40,33 @@ export const VoterLine = ({
   // The jury that gave the 12 stays up until it's done (useShownVoter).
   const voter = useShownVoter(realVoter);
   const ordinal = useOrdinalCaption(voter);
+  const jury = useJuryTogetherLine(realVoter);
+
+  // "All at once": the jury as one voter (docs/jurors.md).
+  if (jury) {
+    return (
+      <div className="flex items-center gap-3">
+        <span className="relative h-[31px] w-[46px] shrink-0 overflow-hidden rounded-[5px] ring-1 ring-white/20">
+          {jury.single ? (
+            <CrossfadeFlag country={jury.single} />
+          ) : (
+            <JuryMarks voters={realVoter.juryVoters} />
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[16px] font-extrabold uppercase leading-tight tracking-[-0.01em] text-white">
+            {jury.title}
+          </p>
+          {jury.caption && (
+            <p className="truncate text-[12.5px] font-semibold text-white/75">
+              {jury.caption}
+            </p>
+          )}
+        </div>
+        {trailing}
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center gap-3">
@@ -177,7 +213,15 @@ const VotingSheet = ({
             />
           }
         />
-        {voter.phase === 'jury' && <ThemePointsStrip />}
+        {voter.phase === 'jury' && !voter.together && <ThemePointsStrip />}
+      </div>
+    );
+  } else if (voter.together) {
+    // All at once: the jury's one button, no Random beside it.
+    peek = (
+      <div className="flex flex-col gap-3">
+        <VoterLine voter={voter} />
+        <JuryTogetherButton className="w-full" />
       </div>
     );
   } else {
@@ -214,8 +258,9 @@ const VotingSheet = ({
         </div>
       ) : (
         // Any scope closes the sheet, so the board shows what it did (and
-        // the peek's Random now repeats a jury scope).
-        <AtRandomGroup voter={voter} onRun={close} />
+        // the peek's Random now repeats a jury scope). All at once has
+        // nothing to randomise but the whole jury, already in the peek.
+        !voter.together && <AtRandomGroup voter={voter} onRun={close} />
       )}
       <div className="h-px bg-hair" />
       <BoardColumnsSetting />

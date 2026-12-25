@@ -2243,10 +2243,9 @@ button.gfx-chip:hover {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin-left: -4px;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--ink-55);
   width: fit-content;
 }
@@ -2414,6 +2413,354 @@ button.gfx-chip:hover {
   padding: 8px 10px;
 }
 
+/* ---------------- The design page (the sheet, 2026-12) ---------------- */
+
+/*
+ * One column on phones and narrow sheets: the picture, the post, the form,
+ * the result, More by. From 760px of sheet the picture and the result take
+ * the left column and the post, the form and More by a 320px column beside
+ * it. The two wrappers dissolve (display: contents) so `order` can
+ * interleave their children in the single column.
+ */
+.gfx-tsheet {
+  container-type: inline-size;
+}
+
+.gfx-tsheet-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.gfx-tsheet-main,
+.gfx-tsheet-side {
+  display: contents;
+}
+
+.gfx-tsheet-main > .gfx-note {
+  order: 0;
+}
+
+.gfx-tsheet-sec--pv {
+  order: 1;
+}
+
+.gfx-tsheet-side > .gfx-post,
+.gfx-tsheet-post {
+  order: 2;
+}
+
+.gfx-tsheet-fields {
+  order: 3;
+}
+
+.gfx-tsheet-res {
+  order: 4;
+}
+
+.gfx-tsheet-more {
+  order: 5;
+}
+
+.gfx-tsheet-res:empty,
+.gfx-tsheet-more:empty {
+  display: none;
+}
+
+@container (width >= 760px) {
+  .gfx-tsheet-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 24px;
+  }
+
+  .gfx-tsheet-main,
+  .gfx-tsheet-side {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .gfx-tsheet-sec--pv,
+  .gfx-tsheet-sec--pv .gfx-pv-box {
+    flex: none;
+  }
+
+  /* The picture's own shape, up to a tall box: no bands of empty stage. */
+  .gfx-tsheet-sec--pv .gfx-pv-box {
+    height: auto;
+    aspect-ratio: var(--pv-ar, 4 / 3);
+    max-height: min(64vh, 600px);
+  }
+}
+
+/* In the narrow column the form's note goes under its title. */
+.gfx-tsheet-fields .gfx-sec-title > span {
+  flex-basis: 100%;
+}
+
+@container (width < 760px) {
+  .gfx-tsheet-fields .gfx-sec-title > span {
+    flex-basis: auto;
+  }
+}
+
+/* The post: who made it, when, what it is, then the reactions. */
+.gfx-post {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gfx-post-by {
+  margin: -4px -4px -2px; /* UserInfo's own hover padding */
+}
+
+.gfx-post-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-55);
+}
+
+.gfx-post-meta > svg {
+  margin-right: -6px;
+}
+
+.gfx-post-remix {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gfx-post-desc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 80%);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.gfx-post-acts {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.gfx-post-acts > .gfx-post-stats {
+  flex: 1;
+  min-width: 0;
+}
+
+.gfx-post-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid var(--hair);
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.gfx-post-btn:hover {
+  background: rgb(255 255 255 / 11%);
+}
+
+.gfx-post-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gfx-post-btn--12 {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  padding-left: 10px;
+}
+
+.gfx-post-btn--12 > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gfx-post-btn--icon {
+  flex: none;
+  width: 40px;
+  padding: 0;
+  color: var(--ink-70);
+}
+
+.gfx-post-btn.is-on {
+  border-color: color-mix(in oklch, var(--accent) 60%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 35%, transparent);
+  color: var(--ink);
+}
+
+.gfx-post-stats {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-55);
+  text-wrap: pretty;
+}
+
+/* The "12" points box: the board's points box in the interface's colours. */
+.gfx-12 {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 25px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 6px;
+  border: 1.5px solid currentcolor;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s, border-color 0.15s, color 0.15s,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gfx-12.is-on {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Just given: the box lands like a 12 on the board, a short pop. */
+.gfx-12.is-on.is-pop {
+  animation: gfx-12-land 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes gfx-12-land {
+  0% {
+    transform: scale(0.8);
+  }
+
+  60% {
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gfx-12.is-on.is-pop {
+    animation: none;
+  }
+}
+
+/* More by: the creator's other designs as small tiles. */
+.gfx-moreby {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+
+.gfx-moreby-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.gfx-moreby-h h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.gfx-moreby-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+.gfx-moreby-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  text-align: left;
+  border-radius: 10px;
+}
+
+.gfx-moreby-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gfx-moreby-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--stage-bg);
+  border: 1px solid var(--hair);
+  transition: border-color 0.15s;
+}
+
+.gfx-moreby-tile:hover .gfx-moreby-thumb {
+  border-color: var(--hair-2);
+}
+
+.gfx-moreby-thumb img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.gfx-moreby-thumb .gfx-thumb {
+  background: transparent;
+  max-width: 100%;
+}
+
+.gfx-moreby-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-70);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@container (width >= 760px) {
+  /* Beside the picture, the creator's tiles sit two to a row. */
+  .gfx-moreby-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ---------------- Phase 3: gallery filters + community cards ---------------- */
 .gfx-fchips {
   display: flex;
@@ -2532,6 +2879,21 @@ button.gfx-chip:hover {
   color: var(--accent-2-soft);
   border-color: color-mix(in oklch, var(--accent-2) 50%, transparent);
   background: color-mix(in oklch, var(--accent-2) 16%, transparent);
+}
+
+.gfx-cnt--12.is-on {
+  color: var(--ink);
+  border-color: color-mix(in oklch, var(--accent) 55%, transparent);
+  background: rgb(255 255 255 / 6%);
+}
+
+/* How many fans used a design, at the end of the card's facts. */
+.gfx-gused {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-55);
+  white-space: nowrap;
 }
 
 .gfx-gempty.is-sm {

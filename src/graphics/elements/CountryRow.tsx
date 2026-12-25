@@ -123,7 +123,7 @@ export const Heart: React.FC<{
 );
 
 /** The theme's flag in a board row, scaled to the row height. */
-const ThemeFlag: React.FC<{
+export const ThemeFlag: React.FC<{
   country: RowCountry;
   rh: number;
   look: RowLook;

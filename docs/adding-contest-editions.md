@@ -124,6 +124,7 @@ Edit the JSON file and **bump `COUNTRIES_DATA_VERSION`** in every case.
 - **Once the dataset has the results** (ESC only): run `yarn import:history <dataset>/data`, bump `HISTORY_DATA_VERSION` and add the year to the coverage check in `src/data/history/editionHistory.test.ts` (`docs/edition-history.md` §5). The test then checks this file's `semiFinalGroup`, `aqSemiFinalGroup`, `isAutoQualified` and `isQualified` against the real show, and the app's ranking against the real places.
 - **Artists and songs chosen** (national finals, internal selections, January to March): add `artist` and `song` to the entry by hand. Once the dataset (https://github.com/EurovisionAPI/dataset) has the edition, download it and run `yarn import:songs <dataset>/data` instead: it fills every entry it has and prints the ones still missing. Then `yarn gen:song-pools <dataset>/data`, so the made-up name generator knows the new performers and never makes up their names or titles (`docs/entry-songs.md` §6).
 - **A country withdraws or joins:** remove or add its entry, following §2.
+- **Any edition added or its line-up changed:** run `yarn gen:participation-history`. Next year's "Changes in who takes part" draws returns and debuts from it (`src/state/nextYear/participationHistory.generated.json`), and `participation.test.ts` fails until it matches the data.
 
 ### 4.4 A country that isn't in `COMMON_COUNTRIES`
 
@@ -160,7 +161,7 @@ Things that need no change: the snapshot save/load (`contestSnapshot.ts`), the d
 
 1. `yarn lint:types-cli`: must pass.
 2. `npx eslint <changed files>`: no **new** errors. Some touched files already have lint errors, so compare against the errors that were there before your change.
-3. `npx vitest run src/helpers/contestFingerprint.test.ts src/i18n/messagesManifest.test.ts src/state/nextYear/oddsHistory.test.ts`. The manifest test fails if you edited `messages/*.json` without running `yarn gen:messages`, the odds history test if odds changed without `yarn gen:odds-history`.
+3. `npx vitest run src/helpers/contestFingerprint.test.ts src/i18n/messagesManifest.test.ts src/state/nextYear/oddsHistory.test.ts src/state/nextYear/participation.test.ts`. The manifest test fails if you edited `messages/*.json` without running `yarn gen:messages`, the odds history test if odds changed without `yarn gen:odds-history`, the participation test if a line-up changed without `yarn gen:participation-history`.
 4. Validate the JSON and the codes:
 
    ```bash

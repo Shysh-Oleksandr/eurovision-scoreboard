@@ -90,6 +90,8 @@ interface VotesViewProps {
    * new `token` opens it again.
    */
   focus?: { code: string; token: number } | null;
+  /** Opens a voter's table in the Voting data tab (from Given). */
+  onOpenVotingData?: (code: string) => void;
 }
 
 /**
@@ -106,6 +108,7 @@ const VotesView: React.FC<VotesViewProps> = ({
   votes,
   getPoints,
   focus,
+  onOpenVotingData,
 }) => {
   const t = useTranslations('simulation.finalStats.votes');
   const statusText = useStatusText();
@@ -262,6 +265,21 @@ const VotesView: React.FC<VotesViewProps> = ({
             )}
             <p className="dp-votes-sub" aria-live="polite">
               {sub}
+              {direction === 'given' &&
+                center.isVoter &&
+                onOpenVotingData &&
+                !fullscreen && (
+                  <>
+                    {' '}
+                    <button
+                      type="button"
+                      className="dp-votes-data-link"
+                      onClick={() => onOpenVotingData(center.code)}
+                    >
+                      {t('votingData')}
+                    </button>
+                  </>
+                )}
             </p>
             {/* The key goes while the list is open (so is the toggle). */}
             {data.split && links.length > 0 && !pickerOpen && (

@@ -494,18 +494,76 @@ seed (`makeUpNextYearSongs`); without it, each keeps the song it has
 (`keepEntrySongs`). Either way they become the contest's own songs, since the
 edition's stop showing once the year moves on (`docs/entry-songs.md` §6).
 
-**Applying it** (`components/nextYear/applyNextYear.ts`) writes the
-assignments, drops "Votes in" pins of countries that moved, turns draw mode on
+**Changes in who takes part** (`state/nextYear/participation.ts`, tested;
+asked for 2026-12-24): its own "Who takes part" section with one check,
+"Withdrawals, returns and debuts", off by default and remembered
+(`prefs.participation`), since it can take out the country the user
+follows. On, it lists a season's changes, each with ✕ ("Leave <country> as
+it is"), an "Add a change" select (Withdraws / Returns / Debuts / Custom
+entries) and a draw-again button. No reasons are made up: a line says
+"<country> withdraws", "returns after N years", "debuts", or for one of the
+user's custom entries (by hand only, kind `joins`: no history says whether
+it's a return) "joins".
+
+- **How many**: by chance from fixed odds shaped on Eurovision since 2005
+  (`COUNT_ODDS`: about two withdrawals and two returns a year, a debut every
+  few years), capped at 12% of the performers each.
+- **Who withdraws**: next year's performers, weighted by this year's result
+  (`resultWeights`: 0.5 at the top of the final to 3 at the bottom of a
+  semi). Never the winner, the new host or anyone pre-qualified, and at
+  random never the Big Five at Eurovision; a semi without the draw keeps
+  three entries.
+- **Who returns**: countries in the series' history
+  (`participationHistory.generated.json`, by `yarn gen:participation-history`
+  from the trivia file's every edition since 1956 plus the line-up files;
+  `participation.test.ts` fails while it's stale) that don't take part,
+  weighted 1 / years since they last did. Never at random: Russia, Belarus,
+  Yugoslavia, Serbia and Montenegro (all can be added by hand). "After N
+  years" shows only while the year left is within the real editions
+  (`yearsAway`): a long chain of made-up years has withdrawals the history
+  doesn't know.
+- **Who debuts**: a short list per series (`DEBUT_POOL`: Liechtenstein,
+  Kosovo, Kazakhstan, the Faroe Islands at Eurovision; Asia-Pacific countries
+  for ESC Asia; Eurovision countries that never sent a child for Junior). By
+  hand, any standard country that never took part.
+- **Seeded** (`seed:participation`) from the year the dialog opened with, so
+  the lines are what Start applies; ✕ and added lines are kept apart from
+  the draw and dropped when they no longer apply (a new host).
+- **Placing them**: `planNextYear`'s `participation` input runs last.
+  Withdrawn countries become `NOT_PARTICIPATING` (and leave the draw);
+  joining ones go where a host leaving the final goes: the draw (balanced
+  between its semis), else the smallest first-round semi, else the final in
+  Grand Final only mode. The dialog plans twice: once without changes to
+  draw them from, once with them for the preview and Start, so the draw
+  count, New songs' odds and the made-up songs include the newcomers.
+
+**Applying it** (`components/nextYear/applyNextYear.ts`) first forgets the
+voters stage setups kept that were only this show's defaults
+(`forgetDefaultVoters`: the same countries as the finished stage's default
+voters, in any order), so a second stage or the final votes with next
+year's qualifiers and participants; setups saved before
+`votersToKeepInSetup` (2026-12-24) kept every stage's list. Then it writes
+the assignments, drops "Votes in" pins of countries that moved, turns draw mode on
 with the waiting countries, sets `contestYear` / `hostingCountryCode` (the
 lineup preset `year` and the theme stay), clears the description and
 `activeContest`, then `leaveEvent()` opens the setup. Clearing `activeContest`
 matters: Save must create next year's contest, not overwrite this one. With
-the draw it also opens the draw window.
+the draw it also opens the draw window. The header's Contest combo then
+shows the new contest as the contest card does ("Custom contest",
+"Eurovision 2027", the new host's heart), not the edition its line-up data
+came from: `useContestField`'s `isOwnContest` (no saved contest, and a
+`contestYear` other than the edition's `year` or a name other than the
+series'). Its value then matches no edition, so picking the edition starts
+it afresh.
 
 **The dialog** (`NextYearModal`, one instance in `Providers` via
 `NextYearHost`, mounted per open so it reads the finished contest as it is
-then): host and year fields, "What changes" with the old host's check, the
-"Then" choice when countries wait for the draw, and the save section:
+then): host and year fields, "What changes" with the old host's check, "Who
+takes part", the "Then" choice when countries wait for the draw, and the
+save section. 480px and one column on phones; from `md` it's up to 900px
+wide in two columns (What changes and Then on the left, Who takes part and
+the save section on the right): the column wrappers are `display: contents`
+below `md`, and `order-*` keeps the phone order.
 
 - Signed in and online: "Save <contest> first" (or "Save the results to
   <contest>" for the user's own saved contest, which updates it in place),

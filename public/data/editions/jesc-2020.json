@@ -1,0 +1,45 @@
+{
+  "series": "jesc",
+  "year": 2020,
+  "host": "PL",
+  "city": "Warsaw",
+  "arena": "Studio 5 at TVP Headquarters",
+  "date": "2020-11-29",
+  "entries": [
+    {"id":"2020-BY","code":"BY","artist":"Arina Pehtereva","song":"Aliens","languages":["ru","en"],"video":"4fshKc8KQUM"},
+    {"id":"2020-DE","code":"DE","artist":"Susan","song":"Stronger With You","languages":["de","en"],"video":"fYaqf42-I4Q"},
+    {"id":"2020-ES","code":"ES","artist":"Soleá","song":"Palante","languages":["es"],"video":"bh_IlmYoyTY"},
+    {"id":"2020-FR","code":"FR","artist":"Valentina","song":"J'imagine","languages":["fr"],"video":"3iIMGA0aUZE"},
+    {"id":"2020-GE","code":"GE","artist":"Sandra Gadelia","song":"You Are Not Alone","languages":["en","ka"],"video":"uY1kz_zs8-k"},
+    {"id":"2020-KZ","code":"KZ","artist":"Karakat Bashanova","song":"Forever","languages":["en","kk"],"video":"O0gSpVu-xkM"},
+    {"id":"2020-MT","code":"MT","artist":"Chanel Monseigneur","song":"Chasing Sunsets","languages":["en"],"video":"xqg5-BjhKLY"},
+    {"id":"2020-NL","code":"NL","artist":"Unity","song":"Best Friends","languages":["nl","en"],"video":"sKbmPakIq7Y"},
+    {"id":"2020-PL","code":"PL","artist":"Ala Tracz","song":"I'll Be Standing","languages":["pl","en"],"video":"wisOIodsOQU"},
+    {"id":"2020-RS","code":"RS","artist":"Petar Aničić","song":"Heartbeat","languages":["sr","en"],"video":"Io19mo9uRV0"},
+    {"id":"2020-RU","code":"RU","artist":"Sofia Feskova","song":"My New Day","languages":["ru","en"],"video":"Pymmca_D__U"},
+    {"id":"2020-UA","code":"UA","artist":"Oleksandr Balabanov","song":"Vidkryvai","languages":["uk","en"],"video":"nqCjSZemWZ0"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2020-11-29",
+      "channels": ["jury","online"],
+      "disqualified": [],
+      "results": [
+        {"id":"2020-DE","running":1,"place":12,"points":66,"jury":27,"online":39},
+        {"id":"2020-KZ","running":2,"place":2,"points":152,"jury":83,"online":69},
+        {"id":"2020-NL","running":3,"place":4,"points":132,"jury":68,"online":64},
+        {"id":"2020-RS","running":4,"place":11,"points":85,"jury":35,"online":50},
+        {"id":"2020-BY","running":5,"place":5,"points":130,"jury":73,"online":57},
+        {"id":"2020-PL","running":6,"place":9,"points":90,"jury":46,"online":44},
+        {"id":"2020-GE","running":7,"place":6,"points":111,"jury":69,"online":42},
+        {"id":"2020-MT","running":8,"place":8,"points":100,"jury":51,"online":49},
+        {"id":"2020-RU","running":9,"place":10,"points":88,"jury":44,"online":44},
+        {"id":"2020-ES","running":10,"place":3,"points":133,"jury":60,"online":73},
+        {"id":"2020-UA","running":11,"place":7,"points":106,"jury":52,"online":54},
+        {"id":"2020-FR","running":12,"place":1,"points":200,"jury":88,"online":112}
+      ],
+      "ballots": {}
+    }
+  ]
+}

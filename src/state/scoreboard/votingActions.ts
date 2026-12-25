@@ -9,6 +9,7 @@ import {
 import { useCountriesStore } from '../countriesStore';
 import { useGeneralStore } from '../generalStore';
 
+import { withoutHalves } from './combinedBallot';
 import {
   createStageComparator,
   getFinalRevealInfo,
@@ -23,7 +24,12 @@ import {
 import { getQualifiersAmount as getStageQualifiersAmount } from './qualifiersAmount';
 import { resolveStagePointsSystem } from './stageOverrides';
 import type { StageVotesLike } from './tiebreak';
-import { ScoreboardState, SplitScreenQualifierCandidate, Vote } from './types';
+import {
+  ScoreboardState,
+  SplitScreenQualifierCandidate,
+  StageVotes,
+  Vote,
+} from './types';
 import {
   hapticJuryAward,
   hapticJuryAwards,
@@ -108,6 +114,30 @@ const swapVotesBetweenCountries = (
 
         return vote;
       });
+    });
+  }
+
+  // A combined stage's rest of each ranking swaps with them, so the combined
+  // ballots still follow from the halves.
+  if (predefinedVotes.rankingRest) {
+    const swapCode = (code: string) =>
+      code === countryCodeA
+        ? countryCodeB
+        : code === countryCodeB
+        ? countryCodeA
+        : code;
+
+    updated.rankingRest = {};
+    (['jury', 'televote'] as const).forEach((half) => {
+      const byVoter = predefinedVotes.rankingRest[half];
+
+      if (!byVoter) return;
+      updated.rankingRest[half] = Object.fromEntries(
+        Object.entries(byVoter).map(([voter, rest]) => [
+          voter,
+          (rest as string[]).map(swapCode),
+        ]),
+      );
     });
   }
 
@@ -479,13 +509,14 @@ export type VotingActions = {
   ) => void;
   commitPendingFinalRevealTelevote: () => void;
   giveRandomJuryPoints: () => void;
-  finishJuryVotingRandomly: () => void;
+  /** `together`: every remaining jury ballot lands at once (the "All at once" style). */
+  finishJuryVotingRandomly: (options?: { together?: boolean }) => void;
   finishTelevoteVotingRandomly: () => void;
   givePredefinedJuryPoint: () => void;
   givePredefinedJuryPointsGrouped: () => void;
   givePredefinedTelevotePoints: () => void;
   giveManualTelevotePointsInRevealMode: (countryCode: string) => void;
-  pickQualifier: (countryCode: string) => void;
+  pickQualifier: (countryCode: string, options?: { silent?: boolean }) => void;
   pickQualifierRandomly: () => void;
   openSplitScreenQualifierModal: () => boolean;
   closeSplitScreenQualifierModal: () => void;
@@ -504,9 +535,13 @@ const assignPointsToCountry = (
   let totalPoints = 0;
 
   if (currentStage.votingMode === StageVotingMode.COMBINED) {
-    totalPoints = countryPoints?.combinedPoints || 0;
-    juryPoints = 0;
+    // A combined stage's points live in `juryPoints`, as the board awards
+    // them (`giveJuryPoints`): a save keeps only jury and televote points,
+    // so a total held in `points` alone came back as 0 and the stage
+    // ranked in running order (and so did the backend's stats).
+    juryPoints = countryPoints?.combinedPoints || 0;
     televotePoints = 0;
+    totalPoints = juryPoints;
   } else if (currentStage.votingMode === StageVotingMode.JURY_ONLY) {
     juryPoints = countryPoints?.juryPoints || 0;
     televotePoints = 0;
@@ -541,7 +576,7 @@ export const createVotingActions: StateCreator<
     const state = get();
     const countriesStore = useCountriesStore.getState();
     const currentStage = state.getCurrentStage();
-    const { pointsSystem, allowMultiplePointsToSameEntry: allowMultiple } =
+    const { pointsSystem, allowMultiplePointsToSameEntry } =
       resolveStagePointsSystem(currentStage, useGeneralStore.getState());
     const votingPointsItem = pointsSystem[state.votingPointsIndex];
     const votingPoints = votingPointsItem.value;
@@ -553,6 +588,19 @@ export const createVotingActions: StateCreator<
 
     const isCombinedVoting =
       currentStage.votingMode === StageVotingMode.COMBINED;
+    // Combined stages never give several points to one entry (ADR 0004).
+    const allowMultiple = allowMultiplePointsToSameEntry && !isCombinedVoting;
+    /**
+     * The stage's votes with this voter's picked ballot. On a combined stage
+     * the ballot no longer follows from the halves, so they go.
+     */
+    const withPickedBallot = (
+      stageVotes: Partial<StageVotes>,
+      ballots: Record<string, Vote[]>,
+    ): Partial<StageVotes> =>
+      isCombinedVoting
+        ? { ...withoutHalves(stageVotes), combined: ballots }
+        : { ...stageVotes, jury: ballots };
     const predefinedVotesForStage =
       state.predefinedVotes[currentStage.id][
         isCombinedVoting ? 'combined' : 'jury'
@@ -691,11 +739,7 @@ export const createVotingActions: StateCreator<
           updatedCountries,
           currentStage,
           newPredefinedJuryVotes
-            ? {
-                ...stageVotes,
-                [isCombinedVoting ? 'combined' : 'jury']:
-                  newPredefinedJuryVotes,
-              }
+            ? withPickedBallot(stageVotes, newPredefinedJuryVotes)
             : stageVotes,
         );
 
@@ -729,11 +773,10 @@ export const createVotingActions: StateCreator<
         predefinedVotes: newPredefinedJuryVotes
           ? {
               ...s.predefinedVotes,
-              [currentStage.id]: {
-                ...s.predefinedVotes[currentStage.id],
-                [isCombinedVoting ? 'combined' : 'jury']:
-                  newPredefinedJuryVotes,
-              },
+              [currentStage.id]: withPickedBallot(
+                s.predefinedVotes[currentStage.id],
+                newPredefinedJuryVotes,
+              ),
             }
           : s.predefinedVotes,
       }));
@@ -774,10 +817,10 @@ export const createVotingActions: StateCreator<
       predefinedVotes: newPredefinedJuryVotes
         ? {
             ...s.predefinedVotes,
-            [currentStage.id]: {
-              ...s.predefinedVotes[currentStage.id],
-              [isCombinedVoting ? 'combined' : 'jury']: newPredefinedJuryVotes,
-            },
+            [currentStage.id]: withPickedBallot(
+              s.predefinedVotes[currentStage.id],
+              newPredefinedJuryVotes,
+            ),
           }
         : s.predefinedVotes,
       lastPointsResetTimerId: isFirstPointOfSet
@@ -1436,7 +1479,7 @@ export const createVotingActions: StateCreator<
     });
   },
 
-  finishJuryVotingRandomly: () => {
+  finishJuryVotingRandomly: (options) => {
     const state = get();
     const countriesStore = useCountriesStore.getState();
     const currentStage = state.getCurrentStage();
@@ -1462,6 +1505,53 @@ export const createVotingActions: StateCreator<
     let countriesLeft = votingCountries.length - state.votingCountryIndex;
 
     let updatedCountries = [...currentStage.countries];
+
+    // All at once (docs/jurors.md): every ballot lands together, each row
+    // showing the jury points it got for a beat, no douze animations.
+    if (options?.together) {
+      const received = new Map<string, number>();
+
+      votingCountries.forEach((voter, index) => {
+        if (index < state.votingCountryIndex) return;
+        const ballot = predefinedJuryVotes[voter.code];
+
+        if (!ballot) return;
+        const pointsToGive =
+          index === state.votingCountryIndex
+            ? pointsSystem.slice(state.votingPointsIndex)
+            : pointsSystem;
+
+        pointsToGive.forEach((currentPoints) => {
+          const vote = ballot.find((v) => v.pointsId === currentPoints.id);
+
+          if (vote) {
+            received.set(
+              vote.countryCode,
+              (received.get(vote.countryCode) ?? 0) + vote.points,
+            );
+          }
+        });
+      });
+
+      updatedCountries = updatedCountries.map((country) => {
+        const total = received.get(country.code);
+
+        return total
+          ? {
+              ...country,
+              juryPoints: country.juryPoints + total,
+              points: country.points + total,
+              lastReceivedPoints: total,
+              showDouzePointsAnimation: false,
+            }
+          : {
+              ...country,
+              lastReceivedPoints: null,
+              showDouzePointsAnimation: false,
+            };
+      });
+      countriesLeft = 0;
+    }
 
     while (countriesLeft > 0) {
       const votingCountryIndex = votingCountries.length - countriesLeft;
@@ -1851,7 +1941,7 @@ export const createVotingActions: StateCreator<
     get().pickQualifier(selectedCandidate.code);
   },
 
-  pickQualifier: (countryCode: string) => {
+  pickQualifier: (countryCode: string, options?: { silent?: boolean }) => {
     const state = get();
     const currentStage = state.getCurrentStage();
 
@@ -1940,8 +2030,10 @@ export const createVotingActions: StateCreator<
       }
     }
 
-    playThemeSound('qualifierPicked');
-    playHaptic({ id: 'qualifierLockIn' });
+    if (!options?.silent) {
+      playThemeSound('qualifierPicked');
+      playHaptic({ id: 'qualifierLockIn' });
+    }
 
     // Mark the selected country as qualified
     set((s) => {

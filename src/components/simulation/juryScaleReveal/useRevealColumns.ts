@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { useShallow } from 'zustand/shallow';
 
-import { Country, EventStage, VotingCountry } from '@/models';
+import { Country, EventStage, StageVotingMode, VotingCountry } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { getWinnerCountry } from '@/state/scoreboard/helpers';
@@ -111,7 +111,11 @@ export const useRevealColumns = (): RevealModel => {
       pointsSystemSource,
     );
     const matrix = getJuryMatrix(stage, predefinedVotes);
-    const voters = getStageVotingCountries(stage.id, { channel: 'jury' });
+    // The jury's voters, or a combined stage's (every voter with a ballot).
+    const voters = getStageVotingCountries(stage.id, {
+      channel:
+        stage.votingMode === StageVotingMode.COMBINED ? 'combined' : 'jury',
+    });
     const voterByCode = new Map(voters.map((voter) => [voter.code, voter]));
     const scaleSteps = getScaleSteps(pointsSystem);
     const douzePointsIds = getDouzePointsIds(pointsSystem);

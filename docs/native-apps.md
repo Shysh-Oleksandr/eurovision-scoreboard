@@ -1158,14 +1158,21 @@ apps. Each launch keeps `dp:app-session` in localStorage:
   (`document.getAnimations()`), modals kept mounted after a close
   (`data-kept-modal` on `Modal`: `open` or `hidden`), the device pixel ratio
   and the settings that change what is drawn (modal blur, winter modes,
-  background video, display size). The `overlays:` and `stage:` crumbs end
+  background video, display size; since 2026-12-24 also the board's
+  animation, the douze mode, a custom background image, the page's font
+  faces and the safe relaunch mode, ticket 11). The `overlays:` and `stage:` crumbs end
   with ` h<heapMB> i<images> d<domNodes> k<keptModals>` (no `h` on iOS), and a
   stage change is sampled again 2 s later, once its board has mounted. The
   record keeps `peakHeapMB` next to `peakDomNodes`;
 - the DOM peak and the last 30 changes as crumbs;
 - crumbs for steps the samples can't see, saved at once through `noteCrumb`
-  (`crumbs.ts`, a no-op on the website): image exports (`exportNode`:
-  `export:<w>x<h>@<scale>`, `export:done <size> <KB> <ms>`, `export:failed`)
+  (`crumbs.ts`; the newest 10 from before the crash watch starts are handed
+  over when it does, and the website never sends them): a stage's board
+  mounting (`useBoardMountCrumbs`: `board:mounted <rows> rows <board mode>
+  <douze mode>`, `board:images <n> <ms>`, `board:fonts <faces> <ms>`), image
+  exports (`exportNode`: `export:<w>x<h>@<scale>` with ` (asked N)` when
+  capped and ` cap<level>` on a lowered device, `export:done <size> <KB>
+  <ms>`, `export:failed`)
   and files handed to the system (`nativeShare.ts`: `share:file <KB>`,
   `share:sheet`, `share:done|cancelled|failed`, `save:file`). Added
   2026-11-17: every iOS report from 1.3 died on the winner screen with two
@@ -1205,10 +1212,40 @@ about 2 s after the app leaves the screen, and localStorage reaches the
 disk seconds later, so a swipe-away right after leaving would look like a
 crash.
 
+**After a crash (2026-12-24).** Two things change on the device:
+
+- *Safe relaunch* (`src/native/safeLaunch.ts`, ticket 11). iPhones die 2–10 s
+  after a stage starts (mostly the Grand Final), and the relaunch, which
+  restores the same board, dies again before its first sample, up to three
+  times in a minute. When the module loads (before the crash watch writes
+  this launch's record) `stageEntryCrash()` (`core.ts`) reads the last
+  record with the iOS evidence above (`visible`, same WebView, same bundle):
+  a death ≤ 12 s after a `stage:` crumb, or ≤ 6 s into a launch with a
+  stage on. Then `Main` shows `SafeLaunchNotice` in the board's place ("The
+  last show closed unexpectedly": Continue the show / Open setup; starting
+  another stage counts as Continue), and for the rest of the launch the
+  active theme's specifics are overridden (`setActiveThemeSpecificsOverride`):
+  teleport instead of flip, the hearts grid instead of the theme's douze.
+  The record notes `safe:held <reason>` and `safe:lite`, so a report from a
+  lite board says the rows themselves were enough.
+- *Smaller exports* (`exportSize.ts`, ticket 10). A crash whose last
+  `export:` crumb has no `export:done` / `export:failed` and came ≤ 30 s
+  before the end (`diedDuringExport()`) raises `dp:export-cap-level`: the
+  touch export cap goes from 8 MP to 4 MP, then 2 MP (`export:cap<level>`
+  crumb). One Redmi died at 1080×1350@2 (5.8 MP) every time for three weeks.
+
 Reports queue in `dp:app-crash-reports` (newest 3). They go out about 5 s
 after the live-update boot check, so a bundle switch can't cut them off. A
 report sent offline, or one that fails with a network error, waits for a
-reconnect. Each device sends at most 5 a day (`dp:app-crash-sent`). A crash
+reconnect. Each device sends at most 5 a day (`dp:app-crash-sent`). A
+report can still go out more than once: the app that sent it may die before
+the queue's removal reaches the disk (ticket 12: up to four copies, some
+weeks late). Each report carries `generalInfo.reportId` (the session's start
+time, or `rollback:<bundle>:<downloadedAt>`, plus `deviceKey()` of the user
+agent, screen and pixel ratio), `queuedAt` and `sentAt`; the backend stores a
+report id once (`ErrorsService.create`, a sparse unique index on
+`generalInfo.reportId`). `userDetails.appBundle` is the bundle that queued
+the report. A crash
 also calls `noteReviewSetback()`. In the admin errors page, search for
 `App crash:`: `generalInfo.previousSession` holds the context and crumbs,
 `generalInfo.renderer` the native record.

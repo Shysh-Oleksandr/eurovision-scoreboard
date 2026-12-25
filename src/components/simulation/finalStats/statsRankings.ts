@@ -1,4 +1,6 @@
 import { Country, EventStage, StageVotingMode } from '@/models';
+import { hasHalves } from '@/state/scoreboard/combinedBallot';
+import type { StageVotes } from '@/state/scoreboard/types';
 
 type GetPoints = (
   country: Country,
@@ -17,10 +19,19 @@ export interface StageRankings {
   maxTotal: number;
 }
 
-export const stageHasSplit = (stage: EventStage | undefined): boolean =>
+/**
+ * Whether the stage has a jury and a televote result to compare: Jury and
+ * televote, or a combined stage whose ballots came from its halves (not one
+ * whose ballots were made directly, a replay or a contest saved before
+ * ADR 0004).
+ */
+export const stageHasSplit = (
+  stage: EventStage | undefined,
+  votes: Partial<StageVotes> | null | undefined,
+): boolean =>
   !!stage &&
   (stage.votingMode === StageVotingMode.JURY_AND_TELEVOTE ||
-    stage.votingMode === StageVotingMode.COMBINED);
+    hasHalves(votes, stage.votingMode));
 
 /**
  * The stage's rankings for the Summary and Split views: by total (the
@@ -34,6 +45,7 @@ export function buildStageRankings(
   countries: readonly Country[],
   getPoints: GetPoints,
   compareTotal?: (a: Country, b: Country) => number,
+  votes?: Partial<StageVotes> | null,
 ): StageRankings {
   const runningOrder = stage?.runningOrder ?? [];
   const order = new Map(runningOrder.map((code, index) => [code, index]));
@@ -62,7 +74,7 @@ export function buildStageRankings(
         byRunningOrder(a, b)),
   );
 
-  const hasSplit = stageHasSplit(stage);
+  const hasSplit = stageHasSplit(stage, votes);
   const byJury = hasSplit ? byChannel('jury') : [];
   const byTelevote = hasSplit ? byChannel('televote') : [];
 

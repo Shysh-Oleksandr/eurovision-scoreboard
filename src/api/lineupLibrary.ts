@@ -1,4 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  UseQueryResult,
+} from '@tanstack/react-query';
 
 import { api } from './client';
 import { queryKeys } from './queryKeys';
@@ -125,8 +132,8 @@ export function useOfficialLineupYearsQuery(enabled = true) {
   });
 }
 
-export function useOfficialLineupsQuery(year: number | null, enabled = true) {
-  return useQuery<LineupSummary[]>({
+const officialLineupsOptions = (year: number | null, enabled: boolean) =>
+  queryOptions<LineupSummary[]>({
     queryKey: queryKeys.public.officialLineups({ year: year ?? 0 }),
     queryFn: async () => {
       const { data } = await api.get(`/lineups/official?year=${year}`);
@@ -135,6 +142,26 @@ export function useOfficialLineupsQuery(year: number | null, enabled = true) {
     },
     enabled: enabled && !!year,
     staleTime: 5 * 60_000,
+  });
+
+export function useOfficialLineupsQuery(year: number | null, enabled = true) {
+  return useQuery(officialLineupsOptions(year, enabled));
+}
+
+// Outside the hook, so the combined result only changes with the data.
+const combineLineups = (results: UseQueryResult<LineupSummary[]>[]) => ({
+  lineups: results.flatMap((r) => r.data ?? []),
+  isLoading: results.some((r) => r.isLoading),
+});
+
+/** Several years' official lineups in one list (the picker's search). */
+export function useOfficialLineupsOfYearsQuery(
+  years: number[],
+  enabled = true,
+) {
+  return useQueries({
+    queries: years.map((year) => officialLineupsOptions(year, enabled)),
+    combine: combineLineups,
   });
 }
 

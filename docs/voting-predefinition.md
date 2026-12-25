@@ -40,7 +40,7 @@ uses depends on its `StageVotingMode`:
 | `JURY_AND_TELEVOTE` | jury + televote | jury + televote summed |
 | `JURY_ONLY` | jury | jury |
 | `TELEVOTE_ONLY` | televote | televote |
-| `COMBINED` | jury + televote + combined | **combined** (jury/televote kept only for save-validation) |
+| `COMBINED` | jury + televote (the halves) + combined, worked out from them | **combined** (`docs/combined-voting.md`) |
 
 **Validity contract** (`validateAllBeforeSave` in `useVotingPredefinition.ts`):
 every voter in every required channel must use each `pointsId` exactly once, on
@@ -161,9 +161,9 @@ in another column or switching channel.
 **Randomize** acts at once while the open tab has no points. Once it has,
 it opens a menu: **Fill the rest** (`completeStageVotes`: every incomplete
 ballot in the tab's channels gets its missing slots from the random engine,
-every point already given stays; on Total in Combined voting, incomplete
-combined ballots are rebuilt from the jury and televote ones) or **Replace
-all** (`randomizeAll`, as before).
+every point already given stays; on a combined stage the combined ballots are
+then worked out from the halves again) or **Replace all** (`randomizeAll`, as
+before).
 
 **Size.** From `md` the modal grows, measured, until the matrix fits: the
 table's natural width and height plus the modal's chrome (`--vp-w` /
@@ -183,10 +183,12 @@ Save is gated rather than allowed-then-erroring: `validateAllBeforeSave` runs on
 every `votes` change, disabling Save (with a tooltip) and — once the matrix has
 some votes in it — surfacing a callout naming the offending voters.
 
-> **Known gap (Combined voting):** the standings come from the `combined`
-> ballots, but editing the Jury or Televote cells doesn't rebuild them, so a
-> hand edit there doesn't change the Combined (Total) view. Only "Fill the
-> rest" on Total rebuilds the combined ballots that are incomplete.
+**Combined voting** (`docs/combined-voting.md` §3): the halves decide the
+ballots. Editing a Jury or Televote cell works the voter's combined ballot out
+again; the Combined tab is read-only with a **Set by hand** button that drops
+the halves (then the Combined tab is edited itself and the half tabs go).
+Validation checks the halves, or the combined ballots once they're set by
+hand.
 
 ### 3.2 Rank — `rankToStageVotes.ts`
 
@@ -195,7 +197,8 @@ matrix that *respects that order*. Pipeline (`generateRankConsistentVotes`):
 
 1. `resolveRankTarget(target, votingMode)` → which engine mode, which channels to
    keep (`mergeChannels`), which channel(s) define the ranking (`rankChannels`).
-   For COMBINED: keep all three, rank only `combined`.
+   For COMBINED: keep and rank only `combined`; the stage has no halves
+   afterwards (the modal asks first when it had some).
 2. `buildRankOdds` maps the drag order → an odds map (ordinal, via
    `rankToOdds.ts`), seeding the random engine so its natural output already
    roughly matches the order.
@@ -228,9 +231,9 @@ achievable, because each voter hands out a fixed points set once. Pipeline
    apportionment**: each voter gives its highest point value to the country
    furthest below its (running) target, the next value to the next, and so on.
    Deterministic, no local minima, one `O(voters × points × countries)` pass, and
-   every voter uses each point id once → always save-valid. For COMBINED, the
-   untargeted jury/televote channels (needed only for save-validation) are filled
-   by the random engine instead.
+   every voter uses each point id once → always save-valid. For COMBINED only the
+   `combined` channel is built, so the stage has no halves afterwards (the modal
+   asks first when it had some).
 5. **Report adjustments** — a country is flagged only when its miss exceeds one
    top point value (`tolerance = maxValue`); below that it's just apportionment
    rounding, not a meaningful "we couldn't honor your number". Returns
@@ -302,8 +305,8 @@ adapters works. There are **two** sources:
 
 The modal picks per active tab + share type (`useVotesShareSource`). `Breakdown`
 needs real per-voter data, so it's disabled when the matrix is empty and always
-reads the matrix. `aggregateOnly` is passed only for the typed-totals source
-(which has no jury/televote split under COMBINED).
+reads the matrix. `aggregateOnly` is passed for the typed-totals source and for
+a combined stage without halves (neither has a jury/televote split).
 
 The share menu names its source explicitly ("from this matrix" / "from typed
 totals"), so the tab-dependent switch is no longer silent.

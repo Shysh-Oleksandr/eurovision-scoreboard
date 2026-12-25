@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
+import Button from '../Button';
 import { Checkbox } from '../Checkbox';
 
 import { CircleExclamationMark } from '@/assets/icons/CircleExclamationMark';
@@ -29,6 +30,11 @@ interface ConfirmationModalProps {
   description?: string;
   confirmationKey?: string;
   type?: 'alert' | 'info' | 'danger';
+  /** The confirm button's words (default: Confirm). */
+  confirmText?: string;
+  /** A second way on: a quieter, full-width button under the text. */
+  secondaryText?: string;
+  onSecondary?: () => void;
 }
 
 export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -39,6 +45,9 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   description,
   confirmationKey,
   type = 'alert',
+  confirmText,
+  secondaryText,
+  onSecondary,
 }) => {
   const { preferences } = useConfirmationStore();
   const t = useTranslations();
@@ -112,6 +121,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           onClose={onClose}
           onSave={() => onConfirm(doNotShowAgain)}
           saveButtonLabel="confirm"
+          saveButtonText={confirmText}
         />
       }
     >
@@ -122,6 +132,16 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
         <div className="text-2xl font-semibold">{title}</div>
         {description && (
           <div className="text-white/80 leading-6">{description}</div>
+        )}
+        {secondaryText && onSecondary && (
+          <Button
+            variant="surface"
+            size="lg"
+            className="!mt-4 w-full justify-center"
+            onClick={onSecondary}
+          >
+            {secondaryText}
+          </Button>
         )}
 
         {!IGNORE_DO_NOT_SHOW_AGAIN_KEYS.includes(confirmationKey || '') && (

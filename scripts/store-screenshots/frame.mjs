@@ -13,11 +13,6 @@ import sharp from 'sharp';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const CAPTIONS = JSON.parse(readFileSync(path.join(HERE, 'captions.json'), 'utf8'));
-const BUILDER_THEME = JSON.parse(
-  readFileSync(path.join(HERE, 'builder-theme.json'), 'utf8'),
-);
-const hsl = (value) => (value.includes('(') ? value : `hsl(${value})`);
-const o = BUILDER_THEME.overrides;
 
 /** Board styles of the slides' themes (themes.ts countryItem colours). */
 const BOARDS = {
@@ -61,28 +56,40 @@ const BOARDS = {
     font: "700 1em/1 Montserrat, Gotham, sans-serif",
     uppercase: true,
   },
-  // The theme open in the builder (builder-theme.json).
-  builder: {
-    background: `url('${BUILDER_THEME.backgroundImageUrl}') 50% 50% / cover no-repeat`,
-    douzeBg: o['countryItem.douzePointsBg'],
-    // The theme's douze text is red on that green: white reads at caption size.
-    douzeText: '#fff',
-    pointsBg: hsl(o['countryItem.juryPointsBg']),
-    pointsText: hsl(o['countryItem.juryPointsText']),
-    radius: BUILDER_THEME.roundedCountryContainer ? '999px' : '3px',
-    font: "700 1em/1 'Cabinet Grotesk', Gotham, sans-serif",
+  2021: {
+    background: "url('/bgImages/BlueBg2021.webp') 50% 50% / cover no-repeat",
+    douzeBg: 'hsl(319, 39%, 54%)',
+    douzeText: 'hsl(240, 85%, 97%)',
+    pointsBg: 'hsl(240, 85%, 97%)',
+    pointsText: 'hsl(247, 47%, 4%)',
+    radius: '3px',
+    font: "700 1em/1 Montserrat, Gotham, sans-serif",
+    uppercase: true,
+  },
+  2024: {
+    background: "url('/bgImages/PurpleBg2024.webp') 50% 50% / cover no-repeat",
+    douzeBg: 'hsl(305, 69%, 59%)',
+    douzeText: 'hsl(265, 89%, 28%)',
+    pointsBg: 'hsl(305, 56%, 52%)',
+    pointsText: 'hsl(330, 100%, 99%)',
+    radius: '3px',
+    font: "700 1em/1 Montserrat, Gotham, sans-serif",
     uppercase: true,
   },
 };
+
+/** A slide's file name in its slot's folder. */
+export const slideFile = (index) =>
+  `${String(index + 1).padStart(2, '0')}-${SLIDES[index][0]}.png`;
 
 /** Store order: scene, board style. */
 export const SLIDES = [
   ['scoreboard', 2026],
   ['winner', 2026],
   ['setup', 2026],
-  ['publicthemes', 2026],
-  ['builder', 'builder'],
-  ['contests', 2023],
+  ['history', 2023],
+  ['themes', 2024],
+  ['trivia', 2021],
   ['stats', 2025],
   ['share', 2022],
 ];
@@ -91,7 +98,6 @@ const FONT_FILES = {
   "'Gotham Caption'": ['Gotham-Black', 900],
   Gotham: ['Gotham-Bold', 700],
   Montserrat: ['Montserrat-Bold', 700],
-  "'Cabinet Grotesk'": ['cabinet-grotesk-700', 700],
 };
 
 const page = ({ device, board, lead, label, points, shot, lang }) => {
@@ -103,7 +109,7 @@ const page = ({ device, board, lead, label, points, shot, lang }) => {
   const k = frame.screen / viewport.width;
   const camera = {
     island: `<div style="position:absolute;top:${frame.bezel + 11 * k}px;left:50%;transform:translateX(-50%);width:${126 * k}px;height:${37 * k}px;border-radius:99px;background:#000"></div>`,
-    punch: `<div style="position:absolute;top:${frame.bezel + 10 * k}px;left:50%;transform:translateX(-50%);width:${12}px;height:${12}px;border-radius:99px;background:#000"></div>`,
+    punch: `<div style="position:absolute;top:${frame.bezel + (device.insets.top / 2) * k}px;left:50%;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:99px;background:#000"></div>`,
     dot: `<div style="position:absolute;top:${frame.bezel / 2 - 3}px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:99px;background:#1c1c22"></div>`,
   }[frame.camera];
   const rowH = caption.row;
@@ -252,7 +258,7 @@ export const composeFrames = async ({ device, locale, rawDir, outDir, scenes }) 
       });
       await tab.waitForTimeout(150);
       await tab.evaluate(fitText);
-      const file = path.join(outDir, `${String(index + 1).padStart(2, '0')}-${scene}.png`);
+      const file = path.join(outDir, slideFile(index));
 
       // Both stores refuse an alpha channel.
       await sharp(await tab.screenshot())

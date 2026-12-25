@@ -1,5 +1,6 @@
 'use client';
 
+import { endOfDay, parseISO, startOfDay } from 'date-fns';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState } from 'react';
@@ -16,6 +17,10 @@ import {
 } from '@/api/calendarEvents';
 import CaptionSelect from '@/components/common/CaptionSelect';
 import { QueryNotice } from '@/components/offline/OfflineNotice';
+import {
+  isFilterSet,
+  useCreatedFilter,
+} from '@/components/setup/widgets-section/library/libraryFilters';
 import {
   LibraryEmpty,
   LibraryListHeader,
@@ -104,6 +109,11 @@ const CommunityPlace: React.FC = () => {
   const [show, setShow] = useState<ShowValue>('all');
   const [page, setPage] = useState(1);
   const debounced = useDebounce(search, 400);
+  const reset = () => setPage(1);
+  // When the event was added, not its own date: finds new events worth the
+  // Official label.
+  const { filter: createdFilter, range } = useCreatedFilter(reset);
+  const created = isAdmin ? range : null;
 
   const query = usePublicCalendarEventsQuery({
     page,
@@ -112,15 +122,24 @@ const CommunityPlace: React.FC = () => {
     sort,
     show: show === 'lineup' ? 'all' : show,
     lineup: show === 'lineup',
+    // Whole days in the admin's own time zone.
+    createdFrom: created
+      ? startOfDay(parseISO(created.startDate)).toISOString()
+      : undefined,
+    createdTo: created
+      ? endOfDay(parseISO(created.endDate)).toISOString()
+      : undefined,
   });
   const view = useQueryView(query);
   const events = query.data?.events ?? [];
-  const reset = () => setPage(1);
-  const narrowed = sort !== 'soonest' || show !== 'all';
+  const narrowed =
+    sort !== 'soonest' ||
+    show !== 'all' ||
+    (isAdmin && isFilterSet(createdFilter));
 
   return (
     <LibraryPlaceLayout
-      scrollKey={`${page}|${debounced}|${sort}|${show}`}
+      scrollKey={`${page}|${debounced}|${sort}|${show}|${createdFilter.value}`}
       toolbar={
         <LibraryToolbar
           search={search}
@@ -163,6 +182,10 @@ const CommunityPlace: React.FC = () => {
                 ...(isAdmin
                   ? [
                       {
+                        value: 'notOfficial',
+                        label: t('library.notOfficial'),
+                      },
+                      {
                         value: 'lostOfficial',
                         label: t('library.lostOfficial'),
                       },
@@ -174,6 +197,7 @@ const CommunityPlace: React.FC = () => {
                 reset();
               },
             },
+            ...(isAdmin ? [createdFilter] : []),
           ]}
         />
       }

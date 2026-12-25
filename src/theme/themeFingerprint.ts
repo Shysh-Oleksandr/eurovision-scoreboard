@@ -16,6 +16,8 @@ export interface ThemeContentInput {
   overrides?: Record<string, string> | null;
   /** Resolved background URL/key marker; empty string when none. */
   background?: string;
+  /** Portrait background URL marker; empty string when none. */
+  backgroundPortrait?: string;
   /** Background video URL/key marker; empty string when none. */
   backgroundVideo?: string;
   pointsContainerShape?: string;
@@ -97,6 +99,9 @@ export const themeContentFingerprint = (input: ThemeContentInput): string =>
     // Only present when set, mirroring the backend.
     ...(input.backgroundVideo
       ? { backgroundVideo: input.backgroundVideo }
+      : {}),
+    ...(input.backgroundPortrait
+      ? { backgroundPortrait: input.backgroundPortrait }
       : {}),
     ...douzeOptionsEntry(input.douzeOptions),
     ...(input.lastPointsPosition

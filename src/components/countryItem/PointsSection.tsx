@@ -19,6 +19,8 @@ export interface PointsSectionProps {
   pointsContainerClassName?: string;
   pointsTextClass: string;
   shouldShowNQLabel: boolean;
+  /** What the label says: NQ, or DQ / WD for a withdrawn entry. */
+  nqLabel?: string;
   showLastPoints?: boolean;
   lastPointsBgClass?: string;
   lastPointsTextClass?: string;
@@ -46,6 +48,7 @@ const PointsSection: React.FC<PointsSectionProps> = ({
   pointsContainerClassName,
   pointsTextClass,
   shouldShowNQLabel,
+  nqLabel = 'NQ',
   showLastPoints = false,
   lastPointsBgClass,
   lastPointsTextClass,
@@ -224,7 +227,7 @@ const PointsSection: React.FC<PointsSectionProps> = ({
             isFinished ? 'font-semibold' : ''
           }`}
         >
-          {shouldShowNQLabel ? 'NQ' : currentPoints}
+          {shouldShowNQLabel ? nqLabel : currentPoints}
         </h6>
       </div>
     );
@@ -343,7 +346,7 @@ const PointsSection: React.FC<PointsSectionProps> = ({
             isTwoColumnLayoutDisplayed ? 'xs:text-sm text-xs' : 'text-sm'
           } font-semibold h-full items-center flex justify-center !z-[40] relative ${pointsTextClass}`}
         >
-          {shouldShowNQLabel ? 'NQ' : currentPoints}
+          {shouldShowNQLabel ? nqLabel : currentPoints}
         </h6>
       </div>
     </>

@@ -61,6 +61,13 @@ async function showSharedItem(key: ShareParamKey, value: string) {
       return;
     }
 
+    if (key === 'quiz') {
+      // A shared Quiz round: the same questions, from its seed.
+      useTriviaStore.getState().openQuizLink(value);
+
+      return;
+    }
+
     if (key === 'season') {
       // The season's card over the hub (`SeasonShareModal`).
       useSeasonUiStore.setState({ sharedSeasonId: value });
@@ -98,7 +105,7 @@ async function showSharedItem(key: ShareParamKey, value: string) {
 
 /**
  * Opens what a share link (`?profile=`, `?contest=`, `?theme=`, `?design=`,
- * `?event=`, `?daily=1`, `?season=`)
+ * `?event=`, `?daily=1`, `?quiz=`, `?season=`)
  * points to, over Event Setup. Returns false for a link without a share
  * parameter. The website calls it for the URL it loaded with; the apps for
  * every universal link / App Link that opens them (`src/native/appLinks.ts`).

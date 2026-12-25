@@ -10,6 +10,7 @@ import CountryItem from '../countryItem/CountryItem';
 
 import { isBoardRelayout, useBoardLayoutOverride } from './BoardLayoutContext';
 import { useBoardAnimations } from './hooks/useBoardAnimations';
+import { useBoardMountCrumbs } from './hooks/useBoardMountCrumbs';
 import { useCountryDisplay } from './hooks/useCountryDisplay';
 import { useCountrySorter } from './hooks/useCountrySorter';
 import { useVoting } from './hooks/useVoting';
@@ -88,6 +89,7 @@ const Board = (): JSX.Element => {
   const {
     delayedSortedCountries,
     finalCountries,
+    pendingMoveCodes,
     showPlace,
     flipKey,
     containerRef,
@@ -105,6 +107,14 @@ const Board = (): JSX.Element => {
       douzeOptions,
       boardItemAnimationMode,
     ),
+  );
+
+  useBoardMountCrumbs(
+    currentStageId,
+    sortedCountries.length,
+    boardItemAnimationMode,
+    douzePointsAnimationMode,
+    containerRef,
   );
 
   const renderItem = useCallback(
@@ -134,6 +144,12 @@ const Board = (): JSX.Element => {
               hasCountryFinishedVoting={!!hasCountryFinishedVoting}
               rootRef={getItemRef(country.code)}
               themeLayoutKey={countryItemLayoutKey}
+              // Only a row with a 12 needs it (the others keep `false`, so
+              // a move doesn't re-render them).
+              douzeMoves={
+                !!country.showDouzePointsAnimation &&
+                pendingMoveCodes.has(country.code)
+              }
             />
           )}
         </Flipped>
@@ -149,6 +165,7 @@ const Board = (): JSX.Element => {
       shouldUseFlipAnimationForCountry,
       countryItemLayoutKey,
       containerRef,
+      pendingMoveCodes,
     ],
   );
 

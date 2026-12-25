@@ -71,7 +71,7 @@ export const SetupHubHeader: React.FC<SetupHubHeaderProps> = ({
   // While a season is open the combo still changes contest: it says so.
   const contestCaption = contest.inSeason
     ? t('seasons.caption')
-    : contest.activeContest
+    : contest.activeContest || contest.isOwnContest
     ? caption(t('common.custom'), t('setup.eventSetupModal.customContest'))
     : caption(
         CONTEST_TYPE_SHORT_NAMES[contest.contestType],
@@ -107,7 +107,9 @@ export const SetupHubHeader: React.FC<SetupHubHeaderProps> = ({
           caption={contestCaption}
           current={contest.current}
           currentLabel={
-            contest.activeContest || !contest.current?.year
+            contest.activeContest ||
+            contest.isOwnContest ||
+            !contest.current?.year
               ? undefined
               : String(contest.current.year)
           }

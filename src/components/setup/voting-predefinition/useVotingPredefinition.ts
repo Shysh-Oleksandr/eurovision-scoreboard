@@ -15,6 +15,7 @@ import {
 } from './voteSpreadsheet';
 import { mergeImportedVotes } from './voteSpreadsheetParse';
 
+import { getSetupStageVoters } from '@/components/setup/post-setup/defaultStageVoters';
 import {
   BaseCountry,
   EventStage,
@@ -23,6 +24,16 @@ import {
 } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
+import {
+  deriveCombined,
+  HalfChannel,
+  hasHalves,
+  isDirectCombined,
+  isVoterInHalf,
+  restAfterEdit,
+  stageCombineBy,
+  withoutHalves,
+} from '@/state/scoreboard/combinedBallot';
 import { resolveDiaspora } from '@/state/scoreboard/diaspora';
 import {
   generateRankConsistentVotes,
@@ -50,8 +61,8 @@ import {
   isVoterInChannel,
 } from '@/state/scoreboard/voterChannels';
 import {
-  buildCombinedBallotsFromJuryTelevote,
   completeStageVotes,
+  createRestDrawer,
   predefineStageVotes,
 } from '@/state/scoreboard/votesPredefinition';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -59,10 +70,13 @@ import { useScoreboardStore } from '@/state/scoreboardStore';
 type UseVotingPredefinitionArgs = {
   stage: Pick<
     EventStage,
-    'id' | 'name' | 'votingMode' | 'overrides' | 'voterChannels'
-  > & {
-    countries: (BaseCountry | any)[];
-  };
+    'id' | 'name' | 'votingMode' | 'combineBy' | 'overrides' | 'voterChannels'
+  > &
+    Partial<
+      Pick<EventStage, 'votingCountries' | 'runningOrder' | 'withdrawals'>
+    > & {
+      countries: (BaseCountry | any)[];
+    };
 };
 
 export type VoteSpreadsheetActionSuccess = {
@@ -89,18 +103,50 @@ export type VoteSpreadsheetActionResult =
   | VoteSpreadsheetActionSuccess
   | VoteSpreadsheetActionFailure;
 
+/** Whether `voterCode` owes a ballot in `channel` on a stage of this mode. */
+const owesBallot = (
+  voterCode: string,
+  channel: 'jury' | 'televote' | 'combined',
+  votingMode: StageVotingMode,
+  voterChannels?: EventStage['voterChannels'],
+): boolean =>
+  votingMode === StageVotingMode.COMBINED && channel !== 'combined'
+    ? isVoterInHalf(voterCode, channel, voterChannels)
+    : isVoterInChannel(voterCode, channel, voterChannels);
+
+/**
+ * The channels Save checks: a combined stage's halves, or its combined
+ * ballots when they were made directly (ADR 0004).
+ */
+const channelsToValidate = (
+  votingMode: StageVotingMode,
+  votes: Partial<StageVotes> | null | undefined,
+): Array<'jury' | 'televote' | 'combined'> => {
+  switch (votingMode) {
+    case StageVotingMode.JURY_ONLY:
+      return ['jury'];
+    case StageVotingMode.TELEVOTE_ONLY:
+      return ['televote'];
+    case StageVotingMode.COMBINED:
+      return isDirectCombined(votes) ? ['combined'] : ['jury', 'televote'];
+    default:
+      return ['jury', 'televote'];
+  }
+};
+
 const getInvalidVoterNames = (
   byVoter: Record<string, { pointsId: number }[]>,
   voters: Array<{ code: string; name: string }>,
   pointsSystem: Array<{ id: number }>,
-  source: 'jury' | 'televote',
+  source: 'jury' | 'televote' | 'combined',
+  votingMode: StageVotingMode,
   voterChannels?: EventStage['voterChannels'],
 ): string[] => {
   const expectedIds = pointsSystem.map((p) => p.id);
   const invalid: string[] = [];
 
   for (const voter of voters) {
-    if (!isVoterInChannel(voter.code, source, voterChannels)) continue;
+    if (!owesBallot(voter.code, source, votingMode, voterChannels)) continue;
 
     const arr = byVoter[voter.code] || [];
     const usedIds = arr.map((v) => v.pointsId);
@@ -125,33 +171,16 @@ const getInvalidVotersForVotes = (
 ): string[] => {
   const invalid = new Set<string>();
 
-  if (
-    votingMode === StageVotingMode.JURY_ONLY ||
-    votingMode === StageVotingMode.JURY_AND_TELEVOTE ||
-    votingMode === StageVotingMode.COMBINED
-  ) {
+  channelsToValidate(votingMode, votes).forEach((channel) =>
     getInvalidVoterNames(
-      votes.jury ?? {},
+      votes[channel] ?? {},
       voters,
-      juryPointsSystem,
-      'jury',
+      channel === 'televote' ? televotePointsSystem : juryPointsSystem,
+      channel,
+      votingMode,
       voterChannels,
-    ).forEach((name) => invalid.add(name));
-  }
-
-  if (
-    votingMode === StageVotingMode.TELEVOTE_ONLY ||
-    votingMode === StageVotingMode.JURY_AND_TELEVOTE ||
-    votingMode === StageVotingMode.COMBINED
-  ) {
-    getInvalidVoterNames(
-      votes.televote ?? {},
-      voters,
-      televotePointsSystem,
-      'televote',
-      voterChannels,
-    ).forEach((name) => invalid.add(name));
-  }
+    ).forEach((name) => invalid.add(name)),
+  );
 
   return Array.from(invalid);
 };
@@ -179,13 +208,18 @@ export const useVotingPredefinition = ({
   const stageOverride =
     configuredStage?.overrides?.pointsSystem ?? stage.overrides?.pointsSystem;
 
+  /** A combined stage: one points system, one slot per entry (docs/combined-voting.md). */
+  const isCombinedStage = effectiveVotingMode === StageVotingMode.COMBINED;
+  const combineBy = stageCombineBy(configuredStage ?? stage);
   const pointsSystem = stageOverride?.pointsSystem ?? globalPointsSystem;
   const televotePointsSystem =
     stageOverride?.televotePointsSystem ?? globalTelevotePointsSystem;
   const splitPointsSystem =
-    stageOverride?.splitPointsSystem ?? globalSplitPointsSystem;
+    (stageOverride?.splitPointsSystem ?? globalSplitPointsSystem) &&
+    !isCombinedStage;
   const allowMultiplePointsToSameEntry =
-    stageOverride?.allowMultiplePointsToSameEntry ?? globalAllowMultiple;
+    (stageOverride?.allowMultiplePointsToSameEntry ?? globalAllowMultiple) &&
+    !isCombinedStage;
 
   // When a split points system is enabled, televote uses its own system while
   // jury (and everything else) uses the default `pointsSystem`.
@@ -193,7 +227,7 @@ export const useVotingPredefinition = ({
     ? televotePointsSystem
     : pointsSystem;
 
-  const getPointsSystemForSource = (source: 'jury' | 'televote') =>
+  const getPointsSystemForSource = (source: 'jury' | 'televote' | 'combined') =>
     source === 'televote' ? effectiveTelevotePointsSystem : pointsSystem;
 
   const globalRandomnessLevel = useGeneralStore(
@@ -272,23 +306,52 @@ export const useVotingPredefinition = ({
     votingMode: effectiveVotingMode,
     voterChannels: stage.voterChannels,
   });
-  // Every voter of the stage; the engine filters per channel itself.
-  const votingCountries = getStageVotingCountries(stage.id, {
+  // Every voter of the stage; the engine filters per channel itself. The
+  // setup keeps no list while the voters are the defaults
+  // (`votersToKeepInSetup`): then the list the stage setup gave the stage
+  // (a next stage's, on the board), else the defaults it committed.
+  const configuredVoters = getStageVotingCountries(stage.id, {
     fromScoreboard: false,
     channel: 'all',
   });
-  // Voters shown as columns on the selected tab.
-  const visibleVotingCountries = filterVotersByChannel(
-    votingCountries,
+  const votingCountries =
+    configuredVoters.length > 0 || configuredStage?.votingCountries?.length
+      ? configuredVoters
+      : getSetupStageVoters({
+          ...stage,
+          runningOrder: configuredStage?.runningOrder ?? stage.runningOrder,
+          withdrawals: configuredStage?.withdrawals ?? stage.withdrawals,
+        });
+  const isCombinedVoting = effectiveVotingMode === StageVotingMode.COMBINED;
+  /**
+   * A combined stage's ballots made directly (Totals, Rank, presets, "Set by
+   * hand"…): no halves, and the Combined tab is edited itself. Otherwise a
+   * combined stage works from its halves (ADR 0004).
+   */
+  const isDirectCombinedStage = isCombinedVoting && isDirectCombined(votes);
+  /** A combined stage whose ballots come from halves (a Rank/Totals warning). */
+  const combinedHasHalves = hasHalves(votes, effectiveVotingMode);
+
+  // Voters shown as columns on the selected tab. A combined stage's half
+  // tabs show the voters giving that half; its Combined tab every voter
+  // with a combined ballot.
+  const tabChannel =
     selectedType === StageVotingType.JURY
       ? 'jury'
       : selectedType === StageVotingType.TELEVOTE
       ? 'televote'
-      : 'all',
-    voterChannels,
-  );
-
-  const isCombinedVoting = effectiveVotingMode === StageVotingMode.COMBINED;
+      : null;
+  const visibleVotingCountries = isCombinedVoting
+    ? votingCountries.filter((voter) =>
+        tabChannel
+          ? isVoterInHalf(voter.code, tabChannel, voterChannels)
+          : isVoterInChannel(voter.code, 'combined', voterChannels),
+      )
+    : filterVotersByChannel(
+        votingCountries,
+        tabChannel ?? 'all',
+        voterChannels,
+      );
 
   const totalBadgeLabel = useMemo(() => {
     if (effectiveVotingMode === StageVotingMode.JURY_ONLY) return 'Jury';
@@ -301,23 +364,32 @@ export const useVotingPredefinition = ({
 
   const isTotalVoteType =
     selectedType === 'Total' && totalBadgeLabel === 'Total';
+  /** The read-only Total tab: jury + televote, or a combined stage's worked-out ballots. */
   const isTotalOrCombinedVoteType =
     selectedType === 'Total' &&
-    (totalBadgeLabel === 'Combined' || totalBadgeLabel === 'Total');
+    (totalBadgeLabel === 'Total' ||
+      (totalBadgeLabel === 'Combined' && !isDirectCombinedStage));
 
   const voteTypeOptions = useMemo(() => {
     if (
-      [StageVotingMode.JURY_AND_TELEVOTE, StageVotingMode.COMBINED].includes(
-        effectiveVotingMode,
-      )
+      effectiveVotingMode === StageVotingMode.JURY_AND_TELEVOTE ||
+      (effectiveVotingMode === StageVotingMode.COMBINED &&
+        !isDirectCombinedStage)
     ) {
       return [StageVotingType.JURY, StageVotingType.TELEVOTE];
     }
 
     return [] as StageVotingType[];
-  }, [effectiveVotingMode]);
+  }, [effectiveVotingMode, isDirectCombinedStage]);
 
-  const getActiveSource = (): 'jury' | 'televote' | null => {
+  // Ballots made directly have no half tabs to stay on.
+  useEffect(() => {
+    if (isDirectCombinedStage && selectedType !== 'Total') {
+      setSelectedType('Total');
+    }
+  }, [isDirectCombinedStage, selectedType]);
+
+  const getActiveSource = (): 'jury' | 'televote' | 'combined' | null => {
     if (
       selectedType === StageVotingType.JURY ||
       effectiveVotingMode === StageVotingMode.JURY_ONLY
@@ -328,6 +400,7 @@ export const useVotingPredefinition = ({
       effectiveVotingMode === StageVotingMode.TELEVOTE_ONLY
     )
       return 'televote';
+    if (isDirectCombinedStage) return 'combined';
 
     return null;
   };
@@ -340,13 +413,15 @@ export const useVotingPredefinition = ({
       : pointsSystem;
 
   // Which running total the rank view controls, from the active badge:
-  // Jury/Televote rank those channels; Total ranks the combined outcome.
-  const rankTarget: RankTarget =
-    selectedType === StageVotingType.JURY
-      ? 'jury'
-      : selectedType === StageVotingType.TELEVOTE
-      ? 'televote'
-      : 'total';
+  // Jury/Televote rank those channels; Total ranks the combined outcome. A
+  // combined stage ranks its combined ballots only.
+  const rankTarget: RankTarget = isCombinedVoting
+    ? 'total'
+    : selectedType === StageVotingType.JURY
+    ? 'jury'
+    : selectedType === StageVotingType.TELEVOTE
+    ? 'televote'
+    : 'total';
 
   const rankChannels = useMemo<RankChannel[]>(
     () => resolveRankTarget(rankTarget, effectiveVotingMode).rankChannels,
@@ -357,6 +432,70 @@ export const useVotingPredefinition = ({
     () => stage.countries.map((c: any) => c.code),
     [stage.countries],
   );
+
+  /**
+   * A combined stage's ballots worked out again from its halves (all voters,
+   * or `voterCodes`): `deriveCombined` with the engine drawing a missing rest.
+   */
+  const deriveCombinedVotes = (
+    next: Partial<StageVotes> | null,
+    voterCodes?: readonly string[],
+  ): Partial<StageVotes> =>
+    deriveCombined({
+      votes: next,
+      stageCodes,
+      votingCountries,
+      voterChannels,
+      combineBy,
+      pointsSystem,
+      halfPointsSystem: getPointsSystemForSource,
+      drawRest: createRestDrawer({
+        stageCountries: stage.countries,
+        countryOdds,
+        randomnessLevel,
+        pointsSpread,
+        diaspora: resolveDiaspora(diasporaSettings),
+      }),
+      voterCodes,
+    });
+
+  /**
+   * The votes with `voterCode`'s ballot in `source` set to `ballot`. On a
+   * combined stage, a half's rest follows the edit and the voter's combined
+   * ballot is worked out again.
+   */
+  const withBallot = (
+    prev: Partial<StageVotes> | null,
+    source: 'jury' | 'televote' | 'combined',
+    voterCode: string,
+    ballot: Vote[],
+  ): Partial<StageVotes> => {
+    const next: Partial<StageVotes> = {
+      ...(prev ?? {}),
+      [source]: { ...(prev?.[source] ?? {}), [voterCode]: ballot },
+    };
+
+    if (!isCombinedVoting || source === 'combined') return next;
+
+    const half: HalfChannel = source;
+    const storedRest = prev?.rankingRest?.[half]?.[voterCode];
+    const rest = restAfterEdit(
+      storedRest
+        ? { ballot: prev?.[half]?.[voterCode] ?? [], rest: storedRest }
+        : undefined,
+      ballot,
+      stageCodes.filter((code) => code !== voterCode),
+    );
+
+    if (rest) {
+      next.rankingRest = {
+        ...(prev?.rankingRest ?? {}),
+        [half]: { ...(prev?.rankingRest?.[half] ?? {}), [voterCode]: rest },
+      };
+    }
+
+    return deriveCombinedVotes(next, [voterCode]);
+  };
 
   const randomizeAll = () => {
     const effectiveTelevoteSystem = effectiveTelevotePointsSystem;
@@ -384,6 +523,7 @@ export const useVotingPredefinition = ({
       allowMultiplePointsToSameEntry,
       resolveDiaspora(diasporaSettings),
       voterChannels,
+      combineBy,
     );
 
     if (isJuryOnly) {
@@ -466,12 +606,18 @@ export const useVotingPredefinition = ({
       randomnessLevel,
       pointsSpread,
       allowMultiplePointsToSameEntry,
+      combineBy,
     });
 
     setVotes((prev) => {
-      const next: Partial<StageVotes> = prev ? { ...prev } : {};
+      // A combined stage's ranking sets its ballots directly: no halves.
+      const next: Partial<StageVotes> = isCombinedVoting
+        ? withoutHalves(prev)
+        : prev
+        ? { ...prev }
+        : {};
 
-      // Merge every channel the generator produced (COMBINED writes three).
+      // Merge every channel the generator produced.
       Object.keys(generated).forEach((ch) => {
         (next as any)[ch] = (generated as any)[ch];
       });
@@ -497,7 +643,9 @@ export const useVotingPredefinition = ({
     const order = seedRankOrder();
 
     setRankOrder(order);
-    if (targetChannelsEmpty()) {
+    // Halves typed in on a combined stage stay until the user ranks: a
+    // ranking sets the ballots directly and drops them.
+    if (targetChannelsEmpty() && !combinedHasHalves) {
       generateRankVotes(order, false);
     }
   };
@@ -582,7 +730,12 @@ export const useVotingPredefinition = ({
     });
 
     setVotes((prev) => {
-      const next: Partial<StageVotes> = prev ? { ...prev } : {};
+      // Typed totals set a combined stage's ballots directly: no halves.
+      const next: Partial<StageVotes> = isCombinedVoting
+        ? withoutHalves(prev)
+        : prev
+        ? { ...prev }
+        : {};
 
       Object.keys(generated).forEach((ch) => {
         (next as any)[ch] = (generated as any)[ch];
@@ -663,9 +816,11 @@ export const useVotingPredefinition = ({
   const activePointsSystem = activeSource
     ? getPointsSystemForSource(activeSource)
     : displayPointsSystem;
-  /** Several points per entry apply to the jury only. */
+  /** Several points per entry apply to the jury only, and never on combined stages. */
   const isMultipleActive =
-    allowMultiplePointsToSameEntry && activeSource === 'jury';
+    allowMultiplePointsToSameEntry &&
+    activeSource === 'jury' &&
+    !isCombinedVoting;
 
   /**
    * The most one cell can show, for the shading: the channel's top value, or
@@ -700,10 +855,7 @@ export const useVotingPredefinition = ({
 
     if (result.outcome.kind === 'unchanged') return result;
 
-    const next: Partial<StageVotes> = {
-      ...(prev ?? {}),
-      [source]: { ...(prev?.[source] ?? {}), [voterCode]: result.ballot },
-    };
+    const next = withBallot(prev, source, voterCode, result.ballot);
 
     votesRef.current = next;
     setVotes(next);
@@ -766,11 +918,34 @@ export const useVotingPredefinition = ({
       ),
     )?.ballot ?? getBallot(voterCode);
 
+  /**
+   * "Set by hand" on a combined stage: the halves go, the worked-out ballots
+   * stay, and the Combined tab is edited itself from then on.
+   */
+  const setCombinedByHand = () => {
+    const next = withoutHalves(votesRef.current);
+
+    votesRef.current = next;
+    setVotes(next);
+    setSelectedType('Total');
+  };
+
   const clearBallot = (voterCode: string) => {
     const source = getActiveSource();
     const prev = votesRef.current;
 
     if (!source || !prev?.[source]?.[voterCode]) return;
+
+    // A combined stage's half: the cleared songs keep their places in the
+    // rest, and the voter has no combined ballot until the half is given.
+    if (isCombinedVoting && source !== 'combined') {
+      const next = withBallot(prev, source, voterCode, []);
+
+      votesRef.current = next;
+      setVotes(next);
+
+      return;
+    }
 
     const rest = { ...prev[source] };
 
@@ -783,7 +958,7 @@ export const useVotingPredefinition = ({
   };
 
   /** The channels the open tab shows: one, or all the mode uses on Total. */
-  const getScopeChannels = (): Array<'jury' | 'televote'> => {
+  const getScopeChannels = (): Array<'jury' | 'televote' | 'combined'> => {
     const source = getActiveSource();
 
     if (source) return [source];
@@ -815,7 +990,6 @@ export const useVotingPredefinition = ({
       votes: prev,
       channels,
       voterCodes: voterCode ? [voterCode] : undefined,
-      completeCombined: !getActiveSource(),
       stageCountries: stage.countries,
       votingCountries,
       votingMode: effectiveVotingMode,
@@ -827,6 +1001,7 @@ export const useVotingPredefinition = ({
       allowMultiplePointsToSameEntry,
       diaspora: resolveDiaspora(diasporaSettings),
       voterChannels,
+      combineBy,
     });
     const changed = (['jury', 'televote', 'combined'] as const).reduce(
       (count, channel) =>
@@ -984,19 +1159,7 @@ export const useVotingPredefinition = ({
   })();
 
   const validateAllBeforeSave = () => {
-    const modesToValidate: Array<'jury' | 'televote'> = [];
-
-    if (
-      effectiveVotingMode === StageVotingMode.JURY_AND_TELEVOTE ||
-      effectiveVotingMode === StageVotingMode.COMBINED
-    ) {
-      modesToValidate.push('jury', 'televote');
-    } else if (effectiveVotingMode === StageVotingMode.JURY_ONLY) {
-      modesToValidate.push('jury');
-    } else if (effectiveVotingMode === StageVotingMode.TELEVOTE_ONLY) {
-      modesToValidate.push('televote');
-    }
-
+    const modesToValidate = channelsToValidate(effectiveVotingMode, votes);
     const errors: Array<{ label: string; reasons: string[] }> = [];
 
     for (const mode of modesToValidate) {
@@ -1006,7 +1169,9 @@ export const useVotingPredefinition = ({
       }));
 
       for (const voter of votingCountries) {
-        if (!isVoterInChannel(voter.code, mode, voterChannels)) continue;
+        if (!owesBallot(voter.code, mode, effectiveVotingMode, voterChannels)) {
+          continue;
+        }
 
         const arr: any[] = (votes as any)?.[mode]?.[voter.code] || [];
         const usedIds: number[] = arr.map((v) => v.pointsId as number);
@@ -1058,7 +1223,8 @@ export const useVotingPredefinition = ({
 
   const importVotesFromSpreadsheet = useCallback(
     async (file: File): Promise<VoteSpreadsheetActionResult> => {
-      if (allowMultiplePointsToSameEntry) {
+      // Combined stages never give several points to one entry.
+      if (allowMultiplePointsToSameEntry && !isCombinedVoting) {
         return { ok: false, reason: 'multiple-points-blocked' };
       }
 
@@ -1085,27 +1251,35 @@ export const useVotingPredefinition = ({
         };
       }
 
-      const nextVotes = mergeImportedVotes(votes, {
+      const imported = {
         jury: result.votes.jury,
         televote: result.votes.televote,
         combined: result.votes.combined,
         unmatched: result.unmatched,
         skippedSections: result.skippedSections,
         appliedCells: result.appliedCells,
-      });
+      };
+      let nextVotes: Partial<StageVotes>;
 
-      if (
-        effectiveVotingMode === StageVotingMode.COMBINED &&
-        !result.votes.combined &&
-        (nextVotes.jury || nextVotes.televote)
-      ) {
-        nextVotes.combined = buildCombinedBallotsFromJuryTelevote(
-          stage.countries,
-          votingCountries,
-          nextVotes.jury ?? {},
-          nextVotes.televote ?? {},
-          pointsSystem,
-          voterChannels,
+      if (!isCombinedVoting) {
+        nextVotes = mergeImportedVotes(votes, imported);
+      } else if (result.votes.combined) {
+        // Only a Combined section: the ballots are set directly.
+        nextVotes = mergeImportedVotes(withoutHalves(votes), imported);
+      } else {
+        // Halves: they decide the ballots. An imported half's rest is drawn
+        // afresh (the file can't say it), the others' are kept.
+        const base: Partial<StageVotes> = isDirectCombined(votes)
+          ? {}
+          : { ...(votes ?? {}) };
+        const rankingRest = { ...(base.rankingRest ?? {}) };
+
+        (['jury', 'televote'] as const).forEach((half) => {
+          if (!result.votes[half]) return;
+          rankingRest[half] = {};
+        });
+        nextVotes = deriveCombinedVotes(
+          mergeImportedVotes({ ...base, rankingRest }, imported),
         );
       }
 
@@ -1127,6 +1301,7 @@ export const useVotingPredefinition = ({
         unmatched: result.unmatched,
       };
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       allowMultiplePointsToSameEntry,
       effectiveTelevotePointsSystem,
@@ -1230,6 +1405,8 @@ export const useVotingPredefinition = ({
     setIsSorting,
     // derived
     isCombinedVoting,
+    isDirectCombinedStage,
+    combinedHasHalves,
     totalBadgeLabel,
     isTotalVoteType,
     isTotalOrCombinedVoteType,
@@ -1249,6 +1426,7 @@ export const useVotingPredefinition = ({
     clearBallot,
     fillVotesRandomly,
     hasVotesInScope,
+    setCombinedByHand,
     // editing
     activeSource,
     activePointsSystem,

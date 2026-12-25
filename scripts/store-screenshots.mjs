@@ -8,20 +8,21 @@
  *   yarn store-screenshots                  # every device, language and scene
  *   yarn store-screenshots --device iphone --locale en,de --scene winner
  *   yarn store-screenshots --device og,play-feature   # the banners only
- *   yarn store-screenshots --jobs 2         # parallel device/language runs
+ *   yarn store-screenshots --jobs 3         # browsers open at a time
  *
  * Output: assets/store/screenshots/<locale>/<device>/<NN>-<scene>.png
  * (gitignored), and the banners (the website's link preview, English only,
  * and Play's feature graphic) as <locale>/<banner>/<file> from a desktop
- * capture (scene `banner`). The signed-in scenes (setup, builder, contests) need Docker
- * and the sibling douze-points-backend checkout: a throwaway backend is
- * started for them and stopped at the end. Nothing is written to production.
+ * capture (scene `banner`). The signed-in scene (setup) needs Docker and the
+ * sibling douze-points-backend checkout: a throwaway backend is started for
+ * it and stopped at the end. Nothing is written to production.
  */
 import {
   createReadStream,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   rmSync,
   statSync,
 } from 'node:fs';
@@ -43,7 +44,7 @@ import {
   DEVICES,
   LOCALES,
 } from './store-screenshots/devices.mjs';
-import { SLIDES, composeFrames } from './store-screenshots/frame.mjs';
+import { SLIDES, composeFrames, slideFile } from './store-screenshots/frame.mjs';
 
 const OUT_DIR = 'out';
 const SCREENSHOTS_DIR = 'assets/store/screenshots';
@@ -70,7 +71,7 @@ const deviceNames = listArg('device', [
 ]);
 const locales = listArg('locale', Object.keys(LOCALES));
 const scenes = listArg('scene', SCENES);
-const jobs = Number(args.includes('--jobs') ? args[args.indexOf('--jobs') + 1] : 2);
+const jobs = Number(args.includes('--jobs') ? args[args.indexOf('--jobs') + 1] : 3);
 const keepRaw = args.includes('--keep-raw');
 
 if (!existsSync(`${OUT_DIR}/index.html`)) {
@@ -122,15 +123,23 @@ const serveExport = async () => {
 
 // --- Run -------------------------------------------------------------------
 
-/** Runs `worker` over `items`, `limit` at a time. */
-const pool = async (items, limit, worker) => {
-  const queue = [...items];
+let running = 0;
+const waiting = [];
 
-  await Promise.all(
-    Array.from({ length: Math.max(1, limit) }, async () => {
-      while (queue.length) await worker(queue.shift());
-    }),
-  );
+/** Runs `work` once fewer than `--jobs` browsers are open. */
+const inSlot = async (work) => {
+  if (running >= Math.max(1, jobs)) {
+    await new Promise((resolve) => waiting.push(resolve));
+  } else {
+    running += 1;
+  }
+  try {
+    return await work();
+  } finally {
+    // The slot goes straight to the next in line.
+    if (waiting.length) waiting.shift()();
+    else running -= 1;
+  }
 };
 
 const { server, url } = await serveExport();
@@ -156,7 +165,7 @@ const runDevice = async ({ device: deviceName, locale }) => {
 
   mkdirSync(rawDir, { recursive: true });
   mkdirSync(outDir, { recursive: true });
-  for (const spec of sessions) {
+  const runScene = async (spec) => {
     const started = Date.now();
 
     try {
@@ -166,8 +175,20 @@ const runDevice = async ({ device: deviceName, locale }) => {
       failures.push(`${locale} ${deviceName} ${spec.name}: ${error.message.split('\n')[0]}`);
       console.error(`  ${locale} ${deviceName} ${spec.name} FAILED (debug image in ${rawDir})`);
     }
+  };
+
+  await Promise.all(sessions.map((spec) => inSlot(() => runScene(spec))));
+  const written = await inSlot(() =>
+    composeFrames({ device, locale, rawDir, outDir, scenes }),
+  );
+  // Slides since dropped or renumbered: the upload takes the whole folder.
+  const current = SLIDES.map((_, index) => slideFile(index));
+
+  for (const file of readdirSync(outDir)) {
+    if (/^\d\d-.+\.png$/.test(file) && !current.includes(file)) {
+      rmSync(path.join(outDir, file));
+    }
   }
-  const written = await composeFrames({ device, locale, rawDir, outDir, scenes });
 
   console.log(`${locale} ${deviceName}: ${written.length} screenshots in ${outDir}`);
 };
@@ -216,7 +237,11 @@ try {
       .filter(({ names }) => names.length),
   ];
 
-  await pool(tasks, jobs, (task) => (task.names ? runBanners(task) : runDevice(task)));
+  await Promise.all(
+    tasks.map((task) =>
+      task.names ? inSlot(() => runBanners(task)) : runDevice(task),
+    ),
+  );
 } finally {
   backend?.stop();
   server.close();

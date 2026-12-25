@@ -2,6 +2,8 @@
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
+import { useSeasonUiStore } from '@/components/seasons/seasonUiStore';
+import { lineupNameWithoutYear } from '@/helpers/lineupNames';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -24,7 +26,17 @@ export const useOpenOfficialLineup = () => {
       const open = () =>
         import('@/helpers/officialLineup')
           .then(({ openOfficialLineup }) => openOfficialLineup(lineupId))
-          .then(() => useScoreboardStore.getState().setEventStages([]))
+          .then((lineup) => {
+            useScoreboardStore.getState().setEventStages([]);
+            // Its card offers to put it in a season (seasonHints.ts).
+            useSeasonUiStore.setState({
+              openedLineup: {
+                countryCode: lineup.countryCode,
+                year: lineup.year,
+                name: lineupNameWithoutYear(lineup.name),
+              },
+            });
+          })
           .catch(() => toast.error(t('lineupLibrary.picker.openFailed')));
 
       if (!hasEventStages) {

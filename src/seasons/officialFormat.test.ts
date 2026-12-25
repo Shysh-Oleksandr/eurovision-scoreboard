@@ -124,4 +124,34 @@ describe('the official format with made-up entries', () => {
     expect(await names('one')).toEqual(await names('one'));
     expect(await names('one')).not.toEqual(await names('two'));
   });
+
+  it('keeps the jurors and their role names (docs/jurors.md)', async () => {
+    const withJurors = {
+      ...lastYear,
+      setup: {
+        ...lastYear.setup,
+        stages: lastYear.setup.stages.map((stage) =>
+          stage.id === 'final'
+            ? { ...stage, voters: ['juror-1', 'juror-2', 'NO'] }
+            : stage,
+        ),
+        jurors: [
+          { code: 'juror-1', name: 'National jury' },
+          { code: 'juror-2', name: 'International jury' },
+        ],
+      },
+    } as unknown as OfficialLineup;
+    const { snapshot } = await officialFormatWithMadeUpEntries(withJurors, {
+      year: 2027,
+      seed: 'seed',
+      theme: { standardThemeId: '2027' },
+    });
+
+    expect(snapshot.setup.jurors).toEqual(withJurors.setup.jurors);
+    expect(snapshot.setup.stages[1].voters).toEqual([
+      'juror-1',
+      'juror-2',
+      'NO',
+    ]);
+  });
 });

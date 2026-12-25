@@ -1,0 +1,72 @@
+{
+  "series": "esc",
+  "year": 1963,
+  "host": "GB",
+  "city": "London",
+  "arena": "BBC Television Centre",
+  "date": "1963-03-23",
+  "entries": [
+    {"id":"1963-AT","code":"AT","artist":"Carmela Corren","song":"Vielleicht geschieht ein Wunder","languages":["de","en"],"video":"TQM5qto_R3E"},
+    {"id":"1963-BE","code":"BE","artist":"Jacques Raymond","song":"Waarom?","languages":["nl"],"video":"QSliEmnClSg"},
+    {"id":"1963-CH","code":"CH","artist":"Esther Ofarim","song":"T'en vas pas","languages":["fr"],"video":"2IugsFPu5JY"},
+    {"id":"1963-DE","code":"DE","artist":"Heidi Brühl","song":"Marcel","languages":["de"],"video":"7huFUkPV0V4"},
+    {"id":"1963-DK","code":"DK","artist":"Grethe & Jørgen Ingmann","song":"Dansevise","languages":["da"],"video":"fUoMUJKYhlA"},
+    {"id":"1963-ES","code":"ES","artist":"José Guardiola","song":"Algo prodigioso","languages":["es"],"video":"tu2zrI6esbU"},
+    {"id":"1963-FI","code":"FI","artist":"Laila Halme","song":"Muistojeni laulu","languages":["fi"],"video":"mIo8JxprBN0"},
+    {"id":"1963-FR","code":"FR","artist":"Alain Barrière","song":"Elle était si jolie","languages":["fr"],"video":"gkB6U5hYj1Q"},
+    {"id":"1963-GB","code":"GB","artist":"Ronnie Carroll","song":"Say Wonderful Things","languages":["en"],"video":"rwOOqARFxB4"},
+    {"id":"1963-IT","code":"IT","artist":"Emilio Pericoli","song":"Uno per tutte","languages":["it"],"video":"ESs_RDiQYQ0"},
+    {"id":"1963-LU","code":"LU","artist":"Nana Mouskouri","song":"À force de prier","languages":["fr"],"video":"O78UuUzkArQ"},
+    {"id":"1963-MC","code":"MC","artist":"Françoise Hardy","song":"L'amour s'en va","languages":["fr"],"video":"SFf1lNB4Uas"},
+    {"id":"1963-NL","code":"NL","artist":"Annie Palmen","song":"Een speeldoos","languages":["nl"],"video":"MuWcaKXgGSU"},
+    {"id":"1963-NO","code":"NO","artist":"Anita Thallaug","song":"Solhverv","languages":["no"],"video":"0_Qkg92kBmM"},
+    {"id":"1963-SE","code":"SE","artist":"Monica Zetterlund","song":"En gång i Stockholm","languages":["sv"],"video":"c-0DjUwIjgc"},
+    {"id":"1963-YU","code":"YU","artist":"Vice Vukov","song":"Brodovi","languages":["hr"],"video":"6TnKpdwMPfM"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1963-03-23",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1963-GB","running":1,"place":4,"points":28},
+        {"id":"1963-NL","running":2,"place":13,"points":0},
+        {"id":"1963-DE","running":3,"place":9,"points":5},
+        {"id":"1963-AT","running":4,"place":7,"points":16},
+        {"id":"1963-NO","running":5,"place":13,"points":0},
+        {"id":"1963-IT","running":6,"place":3,"points":37},
+        {"id":"1963-FI","running":7,"place":13,"points":0},
+        {"id":"1963-DK","running":8,"place":1,"points":42},
+        {"id":"1963-YU","running":9,"place":11,"points":3},
+        {"id":"1963-CH","running":10,"place":2,"points":40},
+        {"id":"1963-FR","running":11,"place":5,"points":25},
+        {"id":"1963-ES","running":12,"place":12,"points":2},
+        {"id":"1963-SE","running":13,"place":13,"points":0},
+        {"id":"1963-BE","running":14,"place":10,"points":4},
+        {"id":"1963-MC","running":15,"place":5,"points":25},
+        {"id":"1963-LU","running":16,"place":8,"points":13}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"CH":5,"BE":4,"DK":3,"FR":2,"MC":1},
+          "BE": {"DK":5,"CH":4,"IT":3,"AT":2,"FR":1},
+          "CH": {"IT":5,"FR":4,"DK":3,"LU":2,"MC":1},
+          "DE": {"MC":5,"CH":4,"LU":3,"DK":2,"FR":1},
+          "DK": {"IT":5,"CH":4,"GB":3,"LU":2,"AT":1},
+          "ES": {"GB":5,"CH":4,"IT":3,"YU":2,"FR":1},
+          "FI": {"DK":5,"AT":4,"GB":3,"IT":2,"LU":1},
+          "FR": {"MC":5,"LU":4,"GB":3,"AT":2,"YU":1},
+          "GB": {"CH":5,"AT":4,"DK":3,"IT":2,"MC":1},
+          "IT": {"CH":5,"FR":4,"MC":3,"DK":2,"LU":1},
+          "LU": {"DK":5,"IT":4,"CH":3,"MC":2,"FR":1},
+          "MC": {"IT":5,"CH":4,"DE":3,"FR":2,"GB":1},
+          "NL": {"DK":5,"FR":4,"GB":3,"MC":2,"IT":1},
+          "NO": {"GB":5,"DK":4,"IT":3,"DE":2,"CH":1},
+          "SE": {"DK":5,"MC":4,"AT":3,"GB":2,"CH":1},
+          "YU": {"FR":5,"IT":4,"GB":3,"ES":2,"MC":1}
+        }
+      }
+    }
+  ]
+}

@@ -10,10 +10,60 @@ export interface EventTimes {
   timeZone: string;
 }
 
-/** The device's zone, or UTC when the platform won't say. */
+/** Older names of zones some engines know only by those (Chrome < 103). */
+const ZONE_ALIASES: Record<string, string> = {
+  'Europe/Kyiv': 'Europe/Kiev',
+  'America/Ciudad_Juarez': 'America/Ojinaga',
+  'Pacific/Kanton': 'Pacific/Enderbury',
+  'Asia/Qostanay': 'Asia/Almaty',
+};
+
+const usableZones = new Map<string, string>();
+
+const isKnownZone = (timeZone: string): boolean => {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone });
+
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * A zone this engine's Intl accepts, for `timeZone`. An unknown one throws a
+ * RangeError, which took the whole page down: `Etc/Unknown` (PlayStation,
+ * HeadlessChrome), `GMT+04:00` (TV browsers), `Europe/Kyiv` on Chrome < 103.
+ * Tries the zone, its older name, an `Etc/GMT` zone for a whole-hour offset,
+ * then UTC.
+ */
+export const safeTimeZone = (timeZone: string | null | undefined): string => {
+  if (!timeZone) return 'UTC';
+
+  const known = usableZones.get(timeZone);
+
+  if (known) return known;
+
+  const offset = /^(?:GMT|UTC)([+-])(\d{1,2})(?::?00)?$/i.exec(timeZone);
+  const candidates = [
+    timeZone,
+    ZONE_ALIASES[timeZone],
+    // Etc/GMT zones count the other way: GMT+04:00 is Etc/GMT-4.
+    offset && `Etc/GMT${offset[1] === '+' ? '-' : '+'}${Number(offset[2])}`,
+  ];
+  const usable =
+    candidates.find((zone): zone is string => !!zone && isKnownZone(zone)) ??
+    'UTC';
+
+  usableZones.set(timeZone, usable);
+
+  return usable;
+};
+
+/** The device's zone, or UTC when the platform won't say (or names none Intl knows). */
 export const viewerTimeZone = (): string => {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    return safeTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
   } catch {
     return 'UTC';
   }
@@ -30,7 +80,7 @@ const zonedParts = (utcMs: number, timeZone: string) => {
 
   if (!format) {
     format = new Intl.DateTimeFormat('en-US', {
-      timeZone,
+      timeZone: safeTimeZone(timeZone),
       hourCycle: 'h23',
       year: 'numeric',
       month: '2-digit',
@@ -109,7 +159,7 @@ export const utcToZoned = (
 
 /** The zone a date-only event's day is read in; a timed event shows in the viewer's. */
 const displayZone = (event: EventTimes, viewerZone: string) =>
-  event.timeKnown ? viewerZone : event.timeZone;
+  safeTimeZone(event.timeKnown ? viewerZone : event.timeZone);
 
 /** "today" / "tomorrow" when the event's day is one of those for the viewer. */
 export const dayRelation = (
@@ -163,7 +213,7 @@ export const formatEventTime = (
   new Intl.DateTimeFormat(locale, {
     hour: 'numeric',
     minute: '2-digit',
-    timeZone,
+    timeZone: safeTimeZone(timeZone),
   }).format(new Date(iso));
 
 /**

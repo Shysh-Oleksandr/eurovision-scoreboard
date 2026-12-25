@@ -21,6 +21,9 @@ const PERSISTED_PREFIXES: readonly (readonly string[])[] = [
   ['user', 'fonts', 'me'],
   ['user', 'quick-select-contests'],
   ['user', 'quick-select-themes'],
+  // "Your year": an opened recap can be viewed and shared offline.
+  ['user', 'your-year'],
+  ['user', 'your-year-years'],
 ];
 
 /**

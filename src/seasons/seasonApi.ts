@@ -139,17 +139,22 @@ export const seasonApi = {
       params: keepMain ? { keepMain: 'true' } : {},
     });
   },
-  addNationalFinal: async (
+  /** All of them or none, in one request. */
+  addNationalFinals: async (
     id: string,
-    body: { countryCode: string; contest: ContestBody; baseUpdatedAt?: string },
-  ) =>
-    (await api.post(`/seasons/${id}/national-finals`, body)).data as {
-      season: ContestSeason;
-      contest: Contest;
+    body: {
+      finals: Array<{ countryCode: string; contest: ContestBody }>;
+      baseUpdatedAt?: string;
     },
-  removeNationalFinal: async (id: string, contestId: string) =>
-    (await api.delete(`/seasons/${id}/national-finals/${contestId}`))
-      .data as ContestSeason,
+  ) =>
+    withCountries(
+      (await api.post(`/seasons/${id}/national-finals`, body)).data,
+    ),
+  removeNationalFinals: async (id: string, contestIds: string[]) =>
+    withCountries(
+      (await api.post(`/seasons/${id}/national-finals/remove`, { contestIds }))
+        .data,
+    ),
   uploadLogo: async (id: string, file: File) => {
     const form = new FormData();
 

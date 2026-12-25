@@ -1,0 +1,54 @@
+{
+  "series": "jesc",
+  "year": 2023,
+  "host": "FR",
+  "city": "Nice",
+  "arena": "Palais Nikaïa",
+  "slogan": "Heroes",
+  "date": "2023-11-26",
+  "entries": [
+    {"id":"2023-AL","code":"AL","artist":"Viola Gjyzeli","song":"Bota Ime","languages":["sq"],"video":"tOA52V_X-O0"},
+    {"id":"2023-AM","code":"AM","artist":"Yan Girls","song":"Do It My Way","languages":["hy","en"],"video":"Sv-YCSEyT6Q"},
+    {"id":"2023-DE","code":"DE","artist":"Fia","song":"Ohne Worte","languages":["de"],"video":"igPLKJCSLTE"},
+    {"id":"2023-EE","code":"EE","artist":"Arhanna","song":"Hoiame kokku","languages":["et","en"],"video":"toqZ58Rm1x4"},
+    {"id":"2023-ES","code":"ES","artist":"Sandra Valero","song":"Loviu","languages":["es"],"otherLanguages":true,"video":"DLw4kS1PSNQ"},
+    {"id":"2023-FR","code":"FR","artist":"Zoé Clauzure","song":"Cœur","languages":["fr"],"video":"iYsEvSLQJro"},
+    {"id":"2023-GB","code":"GB","artist":"Stand Uniqu3","song":"Back To Life","languages":["en"],"video":"lVvtVoR77Qs"},
+    {"id":"2023-GE","code":"GE","artist":"Anastasia & Ranina","song":"Over The Sky","languages":["ka","en"],"video":"c7q6U79yFjY"},
+    {"id":"2023-IE","code":"IE","artist":"Jessica McKean","song":"Aisling","languages":["ga"],"video":"YdgIEhevovE"},
+    {"id":"2023-IT","code":"IT","artist":"Melissa & Ranya","song":"Un Mondo Giusto","languages":["it","en"],"video":"tYFktn9RvJM"},
+    {"id":"2023-MK","code":"MK","artist":"Tamara Grujeska","song":"Kaži mi, kaži mi koj","languages":["mk","en"],"video":"LOZmWRpqYks"},
+    {"id":"2023-MT","code":"MT","artist":"Yulan","song":"Stronger","languages":["en"],"video":"CUChtXOTKAg"},
+    {"id":"2023-NL","code":"NL","artist":"Sep & Jasmijn","song":"Holding On To You","languages":["nl","en"],"video":"dXSqK52uf7Q"},
+    {"id":"2023-PL","code":"PL","artist":"Maja Krzyżewska","song":"I Just Need A Friend","languages":["pl","en"],"video":"F0Fi1rDvpbo"},
+    {"id":"2023-PT","code":"PT","artist":"Júlia Machado","song":"Where I Belong","languages":["pt","en"],"video":"jtMQkxHMR2M"},
+    {"id":"2023-UA","code":"UA","artist":"Anastasia Dymyd","song":"Kvitka","languages":["uk","en"],"video":"R1AsQdWR2Kw"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2023-11-26",
+      "channels": ["jury","online"],
+      "disqualified": [],
+      "results": [
+        {"id":"2023-ES","running":1,"place":2,"points":201,"jury":115,"online":86},
+        {"id":"2023-MT","running":2,"place":10,"points":94,"jury":51,"online":43},
+        {"id":"2023-UA","running":3,"place":5,"points":128,"jury":45,"online":83},
+        {"id":"2023-IE","running":4,"place":16,"points":42,"jury":8,"online":34},
+        {"id":"2023-GB","running":5,"place":4,"points":160,"jury":102,"online":58},
+        {"id":"2023-MK","running":6,"place":12,"points":76,"jury":37,"online":39},
+        {"id":"2023-EE","running":7,"place":15,"points":49,"jury":6,"online":43},
+        {"id":"2023-AM","running":8,"place":3,"points":180,"jury":116,"online":64},
+        {"id":"2023-PL","running":9,"place":6,"points":124,"jury":69,"online":55},
+        {"id":"2023-GE","running":10,"place":14,"points":74,"jury":21,"online":53},
+        {"id":"2023-PT","running":11,"place":13,"points":75,"jury":30,"online":45},
+        {"id":"2023-FR","running":12,"place":1,"points":228,"jury":136,"online":92},
+        {"id":"2023-AL","running":13,"place":8,"points":115,"jury":70,"online":45},
+        {"id":"2023-IT","running":14,"place":11,"points":81,"jury":37,"online":44},
+        {"id":"2023-DE","running":15,"place":9,"points":107,"jury":33,"online":74},
+        {"id":"2023-NL","running":16,"place":7,"points":122,"jury":52,"online":70}
+      ],
+      "ballots": {}
+    }
+  ]
+}

@@ -40,6 +40,8 @@ type SeasonStoreState = {
   conflict: SyncConflict | null;
   /** The contest being switched to, while it loads. */
   switchingTo: string | null;
+  /** How many of the library's national finals are being added right now. */
+  addingFinals: number | null;
   /**
    * The main contest's own songs as last saved: what a finished main
    * contest ran with, for "Entries changed since this result".
@@ -57,6 +59,7 @@ export const useSeasonStore = create<SeasonStoreState>()(
       status: 'saved' as SeasonSaveStatus,
       conflict: null as SyncConflict | null,
       switchingTo: null as string | null,
+      addingFinals: null as number | null,
       mainSongs: null as ContestSongs | null,
     }),
     {

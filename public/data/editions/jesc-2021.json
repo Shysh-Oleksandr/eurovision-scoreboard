@@ -1,0 +1,59 @@
+{
+  "series": "jesc",
+  "year": 2021,
+  "host": "FR",
+  "city": "Paris",
+  "arena": "La Seine Musicale",
+  "date": "2021-12-19",
+  "entries": [
+    {"id":"2021-AL","code":"AL","artist":"Anna Gjebrea","song":"Stand By You","languages":["sq","en"],"video":"YASU8NPu7dw"},
+    {"id":"2021-AM","code":"AM","artist":"Maléna","song":"Qami Qami","languages":["hy","en"],"video":"IEqRlYCxPHw"},
+    {"id":"2021-AZ","code":"AZ","artist":"Sona Azizova","song":"One Of Those Days","languages":["az","en"],"video":"VPl_uEJgk9k"},
+    {"id":"2021-BG","code":"BG","artist":"Denislava & Martin","song":"Voice Of Love","languages":["bg","en"],"video":"uTBxt-ECdho"},
+    {"id":"2021-DE","code":"DE","artist":"Pauline","song":"Imagine Us","languages":["de","en"],"video":"i5aWA0hB_Dc"},
+    {"id":"2021-ES","code":"ES","artist":"Levi Díaz","song":"Reír","languages":["es"],"video":"2_2cMyuGn6A"},
+    {"id":"2021-FR","code":"FR","artist":"Enzo","song":"Tic Tac","languages":["fr"],"video":"ny8ndanVbNA"},
+    {"id":"2021-GE","code":"GE","artist":"Niko Kajaia","song":"Let's Count The Smiles","languages":["ka","en","fr"],"video":"4wrbn4nS9lw"},
+    {"id":"2021-IE","code":"IE","artist":"Maiú Levi Lawlor","song":"Saor","languages":["ga","en","fr"],"video":"tmR7WgFkNAY"},
+    {"id":"2021-IT","code":"IT","artist":"Elisabetta Lizza","song":"Specchio","languages":["it","en"],"video":"7SEhGhSlKzs"},
+    {"id":"2021-KZ","code":"KZ","artist":"Alinur Khamzin & Beknur Zhanibekuly","song":"Ertegı älemı","languages":["kk","fr"],"video":"I-oRMHgnEnw"},
+    {"id":"2021-MK","code":"MK","artist":"Dajte Muzika","song":"Green Forces","languages":["mk","en"],"video":"bsHPzngVq04"},
+    {"id":"2021-MT","code":"MT","artist":"Ike & Kaya","song":"My Home","languages":["en"],"video":"qjx0GLz1FFc"},
+    {"id":"2021-NL","code":"NL","artist":"Ayana","song":"Mata Sugu Aō Ne","languages":["nl","en","ja"],"video":"H0oB5SQfDoc"},
+    {"id":"2021-PL","code":"PL","artist":"Sara James","song":"Somebody","languages":["pl","en"],"video":"BiCHFmWuz40"},
+    {"id":"2021-PT","code":"PT","artist":"Simão Oliveira","song":"O Rapaz","languages":["pt"],"video":"Y8o_PFzQfnU"},
+    {"id":"2021-RS","code":"RS","artist":"Jovana & Dunja","song":"Oči Deteta","languages":["sr"],"video":"UyQS66swDJU"},
+    {"id":"2021-RU","code":"RU","artist":"Tanya Mezhentseva","song":"Mon Ami","languages":["ru","en","fr"],"video":"QbpqULr7b0A"},
+    {"id":"2021-UA","code":"UA","artist":"Olena Usenko","song":"Vazhil","languages":["uk"],"video":"tYBeJ_VBzgs"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2021-12-19",
+      "channels": ["jury","online"],
+      "disqualified": [],
+      "results": [
+        {"id":"2021-DE","running":1,"place":17,"points":61,"jury":15,"online":46},
+        {"id":"2021-GE","running":2,"place":4,"points":163,"jury":104,"online":59},
+        {"id":"2021-PL","running":3,"place":2,"points":218,"jury":116,"online":102},
+        {"id":"2021-MT","running":4,"place":12,"points":97,"jury":47,"online":50},
+        {"id":"2021-IT","running":5,"place":10,"points":107,"jury":60,"online":47},
+        {"id":"2021-BG","running":6,"place":16,"points":77,"jury":39,"online":38},
+        {"id":"2021-RU","running":7,"place":7,"points":124,"jury":74,"online":50},
+        {"id":"2021-IE","running":8,"place":18,"points":44,"jury":5,"online":39},
+        {"id":"2021-AM","running":9,"place":1,"points":224,"jury":115,"online":109},
+        {"id":"2021-KZ","running":10,"place":8,"points":121,"jury":64,"online":57},
+        {"id":"2021-AL","running":11,"place":14,"points":84,"jury":45,"online":39},
+        {"id":"2021-UA","running":12,"place":6,"points":125,"jury":62,"online":63},
+        {"id":"2021-FR","running":13,"place":3,"points":187,"jury":120,"online":67},
+        {"id":"2021-AZ","running":14,"place":5,"points":151,"jury":109,"online":42},
+        {"id":"2021-NL","running":15,"place":19,"points":43,"jury":9,"online":34},
+        {"id":"2021-ES","running":16,"place":15,"points":77,"jury":30,"online":47},
+        {"id":"2021-RS","running":17,"place":13,"points":86,"jury":24,"online":62},
+        {"id":"2021-MK","running":18,"place":9,"points":114,"jury":55,"online":59},
+        {"id":"2021-PT","running":19,"place":11,"points":101,"jury":9,"online":92}
+      ],
+      "ballots": {}
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "series": "jesc",
+  "year": 2025,
+  "host": "GE",
+  "city": "Tbilisi",
+  "arena": "Gymnastic Hall of Olympic City",
+  "date": "2025-12-13",
+  "entries": [
+    {"id":"2025-AL","code":"AL","artist":"Kroni Pula","song":"Fruta perime","languages":["sq"],"video":"sWxEFhNA4sM"},
+    {"id":"2025-AM","code":"AM","artist":"Albert","song":"Brave Heart","languages":["hy"],"video":"C4vjpEQo9Po"},
+    {"id":"2025-AZ","code":"AZ","artist":"Yağmur","song":"Miau Miau","languages":["en","az"],"video":"gARj6Qx9Hsw"},
+    {"id":"2025-CY","code":"CY","artist":"Rafaella & Christos","song":"Away","languages":["el","en"],"video":"3jKDA0Bx-9c"},
+    {"id":"2025-ES","code":"ES","artist":"Gonzalo Pinillos","song":"Érase una vez (Once Upon a Time)","languages":["es","en"],"video":"3OAaxhvRoW8"},
+    {"id":"2025-FR","code":"FR","artist":"Lou Deleuze","song":"Ce monde","languages":["fr"],"video":"gv2fdE98vpA"},
+    {"id":"2025-GE","code":"GE","artist":"Anita Abgariani","song":"Shine Like a Star","languages":["ka","en"],"video":"9FBsjdbpt-s"},
+    {"id":"2025-HR","code":"HR","artist":"Marino Vrgoč","song":"Snovi","languages":["hr"],"video":"r1JZ497jClY"},
+    {"id":"2025-IE","code":"IE","artist":"Lottie O'Driscoll Murray","song":"Rúin","languages":["ga"],"video":"d50wOLiV6ng"},
+    {"id":"2025-IT","code":"IT","artist":"Leonardo Giovannangeli","song":"Rockstar","languages":["it","en"],"video":"zIDeBnLd6rg"},
+    {"id":"2025-ME","code":"ME","artist":"Asja Džogović","song":"I tužna i srećna priča","languages":["cnr"],"video":"iNrJBaWB0DQ"},
+    {"id":"2025-MK","code":"MK","artist":"Nela Mančeska","song":"Miracle","languages":["mk","en"],"video":"SlGVmIONtto"},
+    {"id":"2025-MT","code":"MT","artist":"Eliza Borg","song":"I Believe","languages":["en"],"video":"ugso0JVlyLc"},
+    {"id":"2025-NL","code":"NL","artist":"Meadow","song":"Freeze","languages":["nl","en"],"video":"FwX672QYr7Y"},
+    {"id":"2025-PL","code":"PL","artist":"Marianna Kłos","song":"Brightest Light","languages":["pl","en"],"video":"o2v9ozr6WW0"},
+    {"id":"2025-PT","code":"PT","artist":"Inês Gonçalves","song":"Para onde vai o amor?","languages":["pt"],"video":"aI8aLVO7ttw"},
+    {"id":"2025-SM","code":"SM","artist":"Martina CRV","song":"Beyond the Stars","languages":["it","en"],"video":"FkOLAQgOQS8"},
+    {"id":"2025-UA","code":"UA","artist":"Sofia Nersesian","song":"Motanka","languages":["uk","en"],"video":"WHhOhs5ta84"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2025-12-13",
+      "channels": ["jury","online"],
+      "disqualified": [],
+      "results": [
+        {"id":"2025-MT","running":1,"place":11,"points":92,"jury":54,"online":38},
+        {"id":"2025-AZ","running":2,"place":15,"points":66,"jury":12,"online":54},
+        {"id":"2025-HR","running":3,"place":14,"points":70,"jury":28,"online":42},
+        {"id":"2025-SM","running":4,"place":9,"points":125,"jury":38,"online":87},
+        {"id":"2025-AM","running":5,"place":4,"points":175,"jury":117,"online":58},
+        {"id":"2025-UA","running":6,"place":2,"points":177,"jury":79,"online":98},
+        {"id":"2025-IE","running":7,"place":18,"points":44,"jury":3,"online":41},
+        {"id":"2025-NL","running":8,"place":10,"points":93,"jury":47,"online":46},
+        {"id":"2025-PL","running":9,"place":8,"points":139,"jury":72,"online":67},
+        {"id":"2025-MK","running":10,"place":7,"points":141,"jury":92,"online":49},
+        {"id":"2025-ME","running":11,"place":17,"points":49,"jury":10,"online":39},
+        {"id":"2025-IT","running":12,"place":12,"points":73,"jury":26,"online":47},
+        {"id":"2025-PT","running":13,"place":13,"points":73,"jury":32,"online":41},
+        {"id":"2025-ES","running":14,"place":5,"points":152,"jury":98,"online":54},
+        {"id":"2025-GE","running":15,"place":3,"points":176,"jury":121,"online":55},
+        {"id":"2025-CY","running":16,"place":16,"points":50,"jury":3,"online":47},
+        {"id":"2025-FR","running":17,"place":1,"points":248,"jury":152,"online":96},
+        {"id":"2025-AL","running":18,"place":6,"points":145,"jury":60,"online":85}
+      ],
+      "ballots": {}
+    }
+  ]
+}

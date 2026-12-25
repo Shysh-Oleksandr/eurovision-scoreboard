@@ -37,7 +37,16 @@ Loaded on demand (it pulls in the vote engine).
   stage's qualifiers in, then `simulateStages` runs every stage left with
   - their voters as their stage setup would open with them
     (`getDefaultStageVoters`, `post-setup/defaultStageVoters.ts`, shared with
-    the stage setup's form), unless the stage already has its own;
+    the stage setup's form), unless the stage already has its own. The
+    stage setup's Start keeps a stage's voters in the setup only when the
+    user changed them (`votersToKeepInSetup`, 2026-12-24): defaults follow
+    the entries, so a stage filled by qualifiers votes with this show's
+    qualifiers after a Restart or Next year, not the last show's. So
+    anything that reads a setup stage's voters goes through
+    `getSetupStageVoters` (its list, else the defaults in the running order
+    being saved): `startEventFromSetup` gives the first stage those, and the
+    votes matrix shows them; reading `votingCountries` alone gives no voters
+    and a stage where nobody scores;
   - votes from `drawStageVotes` (`predefinitionActions.ts`, the same draw as
     `predefineVotesForStage`). Votes a later stage holds are dropped first,
     since they belong to an older show, except in a replay
@@ -48,7 +57,12 @@ Loaded on demand (it pulls in the vote engine).
   over, the winner. Only a stage that ended sends anyone on: if the stage
   on the board couldn't end (no votes to finish it with), nothing after it
   runs.
-- **Pick qualifiers mode** picks the semi-finals' qualifiers rather than
+- **Pick qualifiers mode** (Settings, or a stage's own Pick the qualifiers
+  switch: `resolveStagePickQualifiers`, never a stage that sends nobody on,
+  whatever its id; its hidden draw ranks every entry N…1 when one ballot
+  couldn't reach the last place it sends on, `resolveStageDrawPoints`, or
+  those places would go by running order) picks the stage's qualifiers
+  rather than
   voting, which only the board does, so there the stages left run on the
   board one after another (`prepareForNextStage`, `continueToNextPhase`,
   then the same finish), not in the engine.

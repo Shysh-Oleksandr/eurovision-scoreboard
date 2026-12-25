@@ -5,11 +5,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Year } from '@/config';
 import { effectiveEntrySong } from '@/data/countries/entrySongs';
+import { titleWords } from '@/data/songGenerator/generator';
 import {
   applyContestSnapshotToStores,
   buildContestSnapshotFromStores,
 } from '@/helpers/contestSnapshot';
-import { keepEntrySongs, makeUpNextYearSongs } from '@/state/contestSongs';
+import {
+  keepEntrySongs,
+  makeUpNextYearSongs,
+  shownEntrySongs,
+} from '@/state/contestSongs';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 
@@ -183,5 +188,24 @@ describe("a contest's own songs", () => {
     expect(await makeUpNextYearSongs(['SE', 'custom-1'], 'seed')).toEqual(
       songs,
     );
+  });
+  it("are never last year's, nor share a word with its titles", async () => {
+    const shown = shownEntrySongs();
+    const codes = Object.keys(useCountriesStore.getState().lineupSongs.songs);
+
+    expect(shown).toContainEqual({ artist: 'Loreen', song: 'Tattoo' });
+
+    const lastYear = new Set(
+      shown.flatMap(({ song }) => titleWords(song ?? '')),
+    );
+    const songs = Object.values(await makeUpNextYearSongs(codes, 'chain'));
+    const shared = songs.flatMap((entry) =>
+      titleWords(entry?.song ?? '').filter((word) => lastYear.has(word)),
+    );
+
+    expect(songs.length).toBe(codes.length);
+    expect(songs.map((entry) => entry?.artist)).not.toContain('Loreen');
+    // Only if every try shared one, which is rare.
+    expect(shared.length).toBeLessThanOrEqual(1);
   });
 });

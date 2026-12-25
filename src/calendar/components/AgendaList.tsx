@@ -15,7 +15,7 @@ import {
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { utcToZoned } from '../eventTime';
+import { safeTimeZone, utcToZoned } from '../eventTime';
 import { useEventText } from '../useEventText';
 
 import { EventMark } from './EventFlag';
@@ -56,7 +56,7 @@ export const AgendaRow: React.FC<AgendaRowProps> = ({
 }) => {
   const t = useTranslations('calendar');
   const text = useEventText();
-  const zone = event.timeKnown ? text.zone : event.timeZone;
+  const zone = safeTimeZone(event.timeKnown ? text.zone : event.timeZone);
   const day = new Date(event.startsAt);
   const dayNumber = new Intl.DateTimeFormat(text.lang, {
     day: 'numeric',

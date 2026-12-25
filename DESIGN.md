@@ -180,7 +180,8 @@ section, and never a glow: no coloured drop shadows behind buttons or cards.
 `text-countryItem-juryCountryText`, `juryPointsBg`, place badge colours) and
 `getSpecialBackgroundStyle` for gradients. They are the only place the
 board's palette appears outside the board, together with the custom entry
-editor's preview, which is a board row too.
+editor's preview, which is a board row too, and the Your year recap's
+numbers, set in the theme's last-points box colours.
 
 ## Typography
 
@@ -525,6 +526,18 @@ country stats and both leaderboards.
   Import and New blank design, else the note on its own row and the buttons
   sharing the next. Its cards, Community's search and filter chips are
   still the studio's own (`gfx-*`), next in line for the libraries' toolbar.
+- **A design's page** (the design sheet, `TemplateSheet`): the picture
+  leads. Two columns from 760px of sheet: the live preview in the design's
+  own shape, and a 320px column with the post (creator, date, description),
+  12 points / Save / ⋯, the reactions as one plain line ("34 gave 12 points,
+  9 saved, 21 used it"), Make it yours (the fields) and More by (the
+  creator's other designs as small tiles, two to a row). One column on
+  phones: picture, post, form, result, More by. Generate stays the one
+  accent fill, in the footer.
+- **12 points** replaces the like on designs: the number in a small box,
+  outlined, filled with the accent once given (a short pop right after the
+  tap). The button around it shows state with the accent border and ring,
+  never a fill.
 
 ### Settings modal and Odds (`settings/`, `.dp-settings-*`, `.dp-odds-*`)
 
@@ -673,6 +686,18 @@ result back ("10 of 15 entries go through.", "Places 1–10: Grand Final,
 - Save waits for a change; Enter in any field saves; Delete stage is quiet
   red text in `EntryActionBar`.
 
+### Reorder stages (`StageReorderModal`)
+
+The modal frame (title and ×, no Close bar; full screen on phones) around
+the stage editor's rows (`.dp-qual-row`): a grip, the stage number as the
+board's place badge, the name with where its entries go ("10 go to Grand
+Final"), and a quiet trash that turns red on hover and asks first. The last
+stage is an outlined row with "Runs last" and no grip or delete. Moves apply
+at once; the moved row keeps an accent ring until the next move. The grip is
+a button: ↑ / ↓ move the row and a live region says where it went. A move
+that leaves a target running earlier drops it (`stageOrder.ts`) and says so
+under the rows with Undo, as in the stage editor.
+
 ### Stage setup (`PostSetupModal`, `setup/post-setup/`, `.dp-ss-*`)
 
 **The last look before the show.** Start opens it before each stage. The
@@ -778,16 +803,20 @@ contest card, and every dialog reuses a frame that already exists.
 Mechanics in `docs/seasons.md`.
 
 - **The header line**: the season's logo (else the main contest's heart),
-  its name (800), then one fact after a comma (600, 70%): "3 of 14 national
-  finals finished", "on this device, sign in to keep it". The fact moves
-  under the name before the name is ever cut (`useFitStep`), and ⋯ (Edit
-  details, Countries, Delete the season) is a quiet 34px button.
+  its name (800), then one fact after a comma (600, 70%), always the
+  progress: "3 of 14 national finals finished". Where the season is saved
+  is the contest card's line ("Saved on this device"), said once. The fact
+  moves under the name before the name is ever cut (`useFitStep`), and ⋯
+  (Edit details, Countries, Delete the season) is a quiet 34px button.
 - **The row** is the Calendar's scroller and cards: Countries first (an
   accent globe, the count), then the main contest and one tile per
   national final, then a dashed + National final. A tile is the Calendar
   card: heart, name (two lines at most), one state line ("Heat 3", "Not
-  set up", the winner's artist) and a box on the right like the points box
-  ("3/7", the winner's flag, ✓ for a finished main contest, a dash). The
+  set up", the winner's artist; the main contest counts songs: "3 chosen,
+  33 stand-ins") and a box on the right like the points box: "3/7" while
+  it runs, ✓ once it has a winner, and no box at all when there's nothing
+  to say (never a dash; every entry of a national final carries its
+  country's flag, so the flag isn't shown either). The
   open contest's tile carries the picker's ring (`--p-750`, 1px accent);
   a withdrawn country's is dimmed. An empty row says what to do in one fan
   line ("Add national finals in any order. Every country already has a
@@ -797,29 +826,50 @@ Mechanics in `docs/seasons.md`.
   final, its tile's state line and box crossfade to the winner (0.6s, the
   new content from 1.04×; off under reduced motion). Nothing else moves.
 - **The countries board** is a `FramedModal`: tabs with counts in the
-  segmented well (All, National finals, Internal, Withdrawn; they fit
-  German and Greek at 390px), then board rows in the main contest's order,
+  segmented well (All, National finals, Internal, Withdrawn). The counts
+  always show: on a narrow row the short names come in ("Finals"), then
+  the strip scrolls, never stubs. Then board rows in the main contest's order,
   each with what the country sends as a second line ("Loreen – Tattoo,
-  official", the source quieter) and its actions: ⟳ for an internal
-  selection, Open / Set up for a national final, one row ⋯ starting with
-  how the country picks its entry. "For every country" is a surface button
-  with a menu whose rows say how many they'd touch. Withdrawn rows are
-  dimmed with Undo.
+  official", the source quieter) and two controls. No row ⋯: each row has its kind's
+  action (⟳, Open with a chevron menu, or Undo) and then the way it picks
+  as a framed select-like button ("Internal ⌄", an icon on phones) that
+  opens a dialog of three `ChoiceRow`s saying what each means (never a
+  list of ticked menu rows). After a made-up or typed song, ⟳ ends with
+  "Back to the real song" and the song under it.
+  "For every country" is a surface button with a menu whose rows say how
+  many they'd touch; while it runs it says "Getting results, 3 of 14"
+  beside a quiet Stop, and afterwards the help line becomes what it did,
+  with Undo where it can be undone, as in Odds. Withdrawn rows are dimmed
+  with Undo. The National finals
+  tab ends with a dashed + National final.
 - **Dialogs use the save dialog's frame** (`SeasonDialog`): a title, one
   line under it, the body, a quiet action and one CTA. + National final is
-  one screen: the country select (hearts), then "Start from" as
-  `ChoiceRow`s in a fixed order: the library's official lineup (or a
-  disabled row saying there's none), last year's format (only when there
-  is one), A generic format, From scratch. Picking "A generic format"
-  reveals the four as an indented 2-column grid of smaller rows; a name
-  field follows for every start but the official lineup (which keeps its
-  name). The ask-once dialog lists exactly
-  which finals are unfinished and what each country sends meanwhile; Start
-  anyway is the quiet action, Get their results the CTA.
+  one screen: the countries as the picker's heart rows, two across, with a
+  search (those with an official lineup first, nothing picked for the
+  fan); a pick folds the grid into that country's row with a quiet Change,
+  then "Start from" as `ChoiceRow`s in a fixed order: the library's
+  official lineup (or one quiet line saying there's none, never a dead
+  row), last year's format (only when there is one), A generic format,
+  From scratch. Picking "A generic format" reveals the four as an
+  indented 2-column grid of smaller rows, each shape in words ("2 semis of
+  8, then a final of 10"); the name, in the save dialog's well, follows
+  for every start but the official lineup (which keeps its name). The
+  ask-once dialog lists exactly which finals are unfinished and what each
+  country sends meanwhile; Start anyway is the quiet action, Get their
+  results the CTA, which counts "Getting results, 2 of 5" while Start
+  anyway becomes Stop.
 - **A contest entry's editor** is the custom entry editor's frame with
   less in it: the row preview, Artist with a short code, Song, and a flag
   picker with Presets and Countries only (no uploads), plus "Use an image
   link". One line under the title says it stays in this contest.
+- **Hints that seasons exist** are where a fan is already halfway there,
+  never on a first visit: Make it a season beside Next year after the
+  coming Eurovision's winner (one more popup button, a quiet button in the
+  results panel), and one quiet line on the contest card (13px 600 at 70%,
+  the action as an accent-tint link): during the national final season
+  once a contest has been seen through, with × for the year; and on a
+  national final opened from the library ("Picks Sweden's entry for
+  Eurovision 2027. Start a season with it"). No banners, badges or dots.
 - **Public seasons in the Contests library** reuse the contest card: a
   season card is the same logo panel and fact lines ("Season, 14 national
   finals", then progress, then the quiet line with the date, Public /
@@ -835,6 +885,42 @@ Mechanics in `docs/seasons.md`.
   Next: <final> is the filled button (below the rest in the popup, at the
   panel's foot); Back to <main contest> is a surface button, filled only
   when no final is left. Next year isn't offered there.
+
+### Your year (`components/yourYear/`, `.dp-yy-*`)
+
+**Announced like a jury spokesperson.** One call at a time in the
+simulation's voter window, reused whole (`dp-sim-window`, `dp-sim-caption`,
+`dp-sim-progress`); no story slides, no stat cards.
+
+- **A call** is a 3:2 picture over the caption bar (the voter caption's
+  19px uppercase title, 17px sentence case for a phrase; a 14px caption on
+  every call, so the bar keeps its height), the 3px progress line, then
+  one line under the panel (15px 600 at 85%). The picture, Next or →
+  calls the next; pictures crossfade like the voter's flag
+  (`dp-sim-window-img`), and under reduced motion the new one simply
+  replaces the old.
+- **Pictures are real assets, each tied to its own fact:** a flag
+  full-bleed (champion, douze magnet, host), two whole flags side by side on
+  the window's ground (closest finish), an edition's or theme's own
+  background, or a number in the scoreboard font on the theme's last-points
+  colours, named by the title or by a label under it (Jury / Televote).
+- **The finale is the label:** "And our 12 points go to…" before it, the
+  title at 26px (the surface's one big type moment), the 12 over the active
+  theme's picture.
+- **The accent fills only Share image**, which takes Next's place on the
+  last call and ends Show all; Back, Next and the header's Show all stay
+  quiet. The share image is a picture, not a paragraph: the champion's
+  heart flag (the user's heart setting) with its one fact, then "And our 12
+  points go to…" and the label set big; the reason only when the fan turns
+  it on. Tall and Square stack it, Wide puts the heart beside the words; all
+  on the theme's surface over its background.
+- **Show all** lists every call: a 96px still picture, the compact caption
+  and the line, hairlines between rows.
+- **The hub card** (1 December to 31 January) is the app announcement's
+  quiet row (`dp-app-promo`): the champion's flag once known, the title,
+  one line, a surface Open (Sign in when signed out) and × to hide it for
+  the year (a confirmation says it stays in Profile). Gone once a recap
+  comes back empty.
 
 ### Load contest dialog (`LoadContestModal`, `ContestLoadFlow`, `.dp-load-*`)
 
@@ -869,7 +955,7 @@ never redrawn; the one loud moment is the answer landing.
   first puzzle it counts the days. It stays in the row when the calendar
   row is switched off.
 - **The frame** is the libraries' (`FramedModal`), full screen on phones,
-  with Today, Road and Years as its tabs. Today's board starts with Easy,
+  titled Trivia, with Today, Road, Years and Quiz as its tabs. Today's board starts with Easy,
   Medium and Hard as a switch (a done level shows its points in the
   accent) and a line naming the level ("Medium: any finalist since 2000"),
   so players know what to expect. The guesses are a board on
@@ -920,6 +1006,22 @@ never redrawn; the one loud moment is the answer landing.
   dialog. A pinned "N of 1,185 puzzles" bar; on wider screens the ladder
   (12 points at the top) beside the road. No mascots, clouds, coins or
   flames.
+
+- **The Quiz** climbs the scoring ladder: ten questions, easiest first,
+  worth 1 2 3 4 5 6 7 8 10 12 points, the ten chips sitting in the question
+  window as the theme's points strip (the one played for ringed in the
+  accent, right ones in the given-points colours, douze colours for 12,
+  wrong ones struck out). The question is read out in the clue window; the
+  options are the theme's board rows wherever the answer is a country or an
+  entry (with its song under it), quiet tiles for cities, years, artists
+  and songs. One tap answers, no timer: the right option's points box pops
+  with what it scored, a wrong pick is struck out with nul points in the
+  out colours, the rest fade. The verdict in plain words ("3 points",
+  "Nul points", "Douze points"), one fact from the data and Next sit at
+  thumb height (the left column from `2cols`, the options on the right).
+  Four in order drags rows by the grip in their empty points box. The end
+  shows the points of 58, the ladder as it ended and the answers as one
+  line each.
 
 ### Menus (`AnchoredMenu`)
 
@@ -1071,14 +1173,14 @@ by the theme and never restyled here, only sized.
 
 ### Stats modal (`simulation/finalStats/`, `.dp-stats-*`)
 
-**Tables that keep their labels.** A finished stage's stats in five views:
-Summary (the one it opens on), Split, 12 points (Top points), Breakdown and
-Votes (the voting graphic). One flat `--p-950` surface; the views are the
+**Tables that keep their labels.** A finished stage's stats in six views:
+Summary (the one it opens on), Split, 12 points (Top points), Breakdown,
+Votes (the voting graphic) and Voting data. One flat `--p-950` surface; the views are the
 modal's own components (`SummaryView`, `SplitView`, `TopPointsView`,
 `BreakdownView`, `VotesView`), and the share image keeps drawing its own
 tables (`SummaryStats`, `SplitStats`, `StatsTable`), so changing one never
-changes the other. 12 points and Votes have no share image yet: Share opens
-on the Summary there.
+changes the other. 12 points, Votes and Voting data have no share image yet:
+Share opens on the Summary there.
 
 - **Header:** the views as the simulation's segmented well (`dp-sim-seg`),
   Share (`cta`) and × on the right from `2cols`. The tabs are fitted by
@@ -1165,6 +1267,20 @@ on the Summary there.
   down the columns) and the voting-only countries as quiet tiles whose
   names wrap rather than cut, the middle one ringed. Zero points is "Nul
   points" (the surface's one fan line).
+- **Voting data** (`votingData/`, docs/voting-data.md) is the Breakdown's
+  table for one voting country: every song in running order (codes below
+  560px), then groups set apart by spacing (Jurors A…, Jury, Televote; with
+  halves Ranks and Ballot) under group headers with the swatches. Juror
+  cells are shaded white by rank inside the points zone, a 1st in the
+  accent tint; points cells as in the Breakdown; a rank that earned nothing
+  is dim, one that isn't known (real shows) a dim "–". Fixed layout: the
+  country column and the gaps keep their width, cells share the rest
+  between 40 and 88px, so a two-column voter never stretches. The controls
+  row adds the Country combo with previous / next and, on the right, the
+  Jurors stepper (the contest's jury size, the simulation's well with − / +);
+  below 720px a Jury / Televote switch shows one channel. The line above
+  says the pointed cell, else a note with an info icon (real show, totals,
+  one-channel voter), else how to read it.
 - **The voting graphic moves, the tables don't.** Entrance (and Replay, and
   a pick from the list): the middle opens, the ring's flags land as dots
   (from just outside for Received, out of the middle for Given), then the
@@ -1242,6 +1358,9 @@ The mechanics are in docs/graphics-studio.md §6.
   and Short names, plus Songs once a shown row has an artist and song (then
   two columns on phones, four from 576px); a song sits on a line under its
   row, in the row's font at 85% white.
+- **A shared page's link** (`link`, History): its address in a field-like row
+  with a small Copy link button, under the options. A window with one option
+  shows just that option and the link, with no Customize row.
 - **The action bar replaces the Close bar**: Save image (`cta`), Share where
   the device can share, Copy image on desktop browsers, all 46px. On desktop
   the file's format and size sit on the left ("JPG, 2400 × 1260"). Save turns

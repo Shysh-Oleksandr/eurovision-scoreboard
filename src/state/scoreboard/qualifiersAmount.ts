@@ -1,4 +1,4 @@
-import { QualifierTarget } from '../../models';
+import { EventStage, QualifierTarget } from '../../models';
 
 /** How many entries a stage sends on, over all its targets. */
 export const getQualifiersAmount = (
@@ -11,3 +11,10 @@ export const getQualifiersAmount = (
 
     return sum + target.amount;
   }, 0) ?? 0;
+
+/**
+ * A stage that sends nobody on: the final, whatever its id (a national
+ * final's is `F`, a superfinal's `SF`; Eurovision's `GF`).
+ */
+export const isFinalStage = (stage: Pick<EventStage, 'qualifiesTo'>) =>
+  getQualifiersAmount(stage.qualifiesTo) === 0;

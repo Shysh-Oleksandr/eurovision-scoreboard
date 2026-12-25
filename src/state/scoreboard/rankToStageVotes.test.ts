@@ -95,7 +95,7 @@ const assertChannelSaveReady = (
 // The channels save-validation requires for each voting mode.
 const requiredChannels: Record<string, RankChannel[]> = {
   [StageVotingMode.JURY_AND_TELEVOTE]: ['jury', 'televote'],
-  [StageVotingMode.COMBINED]: ['jury', 'televote'],
+  [StageVotingMode.COMBINED]: ['combined'],
   [StageVotingMode.JURY_ONLY]: ['jury'],
   [StageVotingMode.TELEVOTE_ONLY]: ['televote'],
 };
@@ -205,9 +205,9 @@ describe('rankToStageVotes', () => {
           assertBallotsValid(votes, channel);
         });
 
-        // COMBINED additionally drives standings from the `combined` channel.
+        // COMBINED sets the combined ballots directly: no halves.
         if (votingMode === StageVotingMode.COMBINED) {
-          expect((votes as any).combined).toBeDefined();
+          expect(Object.keys(votes)).toEqual(['combined']);
         }
       });
     });

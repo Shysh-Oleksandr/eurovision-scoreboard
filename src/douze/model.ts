@@ -101,6 +101,15 @@ export interface DouzeKeyframe {
    */
   revealX?: DouzeX;
   /**
+   * With `revealX` (and `revealFrom` left, the default): a second edge, the
+   * window's left one, hidden left of it. The layer shows between the two,
+   * so one track can bring a part in behind one sweep and take it away
+   * behind the next (the 2016 row leaves behind its second flash and comes
+   * back behind the third, at its new place). Without it the window starts
+   * at the row's left edge.
+   */
+  revealLeftX?: DouzeX;
+  /**
    * With `clipTo`: shares of the clip box hidden from its left / right. Unlike
    * `reveal` the window stays put while the layer moves through it (the 2022
    * waves flow right under an edge that sweeps after them).
@@ -210,9 +219,20 @@ interface DouzeLayerBase {
    * it doesn't lighten the 12 box's left part.
    */
   clipPath?: string;
+  /**
+   * Only when the 12 moves the row to a new place (`moves`), or only when
+   * the row keeps its place (`stays`: the leader, or a row that passes no
+   * one). The board tells the row when the 12 lands. The 2013 row turns
+   * to ice, the board moves it while it's hidden, and it forms again at
+   * its new place; a row that stays only has the ice pass over it.
+   * Previews without a board (the theme editor, the lab's default) stay.
+   */
+  when?: DouzeRowMove;
 }
 
 export type DouzeRowLayout = 'rounded' | 'square';
+
+export type DouzeRowMove = 'moves' | 'stays';
 
 export interface DouzeRectLayer extends DouzeLayerBase {
   kind: 'rect';
@@ -302,6 +322,7 @@ export type DouzePainter =
       width: number;
     }
   | DouzeWaveFlowPainter
+  | DouzeIceShardsPainter
   | {
       /**
        * Glitter: soft round dots scattered over the canvas that twinkle,
@@ -343,6 +364,36 @@ export type DouzeWaveFlowPainter = {
   lineWidth: number;
   /** Fade at the window's edges, in row widths. */
   edgeSoftness: number;
+};
+
+/**
+ * The 2013 ice: crystal shards (long thin spikes and flat facets) over the
+ * canvas. Its band runs from the window's left edge (the tail) to its
+ * right edge (the front), from `windowLeft` / `windowRight` (shares of the
+ * canvas, past 0..1 to run off it). A shard lights up and grows as the
+ * front passes it, is brightest near the front and fades as the tail
+ * reaches it, and every shard shimmers on its own phase, so the ice keeps
+ * moving. Seeded and drawn from the clock, so a held frame matches.
+ */
+export type DouzeIceShardsPainter = {
+  type: 'iceShards';
+  /**
+   * The ice, its light and its deep colour (CSS colours or
+   * `var(--douze-…)`): facets and spikes are tints of these, some turned
+   * a little toward lavender and green, as the broadcast's are.
+   */
+  colors: string[];
+  /** Shards per square row height of the canvas. */
+  density: number;
+  /** The longest spike, in row heights (each 35–100 % of it). */
+  length: number;
+  /** How far behind the front a shard reaches its full size, in row heights. */
+  grow: number;
+  /** The front's soft edge, in row heights. */
+  softness: number;
+  /** One shimmer, in ms. */
+  shimmerMs: number;
+  seed: number;
 };
 
 /**
@@ -407,13 +458,19 @@ export interface DouzeAnimationSpec {
   /**
    * `after`: the row climbs once the animation has ended (the board waits).
    * `before`: the board moves first and the animation plays at the new place.
+   * `during`: the animation starts at once and the board moves the row at
+   * `moveAtMs`, on flipping and teleporting boards alike, while the spec
+   * has it hidden: the 2013 row turns to ice where it is and forms again
+   * at its new place, the 2016 row leaves behind a flash and comes back
+   * behind the next (`when` tells the two cases apart).
    */
-  reorder: 'after' | 'before';
+  reorder: 'after' | 'before' | 'during';
   /**
-   * With `reorder: 'before'`, when a flipping board moves the row (ms after
-   * the 12; the board's own 1000 without it): the 2021 row lifts, holds,
-   * flies to its new place raised and lands there. A teleporting board
-   * keeps its 1000 and plays the animation at the new place.
+   * When the board moves the row, in ms after the 12 (the board's own 1000
+   * without it). With `reorder: 'before'`, only a flipping board: the 2021
+   * row lifts, holds, flies to its new place raised and lands there (a
+   * teleporting board keeps its 1000 and plays the animation at the new
+   * place). With `reorder: 'during'`, every board.
    */
   moveAtMs?: number;
   /**

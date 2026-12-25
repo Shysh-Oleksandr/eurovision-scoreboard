@@ -91,6 +91,7 @@ export const useScoreboardStore = create<ScoreboardState>()(
             // stage, not draw new ones.
             isReplayingSavedVotes: state.isReplayingSavedVotes,
             realShow: state.realShow,
+            holdsRealShowVotes: state.holdsRealShowVotes,
             countryPoints: state.countryPoints,
             qualificationOrder: state.qualificationOrder,
             currentRevealTelevotePoints: state.currentRevealTelevotePoints,

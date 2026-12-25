@@ -5,7 +5,9 @@ import {
   Check,
   ChevronDown,
   ListFilter,
+  Pencil,
   Plus,
+  UsersRound,
   Shuffle,
   Split,
   Trash2,
@@ -21,7 +23,7 @@ import {
 } from '../hooks/usePostSetupStageForm';
 import { noDrag } from '../noDrag';
 
-import VoterPool from './VoterPool';
+import VoterPool, { PoolJurors } from './VoterPool';
 import VoterPoolSheet from './VoterPoolSheet';
 import {
   Channel,
@@ -38,22 +40,28 @@ import {
   SortableItem,
   SortableList,
 } from '@/components/common/sort/SortableList';
+import EditJurorDialog from '@/components/jurors/EditJurorDialog';
+import { VoterMark } from '@/components/jurors/JurorMark';
+import { useJurorsOffered } from '@/components/jurors/useJurorsOffered';
 import { useGetCategoryLabel } from '@/components/setup/hooks/useGetCategoryLabel';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import {
-  BaseCountry,
   EventStage,
+  Juror,
   StageVotingMode,
   VoterChannels,
   VotingCountry,
 } from '@/models';
 import { playHaptic } from '@/native/haptics';
 import { shuffle } from '@/state/allocationDraw/rng';
+import { addJuror, removeJuror, updateJuror } from '@/state/contestJurors';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { isJurorCode, jurorAsVoter, MAX_JURORS } from '@/state/jurors';
 import {
   countVotersByChannel,
   getVoterChannelMode,
+  modeUsesVoterChannels,
   normalizeVoterChannels,
   ROTW_CODE,
 } from '@/state/scoreboard/voterChannels';
@@ -63,7 +71,7 @@ import { getHostingCountryLogo } from '@/theme/hosting';
 /** From this width the pool is a column beside the voters. */
 const POOL_COLUMN_MIN_WIDTH = 720;
 
-const toVoter = (country: BaseCountry): VotingCountry => ({
+const toVoter = (country: VotingCountry): VotingCountry => ({
   code: country.code,
   name: country.name,
   ...(country.flag ? { flag: country.flag } : {}),
@@ -74,6 +82,8 @@ interface LastAction {
   message: string;
   voters: VotingCountry[];
   channels: VoterChannels | undefined;
+  /** A change outside the form too (a juror removed from the contest). */
+  restore?: () => void;
 }
 
 interface VotersTabProps {
@@ -125,12 +135,21 @@ const VotersTab: React.FC<VotersTabProps> = ({
     (state) => state.settings.shouldUse2026WhiteHeartFlags,
   );
   const getCategoryLabel = useGetCategoryLabel();
+  const jurors = useCountriesStore((state) => state.jurors);
+  // Jurors (docs/jurors.md): in a national final, never on a Televote only
+  // stage, where they don't vote.
+  const jurorsOffered =
+    useJurorsOffered() && votingMode !== StageVotingMode.TELEVOTE_ONLY;
+  const [editing, setEditing] = useState<Juror | null>(null);
 
-  const isJuryAndTelevote = votingMode === StageVotingMode.JURY_AND_TELEVOTE;
+  // Jury and televote, and Combined (each voter's halves): a voter can vote
+  // with the jury, the televote or both.
+  const usesChannels = modeUsesVoterChannels(votingMode);
+  const isCombined = votingMode === StageVotingMode.COMBINED;
   // Transient: channel editing is off again the next time the modal opens,
   // so most people never meet it.
   const [channelsOn, setChannelsOn] = useState(false);
-  const showChannels = isJuryAndTelevote && channelsOn;
+  const showChannels = usesChannels && channelsOn;
 
   const [last, setLast] = useState<LastAction | null>(null);
   const [addedCode, setAddedCode] = useState<string | null>(null);
@@ -210,14 +229,19 @@ const VotersTab: React.FC<VotersTabProps> = ({
 
   const undo = () => {
     if (!last) return;
+    last.restore?.();
     setVoters(last.voters);
     form.setVoterChannels(last.channels);
     setLast(null);
     playHaptic({ id: 'undo' });
   };
 
+  // Replacing the list keeps its jurors: they're picked on purpose.
+  const listedJurors = voters.filter((v) => isJurorCode(v.code));
   const fill = (message: string, list: VotingCountry[]) =>
-    run(message, () => setVoters(list));
+    run(message, () =>
+      setVoters([...listedJurors, ...list.filter((v) => !isJurorCode(v.code))]),
+    );
 
   const sortBy = (sort: 'az' | 'za' | 'shuffle') => {
     playHaptic({ id: sort === 'shuffle' ? 'shuffle' : 'sortSweep' });
@@ -236,14 +260,14 @@ const VotersTab: React.FC<VotersTabProps> = ({
     );
   };
 
-  const addVoter = (country: BaseCountry) => {
+  const addVoter = (country: VotingCountry) => {
     if (voterCodes.has(country.code)) return;
     run(null, () => setVoters([...voters, toVoter(country)]));
     setAddedCode(country.code);
     playHaptic({ id: 'selection' });
   };
 
-  const addAll = (countries: BaseCountry[]) => {
+  const addAll = (countries: VotingCountry[]) => {
     const fresh = countries.filter((c) => !voterCodes.has(c.code));
 
     if (fresh.length === 0) return;
@@ -276,13 +300,112 @@ const VotersTab: React.FC<VotersTabProps> = ({
     );
   };
 
+  // ----- jurors -----
+
+  const jurorByCode = useMemo(
+    () => new Map(jurors.map((juror) => [juror.code, juror])),
+    [jurors],
+  );
+  /** A voter as the contest shows it now: a juror's latest name and picture. */
+  const shownVoter = (voter: VotingCountry): VotingCountry => {
+    const juror = jurorByCode.get(voter.code as Juror['code']);
+
+    return juror ? jurorAsVoter(juror) : voter;
+  };
+
+  const newJuror = () => {
+    const juror = addJuror((n) => t('jurorDefaultName', { n }));
+
+    if (!juror) return;
+    run(null, () => setVoters([...voters, jurorAsVoter(juror)]));
+    setAddedCode(juror.code);
+    playHaptic({ id: 'selection' });
+  };
+
+  const saveJuror = (fields: Pick<Juror, 'name' | 'picture'>) => {
+    if (!editing) return;
+    const { code } = editing;
+
+    updateJuror(code, fields);
+    const updated = useCountriesStore
+      .getState()
+      .jurors.find((juror) => juror.code === code);
+
+    // The form's copy too, or Save would write the old name back.
+    if (updated) {
+      setVoters(
+        voters.map((v) => (v.code === code ? jurorAsVoter(updated) : v)),
+      );
+    }
+    setEditing(null);
+  };
+
+  const removeJurorFromContest = () => {
+    if (!editing) return;
+    const { code, name } = editing;
+
+    setEditing(null);
+    onTouch();
+    const snapshot = { voters, channels: form.getVoterChannels() };
+    const restore = removeJuror(code);
+
+    setVoters(voters.filter((v) => v.code !== code));
+    setAddedCode(null);
+    setLast({ message: t('doneRemoveJuror', { name }), ...snapshot, restore });
+  };
+
+  const stageNameById = useMemo(
+    () => new Map(configuredEventStages.map((s) => [s.id, s.name])),
+    [configuredEventStages],
+  );
+  const poolJurors: PoolJurors | null = jurorsOffered
+    ? {
+        list: jurors.map(jurorAsVoter),
+        captionOf: (code) =>
+          configuredEventStages
+            .filter(
+              (s) =>
+                s.id !== stage.id &&
+                s.votingCountries?.some((v) => v.code === code),
+            )
+            .map((s) => stageNameById.get(s.id))
+            .join(', ') || undefined,
+        onNew: newJuror,
+        canAddNew: jurors.length < MAX_JURORS,
+      }
+    : null;
+
   // ----- the Set voters menu -----
 
   const otherStageVoters = contestParticipants.filter(
     (c) => !stageCodes.has(c.code),
   );
+  // All jurors: the contest's jurors, and the voters giving the televote
+  // (a national final's home country) stay.
+  const televoteVoters = voters.filter(
+    (v) =>
+      !isJurorCode(v.code) &&
+      getVoterChannelMode(v.code, voterChannels) === 'televote',
+  );
   const menuItems: AnchoredMenuEntry[] = [
     { variant: 'header', label: t('replaceWith') },
+    ...(jurorsOffered
+      ? [
+          {
+            label: t('fillJurors'),
+            icon: <UsersRound className="size-[17px]" />,
+            description:
+              jurors.length > 0
+                ? t('fillJurorsHint', { count: jurors.length })
+                : t('fillJurorsNone'),
+            disabled: jurors.length === 0,
+            onClick: () =>
+              run(t('doneJurors'), () =>
+                setVoters([...jurors.map(jurorAsVoter), ...televoteVoters]),
+              ),
+          },
+        ]
+      : []),
     {
       label: t('fillYear'),
       description:
@@ -328,7 +451,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
       onClick: () => sortBy('shuffle'),
     },
     'hr',
-    ...(isJuryAndTelevote && hasCustomChannels
+    ...(usesChannels && hasCustomChannels
       ? [
           {
             label: tStage('giveAllVotersBoth'),
@@ -350,7 +473,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
   // ----- rows -----
 
   const statusCaption = (voter: VotingCountry): string | undefined => {
-    if (voter.code === ROTW_CODE) return undefined;
+    if (voter.code === ROTW_CODE || isJurorCode(voter.code)) return undefined;
     const status: VoterStatus = getVoterStatus(
       { ...voter, aqSemiFinalGroup: aqGroupOf.get(voter.code) },
       stage.id,
@@ -373,7 +496,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
   const captionFor = (voter: VotingCountry) => {
     const parts = [statusCaption(voter)];
 
-    if (isJuryAndTelevote && !showChannels) {
+    if (usesChannels && !showChannels && !isJurorCode(voter.code)) {
       const mode = getVoterChannelMode(voter.code, voterChannels);
 
       if (mode !== 'both') {
@@ -397,17 +520,38 @@ const VotersTab: React.FC<VotersTabProps> = ({
     const { logo, isExisting } = flagFor(voter);
 
     return (
-      <img
-        loading="lazy"
-        src={logo}
-        alt=""
-        onError={(e) => {
-          e.currentTarget.src = getFlagPath('ww');
-        }}
-        className={`pointer-events-none flex-none rounded-[3px] ${
-          isExisting ? 'size-7' : 'h-[18px] w-[27px] object-cover'
-        }`}
-      />
+      <VoterMark voter={voter} size={28} className="pointer-events-none">
+        <img
+          loading="lazy"
+          src={logo}
+          alt=""
+          onError={(e) => {
+            e.currentTarget.src = getFlagPath('ww');
+          }}
+          className={`pointer-events-none flex-none rounded-[3px] ${
+            isExisting ? 'size-7' : 'h-[18px] w-[27px] object-cover'
+          }`}
+        />
+      </VoterMark>
+    );
+  };
+
+  const renderEdit = (voter: VotingCountry) => {
+    const juror = jurorByCode.get(voter.code as Juror['code']);
+
+    if (!juror) return null;
+
+    return (
+      <button
+        ref={noDrag}
+        type="button"
+        onClick={() => setEditing(juror)}
+        aria-label={t('editJuror', { name: juror.name })}
+        title={t('editJuror', { name: juror.name })}
+        className="dp-ss-x grid size-8 flex-none place-items-center rounded-lg"
+      >
+        <Pencil className="size-4" aria-hidden="true" />
+      </button>
     );
   };
 
@@ -427,7 +571,9 @@ const VotersTab: React.FC<VotersTabProps> = ({
   const renderChannelBox = (voter: VotingCountry, channel: Channel) => {
     const mode = getVoterChannelMode(voter.code, voterChannels);
     const on = isChannelOn(mode, channel);
-    const locked = on && mode !== 'both';
+    // A juror's channel never changes: it votes with the jury only.
+    const isJuror = isJurorCode(voter.code);
+    const locked = isJuror || (on && mode !== 'both');
     const label = `${voter.name}: ${tStage(
       channel === 'jury' ? 'votesInJury' : 'votesInTelevote',
     )}`;
@@ -439,7 +585,13 @@ const VotersTab: React.FC<VotersTabProps> = ({
         aria-pressed={on}
         aria-disabled={locked || undefined}
         aria-label={label}
-        title={locked ? tStage('lastChannelLocked') : label}
+        title={
+          isJuror
+            ? t('jurorJuryOnly')
+            : locked
+            ? tStage('lastChannelLocked')
+            : label
+        }
         onClick={() => {
           if (locked) return;
           playHaptic({ id: 'selection' });
@@ -471,12 +623,14 @@ const VotersTab: React.FC<VotersTabProps> = ({
     </>
   ) : (
     <span className="text-white/55">
-      {showChannels ? t('channelsHint') : t('votersHint')}
+      {showChannels
+        ? t(isCombined ? 'channelsHintCombined' : 'channelsHint')
+        : t('votersHint')}
     </span>
   );
 
   const showCounts =
-    isJuryAndTelevote && channelCounts.jury !== channelCounts.televote;
+    usesChannels && channelCounts.jury !== channelCounts.televote;
   const countsText = t('channelCounts', channelCounts);
 
   const list =
@@ -507,7 +661,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
           className="flex flex-col"
           draggedItemClassName="dp-ss-dragged"
         >
-          {voters.map((voter, index) => (
+          {voters.map(shownVoter).map((voter, index) => (
             <SortableItem key={voter.code}>
               <div className="dp-ss-chrow dp-ss-chbody" role="row">
                 <span role="cell" className="dp-ss-num">
@@ -536,7 +690,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
         className="dp-ss-vgrid"
         draggedItemClassName="dp-ss-dragged"
       >
-        {voters.map((voter, index) => {
+        {voters.map(shownVoter).map((voter, index) => {
           const caption = captionFor(voter);
 
           return (
@@ -556,6 +710,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
                     </span>
                   )}
                 </span>
+                {renderEdit(voter)}
                 {renderRemove(voter)}
               </div>
             </SortableItem>
@@ -570,6 +725,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
       voterCodes={voterCodes}
       onAdd={addVoter}
       onAddAll={addAll}
+      jurors={poolJurors}
     />
   );
 
@@ -588,7 +744,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
               </span>
             )}
           </h3>
-          {isJuryAndTelevote && (
+          {usesChannels && (
             <button
               type="button"
               aria-pressed={showChannels}
@@ -658,17 +814,21 @@ const VotersTab: React.FC<VotersTabProps> = ({
           </p>
         )}
 
-        {!isJuryAndTelevote && hasCustomChannels && (
+        {votingMode === StageVotingMode.TELEVOTE_ONLY &&
+          listedJurors.length > 0 && (
+            <p className="dp-ss-note mt-2">{t('jurorsPaused')}</p>
+          )}
+
+        {!usesChannels && hasCustomChannels && (
           <p className="dp-ss-note mt-2">
             {tStage.rich('voterChannelsPaused', {
               mode: tStage(
                 votingMode === StageVotingMode.JURY_ONLY
                   ? 'juryOnly'
-                  : votingMode === StageVotingMode.COMBINED
-                  ? 'combined'
                   : 'televoteOnly',
               ),
               juryAndTelevote: tStage('juryAndTelevote'),
+              combined: tStage('combined'),
               b: (chunks) => <b className="font-bold text-white">{chunks}</b>,
             })}
           </p>
@@ -699,6 +859,13 @@ const VotersTab: React.FC<VotersTabProps> = ({
           {pool}
         </VoterPoolSheet>
       )}
+
+      <EditJurorDialog
+        juror={editing}
+        onClose={() => setEditing(null)}
+        onSave={saveJuror}
+        onRemove={removeJurorFromContest}
+      />
 
       <AnchoredMenu
         open={menuOpen}

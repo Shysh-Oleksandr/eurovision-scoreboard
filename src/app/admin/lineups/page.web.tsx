@@ -31,12 +31,18 @@ import type {
 /** Standard countries come back as their code: the queue names them. */
 const COUNTRY_NAMES = new Map(ALL_COUNTRIES.map((c) => [c.code, c.name]));
 
+// Newer backends may send checks this page doesn't name yet, so it falls
+// back to the id.
 const CHECK_LABELS: Record<QueueCheckId, string> = {
   entriesHaveSongs: 'Every entry has an artist and a song',
   stageSizesAddUp: 'Stage sizes add up',
   votersSet: 'Voters set on every stage',
   yearMatches: 'The year matches',
+  jurorsNamedByRole: 'Jurors',
 };
+
+const checkLabel = (id: string) =>
+  CHECK_LABELS[id as keyof typeof CHECK_LABELS] ?? id;
 
 const byLabel = (credit?: LineupCredit) =>
   credit?.userId ? `@${credit.username ?? '?'}` : 'a former fan';
@@ -82,6 +88,11 @@ const StageColumn = ({
             <p className="mb-1.5 text-[12.5px] font-bold text-white/55">
               {stage.name}, {stage.votingMode.toLowerCase().replace(/_/g, ' ')}
             </p>
+            {stage.jurors?.length ? (
+              <p className="mb-1.5 text-[12.5px] text-white/60">
+                Jurors: {stage.jurors.join(', ')}
+              </p>
+            ) : null}
             {stage.entries.length === 0 ? (
               <p className="text-[13px] text-white/45">Filled by qualifiers</p>
             ) : (
@@ -569,7 +580,7 @@ function AdminLineupsPage() {
                             <X className="mt-0.5 size-4 flex-none text-[var(--badge-red-ink)]" />
                           )}
                           <span>
-                            {CHECK_LABELS[c.id]}
+                            {checkLabel(c.id)}
                             {c.detail ? `: ${c.detail}` : ''}
                           </span>
                         </p>

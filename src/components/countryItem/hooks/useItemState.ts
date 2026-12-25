@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 
 import { Country } from '../../../models';
+import { buildBackgroundColorLookup } from '../utils/gradientUtils';
+import { resolveVotingCountryColors } from '../utils/votingCountryColors';
 
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -42,8 +44,21 @@ export const useItemState = ({
     stageAllowMultiple ?? globalAllowMultiple;
 
   const { roundedCountryContainer } = useThemeSpecifics();
+  const overrides = useGeneralStore((s) => s.customTheme?.overrides || null);
+  const themeYear = useGeneralStore(
+    (s) => s.customTheme?.baseThemeYear ?? s.themeYear,
+  );
 
   const isVotingCountry = country.code === votingCountryCode && isJuryVoting;
+  const votingColors = useMemo(
+    () =>
+      isVotingCountry
+        ? resolveVotingCountryColors(
+            buildBackgroundColorLookup(overrides, themeYear),
+          )
+        : null,
+    [isVotingCountry, overrides, themeYear],
+  );
   const isActive =
     country.code === votingCountryCode &&
     !isJuryVoting &&
@@ -106,6 +121,8 @@ export const useItemState = ({
       }`;
     }
 
+    if (votingColors) return `${votingColors.rowBg} ${votingColors.rowText}`;
+
     if (isJuryVoting) {
       // A row holding this jury's points takes the "received" colours (the
       // ESC 2016–2019 boards light those rows up; other themes repeat juryBg).
@@ -141,6 +158,7 @@ export const useItemState = ({
     }`;
   }, [
     shouldShowAsNonQualified,
+    votingColors,
     isJuryVoting,
     hasReceivedPoints,
     isActive,
@@ -165,19 +183,29 @@ export const useItemState = ({
       } !duration-500 ${isActive ? 'rounded-sm' : ''} ${
         showPlaceAnimation ? 'lg:ml-2 xs:ml-1.5 ml-1' : ''
       }
-      ${isVotingCountry ? 'opacity-70 cursor-not-allowed' : ''}
+      ${
+        votingColors
+          ? `cursor-not-allowed ${votingColors.dim ? 'opacity-70' : ''}`
+          : ''
+      }
       ${buttonColors}
       ${isVotingOver ? 'pointer-events-none' : ''}
       `,
     [
       isActive,
       showPlaceAnimation,
-      isVotingCountry,
+      votingColors,
       buttonColors,
       isVotingOver,
       roundedCountryContainer,
     ],
   );
 
-  return { isDisabled, buttonClassName, isActive, isVotingCountry };
+  return {
+    isDisabled,
+    buttonClassName,
+    isActive,
+    isVotingCountry,
+    votingColors,
+  };
 };

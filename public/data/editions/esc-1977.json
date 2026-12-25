@@ -1,0 +1,78 @@
+{
+  "series": "esc",
+  "year": 1977,
+  "host": "GB",
+  "city": "London",
+  "arena": "Wembley Conference Centre",
+  "date": "1977-05-07",
+  "entries": [
+    {"id":"1977-AT","code":"AT","artist":"Schmetterlinge","song":"Boom Boom Boomerang","languages":["de"],"video":"HXyxrduUjyo"},
+    {"id":"1977-BE","code":"BE","artist":"Dream Express","song":"A Million in One, Two, Three","languages":["en"],"video":"8lo-oqcmg_A"},
+    {"id":"1977-CH","code":"CH","artist":"Pepe Lienhard Band","song":"Swiss Lady","languages":["de"],"video":"3JIa2xNJhm0"},
+    {"id":"1977-DE","code":"DE","artist":"Silver Convention","song":"Telegram","languages":["de"],"video":"G4UJvU9MsRk"},
+    {"id":"1977-ES","code":"ES","artist":"Micky","song":"Enséñame a cantar","languages":["es"],"video":"hielLw-JmYE"},
+    {"id":"1977-FI","code":"FI","artist":"Monica Aspelund","song":"Lapponia","languages":["fi"],"video":"v9kKfTKenC8"},
+    {"id":"1977-FR","code":"FR","artist":"Marie Myriam","song":"L'Oiseau et l'Enfant","languages":["fr"],"video":"XQG8dtWClc8"},
+    {"id":"1977-GB","code":"GB","artist":"Lynsey de Paul & Mike Moran","song":"Rock Bottom","languages":["en"],"video":"pUBudSy1-0o"},
+    {"id":"1977-GR","code":"GR","artist":"Pascalis, Marianna, Robert & Bessy","song":"Mathima solfez","languages":["el"],"video":"ov6n4OkF7EE"},
+    {"id":"1977-IE","code":"IE","artist":"The Swarbriggs Plus Two","song":"It's Nice to Be in Love Again","languages":["en"],"video":"osYzY2ZUhpA"},
+    {"id":"1977-IL","code":"IL","artist":"Ilanit","song":"Ah-haa-vah Hee Shir Lish-naa-yim","languages":["he"],"video":"8An6k975YQM"},
+    {"id":"1977-IT","code":"IT","artist":"Mia Martini","song":"Libera","languages":["it"],"video":"AHaN8XA6qu4"},
+    {"id":"1977-LU","code":"LU","artist":"Anne Marie B.","song":"Frère Jacques","languages":["fr"],"video":"Saa19OzePr4"},
+    {"id":"1977-MC","code":"MC","artist":"Michèle Torr","song":"Une petite Française","languages":["fr"],"video":"-SyVTXuVGo4"},
+    {"id":"1977-NL","code":"NL","artist":"Heddy Lester","song":"De mallemolen","languages":["nl"],"video":"B27TwLxbWms"},
+    {"id":"1977-NO","code":"NO","artist":"Anita Skorgan","song":"Casanova","languages":["no"],"video":"x8QNTw668l8"},
+    {"id":"1977-PT","code":"PT","artist":"Os Amigos","song":"Portugal no coração","languages":["pt"],"video":"W3SVxow-oao"},
+    {"id":"1977-SE","code":"SE","artist":"Forbes","song":"Beatles","languages":["sv"],"video":"kjdafQCnkXA"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1977-05-07",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1977-IE","running":1,"place":3,"points":119},
+        {"id":"1977-MC","running":2,"place":4,"points":96},
+        {"id":"1977-NL","running":3,"place":12,"points":35},
+        {"id":"1977-AT","running":4,"place":17,"points":11},
+        {"id":"1977-NO","running":5,"place":14,"points":18},
+        {"id":"1977-DE","running":6,"place":8,"points":55},
+        {"id":"1977-LU","running":7,"place":16,"points":17},
+        {"id":"1977-PT","running":8,"place":14,"points":18},
+        {"id":"1977-GB","running":9,"place":2,"points":121},
+        {"id":"1977-GR","running":10,"place":5,"points":92},
+        {"id":"1977-IL","running":11,"place":11,"points":49},
+        {"id":"1977-CH","running":12,"place":6,"points":71},
+        {"id":"1977-SE","running":13,"place":18,"points":2},
+        {"id":"1977-ES","running":14,"place":9,"points":52},
+        {"id":"1977-IT","running":15,"place":13,"points":33},
+        {"id":"1977-FI","running":16,"place":10,"points":50},
+        {"id":"1977-BE","running":17,"place":7,"points":69},
+        {"id":"1977-FR","running":18,"place":1,"points":136}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"GB":12,"CH":10,"MC":8,"FR":7,"FI":6,"IE":5,"GR":4,"IL":3,"DE":2,"ES":1},
+          "BE": {"GB":12,"NL":10,"CH":8,"ES":7,"GR":6,"NO":5,"FR":4,"IE":3,"MC":2,"IL":1},
+          "CH": {"FR":12,"IL":10,"IE":8,"NL":7,"MC":6,"FI":5,"PT":4,"ES":3,"IT":2,"GR":1},
+          "DE": {"FR":12,"GB":10,"BE":8,"ES":7,"MC":6,"IE":5,"GR":4,"IT":3,"SE":2,"PT":1},
+          "ES": {"GR":12,"FR":10,"MC":8,"LU":7,"IL":6,"DE":5,"IE":4,"GB":3,"IT":2,"NL":1},
+          "FI": {"FR":12,"CH":10,"LU":8,"ES":7,"GR":6,"MC":5,"GB":4,"BE":3,"IT":2,"AT":1},
+          "FR": {"GB":12,"IE":10,"NL":8,"IT":7,"PT":6,"MC":5,"FI":4,"GR":3,"IL":2,"DE":1},
+          "GB": {"IE":12,"BE":10,"DE":8,"MC":7,"FR":6,"GR":5,"CH":4,"ES":3,"NO":2,"NL":1},
+          "GR": {"MC":12,"IE":10,"DE":8,"FR":7,"CH":6,"BE":5,"ES":4,"AT":3,"FI":2,"NL":1},
+          "IE": {"FI":12,"FR":10,"IT":8,"IL":7,"CH":6,"MC":5,"BE":4,"NL":3,"LU":2,"DE":1},
+          "IL": {"IE":12,"FR":10,"GB":8,"FI":7,"BE":6,"DE":5,"CH":4,"GR":3,"MC":2,"NL":1},
+          "IT": {"MC":12,"FR":10,"IE":8,"ES":7,"DE":6,"NO":5,"CH":4,"PT":3,"GB":2,"GR":1},
+          "LU": {"GB":12,"FR":10,"IE":8,"ES":7,"GR":6,"CH":5,"BE":4,"NO":3,"DE":2,"MC":1},
+          "MC": {"GB":12,"GR":10,"IE":8,"IL":7,"IT":6,"AT":5,"FR":4,"NL":3,"PT":2,"DE":1},
+          "NL": {"BE":12,"GR":10,"FR":8,"GB":7,"ES":6,"IL":5,"FI":4,"DE":3,"PT":2,"IE":1},
+          "NO": {"IE":12,"CH":10,"FI":8,"GB":7,"BE":6,"IL":5,"GR":4,"FR":3,"AT":2,"MC":1},
+          "PT": {"GB":12,"GR":10,"DE":8,"BE":7,"MC":6,"FR":5,"CH":4,"IT":3,"NO":2,"IE":1},
+          "SE": {"IE":12,"MC":10,"GB":8,"GR":7,"FR":6,"DE":5,"BE":4,"IL":3,"FI":2,"NO":1}
+        }
+      }
+    }
+  ]
+}

@@ -11,10 +11,11 @@ import { useFullscreenToggle } from './hooks/useFullscreenToggle';
 import { useSimulationActions } from './hooks/useSimulationActions';
 
 import { useHasFinePointer } from '@/hooks/useHasFinePointer';
-import { StageId } from '@/models';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { useShortcut, useShortcutScope } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
+import { isJuryTogether } from '@/state/scoreboard/juryAnnouncement';
+import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { useSettingsModalStore } from '@/state/settingsModalStore';
 
@@ -38,18 +39,6 @@ const SimulationShortcuts = ({
 }: SimulationShortcutsProps) => {
   useShortcutScope();
 
-  const { hasStage, isOver, isQualifiersStage } = useScoreboardStore(
-    useShallow((state) => {
-      const stage = state.getCurrentStage();
-
-      return {
-        hasStage: !!stage,
-        isOver: !!stage?.isOver,
-        isQualifiersStage:
-          !!stage && stage.id.toUpperCase() !== StageId.GF.toUpperCase(),
-      };
-    }),
-  );
   const { isPresenting, presentationModeEnabled, isPickQualifiersMode } =
     useGeneralStore(
       useShallow((state) => ({
@@ -58,10 +47,22 @@ const SimulationShortcuts = ({
         isPickQualifiersMode: state.settings.isPickQualifiersMode,
       })),
     );
+  const { hasStage, isOver, isPickingQualifiers } = useScoreboardStore(
+    useShallow((state) => {
+      const stage = state.getCurrentStage();
+
+      return {
+        hasStage: !!stage,
+        isOver: !!stage?.isOver,
+        isPickingQualifiers: resolveStagePickQualifiers(stage, {
+          isPickQualifiersMode,
+        }),
+      };
+    }),
+  );
   const setPresentationSettings = useGeneralStore(
     (state) => state.setPresentationSettings,
   );
-  const isPickingQualifiers = isPickQualifiersMode && isQualifiersStage;
 
   // ── At random ────────────────────────────────────────────────────────────
   const voter = useVoterInfo();
@@ -102,7 +103,8 @@ const SimulationShortcuts = ({
     if (!stage || stage.isOver) return;
 
     if (isPickingQualifiers) qualifierRandom.all();
-    else if (stage.isJuryVoting) finishJuryVotingRandomly();
+    else if (stage.isJuryVoting)
+      finishJuryVotingRandomly({ together: isJuryTogether(stage) });
     else finishTelevoteVotingRandomly();
   }, [
     isPickingQualifiers,

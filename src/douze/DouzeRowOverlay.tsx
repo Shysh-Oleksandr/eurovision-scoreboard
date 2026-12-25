@@ -21,6 +21,11 @@ type Props = {
   pointsAmount: number;
   /** A custom entry's chosen colours, used in place of its flag's. */
   entryColors?: readonly string[] | null;
+  /**
+   * The board is to move the row to a new place for this 12 (`when`
+   * layers). Read once, as the 12 lands: the board moves it later.
+   */
+  rowMoves?: boolean;
   isThemePreview?: boolean;
 };
 
@@ -34,6 +39,7 @@ const DouzeRowOverlay: React.FC<Props> = ({
   options,
   pointsAmount,
   entryColors,
+  rowMoves = false,
   isThemePreview = false,
 }) => {
   const t = useTranslations('simulation');
@@ -42,6 +48,9 @@ const DouzeRowOverlay: React.FC<Props> = ({
   // few seconds after its run: every option change played it at once, then
   // again when the preview's replay (a new 12, a new mount) came.
   const [spec] = useState(() => getDouzeSpec(mode, options));
+  // Whether the row moves is known as the 12 lands; once the board has
+  // moved it, the row is where it belongs and the prop turns false.
+  const [movesRow] = useState(rowMoves);
   const isLowPerfDevice = useIsLowPerfDevice();
   const globalPointsSystem = useGeneralStore((state) => state.pointsSystem);
   const stageJuryOverride = useScoreboardStore((state) =>
@@ -72,6 +81,7 @@ const DouzeRowOverlay: React.FC<Props> = ({
       spec={spec}
       lite={isLowPerfDevice}
       entryColors={entryColors}
+      rowMoves={movesRow}
       pointsLabel={t('douzePoints', { count: pointsAmount })}
     />
   );

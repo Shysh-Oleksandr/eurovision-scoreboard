@@ -68,7 +68,7 @@ export const officialLineupAsContest = (
  *
  * Throws when it can't be loaded, before anything has changed.
  */
-export async function openOfficialLineup(id: string): Promise<void> {
+export async function openOfficialLineup(id: string): Promise<OfficialLineup> {
   const lineup = await fetchOfficialLineup(id);
   const general = useGeneralStore.getState();
 
@@ -85,4 +85,6 @@ export async function openOfficialLineup(id: string): Promise<void> {
     simulation: false,
   });
   useScoreboardStore.temporal.getState().clear();
+
+  return lineup;
 }

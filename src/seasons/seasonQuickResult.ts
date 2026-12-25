@@ -27,20 +27,33 @@ const finishOpenContest = async () => {
   await saveOpenSeasonContest({ winnerDecided: true });
 };
 
+export interface SeasonQuickResultOptions {
+  /** Where to end up (the contest the fan was on by default). */
+  returnTo?: string | null;
+  /** After each contest: how many are done, of how many. */
+  onProgress?: (done: number, total: number) => void;
+  /** Checked before each contest: Stop keeps the ones already finished. */
+  shouldStop?: () => boolean;
+}
+
 /** Runs each contest to its winner; resolves to how many got one. */
 export const quickResultForSeasonContests = async (
   contestIds: string[],
-  { returnTo }: { returnTo?: string | null } = {},
+  { returnTo, onProgress, shouldStop }: SeasonQuickResultOptions = {},
 ): Promise<number> => {
   const back = returnTo ?? useSeasonStore.getState().openContestId;
   let finished = 0;
 
   try {
-    for (const id of contestIds) {
+    onProgress?.(0, contestIds.length);
+    for (const [index, id] of contestIds.entries()) {
+      if (shouldStop?.()) break;
       await switchToSeasonContest(id);
-      if (useSeasonStore.getState().openContestId !== id) continue;
-      await finishOpenContest();
-      if (useScoreboardStore.getState().winnerCountry) finished += 1;
+      if (useSeasonStore.getState().openContestId === id) {
+        await finishOpenContest();
+        if (useScoreboardStore.getState().winnerCountry) finished += 1;
+      }
+      onProgress?.(index + 1, contestIds.length);
     }
   } finally {
     if (back && useSeasonStore.getState().openContestId !== back) {

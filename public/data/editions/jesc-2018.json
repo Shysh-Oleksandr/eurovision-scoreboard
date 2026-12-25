@@ -1,0 +1,61 @@
+{
+  "series": "jesc",
+  "year": 2018,
+  "host": "BY",
+  "city": "Minsk",
+  "arena": "Minsk Arena",
+  "date": "2018-11-25",
+  "entries": [
+    {"id":"2018-AL","code":"AL","artist":"Efi Gjika","song":"Barbie","languages":["sq","en"],"video":"nZeUcWZFiBE"},
+    {"id":"2018-AM","code":"AM","artist":"L.E.V.O.N","song":"L.E.V.O.N","languages":["hy"],"video":"L4L3M3hwxI0"},
+    {"id":"2018-AU","code":"AU","artist":"Jael","song":"Champion","languages":["en"],"video":"H4og985UOrs"},
+    {"id":"2018-AZ","code":"AZ","artist":"Fidan Huseynova","song":"I Wanna Be Like You","languages":["az","en"],"video":"DoN7MKxkpYo"},
+    {"id":"2018-BY","code":"BY","artist":"Daniel Yastremski","song":"Time","languages":["ru","en"],"video":"4tzB5lNkh4Y"},
+    {"id":"2018-FR","code":"FR","artist":"Angélina","song":"Jamais Sans Toi","languages":["fr","en"],"video":"ZjUb0Q1NAXg"},
+    {"id":"2018-GB-WLS","code":"GB-WLS","artist":"Manw","song":"Perta","languages":["cy"],"video":"yepoR_Ze748"},
+    {"id":"2018-GE","code":"GE","artist":"Tamar Edilashvili","song":"Your Voice","languages":["ka","en"],"video":"9YxluL89od0"},
+    {"id":"2018-IE","code":"IE","artist":"Taylor Hynes","song":"IOU","languages":["ga"],"video":"5b2mw8zzpqw"},
+    {"id":"2018-IL","code":"IL","artist":"Noam Dadon","song":"Children Like These","languages":["he"],"video":"a_PQk5nkRZo"},
+    {"id":"2018-IT","code":"IT","artist":"Melissa & Marco","song":"What Is Love","languages":["it","en"],"video":"5i6AdZeGUU8"},
+    {"id":"2018-KZ","code":"KZ","artist":"Daneliya Tuleshova","song":"Òzińe Sen","languages":["kk"],"video":"gtx8qoE4bt8"},
+    {"id":"2018-MK","code":"MK","artist":"Marija Spasovska","song":"Doma","languages":["mk"],"video":"0LI1VXv9BIk"},
+    {"id":"2018-MT","code":"MT","artist":"Ela","song":"Marchin' On","languages":["en"],"video":"6ec2l2NERS0"},
+    {"id":"2018-NL","code":"NL","artist":"Max & Anne","song":"Samen","languages":["nl","en"],"video":"09DJwGM-nAI"},
+    {"id":"2018-PL","code":"PL","artist":"Roksana Węgiel","song":"Anyone I Want to Be","languages":["en","pl"],"video":"PT-EzzJxySI"},
+    {"id":"2018-PT","code":"PT","artist":"Rita Laranjeira","song":"Gosto de Tudo (Já Não Gosto de Nada)","languages":["pt"],"video":"lsvXQRH3sJQ"},
+    {"id":"2018-RS","code":"RS","artist":"Bojana Radovanović","song":"Svet","languages":["sr"],"video":"19RkjainNEE"},
+    {"id":"2018-RU","code":"RU","artist":"Anna Filipchuk","song":"Unbreakable","languages":["ru","en"],"video":"GndNjKP34Fg"},
+    {"id":"2018-UA","code":"UA","artist":"Darina Krasnovetska","song":"Say Love","languages":["uk","en"],"video":"96NI4RNrG3U"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2018-11-25",
+      "channels": ["jury","online"],
+      "disqualified": [],
+      "results": [
+        {"id":"2018-UA","running":1,"place":4,"points":182,"jury":104,"online":78},
+        {"id":"2018-PT","running":2,"place":18,"points":42,"jury":0,"online":42},
+        {"id":"2018-KZ","running":3,"place":6,"points":171,"jury":68,"online":103},
+        {"id":"2018-AL","running":4,"place":17,"points":44,"jury":10,"online":34},
+        {"id":"2018-RU","running":5,"place":10,"points":122,"jury":60,"online":62},
+        {"id":"2018-NL","running":6,"place":13,"points":91,"jury":23,"online":68},
+        {"id":"2018-AZ","running":7,"place":16,"points":47,"jury":17,"online":30},
+        {"id":"2018-BY","running":8,"place":11,"points":114,"jury":61,"online":53},
+        {"id":"2018-IE","running":9,"place":15,"points":48,"jury":12,"online":36},
+        {"id":"2018-RS","running":10,"place":19,"points":30,"jury":2,"online":28},
+        {"id":"2018-IT","running":11,"place":7,"points":151,"jury":94,"online":57},
+        {"id":"2018-AU","running":12,"place":3,"points":201,"jury":148,"online":53},
+        {"id":"2018-GE","running":13,"place":8,"points":144,"jury":105,"online":39},
+        {"id":"2018-IL","running":14,"place":14,"points":81,"jury":34,"online":47},
+        {"id":"2018-FR","running":15,"place":2,"points":203,"jury":86,"online":117},
+        {"id":"2018-MK","running":16,"place":12,"points":99,"jury":64,"online":35},
+        {"id":"2018-AM","running":17,"place":9,"points":125,"jury":55,"online":70},
+        {"id":"2018-GB-WLS","running":18,"place":20,"points":29,"jury":0,"online":29},
+        {"id":"2018-MT","running":19,"place":5,"points":181,"jury":138,"online":43},
+        {"id":"2018-PL","running":20,"place":1,"points":215,"jury":79,"online":136}
+      ],
+      "ballots": {}
+    }
+  ]
+}

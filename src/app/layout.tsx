@@ -30,6 +30,15 @@ import {
   FONT_ALIAS_ALLOWLIST,
   getFontFamilyStackCss,
 } from '@/theme/fontAliases';
+import {
+  PORTRAIT_BG_CSS_END,
+  PORTRAIT_BG_CSS_START,
+  PORTRAIT_BG_STYLE_ID,
+} from '@/theme/portraitBackground';
+
+/** The portrait image's rule around its URL (buildPortraitBgCss). */
+const FOUC_PORTRAIT_BG_CSS_START = JSON.stringify(PORTRAIT_BG_CSS_START);
+const FOUC_PORTRAIT_BG_CSS_END = JSON.stringify(PORTRAIT_BG_CSS_END);
 
 const FOUC_FONT_ALLOWED_LITERAL = `{${FONT_ALIAS_ALLOWLIST.map(
   (a) => `'${a}':1`,
@@ -213,6 +222,15 @@ export default async function RootLayout({
               if (customTheme) {
                 document.documentElement.setAttribute('data-theme', 'custom');
                 document.documentElement.style.backgroundImage = "url(" + customTheme.backgroundImageUrl + ")";
+                // Portrait screens' image: mirrors buildPortraitBgCss() in
+                // src/theme/portraitBackground.ts — keep in sync.
+                var pbg = typeof customTheme.backgroundImagePortraitUrl === 'string' ? customTheme.backgroundImagePortraitUrl.trim() : '';
+                if (pbg && pbg.indexOf('https://') === 0 && !/["'()\\\\\\s]/.test(pbg)) {
+                  var pst = document.createElement('style');
+                  pst.id = ${JSON.stringify(PORTRAIT_BG_STYLE_ID)};
+                  pst.textContent = ${FOUC_PORTRAIT_BG_CSS_START} + pbg + ${FOUC_PORTRAIT_BG_CSS_END};
+                  document.head.appendChild(pst);
+                }
               } else if (themeYear) {
                 document.documentElement.setAttribute('data-theme', themeYear);
                 document.documentElement.style.backgroundImage = "url(" + state.theme.backgroundImage + ")";

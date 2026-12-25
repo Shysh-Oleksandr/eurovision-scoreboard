@@ -18,6 +18,8 @@ countdown jury reveal"** (`settings.enableJuryScaleReveal`).
    televote board or the results modal replaced the reveal the instant the last 12
    landed, so nobody could see where it went.
 
+A stage whose jury announces all at once (`overrides.juryAnnouncement: 'together'`, `docs/jurors.md` §10) never runs the countdown.
+
 Televoting is untouched, and so is the default scoreboard. This is a second
 *view* of the same votes, not a change to the voting engine.
 

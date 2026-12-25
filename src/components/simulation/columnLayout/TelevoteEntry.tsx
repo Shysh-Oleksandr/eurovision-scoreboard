@@ -26,6 +26,12 @@ interface TelevoteEntryProps {
    * focusing opens the on-screen keyboard after every vote, random ones too.
    */
   autoFocus?: boolean;
+  /**
+   * Vote under the field instead of beside it: the compact column is too
+   * narrow for the field, the running count and the button in one row (the
+   * placeholder was cut to "Enter poin…").
+   */
+  stacked?: boolean;
   className?: string;
 }
 
@@ -38,6 +44,7 @@ const TelevoteEntry = ({
   variant = 'panel',
   size = variant === 'stripe' ? 'md' : 'lg',
   autoFocus = false,
+  stacked = false,
   className = '',
 }: TelevoteEntryProps) => {
   const {
@@ -116,14 +123,16 @@ const TelevoteEntry = ({
 
   return (
     <div className={`flex flex-col gap-2.5 ${className}`}>
-      <div className="flex gap-2">
+      <div className={`flex gap-2 ${stacked ? 'flex-col' : ''}`}>
         <label htmlFor={inputId} className="sr-only">
           {t('simulation.enterTelevotePoints')}
         </label>
         {/* The field's frame holds the input and, quietly, the running
             count; a press anywhere in it types into the input. */}
         <div
-          className={`dp-sim-input ${height} flex min-w-0 flex-1 cursor-text items-center gap-2 rounded-xl px-3`}
+          className={`dp-sim-input ${height} flex min-w-0 cursor-text items-center gap-2 rounded-xl px-3 ${
+            stacked ? '' : 'flex-1'
+          }`}
           onMouseDown={(e) => {
             if (e.target !== inputRef.current) {
               e.preventDefault();
@@ -182,7 +191,9 @@ const TelevoteEntry = ({
         <Button
           variant="cta"
           size="lg"
-          className={size === 'md' ? '!h-[40px] !px-4' : '!px-5'}
+          className={`${size === 'md' ? '!h-[40px] !px-4' : '!px-5'} ${
+            stacked ? 'w-full justify-center' : ''
+          }`}
           disabled={isVoteDisabled}
           onClick={handleVoting}
         >

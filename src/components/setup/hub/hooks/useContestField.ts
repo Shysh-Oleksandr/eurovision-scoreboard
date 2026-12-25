@@ -85,11 +85,16 @@ export const useContestField = () => {
   const year = useGeneralStore((state) => state.year);
   const isGfOnly = useGeneralStore((state) => state.isGfOnly);
   const contestType = useGeneralStore((state) => state.settings.contestType);
+  const contestName = useGeneralStore((state) => state.settings.contestName);
+  const contestYear = useGeneralStore((state) => state.settings.contestYear);
   const activeContest = useGeneralStore((state) => state.activeContest);
   const setYear = useGeneralStore((state) => state.setYear);
   const setIsGfOnly = useGeneralStore((state) => state.setIsGfOnly);
   const setSettings = useGeneralStore((state) => state.setSettings);
   const getHostingCountry = useGeneralStore((state) => state.getHostingCountry);
+  const hostingCountryCode = useGeneralStore(
+    (state) => state.settings.hostingCountryCode,
+  );
   const shouldUse2026WhiteHeartFlags = useGeneralStore(
     (state) => state.settings.shouldUse2026WhiteHeartFlags,
   );
@@ -104,6 +109,7 @@ export const useContestField = () => {
   const { data: quickSelectContestsData } = useQuickSelectContestsQuery(!!user);
   const seasonItems = useSeasonPickerItems();
   const inSeason = useSeasonStore((state) => !!state.season);
+  const seasonId = useSeasonStore((state) => state.season?._id ?? null);
   const customCountries = useCountriesStore((state) => state.customCountries);
 
   const handleYearChange = useCallback(
@@ -253,13 +259,29 @@ export const useContestField = () => {
     ],
   );
 
+  // A contest of the user's own that isn't saved yet: Next year's (a year
+  // and host of its own on this edition's line-up data), or an edition
+  // renamed or given another year. The combo shows it as the contest card
+  // does, not as the edition it started from.
+  const ownName = contestName.trim();
+  const ownYear = contestYear.trim();
+  const isOwnContest =
+    !activeContest &&
+    ((!!ownYear && ownYear !== year) ||
+      (!!ownName && ownName !== CONTEST_TYPE_NAMES[contestType]));
+
   const contestValue = activeContest
     ? activeContest._id
+    : isOwnContest
+    ? // Matches no edition, so picking the edition it came from starts it
+      // afresh.
+      ''
     : getContestKey(year, contestType);
 
-  // What the combo shows: the loaded saved contest, else the edition.
+  // What the combo shows: the loaded saved contest, the user's own unsaved
+  // one, else the edition.
   const current = useMemo<PickerItem | undefined>(() => {
-    if (!activeContest) {
+    if (!activeContest && !isOwnContest) {
       return editions.find((item) => item.value === contestValue);
     }
 
@@ -270,16 +292,27 @@ export const useContestField = () => {
     );
 
     return {
-      value: activeContest._id,
-      name: activeContest.name,
+      value: activeContest?._id ?? '',
+      name: activeContest
+        ? activeContest.name
+        : [ownName || CONTEST_TYPE_NAMES[contestType], ownYear]
+            .filter(Boolean)
+            .join(' '),
       imageUrl: logo,
       isHeart: isExisting,
     };
+    // `hostingCountryCode` re-runs it: `getHostingCountry` reads it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     activeContest,
+    isOwnContest,
+    ownName,
+    ownYear,
+    contestType,
     contestValue,
     editions,
     getHostingCountry,
+    hostingCountryCode,
     shouldUse2026WhiteHeartFlags,
   ]);
 
@@ -287,11 +320,14 @@ export const useContestField = () => {
     editions,
     pinned,
     current,
-    contestValue,
+    // While a season is open, its quick select row is the current pick (the
+    // picker opens on Quick select with it ringed), not the edition.
+    contestValue: seasonId ? `${SEASON_PREFIX}${seasonId}` : contestValue,
     handleYearChange,
     handleGfOnlyChange,
     isGfOnly,
     activeContest,
+    isOwnContest,
     contestType,
     inSeason,
   };

@@ -3347,6 +3347,47 @@ html .dp-toast-out {
     cursor: grabbing;
   }
 
+  /* Reorder stages (StageReorderModal): the same rows, with the grip as a
+     button (arrow keys move the row) and a quiet delete. */
+  .dp-reorder-row {
+    min-height: 56px;
+  }
+
+  button.dp-qual-grip {
+    border-radius: 10px;
+    transition: color 0.14s;
+  }
+
+  button.dp-qual-grip:hover {
+    color: #fff;
+  }
+
+  button.dp-qual-grip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .dp-qual-clear.dp-reorder-delete {
+    width: 38px;
+    color: rgb(255 255 255 / 62%);
+  }
+
+  .dp-qual-clear.dp-reorder-delete:hover {
+    color: var(--badge-red-ink);
+    background: rgb(255 255 255 / 8%);
+  }
+
+  /* The last move, until the next one. */
+  .dp-qual-row.is-moved {
+    border-color: var(--accent);
+  }
+
+  /* The last stage stays put: an outline instead of a fill. */
+  .dp-reorder-row.is-last {
+    background: transparent;
+    border-color: var(--hair-2);
+  }
+
   /* Too narrow for a readable name beside the fields: the fields move
      under the name. */
   @container dp-qual (width < 340px) {
@@ -4094,6 +4135,316 @@ html .dp-toast-out {
     }
   }
 
+  /* ---------- Your year (components/yourYear/, .impeccable/surfaces/src-components-youryear-youryearmodal-tsx.md)
+     The recap is announced like a jury spokesperson: the simulation's voter
+     window (dp-sim-window / dp-sim-caption / dp-sim-progress) holds one call
+     at a time, its line under it, Back / Next at the bottom. ---------- */
+  .dp-yy-switch {
+    display: inline-flex;
+    height: 40px;
+    align-items: center;
+    border-radius: 12px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgb(255 255 255 / 80%);
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease-out,
+      color 0.15s ease-out;
+  }
+
+  .dp-yy-switch:hover {
+    background: rgb(255 255 255 / 7%);
+    color: #fff;
+  }
+
+  .dp-yy-pad {
+    padding: 12px 16px 20px;
+  }
+
+  @media (min-width: 576px) {
+    .dp-yy-pad {
+      padding: 16px 22px 20px;
+    }
+  }
+
+  .dp-yy-stage {
+    max-width: 484px;
+    margin-inline: auto;
+  }
+
+  .dp-yy-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: 16px;
+    background: var(--p-950);
+  }
+
+  .dp-yy-window {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    container-type: inline-size;
+    cursor: pointer;
+  }
+
+  .dp-yy-window:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* Two lines on every call, so the line under the panel never jumps. */
+  .dp-yy-bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 66px;
+    padding: 11px 16px 12px;
+  }
+
+  .dp-yy-title {
+    min-width: 0;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: #fff;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .dp-yy-title.is-sentence {
+    font-size: 17px;
+    text-transform: none;
+  }
+
+  .dp-yy-title.is-compact {
+    font-size: 15px;
+  }
+
+  /* The label lands like the winner's name: the one big type moment. */
+  .dp-yy-title.is-label {
+    font-size: 26px;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+
+  .dp-yy-caption {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: rgb(255 255 255 / 75%);
+  }
+
+  .dp-yy-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 2px 0;
+  }
+
+  .dp-yy-lines > p {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: rgb(255 255 255 / 85%);
+    text-wrap: pretty;
+  }
+
+  /* Pinned under the scrolling call, so Next never moves. */
+  .dp-yy-nav {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 484px;
+    margin-inline: auto;
+    padding: 12px 16px calc(14px + var(--safe-bottom, 0px));
+  }
+
+  @media (min-width: 576px) {
+    .dp-yy-nav {
+      padding: 12px 22px 22px;
+    }
+  }
+
+  .dp-yy-count {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgb(255 255 255 / 70%);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-yy-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline: 18px 12px;
+  }
+
+  .dp-yy-share {
+    justify-content: center;
+  }
+
+  /* A number set as the board's points box, sized to the window. */
+  .dp-yy-points-wrap {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: color-mix(in oklch, var(--p-950) 55%, black);
+  }
+
+  .dp-yy-points {
+    min-width: 1.5em;
+    padding: 0.06em 0.2em;
+    border-radius: 0.12em;
+    font-size: 27cqw;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Two whole flags, each at its own shape, on the window's ground. */
+  .dp-yy-pair {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 6%;
+    padding: 0 7%;
+    background: color-mix(in oklch, var(--p-950) 55%, black);
+  }
+
+  .dp-yy-pair > img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .dp-yy-versus {
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: 9cqw;
+  }
+
+  .dp-yy-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3cqw;
+  }
+
+  .dp-yy-versus .dp-yy-points {
+    font-size: 20cqw;
+  }
+
+  .dp-yy-side-label {
+    font-size: max(13px, 4.2cqw);
+    font-weight: 700;
+    color: rgb(255 255 255 / 80%);
+  }
+
+  .dp-yy-points-wrap.is-over {
+    background: transparent;
+  }
+
+  .dp-yy-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dp-yy-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-yy-row:first-child {
+    border-top: 0;
+    padding-top: 2px;
+  }
+
+  .dp-yy-thumb {
+    position: relative;
+    width: 96px;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 8px;
+    container-type: inline-size;
+  }
+
+  .dp-yy-row-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .dp-yy-row-head .dp-yy-caption {
+    font-size: 13px;
+  }
+
+  .dp-yy-row-line {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: rgb(255 255 255 / 80%);
+  }
+
+  /* The owner's "Show on my profile" under the label, with what it means. */
+  .dp-yy-public {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 16px;
+  }
+
+  .dp-yy-public-note {
+    flex: 1 1 180px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: rgb(255 255 255 / 70%);
+  }
+
+  /* Without the flag, the text starts at the card's edge. */
+  .dp-yy-hub-grid.is-plain:not([data-fit-measuring]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'text actions';
+  }
+
+  .dp-yy-hub-grid.is-plain[data-layout='stack']:not([data-fit-measuring]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'text'
+      'actions';
+  }
+
+  /* The hub card's picture: the champion's flag once the recap is known. */
+  .dp-yy-hub-flag {
+    width: 40px;
+    height: 27px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
   /* ---------- Libraries: Themes and Contests modals (widgets-section/library/) ----------
      One flat --p-950 surface. The header holds the title and the places
      (Yours / Saved / Community); phones move the places to a bar at the
@@ -4199,8 +4550,37 @@ html .dp-toast-out {
     font-size: 14px;
   }
 
-  .dp-frame-row[data-tabs='tight'] .dp-frame-tabs > [role='tab'] {
+  .dp-frame-row[data-tabs='tight'] .dp-frame-tabs > [role='tab'],
+  .dp-frame-row[data-tabs='scroll'] .dp-frame-tabs > [role='tab'] {
+    flex: none;
     padding: 0 7px;
+  }
+
+  .dp-frame-row[data-tabs='tight'] .dp-frame-tabs > [role='tab'] {
+    flex: 1 1 auto;
+  }
+
+  /* A tab label's short form (the countries board's "Finals"). */
+  .dp-frame-tab-short {
+    display: none;
+  }
+
+  .dp-frame-row[data-tabs='short'] .dp-frame-tab-full,
+  .dp-frame-row[data-tabs='tight'] .dp-frame-tab-full,
+  .dp-frame-row[data-tabs='scroll'] .dp-frame-tab-full {
+    display: none;
+  }
+
+  .dp-frame-row[data-tabs='short'] .dp-frame-tab-short,
+  .dp-frame-row[data-tabs='tight'] .dp-frame-tab-short,
+  .dp-frame-row[data-tabs='scroll'] .dp-frame-tab-short {
+    display: inline;
+  }
+
+  /* Never stubs: past the tightest step the tabs scroll sideways. */
+  .dp-frame-row[data-tabs='scroll'] .dp-frame-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .dp-frame-row[data-fit-measuring] .dp-frame-tabs > [role='tab'] {
@@ -5442,6 +5822,23 @@ html .dp-toast-out {
     color: #fff;
   }
 
+  /* New juror: the dashed + tile at the end of the Jurors group. */
+  .dp-ss-pool-new {
+    border: 1px dashed var(--hair-2);
+    color: var(--ink-70);
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-ss-pool-new:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-ss-pool-new:not(:disabled):hover {
+    background: rgb(255 255 255 / 6%);
+    color: #fff;
+  }
+
   /* General: on/off settings as pressed buttons; the points as a strip. */
   .dp-ss-toggle {
     background: rgb(255 255 255 / 6%);
@@ -5456,6 +5853,12 @@ html .dp-toast-out {
   .dp-ss-toggle.is-on {
     border-color: var(--accent);
     background: rgb(255 255 255 / 8%);
+  }
+
+  .dp-ss-toggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: rgb(255 255 255 / 6%);
   }
 
   .dp-ss-toggle:focus-visible {
@@ -6322,6 +6725,277 @@ html .dp-toast-out {
 
     .dp-top-chip-code {
       display: inline;
+    }
+  }
+
+  /* ---------- Stats modal: Voting data (finalStats/votingData/) ----------
+     One voting country's table (docs/voting-data.md): the Breakdown's
+     table vocabulary in groups set apart by spacing (Jurors, Jury,
+     Televote). Juror cells are shaded by rank inside the points zone, a
+     1st in the accent tint; points cells as in the Breakdown. Fixed layout:
+     the country column and the gaps keep their width, the cells share the
+     rest between a minimum and a maximum width (set inline). */
+  .dp-stats-controls[data-tab='votingData'][data-layout='row']
+    > .dp-stats-stage {
+    margin-right: 0;
+  }
+
+  .dp-stats-controls > .dp-vd-jurors {
+    margin-left: auto;
+  }
+
+  .dp-stats-controls[data-fit-measuring] > :is(.dp-vd-voter, .dp-vd-jurors) {
+    flex: none;
+  }
+
+  .dp-stats-controls[data-layout='stack'] > .dp-vd-voter {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .dp-vd-voter {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .dp-vd-voter > .dp-combo {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dp-stats-controls[data-layout='row'] .dp-vd-voter > .dp-combo {
+    width: 228px;
+  }
+
+  .dp-vd-stepper {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    border-radius: 12px;
+  }
+
+  .dp-vd-stepper > button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 100%;
+    color: var(--ink-70);
+  }
+
+  .dp-vd-stepper > button + button {
+    border-left: 1px solid var(--hair);
+  }
+
+  .dp-vd-stepper > button:disabled {
+    color: var(--ink-25);
+    cursor: default;
+  }
+
+  .dp-vd-stepper > button:not(:disabled):hover {
+    color: var(--ink);
+  }
+
+  .dp-vd-table {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .dp-vd-table thead tr.dp-vd-groups th {
+    height: 30px;
+    padding: 8px 2px 4px;
+    border-bottom: 0;
+    text-align: left;
+  }
+
+  .dp-vd-table thead tr.dp-vd-cols th {
+    top: 30px;
+    padding: 2px 2px 8px;
+    text-align: center;
+  }
+
+  .dp-vd-table thead tr.dp-vd-cols th.dp-stats-rowhead {
+    top: 30px;
+    text-align: left;
+  }
+
+  .dp-vd-table .dp-stats-rowhead {
+    box-shadow: inset -1px 0 0 var(--hair-2);
+  }
+
+  .dp-vd-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 6px;
+    white-space: nowrap;
+  }
+
+  .dp-vd-table .dp-vd-gap {
+    padding: 0;
+    border-bottom-color: transparent;
+  }
+
+  .dp-vd-table tbody .dp-vd-gap {
+    border-bottom-color: var(--hair);
+  }
+
+  .dp-vd-table tbody > tr > :is(th, td) {
+    height: 40px;
+  }
+
+  .dp-vd-table td {
+    padding: 0 2px;
+    background-color: rgb(255 255 255 / calc(var(--shade, 0) * 1%));
+    font-size: 14px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .dp-vd-table td.dp-vd-juror {
+    color: var(--ink-70);
+  }
+
+  .dp-vd-table td.dp-vd-juror.is-in {
+    color: var(--ink);
+  }
+
+  .dp-vd-table td.dp-vd-rank {
+    font-weight: 800;
+  }
+
+  .dp-vd-table td.dp-vd-rank.is-out,
+  .dp-vd-table td.is-none {
+    color: var(--ink-40);
+    font-weight: 600;
+  }
+
+  .dp-vd-table td.dp-vd-points {
+    font-weight: 700;
+  }
+
+  .dp-vd-table td.is-top {
+    color: color-mix(in oklch, var(--accent) 70%, white);
+    font-weight: 800;
+  }
+
+  .dp-vd-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 100%;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+  }
+
+  .dp-vd-sort:hover {
+    color: var(--ink);
+  }
+
+  .dp-vd-sort.is-on {
+    color: color-mix(in oklch, var(--accent) 70%, white);
+  }
+
+  .dp-vd-table .dp-vd-name {
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-vd-table .dp-vd-code {
+    display: none;
+    flex: none;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  /* The crosshair (as the Breakdown's): its row and column lit, the cell
+     outlined in the accent. */
+  .dp-vd-table tr.is-hl > :is(th, td),
+  .dp-vd-table :is(td, th).is-hl {
+    box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 7%);
+  }
+
+  .dp-vd-table tr.is-hl > .dp-stats-rowhead {
+    box-shadow: inset -1px 0 0 var(--hair-2),
+      inset 0 0 0 100vmax rgb(255 255 255 / 7%);
+  }
+
+  .dp-vd-table tr.is-hl > td.is-hl {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 12%);
+  }
+
+  .dp-vd-table thead th.is-hl {
+    color: var(--ink);
+  }
+
+  /* The Votes band's way into the Voting data (Given). */
+  .dp-votes-data-link {
+    color: color-mix(in oklch, var(--accent) 70%, white);
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, var(--accent) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  .dp-votes-data-link:hover {
+    text-decoration-color: currentcolor;
+  }
+
+  .dp-vd-note {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .dp-vd-note > svg {
+    flex: none;
+    align-self: center;
+    color: color-mix(in oklch, var(--accent) 70%, white);
+  }
+
+  @container dp-stats (width >= 720px) {
+    /* Beats the switch's own `flex` utility. */
+    .dp-stats-controls > .dp-vd-switch {
+      display: none;
+    }
+  }
+
+  /* Phones: codes instead of names in the frozen column, as the
+     Breakdown's; the running order number goes so the jurors fit. */
+  @container dp-stats (width < 560px) {
+    .dp-vd-table .dp-vd-name {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .dp-vd-table .dp-vd-code {
+      display: block;
+    }
+
+    .dp-vd-table .dp-stats-place {
+      display: none;
+    }
+
+    .dp-vd-table td {
+      font-size: 13px;
+    }
+
+    .dp-vd-stepper {
+      height: 46px;
     }
   }
 
@@ -8450,6 +9124,23 @@ html .dp-toast-out {
     height: 64px;
   }
 
+  /* + National final under the countries board's National finals tab. */
+  .dp-season-board-add {
+    border: 1px dashed var(--hair-2);
+    color: var(--ink-70);
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-season-board-add:hover {
+    background: rgb(255 255 255 / 6%);
+    color: var(--ink);
+  }
+
+  .dp-season-board-add:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   /* A national final's tile turning into its winner (mock 02 §5): the old
      state line and box fade out over the new ones. */
   .dp-season-xfade {
@@ -8559,10 +9250,24 @@ html .dp-toast-out {
     }
   }
 
+  /* The Quiz: an answer's points box (or a tile's chip) pops in with what
+     it scored, and its chip on the ladder turns, once, right after the tap. */
+  .dp-quiz-land .dp-entry-row > span:last-child,
+  .dp-quiz-land .dp-quiz-pts {
+    animation: dp-trivia-pop 0.55s 0.08s cubic-bezier(0.22, 1.4, 0.4, 1) both;
+  }
+
+  .dp-quiz-chip {
+    animation: dp-trivia-pop 0.5s 0.3s cubic-bezier(0.22, 1.4, 0.4, 1) both;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .dp-trivia-clue,
     .dp-trivia-land,
     .dp-trivia-land .dp-entry-row > span:last-child,
+    .dp-quiz-land .dp-entry-row > span:last-child,
+    .dp-quiz-land .dp-quiz-pts,
+    .dp-quiz-chip,
     .dp-road-drop,
     .dp-road-award {
       animation: none;

@@ -98,10 +98,13 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
   const panelId = useId();
   const titleId = useId();
 
-  const finals = useNationalFinals(open && withNationalFinals);
+  const finals = useNationalFinals(
+    open && withNationalFinals,
+    query.trim() !== '',
+  );
   const finalItems = useMemo(
-    () => finals.lineups.map(lineupToPickerItem),
-    [finals.lineups],
+    () => finals.allLineups.map(lineupToPickerItem),
+    [finals.allLineups],
   );
   const latest = useMemo(() => getLatestEditions(editions), [editions]);
   const tabs = useMemo<PickerTab[]>(
@@ -187,6 +190,7 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
       value={value}
       query={query}
       results={results}
+      resultsLoading={finals.searchLoading}
       latest={latest}
       tabs={tabs}
       tab={tab}

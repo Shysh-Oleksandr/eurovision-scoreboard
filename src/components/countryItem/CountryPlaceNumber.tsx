@@ -1,7 +1,11 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { getSpecialBackgroundStyle } from './utils/gradientUtils';
+import {
+  buildBackgroundColorLookup,
+  getSpecialBackgroundStyle,
+} from './utils/gradientUtils';
+import { isLeaderPlace, resolvePlaceColors } from './utils/placeColors';
 
 import { ArrowIcon } from '@/assets/icons/ArrowIcon';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -29,6 +33,11 @@ type Props = {
   state?: CountryItemState;
   overrides?: Record<string, string>;
   roundedCountryContainer?: boolean;
+  /**
+   * Show the leader's colours. Defaults to first place with points; the
+   * theme editor's preview sets it from its Leader state.
+   */
+  isLeader?: boolean;
 };
 
 const CountryPlaceNumber = ({
@@ -41,6 +50,7 @@ const CountryPlaceNumber = ({
   state,
   overrides: propOverrides,
   roundedCountryContainer: roundedCountryContainerProp,
+  isLeader: isLeaderProp,
 }: Props) => {
   const isSmallScreen = useMediaQuery('(max-width: 479px)');
   const isTablet = useMediaQuery('(min-width: 576px)');
@@ -78,22 +88,20 @@ const CountryPlaceNumber = ({
       return 'televoteUnfinished';
     })();
 
-  // State-specific rank color classes
-  const rankColorClasses = {
-    jury: 'bg-countryItem-juryPlaceContainerBg text-countryItem-juryPlaceText',
-    televoteUnfinished:
-      'bg-countryItem-televoteUnfinishedPlaceContainerBg text-countryItem-televoteUnfinishedPlaceText',
-    televoteActive:
-      'bg-countryItem-televoteActivePlaceContainerBg text-countryItem-televoteActivePlaceText',
-    televoteFinished:
-      'bg-countryItem-televoteFinishedPlaceContainerBg text-countryItem-televoteFinishedPlaceText',
-    unqualified:
-      'bg-countryItem-unqualifiedPlaceContainerBg text-countryItem-unqualifiedPlaceText',
-  };
+  const isLeader = isLeaderProp ?? isLeaderPlace(index, points);
+  const placeColors = useMemo(
+    () =>
+      resolvePlaceColors(
+        rankState,
+        isLeader,
+        buildBackgroundColorLookup(overrides, themeYear),
+      ),
+    [rankState, isLeader, overrides, themeYear],
+  );
 
   // Get special background style for rank container (gradients, rgba, hsl with alpha)
   const rankContainerSpecialStyle = getSpecialBackgroundStyle(
-    rankColorClasses[rankState],
+    placeColors.className,
     overrides,
     themeYear,
   );
@@ -171,14 +179,14 @@ const CountryPlaceNumber = ({
     <div
       className={`flex flex-none items-center justify-center rounded-sm ${
         roundedCountryContainer ? '!rounded-full' : ''
-      } ${rankColorClasses[rankState]} relative ${currentSize.container}`}
+      } ${placeColors.className} relative ${currentSize.container}`}
       style={{ ...rankContainerSpecialStyle, width }}
     >
       <ArrowIcon
         className={`-rotate-90 mb-0.5 absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 z-10 2cols:w-8 w-7 2cols:h-8 h-7 ${
           displayArrow ? 'blinker' : 'opacity-0'
         }`}
-        style={{ color: `var(--countryItem-${rankState}PlaceText)` }}
+        style={{ color: `var(--countryItem-${placeColors.textToken})` }}
       />
 
       <h4

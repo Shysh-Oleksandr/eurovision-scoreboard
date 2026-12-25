@@ -1,0 +1,53 @@
+{
+  "series": "jesc",
+  "year": 2014,
+  "host": "MT",
+  "city": "Marsa",
+  "arena": "Malta Shipbuilding",
+  "date": "2014-11-15",
+  "entries": [
+    {"id":"2014-AM","code":"AM","artist":"Betty","song":"People of the Sun","languages":["hy","en"],"video":"6Fj9GEjmnNY"},
+    {"id":"2014-BG","code":"BG","artist":"Krisia, Hasan & Ibrahim","song":"Planet of the Children","languages":["bg"],"video":"hBB9f3YdGEs"},
+    {"id":"2014-BY","code":"BY","artist":"Nadezhda Misyakova","song":"Sokal","languages":["be"],"video":"TUJw7UuN9DY"},
+    {"id":"2014-CY","code":"CY","artist":"Sophia Patsalides","song":"I pio omorfi mera","languages":["el","en"],"video":"mFj_vqZmLO0"},
+    {"id":"2014-GE","code":"GE","artist":"Lizi Pop","song":"Happy Day","languages":["ka","en"],"video":"uMtZYfridAI"},
+    {"id":"2014-HR","code":"HR","artist":"Josie","song":"Game Over","languages":["hr","en"],"video":"bTrTLokKVAw"},
+    {"id":"2014-IT","code":"IT","artist":"Vincenzo Cantiello","song":"Tu primo grande amore","languages":["it","en"],"video":"aWKveH5_DY8"},
+    {"id":"2014-ME","code":"ME","artist":"Maša Vujadinović & Lejla Vulić","song":"Budi dijete na jedan dan","languages":["cnr","en"],"video":"O1rcZxMYMsA"},
+    {"id":"2014-MT","code":"MT","artist":"Federica Falzon","song":"Diamonds","languages":["en"],"video":"wadHSXst3qk"},
+    {"id":"2014-NL","code":"NL","artist":"Julia van Bergen","song":"Around","languages":["nl","en"],"video":"3wzsVhf3yN0"},
+    {"id":"2014-RS","code":"RS","artist":"Emilija Đonin","song":"Svet u mojim očima","languages":["sr"],"video":"Wo9vCTAr-7M"},
+    {"id":"2014-RU","code":"RU","artist":"Alisa Kozhikina","song":"Dreamer","languages":["ru","en"],"video":"IgHyJ5dfcck"},
+    {"id":"2014-SE","code":"SE","artist":"Julia Kedhammar","song":"Du är inte ensam","languages":["sv","en"],"video":"GSZbmIoAQiI"},
+    {"id":"2014-SI","code":"SI","artist":"Ula Ložar","song":"Nisi sam","languages":["sl","en"],"video":"ko3TsP7Jmyc"},
+    {"id":"2014-SM","code":"SM","artist":"The Peppermints","song":"Breaking My Heart","languages":["it","en"],"video":"k4-t5_FhRzo"},
+    {"id":"2014-UA","code":"UA","artist":"Sympho","song":"Nick","languages":["uk","en"],"video":"PkI94PySknw"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2014-11-15",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"2014-BY","running":1,"place":7,"points":71},
+        {"id":"2014-BG","running":2,"place":2,"points":147},
+        {"id":"2014-SM","running":3,"place":15,"points":21},
+        {"id":"2014-HR","running":4,"place":16,"points":13},
+        {"id":"2014-CY","running":5,"place":9,"points":69},
+        {"id":"2014-GE","running":6,"place":11,"points":54},
+        {"id":"2014-SE","running":7,"place":13,"points":28},
+        {"id":"2014-UA","running":8,"place":6,"points":74},
+        {"id":"2014-SI","running":9,"place":12,"points":29},
+        {"id":"2014-ME","running":10,"place":14,"points":24},
+        {"id":"2014-IT","running":11,"place":1,"points":159},
+        {"id":"2014-AM","running":12,"place":3,"points":146},
+        {"id":"2014-RU","running":13,"place":5,"points":96},
+        {"id":"2014-RS","running":14,"place":10,"points":61},
+        {"id":"2014-MT","running":15,"place":4,"points":116},
+        {"id":"2014-NL","running":16,"place":8,"points":70}
+      ],
+      "ballots": {}
+    }
+  ]
+}

@@ -48,6 +48,13 @@ uploads), `countryCode` (real events: the flag's, or picked for an image),
   the reason. A rename or a new flag keeps it.
 - **Limits:** 300 events per account (`event_limit`), 30 new a day
   (`event_daily_limit`, `RateLimitService`).
+- **Zones the browser doesn't know** (`safeTimeZone`, `src/calendar/eventTime.ts`):
+  every zone goes through it before `Intl.DateTimeFormat`, which throws a
+  RangeError for an unknown one and used to take the page to the crash
+  screen: `Etc/Unknown` (PlayStation, HeadlessChrome), `GMT+04:00` (TV
+  browsers), `Europe/Kyiv` on Chrome < 103. It tries the zone, its older name
+  (`Europe/Kiev`), an `Etc/GMT` zone for a whole-hour offset, then UTC.
+  `viewerTimeZone()` returns a checked zone too.
 
 ## 3. API (`/calendar-events`)
 
@@ -58,7 +65,7 @@ uploads), `countryCode` (real events: the flag's, or picked for an image),
 | `PATCH /:id`, `DELETE /:id` | owner | `null` clears flag, image, country, end, lineup |
 | `POST /:id/save` | signed in | toggle → `{ saved, saves }` |
 | `POST /:id/official` | admin | `{ isOfficial, pinByDefault? }` |
-| `GET /public` | anyone | Community: `sort=soonest\|saves\|newest`, `show=all\|official\|real\|fictional\|lostOfficial` (admins only), `lineup`, `country`, `search`, pages |
+| `GET /public` | anyone | Community: `sort=soonest\|saves\|newest`, `show=all\|official\|real\|fictional`, and for admins only `notOfficial\|lostOfficial` and `createdFrom` / `createdTo` (ISO instants, inclusive; 401 without a valid token, so the client refreshes an expired one and retries, 403 for non-admins), `lineup`, `country`, `search`, pages |
 | `GET /me` | signed in | Yours: `when=upcoming\|ended` |
 | `GET /me/saved` | signed in | upcoming saves |
 | `GET /state?ids=` | signed in | `{ savedIds }` |
@@ -143,8 +150,11 @@ The Themes and Contests frame (`LibraryModal`):
   undoing what put it there (unpin, unsave, hide, show).
 - **Community**: an agenda by month (`AgendaList`), Sort (Soonest, Most
   saved, Newest; only Soonest groups by month), Show (All, Official only,
-  Real shows, Fictional, With a lineup, and Lost the Official label for
-  admins), search.
+  Real shows, Fictional, With a lineup), search. Admins also get Show →
+  "Real, not official yet" and "Lost the Official label", and a **Created**
+  select (the libraries' `useCreatedFilter`: when the event was added, not
+  its own date, in whole local days). To find events worth the label: Real,
+  not official yet + Created + Most saved.
 
 ## 7. The form (`EventFormModal`)
 

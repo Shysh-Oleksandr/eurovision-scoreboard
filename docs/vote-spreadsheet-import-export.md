@@ -119,24 +119,22 @@ Predefined votes are stored in `StageVotes` channels: `jury`, `televote`, and `c
 
 ### Combined voting (`COMBINED`)
 
-Junior Eurovision-style mode: three channels exist, but the **scoreboard and reveal use `votes.combined`**.
+Eurovision 2009–2015: each country gives one ballot, worked out from its two **halves** (`jury`, `televote`). The scoreboard and reveal read `votes.combined`. See `docs/combined-voting.md`.
 
 | Channel | Role |
 |---------|------|
-| `jury` | Full jury ballots (required for save validation) |
-| `televote` | Full televote ballots (required for save validation) |
-| `combined` | **Authoritative** ballots for standings and simulation |
-
-`combined` is **not** the sum of jury + televote points. It is built from merged **rank positions** (jury rank index + televote rank index), then points are assigned from that merged ranking. See `generateCombinedVotes` / `buildCombinedBallotsFromJuryTelevote` in `votesPredefinition.ts`.
+| `jury`, `televote` | The halves, when the stage's ballots come from them (`fromHalves`) |
+| `combined` | The ballots for standings and simulation: worked out from the halves, or set directly |
 
 | Export | Import |
 |--------|--------|
-| `JURY`, `TELEVOTE`, and `COMBINED` (each from its own channel) | All three sections when present |
+| From halves: `JURY`, `TELEVOTE`, and the worked-out `COMBINED`. Set directly: `COMBINED` only. | `JURY` / `TELEVOTE` → the halves; a `COMBINED` section alone → `votes.combined` |
 
-- **COMBINED** section → `votes.combined` (validated with the **jury** points system).
-- If the file has jury/televote but **no** COMBINED section, `votes.combined` is **rebuilt** from the imported jury and televote ballots using the same rank-merge rules as generation.
+- **Halves in the file decide the ballots.** `JURY` and `TELEVOTE` sections become the halves. Their rest of the ranking is drawn afresh (a spreadsheet can't express it), and the combined ballots are worked out with the stage's rule. A `COMBINED` section next to them is **skipped** (logged in `skippedSections`), so a file the app exported comes back with its halves.
+- **A `COMBINED` section alone** sets the ballots directly, validated with the **jury** points system. The stage then has no halves.
+- "Several points to one entry" doesn't block an import on a combined stage, which never uses it.
 
-In the Detailed tab, the **Total** badge (labeled “Combined”) reads `votes.combined`, not jury + televote.
+In the Detailed tab, the **Total** badge (labeled “Combined”) reads `votes.combined`.
 
 ---
 
@@ -183,7 +181,7 @@ After import, `isSorting` is set so the grid re-sorts by totals.
 | No valid numeric assignments | Error toast |
 | Incomplete ballots after import | Success toast + warning listing invalid voters |
 
-Save validation (`validateAllBeforeSave`) still requires complete jury/televote ballots in split and combined modes. Combined channel completeness is **not** validated on save, but simulation reads combined in COMBINED mode.
+Save validation (`validateAllBeforeSave`) requires complete jury/televote ballots in split mode and on a combined stage from halves (the halves its voters give), and complete combined ballots on a combined stage set directly.
 
 Invalid voter detection after import mirrors save rules: every points-system slot used exactly once per voter (jury skips `WW`).
 
@@ -213,11 +211,11 @@ Export fails with `export-unavailable` if there are no sections to write (edge c
 | `src/components/setup/voting-predefinition/voteSpreadsheetParse.ts` | Grid parsing, section detection, country resolution, merge |
 | `src/components/setup/voting-predefinition/voteSpreadsheet.ts` | xlsx read/write, export section builder, file import wrapper |
 | `src/components/setup/voting-predefinition/voteAssignmentHelpers.ts` | Map imported point values → `Vote` with `pointsId` |
-| `src/components/setup/voting-predefinition/useVotingPredefinition.ts` | `importVotesFromSpreadsheet`, `exportVotesToSpreadsheet`, combined rebuild hook |
+| `src/components/setup/voting-predefinition/useVotingPredefinition.ts` | `importVotesFromSpreadsheet` (halves or a direct Combined section), `exportVotesToSpreadsheet` |
 | `src/components/setup/voting-predefinition/VoteSpreadsheetButtons.tsx` | Import/Export buttons + format tooltip |
 | `src/components/setup/voting-predefinition/VotingPredefinitionModal.tsx` | Drag-and-drop, toasts, button wiring |
 | `src/components/setup/voting-predefinition/VotingPredefinitionHeader.tsx` | Toolbar layout (`endContent` for buttons) |
-| `src/state/scoreboard/votesPredefinition.ts` | `buildCombinedBallotsFromJuryTelevote` for COMBINED import fallback |
+| `src/state/scoreboard/combinedBallot.ts` | `deriveCombined`: combined ballots worked out from imported halves |
 | `src/components/simulation/finalStats/FinalStatsModal.tsx` | Breakdown export only (button in the controls row) |
 
 ### Tests
@@ -237,6 +235,7 @@ Strings live under `setup.votingPredefinition.spreadsheet` in `messages/*.json`.
 
 ## Related docs
 
-- `docs/voting-simulation-engine-and-diaspora.md` — how random votes and combined rank-merge are generated
+- `docs/voting-simulation-engine-and-diaspora.md` — how random votes are generated
+- `docs/combined-voting.md` — combined stages: the rules, the halves, ballots set directly
 - `docs/multiple-points-to-same-entry.md` — why import is disabled when that setting is on
 - `docs/stage-points-system-override.md` — per-stage points systems used during import validation

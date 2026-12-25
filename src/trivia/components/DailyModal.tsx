@@ -13,6 +13,7 @@ import { useTriviaText } from '../useTriviaText';
 
 import DailyResult from './DailyResult';
 import PuzzlePlay from './PuzzlePlay';
+import QuizView from './QuizView';
 import RoadView from './RoadView';
 import { TriviaHelpDialog, TriviaStatsDialog } from './TriviaDialogs';
 import YearsView from './YearsView';
@@ -211,9 +212,10 @@ const Notice: React.FC<{
 };
 
 /**
- * Guess the entry in the libraries' frame (full screen on phones), with
- * three tabs: Today (the day's three levels, `PuzzlePlay`), the Road
- * (`RoadView`) and the Years (`YearsView`). docs/trivia.md §8–10.
+ * Trivia in the libraries' frame (full screen on phones), with four tabs:
+ * Today (Guess the entry's three daily levels, `PuzzlePlay`), the Road
+ * (`RoadView`), the Years (`YearsView`) and the Quiz (`QuizView`).
+ * docs/trivia.md §8–11.
  */
 const DailyModal: React.FC = () => {
   const t = useTranslations('trivia');
@@ -232,6 +234,7 @@ const DailyModal: React.FC = () => {
     { value: 'daily', label: t('tabs.today') },
     { value: 'road', label: t('tabs.road') },
     { value: 'years', label: t('boards.tab') },
+    { value: 'quiz', label: t('tabs.quiz') },
   ];
 
   return (
@@ -239,7 +242,7 @@ const DailyModal: React.FC = () => {
       <FramedModal
         isOpen={open}
         onClose={closeDaily}
-        title={t('title')}
+        title={t('frameTitle')}
         titleEnd={
           ready && view === 'daily' ? (
             <span className="hidden whitespace-nowrap text-[13.5px] font-semibold text-white/65 2cols:inline">
@@ -248,7 +251,7 @@ const DailyModal: React.FC = () => {
           ) : undefined
         }
         headerEnd={
-          ready ? (
+          ready && view !== 'quiz' ? (
             <>
               <button
                 type="button"
@@ -280,7 +283,9 @@ const DailyModal: React.FC = () => {
         bodyScrolls={false}
         keepMounted
       >
-        {view === 'years' ? (
+        {view === 'quiz' ? (
+          <QuizView />
+        ) : view === 'years' ? (
           <YearsView onCloseAll={closeDaily} />
         ) : view === 'road' ? (
           <RoadView onCloseAll={closeDaily} />

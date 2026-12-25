@@ -1,11 +1,12 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 
 import { NATIONAL_FINAL_PREFIX, PickerItem } from './pickerItems';
 import PickerMark from './PickerMark';
 
 import {
+  useOfficialLineupsOfYearsQuery,
   useOfficialLineupsQuery,
   useOfficialLineupYearsQuery,
 } from '@/api/lineupLibrary';
@@ -30,13 +31,22 @@ export const lineupToPickerItem = (lineup: LineupSummary): PickerItem => ({
   isHeart: true,
 });
 
-/** The years with official lineups, newest first, and the one shown. */
-export const useNationalFinals = (open: boolean) => {
+/**
+ * The years with official lineups, newest first, and the one shown. While
+ * `searching`, every year's lineups too: search isn't limited to the year on
+ * screen.
+ */
+export const useNationalFinals = (open: boolean, searching: boolean) => {
   const offline = useIsOffline();
   const years = useOfficialLineupYearsQuery(open);
   const [year, setYear] = useState<number | null>(null);
   const shownYear = year ?? years.data?.[0]?.year ?? null;
   const lineups = useOfficialLineupsQuery(shownYear, open);
+  const allYears = useMemo(
+    () => years.data?.map((y) => y.year) ?? [],
+    [years.data],
+  );
+  const all = useOfficialLineupsOfYearsQuery(allYears, open && searching);
 
   useEffect(() => {
     if (!open) setYear(null);
@@ -50,10 +60,12 @@ export const useNationalFinals = (open: boolean) => {
       : queryView(lineups, offline);
 
   return {
-    years: years.data?.map((y) => y.year) ?? [],
+    years: allYears,
     year: shownYear,
     setYear,
     lineups: lineups.data ?? [],
+    allLineups: all.lineups,
+    searchLoading: searching && (years.isLoading || all.isLoading),
     view,
     retry: () => {
       if (yearsView !== 'ready') void years.refetch();

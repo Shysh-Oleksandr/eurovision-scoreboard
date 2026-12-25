@@ -114,13 +114,17 @@ export interface StageDigest {
     artist?: string;
     song?: string;
   }[];
+  /** The stage's jurors by name (voters that aren't countries, docs/jurors.md). */
+  jurors?: string[];
 }
 
 export type QueueCheckId =
   | 'entriesHaveSongs'
   | 'stageSizesAddUp'
   | 'votersSet'
-  | 'yearMatches';
+  | 'yearMatches'
+  /** Lists the jurors: official lineups name roles, not people. Never fails. */
+  | 'jurorsNamedByRole';
 
 export interface QueueSuggestion extends MySuggestion {
   by: LineupCredit;

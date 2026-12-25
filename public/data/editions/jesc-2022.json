@@ -1,0 +1,54 @@
+{
+  "series": "jesc",
+  "year": 2022,
+  "host": "AM",
+  "city": "Yerevan",
+  "arena": "Karen Demirchyan Sports and Concerts Complex",
+  "slogan": "Spin The Magic",
+  "date": "2022-12-11",
+  "entries": [
+    {"id":"2022-AL","code":"AL","artist":"Kejtlin Gjata","song":"Pakëz diell","languages":["sq"],"video":"6X1AdVzMiUQ"},
+    {"id":"2022-AM","code":"AM","artist":"Nare","song":"Dance!","languages":["en","hy"],"video":"S6YYs4kFePY"},
+    {"id":"2022-ES","code":"ES","artist":"Carlos Higes","song":"Señorita","languages":["es","en"],"video":"uxPnSuDQQz8"},
+    {"id":"2022-FR","code":"FR","artist":"Lissandro","song":"Oh Maman!","languages":["fr"],"video":"4dgVbV1rRxs"},
+    {"id":"2022-GB","code":"GB","artist":"Freya Skye","song":"Lose My Head","languages":["en"],"video":"P1u0VmKySBs"},
+    {"id":"2022-GE","code":"GE","artist":"Mariam Bigvava","song":"I Believe","languages":["en","ka"],"video":"_wws-yaXqkk"},
+    {"id":"2022-IE","code":"IE","artist":"Sophie Lennon","song":"Solas","languages":["ga"],"video":"P4oMG2EKF8Q"},
+    {"id":"2022-IT","code":"IT","artist":"Chanel Dilecta","song":"Bla bla bla","languages":["it","en"],"video":"CEY1WPDTDsU"},
+    {"id":"2022-KZ","code":"KZ","artist":"David Charlin","song":"Jer","languages":["en","kk"],"video":"sgx61ms2jP4"},
+    {"id":"2022-MK","code":"MK","artist":"Lara feat. Jovan & Irina","song":"Životot e pred mene","languages":["mk","en"],"video":"pKlMtlR9c88"},
+    {"id":"2022-MT","code":"MT","artist":"Gaia Gambuzza","song":"Diamonds in the Skies","languages":["en"],"video":"lImLm3fvgqs"},
+    {"id":"2022-NL","code":"NL","artist":"Luna","song":"La Festa","languages":["nl","en","it"],"video":"iXhf9GuVfUo"},
+    {"id":"2022-PL","code":"PL","artist":"Laura","song":"To The Moon","languages":["en","pl"],"video":"tu_077hvb7A"},
+    {"id":"2022-PT","code":"PT","artist":"Nicolas Alves","song":"Anos 70","languages":["pt"],"video":"wBOLE0mvc6M"},
+    {"id":"2022-RS","code":"RS","artist":"Katarina Savić","song":"Svet bez granica","languages":["sr"],"video":"TfJ3K9t1Krk"},
+    {"id":"2022-UA","code":"UA","artist":"Zlata Dziunka","song":"Nezlamna","languages":["uk","en"],"video":"FPXTFXvp0aM"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2022-12-11",
+      "channels": ["jury","online"],
+      "disqualified": [],
+      "results": [
+        {"id":"2022-NL","running":1,"place":7,"points":128,"jury":58,"online":70},
+        {"id":"2022-PL","running":2,"place":10,"points":95,"jury":42,"online":53},
+        {"id":"2022-KZ","running":3,"place":15,"points":47,"jury":5,"online":42},
+        {"id":"2022-MT","running":4,"place":16,"points":43,"jury":10,"online":33},
+        {"id":"2022-IT","running":5,"place":11,"points":95,"jury":42,"online":53},
+        {"id":"2022-FR","running":6,"place":1,"points":203,"jury":132,"online":71},
+        {"id":"2022-AL","running":7,"place":12,"points":94,"jury":51,"online":43},
+        {"id":"2022-GE","running":8,"place":3,"points":161,"jury":114,"online":47},
+        {"id":"2022-IE","running":9,"place":4,"points":150,"jury":88,"online":62},
+        {"id":"2022-MK","running":10,"place":14,"points":54,"jury":12,"online":42},
+        {"id":"2022-ES","running":11,"place":6,"points":137,"jury":59,"online":78},
+        {"id":"2022-GB","running":12,"place":5,"points":146,"jury":66,"online":80},
+        {"id":"2022-PT","running":13,"place":8,"points":121,"jury":51,"online":70},
+        {"id":"2022-RS","running":14,"place":13,"points":92,"jury":41,"online":51},
+        {"id":"2022-AM","running":15,"place":2,"points":180,"jury":110,"online":70},
+        {"id":"2022-UA","running":16,"place":9,"points":111,"jury":47,"online":64}
+      ],
+      "ballots": {}
+    }
+  ]
+}

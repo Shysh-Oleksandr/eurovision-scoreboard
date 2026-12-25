@@ -14,7 +14,6 @@ import {
   MAX_SPEED_SECONDS,
   MIN_SPEED_SECONDS,
 } from '@/components/presentationPanel/usePresentationLoop';
-import { StageId } from '@/models';
 import { playHaptic } from '@/native/haptics';
 import type { ShortcutId } from '@/shortcuts/actions';
 import { ShortcutHint, useAriaKeyShortcuts } from '@/shortcuts/hints';
@@ -22,6 +21,7 @@ import {
   PresentationPointsGrouping,
   useGeneralStore,
 } from '@/state/generalStore';
+import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 // ---------------------------------------------------------------------------
@@ -157,23 +157,25 @@ export const SpeedSlider = ({ className = '' }: { className?: string }) => {
 
 /** Grouping and the pause after douze points: only meaningful in jury rounds. */
 const usePresentationGroupingFlags = () => {
-  const { stageId, isJuryVoting } = useScoreboardStore(
-    useShallow((state) => {
-      const stage = state.getCurrentStage();
-
-      return { stageId: stage?.id, isJuryVoting: !!stage?.isJuryVoting };
-    }),
-  );
   const { isPickQualifiersMode, enableJuryScaleReveal } = useGeneralStore(
     useShallow((state) => ({
       isPickQualifiersMode: state.settings.isPickQualifiersMode,
       enableJuryScaleReveal: state.settings.enableJuryScaleReveal,
     })),
   );
-  const isNotQualifierStage =
-    !isPickQualifiersMode ||
-    stageId?.toUpperCase() === StageId.GF.toUpperCase();
-  const withJuryOptions = isJuryVoting && isNotQualifierStage;
+  const { isPickingQualifiers, isJuryVoting } = useScoreboardStore(
+    useShallow((state) => {
+      const stage = state.getCurrentStage();
+
+      return {
+        isPickingQualifiers: resolveStagePickQualifiers(stage, {
+          isPickQualifiersMode,
+        }),
+        isJuryVoting: !!stage?.isJuryVoting,
+      };
+    }),
+  );
+  const withJuryOptions = isJuryVoting && !isPickingQualifiers;
 
   return {
     withJuryOptions,
@@ -412,7 +414,14 @@ export const AtRandomGroup = ({
  * televote: this country), the chevron opens every scope and runs the one
  * picked. Picking a jury scope makes it the quick one.
  */
-export const RandomSplitButton = ({ voter }: { voter: VoterInfo }) => {
+export const RandomSplitButton = ({
+  voter,
+  stretch = false,
+}: {
+  voter: VoterInfo;
+  /** As wide as its container (the compact column), not as its label. */
+  stretch?: boolean;
+}) => {
   const t = useTranslations('simulation');
   const { actions, quick, isWholeVote } = useQuickRandomAction(voter);
   const randomKeys = useAriaKeyShortcuts('random');
@@ -425,9 +434,9 @@ export const RandomSplitButton = ({ voter }: { voter: VoterInfo }) => {
     <>
       <div
         ref={ref}
-        className={`dp-act flex h-[40px] shrink-0 items-stretch overflow-hidden rounded-xl text-white ${
-          open ? 'is-on' : ''
-        }`}
+        className={`dp-act flex shrink-0 items-stretch overflow-hidden rounded-xl text-white ${
+          stretch ? 'h-[46px] w-full' : 'h-[40px]'
+        } ${open ? 'is-on' : ''}`}
       >
         <button
           type="button"
@@ -436,7 +445,9 @@ export const RandomSplitButton = ({ voter }: { voter: VoterInfo }) => {
             quick.detail ? `${quick.label}, ${quick.detail}` : quick.label
           }`}
           aria-keyshortcuts={randomKeys}
-          className={`${half} gap-2 pl-3 pr-2.5 text-[13px] font-extrabold`}
+          className={`${half} gap-2 pl-3 pr-2.5 text-[13px] font-extrabold ${
+            stretch ? 'min-w-0 flex-1 justify-center' : ''
+          }`}
         >
           <Dices className="size-[18px] shrink-0" />
           <span className="flex flex-col items-start gap-[3px] leading-none">
@@ -501,5 +512,35 @@ export const RandomSplitButton = ({ voter }: { voter: VoterInfo }) => {
         ))}
       </Popover>
     </>
+  );
+};
+
+/**
+ * "All at once" (docs/jurors.md): the jury's one control. Every remaining
+ * jury ballot lands together, then the televote begins (or, on a Jury only
+ * stage, the results).
+ */
+export const JuryTogetherButton = ({
+  className = '',
+  size = 'lg',
+}: {
+  className?: string;
+  size?: 'md' | 'lg';
+}) => {
+  const t = useTranslations('simulation.juryTogether');
+  const finishJuryVotingRandomly = useScoreboardStore(
+    (state) => state.finishJuryVotingRandomly,
+  );
+
+  return (
+    <Button
+      variant="cta"
+      size={size}
+      className={`justify-center ${className}`}
+      onClick={() => finishJuryVotingRandomly({ together: true })}
+      shortcut="random"
+    >
+      {t('show')}
+    </Button>
   );
 };

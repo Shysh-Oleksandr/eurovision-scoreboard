@@ -10,7 +10,7 @@ interface ConfirmationProviderProps {
 export const ConfirmationProvider: React.FC<ConfirmationProviderProps> = ({
   children,
 }) => {
-  const { currentConfirmation, handleConfirm, handleCancel } =
+  const { currentConfirmation, handleConfirm, handleCancel, handleSecondary } =
     useConfirmation();
 
   return (
@@ -25,6 +25,11 @@ export const ConfirmationProvider: React.FC<ConfirmationProviderProps> = ({
           description={currentConfirmation.description}
           confirmationKey={currentConfirmation.key}
           type={currentConfirmation.type}
+          confirmText={currentConfirmation.confirmText}
+          secondaryText={currentConfirmation.secondaryAction?.text}
+          onSecondary={
+            currentConfirmation.secondaryAction ? handleSecondary : undefined
+          }
         />
       )}
     </>

@@ -14,7 +14,7 @@
  * docs/plans/graphics-poc-results.md.
  */
 
-import { cappedExportScale } from './exportSize';
+import { cappedExportScale, readExportCapLevel } from './exportSize';
 
 import { noteCrumb } from '@/native/crashWatch/crumbs';
 import { IS_NATIVE_APP } from '@/native/platform';
@@ -343,10 +343,12 @@ export async function exportNode(
   const scale = cappedExportScale(width, height, requestedScale);
 
   // The apps' crash reports (an export is the most memory a page asks for).
+  const capLevel = readExportCapLevel();
+
   noteCrumb(
     `export:${width}x${height}@${scale}${
       scale !== requestedScale ? ` (asked ${requestedScale})` : ''
-    }`,
+    }${capLevel ? ` cap${capLevel}` : ''}`,
   );
 
   const restore = await inlineResources(node, warnings);

@@ -28,7 +28,7 @@ stats, share images and the graphics studio work on them unchanged.
   derived `currentStageIndex` (the tiles' "3/7").
 - **Contest ids never come from the client** in the countries map: the
   server keeps each country's national final (`sanitizeSeasonCountries`);
-  only `POST/DELETE /seasons/:id/national-finals` change them.
+  only the `/seasons/:id/national-finals` routes change them.
 - **Device ids** start with `local-` (`isLocalId`): a season (or contest)
   made signed out or offline that has never reached the account.
 
@@ -42,14 +42,19 @@ stats, share images and the graphics studio work on them unchanged.
 | `GET /seasons/public`, `GET /seasons/me/saved`, `GET /seasons/state?ids=` | Community, Saved, liked/saved state |
 | `POST /seasons/:id/like`, `/save` | not your own; counters don't move `updatedAt` |
 | `POST/DELETE /seasons/:id/logo` | `seasons/logos/<user>/…` in R2 |
-| `POST /seasons/:id/national-finals` | `{ countryCode, contest }`: a new private contest in the season |
-| `DELETE /seasons/:id/national-finals/:contestId` | deletes it; the country keeps its selection ("Not set up") |
+| `POST /seasons/:id/national-finals` | `{ finals: [{ countryCode, contest }] }`: one or several new contests in the season, all or none |
+| `POST /seasons/:id/national-finals/remove` | `{ contestIds }`: deletes them; their countries keep their selection ("Not set up") |
 | `DELETE /seasons/:id?keepMain=true` | deletes all its contests; `keepMain` leaves the main contest as a regular one |
 
 - Contests are created and deleted through `ContestsService` (`create(userId,
   dto, seasonLink)`, `deleteContest`), so the snapshot codec, size limits
   and the 200-a-day limit apply unchanged (a new national final counts, an
   update doesn't).
+- **National finals go in and out in one go**: `createMany` and
+  `deleteContests` take a fixed number of queries however many there are
+  (the library adds twenty-odd; one request each took about 20 s). The
+  daily limit counts every one, and a batch that doesn't fit gives its
+  count back (`RateLimitService.hit`'s `cost`).
 - `DELETE /contests/:id` refuses a main contest (409 `season_main_contest`)
   and unlinks a national final from its country.
 - **Two devices**: season and contest PATCHes take `baseUpdatedAt`; when
@@ -80,8 +85,10 @@ stats, share images and the graphics studio work on them unchanged.
 ## 3. Saving and sync (frontend `src/seasons/`)
 
 No Save button and no "Unsaved changes" inside a season: the contest card
-says "Saved 14:05, in the <season>" (or "Saved on this device…", "Changed
-on another device"); ⋯ has **Save a copy outside the season**.
+says "Saved 14:05" (or "Saved on this device", "Changed on another
+device"); the season's name is the header line right under it. Where it's
+saved is said there only, once: the header line always shows progress. ⋯
+has **Save a copy outside the season**.
 
 - **Device first** (`seasonDevice.ts`, IndexedDB `seasons` and
   `seasonContests`, DB version 5): every save lands there, marked
@@ -111,6 +118,16 @@ on another device"); ⋯ has **Save a copy outside the season**.
   device and closes an open one; device seasons stay
   (`clearAccountSeasonsFromDevice`, `closeAccountSeason`). `user.seasons` is
   a logout-cleared query key (`docs/USER_DATA_CLEARING.md`).
+- **The account's answer never overwrites this device's countries**: after
+  adding or removing a national final the device's entries win and, if
+  they hadn't been sent yet, stay pending. And saving the main contest
+  reads back as the fan's own only songs the season didn't write there
+  itself (`seasonWrittenSongs`), so a stand-in is never relabelled
+  "yours".
+- **Bulk Quick result** (`quickResultForSeasonContests`) takes
+  `onProgress` and `shouldStop`: the countries board and the ask-once
+  dialog show "Getting results, 3 of 14" and a Stop that keeps the finals
+  already finished.
 - **Waiting countries**: a pre-draw main contest (2027) keeps the countries
   waiting for the draw in `setup.toBeDrawn`, so a switch doesn't withdraw
   them; withdrawing one from the board edits that list too.
@@ -156,7 +173,9 @@ entry announced: … Use it") over made-up and edition songs only. An
   is the artist, its song from `setup.entrySongs`, `sourceEntryCode` the
   winner. Start over replaces it with the next run's winner; there's no run
   history.
-- **A finished main contest keeps its result**: changed entries show
+- **A finished main contest keeps its result** (a country it ran without a
+  song that now only has a made-up stand-in hasn't changed): changed
+  entries show
   "Entries changed since this result" with **Run it again**
   (`runMainContestAgain`), and its tile says "Entries changed". It's never
   rewritten silently.
@@ -192,28 +211,38 @@ account's custom entries (which would bury that library and cost a
 
 ## 7. + National final (`AddNationalFinalDialog`, `nationalFinalSetups.ts`)
 
-One dialog (mock 02 §4 variant A): the country (only countries of the main
-contest without a national final in this season), then where to start, in
-this order:
+One dialog (mock 02 §4 variant A): the country, then where to start. The
+country is a grid of hearts (the picker's rows, two across, a search over
+eight): only countries of the main contest without a national final in
+this season, those with an official lineup this year first ("Official
+lineup" under the name), then A to Z. Nothing is picked unless the dialog
+opened from a country's row; once picked, the grid folds into that
+country's row with a quiet Change, and the rest appears, in this order:
 
-1. **The library's official lineup** of that country and year
+1. **The library's official lineup** of that country and year, with its
+   show's scoring (each stage's own points, e.g. Vidbir's 10…1 from the jury
+   and from the public; percentage splits as a scaled televote) and its
+   picked stages (an online wildcard opens as the pick board, Settings or
+   not); `docs/national-final-library.md`, Scoring in the seed
    (`fromOfficialLineup`): "Official lineup, 18 entries, by @x" ("… known so
-   far" while still being announced). Missing it, the row says "No official
-   lineup for <country> yet" and the generic formats are picked.
+   far" while still being announced). Missing it, there's no row: one quiet
+   line under "Start from" says "No official lineup for <country> yet" and
+   the generic formats are picked.
 2. **The official format with made-up entries** (last year's official
    lineup, `officialFormatWithMadeUpEntries`): its stages, qualification,
    voters and points, every entry replaced by a made-up one (codes remapped
    everywhere, seeded). Shown only when last year has one. Tests:
    `officialFormat.test.ts`.
 3. **A generic format** (`FORMATS`, `nationalFinalFromFormat`), revealing the
-   four and a name field:
+   four, each with its shape in words ("2 semis of 8, then a final of 10"),
+   and a name field (the save dialog's well):
 
    | Format | Stages |
    |---|---|
    | One final | a final of 10 |
    | Semis and a final | 2 × 8, 5 each → a final of 10 |
    | Heats and a final | 3 × 8, 3 each → a final of 9 |
-   | Heats, second chance and a final | 5 × 6: places 1–2 to the final, 3–4 to the second chance; 4 of its 10 → a final of 14 |
+   | Heats and a second chance | 5 × 6: places 1–2 to the final, 3–4 to the second chance; 4 of its 10 → a final of 14 |
 
 4. **From scratch**: one empty final with the default voters.
 
@@ -221,7 +250,9 @@ Defaults for 3 and 4: entries made up from the country's name pools
 (`makeUpEntrySong`, seeded), with the country's flag; voters are 8
 jury-only countries of the main contest (never the country itself) and the
 country's own televote, one ballot on the jury points × 4
-(`defaultNationalFinalVoters`, `voterChannels`, a stage points override);
+(`defaultNationalFinalVoters`, `voterChannels`, a stage points override;
+switched to Combined, the 8 juries give all-jury ballots and the home
+televote an all-televote one, `docs/combined-voting.md`);
 each stage gives at most one mark fewer than it has entries (a heat of 6
 gives 12, 10, 8, 7, 6), so the stage setup never warns; the main contest's
 theme and jury points. Stage names come in the fan's language. Every number
@@ -230,6 +261,35 @@ started from its setup and run to a winner by Quick result).
 
 Create adds it to the season (`addNationalFinal`: the account's when signed
 in, the device's otherwise) and opens it, its tile selected.
+
+**Start's low-participants warning** (`validateEventSetup`) asks for one
+entry more than the point values only when one of the stage's voters is
+also an entry somewhere in the contest (a voter can't vote for itself): a
+national final's voters are countries, its entries contest entries, so a
+final of 10 with ten values starts quietly. When it still warns, its CTA
+is **Use N to 1 points** (the stage's own points, `rankedPointsOverride`),
+with Continue anyway under the text (`ConfirmationModal`'s `confirmText` /
+`secondaryAction`). Tests: `eventValidation.test.ts`.
+
+**A national final's stages by id**: its final is `F` (a superfinal `SF`),
+never `GF`, so whatever asks "is this the final" asks whether the stage
+sends anyone on (`isFinalStage`): its entries aren't greyed as non-qualified
+once it's over (`useQualificationStatus`), Pick qualifiers never applies to
+it, and a stage sending everyone to it says "Qualified for the Final"
+(`namedFinalTarget`), not "the Grand Final".
+
+**A picked stage's hidden draw** (`resolveStageDrawPoints`, used by
+`drawStageVotes`): its votes only rank its entries, so when one ballot can't
+reach the last place it sends on (a 67-act selection sending places 11–15
+to a wildcard with Eurovision's 10 values), every ballot ranks all entries
+N…1 instead, or those places would fall to the running order. The stage's
+own points are left as they are; the hidden votes carry N…1 (seen in its
+stats afterwards). Switching Settings' Pick qualifiers while such a stage
+runs draws it again (`redrawForPickSetting`, from `Simulation`): only when
+the switch changes how it draws and no vote is on the board yet; the
+qualifiers already picked go back in their order (`pickQualifier`'s
+`silent`), a replay's saved votes and votes already given stay. Tests:
+`stageOverrides.pick.test.ts`, `seasons/pickedStage.test.ts`.
 
 ## 8. The end of a national final (mock 02 §5)
 
@@ -255,27 +315,82 @@ in, the device's otherwise) and opens it, its tile selected.
   changes" (§3). Make it a season is last in ⋯ outside a season (needs a
   connection when signed in). The simulation's ⋯ drops Save inside a
   season.
-- **Header line and row** (`SeasonSection`): logo, name, one fact (fitted:
+- **Header line and row** (`SeasonSection`): logo, name, one fact, always
+  the progress ("3 of 14 national finals finished", signed out too; fitted:
   the fact moves under the name rather than cutting it), ⋯ Edit details /
   Countries / Delete the season; then the Calendar row's scroller with
   Countries, the main contest's tile, national finals (in progress, not set
-  up, finished, withdrawn), the dashed + National final. A tile tap saves
-  and switches with no dialog. An empty row says "Add national finals in
-  any order. Every country already has a song."
+  up, finished, withdrawn), the dashed + National final. The main tile's
+  line counts songs ("36 stand-in songs", "3 chosen, 33 stand-ins", "All
+  36 entries chosen"); a tile's box shows "3/7" while it runs and ✓ once
+  it has a winner, and there's no box otherwise (its line gets the width).
+  A tile tap saves and switches with no dialog. An empty row says "Add national finals in
+  any order. Every country already has a song." When the library has
+  official lineups this season can take (`availableLibraryFinals`: one per
+  country) and the fan is online, a quiet link under it, "Or use the
+  library's 23 national finals", adds them all: the countries board's
+  action (`libraryFinals.ts`, shared). The row says "Adding 23
+  national finals…" (their lineups are fetched together and saved in one
+  request, all or none), then a toast's Undo takes them out again, also in
+  one request (not one opened or started since). `seasonStore.addingFinals`
+  keeps a second run from starting; leaving the season while the lineups
+  load adds nothing.
 - **Picker**: its caption reads "Season" while one is open; seasons sit in
-  its quick select (`season:<id>`, `useSeasonPickerItems`). Picking another
+  its quick select (`season:<id>`, `useSeasonPickerItems`) with a caption
+  ("Season, 3 of 14 national finals finished"). While a season is open its
+  row is the current pick (`contestValue` is `season:<id>`): the picker
+  opens on Quick select with it ringed, and the edition's tile isn't. Picking another
   edition, loading another contest or Next year leaves the season, saved
   (`leaveSeason`); loading a season's contest opens its season.
-- **Countries board** (`CountriesBoard`, FramedModal): tabs with counts,
-  board rows in the main contest's order with what each sends and where
-  from, ⟳ (three made-up songs, at random, type your own), Open / Set up,
-  Quick result, Send another entry, withdraw with Undo, and For every
-  country (make up songs for the undecided, the library's national finals,
-  every unfinished final's result).
+- **Countries board** (`CountriesBoard`, FramedModal): tabs with counts
+  (short names when they don't fit, "Finals"; past that the strip scrolls:
+  FramedModal's `short` and `scroll` steps, `dp-frame-tab-short`), board
+  rows in the main contest's order with what each sends and where from.
+  Each row has two controls, on phones too: what its kind does (⟳ for an
+  internal selection: three made-up songs, at random, type your own and,
+  after a made-up or typed song, "Back to the real song" via
+  `restorableRealSong`; Open / Set up for a national final, with a chevron
+  menu for Quick result and Send another entry; Undo for a withdrawn
+  country), then how it picks its entry as a select-like button
+  ("Internal", "National final", "Withdrawn"; an icon below 576px) that
+  opens the selection dialog. There's no row ⋯. For every country (make up stand-in songs, the library's
+  national finals, every unfinished final's result). Each bulk change
+  replaces the help line with what it did, with Undo for the first two
+  (`removeNationalFinal` takes the added finals out again); a row change
+  drops it. The National finals tab ends with a dashed + National final.
+  The selection dialog is three `ChoiceRow`s (Internal selection, National
+  final, Withdrawn) that say what each means; picking a national final the
+  country doesn't have yet turns Save into "Set up the national final",
+  which goes on to + National final. Type your own is
+  the save dialog's wells, and Save waits for a change.
 - **Ask once** (`AskOnceDialog`): Start on the main contest with unfinished
   finals: Start anyway / Get their results (`quickResultForSeasonContests`:
   each final opened, started with its default voters if needed, run by
-  `runQuickResult('contest')`, saved; then back to the main contest).
+  `runQuickResult('contest')`, saved; then back to the main contest). While
+  it runs the button says "Getting results, 2 of 5" and Start anyway turns
+  into Stop.
+- **Hints that seasons exist** (`seasonHints.ts`, `useMakeItASeason`,
+  `SeasonHintLine`), never in front of a first-time fan; the main contest
+  stays the default start. All three only for the coming Eurovision
+  (`nationalFinalSeasonYear`: this year's until May, next year's from
+  June), outside a season, on a contest the fan may make one of:
+  - **after its winner**: Make it a season in the winner popup (under Start
+    over / Next year) and the results panel (quiet, above Next year; an
+    icon in the stripe); it makes the season in place and opens the hub
+    on its row;
+  - **on its card during the national final season** (1 January to 15
+    March), once this device has seen a contest through to its winner
+    (`finishedShows`, counted with the rating prompt's gate in
+    `useReviewShowCounter`): "It's national final season. Make Eurovision
+    2027 a season", with × closing it for that year (`dismissedYear`,
+    device only);
+  - **on a national final opened from the library** (`openedLineup`, set by
+    `useOpenOfficialLineup`, valid while that unsaved contest is on
+    screen): "Picks Sweden's entry for Eurovision 2027." with Add it to
+    <season> (one of that year whose country has no final yet) or, with no
+    season that year, Start a season with it (`addOpenContestToSeason`: the
+    contest as it is now, into the season or a new one over a fresh
+    edition, then opened). Nothing when that year's seasons can't take it.
 - **Contests → New season** (Yours' list line, while no season is open):
   Make it a season for the contest on screen.
 - **Contests → Yours**: a season's main contest is shown as the season's
@@ -292,9 +407,15 @@ in, the device's otherwise) and opens it, its tile selected.
 - **Edit details** has Private / Public (the contest dialog's `Segmented`):
   `setSeasonVisibility` goes straight to the account (a device season, or
   offline: disabled with "Sign in and connect to make it public"); a newly
-  public season offers Copy link.
+  public season offers Copy link. The dialog uses the contest dialogs'
+  fields (`dialogFields`: name and year in one row, the description well,
+  the year's error line, Enter saves) and their logo drop area, which only
+  shows when the logo can be uploaded (signed in, synced, online);
+  otherwise the Logo caption says "Sign in to add a logo".
 - **The Contests library**: a Show select (Contests / Seasons) beside Sort
-  in Yours, Saved and Community. Seasons are `SeasonsPlace` with one
+  in Yours, Saved and Community. Signed out with seasons on the device,
+  Yours opens on Seasons (its contests are a sign-in prompt) until the fan
+  picks. Seasons are `SeasonsPlace` with one
   `SeasonCard` each: Yours lists the account's and the device's seasons
   (`useAllMySeasons`), Saved and Community page through the API
   (`usePublicSeasonsQuery`, `useSavedSeasonsQuery`, keys under `['public',
@@ -336,13 +457,18 @@ in, the device's otherwise) and opens it, its tile selected.
 
 ## 11. Not yet
 
+- Percentage splits (MGP 60/40, UMK 75/25) are approximated by scaling the
+  one televote ballot, not computed as weighted results; a domestic jury of
+  several people is one jury ballot. Proportional televotes (points by vote
+  share) become ranked ballots.
+- Juries that gave 2, 4, 6, 8, 10, 12 (UMK, LSC) get the Eurovision scale
+  in the seed, the closest one; MGP's 1, 2, 4, 6, 8, 10, 12 is the seed's
+  `melodifestivalen` scale.
 - Phase 5: lineup update notices, a winner's strength in the odds, the
   Calendar link, real results.
 - `?season=` links open the website, not the apps, until a store build
   moves `season` into `SHARE_PARAM_KEYS` (and the two app link files).
 - Seasons aren't in profile content or the following feed.
-- Signed out, Yours shows the sign-in prompt, so device seasons are reached
-  through the picker's quick select (and Yours → Seasons once signed in).
 - A copy made signed out of a season that turns private before the fan
   signs in can't upload (`basedOn` 404); it stays on the device.
 - Open in the graphics editor from the season image keeps the rows but not
@@ -359,8 +485,8 @@ in, the device's otherwise) and opens it, its tile selected.
   crossfade can play out of view.
 - German, French and Italian keep "Heat" (the fans' loanword) in stage and
   format names.
-- The countries board's phone layout keeps one visible action per row
-  (the rest in ⋯ below 576px).
+- Bulk Quick result opens each final in turn behind the board (each switch
+  applies that contest's theme); it isn't run off-screen.
 - Switching contests isn't measured for flashes in the kept-mounted hub.
 - The conflict dialog, sign-in upload of older device seasons and Save to
   my entries are covered by unit tests only; public seasons, copies (signed

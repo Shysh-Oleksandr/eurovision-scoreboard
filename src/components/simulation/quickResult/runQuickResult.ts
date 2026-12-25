@@ -1,7 +1,7 @@
 import { pickAllQualifiersRandomly } from '../columnLayout/useQualifiers';
 
 import { getDefaultStageVoters } from '@/components/setup/post-setup/defaultStageVoters';
-import { EventStage, StageId, StageVotingMode } from '@/models';
+import { EventStage, StageVotingMode } from '@/models';
 import { useGeneralStore } from '@/state/generalStore';
 import {
   QuickResultScope,
@@ -13,6 +13,7 @@ import {
   tallyCountryPoints,
 } from '@/state/scoreboard/predefinitionActions';
 import { simulateStages } from '@/state/scoreboard/simulate';
+import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import {
   partializeUndoable,
   useScoreboardStore,
@@ -33,8 +34,7 @@ const store = () => useScoreboardStore.getState();
 
 /** Whether the stage's qualifiers are picked by hand, not voted for. */
 const isPickingQualifiers = (stage: EventStage) =>
-  useGeneralStore.getState().settings.isPickQualifiersMode &&
-  stage.id.toUpperCase() !== StageId.GF.toUpperCase();
+  resolveStagePickQualifiers(stage, useGeneralStore.getState().settings);
 
 /** Ends the stage on the board with the votes it holds. */
 const finishStageOnTheBoard = () => {

@@ -7,6 +7,7 @@ import ColorOverridePicker, {
 } from './ColorOverridePicker';
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { OPTIONAL_COUNTRY_ITEM_TOKENS } from '@/theme/optionalTokens';
 import { ThemeColors } from '@/theme/types';
 
 type ColorField = Omit<ColorFieldDefinition, 'groupKey'>;
@@ -15,6 +16,10 @@ interface ColorOverridesSectionProps {
   defaultColors: ThemeColors;
   overrides: Record<string, string>;
   onChange: (overrides: Record<string, string>) => void;
+  /** The colour tab to open with: the one left open last time. */
+  initialCategory?: string;
+  /** The open colour tab's id ('jury', 'leader', …), for the preview. */
+  onCategoryChange?: (id: string) => void;
 }
 
 type EditingColor = {
@@ -29,13 +34,15 @@ const ColorOverridesSection: React.FC<ColorOverridesSectionProps> = ({
   defaultColors,
   overrides,
   onChange,
+  initialCategory = 'jury',
+  onCategoryChange,
 }) => {
   const t = useTranslations('widgets.themes.colorOverrides');
 
   // On desktop the inline popover picker has room; on narrow screens we swap the
   // whole grid for a full-card ColorEditorPanel instead.
   const isDesktop = useMediaQuery('(min-width: 640px)');
-  const [activeCategory, setActiveCategory] = useState('jury');
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [editingColor, setEditingColor] = useState<EditingColor | null>(null);
 
   // Close the mobile editor when widening to desktop (popover takes over there).
@@ -237,6 +244,31 @@ const ColorOverridesSection: React.FC<ColorOverridesSectionProps> = ({
     { key: 'unqualifiedPlaceText', label: t('unqualifiedPlaceText') },
   ];
 
+  // The country giving its jury points right now (votingCountryColors.ts).
+  const votingCountryColors: ColorField[] = [
+    {
+      key: 'juryVotingBg',
+      label: t('juryVotingBg'),
+      enableGradient: true,
+      enableOpacity: true,
+    },
+    { key: 'juryVotingText', label: t('juryVotingText') },
+    { key: 'juryVotingPointsBg', label: t('juryVotingPointsBg') },
+    { key: 'juryVotingPointsText', label: t('juryVotingPointsText') },
+  ];
+
+  // First place once it has points, in every state but Active and
+  // Unqualified (placeColors.ts). Set it to the others' colour to drop it.
+  const leaderColors: ColorField[] = [
+    {
+      key: 'leaderPlaceContainerBg',
+      label: t('leaderPlaceContainerBg'),
+      enableGradient: true,
+      enableOpacity: true,
+    },
+    { key: 'leaderPlaceText', label: t('leaderPlaceText') },
+  ];
+
   const panelInfoColors: ColorField[] = [
     {
       key: 'activeBg',
@@ -273,10 +305,12 @@ const ColorOverridesSection: React.FC<ColorOverridesSectionProps> = ({
 
     // Add all fields from each group
     addFields(juryColors, 'countryItem');
+    addFields(votingCountryColors, 'countryItem');
     addFields(televoteColors, 'countryItem');
     addFields(televoteActiveColors, 'countryItem');
     addFields(finishedColors, 'countryItem');
     addFields(unqualifiedColors, 'countryItem');
+    addFields(leaderColors, 'countryItem');
     addFields(panelInfoColors, 'panelInfo');
 
     return fields;
@@ -294,6 +328,12 @@ const ColorOverridesSection: React.FC<ColorOverridesSectionProps> = ({
       id: 'jury',
       label: t('juryColors'),
       colors: juryColors,
+      groupKey: 'countryItem',
+    },
+    {
+      id: 'votingCountry',
+      label: t('votingCountryColors'),
+      colors: votingCountryColors,
       groupKey: 'countryItem',
     },
     // The douze animation's colours are edited with the animation, under
@@ -323,12 +363,31 @@ const ColorOverridesSection: React.FC<ColorOverridesSectionProps> = ({
       groupKey: 'countryItem',
     },
     {
+      id: 'leader',
+      label: t('leaderColors'),
+      colors: leaderColors,
+      groupKey: 'countryItem',
+    },
+    {
       id: 'jurypanel',
       label: t('juryPointsPanelColors'),
       colors: panelInfoColors,
       groupKey: 'panelInfo',
     },
   ];
+
+  const defaultFor = (groupKey: keyof ThemeColors, key: string): string => {
+    const group = defaultColors[groupKey] as unknown as Record<
+      string,
+      string | undefined
+    >;
+
+    // An optional token the base theme leaves out: its stand-in's colour.
+    const fallback =
+      OPTIONAL_COUNTRY_ITEM_TOKENS[key as keyof ThemeColors['countryItem']];
+
+    return group[key] ?? (fallback ? group[fallback] : undefined) ?? '';
+  };
 
   const current =
     categories.find((c) => c.id === activeCategory) ?? categories[0];
@@ -360,6 +419,7 @@ const ColorOverridesSection: React.FC<ColorOverridesSectionProps> = ({
               type="button"
               onClick={() => {
                 setActiveCategory(c.id);
+                onCategoryChange?.(c.id);
                 setEditingColor(null);
               }}
               className={`rounded-full px-2.5 py-1.5 text-xs font-bold transition-colors ${
@@ -385,7 +445,7 @@ const ColorOverridesSection: React.FC<ColorOverridesSectionProps> = ({
               key={key}
               label={label}
               value={overrides[fullKey]}
-              defaultValue={(defaultColors[current.groupKey] as any)[key]}
+              defaultValue={defaultFor(current.groupKey, key)}
               onChange={(val) => setOverride(fullKey, val)}
               enableGradient={enableGradient}
               enableOpacity={enableOpacity}
@@ -397,7 +457,7 @@ const ColorOverridesSection: React.FC<ColorOverridesSectionProps> = ({
                 setEditingColor({
                   fullKey,
                   label: `${current.label} — ${label}`,
-                  defaultValue: (defaultColors[current.groupKey] as any)[key],
+                  defaultValue: defaultFor(current.groupKey, key),
                   enableGradient,
                   enableOpacity,
                 })

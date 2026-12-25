@@ -413,6 +413,11 @@ const OLD_WHATS_NEW = [
 
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
+    date: '2026-12-25',
+    title:
+      '<list><item>Added seasons: a year’s national finals and the main contest in one place, played in any order. Each winner becomes its country’s entry, and countries without a final send a real or made-up song. Choose "Make it a season" in the contest card’s ⋯ menu. Seasons save on their own, and you can make them public or start your own from another fan’s</item><item>Added a National finals tab to the contest picker, with the real lineups of 2025 and 2026. Know one that’s missing? Build it and choose "Suggest as the real lineup" in the contest card’s ⋯ menu</item><item>Added History: every Eurovision since 1956 and Junior Eurovision since 2003, with results, voting grids, records and a page for every country. See who votes for whom, what’s worth knowing about each year, what happened on this day and how fans’ contests compare with the real results. Share a country, two countries’ votes or a record as an image. Find it in the setup</item><item>Your 2026 in DouzePoints: your champion, your closest finish and a label that fits, told like a jury spokesperson. Sign in and open it from the setup or your profile until 31 January, then share it as an image</item><item>Two more ways to play Trivia: the Quiz, ten questions from 1 point to douze points, and the Road, with every finalist since 1975 to guess, from the easiest to the hardest</item><item>Added Quick result: get a stage’s result, or the whole contest’s, without watching the vote. Find it in the stage setup. Changed your mind? Choose "Watch it anyway"</item><item>Added a Voting data tab to the stats: how each juror ranked every song, and each country’s full televote ranking. Choose how many jurors a jury has</item><item>Withdraw or disqualify an entry between stages: the next in line can take its place, or leave it empty. Find it in the simulation’s ⋯ menu</item><item>Next year can bring withdrawals, returns and debuts. Turn them on when you start the next edition</item><item>National finals can have jurors that aren’t countries, each with a name and picture. Their points can come one by one or all at once</item><item>Combined voting now follows the real rules: choose "Points added" (2009–2012) or "Ranks added" (2013–2015) in the stage editor</item><item>Choose "Pick the qualifiers" for a single stage, in its setup</item><item>Added the ESC 2013 douze points animation (ice shatter) for custom themes. In the ESC 2016 one, a row that climbs now leaves in a flash and comes back at its new place</item><item>Custom themes can have a different background image on phones, and their own colours for the leader’s place and the voting country</item><item>Made-up songs are more varied, with titles in many more languages</item><item>Designs in Graphics have their own page: give them 12 points, save them and see more by the same fan</item><item>Turn your phone sideways to see the whole scoreboard next to the voting</item><item>Bug fixes & small improvements</item><item>Merry Christmas and a happy New Year! 🎄</item></list>',
+  },
+  {
     date: '2026-12-20',
     title:
       '<list><item>Added Guess the entry, a daily Eurovision puzzle with three levels: Easy (a top 10 since 2010), Medium (any finalist since 2000) and Hard (1975 to 1999). Find each entry in six guesses: clues open one at a time, from the era and region to the year, the song title and the country, and each guess shows how close its country, year and place were. Find it in the setup, next to the Calendar</item><item>"Years" turns every final since 1975 into a scoreboard to complete: the places and points are there, and you find the countries row by row, with clues and points like the daily</item></list>',
@@ -599,15 +604,6 @@ export const LATEST_UPDATE_KEY: string | null = WHATS_NEW[0]
 export const UPCOMING_FEATURES: UpdateItem[] = [
   {
     approximateDates: { start: '2026-12-30', end: '2026-12-31' },
-    title:
-      'Simulate the full Eurovision season: national finals, internal selections, etc.',
-  },
-  {
-    approximateDates: { start: '2026-11-30', end: '2026-11-31' },
-    title: 'More trivia games',
-  },
-  {
-    approximateDates: { start: '2026-11-30', end: '2026-11-31' },
-    title: 'Eurovision library: a browseable dataset of all editions, entries, artists, songs, countries, etc.',
+    title: 'Small improvements and bug fixes',
   },
 ];

@@ -123,7 +123,12 @@ export const summaryFromSnapshot = (
   };
 };
 
-/** Countries whose entry differs from what a finished main contest ran with. */
+/**
+ * Countries whose entry differs from what a finished main contest ran with.
+ * A country that ran with no song at all and now only has a made-up
+ * stand-in hasn't changed: a finished 2027 contest made a season gets
+ * stand-ins for everyone, and that's no reason to run it again.
+ */
 export const changedEntries = (
   countries: SeasonCountries,
   editionSongs: EntrySongs,
@@ -135,6 +140,8 @@ export const changedEntries = (
     if (countries[code].selection === 'withdrawn') return false;
     const before = ranWith[code] ?? editionSongs[code];
     const after = now[code] ?? editionSongs[code];
+
+    if (!before && countries[code].entrySource === 'made-up') return false;
 
     return !sameEntrySong(before ?? null, after ?? null);
   });

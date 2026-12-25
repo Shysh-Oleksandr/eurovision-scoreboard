@@ -20,7 +20,11 @@ import SimHeader, { SimHeaderActions, SimHeaderTitle } from './SimHeader';
 import SimStripe from './SimStripe';
 import { useSimViewStore } from './simViewStore';
 import { DESKTOP_BOTTOM_GAP, useColumnFit } from './useColumnFit';
-import { useIsDesktopLayout } from './useSimLayout';
+import {
+  useIsCompactLayout,
+  useIsDesktopLayout,
+  useSafeAreaBottom,
+} from './useSimLayout';
 import VotingColumn from './VotingColumn';
 import VotingSheet from './VotingSheet';
 
@@ -67,6 +71,8 @@ const useChromeZoom = (isDesktop: boolean) => {
 
 /** Space between the board's last row and a floating sheet or stripe. */
 const FLOATING_GAP = 18;
+/** Compact (a phone on its side): breathing room under the board and column. */
+const COMPACT_BOTTOM_GAP = 10;
 /** After the final reveal, the controls come back this much later. */
 const REVEAL_RETURN_DELAY_MS = 1400;
 
@@ -138,8 +144,12 @@ const SimulationColumnLayout = ({
 
   const isQualifiers = mode === 'qualifiers';
 
-  const isDesktop = useIsDesktopLayout();
-  const chromeZoom = useChromeZoom(isDesktop);
+  // Compact: a phone on its side gets the desktop arrangement, fitted to
+  // its short screen (§8 of the doc).
+  const compact = useIsCompactLayout();
+  const isDesktop = useIsDesktopLayout() || compact;
+  const chromeZoom = useChromeZoom(isDesktop && !compact);
+  const safeBottom = useSafeAreaBottom(compact);
   const isPresenting = useGeneralStore(
     (state) => state.presentationSettings.isPresenting,
   );
@@ -163,6 +173,13 @@ const SimulationColumnLayout = ({
     isRevealAnimationComplete,
   );
   const usesStripe = minimalView && !controlsHidden;
+  // Compact: while the final reveal waits for its last points, the stripe
+  // stands in for the column, so the reveal gets the screen's whole width
+  // (beside the column it was width-bound and came out small). The header
+  // keeps its actions: this isn't the minimal view.
+  const revealStripe =
+    compact && !minimalView && revealData !== null && !isOver;
+  const showsStripe = usesStripe || revealStripe;
   // "View scoreboard" once the reveal has played (results variants).
   const backToScoreboard =
     revealData !== null && isRevealAnimationComplete
@@ -195,13 +212,15 @@ const SimulationColumnLayout = ({
 
   const columnRef = useRef<HTMLDivElement>(null);
   const [boardBox, setBoardBox] = useState<BoardBox | null>(null);
-  const hasColumn = isDesktop && !usesStripe;
+  const hasColumn = isDesktop && !showsStripe;
   const columnFit = useColumnFit({
     columnRef,
     boardBox,
     chromeZoom,
     enabled: hasColumn,
     natural: isOver && !controlsHidden,
+    // Compact: the column always fills the height and scrolls inside.
+    fill: compact ? COMPACT_BOTTOM_GAP + safeBottom : undefined,
   });
 
   // Desktop: the title keeps clear of the actions laid over its row.
@@ -226,25 +245,37 @@ const SimulationColumnLayout = ({
     observer.observe(el);
 
     return () => observer.disconnect();
-  }, [isDesktop, usesStripe]);
+  }, [isDesktop, usesStripe, compact]);
 
-  const hasFloating = !controlsHidden && (usesStripe || !isDesktop);
-  const bottomReserve = hasFloating
-    ? floatingHeight + FLOATING_GAP
-    : DESKTOP_BOTTOM_GAP;
+  const hasFloating = !controlsHidden && (showsStripe || !isDesktop);
+  let bottomReserve = DESKTOP_BOTTOM_GAP;
+
+  if (hasFloating) bottomReserve = floatingHeight + FLOATING_GAP;
+  else if (compact) bottomReserve = COMPACT_BOTTOM_GAP;
+
+  // The board fits to the window's bottom edge, under which a phone on its
+  // side keeps the home indicator (`#main` pads it). The stripe floats
+  // above it already.
+  const fitReserve = bottomReserve + (compact && !hasFloating ? safeBottom : 0);
 
   return (
     <div
       className={`dp-sim mx-auto min-h-full w-full ${
-        isDesktop
+        compact ? 'is-compact grid gap-y-1.5 pt-2' : ''
+      } ${
+        isDesktop && !compact
           ? 'grid gap-y-5 pt-7 lg:max-w-[min(100%,3200px)]'
-          : 'flex flex-col gap-2 px-[2%] pt-3'
-      }`}
+          : ''
+      } ${isDesktop ? '' : 'flex flex-col gap-2 px-[2%] pt-3'}`}
       style={{
         paddingBottom: bottomReserve,
         // The same inset on both sides: the logo lines up with the board's
         // first column, the ⋯ button with the column's right edge.
-        paddingInline: isDesktop ? 'clamp(40px, 4vw, 120px)' : undefined,
+        paddingInline: compact
+          ? 'clamp(10px, 1.6vw, 16px)'
+          : isDesktop
+          ? 'clamp(40px, 4vw, 120px)'
+          : undefined,
         // Desktop grid: header row, then the board row. A zero-width second
         // track carries the actions down the page's right edge, so they can
         // stay on screen with a sticky column while a long board scrolls.
@@ -261,14 +292,14 @@ const SimulationColumnLayout = ({
               paddingRight: actionsWidth ? actionsWidth + 12 : undefined,
             }}
           >
-            <SimHeaderTitle isDesktop centered={usesStripe} />
+            <SimHeaderTitle isDesktop compact={compact} centered={usesStripe} />
           </header>
           {!usesStripe && (
             <div
               className="z-30 col-start-2 row-span-2 row-start-1 flex w-0 justify-end self-start justify-self-end"
               style={
                 columnFit.sticky
-                  ? { position: 'sticky', top: '1.75rem' }
+                  ? { position: 'sticky', top: compact ? '0.5rem' : '1.75rem' }
                   : undefined
               }
             >
@@ -276,7 +307,11 @@ const SimulationColumnLayout = ({
                 ref={actionsRef}
                 style={chromeZoom === 1 ? undefined : { zoom: chromeZoom }}
               >
-                <SimHeaderActions isDesktop onShare={openShare} />
+                <SimHeaderActions
+                  isDesktop
+                  compact={compact}
+                  onShare={openShare}
+                />
               </div>
             </div>
           )}
@@ -299,10 +334,11 @@ const SimulationColumnLayout = ({
         <BoardStage
           qualifiers={isQualifiers}
           isDesktop={isDesktop}
+          compact={compact}
           onBoardBox={setBoardBox}
           chromeZoom={chromeZoom}
-          wide={usesStripe || controlsHidden}
-          bottomReserve={bottomReserve}
+          wide={showsStripe || controlsHidden}
+          bottomReserve={fitReserve}
           revealData={revealData}
           isRevealAnimationComplete={isRevealAnimationComplete}
           onRevealComplete={onRevealComplete}
@@ -320,7 +356,9 @@ const SimulationColumnLayout = ({
             style={
               {
                 ...columnFit.style,
-                '--sim-col-w': 'clamp(320px, 24vw, 440px)',
+                '--sim-col-w': compact
+                  ? 'clamp(250px, 34vw, 320px)'
+                  : 'clamp(320px, 24vw, 440px)',
                 zoom: chromeZoom === 1 ? undefined : chromeZoom,
               } as React.CSSProperties
             }
@@ -334,16 +372,18 @@ const SimulationColumnLayout = ({
               ) : isQualifiers ? (
                 <QualifiersColumn
                   isPresenting={isShowMode}
+                  compact={compact}
                   onShare={openShare}
                 />
               ) : isOver ? (
                 <ResultsPanel
                   variant="column"
+                  compact={compact}
                   onShare={openShare}
                   onBackToScoreboard={backToScoreboard}
                 />
               ) : (
-                <VotingColumn isPresenting={isShowMode} />
+                <VotingColumn isPresenting={isShowMode} compact={compact} />
               )}
             </div>
           </div>
@@ -366,16 +406,17 @@ const SimulationColumnLayout = ({
           onPeekHeight={setFloatingHeight}
         />
       )}
-      {usesStripe && (
+      {showsStripe && (
         <SimStripe
           mode={mode}
           zoom={chromeZoom}
           isDesktop={isDesktop}
+          compact={compact}
           isPresenting={isShowMode}
           isOver={isOver}
           onShare={openShare}
           onBackToScoreboard={backToScoreboard}
-          onLeave={() => setMinimalView(false)}
+          onLeave={usesStripe ? () => setMinimalView(false) : undefined}
           onHeight={setFloatingHeight}
         />
       )}

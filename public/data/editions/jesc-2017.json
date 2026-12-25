@@ -1,0 +1,53 @@
+{
+  "series": "jesc",
+  "year": 2017,
+  "host": "GE",
+  "city": "Tbilisi",
+  "arena": "Olympic Palace",
+  "date": "2017-11-26",
+  "entries": [
+    {"id":"2017-AL","code":"AL","artist":"Ana Kodra","song":"Don't Touch My Tree","languages":["sq","en"],"video":"pkdhZ8PQExA"},
+    {"id":"2017-AM","code":"AM","artist":"Misha","song":"Boomerang","languages":["hy","en"],"video":"3Tdi9lHfvbQ"},
+    {"id":"2017-AU","code":"AU","artist":"Isabella Clarke","song":"Speak Up","languages":["en"],"video":"PFxmKOagFvc"},
+    {"id":"2017-BY","code":"BY","artist":"Helena Meraai","song":"I Am the One","languages":["ru"],"video":"G5MIypE10uQ"},
+    {"id":"2017-CY","code":"CY","artist":"Nicole Nicolaou","song":"I Wanna Be a Star","languages":["el","en"],"video":"YsC_Kxn_L8g"},
+    {"id":"2017-GE","code":"GE","artist":"Grigol Kipshidze","song":"Voice of the Heart","languages":["ka"],"video":"Yp5zEzeoze8"},
+    {"id":"2017-IE","code":"IE","artist":"Muireann McDonnell","song":"Súile Glasa","languages":["ga"],"video":"6p_RNvYsdD4"},
+    {"id":"2017-IT","code":"IT","artist":"Maria Iside Fiore","song":"Scelgo (My Choice)","languages":["it","en"],"video":"hr2Qd2NMtT0"},
+    {"id":"2017-MK","code":"MK","artist":"Mina Blažev","song":"Dancing Through Life","languages":["mk","en"],"video":"rDUASNf0l4c"},
+    {"id":"2017-MT","code":"MT","artist":"Gianluca Cilia","song":"Dawra Tond","languages":["en","mt"],"video":"eWU_PfOqeX0"},
+    {"id":"2017-NL","code":"NL","artist":"Fource","song":"Love Me","languages":["nl","en"],"video":"DNma35lc9tI"},
+    {"id":"2017-PL","code":"PL","artist":"Alicja Rega","song":"Mój dom","languages":["pl"],"video":"_O2UeMjjxmM"},
+    {"id":"2017-PT","code":"PT","artist":"Mariana Venâncio","song":"Youtuber","languages":["pt"],"video":"SOF9ljOhrrs"},
+    {"id":"2017-RS","code":"RS","artist":"Irina Brodić & Jana Paunović","song":"Ceo svet je naš","languages":["sr"],"video":"45hTW01Bh2s"},
+    {"id":"2017-RU","code":"RU","artist":"Polina Bogusevich","song":"Wings","languages":["ru","en"],"video":"bMj52qjlLIU"},
+    {"id":"2017-UA","code":"UA","artist":"Anastasiya Baginska","song":"Don't Stop","languages":["uk","en"],"video":"USZsQEejK8o"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "2017-11-26",
+      "channels": ["jury","online"],
+      "disqualified": [],
+      "results": [
+        {"id":"2017-CY","running":1,"place":16,"points":45,"jury":5,"online":40},
+        {"id":"2017-PL","running":2,"place":8,"points":138,"jury":77,"online":61},
+        {"id":"2017-NL","running":3,"place":4,"points":156,"jury":44,"online":112},
+        {"id":"2017-AM","running":4,"place":6,"points":148,"jury":92,"online":56},
+        {"id":"2017-BY","running":5,"place":5,"points":149,"jury":80,"online":69},
+        {"id":"2017-PT","running":6,"place":14,"points":54,"jury":9,"online":45},
+        {"id":"2017-IE","running":7,"place":15,"points":54,"jury":12,"online":42},
+        {"id":"2017-MK","running":8,"place":12,"points":69,"jury":28,"online":41},
+        {"id":"2017-GE","running":9,"place":2,"points":185,"jury":143,"online":42},
+        {"id":"2017-AL","running":10,"place":13,"points":67,"jury":32,"online":35},
+        {"id":"2017-UA","running":11,"place":7,"points":147,"jury":80,"online":67},
+        {"id":"2017-MT","running":12,"place":9,"points":107,"jury":26,"online":81},
+        {"id":"2017-RU","running":13,"place":1,"points":188,"jury":122,"online":66},
+        {"id":"2017-RS","running":14,"place":10,"points":92,"jury":48,"online":44},
+        {"id":"2017-AU","running":15,"place":3,"points":172,"jury":93,"online":79},
+        {"id":"2017-IT","running":16,"place":11,"points":86,"jury":37,"online":49}
+      ],
+      "ballots": {}
+    }
+  ]
+}

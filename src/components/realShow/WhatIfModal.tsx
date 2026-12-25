@@ -14,6 +14,7 @@ import CustomSelect, {
 import Modal from '@/components/common/Modal/Modal';
 import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
 import { useReplayRealShow } from '@/components/setup/hooks/useReplayRealShow';
+import type { Year } from '@/config';
 import { CONTEST_TYPE_NAMES } from '@/data/contestTypes';
 import {
   EditionHistory,
@@ -30,7 +31,10 @@ import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { useWhatIfStore } from '@/state/whatIfStore';
-import { getHostingCountryLogo } from '@/theme/hosting';
+import {
+  getHostingCountryByYear,
+  getHostingCountryLogo,
+} from '@/theme/hosting';
 
 type Votes = 'both' | 'jury' | 'televote';
 
@@ -48,7 +52,9 @@ const WhatIfModal: React.FC = () => {
   const t = useTranslations('realShow.whatIf');
   const ids = useId();
   const close = useWhatIfStore((state) => state.close);
-  const year = Number(useGeneralStore((state) => state.year));
+  const pickedYear = Number(useGeneralStore((state) => state.year));
+  // History opens it for its edition; elsewhere it's the setup's.
+  const year = useWhatIfStore((state) => state.year) ?? pickedYear;
   const getHostingCountry = useGeneralStore((state) => state.getHostingCountry);
   const shouldUse2026WhiteHeartFlags = useGeneralStore(
     (state) => state.settings.shouldUse2026WhiteHeartFlags,
@@ -146,11 +152,16 @@ const WhatIfModal: React.FC = () => {
   const start = () => {
     if (!canStart) return;
     close();
-    replay(whatIf);
+    replay(whatIf, year);
   };
 
   const { logo, isExisting } = getHostingCountryLogo(
-    getHostingCountry(),
+    year === pickedYear
+      ? getHostingCountry()
+      : {
+          code: getHostingCountryByYear(String(year) as Year).code,
+          name: '',
+        },
     true,
     shouldUse2026WhiteHeartFlags,
   );

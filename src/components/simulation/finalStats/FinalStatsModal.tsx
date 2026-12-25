@@ -25,6 +25,11 @@ import { buildTopPointsData } from './topPointsData';
 import TopPointsView, { TopPointsShow } from './TopPointsView';
 import { useFinalStats } from './useFinalStats';
 import VotesView from './votes/VotesView';
+import {
+  JurySizeStepper,
+  VotingDataVoterPicker,
+} from './votingData/VotingDataControls';
+import VotingDataView, { VotingDataShow } from './votingData/VotingDataView';
 
 import { ShareIcon } from '@/assets/icons/ShareIcon';
 import Button from '@/components/common/Button';
@@ -35,11 +40,27 @@ import {
 import { VoteSpreadsheetButtons } from '@/components/setup/voting-predefinition/VoteSpreadsheetButtons';
 import { toast } from '@/helpers/toast';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
-import { Country, StageVotingType, StatsTableType } from '@/models';
+import {
+  BaseCountry,
+  Country,
+  StageVotingType,
+  StatsTableType,
+} from '@/models';
 import { playHaptic } from '@/native/haptics';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { useCountriesStore } from '@/state/countriesStore';
+import { isJurorCode } from '@/state/jurors';
+import {
+  getEffectiveVoterChannels,
+  getVoterChannelMode,
+  ROTW_CODE,
+} from '@/state/scoreboard/voterChannels';
+import {
+  createVotingDataCache,
+  layoutFor,
+} from '@/state/scoreboard/votingData';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { pickJurySize, useJurySize } from '@/state/useJurySize';
 
 const ShareStatsModal = dynamic(() => import('../share/ShareStatsModal'), {
   ssr: false,
@@ -51,6 +72,7 @@ enum FinalStatsTab {
   TOP_POINTS = 'TopPoints',
   BREAKDOWN = 'Breakdown',
   VOTES = 'Votes',
+  VOTING_DATA = 'VotingData',
 }
 
 const TAB_ORDER = [
@@ -59,6 +81,7 @@ const TAB_ORDER = [
   FinalStatsTab.TOP_POINTS,
   FinalStatsTab.BREAKDOWN,
   FinalStatsTab.VOTES,
+  FinalStatsTab.VOTING_DATA,
 ];
 
 /** The tabs the share image can draw, and the table each one is. */
@@ -68,13 +91,15 @@ const TABLE_TABS = [
   FinalStatsTab.BREAKDOWN,
 ] as const;
 
-// Votes and Top points have no share image yet: Share opens on the Summary.
+// Votes, Top points and Voting data have no share image yet: Share opens on
+// the Summary.
 const TABLE_TYPES: Record<FinalStatsTab, StatsTableType> = {
   [FinalStatsTab.SUMMARY]: StatsTableType.SUMMARY,
   [FinalStatsTab.SPLIT]: StatsTableType.SPLIT,
   [FinalStatsTab.TOP_POINTS]: StatsTableType.SUMMARY,
   [FinalStatsTab.BREAKDOWN]: StatsTableType.BREAKDOWN,
   [FinalStatsTab.VOTES]: StatsTableType.SUMMARY,
+  [FinalStatsTab.VOTING_DATA]: StatsTableType.SUMMARY,
 };
 
 /** The controls row: everything on one line, else the switch on its own. */
@@ -98,8 +123,9 @@ interface FinalStatsModalProps {
  * split, the view it opens on), Split (the three rankings side by side),
  * Top points (who got the 12s and from whom, `TopPointsView`, or every
  * score's count, the countback, `ScoreTableView`), Breakdown
- * (every voter's points to every entry) and Votes (one country's points as
- * a ring of flags, `votes/`). The views are the modal's own; the
+ * (every voter's points to every entry), Votes (one country's points as
+ * a ring of flags, `votes/`) and Voting data (one country's jurors and
+ * rankings, `votingData/`, docs/voting-data.md). The views are the modal's own; the
  * share image draws the tables with `SummaryStats`, `SplitStats` and
  * `StatsTable` (graphics `StatsElement`).
  */
@@ -115,6 +141,8 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
   const viewedStageId = useScoreboardStore((state) => state.viewedStageId);
   const eventStages = useScoreboardStore((state) => state.eventStages);
   const predefinedVotes = useScoreboardStore((state) => state.predefinedVotes);
+  const isRealShow = useScoreboardStore((state) => state.realShow !== null);
+  const { jurySize } = useJurySize();
   const getStageVotingCountries = useCountriesStore(
     (state) => state.getStageVotingCountries,
   );
@@ -133,6 +161,9 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     code: string;
     token: number;
   } | null>(null);
+  // Voting data: the country shown, and the channel below 720px.
+  const [votingDataVoter, setVotingDataVoter] = useState<string | null>(null);
+  const [votingDataShow, setVotingDataShow] = useState<VotingDataShow>('jury');
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isShareModalLoaded, setIsShareModalLoaded] = useState(false);
 
@@ -144,6 +175,7 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     selectedVoteType,
     setSelectedVoteType,
     voteTypeOptions,
+    hasSplit,
     totalBadgeLabel,
     rankedCountries,
     compareTotal,
@@ -152,6 +184,8 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     getCellClassName,
   } = useFinalStats();
 
+  const stageVotes = selectedStageId ? predefinedVotes[selectedStageId] : null;
+
   const rankings = useMemo(
     () =>
       buildStageRankings(
@@ -159,8 +193,9 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
         rankedCountries,
         getPoints,
         compareTotal,
+        stageVotes,
       ),
-    [selectedStage, rankedCountries, getPoints, compareTotal],
+    [selectedStage, rankedCountries, getPoints, compareTotal, stageVotes],
   );
 
   // The Votes graphic: every voter of the stage, and totals that don't
@@ -177,7 +212,6 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     [getPoints],
   );
 
-  const stageVotes = selectedStageId ? predefinedVotes[selectedStageId] : null;
   const topPoints = useMemo(
     () =>
       selectedStage
@@ -207,6 +241,107 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     [scoreChannel, rankings.byTotal, stageVotes],
   );
 
+  // ---- Voting data: entries that vote first, then the other voters (the
+  // Rest of the World last), each A to Z; previous / next follow it.
+  const votingDataVoters = useMemo(() => {
+    const entryCodes = new Set(
+      selectedStage?.countries.map((country) => country.code) ?? [],
+    );
+    const byName = (a: { name: string }, b: { name: string }) =>
+      a.name.localeCompare(b.name);
+    const entries = stageVoters
+      .filter((voter) => entryCodes.has(voter.code))
+      .sort(byName);
+    const votersOnly = stageVoters
+      .filter(
+        (voter) => !entryCodes.has(voter.code) && !isJurorCode(voter.code),
+      )
+      .sort(
+        (a, b) =>
+          Number(a.code === ROTW_CODE) - Number(b.code === ROTW_CODE) ||
+          byName(a, b),
+      );
+    // Jurors (docs/jurors.md) after the countries, under their own heading.
+    const jurors = stageVoters
+      .filter((voter) => isJurorCode(voter.code))
+      .sort(byName);
+
+    return {
+      entries,
+      votersOnly,
+      jurors,
+      all: [...entries, ...votersOnly, ...jurors],
+    };
+  }, [selectedStage, stageVoters]);
+  const votingDataVoterCountry =
+    votingDataVoters.all.find((voter) => voter.code === votingDataVoter) ??
+    votingDataVoters.all[0];
+  const stepVotingDataVoter = (step: number) => {
+    const { all } = votingDataVoters;
+
+    if (!all.length) return;
+    const index = Math.max(0, all.indexOf(votingDataVoterCountry));
+
+    setVotingDataVoter(all[(index + step + all.length) % all.length].code);
+  };
+  const votingDataCache = useMemo(() => createVotingDataCache(), []);
+  const votingData = useMemo(
+    () =>
+      selectedStage && votingDataVoterCountry
+        ? votingDataCache({
+            stage: selectedStage,
+            votes: stageVotes,
+            voterCode: votingDataVoterCountry.code,
+            jurySize,
+            realShow: isRealShow,
+          })
+        : null,
+    [
+      votingDataCache,
+      selectedStage,
+      stageVotes,
+      votingDataVoterCountry,
+      jurySize,
+      isRealShow,
+    ],
+  );
+  const votingDataCountries = useMemo(() => {
+    const map = new Map<string, Pick<BaseCountry, 'code' | 'name' | 'flag'>>();
+
+    stageVoters.forEach((voter) => map.set(voter.code, voter));
+    selectedStage?.countries.forEach((country) =>
+      map.set(country.code, country),
+    );
+
+    return map;
+  }, [selectedStage, stageVoters]);
+  const votingDataLayout = selectedStage
+    ? layoutFor(selectedStage.votingMode, stageVotes)
+    : null;
+  // The jury size matters where a country votes with a jury and its
+  // country jurors are made up (a juror is one ballot, with none inside).
+  const hasCountryJury = stageVoters.some(
+    (voter) =>
+      !isJurorCode(voter.code) &&
+      !!selectedStage &&
+      getVoterChannelMode(
+        voter.code,
+        getEffectiveVoterChannels(selectedStage),
+      ) !== 'televote',
+  );
+  const showJurySize =
+    !isRealShow &&
+    hasCountryJury &&
+    (votingDataLayout === 'split' ||
+      votingDataLayout === 'jury' ||
+      votingDataLayout === 'halves');
+  // Below 720px: one channel at a time when the jurors are shown.
+  const showVotingDataSwitch =
+    !!votingData &&
+    votingData.jurySize > 0 &&
+    votingData.channels.jury === 'ok' &&
+    votingData.channels.televote === 'ok';
+
   const tabLabels: Record<FinalStatsTab, string> = {
     [FinalStatsTab.SUMMARY]: t('summary'),
     [FinalStatsTab.SPLIT]: t('split'),
@@ -216,6 +351,7 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
         : t('topPoints.tab'),
     [FinalStatsTab.BREAKDOWN]: t('breakdown'),
     [FinalStatsTab.VOTES]: t('votesTab'),
+    [FinalStatsTab.VOTING_DATA]: t('votingDataTab'),
   };
 
   const selectTab = (tab: FinalStatsTab) => {
@@ -237,6 +373,11 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
   const openInVotes = (code: string) => {
     setVotesFocus((focus) => ({ code, token: (focus?.token ?? 0) + 1 }));
     selectTab(FinalStatsTab.VOTES);
+  };
+
+  const openInVotingData = (code: string) => {
+    setVotingDataVoter(code);
+    selectTab(FinalStatsTab.VOTING_DATA);
   };
 
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -285,8 +426,8 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
   const handleExportSpreadsheet = useCallback(async () => {
     if (!selectedStage || !selectedStageId) return;
 
+    // The show's voters: the setup keeps no list while they're the defaults.
     const voters = getStageVotingCountries(selectedStageId, {
-      fromScoreboard: false,
       channel: 'all',
     });
     const votes = predefinedVotes[selectedStageId];
@@ -443,6 +584,9 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
           <div
             ref={controlsRef}
             className="dp-stats-controls"
+            data-tab={
+              activeTab === FinalStatsTab.VOTING_DATA ? 'votingData' : undefined
+            }
             {...fitStepAttributes(CONTROL_STEPS[controlStep])}
           >
             <StatsStagePicker
@@ -509,6 +653,34 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
                   }
                 />
               )}
+            {activeTab === FinalStatsTab.VOTING_DATA &&
+              votingDataVoterCountry && (
+                <VotingDataVoterPicker
+                  entries={votingDataVoters.entries}
+                  votersOnly={votingDataVoters.votersOnly}
+                  jurors={votingDataVoters.jurors}
+                  selected={votingDataVoterCountry}
+                  onSelect={setVotingDataVoter}
+                  onPrevious={() => stepVotingDataVoter(-1)}
+                  onNext={() => stepVotingDataVoter(1)}
+                />
+              )}
+            {activeTab === FinalStatsTab.VOTING_DATA && showJurySize && (
+              <JurySizeStepper value={jurySize} onChange={pickJurySize} />
+            )}
+            {activeTab === FinalStatsTab.VOTING_DATA &&
+              showVotingDataSwitch && (
+                <StatsSegmented
+                  value={votingDataShow}
+                  options={[
+                    { value: 'jury', label: t('jury') },
+                    { value: 'televote', label: t('televote') },
+                  ]}
+                  onChange={setVotingDataShow}
+                  ariaLabel={t('channel')}
+                  className="dp-stats-switch dp-vd-switch"
+                />
+              )}
             {/* Spreadsheet export is website-only (no native file download). */}
             {activeTab === FinalStatsTab.BREAKDOWN && !IS_NATIVE_APP && (
               <VoteSpreadsheetButtons
@@ -545,6 +717,7 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
                     voters={stageVoters}
                     show={topList}
                     onOpen={openInVotes}
+                    onOpenVoter={openInVotingData}
                   />
                 </div>
                 {topMode === 'all' && <ScoreTableView table={scoreTable} />}
@@ -561,8 +734,23 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
                     votes={stageVotes}
                     getPoints={getTotalPoints}
                     focus={votesFocus}
+                    onOpenVotingData={openInVotingData}
                   />
                 </div>
+              </div>
+            )}
+            {isViewMounted(FinalStatsTab.VOTING_DATA) && (
+              <div className={viewClass(FinalStatsTab.VOTING_DATA)}>
+                <VotingDataView
+                  stage={selectedStage}
+                  data={votingData}
+                  voter={votingDataVoterCountry}
+                  countries={votingDataCountries}
+                  realShow={isRealShow}
+                  show={votingDataShow}
+                  onPrevious={() => stepVotingDataVoter(-1)}
+                  onNext={() => stepVotingDataVoter(1)}
+                />
               </div>
             )}
             {isViewMounted(FinalStatsTab.BREAKDOWN) && (
@@ -608,6 +796,8 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
           getCellClassName={getCellClassName}
           getPoints={getPoints}
           selectedStage={selectedStage}
+          // A combined stage without halves has no jury/televote columns.
+          aggregateOnly={!hasSplit}
         />
       )}
     </Modal>

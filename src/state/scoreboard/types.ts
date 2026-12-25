@@ -55,6 +55,20 @@ export type StageVotes = {
   jury?: Record<string, Vote[]>; // voting country code -> votes
   televote?: Record<string, Vote[]>; // voting country code -> votes
   combined?: Record<string, Vote[]>;
+  /**
+   * Combined stages only: `combined` is worked out from `jury` / `televote`
+   * (the halves). Without it a combined stage's ballots were made directly
+   * and it has no halves (`combinedBallot.ts`, ADR 0004).
+   */
+  fromHalves?: true;
+  /**
+   * Combined stages with halves: per half, per voter, the candidates the half
+   * gave no points to, best first. Ranks added counts every place.
+   */
+  rankingRest?: {
+    jury?: Record<string, string[]>;
+    televote?: Record<string, string[]>;
+  };
 };
 
 export type SplitScreenQualifierCandidate = Pick<
@@ -111,6 +125,14 @@ export type ScoreboardState = {
    * real finalists, and Restart replays it again.
    */
   realShow: RealShow | null;
+  /**
+   * The show on the board holds a real show's ballots: a Replay the real show
+   * or What if… (`realShow` set), or a contest saved from one and loaded
+   * again (`setup.realShow` in its snapshot). Its saves carry
+   * `setup.realShow`, which keeps it out of the fans' numbers per edition
+   * (backend `edition-entry-stats.ts`). A new Start or Leave clears it.
+   */
+  holdsRealShowVotes: boolean;
   showAllParticipants: boolean;
   televotingProgress: number;
   predefinedVotes: Record<string, Partial<StageVotes>>;
@@ -161,7 +183,7 @@ export type ScoreboardState = {
   ) => void;
   commitPendingFinalRevealTelevote: () => void;
   giveRandomJuryPoints: () => void;
-  finishJuryVotingRandomly: () => void;
+  finishJuryVotingRandomly: (options?: { together?: boolean }) => void;
   finishTelevoteVotingRandomly: () => void;
   givePredefinedJuryPoint: () => void;
   givePredefinedJuryPointsGrouped: () => void;
@@ -213,7 +235,8 @@ export type ScoreboardState = {
   finishJuryScaleRevealRandomly: () => void;
   hideJuryScaleRevealAwards: () => void;
   resetJuryScaleReveal: () => void;
-  pickQualifier: (countryCode: string) => void;
+  /** `silent`: no sound or haptic (picks put back after a redraw). */
+  pickQualifier: (countryCode: string, options?: { silent?: boolean }) => void;
   pickQualifierRandomly: () => void;
   openSplitScreenQualifierModal: () => boolean;
   closeSplitScreenQualifierModal: () => void;

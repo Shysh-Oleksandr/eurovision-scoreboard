@@ -10,7 +10,7 @@ import { StageVotesLike } from './tiebreak';
  */
 
 /** An entry as it starts its next stage: no points yet. */
-const asNewEntry = (country: Country): Country => ({
+export const asNewEntry = (country: Country): Country => ({
   ...country,
   juryPoints: 0,
   televotePoints: 0,
@@ -19,7 +19,11 @@ const asNewEntry = (country: Country): Country => ({
   isVotingFinished: false,
 });
 
-const addEntries = (target: EventStage, entries: Country[]): EventStage => {
+const addEntries = (target: EventStage, picked: Country[]): EventStage => {
+  // An entry taken out of the stage stays out: a saved contest replayed
+  // sends its qualifiers on again (docs/withdrawals.md).
+  const withdrawn = new Set((target.withdrawals ?? []).map((w) => w.code));
+  const entries = picked.filter((entry) => !withdrawn.has(entry.code));
   const existingRunningOrder = target.runningOrder ?? [];
   const runningOrder = [
     ...existingRunningOrder,

@@ -16,6 +16,12 @@ type SeasonUiState = {
   copy: { seasonId: string; name: string; username?: string } | null;
   /** The season share image ("My Eurovision 2027"), for this season. */
   shareImageSeasonId: string | null;
+  /**
+   * The official lineup the contest on screen was opened from (the picker's
+   * National finals tab), while it's still that contest: its card offers
+   * to put it in a season. `name` is the contest name it opened with.
+   */
+  openedLineup: { countryCode: string; year: number; name: string } | null;
 };
 
 export const useSeasonUiStore = create<SeasonUiState>()(() => ({
@@ -27,6 +33,7 @@ export const useSeasonUiStore = create<SeasonUiState>()(() => ({
   sharedSeasonId: null,
   copy: null,
   shareImageSeasonId: null,
+  openedLineup: null,
 }));
 
 export const openCountriesBoard = () =>

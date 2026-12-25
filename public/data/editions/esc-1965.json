@@ -1,0 +1,78 @@
+{
+  "series": "esc",
+  "year": 1965,
+  "host": "IT",
+  "city": "Naples",
+  "arena": "Sala di Concerto della RAI",
+  "date": "1965-03-20",
+  "entries": [
+    {"id":"1965-AT","code":"AT","artist":"Udo Jürgens","song":"Sag ihr, ich lass sie grüßen","languages":["de"],"video":"tR3LEkbiYqk"},
+    {"id":"1965-BE","code":"BE","artist":"Lize Marke","song":"Als het weer lente is","languages":["nl"],"video":"BxoXZOwzJOw"},
+    {"id":"1965-CH","code":"CH","artist":"Yovanna","song":"Non, à jamais sans toi","languages":["fr"],"video":"1ZAtG50bhT4"},
+    {"id":"1965-DE","code":"DE","artist":"Ulla Wiesner","song":"Paradies, wo bist du","languages":["de"],"video":"O6WrGoP1rpU"},
+    {"id":"1965-DK","code":"DK","artist":"Birgit Brüel","song":"For din skyld","languages":["da"],"video":"8BQQF8u0K0k"},
+    {"id":"1965-ES","code":"ES","artist":"Conchita Bautista","song":"Qué bueno, qué bueno","languages":["es"],"video":"GGr7-OObQRw"},
+    {"id":"1965-FI","code":"FI","artist":"Viktor Klimenko","song":"Aurinko laskee länteen","languages":["fi"],"video":"7Z8-jvfY-8s"},
+    {"id":"1965-FR","code":"FR","artist":"Guy Mardel","song":"N'avoue jamais","languages":["fr"],"video":"VQhZq5WcyzE"},
+    {"id":"1965-GB","code":"GB","artist":"Kathy Kirby","song":"I Belong","languages":["en"],"video":"qpMABNQqrJA"},
+    {"id":"1965-IE","code":"IE","artist":"Butch Moore","song":"I'm Walking the Streets in the Rain","languages":["en"],"video":"S7oLCg2Auv4"},
+    {"id":"1965-IT","code":"IT","artist":"Bobby Solo","song":"Se piangi, se ridi","languages":["it"],"video":"9Kcam4mqkpA"},
+    {"id":"1965-LU","code":"LU","artist":"France Gall","song":"Poupée de cire, poupée de son","languages":["fr"],"video":"PyFnDf8PvmU"},
+    {"id":"1965-MC","code":"MC","artist":"Marjorie Noël","song":"Va dire à l'amour","languages":["fr"],"video":"rAH4DJR4MZM"},
+    {"id":"1965-NL","code":"NL","artist":"Conny Van den bos","song":"Het is genoeg","languages":["nl"],"video":"A3e6RPue-WI"},
+    {"id":"1965-NO","code":"NO","artist":"Kirsti Sparboe","song":"Karusell","languages":["no"],"video":"-BBDNn5GHzA"},
+    {"id":"1965-PT","code":"PT","artist":"Simone de Oliveira","song":"Sol de inverno","languages":["pt"],"video":"T-fdSwQ39IY"},
+    {"id":"1965-SE","code":"SE","artist":"Ingvar Wixell","song":"Absent Friend","languages":["en"],"video":"cSXM_tBp3tA"},
+    {"id":"1965-YU","code":"YU","artist":"Vice Vukov","song":"Čežnja","languages":["hr"],"video":"5b0zoAKgkEs"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1965-03-20",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1965-NL","running":1,"place":11,"points":5},
+        {"id":"1965-GB","running":2,"place":2,"points":26},
+        {"id":"1965-ES","running":3,"place":15,"points":0},
+        {"id":"1965-IE","running":4,"place":6,"points":11},
+        {"id":"1965-DE","running":5,"place":15,"points":0},
+        {"id":"1965-AT","running":6,"place":4,"points":16},
+        {"id":"1965-NO","running":7,"place":13,"points":1},
+        {"id":"1965-BE","running":8,"place":15,"points":0},
+        {"id":"1965-MC","running":9,"place":9,"points":7},
+        {"id":"1965-SE","running":10,"place":10,"points":6},
+        {"id":"1965-FR","running":11,"place":3,"points":22},
+        {"id":"1965-PT","running":12,"place":13,"points":1},
+        {"id":"1965-IT","running":13,"place":5,"points":15},
+        {"id":"1965-DK","running":14,"place":7,"points":10},
+        {"id":"1965-LU","running":15,"place":1,"points":32},
+        {"id":"1965-FI","running":16,"place":15,"points":0},
+        {"id":"1965-YU","running":17,"place":12,"points":2},
+        {"id":"1965-CH","running":18,"place":8,"points":8}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"LU":5,"CH":3,"NO":1},
+          "BE": {"GB":6,"IT":3},
+          "CH": {"GB":5,"LU":3,"MC":1},
+          "DE": {"LU":5,"FR":3,"IT":1},
+          "DK": {"GB":5,"SE":3,"LU":1},
+          "ES": {"GB":5,"FR":3,"LU":1},
+          "FI": {"LU":5,"SE":3,"FR":1},
+          "FR": {"CH":5,"IT":3,"YU":1},
+          "GB": {"MC":5,"AT":3,"IT":1},
+          "IE": {"AT":5,"LU":3,"FR":1},
+          "IT": {"IE":5,"AT":3,"GB":1},
+          "LU": {"DK":5,"FR":3,"IT":1},
+          "MC": {"FR":5,"IT":3,"PT":1},
+          "NL": {"LU":5,"IT":3,"FR":1},
+          "NO": {"NL":5,"LU":3,"GB":1},
+          "PT": {"AT":5,"IE":3,"YU":1},
+          "SE": {"DK":5,"GB":3,"LU":1},
+          "YU": {"FR":5,"IE":3,"MC":1}
+        }
+      }
+    }
+  ]
+}

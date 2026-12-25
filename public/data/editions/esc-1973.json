@@ -1,0 +1,75 @@
+{
+  "series": "esc",
+  "year": 1973,
+  "host": "LU",
+  "city": "Luxembourg",
+  "arena": "Nouveau Théâtre",
+  "date": "1973-04-07",
+  "entries": [
+    {"id":"1973-BE","code":"BE","artist":"Nicole and Hugo","song":"Baby, Baby","languages":["nl"],"video":"RrFvCYa05pk"},
+    {"id":"1973-CH","code":"CH","artist":"Patrick Juvet","song":"Je vais me marier, Marie","languages":["fr"],"video":"kSY9_l3OhDc"},
+    {"id":"1973-DE","code":"DE","artist":"Gitte","song":"Junger Tag","languages":["de"],"video":"tG9E20ZAC4c"},
+    {"id":"1973-ES","code":"ES","artist":"Mocedades","song":"Eres tú","languages":["es"],"video":"LkNjk4x4-Wo"},
+    {"id":"1973-FI","code":"FI","artist":"Marion Rung","song":"Tom Tom Tom","languages":["en"],"video":"5y2RlETV1Zw"},
+    {"id":"1973-FR","code":"FR","artist":"Martine Clémenceau","song":"Sans toi","languages":["fr"],"video":"_Ih4wpHaFe8"},
+    {"id":"1973-GB","code":"GB","artist":"Cliff Richard","song":"Power to All Our Friends","languages":["en"],"video":"9Eq9dmAq95k"},
+    {"id":"1973-IE","code":"IE","artist":"Maxi","song":"Do I Dream","languages":["en"],"video":"mQ7RXYyoEz8"},
+    {"id":"1973-IL","code":"IL","artist":"Ilanit","song":"Ey Sham","languages":["he"],"video":"xrLS0pMuezQ"},
+    {"id":"1973-IT","code":"IT","artist":"Massimo Ranieri","song":"Chi sarà con te","languages":["it"],"video":"kLzvr3JuOEY"},
+    {"id":"1973-LU","code":"LU","artist":"Anne-Marie David","song":"Tu te reconnaîtras","languages":["fr"],"video":"9vYgc3ViGFA"},
+    {"id":"1973-MC","code":"MC","artist":"Marie","song":"Un train qui part","languages":["fr"],"video":"iE6u3zpgyg0"},
+    {"id":"1973-NL","code":"NL","artist":"Ben Cramer","song":"De oude muzikant","languages":["nl"],"video":"X6JqeLK3DQU"},
+    {"id":"1973-NO","code":"NO","artist":"Bendik Singers","song":"It's Just a Game","languages":[],"otherLanguages":true,"video":"nelCncvdSBA"},
+    {"id":"1973-PT","code":"PT","artist":"Fernando Tordo","song":"Tourada","languages":["pt"],"video":"eMNIGliSArk"},
+    {"id":"1973-SE","code":"SE","artist":"The Nova and The Dolls","song":"You're Summer","languages":["en"],"video":"qkhqOPmMMEY"},
+    {"id":"1973-YU","code":"YU","artist":"Zdravko Čolić","song":"Gori vatra","languages":["sh"],"video":"Wh8dmQSegZY"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1973-04-07",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1973-FI","running":1,"place":6,"points":93},
+        {"id":"1973-BE","running":2,"place":17,"points":58},
+        {"id":"1973-PT","running":3,"place":10,"points":80},
+        {"id":"1973-DE","running":4,"place":8,"points":85},
+        {"id":"1973-NO","running":5,"place":7,"points":89},
+        {"id":"1973-MC","running":6,"place":8,"points":85},
+        {"id":"1973-ES","running":7,"place":2,"points":125},
+        {"id":"1973-CH","running":8,"place":12,"points":79},
+        {"id":"1973-YU","running":9,"place":15,"points":65},
+        {"id":"1973-IT","running":10,"place":13,"points":74},
+        {"id":"1973-LU","running":11,"place":1,"points":129},
+        {"id":"1973-SE","running":12,"place":5,"points":94},
+        {"id":"1973-NL","running":13,"place":14,"points":69},
+        {"id":"1973-IE","running":14,"place":10,"points":80},
+        {"id":"1973-GB","running":15,"place":3,"points":123},
+        {"id":"1973-FR","running":16,"place":15,"points":65},
+        {"id":"1973-IL","running":17,"place":4,"points":97}
+      ],
+      "ballots": {
+        "total": {
+          "BE": {"FI":9,"ES":8,"IE":7,"GB":6,"IL":6,"LU":6,"PT":6,"DE":5,"IT":5,"NO":5,"NL":4,"SE":4,"CH":3,"FR":3,"MC":3,"YU":3},
+          "CH": {"LU":10,"SE":9,"ES":8,"GB":8,"PT":8,"DE":7,"IT":7,"NO":7,"FI":6,"IL":6,"YU":6,"IE":5,"MC":5,"NL":5,"BE":4,"FR":4},
+          "DE": {"ES":9,"GB":7,"IL":7,"LU":7,"FI":6,"NO":6,"IT":5,"NL":5,"PT":5,"SE":5,"BE":4,"CH":4,"FR":4,"IE":4,"MC":4,"YU":4},
+          "ES": {"DE":9,"PT":8,"YU":8,"CH":7,"IE":7,"SE":7,"BE":6,"FI":6,"LU":6,"MC":6,"NO":6,"FR":5,"IT":5,"NL":5,"GB":4,"IL":4},
+          "FI": {"GB":9,"NO":8,"SE":8,"IL":6,"LU":6,"MC":6,"YU":5,"BE":4,"CH":4,"FR":4,"NL":4,"PT":4,"ES":3,"IE":3,"DE":2,"IT":2},
+          "FR": {"LU":10,"ES":9,"GB":8,"DE":7,"NL":6,"NO":6,"PT":6,"IL":5,"IT":5,"MC":5,"FI":4,"IE":4,"SE":4,"YU":4,"BE":2,"CH":2},
+          "GB": {"LU":10,"FI":9,"MC":9,"CH":7,"SE":7,"BE":5,"DE":5,"FR":5,"IE":5,"IL":5,"IT":5,"PT":5,"ES":4,"YU":4,"NL":3,"NO":3},
+          "IE": {"ES":10,"GB":9,"LU":8,"CH":7,"IL":7,"DE":6,"MC":6,"FI":5,"FR":5,"NL":5,"SE":5,"YU":5,"BE":4,"IT":4,"PT":4,"NO":3},
+          "IL": {"GB":9,"NO":9,"ES":8,"LU":8,"FI":5,"PT":5,"SE":5,"DE":4,"IE":4,"IT":4,"MC":4,"YU":4,"CH":3,"BE":2,"FR":2,"NL":2},
+          "IT": {"ES":10,"LU":9,"MC":8,"IL":7,"GB":5,"IE":5,"NO":5,"SE":5,"CH":4,"NL":4,"DE":3,"PT":3,"BE":2,"FI":2,"FR":2,"YU":2},
+          "LU": {"GB":10,"ES":8,"IL":8,"DE":7,"NL":7,"NO":7,"CH":6,"FI":6,"IE":6,"MC":6,"SE":6,"IT":5,"BE":4,"PT":4,"YU":4,"FR":3},
+          "MC": {"ES":9,"GB":8,"IL":7,"LU":7,"NO":7,"BE":6,"IE":6,"CH":5,"DE":5,"FI":5,"FR":5,"IT":5,"SE":5,"YU":5,"NL":4,"PT":4},
+          "NL": {"ES":10,"GB":10,"LU":9,"CH":8,"IE":6,"IL":6,"SE":6,"DE":5,"FI":5,"FR":5,"MC":5,"PT":5,"IT":4,"YU":4,"BE":3,"NO":3},
+          "NO": {"LU":8,"SE":8,"CH":7,"GB":7,"FI":6,"IE":6,"IL":5,"IT":5,"NL":5,"PT":5,"DE":4,"ES":4,"FR":4,"BE":3,"MC":3,"YU":2},
+          "PT": {"ES":9,"LU":8,"DE":6,"GB":6,"FI":5,"IL":5,"NO":5,"SE":4,"BE":3,"CH":3,"IT":3,"YU":3,"FR":2,"IE":2,"MC":2,"NL":2},
+          "SE": {"GB":9,"LU":8,"ES":7,"FI":7,"DE":6,"IL":6,"FR":5,"IE":5,"IT":5,"MC":4,"CH":3,"NL":3,"NO":3,"BE":2,"PT":2,"YU":2},
+          "YU": {"ES":9,"LU":9,"MC":9,"GB":8,"FI":7,"FR":7,"IL":7,"CH":6,"NO":6,"PT":6,"SE":6,"IE":5,"IT":5,"NL":5,"BE":4,"DE":4}
+        }
+      }
+    }
+  ]
+}

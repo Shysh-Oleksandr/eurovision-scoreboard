@@ -58,6 +58,12 @@ export enum StageVotingMode {
   COMBINED = 'COMBINED',
 }
 
+/**
+ * How a combined stage joins each country's jury and televote halves: points
+ * added (Eurovision 2009–2012) or ranks added (2013–2015).
+ */
+export type CombineBy = 'points' | 'ranks';
+
 export enum StageVotingType {
   JURY = 'JURY',
   TELEVOTE = 'TELEVOTE',
@@ -79,8 +85,22 @@ export interface CountriesPreset {
 export type VotingCountry = Pick<BaseCountry, 'code' | 'name' | 'flag'>;
 
 /**
+ * A voter that isn't a country: a person or a group (a panel, a regional or
+ * national jury), giving one jury ballot. One list per contest
+ * (`setup.jurors`); stages list jurors by code in `votingCountries`, where a
+ * juror's `flag` is its picture (docs/jurors.md).
+ */
+export interface Juror {
+  code: `juror-${number}`;
+  name: string;
+  /** An `https:` image link; without one, the juror's initials show. */
+  picture?: string;
+}
+
+/**
  * Which channel(s) a voter casts votes in. Absent = default: `both`, except
- * the Rest of the World voter (`WW`), which defaults to `televote`.
+ * the Rest of the World voter (`WW`), which defaults to `televote`, and a
+ * juror, which is always `jury`.
  */
 export type VoterChannelMode = 'both' | 'jury' | 'televote';
 
@@ -109,14 +129,32 @@ export interface StageOddsOverride {
 export interface StageOverrides {
   pointsSystem?: StagePointsSystemOverride;
   enablePredefinedVotes?: boolean;
+  /**
+   * The stage's qualifiers are picked, not voted for; unset follows
+   * Settings' "Pick qualifiers without awarding points". Only counts on a
+   * stage that sends entries on (`resolveStagePickQualifiers`).
+   */
+  pickQualifiers?: boolean;
+  /**
+   * How the jury announces: juror by juror (`each`, absent) or every jury
+   * ballot at once, then the televote (`together`, docs/jurors.md).
+   */
+  juryAnnouncement?: JuryAnnouncement;
   odds?: StageOddsOverride;
 }
+
+export type JuryAnnouncement = 'each' | 'together';
 
 export interface EventStage {
   id: string;
   name: string;
   order: number; // Explicit ordering for stage sequence
   votingMode: StageVotingMode;
+  /**
+   * Combined stages only: how each country's jury and televote halves make
+   * its ballot. Missing means ranks added (docs/combined-voting.md).
+   */
+  combineBy?: CombineBy;
   countries: Country[];
   votingCountries?: VotingCountry[];
   /** Per-voter jury/televote eligibility overrides (see `state/scoreboard/voterChannels.ts`). */
@@ -134,6 +172,26 @@ export interface EventStage {
    */
   firstHalfSize?: number;
   overrides?: StageOverrides;
+  /**
+   * Entries taken out of this stage before it started, in the order it
+   * happened (`state/scoreboard/withdrawal.ts`, docs/withdrawals.md).
+   */
+  withdrawals?: StageWithdrawal[];
+}
+
+/** How a removed entry is shown: the user's word for it. */
+export type WithdrawalLabel = 'withdrawn' | 'disqualified';
+
+/** An entry taken out of a stage that hadn't started yet. */
+export interface StageWithdrawal {
+  code: string;
+  label: WithdrawalLabel;
+  /** The stage it qualified from, when it came from one. */
+  fromStageId?: string;
+  /** The next in line from `fromStageId` that took its place, if one did. */
+  replacedBy?: string;
+  /** It still gives points in this stage. */
+  votes: boolean;
 }
 
 export enum StageId {

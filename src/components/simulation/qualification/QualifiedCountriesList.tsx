@@ -9,6 +9,7 @@ import { useQualifierTargetStageNames } from './useQualifierTargetStageNames';
 import {
   getQualifierTargetStageNames,
   getTotalQualifiersAmount,
+  namedFinalTarget,
   qualifiesOnlyToGrandFinal,
   shouldShowQualifierTargetLabels,
 } from '@/helpers/qualifierTargetResolution';
@@ -94,10 +95,15 @@ const QualifiedCountriesList = () => {
       !showQualifierTargetStages ||
       qualifiesOnlyToGrandFinal(qualifiesTo, eventStages)
     ) {
-      return t.rich('qualifiedForTheGrandFinal', {
-        span,
-        br,
-      });
+      // A national final's last stage is called by its own name.
+      const named = namedFinalTarget(qualifiesTo, eventStages);
+
+      return named
+        ? t.rich('qualifiedForStage', { stageName: named, span, br })
+        : t.rich('qualifiedForTheGrandFinal', {
+            span,
+            br,
+          });
     }
 
     if (targetStageNames.length === 1) {
@@ -112,7 +118,13 @@ const QualifiedCountriesList = () => {
       span,
       br,
     });
-  }, [t, targetStageNames, showQualifierTargetStages, qualifiesTo, eventStages]);
+  }, [
+    t,
+    targetStageNames,
+    showQualifierTargetStages,
+    qualifiesTo,
+    eventStages,
+  ]);
 
   const countriesContainerRef = useRef<HTMLDivElement>(null);
   const { roundedCountryContainer } = useThemeSpecifics();

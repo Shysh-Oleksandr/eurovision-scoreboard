@@ -8,8 +8,8 @@ import {
   splitIntoSections,
 } from './voteSpreadsheetParse';
 
-import type { PointsItem } from '@/state/generalStore';
 import { StageVotingMode } from '@/models';
+import type { PointsItem } from '@/state/generalStore';
 
 const pointsSystem: PointsItem[] = [
   { value: 12, id: 0, showDouzePoints: true },
@@ -41,7 +41,15 @@ const baseCtx = {
 };
 
 const jurySection = [
-  ['', 'JURY S2', 'TOT', 'Andorra', 'Azerbaijan', 'Belgium', 'Rest of the World'],
+  [
+    '',
+    'JURY S2',
+    'TOT',
+    'Andorra',
+    'Azerbaijan',
+    'Belgium',
+    'Rest of the World',
+  ],
   ['7', 'Andorra', '32', '', '', '8', '12'],
   ['15', 'Azerbaijan', '76', '6', '', '10', '7'],
 ];
@@ -66,6 +74,7 @@ describe('voteSpreadsheetParse', () => {
 
   it('parses a named jury section with TOT column', () => {
     const parsed = parseVoteSpreadsheetGrid(jurySection, baseCtx);
+
     expect(parsed).not.toBeNull();
     expect(parsed!.jury).toBeDefined();
     expect(parsed!.appliedCells).toBeGreaterThan(0);
@@ -73,6 +82,7 @@ describe('voteSpreadsheetParse', () => {
 
   it('parses a section without a TOT column', () => {
     const parsed = parseVoteSpreadsheetGrid(jurySectionWithoutTot, baseCtx);
+
     expect(parsed).not.toBeNull();
     expect(parsed!.jury).toBeDefined();
     expect(parsed!.appliedCells).toBeGreaterThan(0);
@@ -105,7 +115,7 @@ describe('voteSpreadsheetParse', () => {
     expect(parsed?.skippedSections).toContain('combined');
   });
 
-  it('imports combined sections in combined voting mode', () => {
+  it('skips a combined section next to the halves in combined voting mode', () => {
     const combinedSection = [
       ['', 'COMBINED S2', 'TOT', 'Andorra', 'Azerbaijan', 'Belgium'],
       ['1', 'Andorra', '20', '', '8', '12'],
@@ -128,11 +138,12 @@ describe('voteSpreadsheetParse', () => {
       votingMode: StageVotingMode.COMBINED,
     });
 
+    // The halves decide a combined stage's ballots: the Combined section
+    // next to them is skipped.
     expect(parsed?.jury).toBeDefined();
     expect(parsed?.televote).toBeDefined();
-    expect(parsed?.combined).toBeDefined();
-    expect(parsed?.skippedSections).not.toContain('combined');
-    expect(Object.keys(parsed!.combined!)).not.toHaveLength(0);
+    expect(parsed?.combined).toBeUndefined();
+    expect(parsed?.skippedSections).toContain('combined');
   });
 
   it('merges combined votes into existing state', () => {
@@ -144,9 +155,11 @@ describe('voteSpreadsheetParse', () => {
       ...baseCtx,
       votingMode: StageVotingMode.COMBINED,
     });
+
     expect(parsed).not.toBeNull();
 
     const merged = mergeImportedVotes(null, parsed!);
+
     expect(merged.combined).toBeDefined();
   });
 
@@ -157,12 +170,14 @@ describe('voteSpreadsheetParse', () => {
       ['2', 'Andorra', '20', '', '8', '12'],
     ];
     const parsed = parseVoteSpreadsheetGrid(grid, baseCtx);
+
     expect(parsed).not.toBeNull();
     expect(parsed!.unmatched).toContain('Narnia');
   });
 
   it('merges imported votes into existing state', () => {
     const parsed = parseVoteSpreadsheetGrid(jurySection, baseCtx);
+
     expect(parsed).not.toBeNull();
 
     const merged = mergeImportedVotes(
@@ -187,6 +202,35 @@ describe('voteSpreadsheetParse', () => {
 
   it('splits sections on empty rows', () => {
     const sections = splitIntoSections([['a'], [], ['b']]);
+
     expect(sections).toHaveLength(2);
+  });
+
+  it('matches jurors by name, any case, or by code, and creates none', () => {
+    // A national final's jury (docs/jurors.md).
+    const jurorVoters = [
+      { code: 'juror-1', name: 'Juror 1' },
+      { code: 'juror-2', name: 'Ana Sánchez' },
+      { code: 'juror-3', name: 'Zagreb jury' },
+    ];
+    const grid = [
+      ['', 'JURY', 'juror 1', 'ANA SÁNCHEZ', 'juror-3', 'Mystery juror'],
+      ['Andorra', '', '12', '', '10', '12'],
+      ['Azerbaijan', '', '10', '12', '12', '10'],
+    ];
+    const parsed = parseVoteSpreadsheetGrid(grid, {
+      ...baseCtx,
+      voters: jurorVoters,
+      votingMode: StageVotingMode.JURY_ONLY,
+    });
+
+    expect(Object.keys(parsed?.jury ?? {}).sort()).toEqual([
+      'juror-1',
+      'juror-2',
+      'juror-3',
+    ]);
+    expect(parsed?.jury?.['juror-2']?.map((v) => v.countryCode)).toEqual([
+      'AZ',
+    ]);
   });
 });

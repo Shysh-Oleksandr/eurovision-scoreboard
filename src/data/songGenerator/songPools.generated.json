@@ -5663,6 +5663,94 @@
       }
     }
   },
+  "languages": {
+    "AD": { "catalan": 0.75, "english": 0.25 },
+    "AL": { "albanian": 0.458, "english": 0.458, "gheg albanian": 0.083 },
+    "AM": { "english": 0.792, "armenian": 0.208 },
+    "AT": { "english": 0.833, "french": 0.083, "german": 0.083 },
+    "AU": { "english": 0.958, "yankunytjatjara": 0.042 },
+    "AZ": { "english": 0.875, "azerbaijani": 0.125 },
+    "BA": {
+      "bosnian": 0.458,
+      "english": 0.333,
+      "serbian": 0.125,
+      "croatian": 0.083
+    },
+    "BG": { "english": 0.625, "bulgarian": 0.375 },
+    "BY": { "english": 0.833, "belarusian": 0.167 },
+    "CH": { "english": 0.75, "french": 0.25 },
+    "CS": { "montenegrin": 0.5, "serbian": 0.5 },
+    "CY": { "english": 0.917, "greek": 0.083 },
+    "CZ": {
+      "english": 0.938,
+      "bulgarian": 0.021,
+      "czech": 0.021,
+      "ukrainian": 0.021
+    },
+    "DE": { "english": 0.875, "german": 0.125 },
+    "DK": {
+      "english": 0.771,
+      "danish": 0.188,
+      "french": 0.021,
+      "german": 0.021
+    },
+    "EE": { "english": 0.792, "italian": 0.125, "estonian": 0.083 },
+    "ES": { "spanish": 0.792, "english": 0.208 },
+    "FI": { "english": 0.667, "finnish": 0.292, "german": 0.042 },
+    "FR": { "french": 0.75, "english": 0.167, "breton": 0.083 },
+    "GE": { "english": 0.792, "georgian": 0.208 },
+    "GR": {
+      "english": 0.674,
+      "greek": 0.257,
+      "pontic greek": 0.028,
+      "french": 0.021,
+      "spanish": 0.021
+    },
+    "HR": { "english": 0.542, "croatian": 0.417, "italian": 0.042 },
+    "HU": { "english": 0.583, "hungarian": 0.417 },
+    "IL": {
+      "english": 0.701,
+      "hebrew": 0.201,
+      "french": 0.056,
+      "amharic": 0.021,
+      "arabic": 0.021
+    },
+    "IS": { "english": 0.75, "icelandic": 0.25 },
+    "IT": { "italian": 0.917, "english": 0.042, "neapolitan": 0.042 },
+    "LT": { "english": 0.625, "lithuanian": 0.292, "multilingual": 0.083 },
+    "LU": { "english": 0.5, "french": 0.5 },
+    "LV": { "english": 0.792, "latvian": 0.208 },
+    "MC": { "french": 0.833, "tahitian": 0.167 },
+    "MD": { "english": 0.75, "romanian": 0.167, "multilingual": 0.083 },
+    "ME": { "montenegrin": 0.528, "english": 0.444, "german": 0.028 },
+    "MK": { "english": 0.708, "macedonian": 0.292 },
+    "MT": { "english": 0.958, "maltese": 0.042 },
+    "NL": {
+      "english": 0.75,
+      "dutch": 0.125,
+      "french": 0.042,
+      "multilingual": 0.042,
+      "sranan tongo": 0.042
+    },
+    "NO": { "english": 0.875, "norwegian": 0.083, "italian": 0.042 },
+    "PL": { "english": 0.917, "polish": 0.083 },
+    "PT": { "portuguese": 0.875, "english": 0.125 },
+    "RO": { "english": 0.833, "romanian": 0.083, "spanish": 0.083 },
+    "RS": { "serbian": 0.625, "english": 0.333, "latin": 0.042 },
+    "RU": {
+      "english": 0.792,
+      "russian": 0.083,
+      "spanish": 0.042,
+      "udmurt": 0.042,
+      "ukrainian": 0.042
+    },
+    "SE": { "english": 0.917, "swedish": 0.083 },
+    "SI": { "slovene": 0.542, "english": 0.458 },
+    "SK": { "english": 0.5, "slovak": 0.5 },
+    "SM": { "english": 0.833, "italian": 0.125, "spanish": 0.042 },
+    "TR": { "english": 0.667, "turkish": 0.333 },
+    "UA": { "english": 0.542, "ukrainian": 0.417, "crimean tatar": 0.042 }
+  },
   "realArtists": [
     330527, 3419677, 4487405, 5529650, 6939942, 7501176, 7795177, 8117660,
     8433133, 10119921, 10124267, 12647155, 13073370, 13619498, 14500390,

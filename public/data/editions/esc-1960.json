@@ -1,0 +1,63 @@
+{
+  "series": "esc",
+  "year": 1960,
+  "host": "GB",
+  "city": "London",
+  "arena": "Royal Festival Hall",
+  "date": "1960-03-29",
+  "entries": [
+    {"id":"1960-AT","code":"AT","artist":"Harry Winter","song":"Du hast mich so fasziniert","languages":["de"],"video":"wSdNep2GPUE"},
+    {"id":"1960-BE","code":"BE","artist":"Fud Leclerc","song":"Mon amour pour toi","languages":["fr"],"video":"byD35ZhNeI8"},
+    {"id":"1960-CH","code":"CH","artist":"Anita Traversi","song":"Cielo e terra","languages":["it"],"video":"wQFa5bcRXUE"},
+    {"id":"1960-DE","code":"DE","artist":"Wyn Hoop","song":"Bonne nuit ma chérie","languages":["de"],"video":"3dP6ASCSLSk"},
+    {"id":"1960-DK","code":"DK","artist":"Katy Bødtger","song":"Det var en yndig tid","languages":["da"],"video":"WgBhdYQkIr0"},
+    {"id":"1960-FR","code":"FR","artist":"Jacqueline Boyer","song":"Tom Pillibi","languages":["fr"],"video":"oX_hlMchXvc"},
+    {"id":"1960-GB","code":"GB","artist":"Bryan Johnson","song":"Looking High, High, High","languages":["en"],"video":"C2GivwSboXM"},
+    {"id":"1960-IT","code":"IT","artist":"Renato Rascel","song":"Romantica","languages":["it"],"video":"JfeQAUOktng"},
+    {"id":"1960-LU","code":"LU","artist":"Camillo Felgen","song":"So laang we's du do bast","languages":["lb"],"video":"csoaoaVg_I8"},
+    {"id":"1960-MC","code":"MC","artist":"François Deguelt","song":"Ce soir-là","languages":["fr"],"video":"AMi5qpBbSVw"},
+    {"id":"1960-NL","code":"NL","artist":"Rudi Carrell","song":"Wat een geluk","languages":["nl"],"video":"CaEAbvzP6Cc"},
+    {"id":"1960-NO","code":"NO","artist":"Nora Brockstedt","song":"Voi-voi","languages":["no"],"video":"gvPieP0mys4"},
+    {"id":"1960-SE","code":"SE","artist":"Siw Malmkvist","song":"Alla andra får varann","languages":["sv"],"video":"yt5OZsc7r6Y"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1960-03-29",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1960-GB","running":1,"place":2,"points":25},
+        {"id":"1960-SE","running":2,"place":10,"points":4},
+        {"id":"1960-LU","running":3,"place":13,"points":1},
+        {"id":"1960-DK","running":4,"place":10,"points":4},
+        {"id":"1960-BE","running":5,"place":6,"points":9},
+        {"id":"1960-NO","running":6,"place":4,"points":11},
+        {"id":"1960-AT","running":7,"place":7,"points":6},
+        {"id":"1960-MC","running":8,"place":3,"points":15},
+        {"id":"1960-CH","running":9,"place":8,"points":5},
+        {"id":"1960-NL","running":10,"place":12,"points":2},
+        {"id":"1960-DE","running":11,"place":4,"points":11},
+        {"id":"1960-IT","running":12,"place":8,"points":5},
+        {"id":"1960-FR","running":13,"place":1,"points":32}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"GB":3,"CH":2,"DE":2,"BE":1,"FR":1,"NO":1},
+          "BE": {"FR":3,"DE":2,"AT":1,"GB":1,"IT":1,"NL":1,"NO":1},
+          "CH": {"GB":4,"NO":4,"FR":1,"MC":1},
+          "DE": {"MC":7,"BE":1,"FR":1,"GB":1},
+          "DK": {"FR":4,"AT":2,"MC":2,"NO":2},
+          "FR": {"DE":4,"MC":3,"SE":2,"NO":1},
+          "GB": {"FR":5,"AT":2,"DK":1,"MC":1,"NO":1},
+          "IT": {"BE":3,"GB":2,"AT":1,"CH":1,"LU":1,"NL":1,"SE":1},
+          "LU": {"GB":5,"CH":1,"DK":1,"FR":1,"IT":1,"MC":1},
+          "MC": {"FR":5,"DE":2,"IT":2,"GB":1},
+          "NL": {"GB":5,"FR":2,"IT":1,"NO":1,"SE":1},
+          "NO": {"FR":5,"DK":2,"GB":2,"CH":1},
+          "SE": {"BE":4,"FR":4,"DE":1,"GB":1}
+        }
+      }
+    }
+  ]
+}

@@ -53,7 +53,11 @@ export const createEventActions: StateCreator<
     // after replaying a saved contest or a real show (a real show's Restart
     // goes through `startRealShow` instead). Left on, the flag would keep the
     // votes cleared below from being drawn again.
-    set({ isReplayingSavedVotes: false, realShow: null });
+    set({
+      isReplayingSavedVotes: false,
+      realShow: null,
+      holdsRealShowVotes: false,
+    });
 
     const enablePredefined =
       useGeneralStore.getState().settings.enablePredefinedVotes;
@@ -301,6 +305,7 @@ export const createEventActions: StateCreator<
       // simulation must be free to generate its own votes.
       isReplayingSavedVotes: false,
       realShow: null,
+      holdsRealShowVotes: false,
       isLastSimulationAnimationFinished: true,
       splitScreenQualifierModalOpen: false,
       splitScreenQualifierCandidates: [],

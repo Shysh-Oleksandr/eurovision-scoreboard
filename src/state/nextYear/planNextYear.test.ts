@@ -249,4 +249,50 @@ describe('next year helpers', () => {
     expect(hostLeavesFinalByDefault('esc', 'GB')).toBe(false);
     expect(hostLeavesFinalByDefault('jesc', 'GB')).toBe(true);
   });
+
+  describe('changes in who takes part', () => {
+    it('takes withdrawn countries out and sends joining ones to the draw', () => {
+      const plan = planNextYear(
+        input({
+          participation: { withdraws: ['SE', 'FR'], joins: ['RU', 'LU'] },
+        }),
+      );
+
+      expect(plan.assignments.SE).toBe(NOT_PARTICIPATING);
+      expect(plan.assignments.FR).toBe(NOT_PARTICIPATING);
+      expect(plan.assignments.RU).toBe(TO_BE_DRAWN);
+      expect(plan.assignments.LU).toBe(TO_BE_DRAWN);
+      expect(plan.waitingFrom.SE).toBeUndefined();
+      expect(['SF1', 'SF2']).toContain(plan.waitingFrom.LU);
+    });
+
+    it('never takes out the winner, and joins the smallest semi without the draw', () => {
+      const plan = planNextYear(
+        input({
+          useDraw: false,
+          participation: { withdraws: ['NO', 'FI'], joins: ['LU'] },
+        }),
+      );
+
+      expect(plan.assignments.NO).toBe('GF');
+      expect(plan.assignments.FI).toBe(NOT_PARTICIPATING);
+      // SF1 had NO and SE; NO went to the final, so SF1 is the smallest.
+      expect(plan.assignments.LU).toBe('SF1');
+    });
+
+    it('sends joining countries to the final in Grand Final only mode', () => {
+      const plan = planNextYear(
+        input({
+          stages: [stage('GF', 0)],
+          isGfOnly: true,
+          assignments: { AT: 'GF', NO: 'GF', SE: NOT_QUALIFIED },
+          participation: { withdraws: [], joins: ['LU', 'SE'] },
+        }),
+      );
+
+      expect(plan.assignments.LU).toBe('GF');
+      // A voter that didn't perform isn't a returning country.
+      expect(plan.assignments.SE).toBe(NOT_QUALIFIED);
+    });
+  });
 });

@@ -5,6 +5,7 @@ import { EventStage, StageVotingMode, StageVotingType } from '../../../models';
 import { useScoreboardStore } from '../../../state/scoreboardStore';
 
 import { buildStatsAccessors } from './statsAccessors';
+import { stageHasSplit } from './statsRankings';
 
 export const useFinalStats = () => {
   const t = useTranslations('simulation.finalStats');
@@ -50,21 +51,22 @@ export const useFinalStats = () => {
     (s) => s.id === selectedStageId,
   );
 
-  const voteTypeOptions = useMemo(() => {
-    if (!selectedStage) return [];
+  const votesForStage = selectedStageId
+    ? predefinedVotes[selectedStageId]
+    : null;
 
-    const { votingMode } = selectedStage;
+  // A combined stage has a jury and a televote only when its ballots came
+  // from halves (ADR 0004).
+  const hasSplit = stageHasSplit(selectedStage, votesForStage);
+  const voteTypeOptions = useMemo(
+    () => (hasSplit ? [StageVotingType.JURY, StageVotingType.TELEVOTE] : []),
+    [hasSplit],
+  );
 
-    if (
-      [StageVotingMode.JURY_AND_TELEVOTE, StageVotingMode.COMBINED].includes(
-        votingMode,
-      )
-    ) {
-      return [StageVotingType.JURY, StageVotingType.TELEVOTE];
-    }
-
-    return [];
-  }, [selectedStage]);
+  // A stage without the split has no Jury / Televote to stay on.
+  useEffect(() => {
+    if (!hasSplit && selectedVoteType !== 'Total') setSelectedVoteType('Total');
+  }, [hasSplit, selectedVoteType]);
 
   const totalBadgeLabel = useMemo(() => {
     if (!selectedStage) return t('total');
@@ -85,10 +87,6 @@ export const useFinalStats = () => {
 
     return t('total');
   }, [selectedStage, t]);
-
-  const votesForStage = selectedStageId
-    ? predefinedVotes[selectedStageId]
-    : null;
 
   // Ranking and point lookups are pure (statsAccessors.ts) so the graphics
   // studio can compute the same tables for its stats element.
@@ -111,6 +109,7 @@ export const useFinalStats = () => {
     selectedVoteType,
     setSelectedVoteType,
     voteTypeOptions,
+    hasSplit,
     totalBadgeLabel,
     rankedCountries,
     compareTotal,

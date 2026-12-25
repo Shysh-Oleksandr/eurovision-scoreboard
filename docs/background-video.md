@@ -106,7 +106,43 @@ buffers, which matters on low-end Android given the WebView renderer crashes in
 `backdrop-filter` over a playing video repainting every frame. Hence the
 limits, pausing under every overlay, and the per-device switch.
 
-## 6. Not done
+## 6. Phone image
+
+A custom theme can also have an image for portrait screens, so a picture
+composed for 16:9 isn't cropped to its middle third on a phone
+(`backgroundImagePortraitUrl` / `backgroundImagePortraitKey`). Optional:
+without one, the background image shows everywhere, as before.
+
+- **Backend.** `POST /themes/:id/background?variant=portrait` uploads it
+  with the background image's byte checks and limits (key
+  `themes/bg-images/<userId>/<id>-portrait-<uuid>.<ext>`). Create/update take
+  `backgroundImagePortraitUrl` (`normalizeThemeBgPortraitUrl`: https or a
+  `/bgImages/` preset, no quotes, parentheses, backslashes or whitespace;
+  `''` on update removes it; the uploaded image's own URL sent back keeps
+  it). It's counted by `deleteR2ObjectIfUnreferenced`, released when
+  replaced and deleted with the theme. The fingerprints include
+  `backgroundPortrait` only when set.
+- **Editor.** Under the background image's link field, a quiet "Different
+  image on phones" link opens `PortraitBackgroundField`: a 9:16 thumbnail
+  (the crop phones get; the main image dimmed until one is picked) that
+  picks or takes a dropped file, and a link field. Undo empties and closes
+  it. A picked file uploads after the save, like the main image.
+- **Where it shows.** `src/theme/portraitBackground.ts`: one injected
+  `<style id="custom-theme-portrait-bg">` rule, `@media (orientation:
+  portrait), (max-width: 600px)`, setting `background-image … !important` on
+  `html`, `body`, `.dp-theme-bg` and `[data-background-video]`. `!important`
+  beats the inline backgrounds, so nothing else changes, and turning the
+  screen switches it with no listener. The width half keeps the phone image
+  while a keyboard squeezes the viewport into a landscape shape. `PageWrapper`
+  adds `dp-theme-bg` only while it paints a background, so the rule never
+  covers a playing video; with a video, the phone image is the layer's still.
+  `applyCustomTheme` adds it, `clearCustomTheme` removes it, and the no-flash
+  script in `app/layout.tsx` adds the same rule from `PORTRAIT_BG_CSS_START` /
+  `_END` before hydration.
+- **Not used** in share images, graphics designs, theme thumbnails or the
+  editor's preview: those keep the background image.
+
+## 7. Not done
 
 - Built-in year themes with videos.
 - Server-side length and size checks (would need ffprobe).

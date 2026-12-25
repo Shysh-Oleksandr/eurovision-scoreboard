@@ -6,11 +6,27 @@ import { DailyGuess, addGuess, canGuess, dailyGameState } from './daily/game';
 import { applyGuess } from './daily/play';
 import { DailyLevel } from './daily/pools';
 import { DailyProgress, mergeProgress } from './daily/progress';
+import { QUIZ_ROUND_LENGTH, QuizRound, parseQuizLink } from './quiz/round';
+import type { QuizFilter, QuizResponse } from './quiz/types';
 
 import { safeLocalStorage } from '@/state/safeLocalStorage';
 
-/** Which tab of the puzzle screen shows: today's puzzles, the road, the years. */
-export type TriviaView = 'daily' | 'road' | 'years';
+/** Which tab of the puzzle screen shows: today's puzzles, the road, the years, the quiz. */
+export type TriviaView = 'daily' | 'road' | 'years' | 'quiz';
+
+/**
+ * A Quiz round on this device (docs/trivia.md §11): its questions, the
+ * answers so far, and the question shown. `at` lags the answers by one
+ * while an answer's verdict shows; at the round's length it's over.
+ */
+export type QuizPlay = {
+  round: QuizRound;
+  responses: QuizResponse[];
+  at: number;
+};
+
+/** Questions remembered as asked lately, so new rounds avoid them. */
+const QUIZ_RECENT = 120;
 
 /**
  * Adds a guess to a puzzle that isn't the daily (a board row, a road tile):
@@ -87,6 +103,26 @@ interface TriviaState {
   /** Opens the puzzle screen on the road. */
   openRoad: () => void;
 
+  /** The Quiz round being played (kept until it's over or replaced). */
+  quiz: QuizPlay | null;
+  /** The years the next round asks about. */
+  quizFilter: QuizFilter;
+  /** Keys of questions asked lately, newest last. */
+  quizRecent: string[];
+  /** A shared round's link waiting for the data (`?quiz=`). */
+  quizLink: { filter: QuizFilter; seed: string } | null;
+  setQuizFilter: (filter: QuizFilter) => void;
+  /** Starts a round, replacing any other. */
+  startQuiz: (round: QuizRound) => void;
+  /** Answers the question shown; its verdict shows until `nextQuiz`. */
+  answerQuiz: (response: QuizResponse) => void;
+  nextQuiz: () => void;
+  /** Leaves the round for the Quiz's start. */
+  leaveQuiz: () => void;
+  /** Opens the Quiz on a shared round (`?quiz=all-K7Q2MX`). */
+  openQuizLink: (value: string) => void;
+  clearQuizLink: () => void;
+
   dailyOpen: boolean;
   /** The level shown in the open puzzle. */
   level: DailyLevel;
@@ -159,6 +195,54 @@ export const useTriviaStore = create<TriviaState>()(
       setRoadAwarded: (roadAwarded) => set({ roadAwarded }),
       openRoad: () => set({ dailyOpen: true, view: 'road', roadTile: null }),
 
+      quiz: null,
+      quizFilter: 'all',
+      quizRecent: [],
+      quizLink: null,
+      setQuizFilter: (quizFilter) => set({ quizFilter }),
+      startQuiz: (round) =>
+        set({
+          quiz: { round, responses: [], at: 0 },
+          quizFilter: round.filter,
+          quizLink: null,
+          quizRecent: [
+            ...get().quizRecent.filter(
+              (key) => !round.questions.some((q) => q.key === key),
+            ),
+            ...round.questions.map((q) => q.key),
+          ].slice(-QUIZ_RECENT),
+        }),
+      answerQuiz: (response) => {
+        const { quiz } = get();
+
+        if (
+          !quiz ||
+          quiz.responses.length !== quiz.at ||
+          quiz.at >= QUIZ_ROUND_LENGTH
+        ) {
+          return;
+        }
+        set({ quiz: { ...quiz, responses: [...quiz.responses, response] } });
+      },
+      nextQuiz: () => {
+        const { quiz } = get();
+
+        if (quiz && quiz.at < quiz.responses.length) {
+          set({ quiz: { ...quiz, at: quiz.at + 1 } });
+        }
+      },
+      leaveQuiz: () => set({ quiz: null }),
+      openQuizLink: (value) => {
+        const link = parseQuizLink(value);
+
+        set({
+          dailyOpen: true,
+          view: 'quiz',
+          ...(link ? { quizLink: link } : {}),
+        });
+      },
+      clearQuizLink: () => set({ quizLink: null }),
+
       dailyOpen: false,
       level: 'easy',
       view: 'daily',
@@ -219,6 +303,9 @@ export const useTriviaStore = create<TriviaState>()(
         boardGuesses: state.boardGuesses,
         roadGuesses: state.roadGuesses,
         roadAwarded: state.roadAwarded,
+        quiz: state.quiz,
+        quizFilter: state.quizFilter,
+        quizRecent: state.quizRecent,
       }),
     },
   ),

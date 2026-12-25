@@ -20,6 +20,7 @@ import {
   type SeasonCountries,
   type SeasonEntry,
   type SeasonRole,
+  type SeasonSelection,
 } from './types';
 
 import { api } from '@/api/client';
@@ -29,6 +30,7 @@ import {
   getContestThemePayload,
   parseContestYear,
 } from '@/components/setup/widgets-section/contests/saveContest';
+import { CONTEST_TYPE_NAMES } from '@/data/contestTypes';
 import { ContestSongs, EntrySongs } from '@/data/countries/entrySongs';
 import { markContestSetupClean } from '@/helpers/contestFingerprint';
 import {
@@ -132,6 +134,13 @@ const editionSongsFor = (year: number): EntrySongs => {
   return lineup.year === String(year) ? lineup.songs : {};
 };
 
+/**
+ * The songs the season last wrote into the open main contest. Saving the
+ * main contest reads its songs back as the fan's own (typed in its Artists
+ * and songs editor); one the season put there itself never is.
+ */
+let seasonWrittenSongs: ContestSongs = {};
+
 /** The main contest, open now, shows the season's entries as its own songs. */
 const applySeasonSongsToOpenMain = (
   countries: SeasonCountries,
@@ -146,6 +155,7 @@ const applySeasonSongsToOpenMain = (
     if (seasonSongs[code]) next[code] = seasonSongs[code];
     else delete next[code];
   }
+  seasonWrittenSongs = next;
   useCountriesStore.getState().setContestSongs(next);
 };
 
@@ -164,11 +174,12 @@ const absorbMainContestSongs = (
     const country = next[code];
 
     if (!country || country.selection === 'withdrawn' || !song) continue;
-    const same =
-      (country.entry?.artist ?? '') === (song.artist ?? '') &&
-      (country.entry?.song ?? '') === (song.song ?? '');
+    const sameAs = (other?: { artist?: string; song?: string } | null) =>
+      (other?.artist ?? '') === (song.artist ?? '') &&
+      (other?.song ?? '') === (song.song ?? '');
 
-    if (!same) {
+    // Only what the fan typed: not the season's own stand-in written there.
+    if (!sameAs(country.entry) && !sameAs(seasonWrittenSongs[code])) {
       next = withCountry(next, code, {
         entry: { ...song },
         entrySource: 'season',
@@ -815,7 +826,8 @@ export const setCountryEntry = async (
 
 /** Several countries' entries at once (For every country), one save. */
 export const setCountryEntries = async (
-  entries: Record<string, { entry: SeasonEntry; source: EntrySource }>,
+  // A missing entry puts back a country that had none (a bulk change's Undo).
+  entries: Record<string, { entry?: SeasonEntry; source: EntrySource }>,
 ) => {
   const { season, openContestId } = get();
 
@@ -976,87 +988,268 @@ const withdrawnFrom = new Map<string, string>();
 /* National finals                                                    */
 /* ------------------------------------------------------------------ */
 
+export interface NewNationalFinal {
+  countryCode: string;
+  meta: SeasonContestMeta;
+  snapshot: ContestSnapshot;
+}
+
 /**
- * Adds a national final for a country: a new contest in the season (on the
- * device for a device season or offline, else the account's). Doesn't open
- * it.
+ * The season once the account has added or removed national finals: its new
+ * version, with this device's countries (entries chosen or made up here may
+ * not have reached the account yet). Changes this device hadn't sent
+ * (`pending`) are still to send, now on top of the account's newer copy.
  */
-export const addNationalFinal = async (
-  countryCode: string,
-  meta: SeasonContestMeta,
-  snapshot: ContestSnapshot,
-): Promise<string> => {
+const keepAccountSeason = async (
+  updated: ContestSeason,
+  local: Pick<ContestSeason, 'countries' | 'openContestId'>,
+  pending: boolean,
+) => {
+  const merged: ContestSeason = {
+    ...updated,
+    countries: { ...updated.countries, ...local.countries },
+    openContestId: local.openContestId,
+  };
+
+  await idbSeasonDevice.putSeason({
+    id: merged._id,
+    season: merged,
+    serverUpdatedAt: updated.updatedAt,
+    pending: false,
+    savedAt: new Date().toISOString(),
+  });
+  if (pending) {
+    await seasonSync.saveSeason(merged);
+    scheduleSeasonFlush(300);
+  }
+  // A season the fan has left meanwhile isn't opened again.
+  if (get().season?._id === merged._id) set({ season: merged });
+};
+
+/**
+ * Adds national finals, each a new contest in the season (on the device for
+ * a device season, else the account's), all of them in one save. Doesn't
+ * open any. Resolves to their ids, in the order given.
+ */
+export const addNationalFinals = async (
+  finals: NewNationalFinal[],
+): Promise<string[]> => {
   const { season } = get();
 
   if (!season) throw new Error('no_season');
   const now = new Date().toISOString();
+  // The hub stays usable meanwhile: what a save changed since wins.
+  const stillOpen = () => get().season?._id === season._id;
+  const latest = () => (stillOpen() ? get().season! : season);
+  const withFinals = (countries: SeasonCountries, ids: string[]) =>
+    finals.reduce(
+      (map, { countryCode }, i) =>
+        withCountry(map, countryCode, {
+          selection: 'national-final',
+          contestId: ids[i],
+        }),
+      countries,
+    );
 
   if (!isLocalId(season._id) && signedIn()) {
     const base = await idbSeasonDevice.getSeason(season._id);
-    const { season: updated, contest } = await seasonApi.addNationalFinal(
-      season._id,
-      {
+    const updated = await seasonApi.addNationalFinals(season._id, {
+      finals: finals.map(({ countryCode, meta, snapshot }) => ({
         countryCode,
         contest: contestBody(meta, snapshot),
-        ...(base?.serverUpdatedAt
-          ? { baseUpdatedAt: base.serverUpdatedAt }
-          : {}),
-      },
+      })),
+      ...(base?.serverUpdatedAt ? { baseUpdatedAt: base.serverUpdatedAt } : {}),
+    });
+    const ids = finals.map((f) => updated.countries[f.countryCode].contestId!);
+
+    await Promise.all(
+      finals.map(({ meta, snapshot }, i) =>
+        idbSeasonDevice.putContest({
+          id: ids[i],
+          seasonId: season._id,
+          role: 'national-final',
+          meta,
+          snapshot,
+          serverUpdatedAt: updated.contests.find((c) => c._id === ids[i])
+            ?.updatedAt,
+          pending: false,
+          savedAt: now,
+        }),
+      ),
+    );
+    const { countries, openContestId } = latest();
+
+    await keepAccountSeason(
+      updated,
+      { countries: withFinals(countries, ids), openContestId },
+      !!base?.pending,
     );
 
-    await idbSeasonDevice.putContest({
-      id: contest._id,
-      seasonId: season._id,
-      role: 'national-final',
-      meta,
-      snapshot,
-      serverUpdatedAt: contest.updatedAt,
-      pending: false,
-      savedAt: now,
-    });
-    const merged = {
-      ...updated,
-      // Entries chosen on this device before the final was added stay.
-      countries: { ...season.countries, ...updated.countries },
-      openContestId: season.openContestId,
-    };
-
-    await idbSeasonDevice.putSeason({
-      id: merged._id,
-      season: merged,
-      serverUpdatedAt: updated.updatedAt,
-      pending: false,
-      savedAt: now,
-    });
-    set({ season: merged });
-
-    return contest._id;
+    return ids;
   }
 
-  const id = localId();
+  const ids = finals.map(() => localId());
 
-  await idbSeasonDevice.putContest({
-    id,
-    seasonId: season._id,
-    role: 'national-final',
-    meta,
-    snapshot,
-    pending: true,
-    savedAt: now,
-  });
-  await saveSeasonRecord({
-    ...season,
-    countries: withCountry(season.countries, countryCode, {
-      selection: 'national-final',
-      contestId: id,
-    }),
+  await Promise.all(
+    finals.map(({ meta, snapshot }, i) =>
+      idbSeasonDevice.putContest({
+        id: ids[i],
+        seasonId: season._id,
+        role: 'national-final',
+        meta,
+        snapshot,
+        pending: true,
+        savedAt: now,
+      }),
+    ),
+  );
+  const current = latest();
+  const record: ContestSeason = {
+    ...current,
+    countries: withFinals(current.countries, ids),
     contests: [
-      ...season.contests,
-      summaryFromSnapshot(id, 'national-final', meta, snapshot),
+      ...current.contests,
+      ...finals.map(({ meta, snapshot }, i) =>
+        summaryFromSnapshot(ids[i], 'national-final', meta, snapshot),
+      ),
     ],
-  });
+  };
+
+  if (stillOpen()) await saveSeasonRecord(record);
+  else await seasonSync.saveSeason(record);
+
+  return ids;
+};
+
+/** One national final for a country (`addNationalFinals`); its id. */
+export const addNationalFinal = async (
+  countryCode: string,
+  meta: SeasonContestMeta,
+  snapshot: ContestSnapshot,
+): Promise<string> =>
+  (await addNationalFinals([{ countryCode, meta, snapshot }]))[0];
+
+/**
+ * The national final on screen (opened from the library) into a season:
+ * an existing one of that year (`seasonId`), else a new season over a
+ * fresh Eurovision of that year, made the way Make it a season makes one.
+ * The contest goes in as it is now, edits included, and opens there.
+ * Resolves to the new national final's id.
+ */
+export const addOpenContestToSeason = async ({
+  countryCode,
+  year,
+  seasonId,
+  newSeasonName,
+}: {
+  countryCode: string;
+  year: number;
+  seasonId?: string;
+  newSeasonName: (contest: string) => string;
+}): Promise<string> => {
+  const meta = currentContestMeta();
+  const snapshot = buildContestSnapshotFromStores() as ContestSnapshot;
+
+  if (seasonId) {
+    await openSeasonById(seasonId);
+  } else {
+    // Like picking that edition in the picker, then Make it a season. The
+    // name goes back to Eurovision too: the national final on screen set
+    // its own ("Vidbir"), which setYear keeps.
+    const general = useGeneralStore.getState();
+
+    general.setSettings({
+      contestName: CONTEST_TYPE_NAMES.esc,
+      contestType: 'esc',
+    });
+    await general.setYear(
+      String(year) as Parameters<typeof general.setYear>[0],
+    );
+    const { applyThemeForContestYear } = await import(
+      '@/theme/syncThemeToContest'
+    );
+
+    applyThemeForContestYear();
+    useScoreboardStore.getState().setEventStages([]);
+    const { settings } = useGeneralStore.getState();
+
+    await makeItASeason(
+      newSeasonName(`${settings.contestName} ${settings.contestYear}`.trim()),
+    );
+  }
+  const id = await addNationalFinal(countryCode, meta, snapshot);
+
+  await switchToSeasonContest(id);
 
   return id;
+};
+
+/**
+ * Takes national finals out of the season (Undo after "Use the library's
+ * national finals"), all in one save: their contests are deleted and each
+ * country keeps its selection, "Not set up", or goes back to the one given.
+ * Never the open contest.
+ */
+export const removeNationalFinals = async (
+  finals: Array<{ id: string; selection?: SeasonSelection }>,
+) => {
+  const { season, openContestId } = get();
+
+  if (!season) return;
+  const wanted = new Map(
+    finals.filter((f) => f.id !== openContestId).map((f) => [f.id, f]),
+  );
+  const ids = Object.values(season.countries).flatMap(({ contestId }) =>
+    contestId && wanted.has(contestId) ? [contestId] : [],
+  );
+
+  if (ids.length === 0) return;
+  const without = (countries: SeasonCountries): SeasonCountries =>
+    Object.fromEntries(
+      Object.entries(countries).map(([code, country]) => {
+        const { contestId, ...rest } = country;
+        const final = contestId ? wanted.get(contestId) : undefined;
+
+        return [
+          code,
+          final
+            ? { ...rest, selection: final.selection ?? rest.selection }
+            : country,
+        ];
+      }),
+    );
+  const deleteCopies = () =>
+    Promise.all(
+      ids.map((id) => idbSeasonDevice.deleteContest(id).catch(() => undefined)),
+    );
+  const latest = () =>
+    get().season?._id === season._id ? get().season! : season;
+
+  if (!isLocalId(season._id) && signedIn()) {
+    const base = await idbSeasonDevice.getSeason(season._id);
+    const updated = await seasonApi.removeNationalFinals(season._id, ids);
+
+    await deleteCopies();
+    const { countries, openContestId: open } = latest();
+
+    // The account keeps their selection: one put back here is still to send.
+    await keepAccountSeason(
+      updated,
+      { countries: without(countries), openContestId: open },
+      !!base?.pending || ids.some((id) => !!wanted.get(id)?.selection),
+    );
+
+    return;
+  }
+
+  await deleteCopies();
+  const current = latest();
+
+  await saveSeasonRecord({
+    ...current,
+    countries: without(current.countries),
+    contests: current.contests.filter((c) => !ids.includes(c._id)),
+  });
 };
 
 /**

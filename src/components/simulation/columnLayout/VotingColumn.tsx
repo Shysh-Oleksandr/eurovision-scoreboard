@@ -2,11 +2,20 @@
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { AtRandomGroup, PresentRow, SpeedSlider } from './controls';
+import {
+  AtRandomGroup,
+  EdgeProgress,
+  JuryTogetherButton,
+  PresentRow,
+  RandomSplitButton,
+  SpeedSlider,
+} from './controls';
 import { useSimViewStore } from './simViewStore';
 import TelevoteEntry from './TelevoteEntry';
+import { useRoundProgress } from './useRoundProgress';
 import { useVoterInfo, VoterInfo } from './useVoterInfo';
 import VoterWindow from './VoterWindow';
+import { VoterLine } from './VotingSheet';
 
 import VotingPointsInfo from '@/components/controlsPanel/VotingPointsInfo';
 import { useGeneralStore } from '@/state/generalStore';
@@ -76,9 +85,20 @@ export const COLUMN_PART = { 'data-col-part': '' };
  * Desktop: the spokesperson column next to the board. The voter's window on
  * top, the controls under it, Present (Pause while presenting) pinned at the
  * bottom; the space between takes whatever height the column has to spare.
+ *
+ * Compact (a phone on its side): the window gives way to the sheet's voter
+ * line and the round's progress runs along the top edge, so the controls fit
+ * the short column; whatever still doesn't fit scrolls.
  */
-const VotingColumn = ({ isPresenting }: { isPresenting: boolean }) => {
+const VotingColumn = ({
+  isPresenting,
+  compact = false,
+}: {
+  isPresenting: boolean;
+  compact?: boolean;
+}) => {
   const voter = useVoterInfo();
+  const progress = useRoundProgress(voter);
   const presentationModeEnabled = useGeneralStore(
     (state) => state.settings.presentationModeEnabled,
   );
@@ -88,7 +108,9 @@ const VotingColumn = ({ isPresenting }: { isPresenting: boolean }) => {
 
   if (isPresenting) {
     // Read-only during a presentation: which value is next.
-    controls = voter.phase === 'jury' && <ThemePointsStrip />;
+    controls = voter.phase === 'jury' && !voter.together && (
+      <ThemePointsStrip />
+    );
     footer = (
       <>
         <SpeedSlider />
@@ -96,16 +118,34 @@ const VotingColumn = ({ isPresenting }: { isPresenting: boolean }) => {
         <PresentRow isPresenting withJuryOptions={voter.phase === 'jury'} />
       </>
     );
+  } else if (voter.together) {
+    // All at once (docs/jurors.md): the whole jury is one button.
+    controls = <JuryTogetherButton className="w-full" />;
+    footer = presentationModeEnabled && (
+      <>
+        <div className="h-px bg-hair" />
+        <PresentRow />
+      </>
+    );
   } else {
     controls = (
       <>
-        <VotingHint voter={voter} />
+        <VotingHint
+          voter={voter}
+          className={compact ? '!text-[13px] -mb-1 text-white/80' : ''}
+        />
         {voter.phase === 'jury' ? (
           <ThemePointsStrip />
         ) : (
-          <TelevoteEntry autoFocus />
+          <TelevoteEntry autoFocus={!compact} stacked={compact} />
         )}
-        <AtRandomGroup voter={voter} />
+        {compact ? (
+          // The narrow column: one-tap Random, every scope on its chevron
+          // (as in the stripe).
+          <RandomSplitButton voter={voter} stretch />
+        ) : (
+          <AtRandomGroup voter={voter} />
+        )}
       </>
     );
     footer = presentationModeEnabled && (
@@ -113,6 +153,27 @@ const VotingColumn = ({ isPresenting }: { isPresenting: boolean }) => {
         <div className="h-px bg-hair" />
         <PresentRow />
       </>
+    );
+  }
+
+  if (compact) {
+    return (
+      <aside
+        aria-label={voter.country?.name}
+        className="dp-sim-panel relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain rounded-[16px]"
+      >
+        <EdgeProgress progress={progress} inset={16} />
+        <div className="flex flex-none flex-col gap-2.5 px-3 pb-3 pt-3">
+          <VoterLine voter={voter} />
+          {controls}
+        </div>
+        <div className="min-h-1 flex-1" />
+        {footer && (
+          <div className="flex flex-none flex-col gap-2.5 px-3 pb-3">
+            {footer}
+          </div>
+        )}
+      </aside>
     );
   }
 

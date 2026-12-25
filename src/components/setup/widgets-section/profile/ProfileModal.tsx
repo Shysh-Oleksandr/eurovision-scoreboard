@@ -1,5 +1,5 @@
 'use client';
-import { Share2, UserCog } from 'lucide-react';
+import { CalendarHeart, Share2, UserCog } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 
@@ -19,11 +19,13 @@ import {
 
 import FollowingFeedSection from './FollowingFeedSection';
 
+import { useYourYearYearsQuery } from '@/api/yourYear';
 import { PencilIcon } from '@/assets/icons/PencilIcon';
 import Button from '@/components/common/Button';
 import Modal from '@/components/common/Modal/Modal';
 import SignInButtons from '@/components/common/SignInButtons';
 import { TabContent } from '@/components/common/tabs/Tabs';
+import { useYourYearUiStore } from '@/components/yourYear/yourYearUiStore';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
 import { playHaptic } from '@/native/haptics';
 import { useIsOffline } from '@/state/connectivityStore';
@@ -32,6 +34,7 @@ import { useAuthStore } from '@/state/useAuthStore';
 import { stripCopySuffix } from '@/theme/themeFingerprint';
 import { Contest } from '@/types/contest';
 import { CustomTheme } from '@/types/customTheme';
+import { profileRecapYears } from '@/yourYear/window';
 
 const EditProfileModal = dynamic(() => import('./EditProfileModal'), {
   ssr: false,
@@ -149,6 +152,21 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   // and the account settings (signing out revokes the session on the
   // server) wait.
   const offline = useIsOffline();
+  const tYourYear = useTranslations('yourYear');
+  const openRecap = useYourYearUiStore((state) => state.open);
+  const { data: builtRecaps } = useYourYearYearsQuery(!!user);
+  // The year on offer, the last one that ended (built when opened, so a
+  // recap stays reachable after the hub card's window), and every built one.
+  const recapYears = useMemo(
+    () =>
+      user
+        ? profileRecapYears(
+            new Date(),
+            (builtRecaps ?? []).map((r) => r.year),
+          )
+        : [],
+    [builtRecaps, user],
+  );
 
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
   const [isEditProfileModalLoaded, setIsEditProfileModalLoaded] =
@@ -318,6 +336,20 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       {tModeration('account')}
                     </span>
                   </Button>
+                  {recapYears.map((year) => (
+                    <Button
+                      key={year}
+                      variant="surface"
+                      size="lg"
+                      onClick={() => openRecap(year)}
+                      aria-label={tYourYear('profileEntry', { year })}
+                      Icon={<CalendarHeart className="size-[18px] flex-none" />}
+                    >
+                      <span className="dp-act-label">
+                        {tYourYear('profileEntry', { year })}
+                      </span>
+                    </Button>
+                  ))}
                   <Button
                     variant="surface"
                     size="lg"

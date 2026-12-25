@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 import {
@@ -9,7 +10,7 @@ import {
 
 import { seasonApi, type SeasonListParams, type SeasonPage } from './seasonApi';
 import { idbSeasonDevice } from './seasonDevice';
-import { seasonLogo } from './seasonFacts';
+import { seasonFacts, seasonLogo } from './seasonFacts';
 import { useSeasonStore } from './seasonStore';
 import type { ContestSeason } from './types';
 
@@ -62,6 +63,7 @@ export const useAllMySeasons = (): ContestSeason[] => {
 
 /** Seasons in the contest picker's quick select. */
 export const useSeasonPickerItems = (): PickerItem[] => {
+  const t = useTranslations('seasons');
   const seasons = useAllMySeasons();
 
   return useMemo(
@@ -78,11 +80,23 @@ export const useSeasonPickerItems = (): PickerItem[] => {
         return {
           value: `${SEASON_PREFIX}${season._id}`,
           name: season.name,
+          // "Season, 3 of 14 national finals finished": it reads as a
+          // season, and how far it got, without opening it.
+          caption: (() => {
+            const facts = seasonFacts(season);
+
+            return facts.finals === 0
+              ? t('library.kind', { count: 0 })
+              : t('picker.caption', {
+                  finished: facts.finishedFinals,
+                  total: facts.finals,
+                });
+          })(),
           imageUrl: logo,
           isHeart: isExisting,
         };
       }),
-    [seasons],
+    [seasons, t],
   );
 };
 

@@ -1,5 +1,9 @@
 import { seededRandom } from './effects';
-import type { DouzePainter, DouzeSlabLine } from './model';
+import type {
+  DouzeIceShardsPainter,
+  DouzePainter,
+  DouzeSlabLine,
+} from './model';
 
 /**
  * Canvas painters: effects that change shape over time, so they are drawn
@@ -480,6 +484,289 @@ const paintGlitter = (
   ctx.globalAlpha = 1;
 };
 
+/** One ice shard: a triangle from a base edge to a tip, in the canvas's px. */
+export interface IceShard {
+  /** The base's middle. */
+  x: number;
+  y: number;
+  /** Where it points, in radians (0: right, π/2: down). */
+  angle: number;
+  /** Base to tip at full size, and half the base's width. */
+  length: number;
+  halfWidth: number;
+  /** Facets are the ice's body, drawn first; spikes are its splinters. */
+  kind: 'facet' | 'dark' | 'light';
+  /** Index into the painter's tints (`iceTints`). */
+  tint: number;
+  /** Opacity at full light. */
+  alpha: number;
+  /** Where in its shimmer it starts, 0–1. */
+  phase: number;
+}
+
+/**
+ * The painter's shards for a canvas of this size: the same every frame.
+ * Scattered a little past the canvas's edges, so the row cuts them as it
+ * cuts the broadcast's.
+ */
+export const iceShards = (
+  painter: DouzeIceShardsPainter,
+  w: number,
+  h: number,
+  rowH: number,
+): IceShard[] => {
+  const rand = seededRandom(painter.seed);
+  const unit = Math.max(1, rowH);
+  const count = Math.round((painter.density * w * h) / (unit * unit));
+
+  return Array.from({ length: count }, () => {
+    const roll = rand();
+    const kind: IceShard['kind'] =
+      roll < 0.5 ? 'facet' : roll < 0.65 ? 'dark' : 'light';
+    // Splinters lean upright or along the diagonals; facets any way.
+    const steep = kind !== 'facet' && rand() < 0.6;
+    const angle = steep
+      ? Math.PI / 2 + (rand() - 0.5) * 1.4 + (rand() < 0.5 ? Math.PI : 0)
+      : rand() * Math.PI * 2;
+    const size = 0.35 + 0.65 * rand();
+    const isFacet = kind === 'facet';
+
+    return {
+      x: -0.3 * unit + rand() * (w + 0.6 * unit),
+      y: -0.3 * h + rand() * h * 1.6,
+      angle,
+      length: (isFacet ? 0.6 : 1) * painter.length * unit * size,
+      halfWidth:
+        unit *
+        (isFacet
+          ? 0.25 + 0.35 * rand()
+          : kind === 'dark'
+          ? 0.015 + 0.03 * rand()
+          : 0.04 + 0.1 * rand()),
+      kind,
+      // Facets: mostly the ice's light, some the ice itself or turned
+      // toward lavender and green; splinters: white or light (bright), or
+      // the deep colour (crevices).
+      tint: isFacet
+        ? [1, 1, 0, 0, 3, 4, 5][Math.floor(rand() * 7)]
+        : kind === 'dark'
+        ? 2
+        : [5, 5, 1, 0][Math.floor(rand() * 4)],
+      alpha: isFacet ? 0.45 + 0.4 * rand() : 0.65 + 0.35 * rand(),
+      phase: rand(),
+    };
+  });
+};
+
+const hexOf = ([r, g, b]: [number, number, number]) =>
+  `#${[r, g, b]
+    .map((channel) =>
+      Math.round(Math.min(255, Math.max(0, channel)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+
+/** The colour turned `degrees` round the hue wheel (keeps its lightness). */
+const turnHue = (
+  [r, g, b]: [number, number, number],
+  degrees: number,
+): [number, number, number] => {
+  // Rotation about the grey axis: a hue turn that keeps the colour's
+  // lightness about as it was.
+  const angle = (degrees * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const k = (1 - cos) / 3;
+  const q = Math.sqrt(1 / 3) * sin;
+
+  return [
+    r * (cos + k) + g * (k - q) + b * (k + q),
+    r * (k + q) + g * (cos + k) + b * (k - q),
+    r * (k - q) + g * (k + q) + b * (cos + k),
+  ];
+};
+
+/**
+ * The ice's tints from its three colours (ice, light, deep): those three,
+ * the ice turned toward lavender and toward green (the broadcast's facets),
+ * and the light halfway to white. A colour that isn't `#rrggbb` stands in
+ * for its turns.
+ */
+export const iceTints = (colors: string[]): string[] => {
+  const [ice = '#bfe6f0', light = ice, deep = ice] = colors;
+  const iceRgb = parseHex(ice);
+  const lightRgb = parseHex(light);
+
+  return [
+    ice,
+    light,
+    deep,
+    iceRgb ? hexOf(turnHue(iceRgb, 40)) : ice,
+    iceRgb ? hexOf(turnHue(iceRgb, -30)) : ice,
+    lightRgb
+      ? hexOf([
+          (lightRgb[0] + 255) / 2,
+          (lightRgb[1] + 255) / 2,
+          (lightRgb[2] + 255) / 2,
+        ])
+      : light,
+  ];
+};
+
+/**
+ * How lit a shard centred at `x` is (0–1) with the band's front at
+ * `frontX` and its tail at `tailX`, and how far it has grown (0–1).
+ * Nothing ahead of the front's soft edge; brightest just behind the front;
+ * fading over the last 0.8 row heights before the tail.
+ */
+export const iceLight = (
+  x: number,
+  frontX: number,
+  tailX: number,
+  rowH: number,
+  painter: Pick<DouzeIceShardsPainter, 'softness' | 'grow'>,
+): { light: number; grown: number } => {
+  const soft = Math.max(1, painter.softness * rowH);
+  const behind = frontX - x;
+
+  if (behind < -soft || x < tailX) return { light: 0, grown: 0 };
+
+  const edge = Math.min(1, (behind + soft) / soft);
+  const tail = Math.min(1, (x - tailX) / Math.max(1, 0.8 * rowH));
+  const nearFront = 0.55 + 0.45 * Math.exp(-Math.max(0, behind) / (3 * rowH));
+  const grown = smoothstep(
+    (behind + soft) / (soft + Math.max(1, painter.grow * rowH)),
+  );
+
+  return { light: edge * tail * nearFront, grown };
+};
+
+const shardCache = new WeakMap<
+  DouzeIceShardsPainter,
+  { key: string; shards: IceShard[] }
+>();
+
+/**
+ * A shard drawn once per colour and stamped: a soft-edged triangle from
+ * its base (left, full height) to its tip (right), brightest at the base.
+ * Facets fade less toward the tip than splinters do.
+ */
+const shardSprites = new Map<string, HTMLCanvasElement>();
+const shardSprite = (
+  doc: Document,
+  color: string,
+  facet: boolean,
+): HTMLCanvasElement | null => {
+  const key = `${facet ? 'f' : 's'}${color}`;
+  const cached = shardSprites.get(key);
+
+  if (cached) return cached;
+
+  const sprite = doc.createElement('canvas');
+  const ctx = sprite.getContext('2d');
+
+  if (!ctx) return null;
+
+  const w = 96;
+  const h = facet ? 64 : 24;
+  const pad = 4;
+
+  sprite.width = w;
+  sprite.height = h;
+
+  const fill = ctx.createLinearGradient(pad, 0, w - pad, 0);
+
+  fill.addColorStop(0, 'rgba(255,255,255,1)');
+  fill.addColorStop(0.55, `rgba(255,255,255,${facet ? 0.75 : 0.5})`);
+  fill.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = fill;
+  // Soft edges: the shape is drawn with a blur once, here, not per frame.
+  ctx.filter = 'blur(1px)';
+  ctx.beginPath();
+  ctx.moveTo(pad, pad);
+  ctx.lineTo(w - pad, h / 2);
+  ctx.lineTo(pad, h - pad);
+  ctx.closePath();
+  ctx.fill();
+  ctx.filter = 'none';
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'source-over';
+  shardSprites.set(key, sprite);
+
+  return sprite;
+};
+
+const paintIceShards = (
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  painter: DouzeIceShardsPainter,
+  frame: PainterFrame,
+  colors: string[],
+) => {
+  const { rowH, t } = frame;
+  const frontX = frame.windowRightX;
+  const tailX = frame.windowLeftX;
+
+  if (frontX <= tailX) return;
+
+  const key = `${w}x${h}@${rowH}`;
+  let cached = shardCache.get(painter);
+
+  if (!cached || cached.key !== key) {
+    cached = { key, shards: iceShards(painter, w, h, rowH) };
+    shardCache.set(painter, cached);
+  }
+
+  const doc = ctx.canvas.ownerDocument;
+  const tints = iceTints(colors);
+  const order: IceShard['kind'][] = ['facet', 'light', 'dark'];
+
+  order.forEach((kind) => {
+    // Light adds up where shards cross, so the ice glows; its crevices
+    // are cut out of it, so what's under the ice shows through them.
+    ctx.globalCompositeOperation =
+      kind === 'dark' ? 'destination-out' : 'lighter';
+    cached.shards.forEach((shard) => {
+      if (shard.kind !== kind) return;
+
+      const centreX = shard.x + (Math.cos(shard.angle) * shard.length) / 2;
+      const { light, grown } = iceLight(centreX, frontX, tailX, rowH, painter);
+
+      if (light <= 0.01) return;
+
+      const sprite = shardSprite(
+        doc,
+        tints[shard.tint] ?? tints[0],
+        kind === 'facet',
+      );
+
+      if (!sprite) return;
+
+      const shimmer =
+        0.75 +
+        0.25 *
+          Math.sin(
+            Math.PI * 2 * (t / Math.max(1, painter.shimmerMs) + shard.phase),
+          );
+      const length = shard.length * (0.25 + 0.75 * grown);
+      const strength = kind === 'facet' ? 0.45 : kind === 'dark' ? 0.6 : 0.7;
+
+      ctx.globalAlpha = Math.min(1, strength * shard.alpha * light * shimmer);
+      ctx.save();
+      ctx.translate(shard.x, shard.y);
+      ctx.rotate(shard.angle);
+      ctx.drawImage(sprite, 0, -shard.halfWidth, length, shard.halfWidth * 2);
+      ctx.restore();
+    });
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+};
+
 export const paint = (
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -501,6 +788,9 @@ export const paint = (
       break;
     case 'glitter':
       paintGlitter(ctx, w, h, painter, frame, colors);
+      break;
+    case 'iceShards':
+      paintIceShards(ctx, w, h, painter, frame, colors);
       break;
     case 'slabLines':
       if (frame.slab) {

@@ -7,6 +7,7 @@ import type {
 
 import type { ContestSongs, EntrySongs } from '@/data/countries/entrySongs';
 import { getHostingCountryLogo } from '@/theme/hosting';
+import type { LineupSummary } from '@/types/lineupLibrary';
 
 /*
  * The plain facts the season's header, row, board and card show
@@ -79,6 +80,32 @@ export const changedSinceResult = (
   mainOf(season)?.winner && ranWith
     ? changedEntries(season.countries, editionSongs, ranWith)
     : [];
+
+/**
+ * The library's official lineups this season can take: one per country of
+ * the main contest that isn't withdrawn and has no national final yet.
+ */
+export const availableLibraryFinals = <T extends LineupSummary>(
+  season: ContestSeason,
+  lineups: T[],
+): T[] => {
+  const taken = new Set<string>();
+
+  return lineups.filter(({ countryCode }) => {
+    const country = season.countries[countryCode];
+
+    if (
+      !country ||
+      country.selection === 'withdrawn' ||
+      country.contestId ||
+      taken.has(countryCode)
+    )
+      return false;
+    taken.add(countryCode);
+
+    return true;
+  });
+};
 
 type TileState = 'progress' | 'unset' | 'finished' | 'withdrawn';
 

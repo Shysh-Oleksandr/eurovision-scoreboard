@@ -7,6 +7,7 @@ import {
   VotingCountry,
 } from '../../models';
 
+import { combineBallot, fullRanking } from './combinedBallot';
 import { StageVotes, Vote } from './types';
 import { completeStageVotes, predefineStageVotes } from './votesPredefinition';
 
@@ -177,29 +178,92 @@ describe('completeStageVotes', () => {
     expect(result.jury!.AA.some((v) => v.countryCode === 'AA')).toBe(false);
   });
 
-  it('rebuilds incomplete combined ballots for combined voting', () => {
-    const generated = predefineStageVotes(
-      stageCountries,
-      votingCountries,
-      StageVotingMode.COMBINED,
-      {},
-      50,
-      50,
-      pointsSystem,
-      pointsSystem,
-    );
-    const combinedWithoutAA = { ...generated.combined! };
+  describe('combined voting', () => {
+    const drawCombined = () =>
+      predefineStageVotes(
+        stageCountries,
+        votingCountries,
+        StageVotingMode.COMBINED,
+        {},
+        50,
+        50,
+        pointsSystem,
+        pointsSystem,
+      );
 
-    delete combinedWithoutAA.AA;
-    const result = completeStageVotes({
-      ...base,
-      votes: { ...generated, combined: combinedWithoutAA },
-      channels: ['jury', 'televote'],
-      completeCombined: true,
-      votingMode: StageVotingMode.COMBINED,
+    it('draws each combined ballot from the halves it stores', () => {
+      const generated = drawCombined();
+
+      expect(generated.fromHalves).toBe(true);
+      codes.forEach((voter) => {
+        const candidates = codes.filter((code) => code !== voter);
+        const jury = {
+          ballot: generated.jury![voter],
+          rest: generated.rankingRest!.jury![voter],
+        };
+        const televote = {
+          ballot: generated.televote![voter],
+          rest: generated.rankingRest!.televote![voter],
+        };
+
+        expect(generated.combined![voter]).toEqual(
+          combineBallot({
+            combineBy: 'ranks',
+            jury,
+            televote,
+            candidates,
+            pointsSystem,
+          }),
+        );
+        // Each half's ballot is the top of its ranking.
+        expect(fullRanking(jury, candidates)).toHaveLength(candidates.length);
+        expect(
+          jury.rest.some((code) =>
+            jury.ballot.some((v) => v.countryCode === code),
+          ),
+        ).toBe(false);
+      });
     });
 
-    assertComplete(result.combined, codes);
-    expect(result.combined!.BB).toBe(generated.combined!.BB);
+    it('fills a half, then works the combined ballot out again', () => {
+      const generated = drawCombined();
+      const juryAA = generated.jury!.AA.slice(0, 1);
+      const result = completeStageVotes({
+        ...base,
+        votes: {
+          ...generated,
+          jury: { ...generated.jury!, AA: juryAA },
+          combined: { ...generated.combined! },
+        },
+        channels: ['jury'],
+        votingMode: StageVotingMode.COMBINED,
+      });
+
+      assertComplete(result.jury, codes);
+      assertComplete(result.combined, codes);
+      expect(result.jury!.AA[0]).toEqual(juryAA[0]);
+      expect(result.combined!.BB).toEqual(generated.combined!.BB);
+      expect(result.fromHalves).toBe(true);
+    });
+
+    it('fills ballots made directly without bringing halves back', () => {
+      const generated = drawCombined();
+      const combined: Record<string, Vote[]> = {
+        ...generated.combined!,
+        AA: [vote('BB', 0)],
+      };
+      const result = completeStageVotes({
+        ...base,
+        votes: { combined },
+        channels: ['combined'],
+        votingMode: StageVotingMode.COMBINED,
+      });
+
+      assertComplete(result.combined, codes);
+      expect(result.combined!.AA).toContainEqual(vote('BB', 0));
+      expect(result.combined!.CC).toBe(combined.CC);
+      expect(result.jury).toBeUndefined();
+      expect(result.fromHalves).toBeUndefined();
+    });
   });
 });

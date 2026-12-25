@@ -303,6 +303,7 @@ export function parseVoteSpreadsheetGrid(
   const skippedSections = new Set<string>();
 
   const importCombined = ctx.votingMode === StageVotingMode.COMBINED;
+  let combinedCells = 0;
 
   for (const section of voteSections) {
     if (section.hint === 'combined') {
@@ -322,7 +323,7 @@ export function parseVoteSpreadsheetGrid(
       if (Object.keys(combinedByVoter).length === 0) continue;
 
       result.combined = combinedByVoter;
-      result.appliedCells += parsedCombined.assignments.length;
+      combinedCells = parsedCombined.assignments.length;
       continue;
     }
 
@@ -364,6 +365,16 @@ export function parseVoteSpreadsheetGrid(
 
     result[targetSource] = byVoter;
     result.appliedCells += parsed.assignments.length;
+  }
+
+  // A combined stage's halves decide its ballots (ADR 0004): with Jury or
+  // Televote sections in the file, its Combined section is only a copy of
+  // them, so an exported file comes back with its halves.
+  if (result.combined && (result.jury || result.televote)) {
+    delete result.combined;
+    skippedSections.add('combined');
+  } else {
+    result.appliedCells += combinedCells;
   }
 
   result.unmatched = Array.from(unmatched);

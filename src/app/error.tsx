@@ -58,6 +58,7 @@ function summarizeStages(stages: EventStage[] | unknown) {
       id: stage.id,
       name: stage.name,
       votingMode: stage.votingMode,
+      combineBy: stage.combineBy,
       isOver: stage.isOver,
       isJuryVoting: stage.isJuryVoting,
       isLastStage: stage.isLastStage,

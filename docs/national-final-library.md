@@ -51,11 +51,49 @@ compressed like contest snapshots). Routes under `/lineups`:
 - **Account deletion** deletes the user's suggestions and turns their credit
   into `userId: null`.
 - **Seed** (`npm run seed:lineups`): converts files in the seed format
-  (`.scratch/seasons/seed-2026/`, drafted from English Wikipedia, CC BY-SA
+  (`.scratch/seasons/seed-2026/` and `seed-2025/`, the folder given as an
+  argument for any but 2026, drafted from English Wikipedia, CC BY-SA
   4.0, each with its source) into suggestions from the library account
   (`LINEUP_LIBRARY_USERNAME`, default `douzepoints-library`). Dry run by
   default; `--apply` writes, and refuses a non-local `MONGODB_URI` without
-  `--allow-remote`. The source and licence stay on the official lineup.
+  `--allow-remote`; `--official` makes each suggestion official at once
+  (`makeOfficial`, as the admin's button), skipping the queue. The source and
+  licence stay on the official lineup. 2025 went to production that way.
+- **Scoring in the seed** (`seed-format.ts`, `stagePointsOverride`): each
+  stage may carry `pickQualifiers: true` (decided without a show of points;
+  needs qualifier places) and `points: { scale, televoteShare }`. `scale`
+  is `eurovision` (12, 10, 8…1, the default), `ranked` (N…1, N the
+  stage's entries plus the places qualifying in, no douze) or
+  `melodifestivalen` (12, 10, 8, 6, 4, 2, 1, the app's preset of that name,
+  for juries like MGP's); Eurovision's and Melodifestivalen's values are cut to the stage's size when it is smaller (a final of 6 gets
+  12…5), with or without the field. `televoteShare` s (JURY_AND_TELEVOTE
+  only) gives k = J × s / (1 − s), J the jury ballots (the named juries, or
+  1 when the country votes in both channels), and scales up, never down:
+  the televote values by k when k > 1 (MGP 2025, 10 juries at 60% public:
+  ×15), the jury values by 1/k when k < 1 (Benidorm Fest 2026, one jury
+  ballot at 25%: jury ×3), so a small share keeps the televote's distinct
+  values. A percentage split approximated by scaling, not a weighted
+  result. A picked stage with no `scale` gets `ranked`: its hidden ballot
+  must rank every entry, or places after the last point value would go by
+  running order (Romania 2026: 67 entries, places 11–15 to a wildcard). The
+  dry run warns when a stage with one ballot sends on more places than it
+  has values. They become the stage's
+  `overrides.pointsSystem` (split, lowest first) and
+  `overrides.pickQualifiers`; the contest-wide `setup.pointsSystem` is
+  1…8, 10, 12 lowest first, as the app keeps it. Juries that aren't countries are
+  `jurors` (role names like "Greek jury", or a count `7` = "Juror 1…7",
+  never real people; the same name in several stages is one juror):
+  they become `setup.jurors` (`juror-<n>`) and the stage's first voters,
+  the country then televote only (no voter at all on a jury-only stage with
+  jurors), and J counts them with the jury countries; `juryAnnouncement:
+  "together"` becomes the stage's `overrides.juryAnnouncement`
+  (`docs/jurors.md`). Suggestions keep juror names but drop their pictures,
+  and the queue lists them (`jurorsNamedByRole`). The admin's version diff
+  counts a scoring change, or a juror added, removed or renamed, as a stage
+  change. Every 2025 and 2026 file has
+  its scoring (`.scratch/seasons/SCORING.md`: picked = a jury or panel
+  that only named who went through, or a vote outside a televised show;
+  a televised public round stays scored).
 
 ## 3. Frontend
 
@@ -83,7 +121,8 @@ compressed like contest snapshots). Routes under `/lineups`:
   is open: a year switch, then the official lineups as hearts with the
   final's name ("N entries so far" and a dot while still being announced).
   Loading, offline and errors are `queryView` + `QueryNotice`. Search covers
-  the loaded year's finals. Picking one goes through
+  every year's finals: the other years load once something is typed
+  (`useOfficialLineupsOfYearsQuery`). Picking one goes through
   `useContestField.handleYearChange` (`nf:<id>`, `NATIONAL_FINAL_PREFIX` in
   `pickerItems.ts`) to `useOpenOfficialLineup` (asking first while a show
   runs, the loader fetched on demand) and `openOfficialLineup`
@@ -135,8 +174,8 @@ compressed like contest snapshots). Routes under `/lineups`:
 - The official routes are cached for 5 minutes (`Cache-Control`), so a new
   official lineup can take that long to show for fans who just loaded the
   tab.
-- The National finals tab shows "N entries so far" (the API has no total),
-  no credit, and searches only the year on screen.
+- The National finals tab shows "N entries so far" (the API has no total)
+  and no credit.
 - Opening an official lineup doesn't remember which one it was: a fan's
   suggestion from it is matched by name, country and year instead (the
   backend treats that as an update).

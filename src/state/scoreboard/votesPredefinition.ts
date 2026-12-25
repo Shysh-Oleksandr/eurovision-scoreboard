@@ -8,6 +8,22 @@ import {
 import { CountryOdds } from '../countriesStore';
 import { PointsItem } from '../generalStore';
 
+import {
+  awardRanking,
+  combineBallot,
+  CombineBy,
+  combinedRanking,
+  DEFAULT_COMBINE_BY,
+  deriveCombined,
+  Half,
+  HALF_CHANNELS,
+  HalfChannel,
+  halvesOf,
+  isCompleteBallot,
+  isDirectCombined,
+  isVoterInHalf,
+  RestDrawer,
+} from './combinedBallot';
 import { ResolvedDiaspora } from './diaspora';
 import { StageVotes, Vote } from './types';
 import { isVoterInChannel } from './voterChannels';
@@ -199,145 +215,6 @@ const generateVotesForSource = (
     .map((pointsItem, index) => toVote(ranking[index], pointsItem));
 };
 
-const generateCombinedVotes = (
-  votingCountry: BaseCountry,
-  stageCountries: (Country | BaseCountry)[],
-  thetaJury: ThetaByCode,
-  thetaTele: ThetaByCode,
-  pointsSystem: PointsItem[],
-  juryOffset?: Offset,
-  televoteOffset?: Offset,
-): Vote[] => {
-  const candidates = candidatesFor(votingCountry, stageCountries);
-
-  if (candidates.length === 0) {
-    return [];
-  }
-
-  const juryRanking = rankByTheta(candidates, thetaJury, juryOffset);
-  const televoteRanking = rankByTheta(candidates, thetaTele, televoteOffset);
-
-  const juryPos: Record<string, number> = {};
-  const televotePos: Record<string, number> = {};
-
-  juryRanking.forEach((code, index) => {
-    juryPos[code] = index;
-  });
-  televoteRanking.forEach((code, index) => {
-    televotePos[code] = index;
-  });
-
-  const combinedRanking = [...candidates].sort((a, b) => {
-    const combinedA = juryPos[a] + televotePos[a];
-    const combinedB = juryPos[b] + televotePos[b];
-
-    if (combinedA !== combinedB) {
-      return combinedA - combinedB;
-    }
-
-    // Tiebreak by the stronger televote position (matches prior behaviour).
-    return televotePos[a] - televotePos[b];
-  });
-
-  const sortedPoints = sortedPointsDesc(pointsSystem);
-  const numPointsToAward = Math.min(
-    sortedPoints.length,
-    combinedRanking.length,
-  );
-
-  return sortedPoints
-    .slice(0, numPointsToAward)
-    .map((pointsItem, index) => toVote(combinedRanking[index], pointsItem));
-};
-
-function rankPositionsFromBallot(
-  candidates: string[],
-  ballot: Vote[],
-): Record<string, number> {
-  const pointsByCode = new Map<string, number>();
-
-  ballot.forEach((vote) => pointsByCode.set(vote.countryCode, vote.points));
-
-  const sorted = [...candidates].sort((a, b) => {
-    const pointsA = pointsByCode.get(a) ?? 0;
-    const pointsB = pointsByCode.get(b) ?? 0;
-
-    if (pointsA !== pointsB) return pointsB - pointsA;
-
-    return a.localeCompare(b);
-  });
-
-  const positions: Record<string, number> = {};
-
-  sorted.forEach((code, index) => {
-    positions[code] = index;
-  });
-
-  return positions;
-}
-
-function buildCombinedBallotForVoter(
-  votingCountry: BaseCountry,
-  stageCountries: (Country | BaseCountry)[],
-  juryBallot: Vote[],
-  televoteBallot: Vote[],
-  pointsSystem: PointsItem[],
-): Vote[] {
-  const candidates = candidatesFor(votingCountry, stageCountries);
-
-  if (candidates.length === 0) return [];
-
-  const juryPos = rankPositionsFromBallot(candidates, juryBallot);
-  const televotePos = rankPositionsFromBallot(candidates, televoteBallot);
-
-  const combinedRanking = [...candidates].sort((a, b) => {
-    const combinedA = juryPos[a] + televotePos[a];
-    const combinedB = juryPos[b] + televotePos[b];
-
-    if (combinedA !== combinedB) return combinedA - combinedB;
-
-    return televotePos[a] - televotePos[b];
-  });
-
-  const sortedPoints = sortedPointsDesc(pointsSystem);
-  const numPointsToAward = Math.min(
-    sortedPoints.length,
-    combinedRanking.length,
-  );
-
-  return sortedPoints
-    .slice(0, numPointsToAward)
-    .map((pointsItem, index) => toVote(combinedRanking[index], pointsItem));
-}
-
-/** Rebuild combined ballots from imported jury/televote matrices (Combined voting). */
-export const buildCombinedBallotsFromJuryTelevote = (
-  stageCountries: (Country | BaseCountry)[],
-  votingCountries: VotingCountry[],
-  juryByVoter: Record<string, Vote[]>,
-  televoteByVoter: Record<string, Vote[]>,
-  pointsSystem: PointsItem[],
-  voterChannels?: VoterChannels,
-): Record<string, Vote[]> => {
-  const combined: Record<string, Vote[]> = {};
-
-  for (const votingCountry of votingCountries) {
-    if (!isVoterInChannel(votingCountry.code, 'combined', voterChannels)) {
-      continue;
-    }
-
-    combined[votingCountry.code] = buildCombinedBallotForVoter(
-      votingCountry,
-      stageCountries,
-      juryByVoter[votingCountry.code] ?? [],
-      televoteByVoter[votingCountry.code] ?? [],
-      pointsSystem,
-    );
-  }
-
-  return combined;
-};
-
 /**
  * The usable part of a hand-made ballot: slots of this points system, each
  * once, to other stage countries, one slot per recipient unless several per
@@ -370,19 +247,6 @@ const sanitizeBallot = (
 
     return true;
   });
-};
-
-const isCompleteBallot = (
-  ballot: readonly Vote[],
-  pointsSystem: readonly PointsItem[],
-) => {
-  const ids = ballot.map((vote) => vote.pointsId);
-
-  return (
-    ids.length === pointsSystem.length &&
-    new Set(ids).size === ids.length &&
-    pointsSystem.every((item) => ids.includes(item.id))
-  );
 };
 
 /**
@@ -450,15 +314,14 @@ const completeBallot = (
 
 export type CompleteStageVotesArgs = {
   votes: Partial<StageVotes> | null | undefined;
-  /** The channels to complete; channels the voting mode doesn't use are skipped. */
-  channels: readonly ('jury' | 'televote')[];
+  /**
+   * The channels to complete; channels the voting mode doesn't use are
+   * skipped. On a combined stage, `combined` means both halves (or, when its
+   * ballots were made directly, the combined ballots themselves).
+   */
+  channels: readonly ('jury' | 'televote' | 'combined')[];
   /** Only these voters (default: every voter of each channel). */
   voterCodes?: readonly string[];
-  /**
-   * Combined voting: also rebuild each incomplete combined ballot from the
-   * voter's jury and televote ballots.
-   */
-  completeCombined?: boolean;
   stageCountries: (Country | BaseCountry)[];
   votingCountries: VotingCountry[];
   votingMode: StageVotingMode;
@@ -470,6 +333,212 @@ export type CompleteStageVotesArgs = {
   allowMultiplePointsToSameEntry?: boolean;
   diaspora?: ResolvedDiaspora | null;
   voterChannels?: VoterChannels;
+  /** Combined stages: how the halves are joined. */
+  combineBy?: CombineBy;
+};
+
+type RestDrawerArgs = {
+  stageCountries: (Country | BaseCountry)[];
+  countryOdds: CountryOdds;
+  randomnessLevel: number;
+  pointsSpread: number;
+  diaspora?: ResolvedDiaspora | null;
+};
+
+/**
+ * Draws the order of the songs a combined stage's half gave no points to, as
+ * the engine would rank them (one luck shock per half, shared by the voters).
+ */
+export const createRestDrawer = ({
+  stageCountries,
+  countryOdds,
+  randomnessLevel,
+  pointsSpread,
+  diaspora,
+}: RestDrawerArgs): RestDrawer => {
+  const { betaJury, betaTele, luckMag } = deriveEngineParams(
+    randomnessLevel,
+    pointsSpread,
+  );
+  const betaTeleEffective = betaTele + (diaspora?.betaTeleBoost ?? 0);
+  const juryScale = diaspora?.juryScale ?? 0;
+  const theta: Partial<Record<HalfChannel, ThetaByCode>> = {};
+
+  return (voterCode, half, unpointed) => {
+    theta[half] ??= buildTheta(
+      stageCountries,
+      countryOdds,
+      half === 'jury' ? 'juryOdds' : 'televoteOdds',
+      half === 'jury' ? betaJury : betaTeleEffective,
+      luckMag,
+    );
+
+    return rankByTheta(
+      unpointed,
+      theta[half]!,
+      makeAffinityOffset(diaspora, voterCode, half === 'jury' ? juryScale : 1),
+    );
+  };
+};
+
+/**
+ * Fill the rest on a combined stage. From halves: the halves' missing points
+ * come from the engine, then every combined ballot is worked out again. Made
+ * directly: the combined ballots' missing points follow a fresh pair of
+ * halves, and no halves are kept.
+ */
+const completeCombinedStageVotes = ({
+  votes,
+  channels,
+  voterCodes,
+  stageCountries,
+  votingCountries,
+  countryOdds,
+  randomnessLevel,
+  pointsSpread,
+  juryPointsSystem,
+  televotePointsSystem,
+  diaspora,
+  voterChannels,
+  combineBy = DEFAULT_COMBINE_BY,
+}: CompleteStageVotesArgs): Partial<StageVotes> => {
+  const { betaJury, betaTele, luckMag } = deriveEngineParams(
+    randomnessLevel,
+    pointsSpread,
+  );
+  const betaTeleEffective = betaTele + (diaspora?.betaTeleBoost ?? 0);
+  const juryScale = diaspora?.juryScale ?? 0;
+  const stageCodes = stageCountries.map((country) => country.code);
+  const stageCodeSet = new Set(stageCodes);
+  const onlyVoters = voterCodes ? new Set(voterCodes) : null;
+  const halfPointsSystem = (half: HalfChannel) =>
+    half === 'jury' ? juryPointsSystem : televotePointsSystem;
+  const thetaFor = (half: HalfChannel) =>
+    buildTheta(
+      stageCountries,
+      countryOdds,
+      half === 'jury' ? 'juryOdds' : 'televoteOdds',
+      half === 'jury' ? betaJury : betaTeleEffective,
+      luckMag,
+    );
+  const offsetFor = (voterCode: string, half: HalfChannel) =>
+    makeAffinityOffset(diaspora, voterCode, half === 'jury' ? juryScale : 1);
+
+  if (isDirectCombined(votes)) {
+    if (!channels.includes('combined')) return { ...(votes ?? {}) };
+
+    const theta = { jury: thetaFor('jury'), televote: thetaFor('televote') };
+    const combined: Record<string, Vote[]> = { ...(votes?.combined ?? {}) };
+
+    votingCountries.forEach((votingCountry) => {
+      const { code } = votingCountry;
+
+      if (onlyVoters && !onlyVoters.has(code)) return;
+      if (!isVoterInChannel(code, 'combined', voterChannels)) return;
+      if (isCompleteBallot(combined[code], juryPointsSystem)) return;
+
+      const kept = sanitizeBallot(
+        combined[code] ?? [],
+        code,
+        stageCodeSet,
+        juryPointsSystem,
+        false,
+      );
+      const candidates = candidatesFor(votingCountry, stageCountries);
+      const given: Partial<Record<HalfChannel, Half>> = {};
+
+      halvesOf(code, voterChannels).forEach((half) => {
+        const ranking = rankByTheta(
+          candidates,
+          theta[half],
+          offsetFor(code, half),
+        );
+
+        given[half] = {
+          ballot: awardRanking(ranking, halfPointsSystem(half)),
+          rest: [],
+        };
+        given[half]!.rest = ranking.slice(given[half]!.ballot.length);
+      });
+
+      const taken = new Set(kept.map((vote) => vote.countryCode));
+      const usedIds = new Set(kept.map((vote) => vote.pointsId));
+      const free = combinedRanking({
+        combineBy,
+        jury: given.jury,
+        televote: given.televote,
+        candidates,
+      }).filter((entry) => !taken.has(entry));
+      const missing = sortedPointsDesc(juryPointsSystem).filter(
+        (item) => !usedIds.has(item.id),
+      );
+
+      combined[code] = [
+        ...kept,
+        ...missing
+          .slice(0, free.length)
+          .map((item, index) => toVote(free[index], item)),
+      ];
+    });
+
+    return { ...(votes ?? {}), combined };
+  }
+
+  const halvesToFill = HALF_CHANNELS.filter(
+    (half) => channels.includes(half) || channels.includes('combined'),
+  );
+  const next: Partial<StageVotes> = { ...(votes ?? {}) };
+
+  halvesToFill.forEach((half) => {
+    const pointsSystem = halfPointsSystem(half);
+    // One luck shock per half and call, shared by every voter filled.
+    const theta = thetaFor(half);
+    const byVoter: Record<string, Vote[]> = { ...(next[half] ?? {}) };
+
+    votingCountries.forEach((votingCountry) => {
+      const { code } = votingCountry;
+
+      if (onlyVoters && !onlyVoters.has(code)) return;
+      if (!isVoterInHalf(code, half, voterChannels)) return;
+      if (isCompleteBallot(byVoter[code], pointsSystem)) return;
+
+      byVoter[code] = completeBallot(
+        sanitizeBallot(
+          byVoter[code] ?? [],
+          code,
+          stageCodeSet,
+          pointsSystem,
+          false,
+        ),
+        votingCountry,
+        stageCountries,
+        theta,
+        pointsSystem,
+        false,
+        offsetFor(code, half),
+      );
+    });
+
+    next[half] = byVoter;
+  });
+
+  return deriveCombined({
+    votes: next,
+    stageCodes,
+    votingCountries,
+    voterChannels,
+    combineBy,
+    pointsSystem: juryPointsSystem,
+    halfPointsSystem,
+    drawRest: createRestDrawer({
+      stageCountries,
+      countryOdds,
+      randomnessLevel,
+      pointsSpread,
+      diaspora,
+    }),
+    voterCodes,
+  });
 };
 
 /**
@@ -477,25 +546,32 @@ export type CompleteStageVotesArgs = {
  * slots from the random engine, while every point already given stays where
  * it is. Complete ballots are untouched; anything a ballot holds that can't
  * be saved (a slot twice, a self-vote) is dropped first. Other channels are
- * returned as they were.
+ * returned as they were. On a combined stage the combined ballots are then
+ * worked out from the halves (`completeCombinedStageVotes`).
  */
-export const completeStageVotes = ({
-  votes,
-  channels,
-  voterCodes,
-  completeCombined = false,
-  stageCountries,
-  votingCountries,
-  votingMode,
-  countryOdds,
-  randomnessLevel,
-  pointsSpread,
-  juryPointsSystem,
-  televotePointsSystem,
-  allowMultiplePointsToSameEntry = false,
-  diaspora,
-  voterChannels,
-}: CompleteStageVotesArgs): Partial<StageVotes> => {
+export const completeStageVotes = (
+  args: CompleteStageVotesArgs,
+): Partial<StageVotes> => {
+  if (args.votingMode === StageVotingMode.COMBINED) {
+    return completeCombinedStageVotes(args);
+  }
+
+  const {
+    votes,
+    channels,
+    voterCodes,
+    stageCountries,
+    votingCountries,
+    votingMode,
+    countryOdds,
+    randomnessLevel,
+    pointsSpread,
+    juryPointsSystem,
+    televotePointsSystem,
+    allowMultiplePointsToSameEntry = false,
+    diaspora,
+    voterChannels,
+  } = args;
   const { betaJury, betaTele, luckMag } = deriveEngineParams(
     randomnessLevel,
     pointsSpread,
@@ -507,16 +583,15 @@ export const completeStageVotes = ({
 
   const usesJury =
     votingMode === StageVotingMode.JURY_AND_TELEVOTE ||
-    votingMode === StageVotingMode.JURY_ONLY ||
-    votingMode === StageVotingMode.COMBINED;
+    votingMode === StageVotingMode.JURY_ONLY;
   const usesTelevote =
     votingMode === StageVotingMode.JURY_AND_TELEVOTE ||
-    votingMode === StageVotingMode.TELEVOTE_ONLY ||
-    votingMode === StageVotingMode.COMBINED;
+    votingMode === StageVotingMode.TELEVOTE_ONLY;
 
   const next: Partial<StageVotes> = { ...(votes ?? {}) };
 
   channels.forEach((channel) => {
+    if (channel === 'combined') return;
     if (channel === 'jury' ? !usesJury : !usesTelevote) return;
 
     const pointsSystem =
@@ -565,33 +640,69 @@ export const completeStageVotes = ({
     next[channel] = byVoter;
   });
 
-  if (completeCombined && votingMode === StageVotingMode.COMBINED) {
-    const combined: Record<string, Vote[]> = { ...(next.combined ?? {}) };
+  return next;
+};
 
-    votingCountries.forEach((votingCountry) => {
-      if (onlyVoters && !onlyVoters.has(votingCountry.code)) return;
-      if (!isVoterInChannel(votingCountry.code, 'combined', voterChannels)) {
-        return;
-      }
-      if (
-        isCompleteBallot(combined[votingCountry.code] ?? [], juryPointsSystem)
-      ) {
-        return;
-      }
+/**
+ * A combined stage's votes, from halves (ADR 0004): each voter's jury and
+ * televote rankings are drawn once; the top of each is its half's ballot, the
+ * rest is kept, and the combined ballot is worked out from the two. Several
+ * points to one entry don't apply on combined stages.
+ */
+const drawCombinedStageVotes = (
+  stageCountries: (Country | BaseCountry)[],
+  votingCountries: VotingCountry[],
+  theta: Record<HalfChannel, ThetaByCode>,
+  pointsSystems: Record<HalfChannel, PointsItem[]>,
+  combineBy: CombineBy,
+  diaspora: ResolvedDiaspora | null | undefined,
+  voterChannels: VoterChannels | undefined,
+): Partial<StageVotes> => {
+  const juryScale = diaspora?.juryScale ?? 0;
+  const votes = {
+    jury: {} as Record<string, Vote[]>,
+    televote: {} as Record<string, Vote[]>,
+    combined: {} as Record<string, Vote[]>,
+    rankingRest: {
+      jury: {} as Record<string, string[]>,
+      televote: {} as Record<string, string[]>,
+    },
+    fromHalves: true as const,
+  };
 
-      combined[votingCountry.code] = buildCombinedBallotForVoter(
-        votingCountry,
-        stageCountries,
-        next.jury?.[votingCountry.code] ?? [],
-        next.televote?.[votingCountry.code] ?? [],
-        juryPointsSystem,
+  for (const votingCountry of votingCountries) {
+    const { code } = votingCountry;
+    const halves = halvesOf(code, voterChannels);
+    const candidates = candidatesFor(votingCountry, stageCountries);
+
+    if (halves.length === 0 || candidates.length === 0) continue;
+
+    const given: Partial<Record<HalfChannel, Half>> = {};
+
+    for (const half of halves) {
+      const ranking = rankByTheta(
+        candidates,
+        theta[half],
+        makeAffinityOffset(diaspora, code, half === 'jury' ? juryScale : 1),
       );
-    });
+      const ballot = awardRanking(ranking, pointsSystems[half]);
+      const rest = ranking.slice(ballot.length);
 
-    next.combined = combined;
+      votes[half][code] = ballot;
+      votes.rankingRest[half][code] = rest;
+      given[half] = { ballot, rest };
+    }
+
+    votes.combined[code] = combineBallot({
+      combineBy,
+      jury: given.jury,
+      televote: given.televote,
+      candidates,
+      pointsSystem: pointsSystems.jury,
+    });
   }
 
-  return next;
+  return votes;
 };
 
 export const predefineStageVotes = (
@@ -606,6 +717,7 @@ export const predefineStageVotes = (
   allowMultiplePointsToSameEntry = false,
   diaspora?: ResolvedDiaspora | null,
   voterChannels?: VoterChannels,
+  combineBy: CombineBy = DEFAULT_COMBINE_BY,
 ): Partial<StageVotes> => {
   const { betaJury, betaTele, luckMag } = deriveEngineParams(
     randomnessLevel,
@@ -623,8 +735,6 @@ export const predefineStageVotes = (
     votingMode === StageVotingMode.JURY_ONLY ||
     votingMode === StageVotingMode.COMBINED;
 
-  const shouldGenerateCombined = votingMode === StageVotingMode.COMBINED;
-
   const shouldGenerateTelevote =
     votingMode === StageVotingMode.JURY_AND_TELEVOTE ||
     votingMode === StageVotingMode.COMBINED ||
@@ -632,20 +742,30 @@ export const predefineStageVotes = (
 
   // Build each channel's quality vector ONCE (luck shock baked in) and reuse it
   // for every voter, so a country's luck is consistent across the contest.
-  const thetaJury =
-    shouldGenerateJury || shouldGenerateCombined
-      ? buildTheta(stageCountries, countryOdds, 'juryOdds', betaJury, luckMag)
-      : {};
-  const thetaTele =
-    shouldGenerateTelevote || shouldGenerateCombined
-      ? buildTheta(
-          stageCountries,
-          countryOdds,
-          'televoteOdds',
-          betaTeleEffective,
-          luckMag,
-        )
-      : {};
+  const thetaJury = shouldGenerateJury
+    ? buildTheta(stageCountries, countryOdds, 'juryOdds', betaJury, luckMag)
+    : {};
+  const thetaTele = shouldGenerateTelevote
+    ? buildTheta(
+        stageCountries,
+        countryOdds,
+        'televoteOdds',
+        betaTeleEffective,
+        luckMag,
+      )
+    : {};
+
+  if (votingMode === StageVotingMode.COMBINED) {
+    return drawCombinedStageVotes(
+      stageCountries,
+      votingCountries,
+      { jury: thetaJury, televote: thetaTele },
+      { jury: juryPointsSystem, televote: televotePointsSystem },
+      combineBy,
+      diaspora,
+      voterChannels,
+    );
+  }
 
   const stageVotes: Partial<StageVotes> = {};
 
@@ -663,25 +783,6 @@ export const predefineStageVotes = (
         juryPointsSystem,
         allowMultiplePointsToSameEntry,
         makeAffinityOffset(diaspora, votingCountry.code, juryScale),
-      );
-    }
-  }
-
-  if (shouldGenerateCombined) {
-    stageVotes.combined = {};
-    for (const votingCountry of votingCountries) {
-      if (!isVoterInChannel(votingCountry.code, 'combined', voterChannels)) {
-        continue;
-      }
-
-      stageVotes.combined[votingCountry.code] = generateCombinedVotes(
-        votingCountry,
-        stageCountries,
-        thetaJury,
-        thetaTele,
-        juryPointsSystem,
-        makeAffinityOffset(diaspora, votingCountry.code, juryScale),
-        makeAffinityOffset(diaspora, votingCountry.code, 1),
       );
     }
   }

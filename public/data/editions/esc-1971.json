@@ -1,0 +1,78 @@
+{
+  "series": "esc",
+  "year": 1971,
+  "host": "IE",
+  "city": "Dublin",
+  "arena": "Gaiety Theatre",
+  "date": "1971-04-03",
+  "entries": [
+    {"id":"1971-AT","code":"AT","artist":"Marianne Mendt","song":"Musik","languages":["bar"],"video":"WeO5piPgTes"},
+    {"id":"1971-BE","code":"BE","artist":"Lily Castel & Jacques Raymond","song":"Goeie morgen, morgen","languages":["nl"],"video":"60AdDd23NSI"},
+    {"id":"1971-CH","code":"CH","artist":"Peter, Sue and Marc","song":"Les illusions de nos vingt ans","languages":["fr"],"video":"Egwke_ENofQ"},
+    {"id":"1971-DE","code":"DE","artist":"Katja Ebstein","song":"Diese Welt","languages":["de"],"video":"OPSo98zF12w"},
+    {"id":"1971-ES","code":"ES","artist":"Karina","song":"En un mundo nuevo","languages":["es"],"video":"V_os2IZ7tUI"},
+    {"id":"1971-FI","code":"FI","artist":"Markku Aro and Koivisto Sisters","song":"Tie uuteen päivään","languages":["fi"],"video":"V_11CcVeSH0"},
+    {"id":"1971-FR","code":"FR","artist":"Serge Lama","song":"Un jardin sur la terre","languages":["fr"],"video":"RVI4hgFBfhw"},
+    {"id":"1971-GB","code":"GB","artist":"Clodagh Rodgers","song":"Jack in the Box","languages":["en"],"video":"7IadDY3-sOM"},
+    {"id":"1971-IE","code":"IE","artist":"Angela Farrell","song":"One Day Love","languages":["en"],"video":"9z2gCmhpdzM"},
+    {"id":"1971-IT","code":"IT","artist":"Massimo Ranieri","song":"L'amore è un attimo","languages":["it"],"video":"yNCjU7y-yxc"},
+    {"id":"1971-LU","code":"LU","artist":"Monique Melsen","song":"Pomme, pomme, pomme","languages":["fr"],"video":"N2tcS2b8_tc"},
+    {"id":"1971-MC","code":"MC","artist":"Séverine","song":"Un banc, un arbre, une rue","languages":["fr"],"video":"qjFe6NJ6-CA"},
+    {"id":"1971-MT","code":"MT","artist":"Joe Grech","song":"Marija l-Maltija","languages":["mt"],"video":"Ve-Cy4kIZrQ"},
+    {"id":"1971-NL","code":"NL","artist":"Saskia & Serge","song":"Tijd","languages":["nl"],"video":"I2jYbjgZypA"},
+    {"id":"1971-NO","code":"NO","artist":"Hanne Krogh","song":"Lykken er...","languages":["no"],"video":"EkPyjhT2Yy4"},
+    {"id":"1971-PT","code":"PT","artist":"Tonicha","song":"Menina do alto da serra","languages":["pt"],"video":"QTM0_jdI9NI"},
+    {"id":"1971-SE","code":"SE","artist":"Family Four","song":"Vita vidder","languages":["sv"],"video":"Mq10KQ77dnY"},
+    {"id":"1971-YU","code":"YU","artist":"Krunoslav Slabinac","song":"Tvoj dječak je tužan","languages":["hr"],"video":"AM6aUeSRHO4"}
+  ],
+  "rounds": [
+    {
+      "stage": "GF",
+      "date": "1971-04-03",
+      "channels": [],
+      "disqualified": [],
+      "results": [
+        {"id":"1971-AT","running":1,"place":16,"points":66},
+        {"id":"1971-MT","running":2,"place":18,"points":52},
+        {"id":"1971-MC","running":3,"place":1,"points":128},
+        {"id":"1971-CH","running":4,"place":12,"points":78},
+        {"id":"1971-DE","running":5,"place":3,"points":100},
+        {"id":"1971-ES","running":6,"place":2,"points":116},
+        {"id":"1971-FR","running":7,"place":10,"points":82},
+        {"id":"1971-LU","running":8,"place":13,"points":70},
+        {"id":"1971-GB","running":9,"place":4,"points":98},
+        {"id":"1971-BE","running":10,"place":14,"points":68},
+        {"id":"1971-IT","running":11,"place":5,"points":91},
+        {"id":"1971-SE","running":12,"place":6,"points":85},
+        {"id":"1971-IE","running":13,"place":11,"points":79},
+        {"id":"1971-NL","running":14,"place":6,"points":85},
+        {"id":"1971-PT","running":15,"place":9,"points":83},
+        {"id":"1971-YU","running":16,"place":14,"points":68},
+        {"id":"1971-FI","running":17,"place":8,"points":84},
+        {"id":"1971-NO","running":18,"place":17,"points":65}
+      ],
+      "ballots": {
+        "total": {
+          "AT": {"IE":7,"SE":7,"DE":6,"NL":6,"YU":6,"CH":5,"ES":4,"FI":4,"GB":4,"IT":4,"MC":4,"MT":4,"PT":4,"BE":3,"FR":3,"NO":3,"LU":2},
+          "BE": {"FI":10,"MC":10,"GB":8,"DE":7,"NO":6,"SE":6,"ES":4,"MT":4,"PT":4,"AT":3,"CH":3,"FR":3,"IE":3,"LU":3,"IT":2,"NL":2,"YU":2},
+          "CH": {"MC":10,"SE":9,"FR":8,"IT":8,"DE":6,"GB":6,"ES":5,"NL":5,"BE":4,"FI":4,"NO":4,"IE":3,"LU":3,"AT":2,"MT":2,"PT":2,"YU":2},
+          "DE": {"MC":10,"AT":7,"ES":7,"YU":7,"CH":6,"IT":6,"FR":5,"GB":5,"PT":5,"FI":4,"IE":4,"NL":4,"SE":4,"MT":3,"BE":2,"LU":2,"NO":2},
+          "ES": {"PT":10,"DE":8,"IT":6,"YU":6,"FR":5,"IE":5,"MT":5,"NL":5,"LU":4,"FI":3,"AT":2,"BE":2,"CH":2,"GB":2,"MC":2,"NO":2,"SE":2},
+          "FI": {"ES":9,"MC":7,"BE":6,"GB":6,"NL":6,"DE":5,"LU":5,"PT":5,"CH":4,"IE":4,"SE":4,"AT":3,"FR":3,"MT":3,"NO":3,"YU":3,"IT":2},
+          "FR": {"ES":10,"IT":9,"DE":8,"GB":8,"MC":8,"PT":8,"IE":7,"NL":7,"CH":6,"YU":6,"BE":5,"LU":5,"NO":5,"SE":5,"FI":4,"AT":3,"MT":3},
+          "GB": {"FI":10,"MC":8,"ES":7,"NO":7,"BE":6,"CH":6,"DE":6,"IE":6,"IT":6,"LU":6,"PT":6,"FR":5,"NL":5,"SE":5,"AT":3,"MT":3,"YU":3},
+          "IE": {"ES":9,"MC":9,"GB":7,"NO":7,"AT":6,"FI":6,"FR":6,"IT":6,"CH":5,"DE":5,"LU":5,"NL":5,"YU":5,"BE":4,"MT":4,"PT":3,"SE":3},
+          "IT": {"CH":7,"AT":6,"DE":6,"IE":6,"SE":6,"ES":5,"YU":5,"FR":4,"MC":4,"MT":4,"PT":4,"BE":3,"GB":3,"LU":3,"FI":2,"NL":2,"NO":2},
+          "LU": {"PT":5,"ES":4,"GB":4,"MC":4,"AT":2,"BE":2,"CH":2,"DE":2,"FI":2,"FR":2,"IE":2,"IT":2,"MT":2,"NL":2,"NO":2,"SE":2,"YU":2},
+          "MC": {"ES":10,"IT":9,"FR":8,"GB":8,"DE":7,"IE":6,"LU":6,"NL":6,"NO":6,"PT":6,"AT":5,"BE":5,"CH":4,"FI":4,"SE":4,"YU":4,"MT":2},
+          "MT": {"ES":8,"GB":8,"LU":7,"IE":6,"IT":6,"CH":5,"DE":5,"MC":5,"FI":4,"SE":4,"AT":3,"NO":3,"PT":3,"BE":2,"FR":2,"NL":2,"YU":2},
+          "NL": {"FR":9,"MC":9,"SE":9,"BE":6,"ES":6,"CH":5,"DE":5,"GB":5,"IE":5,"MT":5,"PT":5,"YU":4,"AT":3,"FI":3,"LU":3,"IT":2,"NO":2},
+          "NO": {"MC":10,"ES":8,"NL":8,"FI":6,"GB":6,"SE":6,"AT":5,"FR":5,"IT":5,"PT":5,"YU":5,"BE":4,"CH":4,"DE":4,"IE":4,"LU":4,"MT":2},
+          "PT": {"NL":9,"FI":8,"MC":8,"DE":7,"ES":7,"GB":7,"BE":6,"CH":6,"LU":6,"AT":5,"FR":5,"NO":5,"IE":4,"YU":4,"IT":3,"SE":3,"MT":2},
+          "SE": {"MC":10,"IT":7,"DE":6,"ES":6,"NL":6,"BE":5,"GB":5,"AT":4,"CH":4,"FI":4,"FR":4,"IE":2,"LU":2,"MT":2,"NO":2,"PT":2,"YU":2},
+          "YU": {"MC":10,"IT":8,"DE":7,"ES":7,"FI":6,"GB":6,"PT":6,"SE":6,"FR":5,"IE":5,"NL":5,"AT":4,"CH":4,"LU":4,"NO":4,"BE":3,"MT":2}
+        }
+      }
+    }
+  ]
+}
