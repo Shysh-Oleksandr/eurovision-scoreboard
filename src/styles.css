@@ -4425,16 +4425,20 @@ html .dp-toast-out {
   }
 
   /* Without the flag, the text starts at the card's edge. */
-  .dp-yy-hub-grid.is-plain:not([data-fit-measuring]) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'text actions';
+  .dp-yy-hub-grid.is-plain {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'text actions close';
   }
 
-  .dp-yy-hub-grid.is-plain[data-layout='stack']:not([data-fit-measuring]) {
-    grid-template-columns: minmax(0, 1fr);
+  .dp-yy-hub-grid.is-plain[data-layout='stack'] {
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'text'
-      'actions';
+      'text close'
+      'actions actions';
+  }
+
+  .dp-yy-hub-grid.is-plain[data-fit-measuring] {
+    grid-template-columns: repeat(3, max-content);
   }
 
   /* The hub card's picture: the champion's flag once the recap is known. */

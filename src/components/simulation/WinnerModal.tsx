@@ -347,6 +347,7 @@ const WinnerModal = () => {
           style={{
             fontSize: '26px',
             fontWeight: 700,
+            textWrap: 'balance',
             color: '#fff',
             marginBottom: '10px',
             letterSpacing: '-0.3px',
@@ -362,6 +363,7 @@ const WinnerModal = () => {
           style={{
             fontSize: '18px',
             fontWeight: 500,
+            textWrap: 'balance',
             color: 'rgba(255,255,255,0.82)',
             marginBottom: winnerSong ? '6px' : '28px',
             lineHeight: 1.5,

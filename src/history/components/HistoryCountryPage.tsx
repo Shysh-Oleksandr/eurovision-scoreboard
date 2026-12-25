@@ -413,7 +413,7 @@ const YearStrip: React.FC<{ stats: CountryStats }> = ({ stats }) => {
             {decades.map((decade) => (
               <div
                 key={decade}
-                className="grid h-9 grid-cols-[42px_repeat(10,minmax(0,1fr))] items-center gap-[3px]"
+                className="grid h-9 grid-cols-[48px_repeat(10,minmax(0,1fr))] items-center gap-[3px]"
               >
                 <span
                   className="text-[11.5px] font-bold text-white/55"

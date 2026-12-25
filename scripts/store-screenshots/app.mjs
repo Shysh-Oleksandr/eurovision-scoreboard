@@ -775,7 +775,7 @@ const triviaSession = async (session) => {
     .locator('ol button[aria-pressed="true"]')
     .first()
     .evaluate((row) => {
-      row.style.scrollMarginBottom = '12px';
+      row.style.scrollMarginBottom = '4px';
       row.scrollIntoView({ block: 'nearest' });
     });
   await page.waitForTimeout(500);

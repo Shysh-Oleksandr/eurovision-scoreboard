@@ -169,10 +169,20 @@ const page = ({ device, board, lead, label, points, shot, lang }) => {
 /** Shrinks the lead and the row label until each fits on one line. */
 const fitText = () => {
   const fit = (el, minRatio) => {
-    const start = parseFloat(getComputedStyle(el).fontSize);
+    const style = getComputedStyle(el);
+    const start = parseFloat(style.fontSize);
+    const padding =
+      parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const text = document.createRange();
     let size = start;
 
-    while (el.scrollWidth > el.clientWidth + 0.5 && size > start * minRatio) {
+    // The text's own width: scrollWidth leaves out the right padding, so long
+    // labels would run up to the row's end.
+    text.selectNodeContents(el);
+    const overflows = () =>
+      text.getBoundingClientRect().width > el.clientWidth - padding + 0.5;
+
+    while (overflows() && size > start * minRatio) {
       size -= 0.5;
       el.style.fontSize = `${size}px`;
     }

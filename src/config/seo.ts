@@ -11,7 +11,7 @@ export const SITE_NAME = 'DouzePoints';
  * image needs a new file name: Facebook, X and LinkedIn cache it by URL.
  */
 export const OG_IMAGE_URL =
-  'https://cdn.douzepoints.app/general/og-image-2026-v2.jpg';
+  'https://cdn.douzepoints.app/general/og-image-2026-v3.jpg';
 
 /**
  * Metadata for a website page other than the home page. Without it a page
