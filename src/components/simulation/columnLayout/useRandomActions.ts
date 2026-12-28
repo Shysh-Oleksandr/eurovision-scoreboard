@@ -6,6 +6,10 @@ import { useShallow } from 'zustand/shallow';
 import { useSimViewStore } from './simViewStore';
 import { VoterInfo } from './useVoterInfo';
 
+import {
+  giveWholeVoteListFirst,
+  skipLowerPointsList,
+} from '@/lowerPoints/store';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
@@ -29,8 +33,8 @@ export interface RandomAction {
 export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
   const t = useTranslations('simulation.view');
 
-  const useGroupedJuryPoints = useGeneralStore(
-    (state) => state.settings.useGroupedJuryPoints,
+  const juryPointsReveal = useGeneralStore(
+    (state) => state.settings.juryPointsReveal,
   );
   const {
     finishJuryVotingRandomly,
@@ -77,7 +81,8 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
           label: t('pointsCount', { count: voter.points }),
           run: () => {
             setQuickRandom('next');
-            givePredefinedJuryPoint();
+            // With the list of lower points up, Random only closes it.
+            if (!skipLowerPointsList()) givePredefinedJuryPoint();
           },
         },
         {
@@ -87,7 +92,10 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
           run: () => {
             setQuickRandom('voter');
 
-            if (useGroupedJuryPoints) givePredefinedJuryPointsGrouped();
+            if (skipLowerPointsList()) return;
+            if (juryPointsReveal === 'list') giveWholeVoteListFirst();
+            else if (juryPointsReveal === 'grouped')
+              givePredefinedJuryPointsGrouped();
             else giveRandomJuryPoints();
           },
         },
@@ -121,7 +129,7 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
     finishJuryVotingRandomly,
     setQuickRandom,
     givePredefinedJuryPoint,
-    useGroupedJuryPoints,
+    juryPointsReveal,
     givePredefinedJuryPointsGrouped,
     giveRandomJuryPoints,
     givePredefinedTelevotePoints,

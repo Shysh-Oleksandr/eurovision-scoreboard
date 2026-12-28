@@ -48,7 +48,7 @@ replay of every step and every spokesperson equals the matrix column sums.
 ## State
 
 ```ts
-juryScaleReveal: { stageId, phase: 'scale' | 'douze' | 'done', stepIndex } | null
+juryScaleReveal: { stageId, phase: 'scale' | 'douze' | 'awaitingFinish' | 'done', stepIndex, given?, byHand? } | null
 juryScaleRevealAwardsHidden: boolean            // transient
 juryScaleRevealHideTimerId: NodeJS.Timeout | null // transient
 ```
@@ -95,18 +95,29 @@ Fixed on both levels, and both are worth keeping:
 
 ## Files
 
+The column layout (the default) draws it from `columnLayout/scale/`; the
+classic layout, deprecated, keeps its own board and controls in
+`juryScaleReveal/` until it is deleted. Both read `useRevealColumns`.
+
 | File | Role |
 | --- | --- |
+| [ScaleRevealContext.tsx](../src/components/simulation/columnLayout/scale/ScaleRevealContext.tsx) | One reading of the reveal for the whole layout: the model, what the window shows (`useShownSource`), taps and refusals, the shortcuts |
+| [ScaleStage.tsx](../src/components/simulation/columnLayout/scale/ScaleStage.tsx) | The bars: measures the free space, lays them out |
+| [ScaleBar.tsx](../src/components/simulation/columnLayout/scale/ScaleBar.tsx) | One entry's bar |
+| [scaleFit.ts](../src/components/simulation/columnLayout/scale/scaleFit.ts) | Pure: rows, bar width, font sizes, how many jury flags (tested) |
+| [scaleColours.ts](../src/components/simulation/columnLayout/scale/scaleColours.ts) | Pure: the track's colour for any theme (tested) |
+| [ScaleColumn.tsx](../src/components/simulation/columnLayout/scale/ScaleColumn.tsx), [ScaleSheet.tsx](../src/components/simulation/columnLayout/scale/ScaleSheet.tsx) | The spokesperson column and the phone sheet; the stripe has a branch in `SimStripe` |
+| [ScaleParts.tsx](../src/components/simulation/columnLayout/scale/ScaleParts.tsx) | Their parts: window, one-line voter, hint, random, finish button, the leaders |
 | [juryScaleReveal.ts](../src/state/scoreboard/juryScaleReveal.ts) | Pure helpers: step/douze partitioning, award grouping, activity predicate |
-| [juryScaleRevealActions.ts](../src/state/scoreboard/juryScaleRevealActions.ts) | `advanceJuryScaleReveal`, `finishJuryScaleRevealRandomly`, `hideJuryScaleRevealAwards`, `resetJuryScaleReveal` |
+| [juryScaleRevealActions.ts](../src/state/scoreboard/juryScaleRevealActions.ts) | `advanceJuryScaleReveal`, `finishJuryScaleRevealRandomly`, `giveJuryScaleRevealPoints`, `hideJuryScaleRevealAwards`, `resetJuryScaleReveal` |
 | [juryScaleReveal.test.ts](../src/state/scoreboard/juryScaleReveal.test.ts) | Unit tests + the replay invariant |
-| [JuryScaleRevealSimulation.tsx](../src/components/simulation/juryScaleReveal/JuryScaleRevealSimulation.tsx) | Full-width board, scroll container, controls row |
-| [RevealColumn.tsx](../src/components/simulation/juryScaleReveal/RevealColumn.tsx) | One participant column |
-| [RevealControls.tsx](../src/components/simulation/juryScaleReveal/RevealControls.tsx) | Phase title, Random, Finish randomly |
+| [JuryScaleRevealSimulation.tsx](../src/components/simulation/juryScaleReveal/JuryScaleRevealSimulation.tsx) | Classic layout only: full-width board, scroll container, controls row |
+| [RevealColumn.tsx](../src/components/simulation/juryScaleReveal/RevealColumn.tsx) | Classic layout only: one participant column |
+| [RevealControls.tsx](../src/components/simulation/juryScaleReveal/RevealControls.tsx) | Classic layout only: phase title, Random, Finish randomly |
 | [useRevealColumns.ts](../src/components/simulation/juryScaleReveal/useRevealColumns.ts) | Derives the render model from the cursor |
 
-`votingActions.ts` is **not** touched. `Simulation.tsx` and `PresentationPanel.tsx`
-each gained one branch.
+`votingActions.ts` is **not** touched. `Simulation.tsx` picks the column layout's
+`mode="scale"` while the reveal is active.
 
 ## The step machine
 
@@ -145,6 +156,37 @@ from `handleBoardTeleportAnimationComplete`, which this board never runs.
 normally comes from inside `DouzePointsAnimation`, which this board never renders,
 so it would otherwise be silently lost.
 
+### By hand
+
+A tap on a country gives it points (`giveJuryScaleRevealPoints`), at any moment
+of the countdown. Fans asked for it by email and in GitHub #380.
+
+- **Whose points.** In the countdown the juries take turns with the step's value,
+  in spokesperson order: the first tap is the first jury's 1 point. Once the last
+  jury has given it, the next value starts. Then each spokesperson gives their
+  12. `getRevealGiver` says whose turn it is; the controls show it, and the line
+  above the bars says how many points a tap gives (hidden by `hideVotingHints`
+  and while presenting).
+- **Random gives the rest.** In the middle of a step, Random gives what the
+  other juries still owe of it. Finish randomly and a presentation do the same.
+- **Who can't get them.** The jury itself, and a country it has already given
+  points to (unless several points to one entry are allowed). Values are given
+  lowest first, so when the picked country was to get *later* points from this
+  jury, the two swap in the ballot (`pickBallotVote`) and nothing on the board
+  changes. That's what makes the regular board's swap safe here. A tap on such a
+  country says why instead of doing nothing.
+- **The ballots are the truth.** Each tap writes the ballot, the points and the
+  cursor in one `set`, so Undo takes back one tap. A combined stage loses its
+  halves, as with a pick on the regular board (`docs/combined-voting.md`).
+- **The cursor** gets two optional fields. `given`: how far the step has got (the
+  voters done with it; in the douze phase, the spokesperson's douze-tier items
+  given). `byHand`: the last points were given by hand. It fades the countries
+  the next jury can't pick and stops the board scrolling away from the tap;
+  Random clears both.
+
+`juryScaleRevealByHand.test.ts` stops after every number of taps, lets Random
+finish, and checks the board against the ballots.
+
 ### Edge cases
 
 | Case | Behaviour |
@@ -174,64 +216,96 @@ Consequence: a `JURY_AND_TELEVOTE` stage flips back to the normal sorted
 scoreboard the moment the jury finishes, and a `JURY_ONLY` stage keeps the bars up
 under the winner modal until the user continues.
 
-## Layout
+## Layout (the column layout, `mode="scale"`)
 
-Fixed order (`stage.runningOrder`, else stage order) with **no sorting and no
-re-ordering** — which is why none of the board's `Flipper`/FLIP/GSAP machinery is
-involved. Column, top to bottom: jury flags (capped at 4 + "+N", overlapped so a
-full stack fits the reserved height), the received-points bubble, the bar with the
-name rotated inside it, the participant flag, the running total.
+Redesigned 2026-12-28 (option A of `.impeccable/mocks/jury-scale-reveal.html`,
+the owner's pick). Header, column, sheet, stripe, minimal view, presenting and
+the compact layout are the simulation's own
+(`docs/simulation-column-layout.md`); this mode swaps the board and what the
+column says.
 
-The overlay area has a **reserved height** so revealing an award never shifts the
-bars. Columns are `flex: 1 1 0` with a `--reveal-col-min` floor, so a small field
-fills the width and a large one scrolls; after each advance the board
-`scrollIntoView`s the top-scoring new recipient, without which most reveals happen
-off-screen on a phone.
+### The bars
 
-### Colours
+Fixed order (`stage.runningOrder`, else stage order), **no sorting and no
+re-ordering**, so none of the board's FLIP/GSAP machinery is involved. Each bar
+is the theme's board row stood on its end: a track with the entry's flag as its
+foot, the name running up it, the total under it in the points box's colours. A
+rounded theme gets pills, the others 3px corners.
 
-All from existing `countryItem` theme tokens — the feature adds none:
+- **Only the points just given are coloured** (`juryLastPoints*`, a
+  spokesperson's 12 in `douzePoints*`): a length on top of the bar
+  (`scalePercent` over `restPercent`) that settles into the row's colour when
+  the next points come. The total under it takes the same colour.
+- **The award hangs from the top of the bar**, inside the track: the points,
+  then the juries' flags (as many as the bar has room for beside its name, up to
+  nine; "+N" takes the last one's place; none on a short bar). They have a
+  ground of their own, since a high bar runs under them. Nothing is reserved
+  above the bars. During the 12s the running count of 12s
+  stays up as a quiet outline, and only the latest is filled, with its flag.
+- **The name is drawn once per colour it runs over** (track, bar, new points),
+  each copy clipped with its layer (`clip-path`), so it reads across every edge
+  at any height. No shadows needed.
+- **The scale is steady** (`getScaleTop`): a full bar is 70% of the most a jury
+  vote can give, fixed for the stage, so points only make a bar climb. It used
+  to be relative to the leader, and bars shrank when the leader pulled ahead.
+  It's never worked out from the ballots: that would give the result away. A
+  winner that passes the top takes the scale up with it.
+- **Every bar is on screen** (`planScale`): one row while the bars stay wide
+  enough, else two or three on the same scale (a final on a phone is two rows
+  of 13). The board used to scroll sideways, and most awards landed out of
+  sight. A CSS grid holds them, so a new row count never remounts a bar.
+- **The leader** is outlined in `televoteOutline` (white where that wouldn't
+  show on the track).
+- **The track** (`pickTrack`) is the points box's colour when it sets the bar
+  off and white names read on it (2026: white on navy), else a surface of the
+  theme or black, by contrast. It has to work for themes users make: several
+  give `juryBg` and `juryPointsBg` one colour. New points too close to the track
+  (2026's indigo on navy) get a light line where they end (`has-edge`).
+- **The new length is clipped at both ends** (`--from`, `--v`). Drawn full
+  height under the settled part, its colour showed through the edges as a
+  hairline.
 
-| Element | Token |
-| --- | --- |
-| Bar fill (resting) and, dimmed over a dark scrim, the unfilled part | `juryBg` |
-| Bar fill + bubble when the country just scored | `juryLastPointsBg` / `-juryLastPointsText` |
-| Name | `juryCountryText`, or `juryLastPointsText` while highlighted |
-| Running total | `juryPointsBg` / `-juryPointsText` |
-| Current-leader ring | `televoteOutline` |
+Awards come in from above, then the bars answer (0.12s later, 0.7s); new bars
+rise in one after another on a new stage. `prefers-reduced-motion` turns all
+of it off.
+
+### The window, sheet and stripe
+
+- **The countdown has no spokesperson**, so the window shows the value itself,
+  as large as it fits ("17 juries, 3 points"), in the colours those points have
+  on the board. It's the value on the board, not the next one, while its awards
+  are up.
+- **The spokespersons** then get the regular window. Whoever just gave their 12
+  stays for 2.4s, then the next one appears before giving theirs, as on air
+  (`useShownSource`; the last value holds for 1.3s, so the first spokesperson is
+  up before a presentation's next step).
+- **By hand** a jury does speak, so the window shows the one whose points a tap
+  gives. Before the first tap the hint names it.
+- A tap that can't count says why in the hint's place; on phones and in the
+  stripe it floats above them, so the bars don't refit.
+- **At random** has two scopes: what comes next ("3 points", or "Belgium, 12
+  points") and everything left.
+- **The finish beat**: the one filled button ("Continue to televote" / "Show
+  results") takes Present's place.
+- **In the lead**: the bars keep the running order, so nothing else says who's
+  ahead. The desktop column's spare height lists the top of the table as board
+  rows, as many as fit (three to five, else none), ranked by the board's own
+  comparator. The rows keep one DOM order and only their places move: a row
+  React moves would fade in again instead of gliding.
 
 ### Qualifier readout
 
 On a jury-only / combined **semi-final** the bars stay up after the stage is
-decided, and there is no sorted scoreboard to read the cut-off from — so once
-`stage.isOver` and the stage has `qualifiesTo` targets, the fill switches meaning:
-qualifiers take the `juryLastPointsBg` highlight and non-qualifiers are dimmed to
-40%. `RevealColumn` gives this precedence over the "just scored" colour, since by
-then no award is in progress.
+decided, and there is no sorted scoreboard to read the cut-off from. So once
+`stage.isOver` and the stage has `qualifiesTo` targets, qualifiers keep the
+row's colours and the rest take the theme's non-qualifier colours, as on the
+qualifiers' board. The awards go with the end of any stage: only the result is
+left.
 
-Two traps worth remembering:
-
-- The unfilled part of the track is `juryBg` at reduced **opacity** over a scrim,
-  not a colour of its own. Several themes give `juryBg` and `juryPointsBg` the
-  same value, and the name needs the contrast the theme designed for it whatever
-  the fill height is.
-- tw-colors exposes theme colours as `--twc-…` variables holding **bare HSL
-  channels** (`0 0% 100%`), so they cannot be dropped into a `box-shadow` value.
-  The leader ring uses the `ring-2 ring-inset ring-countryItem-televoteOutline`
-  utilities instead. (`CountryPlaceNumber.tsx` has a latent
-  `color: var(--countryItem-…)` that silently does nothing for the same reason.)
+(tw-colors exposes theme colours as `--twc-…` variables holding **bare HSL
+channels** (`0 0% 100%`), so they can't be dropped into a `box-shadow`. The
+bars get theirs from `useScaleColours`, which reads the theme and its overrides.)
 
 ## Not implemented (deliberate)
 
-**Click-to-award.** In the scale phase there is no single choice to make. In the
-douze phase there is, but the override swap in
-[`giveJuryPoints`](../src/state/scoreboard/votingActions.ts) also moves the clicked
-country's *other* vote from that voter when duplicates are disallowed — in this
-mode that is a lower-points vote already applied to the board, so reusing it would
-desync the board from the saved matrix and corrupt the stats breakdown. A correct
-version swaps only the douze-tier vote and reconciles both countries' applied
-points. Nothing in this design blocks adding it.
-
-Also outstanding: a count-up on the totals, richer step transitions, and a compact
-mobile layout (horizontal bars in a vertical list) mirroring the existing
-`scoreboardMobileLayout` toggle.
+A count-up on the totals, and points flying from the window to the bars.

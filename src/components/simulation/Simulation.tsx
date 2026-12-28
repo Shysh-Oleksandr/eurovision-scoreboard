@@ -279,10 +279,12 @@ const Simulation = () => {
 
   const showRevealPanel = revealData !== null;
 
-  // The column layout (the default, see useSimLayout) covers the regular
-  // board and Pick qualifiers mode; the jury scale reveal keeps the classic
-  // one.
-  const useColumnLayout = simLayout === 'column' && !isScaleRevealActive;
+  // The column layout is the default (see useSimLayout).
+  const useColumnLayout = simLayout === 'column';
+  let columnMode: 'vote' | 'qualifiers' | 'scale' = 'vote';
+
+  if (isPickingQualifiers) columnMode = 'qualifiers';
+  else if (isScaleRevealActive) columnMode = 'scale';
 
   const celebrationModals = (
     <>
@@ -308,7 +310,7 @@ const Simulation = () => {
       <>
         {shortcuts}
         <SimulationColumnLayout
-          mode={isPickingQualifiers ? 'qualifiers' : 'vote'}
+          mode={columnMode}
           revealData={revealData}
           isRevealAnimationComplete={isRevealAnimationComplete}
           onRevealComplete={handleRevealComplete}

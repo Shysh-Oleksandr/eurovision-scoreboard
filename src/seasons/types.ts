@@ -112,6 +112,7 @@ export type SeasonContestMeta = Pick<
   | 'standardThemeId'
   | 'themeId'
   | 'logoUrl'
+  | 'logoDisplay'
   | 'kind'
 >;
 

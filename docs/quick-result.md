@@ -59,9 +59,9 @@ Loaded on demand (it pulls in the vote engine).
   runs.
 - **Pick qualifiers mode** (Settings, or a stage's own Pick the qualifiers
   switch: `resolveStagePickQualifiers`, never a stage that sends nobody on,
-  whatever its id; its hidden draw ranks every entry N…1 when one ballot
-  couldn't reach the last place it sends on, `resolveStageDrawPoints`, or
-  those places would go by running order) picks the stage's qualifiers
+  whatever its id; its hidden draw ranks every entry N…1 when its own points
+  can't settle the places it sends on, `pickedDraw.ts`, or those places
+  would go by running order) picks the stage's qualifiers
   rather than
   voting, which only the board does, so there the stages left run on the
   board one after another (`prepareForNextStage`, `continueToNextPhase`,

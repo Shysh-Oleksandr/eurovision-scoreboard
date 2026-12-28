@@ -98,6 +98,14 @@ export type JuryScaleReveal = {
   phase: JuryScaleRevealPhase;
   /** How many scale steps have been revealed; indexes `getScaleSteps(...)`. */
   stepIndex: number;
+  /**
+   * How far a step given by hand has got, absent when none is under way. In
+   * `scale`: the voters (in order) done with this step. In `douze`: the
+   * current spokesperson's douze-tier items given, lowest first.
+   */
+  given?: number;
+  /** The last points were given by hand, not by Random or a presentation. */
+  byHand?: true;
 };
 
 export type ScoreboardState = {
@@ -186,7 +194,7 @@ export type ScoreboardState = {
   finishJuryVotingRandomly: (options?: { together?: boolean }) => void;
   finishTelevoteVotingRandomly: () => void;
   givePredefinedJuryPoint: () => void;
-  givePredefinedJuryPointsGrouped: () => void;
+  givePredefinedJuryPointsGrouped: (options?: { silent?: boolean }) => void;
   givePredefinedTelevotePoints: () => void;
   giveManualTelevotePointsInRevealMode: (countryCode: string) => void;
   resetLastPoints: () => void;
@@ -233,6 +241,7 @@ export type ScoreboardState = {
   ) => void;
   advanceJuryScaleReveal: () => void;
   finishJuryScaleRevealRandomly: () => void;
+  giveJuryScaleRevealPoints: (countryCode: string) => void;
   hideJuryScaleRevealAwards: () => void;
   resetJuryScaleReveal: () => void;
   /** `silent`: no sound or haptic (picks put back after a redraw). */

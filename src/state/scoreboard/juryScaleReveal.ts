@@ -173,6 +173,162 @@ export const getDouzeAwards = (
   return { totals, lastVoterCode, lastRecipientCodes };
 };
 
+/** Douze-tier items in the order a spokesperson gives them by hand. */
+const getDouzeOrder = (pointsSystem: PointsItem[]): PointsItem[] =>
+  getDouzeItems(pointsSystem).sort((a, b) => a.value - b.value || a.id - b.id);
+
+/** Douze-tier ids the current spokesperson has given by hand, or still owes. */
+export const splitDouzeIds = (
+  pointsSystem: PointsItem[],
+  given = 0,
+): { givenIds: Set<number>; owedIds: Set<number> } => {
+  const ids = getDouzeOrder(pointsSystem).map((item) => item.id);
+
+  return {
+    givenIds: new Set(ids.slice(0, given)),
+    owedIds: new Set(ids.slice(given)),
+  };
+};
+
+/** The voter whose points a tap on a country gives, and what they are. */
+export type RevealGiver = {
+  voter: VotingCountry;
+  /** Its place among the voters. */
+  voterIndex: number;
+  pointsItem: PointsItem;
+  /** Points this voter has given already: their countries can't get more. */
+  givenIds: Set<number>;
+  /** The cursor's `given` once these are given. */
+  nextGiven: number;
+};
+
+/** The first voter from `fromIndex` on whose ballot has these points. */
+export const findNextGiver = (
+  matrix: JuryVoteMatrix,
+  pointsId: number,
+  voters: VotingCountry[],
+  fromIndex: number,
+): number =>
+  voters.findIndex(
+    (voter, index) =>
+      index >= fromIndex &&
+      !!matrix[voter.code]?.some((vote) => vote.pointsId === pointsId),
+  );
+
+/**
+ * Whose turn it is when points are given by hand: in the countdown the juries
+ * take turns with the step's points, then each spokesperson gives theirs.
+ * Null when there's nothing to give.
+ */
+export const getRevealGiver = ({
+  cursor,
+  matrix,
+  voters,
+  pointsSystem,
+  votingCountryIndex,
+}: {
+  cursor: JuryScaleReveal;
+  matrix: JuryVoteMatrix | null;
+  voters: VotingCountry[];
+  pointsSystem: PointsItem[];
+  votingCountryIndex: number;
+}): RevealGiver | null => {
+  if (!matrix || cursor.phase === 'awaitingFinish' || cursor.phase === 'done') {
+    return null;
+  }
+
+  const steps = getScaleSteps(pointsSystem);
+
+  if (hasScaleStepsLeft(cursor, steps.length)) {
+    const pointsItem = steps[cursor.stepIndex];
+    const voterIndex = findNextGiver(
+      matrix,
+      pointsItem.id,
+      voters,
+      cursor.given ?? 0,
+    );
+
+    return voterIndex === -1
+      ? null
+      : {
+          voter: voters[voterIndex],
+          voterIndex,
+          pointsItem,
+          givenIds: new Set(
+            steps.slice(0, cursor.stepIndex).map((item) => item.id),
+          ),
+          nextGiven: voterIndex + 1,
+        };
+  }
+
+  const voterIndex = cursor.phase === 'scale' ? 0 : votingCountryIndex;
+  const voter = voters[voterIndex];
+  const given = cursor.phase === 'scale' ? 0 : cursor.given ?? 0;
+  const order = getDouzeOrder(pointsSystem);
+  // A small field can leave some points off a ballot: those are passed over.
+  const itemIndex = order.findIndex(
+    (item, index) =>
+      index >= given &&
+      !!voter &&
+      !!matrix[voter.code]?.some((vote) => vote.pointsId === item.id),
+  );
+
+  if (itemIndex === -1) return null;
+
+  return {
+    voter,
+    voterIndex,
+    pointsItem: order[itemIndex],
+    givenIds: new Set([
+      ...steps.map((item) => item.id),
+      ...splitDouzeIds(pointsSystem, given).givenIds,
+    ]),
+    nextGiven: itemIndex + 1,
+  };
+};
+
+/**
+ * Countries this voter has given points to, so it can't again. None when an
+ * entry may get several points from one voter.
+ */
+export const getAlreadyGivenCodes = (
+  matrix: JuryVoteMatrix | null,
+  giver: RevealGiver,
+  allowMultiple: boolean,
+): Set<string> =>
+  new Set(
+    allowMultiple
+      ? []
+      : (matrix?.[giver.voter.code] ?? [])
+          .filter((vote) => giver.givenIds.has(vote.pointsId))
+          .map((vote) => vote.countryCode),
+  );
+
+/**
+ * The ballot with these points going to `countryCode`. If the country was to
+ * get other points later, the two swap (the caller has checked it got none
+ * yet, so nothing on the board changes).
+ */
+export const pickBallotVote = (
+  ballot: Vote[],
+  pointsId: number,
+  countryCode: string,
+  allowMultiple: boolean,
+): Vote[] => {
+  const picked = ballot.find((vote) => vote.pointsId === pointsId);
+
+  if (!picked || picked.countryCode === countryCode) return ballot;
+
+  return ballot.map((vote) => {
+    if (vote === picked) return { ...vote, countryCode };
+    if (!allowMultiple && vote.countryCode === countryCode) {
+      return { ...vote, countryCode: picked.countryCode };
+    }
+
+    return vote;
+  });
+};
+
 /** A cursor that claims nothing has been revealed yet. */
 const freshCursor = (stageId: string): JuryScaleReveal => ({
   stageId,
@@ -197,7 +353,9 @@ export const resolveJuryScaleRevealCursor = (
   if (juryScaleReveal?.stageId !== stage.id) return freshCursor(stage.id);
 
   const claimsProgress =
-    juryScaleReveal.phase !== 'scale' || juryScaleReveal.stepIndex > 0;
+    juryScaleReveal.phase !== 'scale' ||
+    juryScaleReveal.stepIndex > 0 ||
+    !!juryScaleReveal.given;
   const boardIsUntouched = stage.countries.every(
     (country) => country.juryPoints === 0,
   );

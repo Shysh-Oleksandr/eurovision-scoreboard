@@ -157,6 +157,7 @@ export const CustomGroupCard: React.FC<CustomGroupCardProps> = ({
         <ToggleButton
           isActive={on}
           onToggle={() => updateGroup(id, { enabled: !on })}
+          label={group.name}
         />
       </div>
 

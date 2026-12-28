@@ -50,7 +50,8 @@ const SongCaption: React.FC<{ entry: EntrySong | undefined }> = ({ entry }) =>
  * in each column. `fit: 'auto'` measures the space it has (measureFitArea)
  * and picks columns and row size with `fitScoreboard`; until measured it
  * renders with the stored ones and marks itself `data-fit-pending`.
- * `showSongs` adds each row's artist and song on a line under it.
+ * `showSongs` adds each row's artist and song on a line under it;
+ * `showNextStage` puts where each entry went in place of its points.
  */
 const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
   el,
@@ -60,6 +61,7 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
     isVotingOver,
     runningOrder,
     songOf,
+    nextStageLabels,
   } = useDesignData();
   // Running order: the stage's draw order, unknown codes last (still ranked).
   const countries = useMemo(() => {
@@ -165,7 +167,10 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
           key={`${country.code}-${rankOf.get(country) ?? 0}`}
           country={country}
           index={rankOf.get(country) ?? 0}
-          showPoints={el.showPoints}
+          showPoints={el.showPoints || (el.showNextStage && !!nextStageLabels)}
+          pointsLabel={
+            el.showNextStage ? nextStageLabels?.[country.code] : undefined
+          }
           showRankings={el.showRankings}
           size={itemSize}
           shortCountryNames={el.shortNames}

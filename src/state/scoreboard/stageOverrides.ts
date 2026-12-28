@@ -1,10 +1,7 @@
 import { EventStage, PointsItem, StageVotingMode } from '@/models';
 import type { CountryOdds } from '@/state/countriesStore';
 import { GeneralState } from '@/state/generalStore';
-import {
-  getQualifiersAmount,
-  isFinalStage,
-} from '@/state/scoreboard/qualifiersAmount';
+import { isFinalStage } from '@/state/scoreboard/qualifiersAmount';
 
 export interface ResolvedPointsSystem {
   pointsSystem: PointsItem[];
@@ -116,53 +113,4 @@ export const resolveStagePickQualifiers = (
   if (!stage || isFinalStage(stage)) return false;
 
   return stage.overrides?.pickQualifiers ?? settings.isPickQualifiersMode;
-};
-
-/** The last place a stage sends on (its deepest qualifying rank). */
-const deepestQualifyingPlace = (stage: Pick<EventStage, 'qualifiesTo'>) =>
-  Math.max(
-    getQualifiersAmount(stage.qualifiesTo),
-    ...(stage.qualifiesTo ?? []).map((target) => target.maxRank ?? 0),
-  );
-
-/**
- * The points a stage's votes are drawn with. A picked stage's votes stay out
- * of sight and only rank its entries, so when one ballot can't reach the
- * last place it sends on (Romania's 67-entry selection: places 11–15 to a
- * wildcard, Eurovision's 10 values), every ballot ranks all its entries,
- * N…1, or those places would go by running order. Anything else draws with
- * its own points (`resolveStagePointsSystem`).
- */
-export const resolveStageDrawPoints = (
-  stage: EventStage,
-  general: Pick<
-    GeneralState,
-    'pointsSystem' | 'televotePointsSystem' | 'settings'
-  >,
-): ResolvedPointsSystem => {
-  const resolved = resolveStagePointsSystem(stage, general);
-
-  if (!resolveStagePickQualifiers(stage, general.settings)) return resolved;
-
-  const reach = resolved.allowMultiplePointsToSameEntry
-    ? 1
-    : Math.max(
-        resolved.pointsSystem.length,
-        resolved.televotePointsSystem.length,
-      );
-
-  if (deepestQualifyingPlace(stage) <= reach) return resolved;
-
-  const ranked: PointsItem[] = stage.countries.map((_, id) => ({
-    id,
-    value: id + 1,
-    showDouzePoints: false,
-  }));
-
-  return {
-    pointsSystem: ranked,
-    televotePointsSystem: ranked,
-    splitPointsSystem: false,
-    allowMultiplePointsToSameEntry: false,
-  };
 };

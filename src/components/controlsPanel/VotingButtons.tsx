@@ -8,13 +8,14 @@ import Button from '../common/Button';
 
 import TelevoteInput from './TelevoteInput';
 
+import { useSimViewStore } from '@/components/simulation/columnLayout/simViewStore';
 import { useGeneralStore } from '@/state/generalStore';
 
 const VotingButtons = () => {
   const t = useTranslations('simulation');
 
-  const useGroupedJuryPoints = useGeneralStore(
-    (state) => state.settings.useGroupedJuryPoints,
+  const juryPointsReveal = useGeneralStore(
+    (state) => state.settings.juryPointsReveal,
   );
 
   const {
@@ -35,8 +36,14 @@ const VotingButtons = () => {
 
   const isJuryVoting = !!getCurrentStage()?.isJuryVoting;
 
+  const setQuickRandom = useSimViewStore((state) => state.setQuickRandom);
+
   const voteRandomlyJury = useCallback(() => {
-    if (useGroupedJuryPoints) {
+    // Space repeats it (`useQuickRandomAction`), as in the column layout.
+    setQuickRandom('voter');
+
+    // This layout has no list of lower points: "List first" is Grouped here.
+    if (juryPointsReveal !== 'individual') {
       givePredefinedJuryPointsGrouped();
     } else {
       giveRandomJuryPoints();
@@ -44,7 +51,8 @@ const VotingButtons = () => {
   }, [
     givePredefinedJuryPointsGrouped,
     giveRandomJuryPoints,
-    useGroupedJuryPoints,
+    setQuickRandom,
+    juryPointsReveal,
   ]);
 
   const finishRandomly = useCallback(() => {

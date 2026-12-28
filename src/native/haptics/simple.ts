@@ -61,7 +61,6 @@ const SIMPLE: SimpleMap = {
   // Winner.
   winnerFireworks: double,
   winnerReveal: click,
-  winnerScore: none,
   // Setup.
   dragLift: click,
   dragOver: none,

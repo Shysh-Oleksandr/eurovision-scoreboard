@@ -46,6 +46,37 @@ export const resolveBox = (
   };
 };
 
+/** Less than this (px) between the flag and the row's edge is no gap. */
+const FLAG_GAP = 1;
+
+/**
+ * Whether the row shows round its flag: a small rectangle, a round flag and
+ * (on some rows) a square one don't fill the row's height or start past its
+ * left edge. A big rectangle does fill it.
+ */
+export const flagLeavesGap = ({ row, flag }: AnchorRects): boolean =>
+  !!row &&
+  !!flag &&
+  (flag.x - row.x > FLAG_GAP ||
+    flag.y - row.y > FLAG_GAP ||
+    row.y + row.h - (flag.y + flag.h) > FLAG_GAP);
+
+/** Whether the part is the flag, or lies over it (the 12 box over the flag). */
+export const liesOnFlag = (
+  part: DouzeAnchor,
+  anchors: AnchorRects,
+): boolean => {
+  const { flag } = anchors;
+  const rect = anchors[part];
+
+  return (
+    !!flag &&
+    !!rect &&
+    rect.x >= flag.x - FLAG_GAP &&
+    rect.x + rect.w <= flag.x + flag.w + FLAG_GAP
+  );
+};
+
 type AnimatedProp = Exclude<keyof DouzeKeyframe, 't' | 'ease'>;
 
 const ANIMATED_PROPS: AnimatedProp[] = [
@@ -146,6 +177,13 @@ const edgeOf = (rect: PxRect, edge: 'left' | 'centre' | 'right' = 'left') =>
   rect.x + (edge === 'left' ? 0 : edge === 'right' ? rect.w : rect.w / 2);
 
 /**
+ * Where a fill beside the flag starts, in px (`at: 'fill'`): the flag's
+ * right edge, or the row's left edge when the row shows round the flag.
+ */
+const fillStart = (flag: PxRect, anchors: AnchorRects) =>
+  anchors.row && flagLeavesGap(anchors) ? anchors.row.x : flag.x + flag.w;
+
+/**
  * The part edge a placement is on, in px: its `on` edge, or a share of the
  * way from there to its `toward` edge. Null when the part isn't on the row.
  */
@@ -157,7 +195,10 @@ const placementEdge = (
 
   if (!target) return null;
 
-  const from = edgeOf(target, x.at ?? 'left');
+  const from =
+    x.at === 'fill'
+      ? fillStart(target, anchors)
+      : edgeOf(target, x.at ?? 'left');
   const toward = x.toward && anchors[x.toward.on];
 
   if (!x.toward || !toward) return from;

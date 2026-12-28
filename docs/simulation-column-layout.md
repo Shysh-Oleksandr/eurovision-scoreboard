@@ -31,9 +31,9 @@ mode's options: `.impeccable/mocks/sim-pick-qualifiers.html` (option A built,
   so the layout never flashes).
 - The server render always uses `column`.
 
-`Simulation.tsx` renders `SimulationColumnLayout` unless the jury scale reveal
-is running (that keeps the classic layout for now). Semi-finals in Pick
-qualifiers mode render it with `mode="qualifiers"` (§7). The winner modal,
+`Simulation.tsx` renders `SimulationColumnLayout` for every kind of vote.
+Semi-finals in Pick qualifiers mode render it with `mode="qualifiers"` (§7),
+the jury scale countdown with `mode="scale"` (§9). The winner modal,
 confetti and qualification modal are shared, except that the qualification
 modal stays off while picking qualifiers in the column layout (the column
 shows the qualifiers).
@@ -41,19 +41,21 @@ shows the qualifiers).
 When the classic layout goes, delete the classic branch, the setting (and
 its sync key and translations), the `?simLayout` switch, `ControlsPanel`,
 `PresentationPanel`, `PhaseActions` and `SimulationHeader` (once nothing
-else uses them).
+else uses them), and `juryScaleReveal/` except `useRevealColumns`.
 
 ## 2. Structure
 
 ```
 SimulationColumnLayout          usePresentationLoop(), the Share shortcut
-├─ SimHeader                    logo, stage + contest, minimal view, Setup, ⋯
+├─ SimHeader                    logo (contest-logo.md) or heart, stage + contest, minimal view, Setup, ⋯
 ├─ BoardStage                   Board (or FinalTelevoteReveal) + column count + zoom
 ├─ VotingColumn | ResultsPanel  desktop ≥1024px or a phone on its side (§8), right of the board (.dp-sim-col)
 ├─ VotingSheet                  phones/tablets <1024px held upright, on BottomSheet (peek / open)
 └─ SimStripe                    the minimal view, floating
    Pick qualifiers (mode="qualifiers"): QualifierBoard in BoardStage,
    QualifiersColumn, QualifiersSheet, SimStripe's qualifiers branch (§7)
+   Scale countdown (mode="scale"): ScaleStage in BoardStage's place,
+   ScaleColumn, ScaleSheet, SimStripe's scale branch (§9)
 ```
 
 - **Who votes** comes from `useVoterInfo()`: phase (`jury` / `televote` /
@@ -77,7 +79,8 @@ SimulationColumnLayout          usePresentationLoop(), the Share shortcut
   progress line use the real voter, and the next award clears the 12, so a
   click during the hold ends it.
 - **Random actions** come from `useRandomActions(voter)`: jury → next value,
-  the voter's whole vote (grouped when `useGroupedJuryPoints`), all juries;
+  the voter's whole vote (`juryPointsReveal`: with the default the lower
+  points come up as a list first, docs/lower-points-list.md), all juries;
   televote → this country, all countries. Their keyboard shortcuts (Space,
   N, V, F) are registered once by `SimulationShortcuts`, never per button
   (docs/keyboard-shortcuts.md).
@@ -372,6 +375,11 @@ stage shares with the previous one (the qualifiers) would otherwise slide
 from their old places, and GSAP would freeze the slide's offset into the
 rise. A 1.5s fallback shows the board if it never settles.
 
+**The list of lower points** takes the board's place while it's up
+(`LowerPointsList`, a sibling of the scaled board inside the host; the board
+stays mounted at opacity 0, so nothing is fitted again):
+docs/lower-points-list.md.
+
 ## 5. Styles and strings
 
 - Chrome uses the theme tokens only (`--p-*`, `--accent`, hairlines); classes
@@ -385,7 +393,6 @@ rise. A 1.5s fallback shows the board if it never settles.
 
 - Dragging the stripe to any edge of the screen.
 - A point flying from the strip to the row when it's awarded.
-- The column layout for the jury scale reveal.
 
 ## 7. Pick qualifiers mode
 
@@ -415,7 +422,10 @@ column sizing, sheet, stripe, minimal view, presenting) and swaps the parts:
   included) that hands the qualifiers out when the stage ends. While picking,
   the list groups by pick order; once over, by rank
   (`qualification/useQualifierSections`, shared with the results modal),
-  which comes to the same. Captions name the target stage ("Grand Final,
+  which comes to the same. When votes leave a picked entry fully level with
+  others (hand-made votes; a drawn stage settles its places,
+  `pickedDraw.ts`), the picks go through, not the running order
+  (`qualifiedFirst` in `qualification.ts`). Captions name the target stage ("Grand Final,
   4 of 10"): the latest qualifier's under its name, the next pick's over the
   split screen.
 - **Board** (`QualifierBoard`, rendered by `BoardStage` instead of `Board`):
@@ -537,6 +547,24 @@ header row and its actions), with `compact` passed down:
 
 Turning the phone switches layouts live (the sheet unmounts, the column
 mounts), keeping the vote where it was.
+
+## 9. Scale countdown mode
+
+The jury scale reveal (Junior Eurovision 2024; `docs/jury-scale-reveal.md` has
+the rules, the bars and what the window says). `columnLayout/scale/`:
+
+- `ScaleRevealProvider` wraps the layout in every mode (`enabled` says whether a
+  countdown runs), so the column isn't rebuilt when the televote takes over. It
+  computes the reveal once for the board and the controls.
+- `ScaleStage` stands in for `BoardStage`: no zoom and no phone fit steps. It
+  measures the same free space (96% of the height on desktop), fits the bars to
+  it and reports its box, so the column is as tall as the bars.
+- The leaders' list sits in the column's spacer (`flex-1`, the one part
+  `useColumnFit` doesn't count), so it never makes the column taller.
+- `VotingPointsInfo` takes `activeIndex`: the countdown's next value isn't the
+  board's `votingPointsIndex`.
+- The random controls are the regular ones without their voter
+  (`RandomActionsGroup`, `RandomActionsSplitButton` in `controls.tsx`).
 
 ## Jurors and "All at once"
 

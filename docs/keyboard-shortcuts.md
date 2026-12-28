@@ -10,7 +10,7 @@ any key or turn shortcuts off. Terms: `GLOSSARY.md` ("keyboard shortcut",
 | Key | Action (`ShortcutId`) | Where it runs |
 |---|---|---|
 | Space | `random`: the one-tap Random | Jury: the scope picked last (`simViewStore.quickRandom`); televote: this country; lowest-to-highest reveal: the next points; Pick qualifiers: the next qualifier; jury scale reveal: its Random |
-| N / V / F | `randomNext` / `randomVoter` / `randomAll` | The At random scopes. N and V become the quick scope, like clicking them. F also fills every qualifier place left and finishes the jury scale reveal |
+| N / V / F | `randomNext` / `randomVoter` / `randomAll` | The At random scopes. N and V become the quick scope, like clicking them (the classic layout's Random and Vote randomly too). F also fills every qualifier place left and finishes the jury scale reveal |
 | ⌘Z / Ctrl+Z | `undo` | When Undo is available (`canUndo`) |
 | R | `restart` | Asks first (confirmation key `restart-simulation`); the ⋯ menu's Restart doesn't |
 | Enter | `continue` | The results panel's filled button: Continue to the next stage, or View scoreboard after the final reveal; the jury scale reveal's Continue / Show results |
@@ -21,6 +21,9 @@ any key or turn shortcuts off. Terms: `GLOSSARY.md` ("keyboard shortcut",
 | ? | `shortcutsHelp` | Opens Settings → Keyboard shortcuts (website, mouse or trackpad) |
 | ⌘S / Ctrl+S | `startStage` | The stage modal's Start (works in its modal and in fields) |
 | none | `share`, `fullscreen`, `cancel` | Bindable in settings |
+
+While the list of lower points is up (docs/lower-points-list.md), Space, N and
+V only close it; Space does in a presentation too. Undo takes it away.
 
 Why these defaults: Random is pressed a hundred times per contest, so it gets
 the biggest key, the one presentation tools use for "next". Enter stays on
@@ -121,8 +124,10 @@ keeps its meaning).
   `QualifierResultsActions` and the classic `PhaseActions`.
 - **Each layout** registers Share (`SimulationColumnLayout`, the classic
   `SimulationHeader`).
-- **The jury scale reveal's `RevealControls`** register Random, Finish
-  randomly and Continue.
+- **The jury scale reveal** registers Random, Finish randomly and Continue
+  itself: `ScaleRevealProvider` in the column layout (not while presenting),
+  `RevealControls` in the classic one. Present works in the column layout
+  only.
 - **`PostSetupModal`** registers `startStage` while it's open.
 
 Adding an action:

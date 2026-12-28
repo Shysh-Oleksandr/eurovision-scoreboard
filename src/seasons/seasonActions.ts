@@ -30,6 +30,7 @@ import {
   getContestThemePayload,
   parseContestYear,
 } from '@/components/setup/widgets-section/contests/saveContest';
+import { attachLogo } from '@/contestLogo/saveLogo';
 import { CONTEST_TYPE_NAMES } from '@/data/contestTypes';
 import { ContestSongs, EntrySongs } from '@/data/countries/entrySongs';
 import { markContestSetupClean } from '@/helpers/contestFingerprint';
@@ -107,7 +108,12 @@ export const currentContestMeta = (): SeasonContestMeta => {
     year: parseContestYear(settings.contestYear) ?? Number(year),
     hostingCountryCode: settings.hostingCountryCode,
     ...getContestThemePayload(),
-    ...(activeContest?.logoUrl ? { logoUrl: activeContest.logoUrl } : {}),
+    ...(activeContest?.logoUrl
+      ? {
+          logoUrl: activeContest.logoUrl,
+          logoDisplay: activeContest.logoDisplay,
+        }
+      : {}),
     ...(activeContest?.kind ? { kind: activeContest.kind } : {}),
   };
 };
@@ -429,6 +435,7 @@ const asContest = (
     standardThemeId: copy.meta.standardThemeId,
     themeId: copy.meta.themeId,
     logoUrl: copy.meta.logoUrl,
+    logoDisplay: copy.meta.logoDisplay,
     kind: copy.meta.kind,
     isPublic: false,
     likes: 0,
@@ -485,6 +492,7 @@ const loadSeasonContest = async (
           standardThemeId: contest.standardThemeId,
           themeId: contest.themeId,
           logoUrl: contest.logoUrl,
+          logoDisplay: contest.logoDisplay,
           kind: contest.kind,
         },
         snapshot,
@@ -600,7 +608,8 @@ export const makeItASeason = (name: string): Promise<ContestSeason> =>
   whileLoading(() => makeItASeasonNow(name));
 
 const makeItASeasonNow = async (name: string): Promise<ContestSeason> => {
-  const { activeContest } = useGeneralStore.getState();
+  // Not uploaded yet: opening the season's own record drops it below.
+  const { activeContest, draftLogo } = useGeneralStore.getState();
   const { user } = useAuthStore.getState();
   const snapshot = buildContestSnapshotFromStores() as ContestSnapshot;
   const meta = currentContestMeta();
@@ -625,33 +634,38 @@ const makeItASeasonNow = async (name: string): Promise<ContestSeason> => {
         : { mainContest: contestBody(meta, snapshot) }),
     });
     const main = season.contests.find((c) => c._id === season.mainContestId);
+    // In place when it's owned: the same contest, now with its season. A
+    // setup changed since its last save is saved with the season's songs
+    // below.
+    const record = owned
+      ? ({
+          ...activeContest,
+          updatedAt: main?.updatedAt ?? activeContest.updatedAt,
+          seasonId: season._id,
+          seasonRole: 'main',
+        } as Contest)
+      : await seasonApi.getContestRecord(season.mainContestId);
+    const { contest, draft } = await attachLogo(record, draftLogo);
 
     mainCopy = {
       id: season.mainContestId,
       seasonId: season._id,
       role: 'main',
-      meta,
+      meta: {
+        ...meta,
+        ...(contest.logoUrl
+          ? { logoUrl: contest.logoUrl, logoDisplay: contest.logoDisplay }
+          : {}),
+      },
       snapshot,
-      serverUpdatedAt: main?.updatedAt,
+      serverUpdatedAt:
+        owned && !draftLogo ? main?.updatedAt : contest.updatedAt,
       pending: false,
       savedAt: now,
     };
-    if (owned) {
-      // In place: the same contest, now with its season. A setup changed
-      // since its last save is saved with the season's songs below.
-      useGeneralStore.getState().setActiveContest({
-        ...activeContest,
-        updatedAt: main?.updatedAt ?? activeContest.updatedAt,
-        seasonId: season._id,
-        seasonRole: 'main',
-      } as Contest);
-    } else {
-      useGeneralStore
-        .getState()
-        .setActiveContest(
-          await seasonApi.getContestRecord(season.mainContestId),
-        );
-    }
+    useGeneralStore.getState().setActiveContest(contest);
+    // Its upload failed: Edit details still has it.
+    useGeneralStore.getState().setDraftLogo(draft);
     queryClient.invalidateQueries({ queryKey: queryKeys.user.contests() });
   } else {
     const id = localId();

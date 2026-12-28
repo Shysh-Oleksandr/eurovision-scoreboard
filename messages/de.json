@@ -951,7 +951,10 @@
       "juryVoteComplete": "Juryvoting abgeschlossen",
       "showResults": "Ergebnisse anzeigen",
       "continueToTelevote": "Weiter zum Televote",
-      "moreVoters": "+{count}"
+      "inTheLead": "In Führung",
+      "moreVoters": "+{count}",
+      "alreadyGave": "{voter} hat {country} schon Punkte gegeben",
+      "cantVoteForItself": "{voter} kann nicht für sich selbst stimmen"
     },
     "qualifiers": "{stageName}-Qualifikanten",
     "qualifiedForTheGrandFinal": "Qualifiziert<br></br>für das<br></br><span>Grand Final</span>",
@@ -963,15 +966,15 @@
       "pointsGrouping": {
         "title": "Punkte-Gruppierung",
         "individual": "Einzeln",
-        "grouped": "Gruppiert"
+        "grouped": "Gruppiert",
+        "list": "Erst Liste"
       },
       "pauseAfterAnimatedPoints": "Pause nach animierten Punkten",
       "slow": "Langsam",
       "fast": "Schnell"
     },
     "winnerModal": {
-      "title": "Wir haben einen Gewinner!",
-      "points": "<span1>{country}</span1> hat mit <span2>{points}</span2> Punkten gewonnen!",
+      "winsWith": "gewinnt {event} mit <b>{points} {count, plural, one {Punkt} other {Punkten}}</b>",
       "startOver": "Neu starten"
     },
     "header": {
@@ -1411,8 +1414,6 @@
       "confirmCreateNewContestDescription": "Du hast einen aktiven Wettbewerb ({name}). Stelle sicher, dass du ihn speicherst, bevor du einen neuen erstellst.",
       "venue": "Veranstaltungsort",
       "hosts": "Moderatoren",
-      "logoBanner": "Logo / Banner",
-      "logoBannerHint": "Optionales Bild auf der Wettbewerbskarte",
       "entryStats": {
         "pickerTitle": "Deine Eintragsstatistiken",
         "pickerSubtitle": "Suche und wähle ein Land oder einen benutzerdefinierten Eintrag, um die Ergebnisse über deine abgeschlossenen Wettbewerbe zu sehen.",
@@ -1514,7 +1515,7 @@
         "privateHint": "Nur du kannst ihn öffnen.",
         "publicHint": "Alle können ihn unter „Öffentliche Wettbewerbe“ oder in deinem Profil öffnen, und seine Ergebnisse zählen für die Länder-Rangliste.",
         "moreDetails": "Weitere Details",
-        "moreDetailsHint": "Beschreibung, Ort, Moderation, Logo",
+        "moreDetailsHint": "Beschreibung, Ort, Moderation",
         "descriptionPlaceholder": "Ein, zwei Sätze zu deiner Ausgabe",
         "venuePlaceholder": "z. B. St. Jakobshalle, Basel",
         "hostsPlaceholder": "z. B. Petra Mede",
@@ -2050,6 +2051,7 @@
     "points": "Punkte",
     "shortNames": "Kurznamen",
     "songs": "Songs",
+    "nextStage": "Nächste Runde",
     "voterNames": "Abstimmende",
     "layout": "Layout",
     "auto": "Automatisch",
@@ -2186,7 +2188,7 @@
       },
       "moreOptions": {
         "title": "Weitere Voting-Optionen",
-        "content": "Zusätzliche Optionen in Einstellungen → Voting und der Simulationskopfzeile:<list><item><strong>Split-Screen-Qualifikanten-Modus</strong> — ein ESC-2025-Moment, in dem mehrere Kandidaten nebeneinander erscheinen und du einen zum Qualifizieren auswählst. Konfiguriere 2–6 Kandidaten pro Enthüllung und ob der letzte Qualifikant auch den Split-Screen nutzt.</item><item><strong>Televote-Reihenfolge</strong> — auf niedrig nach hoch stellen, um Televote-Ergebnisse von wenigsten zu meisten Punkten bekanntzugeben, wie bei ESC 2016–2018.</item><item><strong>Gruppiertes zufälliges Jury-Voting</strong> — „Zufällig abstimmen“ vergibt Punkte in realistischen Paketen (1–8+10 zusammen oder nur 12) statt einzeln.</item><item><strong>Rückgängig und Neustart</strong> — Rückgängig geht bis zu 100 Aktionen zurück; Neustart setzt die gesamte Simulation zurück.</item><item><strong>Eigenes Punktesystem</strong> — Gehe zu „Einstellungen → Voting“, um die Punkte pro Position zu konfigurieren. Du kannst Werte hinzufügen, entfernen oder neu anordnen. Aktiviere „Separates Jury-/Televote-Punktesystem“, um eine völlig andere Skala für Jury und Televote zu nutzen. Klicke auf das Funkeln-Symbol, um die Douze-Points-Animation für einen bestimmten Punktwert umzuschalten.</item><item><strong>Vordefiniertes Voting und Presets</strong> — Aktiviere „Vordefiniertes Voting aktivieren“ in „Einstellungen → Voting“, um die Stimmen jedes Landes vor Simulationsstart auszufüllen. Eine vollständige Voting-Matrix erlaubt dir, jedem Beitrag spezifische Punkte von jedem Wähler zuzuweisen. Speichere die Konfiguration lokal als benanntes Preset, um sie jederzeit neu zu laden — perfekt, um offizielle Eurovision-Ergebnisse nachzuspielen oder ein bestimmtes Szenario zu teilen.</item><item><strong>Quoten und Zufall</strong> — In „Einstellungen → Quoten“ weist du Jury- und Televote-Quoten (0–100) jedem Land zu, um zu beeinflussen, wie Zufallsstimmen verteilt werden. Höhere Quoten bedeuten bessere Chancen auf mehr Punkte. Der Regler Zufallsgrad steuert, wie eng die Simulation diesen Quoten folgt: links für vorhersehbare Ergebnisse entlang der Quoten, rechts für chaotische Anything-can-happen-Simulationen.</item><item><strong>Präsentationsmodus</strong> — Aktiviere „Präsentationsmodus aktivieren“ in „Einstellungen → Voting“, um ein Auto-Play-Panel unter dem Scoreboard hinzuzufügen. Stelle die Geschwindigkeit ein (0,5–7,5 Sekunden pro Aktion) und drücke Play, damit die Simulation hands-free läuft — ideal zum Streamen oder Aufnehmen. Aktiviere „Präsentation automatisch starten“, damit sie automatisch beim Voting-Start beginnt.</item><item><strong>Qualifikanten ohne Punktevergabe auswählen</strong> — Aktiviere „Qualifikanten ohne Punktevergabe auswählen“ in „Einstellungen → Voting“, um festzulegen, welche Beiträge in die nächste Show kommen, ohne den vollen Voting-Prozess. In einem Halbfinale klicke auf einen Beitrag im Board, um ihn direkt zu qualifizieren, oder drücke „Los“. Ideal, wenn nur wichtig ist, wer weiterkommt, nicht die detaillierten Scores. Hinweis: Der Voting-Modus der Show beeinflusst weiterhin zufällige Qualifikanten.</item><item><strong>Jury-Enthüllung mit Skalen-Countdown</strong> — das JESC-2024-Format: Die Jury-Wertung erscheint als Balkendiagramm, das zuerst alle 1 Punkte aller Jurys auf einmal zeigt, dann alle 2 Punkte usw., bevor die Sprecher ihre 12 Punkte verkünden.</item></list>"
+        "content": "Zusätzliche Optionen in Einstellungen → Voting und der Simulationskopfzeile:<list><item><strong>Split-Screen-Qualifikanten-Modus</strong> — ein ESC-2025-Moment, in dem mehrere Kandidaten nebeneinander erscheinen und du einen zum Qualifizieren auswählst. Konfiguriere 2–6 Kandidaten pro Enthüllung und ob der letzte Qualifikant auch den Split-Screen nutzt.</item><item><strong>Televote-Reihenfolge</strong> — auf niedrig nach hoch stellen, um Televote-Ergebnisse von wenigsten zu meisten Punkten bekanntzugeben, wie bei ESC 2016–2018.</item><item><strong>Jurypunkte</strong> — wie die Jurypunkte eines Landes erscheinen, in Präsentationen und wenn „Zufällig“ eine ganze Wertung vergibt: einzeln, gruppiert (erst die niedrigeren Punkte, dann die 12) oder die niedrigeren Punkte zuerst in einer eigenen Liste wie beim Eurovision. Auch in den Präsentationsoptionen.</item><item><strong>Rückgängig und Neustart</strong> — Rückgängig geht bis zu 100 Aktionen zurück; Neustart setzt die gesamte Simulation zurück.</item><item><strong>Eigenes Punktesystem</strong> — Gehe zu „Einstellungen → Voting“, um die Punkte pro Position zu konfigurieren. Du kannst Werte hinzufügen, entfernen oder neu anordnen. Aktiviere „Separates Jury-/Televote-Punktesystem“, um eine völlig andere Skala für Jury und Televote zu nutzen. Klicke auf das Funkeln-Symbol, um die Douze-Points-Animation für einen bestimmten Punktwert umzuschalten.</item><item><strong>Vordefiniertes Voting und Presets</strong> — Aktiviere „Vordefiniertes Voting aktivieren“ in „Einstellungen → Voting“, um die Stimmen jedes Landes vor Simulationsstart auszufüllen. Eine vollständige Voting-Matrix erlaubt dir, jedem Beitrag spezifische Punkte von jedem Wähler zuzuweisen. Speichere die Konfiguration lokal als benanntes Preset, um sie jederzeit neu zu laden — perfekt, um offizielle Eurovision-Ergebnisse nachzuspielen oder ein bestimmtes Szenario zu teilen.</item><item><strong>Quoten und Zufall</strong> — In „Einstellungen → Quoten“ weist du Jury- und Televote-Quoten (0–100) jedem Land zu, um zu beeinflussen, wie Zufallsstimmen verteilt werden. Höhere Quoten bedeuten bessere Chancen auf mehr Punkte. Der Regler Zufallsgrad steuert, wie eng die Simulation diesen Quoten folgt: links für vorhersehbare Ergebnisse entlang der Quoten, rechts für chaotische Anything-can-happen-Simulationen.</item><item><strong>Präsentationsmodus</strong> — Aktiviere „Präsentationsmodus aktivieren“ in „Einstellungen → Voting“, um ein Auto-Play-Panel unter dem Scoreboard hinzuzufügen. Stelle die Geschwindigkeit ein (0,5–7,5 Sekunden pro Aktion) und drücke Play, damit die Simulation hands-free läuft — ideal zum Streamen oder Aufnehmen. Aktiviere „Präsentation automatisch starten“, damit sie automatisch beim Voting-Start beginnt.</item><item><strong>Qualifikanten ohne Punktevergabe auswählen</strong> — Aktiviere „Qualifikanten ohne Punktevergabe auswählen“ in „Einstellungen → Voting“, um festzulegen, welche Beiträge in die nächste Show kommen, ohne den vollen Voting-Prozess. In einem Halbfinale klicke auf einen Beitrag im Board, um ihn direkt zu qualifizieren, oder drücke „Los“. Ideal, wenn nur wichtig ist, wer weiterkommt, nicht die detaillierten Scores. Hinweis: Der Voting-Modus der Show beeinflusst weiterhin zufällige Qualifikanten.</item><item><strong>Jury-Enthüllung mit Skalen-Countdown</strong> — das JESC-2024-Format: Die Jury-Wertung erscheint als Balkendiagramm, das zuerst alle 1 Punkte aller Jurys auf einmal zeigt, dann alle 2 Punkte usw., bevor die Sprecher ihre 12 Punkte verkünden.</item></list>"
       }
     },
     "themes": {
@@ -2465,10 +2467,9 @@
       "televoteRevealOrderTooltip": "Wenn aktiviert, werden Televote-Punkte von niedrig zu hoch enthüllt (ESC 2016–2018). Andernfalls folgt die Reihenfolge den Jury-Punkten.",
       "limitManualTelevotePoints": "Manuelle Televote-Punkte begrenzen",
       "limitManualTelevotePointsTooltip": "Begrenzt die gesamte Anzahl an manuell vergebbaren Televote-Punkten und zeigt den verbleibenden Betrag an.",
-      "groupRandomJuryVoting": "Gruppiertes zufälliges Jury-Voting",
-      "groupRandomJuryVotingTooltip": "Vergibt beim Zufalls-Voting einen ganzen Jury-Satz entweder (1–8, 10) oder (12).",
+      "juryPointsTooltip": "Wie die Jurypunkte eines Landes erscheinen, in Präsentationen und wenn „Zufällig“ eine ganze Wertung vergibt.<br></br>Einzeln: ein Wert nach dem anderen. Die ganze Wertung per Zufall kommt auf einmal.<br></br>Gruppiert: die niedrigeren Punkte zusammen, dann die 12.<br></br>Erst Liste: Die niedrigeren Punkte erscheinen wie beim Eurovision in einer eigenen Liste. Dann kommen sie auf das Scoreboard und die 12 folgen.",
       "enableJuryScaleReveal": "Jury-Enthüllung mit Skalen-Countdown (JESC 2024-Format)",
-      "enableJuryScaleRevealTooltip": "Wenn aktiviert, wird das Juryvoting so enthüllt wie beim Junior Eurovision Song Contest 2024 (JESC 2024-Format).<br></br>Zuerst wird die gesamte Skala heruntergezählt: jeder 1 Punkt von jeder Jury erscheint gleichzeitig, dann jeder 2, und so weiter. Erst danach erscheinen die Sprecher nacheinander, um ihre 12 Punkte bekannt zu geben.<br></br>Ersetzt das Scoreboard durch ein Balkendiagramm für das Juryvoting. Das Televoting bleibt unverändert, und die Option „Gruppiertes zufälliges Jury-Voting“ wird ignoriert, solange dies aktiv ist.",
+      "enableJuryScaleRevealTooltip": "Wenn aktiviert, wird das Juryvoting so enthüllt wie beim Junior Eurovision Song Contest 2024 (JESC 2024-Format).<br></br>Zuerst wird die gesamte Skala heruntergezählt: jeder 1 Punkt von jeder Jury erscheint gleichzeitig, dann jeder 2, und so weiter. Erst danach erscheinen die Sprecher nacheinander, um ihre 12 Punkte bekannt zu geben.<br></br>Tippe auf ein Land, um die Punkte selbst zu vergeben: Die Jurys sind nacheinander dran. „Zufällig“ vergibt den Rest.<br></br>Ersetzt das Scoreboard durch ein Balkendiagramm für das Juryvoting. Das Televoting bleibt unverändert, und die Option „Jurypunkte“ wird ignoriert, solange dies aktiv ist.",
       "keepJuryScaleRevealAwards": "Enthüllte Punkte bis zum nächsten Set behalten",
       "keepJuryScaleRevealAwardsTooltip": "Wenn aktiviert, bleiben jedes enthüllte Punkteset und die Flaggen der Juries, die sie vergeben haben, auf dem Bildschirm, bis es durch das nächste Set ersetzt wird, anstatt nach ein paar Sekunden zu verschwinden.<br></br>Gilt nur für den Countdown — die 12 Punkte bleiben während der gesamten Sprecherphase auf dem Bildschirm.",
       "enablePredefinedVoting": "Vordefiniertes Voting aktivieren",
@@ -2489,6 +2490,9 @@
       "showQualifiersPopup": "Qualifikanten-Popup anzeigen",
       "showQualifierTargetStages": "Qualifikations-Zielstufen anzeigen",
       "showWinnerPopup": "Sieger-Popup anzeigen",
+      "winnerPopupStyle": "Stil des Sieger-Popups",
+      "winnerPopupStyleFlag": "Gehisste Flagge",
+      "winnerPopupStyleRow": "Anzeigetafel-Zeile",
       "showWinnerConfetti": "Sieger-Konfetti anzeigen",
       "winnerConfettiAmount": "Konfetti-Menge",
       "winnerConfettiDuration": "Konfetti-Dauer",
@@ -3134,6 +3138,7 @@
         "showRankings": "Platzierungen anzeigen",
         "shortNames": "Kurze Ländernamen",
         "showSongs": "Interpreten und Songs zeigen",
+        "showNextStage": "Nächste Runde statt Punkten zeigen",
         "rowLimit": "Zeilenlimit",
         "nOfTotal": "{n} von {total}",
         "allN": "alle {total}",
@@ -3537,7 +3542,32 @@
     "participationAddDebuts": "Debütiert",
     "participationTitle": "Wer teilnimmt",
     "joins": "{country} nimmt teil",
-    "participationAddCustom": "Benutzerdefinierte Beiträge"
+    "participationAddCustom": "Benutzerdefinierte Beiträge",
+    "lastLogoOff": "{year} beginnt ohne Logo. Du kannst beim Speichern ein neues hinzufügen.",
+    "lastLogoOn": "{next} beginnt mit demselben Logo."
+  },
+  "contestLogo": {
+    "title": "Logo",
+    "upload": "Logo hochladen",
+    "hint": "Erscheint auf der Anzeigetafel anstelle der Herzflagge des Gastgebers.",
+    "showName": "Namen des Wettbewerbs anzeigen",
+    "showNameOn": "Neben der Show. Schalte ihn aus, wenn er schon im Logo steht.",
+    "showNameOnWide": "Neben der Show. Auf Handys ist neben einem breiten Logo kein Platz dafür.",
+    "showNameOff": "Nur das Logo und die Show werden angezeigt.",
+    "showNameWide": "Aus, weil breite Logos ihn meist schon enthalten.",
+    "banner": "Auf der Anzeigetafel zeigen",
+    "bannerOff": "Aus bei Bildern, die noch als Banner für die Wettbewerbskarte hinzugefügt wurden.",
+    "bannerOn": "Anstelle der Herzflagge des Gastgebers.",
+    "bannerFailed": "Dieses Bild konnte nicht geladen werden. Lade es stattdessen neu hoch.",
+    "unreadable": "Dieses Bild ist leer oder nicht lesbar. Versuche ein anderes.",
+    "lastYear": "Logo vom letzten Jahr verwenden",
+    "add": "Logo hinzufügen",
+    "change": "Logo ändern",
+    "dialogHint": "Erscheint sofort auf deiner Anzeigetafel und wird mit dem Wettbewerb gespeichert.",
+    "dialogHintOther": "Nur du siehst es, bis du eine Kopie dieses Wettbewerbs speicherst.",
+    "gone": "Das Logo gibt es nicht mehr, deshalb wurde der Wettbewerb ohne Logo gespeichert.",
+    "notUploaded": "Der Wettbewerb ist gespeichert, aber das Logo wurde nicht hochgeladen. Speichere noch einmal, um es erneut zu versuchen.",
+    "preview": "So sieht es auf der Anzeigetafel aus"
   },
   "calendar": {
     "title": "Kalender",

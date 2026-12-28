@@ -951,7 +951,10 @@
       "juryVoteComplete": "Vote du jury terminé",
       "showResults": "Afficher les résultats",
       "continueToTelevote": "Continuer vers le télévote",
-      "moreVoters": "+{count}"
+      "inTheLead": "En tête",
+      "moreVoters": "+{count}",
+      "alreadyGave": "{voter} a déjà donné des points à {country}",
+      "cantVoteForItself": "{voter} ne peut pas voter pour son propre pays"
     },
     "qualifiers": "Qualifiés de {stageName}",
     "qualifiedForTheGrandFinal": "Qualifié<br></br>pour la<br></br><span>Grande Finale</span>",
@@ -963,15 +966,15 @@
       "pointsGrouping": {
         "title": "Regroupement des points",
         "individual": "Individuel",
-        "grouped": "Groupé"
+        "grouped": "Groupé",
+        "list": "Liste d'abord"
       },
       "pauseAfterAnimatedPoints": "Pause après l’animation des points",
       "slow": "Lent",
       "fast": "Rapide"
     },
     "winnerModal": {
-      "title": "Nous avons un gagnant !",
-      "points": "<span1>{country}</span1> a gagné avec <span2>{points}</span2> points !",
+      "winsWith": "remporte {event} avec <b>{points} {count, plural, one {point} other {points}}</b>",
       "startOver": "Recommencer"
     },
     "header": {
@@ -1411,8 +1414,6 @@
       "confirmCreateNewContestDescription": "Vous avez un concours actif ({name}). Assurez-vous de le sauvegarder avant de créer un nouveau.",
       "venue": "Lieu",
       "hosts": "Présentateurs",
-      "logoBanner": "Logo / bannière",
-      "logoBannerHint": "Image facultative affichée sur la carte du concours",
       "entryStats": {
         "pickerTitle": "Vos statistiques de participation",
         "pickerSubtitle": "Recherchez et sélectionnez un pays ou une entrée personnalisée pour voir les résultats de vos concours terminés.",
@@ -1514,7 +1515,7 @@
         "privateHint": "Vous seul pouvez l’ouvrir.",
         "publicHint": "Tout le monde peut l’ouvrir depuis Concours publics ou votre profil, et ses résultats comptent dans le classement des pays.",
         "moreDetails": "Plus de détails",
-        "moreDetailsHint": "Description, lieu, présentateurs, logo",
+        "moreDetailsHint": "Description, lieu, présentateurs",
         "descriptionPlaceholder": "Une ou deux phrases sur votre édition",
         "venuePlaceholder": "ex. St. Jakobshalle, Bâle",
         "hostsPlaceholder": "ex. Petra Mede",
@@ -2050,6 +2051,7 @@
     "points": "Points",
     "shortNames": "Noms courts",
     "songs": "Chansons",
+    "nextStage": "Étape suivante",
     "voterNames": "Votants",
     "layout": "Mise en page",
     "auto": "Auto",
@@ -2186,7 +2188,7 @@
       },
       "moreOptions": {
         "title": "Plus d’options de vote",
-        "content": "Options supplémentaires dans Paramètres → Vote et l’en-tête de simulation :<list><item><strong>Dévoilement de la qualification en split-screen</strong> — un moment de style ESC 2025 où plusieurs candidats apparaissent côte à côte et vous en choisissez un pour le qualifier. Configurez 2–6 candidats par révélation, et si le dernier qualifié utilise aussi le split-screen.</item><item><strong>Points pour la même entrée multiple fois</strong> — permet à un pays votant d’attribuer plusieurs jetons de points à la même entrée. Cela simule le système de vote de l’Eurovision avant 1975, où chaque jury distribuait dix jetons égaux librement.</item><item><strong>Ordre d’annonce du télévote</strong> — réglez sur du plus bas au plus haut pour annoncer les résultats du télévote du moins au plus de points, comme à l’ESC 2016–2018.</item><item><strong>Grouper le vote aléatoire du jury</strong> — le bouton « Voter aléatoirement » attribue les points par lots réalistes (1–8+10 ensemble, ou juste 12) au lieu d’une valeur à la fois.</item><item><strong>Annuler et Redémarrer</strong> — Annuler revient en arrière jusqu’à 100 actions ; Redémarrer réinitialise toute la simulation.</item><item><strong>Révélation du jury par compte à rebours de l'échelle</strong> — le format du JESC 2024 : le vote du jury s’affiche sur un graphique à barres qui révèle d’abord tous les 1 point de tous les jurys à la fois, puis tous les 2, et ainsi de suite, avant que les porte-parole n’annoncent leurs 12 points.</item></list>"
+        "content": "Options supplémentaires dans Paramètres → Vote et l’en-tête de simulation :<list><item><strong>Dévoilement de la qualification en split-screen</strong> — un moment de style ESC 2025 où plusieurs candidats apparaissent côte à côte et vous en choisissez un pour le qualifier. Configurez 2–6 candidats par révélation, et si le dernier qualifié utilise aussi le split-screen.</item><item><strong>Points pour la même entrée multiple fois</strong> — permet à un pays votant d’attribuer plusieurs jetons de points à la même entrée. Cela simule le système de vote de l’Eurovision avant 1975, où chaque jury distribuait dix jetons égaux librement.</item><item><strong>Ordre d’annonce du télévote</strong> — réglez sur du plus bas au plus haut pour annoncer les résultats du télévote du moins au plus de points, comme à l’ESC 2016–2018.</item><item><strong>Points du jury</strong> — comment arrivent les points du jury d'un pays, dans les présentations et quand le vote aléatoire donne un vote complet : individuel, groupé (les points inférieurs, puis les 12) ou les points inférieurs d'abord dans leur propre liste, comme à l'Eurovision. Aussi dans les options de présentation.</item><item><strong>Annuler et Redémarrer</strong> — Annuler revient en arrière jusqu’à 100 actions ; Redémarrer réinitialise toute la simulation.</item><item><strong>Révélation du jury par compte à rebours de l'échelle</strong> — le format du JESC 2024 : le vote du jury s’affiche sur un graphique à barres qui révèle d’abord tous les 1 point de tous les jurys à la fois, puis tous les 2, et ainsi de suite, avant que les porte-parole n’annoncent leurs 12 points.</item></list>"
       }
     },
     "themes": {
@@ -2465,10 +2467,9 @@
       "televoteRevealOrderTooltip": "Quand activé, les points de télévote sont annoncés du plus faible au plus fort (système ESC 2016–2018). Sinon, l’ordre suit les points du jury.",
       "limitManualTelevotePoints": "Limiter les points du télévote manuel",
       "limitManualTelevotePointsTooltip": "Quand activé, limite le total des points de télévote que vous pouvez donner et affiche les points restants.",
-      "groupRandomJuryVoting": "Grouper le vote aléatoire du jury",
-      "groupRandomJuryVotingTooltip": "Quand activé, ‘Vote aléatoire’ attribuera un set de points, groupé en (1–8, 10) ou (12).",
+      "juryPointsTooltip": "Comment arrivent les points du jury d'un pays, dans les présentations et quand le vote aléatoire donne un vote complet.<br></br>Individuel : une valeur à la fois. Le vote complet aléatoire les donne tous à la fois.<br></br>Groupé : les points inférieurs ensemble, puis les 12.<br></br>Liste d'abord : les points inférieurs apparaissent dans leur propre liste, comme à l'Eurovision. Ils passent ensuite sur le scoreboard et les 12 suivent.",
       "enableJuryScaleReveal": "Révélation du jury par compte à rebours de l'échelle (format JESC 2024)",
-      "enableJuryScaleRevealTooltip": "Quand activé, le vote du jury est révélé comme au Junior Eurovision 2024 (format JESC 2024).<br></br>D'abord, toute l'échelle est décomptée : chaque 1 point de chaque jury apparaît en même temps, puis chaque 2, et ainsi de suite. Ce n'est qu'ensuite que les porte-parole apparaissent, un par un, pour annoncer leurs 12 points.<br></br>Remplace le scoreboard par un diagramme en barres pour le vote du jury. Le télévote n'est pas affecté, et l'option « Grouper le vote aléatoire du jury » est ignorée tant que cette option est activée.",
+      "enableJuryScaleRevealTooltip": "Quand activé, le vote du jury est révélé comme au Junior Eurovision 2024 (format JESC 2024).<br></br>D'abord, toute l'échelle est décomptée : chaque 1 point de chaque jury apparaît en même temps, puis chaque 2, et ainsi de suite. Ce n'est qu'ensuite que les porte-parole apparaissent, un par un, pour annoncer leurs 12 points.<br></br>Touchez un pays pour donner les points vous-même : les jurys passent à tour de rôle. « Aléatoire » donne le reste.<br></br>Remplace le scoreboard par un diagramme en barres pour le vote du jury. Le télévote n'est pas affecté, et l'option « Points du jury » est ignorée tant que cette option est activée.",
       "keepJuryScaleRevealAwards": "Conserver les points révélés jusqu'au set suivant",
       "keepJuryScaleRevealAwardsTooltip": "Quand activé, chaque set de points révélé et les drapeaux des jurys qui les ont attribués restent à l'écran jusqu'à ce que le set suivant les remplace, au lieu de disparaître après quelques secondes.<br></br>S'applique uniquement au compte à rebours — les 12 points restent toujours à l'écran pendant toute la phase des porte-parole.",
       "enablePredefinedVoting": "Activer le vote prédéfini",
@@ -2489,6 +2490,9 @@
       "showQualifiersPopup": "Afficher la fenêtre des qualifiés",
       "showQualifierTargetStages": "Afficher les étapes cibles des qualifiés",
       "showWinnerPopup": "Afficher la fenêtre du gagnant",
+      "winnerPopupStyle": "Style de la fenêtre du gagnant",
+      "winnerPopupStyleFlag": "Drapeau levé",
+      "winnerPopupStyleRow": "Ligne du tableau",
       "showWinnerConfetti": "Afficher les confettis du gagnant",
       "winnerConfettiAmount": "Quantité de confettis",
       "winnerConfettiDuration": "Durée des confettis",
@@ -3134,6 +3138,7 @@
         "showRankings": "Afficher le classement",
         "shortNames": "Noms de pays courts",
         "showSongs": "Afficher artistes et chansons",
+        "showNextStage": "Afficher l’étape suivante au lieu des points",
         "rowLimit": "Nombre max de lignes",
         "nOfTotal": "{n} sur {total}",
         "allN": "tous ({total})",
@@ -3537,7 +3542,32 @@
     "participationAddDebuts": "Fait ses débuts",
     "participationTitle": "Qui participe",
     "joins": "{country} participe",
-    "participationAddCustom": "Entrées personnalisées"
+    "participationAddCustom": "Entrées personnalisées",
+    "lastLogoOff": "{year} commence sans logo. Vous pourrez en ajouter un nouveau en l’enregistrant.",
+    "lastLogoOn": "{next} commence avec le même logo."
+  },
+  "contestLogo": {
+    "title": "Logo",
+    "upload": "Importer un logo",
+    "hint": "S’affiche sur le tableau de scores à la place du cœur du pays hôte.",
+    "showName": "Afficher le nom du concours",
+    "showNameOn": "À côté de l’étape. Désactivez-le si le logo le dit déjà.",
+    "showNameOnWide": "À côté de l’étape. Sur téléphone, il n’y a pas la place à côté d’un logo large.",
+    "showNameOff": "Seuls le logo et l’étape s’affichent.",
+    "showNameWide": "Désactivé, car les logos larges l’incluent souvent.",
+    "banner": "L’afficher sur le tableau de scores",
+    "bannerOff": "Désactivé pour les images ajoutées quand c’était une bannière pour la carte du concours.",
+    "bannerOn": "À la place du cœur du pays hôte.",
+    "bannerFailed": "Impossible de charger cette image. Importez-la à nouveau.",
+    "unreadable": "Cette image est vide ou illisible. Essayez-en une autre.",
+    "lastYear": "Utiliser le logo de l’an dernier",
+    "add": "Ajouter un logo",
+    "change": "Changer le logo",
+    "dialogHint": "S’affiche tout de suite sur votre tableau de scores et s’enregistre avec le concours.",
+    "dialogHintOther": "Vous seul le voyez, jusqu’à ce que vous enregistriez une copie de ce concours.",
+    "gone": "Le logo n’existe plus : le concours a été enregistré sans lui.",
+    "notUploaded": "Le concours est enregistré, mais le logo n’a pas été importé. Enregistrez à nouveau pour réessayer.",
+    "preview": "Aperçu sur le tableau de scores"
   },
   "calendar": {
     "title": "Calendrier",

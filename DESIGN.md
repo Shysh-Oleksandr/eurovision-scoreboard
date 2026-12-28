@@ -310,6 +310,10 @@ on hover, and the simulation's bottom sheet, floating stripe and popovers
   the theme's `flagShape`, sized by the scoreboard's `useFlagClassName`).
   Heart flags appear only where the user's heart
   setting applies: the country pool, the hosting logo, the contest select.
+- **A contest's own logo** takes the hosting heart's place (header, contest
+  card, library card): whole, never cropped, never taller than the header's
+  buttons, on a light backing when it's dark ink on nothing. A wide one
+  replaces the contest's name too, never the stage's (docs/contest-logo.md).
 
 ## Components
 
@@ -355,7 +359,8 @@ field isn't focused on open). Never a native select.
 
 ### Contest card (`ContestCard`, `.dp-contest-card`)
 
-Hosting heart, title, then one line of facts: where the contest lives
+Hosting heart or the contest's logo (a button: where the logo is added or
+changed), title, then one line of facts: where the contest lives
 (icon + "On this device" / "Private" / "Public" / "Community") and its save
 state ("Saved Oct 25, 14:05", or an accent dot + "Unsaved changes"). Draw
 and participant counts are not repeated here; the stage list shows them.
@@ -1134,6 +1139,13 @@ by the theme and never restyled here, only sized.
   under it once that was picked; never "all juries"). On the stripe it is a
   split button: the left part runs it, the chevron opens every scope and
   runs the one picked.
+- **The list of lower points** ("List first") takes the board's place, and
+  only the board's: the column, sheet or stripe stay, with the next value lit
+  in the points strip. Its rows are the theme's board rows without the place
+  badge, highest value on top, in one centred column of rows up to 1.45 times
+  the board's; two columns only when a long points system doesn't fit in one.
+  No title (the voter is named next to it) and no close button: it leaves by
+  itself, or on a tap anywhere on it.
 - **Results** take the controls' place (column, sheet or stripe): the
   winner's window or "Semi-Final 1 is over", with Continue the only filled
   button. After a Quick result (docs/quick-result.md), Watch it anyway is a
@@ -1161,6 +1173,15 @@ by the theme and never restyled here, only sized.
   places (dashed outlines while empty), At random ("Next qualifier", "All 6
   left"), Present. Phones and the stripe show the places as a row of flags
   where the jury points strip sits; the split screen floats above them.
+- **Scale countdown** (`columnLayout/scale/`, `.dp-scale-*`): the board as
+  upright bars, each the theme's board row stood on its end: its flag is the
+  foot, the name runs up it, the total sits under it in the points box's
+  colours. Only the points just given are coloured (last points; the douze
+  colours for a spokesperson's 12), and the juries' flags hang from the top of
+  the bar, never in a reserved strip above it. Every bar is always on screen (a
+  final on a phone is two rows) and only ever climbs. While every jury gives
+  one value the window is that value as a single huge numeral; then it's each
+  spokesperson. The column's spare height lists the leaders as board rows.
 - The accent fills only Present, Vote, Pause, Continue and View scoreboard;
   everything else is a `surface` button.
 - **Shortcut hints** (website, mouse or trackpad): the key in a button's
@@ -1170,6 +1191,26 @@ by the theme and never restyled here, only sized.
   spelled-out "Leertaste" collides with the label in a narrow button. A hint never changes a fitted
   layout: buttons of 40px and less make room with right padding
   (docs/keyboard-shortcuts.md §3).
+
+### Winner popup (`simulation/winner/`, `.dp-winner-*`)
+
+**The flag is the show.** The one full-screen moment of the simulation, 3 s
+after it ends; the mechanics are in `docs/winner-popup.md`.
+
+- **No card.** The board dims (87% black) and the winner stands on it: a flag
+  on a pole whose line is the left edge of everything (default), or the
+  theme's own board row with the flag hoisted behind it (centred). No glow, no
+  sparkles, no "We have a winner!", no count from 0.
+- **Type:** the country's name is the headline (800 uppercase, 34–60px), then
+  "wins Eurovision 2026 with 519 points" and the song at 16 / 18px 600, 82%
+  white, the points and the song's title in white.
+- **One motion, one material:** the flag is cloth. It arrives with weight
+  (swung or shot up, past its place once) and keeps waving; the words come out
+  in one piece from the pole or the row, never line by line. Reduced motion
+  fades in the settled picture.
+- **Buttons** are `surface` with icons, 46px, two to a row; only a season's way
+  on is filled. A quiet close button sits in the screen's top corner.
+- **Confetti falls behind the winner,** never over the words.
 
 ### Stats modal (`simulation/finalStats/`, `.dp-stats-*`)
 

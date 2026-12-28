@@ -440,6 +440,9 @@ const radiusPx = (value: string, size: number) =>
     ? (parseFloat(value) / 100) * size
     : parseFloat(value) || 0;
 
+/** How far an `aroundFlag` layer reaches under the flag's edge, in px. */
+const FLAG_CUT_INSET = 0.6;
+
 /** SVG shape elements as path data. */
 const shapePath = (shape: SVGElement): string | null => {
   const tag = shape.tagName.toLowerCase();
@@ -474,10 +477,14 @@ const shapePath = (shape: SVGElement): string | null => {
  * the row's own colour shows through them instead. Reading the colour
  * instead went wrong: an `rgb(r, g, 0)` total (dark red, any yellow) parsed
  * as clear, so the 12 box copies covered the total's round end.
+ *
+ * `flag` (`aroundFlag` layers) is cut out a little smaller than it is, so
+ * the layer reaches under its edge and no line of the row shows between.
  */
 export const buildCutMask = (
   wrapper: HTMLElement,
   covers: HTMLElement[],
+  flag: HTMLElement | null = null,
 ): string | null => {
   const frame = screenRect(wrapper);
   const w = wrapper.offsetWidth;
@@ -496,7 +503,8 @@ export const buildCutMask = (
     box.x < w && box.y < h && box.x + box.w > 0 && box.y + box.h > 0;
   const holes: string[] = [];
 
-  covers.forEach((cover) => {
+  [...covers, ...(flag ? [flag] : [])].forEach((cover) => {
+    const inset = cover === flag ? FLAG_CUT_INSET : 0;
     const style = getComputedStyle(cover);
     // Where the part comes to rest: one mid-entrance (the 12 box's GSAP
     // slide) is measured without its own move.
@@ -509,13 +517,23 @@ export const buildCutMask = (
     const box = atRest(screenRect(cover));
 
     if (overlaps(box)) {
+      const hole = {
+        x: box.x + inset,
+        y: box.y + inset,
+        w: box.w - 2 * inset,
+        h: box.h - 2 * inset,
+      };
+
       holes.push(
-        `<path d="${roundedRectPath(box, [
-          radiusPx(style.borderTopLeftRadius, box.w),
-          radiusPx(style.borderTopRightRadius, box.w),
-          radiusPx(style.borderBottomRightRadius, box.w),
-          radiusPx(style.borderBottomLeftRadius, box.w),
-        ])}" fill="black"/>`,
+        `<path d="${roundedRectPath(
+          hole,
+          [
+            style.borderTopLeftRadius,
+            style.borderTopRightRadius,
+            style.borderBottomRightRadius,
+            style.borderBottomLeftRadius,
+          ].map((radius) => radiusPx(radius, box.w) - inset),
+        )}" fill="black"/>`,
       );
     }
 

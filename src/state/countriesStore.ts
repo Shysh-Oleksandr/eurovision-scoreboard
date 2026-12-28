@@ -10,6 +10,7 @@ import {
   CountryAssignmentGroup,
   EventStage,
   Juror,
+  LineupVoter,
   StageId,
   StageVotingMode,
   VotingCountry,
@@ -112,6 +113,12 @@ interface CountriesState {
    * the contest is that year's). Not persisted: refetched with the lineup.
    */
   lineupSongs: LineupSongs;
+  /**
+   * The countries that voted in the lineup file's edition without an entry,
+   * and its year: they vote by default only while the contest is that
+   * year's (`getDefaultStageVoters`). Not persisted, like `lineupSongs`.
+   */
+  lineupVoters: { year: string; voters: LineupVoter[] };
   /**
    * The contest's own artists and songs (`ContestSongs`: only what differs
    * from the lineup's). Saved with the contest, reset by a new edition.
@@ -272,6 +279,7 @@ export const useCountriesStore = create<CountriesState>()(
 
           return {
             semiFinalVotingMode: preset.semiFinalVotingMode,
+            voters: preset.voters,
             countries,
             songs,
           };
@@ -307,9 +315,13 @@ export const useCountriesStore = create<CountriesState>()(
               },
             );
 
-            // Eurovision's lineup stands in; its songs don't.
+            // Eurovision's lineup stands in; its songs and voters don't.
             if (escRes.ok) {
-              return { ...parseCountriesJson(await escRes.json()), songs: {} };
+              return {
+                ...parseCountriesJson(await escRes.json()),
+                songs: {},
+                voters: [],
+              };
             }
           }
 
@@ -332,6 +344,7 @@ export const useCountriesStore = create<CountriesState>()(
           currentSetupStageType: 'initial',
           entryOverrides: {},
           lineupSongs: NO_LINEUP_SONGS,
+          lineupVoters: { year: '', voters: [] },
           contestSongs: {},
           jurySize: undefined,
           jurors: [],
@@ -358,13 +371,16 @@ export const useCountriesStore = create<CountriesState>()(
           },
 
           getInitialVotingCountries: (stageId?: string | StageId) => {
-            const { allCountriesForYear } = get();
+            const { allCountriesForYear, lineupVoters } = get();
             const {
               year,
               settings: { contestType },
             } = useGeneralStore.getState();
 
-            const allCountriesForYearCopy = [...allCountriesForYear];
+            const allCountriesForYearCopy: BaseCountry[] = [
+              ...allCountriesForYear,
+              ...lineupVoters.voters,
+            ];
 
             let initialVotingCountries: VotingCountry[] = [];
 
@@ -531,6 +547,7 @@ export const useCountriesStore = create<CountriesState>()(
             set({
               allCountriesForYear: preset.countries,
               lineupSongs: { year, songs: preset.songs },
+              lineupVoters: { year, voters: preset.voters ?? [] },
               // A new edition sings its own songs.
               contestSongs: {},
               // ...and starts on the default jury size, with no jurors.
@@ -602,6 +619,7 @@ export const useCountriesStore = create<CountriesState>()(
             set({
               allCountriesForYear: preset.countries,
               lineupSongs: { year, songs: preset.songs },
+              lineupVoters: { year, voters: preset.voters ?? [] },
               semiFinalVotingMode:
                 preset.semiFinalVotingMode ?? StageVotingMode.TELEVOTE_ONLY,
               countryOdds: initialOdds,

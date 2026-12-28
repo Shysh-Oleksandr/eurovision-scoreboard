@@ -13,10 +13,22 @@ const MAX_VISIBLE_VOTERS = 4;
 type Props = {
   column: RevealColumnModel;
   /** Ref for the column the board scrolls into view after an award. */
-  columnRef?: (element: HTMLDivElement | null) => void;
+  columnRef?: (element: HTMLButtonElement | null) => void;
+  /** A tap gives this country points; absent when there's nothing to give. */
+  onPick?: (country: RevealColumnModel['country']) => void;
+  /** The jury whose turn it is can't give it these points. */
+  isBlocked?: boolean;
+  /** Fade it while blocked: only once the user gives points by hand. */
+  isFaded?: boolean;
 };
 
-const RevealColumn = ({ column, columnRef }: Props) => {
+const RevealColumn = ({
+  column,
+  columnRef,
+  onPick,
+  isBlocked = false,
+  isFaded = false,
+}: Props) => {
   const t = useTranslations('simulation.juryScaleReveal');
   const enableMinimalisticFlags = useGeneralStore(
     (state) => state.settings.enableMinimalisticFlags,
@@ -40,11 +52,20 @@ const RevealColumn = ({ column, columnRef }: Props) => {
     ? qualification === 'qualified'
     : hasAward;
   const isDimmed = qualification === 'eliminated';
+  // Never the award above: it may be the one that just landed.
+  const fade = `motion-safe:transition-opacity ${isFaded ? 'opacity-40' : ''}`;
 
   return (
-    <div
+    // A blocked one still takes the tap, to say why it can't get the points.
+    <button
       ref={columnRef}
-      className="flex flex-col items-center flex-1 basis-0 min-w-[var(--reveal-col-min)] max-w-[var(--reveal-col-max)] gap-1"
+      type="button"
+      disabled={!onPick}
+      aria-disabled={isBlocked || undefined}
+      onClick={() => onPick?.(country)}
+      className={`flex flex-col items-center flex-1 basis-0 min-w-[var(--reveal-col-min)] max-w-[var(--reveal-col-max)] gap-1 touch-manipulation ${
+        onPick && !isBlocked ? 'group/pick cursor-pointer' : 'cursor-default'
+      }`}
     >
       {/* Reserved so revealing an award never shifts the bars below. The flags
           tuck into each other so a full stack still fits the reserved height. */}
@@ -96,7 +117,11 @@ const RevealColumn = ({ column, columnRef }: Props) => {
       {/* The unfilled part is the entry colour dimmed over a dark scrim rather
           than a colour of its own, so the name keeps the contrast the theme
           designed for it whatever the fill height is. */}
-      <div className="relative w-full h-[clamp(8.75rem,32vh,20rem)] rounded-t-md overflow-hidden bg-black/25">
+      <div
+        className={`relative w-full h-[clamp(8.75rem,32vh,20rem)] rounded-t-md overflow-hidden bg-black/25 motion-safe:transition-[filter,opacity] group-hover/pick:brightness-[1.15] ${
+          isFaded ? 'opacity-40' : ''
+        }`}
+      >
         <div className="absolute inset-0 bg-countryItem-juryBg opacity-40" />
         <div
           className={`absolute inset-x-0 bottom-0 motion-safe:transition-[height,background-color,opacity] motion-safe:duration-500 motion-safe:ease-out ${
@@ -134,15 +159,15 @@ const RevealColumn = ({ column, columnRef }: Props) => {
         width={28}
         height={28}
         loading="lazy"
-        className="w-5 h-5 xs:w-7 xs:h-7 rounded-full object-cover"
+        className={`w-5 h-5 xs:w-7 xs:h-7 rounded-full object-cover ${fade}`}
       />
 
-      <div className="w-full flex justify-center">
+      <div className={`w-full flex justify-center ${fade}`}>
         <div className="min-w-[1.6rem] xs:min-w-[1.9rem] px-1 py-[3px] rounded-full text-center text-[0.7rem] xs:text-sm font-bold leading-none bg-countryItem-juryPointsBg text-countryItem-juryPointsText">
           {country.points}
         </div>
       </div>
-    </div>
+    </button>
   );
 };
 

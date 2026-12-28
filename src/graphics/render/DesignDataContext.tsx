@@ -3,6 +3,7 @@ import React, { createContext, useContext, useMemo } from 'react';
 
 import {
   resolveSnapshotCountries,
+  resolveSnapshotNextStages,
   resolveSnapshotParticipants,
   snapshotSongLookup,
   snapshotStages,
@@ -30,6 +31,7 @@ import {
   VotingCountry,
 } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
+import { getNextStageLabels } from '@/state/scoreboard/nextStageLabels';
 import type { StageVotes } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
@@ -115,6 +117,11 @@ export interface ResolvedDesignData {
    * the saved contest's for `contest`; none for manual rows.
    */
   songOf?: (code: string) => EntrySong | undefined;
+  /**
+   * Where each entry of a finished stage went ("QF1", "NQ"), by code; none
+   * for a final, a stage still voting, and manual or provided rows.
+   */
+  nextStageLabels?: Record<string, string> | null;
 }
 
 const DesignDataContext = createContext<ResolvedDesignData>({
@@ -185,6 +192,11 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
   });
   const liveVotes = useScoreboardStore((s) =>
     liveStage ? s.predefinedVotes[liveStage.id] : undefined,
+  );
+  const eventStages = useScoreboardStore((s) => s.eventStages);
+  const liveNextStages = useMemo(
+    () => getNextStageLabels(eventStages, liveStage?.id, liveVotes),
+    [eventStages, liveStage?.id, liveVotes],
   );
   const viewedCountries = useCountryDisplay();
   // A stage picked explicitly reads that stage's rows; otherwise the viewed
@@ -281,6 +293,7 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
             ? { stage: liveStage, votes: liveVotes }
             : undefined,
           songOf: liveSongOf,
+          nextStageLabels: liveNextStages,
         };
 
     switch (binding.source) {
@@ -334,6 +347,9 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
             stats,
             contestStages: snapshotStages(snapshot),
             songOf: contestSongOf,
+            nextStageLabels: stage
+              ? resolveSnapshotNextStages(snapshot, stage.id)
+              : null,
           };
         }
         if (snapshotQuery.isError) {
@@ -375,6 +391,7 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
     sortedLive,
     liveStage,
     liveVotes,
+    liveNextStages,
     snapshot,
     snapshotQuery.isError,
     snapshotError,

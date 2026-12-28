@@ -11,6 +11,10 @@ import { useFullscreenToggle } from './hooks/useFullscreenToggle';
 import { useSimulationActions } from './hooks/useSimulationActions';
 
 import { useHasFinePointer } from '@/hooks/useHasFinePointer';
+import {
+  skipLowerPointsList,
+  useLowerPointsListStore,
+} from '@/lowerPoints/store';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { useShortcut, useShortcutScope } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
@@ -77,13 +81,19 @@ const SimulationShortcuts = ({
 
   // The hand controls are there: a stage runs, nobody presents.
   const canVote = hasStage && !isOver && !isPresenting && !isScaleRevealActive;
+  const isListOpen = useLowerPointsListStore((state) => state.list !== null);
   const runScope = (id: 'next' | 'voter') =>
     actions.find((action) => action.id === id)?.run();
 
   useShortcut(
     'random',
-    () => (isPickingQualifiers ? qualifierRandom.next() : quick.run()),
-    canVote,
+    () => {
+      // The list of lower points closes on it, in a presentation too.
+      if (skipLowerPointsList()) return;
+      if (isPickingQualifiers) qualifierRandom.next();
+      else quick.run();
+    },
+    canVote || isListOpen,
   );
   useShortcut(
     'randomNext',
@@ -121,7 +131,8 @@ const SimulationShortcuts = ({
     () => setPresentationSettings({ isPresenting: !isPresenting }),
     hasStage &&
       !isOver &&
-      !isScaleRevealActive &&
+      // The classic layout keeps this key off during the scale reveal.
+      (isColumnLayout || !isScaleRevealActive) &&
       (presentationModeEnabled || isPresenting),
   );
 

@@ -1,6 +1,7 @@
 import { Country, EventStage, StageVotingMode } from '../../models';
 
 import type { ManualShareTotalsRow } from './types';
+
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 
 export const getDisplayTotal = (
@@ -19,6 +20,7 @@ export const getDisplayTotal = (
   if (votingMode === StageVotingMode.COMBINED) {
     return row.combined ?? 0;
   }
+
   return (row.jury ?? 0) + (row.televote ?? 0);
 };
 
@@ -48,6 +50,7 @@ export const buildGetPoints = (
       ) {
         return toFixedIfDecimalFloat(getJuryPoints(row));
       }
+
       return 0;
     }
     if (type === 'televote') {
@@ -60,6 +63,7 @@ export const buildGetPoints = (
       ) {
         return toFixedIfDecimalFloat(getTelevotePoints(row));
       }
+
       return 0;
     }
 
@@ -100,18 +104,22 @@ export const buildRankedCountriesForManualTotals = (
 
   const sorted = [...withPoints].sort((a, b) => {
     const pointsComparison = b.points - a.points;
+
     if (pointsComparison !== 0) return pointsComparison;
 
     const televoteComparison = b.televotePoints - a.televotePoints;
+
     if (televoteComparison !== 0) return televoteComparison;
 
     if (orderMap) {
       const aIdx = orderMap.get(a.code);
       const bIdx = orderMap.get(b.code);
+
       if (aIdx !== undefined && bIdx !== undefined && aIdx !== bIdx) {
         return aIdx - bIdx;
       }
     }
+
     return a.name.localeCompare(b.name);
   });
 

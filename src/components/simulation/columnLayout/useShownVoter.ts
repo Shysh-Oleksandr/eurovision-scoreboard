@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import type { VoterInfo } from './useVoterInfo';
 
+import { useLowerPointsListStore } from '@/lowerPoints/store';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 /** Longest a jury stays on screen after handing over, should a 12 never clear. */
@@ -43,6 +44,8 @@ export const useShownVoter = (voter: VoterInfo): VoterInfo => {
         .getCurrentStage()
         ?.countries.some((country) => country.showDouzePointsAnimation),
   );
+  // The next jury's list is up: that jury is speaking.
+  const isListOpen = useLowerPointsListStore((state) => state.list !== null);
   const [previous, setPrevious] = useState(voter);
   const [held, setHeld] = useState<VoterInfo | null>(null);
 
@@ -50,7 +53,7 @@ export const useShownVoter = (voter: VoterInfo): VoterInfo => {
   if (voterKey(voter) !== voterKey(previous)) {
     setPrevious(voter);
     setHeld(pickHeldVoter(previous, voter, isDouzePlaying));
-  } else if (held && !isDouzePlaying) {
+  } else if (held && (!isDouzePlaying || isListOpen)) {
     setHeld(null);
   }
 

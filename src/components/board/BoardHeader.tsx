@@ -9,6 +9,7 @@ import { useGeneralStore } from '../../state/generalStore';
 import { useScoreboardStore } from '../../state/scoreboardStore';
 import Button from '../common/Button';
 
+import { useSimViewStore } from '@/components/simulation/columnLayout/simViewStore';
 import { getWinnerCountry } from '@/state/scoreboard/helpers';
 
 type Props = {
@@ -51,6 +52,7 @@ const BoardHeader = ({
       givePredefinedTelevotePoints: state.givePredefinedTelevotePoints,
     })),
   );
+  const setQuickRandom = useSimViewStore((state) => state.setQuickRandom);
   const revealStyle = useScoreboardStore((state) => state.revealData?.style);
   const viewedStageVotes = useScoreboardStore((state) =>
     state.viewedStageId
@@ -201,6 +203,8 @@ const BoardHeader = ({
 
   const chooseRandomly = () => {
     if (isJuryVoting) {
+      // Space repeats it (`useQuickRandomAction`), as in the column layout.
+      setQuickRandom('next');
       givePredefinedJuryPoint();
     } else {
       givePredefinedTelevotePoints();

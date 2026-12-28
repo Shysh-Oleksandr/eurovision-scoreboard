@@ -951,7 +951,10 @@
       "juryVoteComplete": "Głosowanie jury zakończone",
       "showResults": "Pokaż wyniki",
       "continueToTelevote": "Kontynuuj do televote",
-      "moreVoters": "+{count}"
+      "inTheLead": "Na prowadzeniu",
+      "moreVoters": "+{count}",
+      "alreadyGave": "{voter}: punkty dla {country} już przyznane",
+      "cantVoteForItself": "{voter} nie może głosować na siebie"
     },
     "qualifiers": "Kwalifikanci {stageName}",
     "qualifiedForTheGrandFinal": "Zakwalifikowany<br></br>do<br></br><span>Finału</span>",
@@ -963,15 +966,15 @@
       "pointsGrouping": {
         "title": "Grupowanie punktów",
         "individual": "Indywidualnie",
-        "grouped": "W grupach"
+        "grouped": "W grupach",
+        "list": "Najpierw lista"
       },
       "pauseAfterAnimatedPoints": "Pauza po animowanych punktach",
       "slow": "Wolno",
       "fast": "Szybko"
     },
     "winnerModal": {
-      "title": "Mamy zwycięzcę!",
-      "points": "<span1>{country}</span1> zdobywa <span2>{points}</span2> punktów!",
+      "winsWith": "wygrywa {event} z wynikiem <b>{points} {count, plural, one {punktu} other {punktów}}</b>",
       "startOver": "Zacznij od nowa"
     },
     "header": {
@@ -1411,8 +1414,6 @@
       "confirmCreateNewContestDescription": "Masz aktywny konkurs ({name}). Upewnij się, że go zapiszesz przed utworzeniem nowego.",
       "venue": "Miejsce",
       "hosts": "Gospodarze",
-      "logoBanner": "Logo / baner",
-      "logoBannerHint": "Opcjonalny obraz wyświetlany na karcie konkursu",
       "entryStats": {
         "pickerTitle": "Twoje statystyki wkładu",
         "pickerSubtitle": "Szukaj i wybierz kraj lub własny wkład, aby zobaczyć wyniki w swoich zakończonych konkursach.",
@@ -1514,7 +1515,7 @@
         "privateHint": "Tylko ty możesz go otworzyć.",
         "publicHint": "Każdy może go otworzyć z Publicznych konkursów lub twojego profilu, a jego wyniki liczą się do rankingu krajów.",
         "moreDetails": "Więcej szczegółów",
-        "moreDetailsHint": "Opis, miejsce, prowadzący, logo",
+        "moreDetailsHint": "Opis, miejsce, prowadzący",
         "descriptionPlaceholder": "Zdanie lub dwa o twojej edycji",
         "venuePlaceholder": "np. St. Jakobshalle, Bazylea",
         "hostsPlaceholder": "np. Petra Mede",
@@ -2050,6 +2051,7 @@
     "points": "Punkty",
     "shortNames": "Krótkie nazwy",
     "songs": "Piosenki",
+    "nextStage": "Następny etap",
     "voterNames": "Głosujący",
     "layout": "Układ",
     "auto": "Auto",
@@ -2186,7 +2188,7 @@
       },
       "moreOptions": {
         "title": "Więcej opcji głosowania",
-        "content": "Dodatkowe opcje w Ustawienia → Głosowanie i nagłówku symulacji:<list><item><strong>Tryb ujawniania kwalifikantów w split-screen</strong> — moment w stylu ESC 2025, gdy kilku kandydatów pojawia się obok siebie i wybierasz jednego do kwalifikacji. Skonfiguruj 2–6 kandydatów na ujawnienie i czy ostatni kwalifikant też używa split-screen.</item><item><strong>Punkty dla tej samej wpisu wiele razy</strong> — umożliwia państwu głosującemu przyznawanie wielu tokenów punktów do tej samej wpisu. To symuluje system głosowania Eurovision przed 1975 rokiem, w którym każda jury rozdawała dziesięć równych tokenów całkowicie swobodnie.</item><item><strong>Kolejność ujawniania televote</strong> — ustaw od najmniejszych do największych, aby ogłaszać wyniki televote od najmniejszej do największej liczby punktów, jak w ESC 2016–2018.</item><item><strong>Grupuj losowe głosowanie jury</strong> — « Głosuj losowo » przyznaje punkty w realistycznych partiach (1–8+10 razem lub tylko 12) zamiast pojedynczo.</item><item><strong>Cofnij i Restart</strong> — Cofnij cofa do 100 akcji; Restart resetuje całą symulację.</item><item><strong>Ujawnianie głosów jury z odliczaniem skali</strong> — format JESC 2024: głosy jury pokazywane są na wykresie słupkowym, który najpierw odsłania naraz wszystkie 1 punkty od wszystkich jury, potem wszystkie 2 i tak dalej, zanim rzecznicy ogłoszą swoje 12 punktów.</item></list>"
+        "content": "Dodatkowe opcje w Ustawienia → Głosowanie i nagłówku symulacji:<list><item><strong>Tryb ujawniania kwalifikantów w split-screen</strong> — moment w stylu ESC 2025, gdy kilku kandydatów pojawia się obok siebie i wybierasz jednego do kwalifikacji. Skonfiguruj 2–6 kandydatów na ujawnienie i czy ostatni kwalifikant też używa split-screen.</item><item><strong>Punkty dla tej samej wpisu wiele razy</strong> — umożliwia państwu głosującemu przyznawanie wielu tokenów punktów do tej samej wpisu. To symuluje system głosowania Eurovision przed 1975 rokiem, w którym każda jury rozdawała dziesięć równych tokenów całkowicie swobodnie.</item><item><strong>Kolejność ujawniania televote</strong> — ustaw od najmniejszych do największych, aby ogłaszać wyniki televote od najmniejszej do największej liczby punktów, jak w ESC 2016–2018.</item><item><strong>Punkty jury</strong> — jak pojawiają się punkty jury danego kraju, w prezentacjach i gdy losowanie przyznaje całe głosowanie: indywidualnie, w grupach (niższe punkty, a potem 12) albo niższe punkty najpierw na osobnej liście, jak na Eurowizji. Jest też w opcjach prezentacji.</item><item><strong>Cofnij i Restart</strong> — Cofnij cofa do 100 akcji; Restart resetuje całą symulację.</item><item><strong>Ujawnianie głosów jury z odliczaniem skali</strong> — format JESC 2024: głosy jury pokazywane są na wykresie słupkowym, który najpierw odsłania naraz wszystkie 1 punkty od wszystkich jury, potem wszystkie 2 i tak dalej, zanim rzecznicy ogłoszą swoje 12 punktów.</item></list>"
       }
     },
     "themes": {
@@ -2465,10 +2467,9 @@
       "televoteRevealOrderTooltip": "Po włączeniu punkty televote będą ogłaszane od najmniejszych do największych (system ESC 2016–2018). W przeciwnym razie kolejność zależy od punktów jury.",
       "limitManualTelevotePoints": "Ogranicz ręczne punkty televote",
       "limitManualTelevotePointsTooltip": "Po włączeniu ogranicza całkowitą liczbę punktów televote, które możesz przyznać ręcznie, i pokazuje, ile pozostało.",
-      "groupRandomJuryVoting": "Grupuj losowe głosowanie jury",
-      "groupRandomJuryVotingTooltip": "Po włączeniu kliknięcie 'Głosuj losowo' przyznaje jeden zestaw punktów jury, grupując jako (1–8, 10) lub (12).",
+      "juryPointsTooltip": "Jak pojawiają się punkty jury danego kraju, w prezentacjach i gdy losowanie przyznaje całe głosowanie.<br></br>Indywidualnie: jedna wartość naraz. Losowe całe głosowanie przyznaje je wszystkie naraz.<br></br>W grupach: niższe punkty razem, a potem 12.<br></br>Najpierw lista: niższe punkty pojawiają się na osobnej liście, jak na Eurowizji. Potem trafiają na tablicę, a po nich 12.",
       "enableJuryScaleReveal": "Ujawnianie głosów jury z odliczaniem skali (format JESC 2024)",
-      "enableJuryScaleRevealTooltip": "Po włączeniu głosowanie jury jest ujawniane tak jak w Junior Eurovision 2024 (format JESC 2024).<br></br>Najpierw odliczana jest cała skala: każdy 1 punkt od każdego jury pojawia się jednocześnie, potem każdy 2 i tak dalej. Dopiero wtedy pojawiają się przedstawiciele, jeden po drugim, aby ogłosić swoje 12 punktów.<br></br>Zastępuje tablicę wyników wykresem słupkowym dla głosowania jury. Televote pozostaje bez zmian, a opcja «Grupuj losowe głosowanie jury» jest ignorowana, gdy to jest włączone.",
+      "enableJuryScaleRevealTooltip": "Po włączeniu głosowanie jury jest ujawniane tak jak w Junior Eurovision 2024 (format JESC 2024).<br></br>Najpierw odliczana jest cała skala: każdy 1 punkt od każdego jury pojawia się jednocześnie, potem każdy 2 i tak dalej. Dopiero wtedy pojawiają się przedstawiciele, jeden po drugim, aby ogłosić swoje 12 punktów.<br></br>Dotknij kraju, aby samemu przyznać punkty: jury głosują po kolei. „Losowo” przyznaje resztę.<br></br>Zastępuje tablicę wyników wykresem słupkowym dla głosowania jury. Televote pozostaje bez zmian, a opcja «Punkty jury» jest ignorowana, gdy to jest włączone.",
       "keepJuryScaleRevealAwards": "Zachowaj ujawnione punkty do następnego zestawu",
       "keepJuryScaleRevealAwardsTooltip": "Po włączeniu każdy ujawniony zestaw punktów i flagi jury, które je przyznały, pozostają na ekranie do momentu zastąpienia przez następny zestaw, zamiast znikać po kilku sekundach.<br></br>Dotyczy tylko odliczania — 12 punktów zawsze pozostaje na ekranie przez całą fazę przedstawicieli.",
       "enablePredefinedVoting": "Włącz głosowanie z góry ustawione",
@@ -2489,6 +2490,9 @@
       "showQualifiersPopup": "Pokaż popup kwalifikantów",
       "showQualifierTargetStages": "Pokaż docelowe etapy kwalifikantów",
       "showWinnerPopup": "Pokaż popup zwycięzcy",
+      "winnerPopupStyle": "Styl popupu zwycięzcy",
+      "winnerPopupStyleFlag": "Uniesiona flaga",
+      "winnerPopupStyleRow": "Wiersz tablicy",
       "showWinnerConfetti": "Pokaż konfetti zwycięzcy",
       "winnerConfettiAmount": "Ilość konfetti",
       "winnerConfettiDuration": "Czas trwania konfetti",
@@ -3134,6 +3138,7 @@
         "showRankings": "Pokaż rankingi",
         "shortNames": "Skrócone nazwy krajów",
         "showSongs": "Pokaż wykonawców i piosenki",
+        "showNextStage": "Pokaż następny etap zamiast punktów",
         "rowLimit": "Limit wierszy",
         "nOfTotal": "{n} z {total}",
         "allN": "wszystkie ({total})",
@@ -3537,7 +3542,32 @@
     "participationAddDebuts": "Debiutuje",
     "participationTitle": "Kto bierze udział",
     "joins": "{country}: bierze udział",
-    "participationAddCustom": "Własne wpisy"
+    "participationAddCustom": "Własne wpisy",
+    "lastLogoOff": "{year} zaczyna się bez logo. Nowe możesz dodać przy zapisywaniu.",
+    "lastLogoOn": "{next} zaczyna się z tym samym logo."
+  },
+  "contestLogo": {
+    "title": "Logo",
+    "upload": "Prześlij logo",
+    "hint": "Pojawia się na tablicy wyników w miejscu serca gospodarza.",
+    "showName": "Pokaż nazwę konkursu",
+    "showNameOn": "Obok etapu. Wyłącz, jeśli logo już ją zawiera.",
+    "showNameOnWide": "Obok etapu. Na telefonach nie mieści się przy szerokim logo.",
+    "showNameOff": "Widać tylko logo i etap.",
+    "showNameWide": "Wyłączone, bo szerokie logo zwykle już ją zawiera.",
+    "banner": "Pokaż na tablicy wyników",
+    "bannerOff": "Wyłączone dla obrazów dodanych, gdy był to baner na kartę konkursu.",
+    "bannerOn": "W miejscu serca gospodarza.",
+    "bannerFailed": "Nie udało się wczytać tego obrazu. Prześlij go ponownie.",
+    "unreadable": "Ten obraz jest pusty albo nie da się go odczytać. Spróbuj innego.",
+    "lastYear": "Użyj zeszłorocznego logo",
+    "add": "Dodaj logo",
+    "change": "Zmień logo",
+    "dialogHint": "Od razu widać je na twojej tablicy i zapisuje się razem z konkursem.",
+    "dialogHintOther": "Widzisz je tylko ty, dopóki nie zapiszesz kopii tego konkursu.",
+    "gone": "Logo już nie istnieje, więc konkurs zapisano bez niego.",
+    "notUploaded": "Konkurs jest zapisany, ale logo się nie przesłało. Zapisz ponownie, aby spróbować jeszcze raz.",
+    "preview": "Tak wygląda na tablicy wyników"
   },
   "calendar": {
     "title": "Kalendarz",

@@ -4,6 +4,7 @@ import { Country, EventStage, StageVotingMode } from '../../models';
 import { useCountriesStore } from '../countriesStore';
 import { useGeneralStore } from '../generalStore';
 
+import { withoutHalves } from './combinedBallot';
 import {
   getLastCountryCodeByPoints,
   getLastCountryIndexByPoints,
@@ -11,17 +12,23 @@ import {
   handleStageEnd,
 } from './helpers';
 import {
+  findNextGiver,
+  getAlreadyGivenCodes,
   getDouzeAwards,
   getDouzePointsIds,
   getJuryMatrix,
+  getRevealGiver,
   getScaleSteps,
   getStepAwards,
   hasScaleStepsLeft,
+  pickBallotVote,
   resolveJuryScaleRevealCursor,
+  splitDouzeIds,
   type JuryVoteMatrix,
 } from './juryScaleReveal';
 import { resolveStagePointsSystem } from './stageOverrides';
 import { JuryScaleReveal, ScoreboardState } from './types';
+import { hapticJuryAward } from './votingHaptics';
 
 import { ANIMATION_DURATION } from '@/data/data';
 import { playHaptic } from '@/native/haptics';
@@ -40,6 +47,8 @@ import {
 export type JuryScaleRevealActions = {
   advanceJuryScaleReveal: () => void;
   finishJuryScaleRevealRandomly: () => void;
+  /** Gives the next jury's points of this step to a country the user picked. */
+  giveJuryScaleRevealPoints: (countryCode: string) => void;
   hideJuryScaleRevealAwards: () => void;
   resetJuryScaleReveal: () => void;
 };
@@ -92,6 +101,10 @@ const mergePoints = (
 
   return merged;
 };
+
+/** Douze-tier items the current spokesperson has given by hand. */
+const givenByHand = (cursor: JuryScaleReveal): number =>
+  cursor.phase === 'douze' ? cursor.given ?? 0 : 0;
 
 const isJuryTerminalStage = (stage: EventStage): boolean =>
   stage.votingMode === StageVotingMode.JURY_ONLY ||
@@ -227,10 +240,8 @@ export const createJuryScaleRevealActions: StateCreator<
 
     if (!matrix) return null;
 
-    const { pointsSystem } = resolveStagePointsSystem(
-      currentStage,
-      useGeneralStore.getState(),
-    );
+    const { pointsSystem, allowMultiplePointsToSameEntry } =
+      resolveStagePointsSystem(currentStage, useGeneralStore.getState());
     // The jury's voters, or a combined stage's (every voter with a ballot).
     const voters = useCountriesStore
       .getState()
@@ -246,6 +257,11 @@ export const createJuryScaleRevealActions: StateCreator<
       currentStage,
       matrix,
       voters,
+      pointsSystem,
+      // Combined stages never give several points to one entry (ADR 0004).
+      allowMultiple:
+        allowMultiplePointsToSameEntry &&
+        currentStage.votingMode !== StageVotingMode.COMBINED,
       scaleSteps: getScaleSteps(pointsSystem),
       douzePointsIds: getDouzePointsIds(pointsSystem),
       cursor: resolveJuryScaleRevealCursor(state.juryScaleReveal, currentStage),
@@ -263,6 +279,7 @@ export const createJuryScaleRevealActions: StateCreator<
         currentStage,
         matrix,
         voters,
+        pointsSystem,
         scaleSteps,
         douzePointsIds,
         cursor,
@@ -273,7 +290,11 @@ export const createJuryScaleRevealActions: StateCreator<
         finishJuryVoting(
           currentStage,
           currentStage.countries,
-          { ...cursor, phase: 'done' },
+          {
+            stageId: cursor.stageId,
+            phase: 'done',
+            stepIndex: cursor.stepIndex,
+          },
           voters.length,
         );
 
@@ -283,7 +304,12 @@ export const createJuryScaleRevealActions: StateCreator<
       // ── Scale phase: reveal every award of the next points value at once ──
       if (hasScaleStepsLeft(cursor, scaleSteps.length)) {
         const step = scaleSteps[cursor.stepIndex];
-        const awards = getStepAwards(matrix, step.id, voters);
+        // The juries that gave theirs by hand are done.
+        const awards = getStepAwards(
+          matrix,
+          step.id,
+          voters.slice(cursor.given ?? 0),
+        );
         const updatedCountries = applyAwards(
           currentStage.countries,
           toPointsByCountryCode(awards),
@@ -342,7 +368,7 @@ export const createJuryScaleRevealActions: StateCreator<
 
       const { totals } = getDouzeAwards(
         matrix,
-        douzePointsIds,
+        splitDouzeIds(pointsSystem, givenByHand(cursor)).owedIds,
         voters,
         voterIndex,
         voterIndex + 1,
@@ -383,6 +409,7 @@ export const createJuryScaleRevealActions: StateCreator<
         currentStage,
         matrix,
         voters,
+        pointsSystem,
         scaleSteps,
         douzePointsIds,
         cursor,
@@ -393,7 +420,11 @@ export const createJuryScaleRevealActions: StateCreator<
         finishJuryVoting(
           currentStage,
           currentStage.countries,
-          { ...cursor, phase: 'done' },
+          {
+            stageId: cursor.stageId,
+            phase: 'done',
+            stepIndex: cursor.stepIndex,
+          },
           voters.length,
         );
 
@@ -411,7 +442,13 @@ export const createJuryScaleRevealActions: StateCreator<
           pending = mergePoints(
             pending,
             toPointsByCountryCode(
-              getStepAwards(matrix, scaleSteps[stepIndex].id, voters),
+              getStepAwards(
+                matrix,
+                scaleSteps[stepIndex].id,
+                stepIndex === cursor.stepIndex
+                  ? voters.slice(cursor.given ?? 0)
+                  : voters,
+              ),
             ),
           );
         }
@@ -419,15 +456,23 @@ export const createJuryScaleRevealActions: StateCreator<
 
       const firstPendingVoterIndex =
         cursor.phase === 'scale' ? 0 : state.votingCountryIndex;
+      // The first one may have given some of theirs by hand.
+      const { totals: firstTotals } = getDouzeAwards(
+        matrix,
+        splitDouzeIds(pointsSystem, givenByHand(cursor)).owedIds,
+        voters,
+        firstPendingVoterIndex,
+        firstPendingVoterIndex + 1,
+      );
       const { totals } = getDouzeAwards(
         matrix,
         douzePointsIds,
         voters,
-        firstPendingVoterIndex,
+        firstPendingVoterIndex + 1,
         voters.length,
       );
 
-      pending = mergePoints(pending, totals);
+      pending = mergePoints(mergePoints(pending, firstTotals), totals);
 
       showAwards(false);
       playThemeSoundPointsAwardedIfNonDouze(false);
@@ -449,6 +494,130 @@ export const createJuryScaleRevealActions: StateCreator<
               }
             : stage,
         ),
+      }));
+    },
+
+    giveJuryScaleRevealPoints: (countryCode) => {
+      const context = readContext();
+
+      if (!context) return;
+
+      const {
+        state,
+        currentStage,
+        matrix,
+        voters,
+        pointsSystem,
+        allowMultiple,
+        scaleSteps,
+        douzePointsIds,
+        cursor,
+      } = context;
+      const giver = getRevealGiver({
+        cursor,
+        matrix,
+        voters,
+        pointsSystem,
+        votingCountryIndex: state.votingCountryIndex,
+      });
+
+      if (
+        !giver ||
+        giver.voter.code === countryCode ||
+        !currentStage.countries.some((c) => c.code === countryCode) ||
+        getAlreadyGivenCodes(matrix, giver, allowMultiple).has(countryCode)
+      ) {
+        return;
+      }
+
+      const { voter, voterIndex, pointsItem, nextGiven } = giver;
+      const ballot = matrix[voter.code];
+      const pickedBallot = pickBallotVote(
+        ballot,
+        pointsItem.id,
+        countryCode,
+        allowMultiple,
+      );
+      const isDouzeTier = douzePointsIds.has(pointsItem.id);
+      const nextCursor: JuryScaleReveal = {
+        stageId: currentStage.id,
+        phase: isDouzeTier ? 'douze' : 'scale',
+        stepIndex: cursor.stepIndex,
+        byHand: true,
+      };
+      let { votingCountryIndex } = state;
+
+      if (isDouzeTier) {
+        const isVoterDone = !ballot.some((vote) =>
+          splitDouzeIds(pointsSystem, nextGiven).owedIds.has(vote.pointsId),
+        );
+
+        votingCountryIndex = isVoterDone ? voterIndex + 1 : voterIndex;
+        if (!isVoterDone) nextCursor.given = nextGiven;
+        if (votingCountryIndex >= voters.length) {
+          nextCursor.phase = 'awaitingFinish';
+        }
+      } else if (
+        findNextGiver(matrix, pointsItem.id, voters, voterIndex + 1) === -1
+      ) {
+        // The last jury of the step.
+        nextCursor.stepIndex += 1;
+        if (
+          nextCursor.stepIndex >= scaleSteps.length &&
+          douzePointsIds.size === 0
+        ) {
+          nextCursor.phase = 'awaitingFinish';
+        }
+      } else {
+        nextCursor.given = nextGiven;
+      }
+
+      if (isDouzeTier) {
+        playThemeSound('douzePoints');
+        playHaptic({ id: 'spokespersonDouze' });
+      } else {
+        playThemeSoundPointsAwardedIfNonDouze(false);
+        hapticJuryAward(pointsItem.value, false, pointsSystem);
+      }
+
+      // A step under way stays up; a finished one clears as Random's does.
+      showAwards(
+        nextCursor.phase === 'scale' &&
+          nextCursor.given === undefined &&
+          !useGeneralStore.getState().settings.keepJuryScaleRevealAwards,
+      );
+
+      set((s) => ({
+        juryScaleReveal: nextCursor,
+        votingCountryIndex,
+        eventStages: s.eventStages.map((stage) =>
+          stage.id === s.currentStageId
+            ? {
+                ...stage,
+                countries: applyAwards(currentStage.countries, {
+                  [countryCode]: pointsItem.value,
+                }),
+              }
+            : stage,
+        ),
+        // As on the regular board (`giveJuryPoints`): the ballot is the
+        // user's now, so a combined stage's no longer follows from its halves.
+        predefinedVotes:
+          pickedBallot === ballot
+            ? s.predefinedVotes
+            : {
+                ...s.predefinedVotes,
+                [currentStage.id]:
+                  currentStage.votingMode === StageVotingMode.COMBINED
+                    ? {
+                        ...withoutHalves(s.predefinedVotes[currentStage.id]),
+                        combined: { ...matrix, [voter.code]: pickedBallot },
+                      }
+                    : {
+                        ...s.predefinedVotes[currentStage.id],
+                        jury: { ...matrix, [voter.code]: pickedBallot },
+                      },
+              },
       }));
     },
 

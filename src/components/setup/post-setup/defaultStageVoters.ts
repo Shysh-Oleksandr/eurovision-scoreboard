@@ -1,15 +1,42 @@
 import { EventStage, StageId, VotingCountry } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
+import { useGeneralStore } from '@/state/generalStore';
 import { applyWithdrawalsToVoters } from '@/state/scoreboard/withdrawal';
+
+/**
+ * The countries that voted in the edition without an entry (the lineup
+ * file's `voters`), while the contest is still that edition: its year, with
+ * most of its entries. Next year's contest, a national final or a contest
+ * of the user's own picks doesn't get them.
+ */
+const editionVoters = (participants: readonly { code: string }[]) => {
+  const { allCountriesForYear, lineupVoters } = useCountriesStore.getState();
+  const { contestYear } = useGeneralStore.getState().settings;
+
+  if (
+    lineupVoters.voters.length === 0 ||
+    contestYear?.trim() !== lineupVoters.year
+  ) {
+    return [];
+  }
+
+  const taking = new Set(participants.map((c) => c.code));
+  const kept = allCountriesForYear.filter((c) => taking.has(c.code));
+
+  return kept.length * 2 > allCountriesForYear.length
+    ? lineupVoters.voters.filter((c) => !taking.has(c.code))
+    : [];
+};
 
 /**
  * The voters a stage starts with when it has none of its own yet: every
  * participant for the Grand Final; for other stages, the stage's entries plus
  * the pre-qualified countries the year data sends to vote in it
- * (`aqSemiFinalGroup`), as long as they take part somewhere else. The stage
- * setup opens with them, and Quick result runs a stage with them. An entry
- * withdrawn from the stage still votes in it unless the user said otherwise
- * (docs/withdrawals.md).
+ * (`aqSemiFinalGroup`), as long as they take part somewhere else. A country
+ * that really voted that year without an entry votes too (`editionVoters`).
+ * The stage setup opens with them, and Quick result runs a stage with them.
+ * An entry withdrawn from the stage still votes in it unless the user said
+ * otherwise (docs/withdrawals.md).
  */
 /** What working out a stage's voters reads of it. */
 type VoterStage = Pick<
@@ -40,13 +67,27 @@ export const getDefaultStageVoters = (stage: VoterStage): VotingCountry[] => {
       return country ? toVoter(country) : undefined;
     });
 
+  const participants = getContestParticipants();
+  const extraVoters = editionVoters(participants);
+
   if (stage.id?.toUpperCase() === StageId.GF.toUpperCase()) {
-    return withWithdrawals(getContestParticipants().map(toVoter));
+    if (extraVoters.length === 0) {
+      return withWithdrawals(participants.map(toVoter));
+    }
+
+    // In their place among the participants, not after them.
+    const codes = new Set([...participants, ...extraVoters].map((c) => c.code));
+
+    return withWithdrawals(
+      getAllCountries()
+        .filter((c) => codes.has(c.code))
+        .map(toVoter),
+    );
   }
 
   const stageKey = stage.id.toUpperCase();
   const inStage = new Set((stage.countries || []).map((c) => c.code));
-  const aqVoters = getContestParticipants().filter((c) => {
+  const aqVoters = participants.filter((c) => {
     if (inStage.has(c.code)) return false;
 
     const group = eventAssignments[c.code];
@@ -59,8 +100,16 @@ export const getDefaultStageVoters = (stage: VoterStage): VotingCountry[] => {
     );
   });
 
+  const extraHere = getAllCountries().filter((c) =>
+    extraVoters.some(
+      (voter) =>
+        voter.code === c.code &&
+        voter.aqSemiFinalGroup?.toUpperCase() === stageKey,
+    ),
+  );
+
   return withWithdrawals(
-    [...(stage.countries || []), ...aqVoters].map(toVoter),
+    [...(stage.countries || []), ...aqVoters, ...extraHere].map(toVoter),
   );
 };
 

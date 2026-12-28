@@ -59,6 +59,11 @@ type Props = {
    * (a douze spec's `when` layers, read as the 12 lands).
    */
   douzeMoves?: boolean;
+  /**
+   * A row of the lower points' list (docs/lower-points-list.md): the board's
+   * row with its points, in the jury's colours, without a place number.
+   */
+  inPointsList?: boolean;
 };
 
 const CountryItem = ({
@@ -71,6 +76,7 @@ const CountryItem = ({
   rootRef,
   themeLayoutKey = '',
   douzeMoves = false,
+  inPointsList = false,
   ...props
 }: Props) => {
   const alwaysShowRankings = useGeneralStore(
@@ -91,7 +97,8 @@ const CountryItem = ({
     ? layoutOverride.columns === 2
     : scoreboardMobileLayout === ScoreboardMobileLayout.TWO_COLUMN;
 
-  const shouldShowPlaceNumber = alwaysShowRankings || showPlaceAnimation;
+  const shouldShowPlaceNumber =
+    !inPointsList && (alwaysShowRankings || showPlaceAnimation);
   // A host short of width shows a code ("NOR") in place of the name.
   const shortCode = layoutOverride?.shortCodes?.[country.code];
   // A custom entry's chosen colours stand in for its flag's in the douze.
@@ -101,6 +108,9 @@ const CountryItem = ({
   // when the phase actually flips, not on every store write.
   const { isJuryVoting, isVotingOver } = useScoreboardStore(
     useShallow((state) => {
+      // The last jury's list fades out after its points ended the round.
+      if (inPointsList) return { isJuryVoting: true, isVotingOver: false };
+
       const currentStage = state.getCurrentStage();
 
       return {
@@ -194,7 +204,10 @@ const CountryItem = ({
     isDouzePoints: !!country.showDouzePointsAnimation,
     douzePointsRefs,
     lastPointsAnimation: lastPointsAnimationFor(
-      lastPointsPosition,
+      // In the list the points stay over the flag (2017 flips back to it).
+      inPointsList && lastPointsPosition === 'flagFlip'
+        ? 'flag'
+        : lastPointsPosition,
       roundedCountryContainer,
     ),
     pointsLayoutKey: themeLayoutKey,

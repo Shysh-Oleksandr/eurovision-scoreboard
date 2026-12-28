@@ -71,7 +71,8 @@ const END = EXIT + DRAIN_MS + BOX_FADE_MS;
 
 type Placement = Exclude<DouzeX, number>;
 
-const FLAG_EDGE: Placement = { on: 'flag', at: 'right' };
+/** The box's edge, or the row's start when the flag (and the box) is small. */
+const FLAG_EDGE: Placement = { on: 'flag', at: 'fill' };
 const ROW_END: Placement = { on: 'row', at: 'right' };
 /** On pill rows the yellow stays in the strip, whose round end lies before the row's. */
 const STRIP_END: Placement = { on: 'strip', at: 'right' };
@@ -196,6 +197,7 @@ const sparkles = (
   heavy: true,
   kind: 'canvas',
   clipTo,
+  aroundFlag: true,
   // From the flag's edge: the flag (and the box over it) stay clear.
   box: { anchor: 'row', left: FLAG_EDGE },
   painter: {
@@ -255,6 +257,7 @@ export const year2018Douze: DouzeAnimationSpec = {
       kind: 'rect',
       fill: 'color-mix(in srgb, var(--douze-c1) 10%, rgb(11, 41, 28))',
       clipTo: 'row',
+      aroundFlag: true,
       box: { anchor: 'row', left: { ...FLAG_EDGE, offsetRh: -0.03 } },
       keyframes: fillEdge(ROW_END, SMEAR_LEAD_MS),
     },
@@ -267,6 +270,7 @@ export const year2018Douze: DouzeAnimationSpec = {
       kind: 'rect',
       fill: 'var(--douze-c1)',
       clipTo: 'row',
+      aroundFlag: true,
       box: { anchor: 'row', left: { ...FLAG_EDGE, offsetRh: -0.03 } },
       keyframes: SQUARE_EDGE,
     },
@@ -278,6 +282,7 @@ export const year2018Douze: DouzeAnimationSpec = {
       kind: 'rect',
       fill: 'linear-gradient(90deg, transparent, color-mix(in srgb, var(--douze-glow) 55%, transparent) 60%, var(--douze-glow))',
       clipTo: 'row',
+      aroundFlag: true,
       box: { anchor: 'row', w: 0.35 },
       keyframes: edgeGlowTrack(ROW_END),
     },
@@ -332,6 +337,7 @@ export const year2018Douze: DouzeAnimationSpec = {
       kind: 'rect',
       fill: 'color-mix(in srgb, var(--douze-c1) 10%, rgb(11, 41, 28))',
       clipTo: 'strip',
+      aroundFlag: true,
       box: { anchor: 'strip', left: { ...FLAG_EDGE, offsetRh: -0.03 } },
       keyframes: fillEdge(STRIP_END, SMEAR_LEAD_MS),
     },
@@ -341,6 +347,7 @@ export const year2018Douze: DouzeAnimationSpec = {
       kind: 'rect',
       fill: 'var(--douze-c1)',
       clipTo: 'strip',
+      aroundFlag: true,
       box: { anchor: 'strip', left: { ...FLAG_EDGE, offsetRh: -0.03 } },
       keyframes: PILL_EDGE,
     },
@@ -352,6 +359,7 @@ export const year2018Douze: DouzeAnimationSpec = {
       kind: 'rect',
       fill: 'linear-gradient(90deg, transparent, color-mix(in srgb, var(--douze-glow) 55%, transparent) 60%, var(--douze-glow))',
       clipTo: 'strip',
+      aroundFlag: true,
       box: { anchor: 'row', w: 0.35 },
       keyframes: edgeGlowTrack(STRIP_END),
     },

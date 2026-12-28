@@ -20,6 +20,7 @@ import {
 import { WindowFrame } from './VoterWindow';
 
 import Button from '@/components/common/Button';
+import { LOGO_LIMITS } from '@/contestLogo/model';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { BaseCountry } from '@/models';
 import { playHaptic } from '@/native/haptics';
@@ -218,6 +219,7 @@ export const QualifierWindow = ({
   const showProgress = useGeneralStore(
     (state) => state.settings.shouldShowJuryVotingProgress,
   );
+  const contestName = useGeneralStore((state) => state.settings.contestName);
   const caption = useQualifiedCaption(q);
   const nextCaption = useQualifiedCaption(q, 'next');
   const showsGrid = useShowsClosingGrid(q);
@@ -261,14 +263,18 @@ export const QualifierWindow = ({
     return <WindowFrame {...frame} country={q.latest} title={q.latest.name} />;
   }
 
-  // Before the first pick: the host's heart, and how many places there are.
+  // Before the first pick: the contest's logo or the host's heart, and how many places there are.
   return (
     <WindowFrame
       {...frame}
       sentenceTitle
       feature={
         <div className="absolute inset-0 grid place-items-center">
-          <HostingLogo size={88} />
+          <HostingLogo
+            size={88}
+            limits={LOGO_LIMITS.qualifiers}
+            alt={contestName}
+          />
         </div>
       }
       title={q.stage?.name ?? ''}
@@ -300,7 +306,7 @@ export const QualifierLine = ({
         />
       ) : (
         <span className="grid h-[31px] w-[46px] shrink-0 place-items-center">
-          <HostingLogo size={30} />
+          <HostingLogo size={30} limits={LOGO_LIMITS.line} />
         </span>
       )}
       <div className="min-w-0 flex-1">

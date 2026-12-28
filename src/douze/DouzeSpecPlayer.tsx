@@ -36,6 +36,8 @@ import { readThemeColors } from './themePalette';
 import {
   type AnchorRects,
   fillKeyframes,
+  flagLeavesGap,
+  liesOnFlag,
   painterSampler,
   type PxRect,
   resolveBox,
@@ -272,7 +274,9 @@ const DouzeSpecPlayer: React.FC<Props> = ({
             ...spec.palette,
             ...paletteFromColors(colors, {
               third: spec.twoColorFlagC3,
-              lift: spec.liftBelow ?? true,
+              // The theme's colours are picked by hand: as they are.
+              lift:
+                spec.paletteFrom === 'theme' ? false : spec.liftBelow ?? true,
             }),
           }
         : spec.palette,
@@ -345,19 +349,29 @@ const DouzeSpecPlayer: React.FC<Props> = ({
     layers.forEach((layer) => {
       const wrapper = windowNodesRef.current.get(layer.id);
 
-      if (!layer.cutBy || !wrapper) return;
+      const aroundFlag = !!layer.aroundFlag && flagLeavesGap(geometry.anchors);
+
+      if ((!layer.cutBy && !aroundFlag) || !wrapper) return;
 
       const reference = findAnchor(
         parent,
         layer.kind === 'clone' ? layer.source : layer.clipTo ?? 'row',
       );
-      const covers = layer.cutBy
+      const covers = (layer.cutBy ?? [])
+        // The flag's own hole (below) stands for whatever lies on it.
+        .filter(
+          (anchor) => !aroundFlag || !liesOnFlag(anchor, geometry.anchors),
+        )
         .map((anchor) => findAnchor(parent, anchor))
         .filter(
           (el): el is HTMLElement =>
             el !== null && (!reference || drawsOver(el, reference)),
         );
-      const mask = buildCutMask(wrapper, covers);
+      const mask = buildCutMask(
+        wrapper,
+        covers,
+        aroundFlag ? findAnchor(parent, 'flag') : null,
+      );
 
       if (!mask) return;
 

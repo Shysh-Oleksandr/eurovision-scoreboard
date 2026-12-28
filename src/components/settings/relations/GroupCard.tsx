@@ -85,7 +85,7 @@ export const GroupCard: React.FC<GroupCardProps> = ({
             </div>
           </div>
         </button>
-        <ToggleButton isActive={on} onToggle={toggleGroup} />
+        <ToggleButton isActive={on} onToggle={toggleGroup} label={group.name} />
       </div>
 
       <div

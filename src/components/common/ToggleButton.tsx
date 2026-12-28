@@ -5,17 +5,23 @@ import { playHaptic } from '@/native/haptics';
 type ToggleButtonProps = {
   isActive: boolean;
   onToggle: () => void;
+  /** What it turns on and off, for screen readers: the switch has no text. */
+  label: string;
   className?: string;
-} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
+};
 
 export const ToggleButton = ({
   isActive,
   onToggle,
+  label,
   className = '',
 }: ToggleButtonProps) => {
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={isActive}
+      aria-label={label}
       onClick={() => {
         playHaptic({ id: 'toggle', on: !isActive });
         onToggle();

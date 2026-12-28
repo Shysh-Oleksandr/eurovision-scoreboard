@@ -1,6 +1,7 @@
 import { Country, EventStage, QualifierTarget } from '../../models';
 
 import { createCountriesComparator, createStageComparator } from './helpers';
+import { getQualifiersAmount } from './qualifiersAmount';
 import { StageVotesLike } from './tiebreak';
 
 /*
@@ -77,6 +78,31 @@ const pickQualifiers = (
 };
 
 /**
+ * The entries marked as qualified ahead of the rest, each in rank order.
+ * The marks are the top places already, except when hand-picked qualifiers
+ * are level with the others on every vote: the picks stand, not the running
+ * order. Marks that don't fill the places exactly are left out of it.
+ */
+const qualifiedFirst = (ranked: Country[], from: EventStage): Country[] => {
+  const places = getQualifiersAmount(from.qualifiesTo);
+  const isMarked = (country: Country) =>
+    !!country.qualifiedFromStageIds?.includes(from.id);
+  // Places that start below the first (11–15 only) aren't the top ones.
+  const areTopPlaces = (from.qualifiesTo ?? []).every(
+    (target) => (target.maxRank ?? 0) <= places,
+  );
+
+  if (!areTopPlaces || ranked.filter(isMarked).length !== places) {
+    return ranked;
+  }
+
+  return [
+    ...ranked.filter(isMarked),
+    ...ranked.filter((country) => !isMarked(country)),
+  ];
+};
+
+/**
  * Sends the qualifiers of the finished stage `fromStageId` (ranked as the
  * board ranks it, `stageVotes` breaking ties) to the stages it qualifies to,
  * after the entries those stages already hold. Returns a new array; the
@@ -92,8 +118,9 @@ export const distributeQualifiers = (
 
   if (!from || qualifiesTo.length === 0) return stages;
 
-  const ranked = [...from.countries].sort(
-    createStageComparator(from, stageVotes),
+  const ranked = qualifiedFirst(
+    [...from.countries].sort(createStageComparator(from, stageVotes)),
+    from,
   );
   const picks = pickQualifiers(ranked, qualifiesTo);
 

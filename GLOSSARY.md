@@ -79,6 +79,12 @@ _Avoid_: complete ranking, top 24
 The songs a ballot gives points to, best first: the top of a full ranking.
 _Avoid_: top ten, ballot order
 
+**List first**:
+A voter's lower points shown as a list of their own in the board's place
+before they land on it and the 12 follows, as at Eurovision. The default for
+presentations and for Random's whole vote.
+_Avoid_: lower points reveal, points screen
+
 ## Results
 
 **Tie-break**:
@@ -102,6 +108,12 @@ of places towards the leader) or **Bar** (the last country's points fill a
 bar towards the leader's mark). Ladder is the default.
 _Avoid_: gauge, reveal variant, reveal mode
 
+**Winner popup style**:
+How the winner popup shows the winner: **Raised flag** (a waving flag on a
+pole) or **Scoreboard row** (the winner's own board row with the flag behind
+it). Raised flag is the default.
+_Avoid_: winner card, winner screen, winner modal variant
+
 **Leader**:
 The country first on the scoreboard among those that already have their
 televote, when the final reveal starts.
@@ -120,6 +132,18 @@ _Avoid_: points needed, gap, target
 A country's position on the scoreboard, 1 being first. The numbers on the
 ladder are places.
 _Avoid_: rank, position, standing
+
+## Contests
+
+**Contest logo**:
+A contest's own image in the place of the host's heart: on the scoreboard,
+the contest card and the library card.
+_Avoid_: emblem, brand, icon
+
+**Banner** (of a contest):
+An image added to a contest before logos reached the scoreboard. Only the
+library card shows it, cropped, until it's turned on as the contest logo.
+_Avoid_: cover, header image
 
 ## Themes
 

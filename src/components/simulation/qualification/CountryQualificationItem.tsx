@@ -268,10 +268,12 @@ export const CountryQualificationItem: React.FC<
 
   if (bare) return row;
 
+  // No transition here: a fading row takes every row below it onto new GPU
+  // layers for as long as it fades, on every pick (as noise on some phones).
   return (
     <div
       ref={itemRef}
-      className={`duration-300 w-full ${
+      className={`w-full ${
         isDisabled ? 'opacity-50 !cursor-not-allowed' : ''
       } ${nonQualified ? 'opacity-70' : ''} ${
         shouldAnimate ? 'opacity-0 -translate-x-full' : ''

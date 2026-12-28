@@ -28,6 +28,8 @@ type Props = {
   index: number;
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   showPoints?: boolean;
+  /** Shown in the points box in place of the points ("QF1", "NQ"). */
+  pointsLabel?: string;
   showRankings?: boolean;
   shortCountryNames?: boolean;
   isVotingOver?: boolean;
@@ -46,6 +48,7 @@ const ShareCountryItem: React.FC<Props> = ({
   index,
   size = 'md',
   showPoints = true,
+  pointsLabel,
   showRankings = true,
   shortCountryNames = false,
   isVotingOver = false,
@@ -388,9 +391,13 @@ const ShareCountryItem: React.FC<Props> = ({
                 : `!absolute right-0 top-0 ${currentSize.points}`
             }
             pointsBgClass={pointsBgClass}
-            pointsTextClass={`${currentSize.pointsText} ${pointsTextClass}`}
-            shouldShowNQLabel={shouldShowNQLabel}
-            nqLabel={nqLabel}
+            pointsTextClass={`${
+              pointsLabel && pointsLabel.length > 3
+                ? '!text-xs'
+                : currentSize.pointsText
+            } ${pointsTextClass}`}
+            shouldShowNQLabel={pointsLabel !== undefined || shouldShowNQLabel}
+            nqLabel={pointsLabel ?? nqLabel}
             showLastPoints={false}
             isFinished={
               !!('isVotingFinished' in country && country.isVotingFinished)

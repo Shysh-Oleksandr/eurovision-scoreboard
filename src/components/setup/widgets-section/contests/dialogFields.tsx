@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
-
+import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import React, { useMemo } from 'react';
 
 import type { Option } from '@/components/common/customSelect/CustomSelect';
 import type { BaseCountry } from '@/models';
+import { playHaptic } from '@/native/haptics';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { getHostingCountryLogo, isCustomEntryCode } from '@/theme/hosting';
@@ -39,6 +40,50 @@ export const Field = ({
 
 export const INPUT_CLASS =
   'w-full min-w-0 bg-transparent p-0 border-0 outline-none text-[16px] md:text-[14.5px] font-bold leading-[1.3] text-white';
+
+/** An on/off choice drawn as a row with a check, and what it means under it. */
+export const CheckRow = ({
+  pressed,
+  onChange,
+  label,
+  hint,
+}: {
+  pressed: boolean;
+  onChange: (pressed: boolean) => void;
+  label: React.ReactNode;
+  hint?: string;
+}) => (
+  <button
+    type="button"
+    aria-pressed={pressed}
+    onClick={() => {
+      playHaptic({ id: 'toggle', on: !pressed });
+      onChange(!pressed);
+    }}
+    className={`flex w-full min-h-[44px] ${
+      hint ? 'items-start' : 'items-center'
+    } gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-white/[.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
+  >
+    <span
+      aria-hidden="true"
+      className={`dp-check ${pressed ? 'is-on' : ''} ${
+        hint ? 'mt-px' : ''
+      } grid h-[17px] w-[17px] flex-none place-items-center rounded-[5px]`}
+    >
+      <Check className="size-3" strokeWidth={3} />
+    </span>
+    <span className="min-w-0">
+      <span className="flex items-center gap-2 text-[13.5px] font-extrabold leading-[1.3]">
+        {label}
+      </span>
+      {hint && (
+        <span className="mt-0.5 block text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
+          {hint}
+        </span>
+      )}
+    </span>
+  </button>
+);
 
 export const FieldError = ({
   id,

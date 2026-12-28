@@ -10,6 +10,7 @@ import { CONTEST_TYPE_NAMES } from '@/data/contestTypes';
 import type { EntryOverrides } from '@/data/countries/entryOverrides';
 import {
   BaseCountry,
+  LineupVoter,
   PointsItem,
   StageId,
   StageVotingMode,
@@ -152,7 +153,10 @@ export const qualifiersByRanking = (round: HistoryRound) => {
  * spokesperson order, a semi-final's in lineup order, the Rest of the World
  * last (`getInitialVotingCountries`).
  */
-export const replayVoters = (round: HistoryRound, lineup: BaseCountry[]) => {
+export const replayVoters = (
+  round: HistoryRound,
+  lineup: readonly LineupVoter[],
+) => {
   const voters = roundVoters(round);
   const ordered =
     round.stage === StageId.GF
@@ -269,17 +273,18 @@ const replayStage = (
     year,
     order,
     votingMode,
-    lineup,
+    voterOrder,
     isSingleSemi,
   }: {
     year: number;
     order: number;
     votingMode: StageVotingMode;
-    lineup: BaseCountry[];
+    /** The lineup, then who voted without an entry (`replayVoters`). */
+    voterOrder: readonly LineupVoter[];
     isSingleSemi: boolean;
   },
 ) => {
-  const voters = replayVoters(round, lineup);
+  const voters = replayVoters(round, voterOrder);
   const voterChannels = replayVoterChannels(round, voters, votingMode);
 
   return {
@@ -315,6 +320,8 @@ export type RealShowInput = {
   history: EditionHistory;
   /** The edition's lineup file (`allCountriesForYear`). */
   lineup: BaseCountry[];
+  /** Who voted that year without an entry (`lineupVoters`). */
+  lineupVoters: LineupVoter[];
   /** Grand Final only: just the final, with its real finalists. */
   isGfOnly: boolean;
   /** 12, 10, 8 … 1: every ballot's scores must be in it. */
@@ -329,12 +336,14 @@ export type RealShowInput = {
 export const buildRealShowSnapshot = ({
   history,
   lineup,
+  lineupVoters,
   isGfOnly,
   pointsSystem,
   entryOverrides,
   hostingCountryCode,
   whatIf,
 }: RealShowInput): { contest: Contest; snapshot: ContestSnapshot } => {
+  const voterOrder = [...lineup, ...lineupVoters];
   const isSingleSemi =
     history.rounds.filter((round) => round.stage !== StageId.GF).length === 1;
   // The setup always holds the real edition; a what-if's show is its final.
@@ -350,7 +359,7 @@ export const buildRealShowSnapshot = ({
       year: history.year,
       order,
       votingMode: replayVotingMode(round),
-      lineup,
+      voterOrder,
       isSingleSemi,
     }),
   );
@@ -361,7 +370,7 @@ export const buildRealShowSnapshot = ({
       votingMode: isWhatIf(whatIf)
         ? whatIfVotingMode(round, whatIf)
         : replayVotingMode(round),
-      lineup,
+      voterOrder,
       isSingleSemi,
     }),
   );

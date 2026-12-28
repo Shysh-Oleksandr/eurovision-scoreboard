@@ -70,7 +70,7 @@ It lists every participating entry by stage (to be drawn, the stages in order, n
 
 | Surface | File | Shape |
 | --- | --- | --- |
-| Winner popup | `simulation/WinnerModal.tsx` | A line under "Sweden won with 583 points", balanced over two lines when long. |
+| Winner popup | `simulation/WinnerModal.tsx` | A line under "wins Eurovision 2023 with 583 points", balanced over two lines when long (winner-popup.md). |
 | Winner's window (column) | `simulation/columnLayout/ResultsPanel.tsx` → `WindowFrame` `detail` | A line of its own under the name and "wins Eurovision 2023". |
 | Results on phones (sheet) | same | A third truncated line under the caption. |
 | Results in the minimal view (stripe) | same | Not shown: the stripe keeps its height. |

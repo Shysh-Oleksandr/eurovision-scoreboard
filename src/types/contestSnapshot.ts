@@ -201,6 +201,8 @@ export interface ContestSnapshot {
         stageId: string;
         phase: 'scale' | 'douze' | 'awaitingFinish' | 'done';
         stepIndex: number;
+        given?: number;
+        byHand?: true;
       };
       replayingSavedVotes?: true;
     };

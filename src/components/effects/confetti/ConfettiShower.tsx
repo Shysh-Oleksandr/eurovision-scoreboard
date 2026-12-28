@@ -99,7 +99,9 @@ const ConfettiShower: React.FC<ConfettiShowerProps> = ({
       tweenDuration={plan.tweenDuration}
       colors={colors}
       onConfettiComplete={finish}
-      style={overlay ? { position: 'fixed', zIndex: 1100 } : { zIndex: 1000 }}
+      // Over the dimmed board (150), behind the winner (170) and any modal:
+      // docs/winner-popup.md §4.
+      style={overlay ? { position: 'fixed', zIndex: 1100 } : { zIndex: 160 }}
     />
   );
 };

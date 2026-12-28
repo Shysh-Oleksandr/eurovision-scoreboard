@@ -32,6 +32,7 @@ import Modal from '@/components/common/Modal/Modal';
 import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
 import { showContestSavedToast } from '@/components/setup/widgets-section/contests/contestSavedToast';
 import {
+  CheckRow,
   Field,
   FieldError,
   hostingOptionImageClassName,
@@ -44,6 +45,9 @@ import {
   toastContestSaveError,
 } from '@/components/setup/widgets-section/contests/saveContest';
 import { Segmented } from '@/components/simulation/columnLayout/controls';
+import { LogoThumb } from '@/contestLogo/LogoField';
+import { copyOfLogo, scoreboardLogoOf } from '@/contestLogo/model';
+import { attachLogo, toastLogoProblem } from '@/contestLogo/saveLogo';
 import { CONTEST_TYPE_NAMES } from '@/data/contestTypes';
 import { DEFAULT_HOSTING_COUNTRY_CODE } from '@/data/data';
 import { loadSongPools } from '@/data/songGenerator/generator';
@@ -108,50 +112,6 @@ const SmallFlag = ({ country }: { country: BaseCountry }) => (
     alt=""
     className="h-4 w-6 flex-none rounded-[3px] object-cover ring-1 ring-white/15"
   />
-);
-
-/** An on/off choice drawn as a row with a check, and what it means under it. */
-const CheckRow = ({
-  pressed,
-  onChange,
-  label,
-  hint,
-}: {
-  pressed: boolean;
-  onChange: (pressed: boolean) => void;
-  label: React.ReactNode;
-  hint?: string;
-}) => (
-  <button
-    type="button"
-    aria-pressed={pressed}
-    onClick={() => {
-      playHaptic({ id: 'toggle', on: !pressed });
-      onChange(!pressed);
-    }}
-    className={`flex w-full min-h-[44px] ${
-      hint ? 'items-start' : 'items-center'
-    } gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-white/[.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-  >
-    <span
-      aria-hidden="true"
-      className={`dp-check ${pressed ? 'is-on' : ''} ${
-        hint ? 'mt-px' : ''
-      } grid h-[17px] w-[17px] flex-none place-items-center rounded-[5px]`}
-    >
-      <Check className="size-3" strokeWidth={3} />
-    </span>
-    <span className="min-w-0">
-      <span className="flex items-center gap-2 text-[13.5px] font-extrabold leading-[1.3]">
-        {label}
-      </span>
-      {hint && (
-        <span className="mt-0.5 block text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
-          {hint}
-        </span>
-      )}
-    </span>
-  </button>
 );
 
 const ChangeLine = ({
@@ -230,6 +190,11 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
       description: settings.contestDescription.trim(),
       previousHostCode: settings.hostingCountryCode || null,
       activeContest,
+      // On the scoreboard this year: offered to the next one.
+      logo: scoreboardLogoOf(
+        useGeneralStore.getState().draftLogo,
+        activeContest,
+      ),
       byCode,
       stages: countries.configuredEventStages,
       assignments: countries.eventAssignments,
@@ -270,6 +235,8 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
   const [then, setThen] = useState<NextYearPrefs['then']>(prefs.then);
   // "New songs": on by default, every time (not remembered).
   const [newSongs, setNewSongs] = useState(true);
+  // "Use last year's logo": off every time, many say the year or the host.
+  const [keepsLogo, setKeepsLogo] = useState(false);
   const [oddsSeed, setOddsSeed] = useState(newOddsSeed);
   // "Changes in who takes part": off unless the user turned it on last time.
   // Lines taken out (✕) and added by hand survive a new draw's seed only
@@ -642,6 +609,22 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
     });
   };
 
+  /**
+   * The finished contest's own logo, if it isn't uploaded yet: picked before
+   * it was saved, or the original's when it's saved as a copy.
+   */
+  const attachFinishedLogo = async (saved: Contest): Promise<Contest> => {
+    const { contest, problem } = await attachLogo(
+      saved,
+      useGeneralStore.getState().draftLogo ??
+        (ownContest ? null : copyOfLogo(activeContest)),
+    );
+
+    toastLogoProblem(problem, t);
+
+    return contest;
+  };
+
   const resolveGroupId = async (): Promise<string> => {
     if (groupValue !== NEW_GROUP) return groupValue;
     const name = newGroupName.trim();
@@ -676,10 +659,16 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
 
     try {
       let groupId = groupValue === NEW_GROUP ? '' : groupValue;
+      let lastLogo = setup.logo;
 
       if (saving) {
         groupId = await resolveGroupId();
-        const saved = await saveFinishedContest(groupId);
+        const saved = await attachFinishedLogo(
+          await saveFinishedContest(groupId),
+        );
+
+        // Copied from the contest just saved, when it has one by now.
+        lastLogo = scoreboardLogoOf(null, saved) ?? lastLogo;
 
         showContestSavedToast(
           tDialog('savedToast', {
@@ -711,6 +700,7 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
         year: String(nextYear),
         groupId: saving ? groupId : groupValue === NEW_GROUP ? '' : groupValue,
         isPublic,
+        lastLogo,
       });
 
       // Next year's artists and songs: made up with New songs (seeded like
@@ -729,6 +719,7 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
         openDraw: plan.usesDraw,
         odds: newOdds ?? undefined,
         songs,
+        logo: keepsLogo ? lastLogo : null,
       });
       onClose();
     } catch (error) {
@@ -987,6 +978,25 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
                       </div>
                     )}
                   </li>
+                  {setup.logo && (
+                    <li>
+                      <CheckRow
+                        pressed={keepsLogo}
+                        onChange={setKeepsLogo}
+                        label={
+                          <>
+                            <LogoThumb logo={setup.logo} />
+                            {t('contestLogo.lastYear')}
+                          </>
+                        }
+                        hint={
+                          keepsLogo
+                            ? tNext('lastLogoOn', { next: nextLabel })
+                            : tNext('lastLogoOff', { year: nextYear ?? '' })
+                        }
+                      />
+                    </li>
+                  )}
                   {lineupUnchanged && (
                     <ChangeLine icon={<Check className="size-4" />}>
                       {tNext('lineupUnchanged')}

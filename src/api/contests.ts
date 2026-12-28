@@ -47,6 +47,8 @@ export type UpdateContestInput = {
   hostingCountryCode?: string;
   snapshot?: Record<string, any>;
   groupId?: string | null;
+  /** The contest's name beside its logo; null is automatic. */
+  logoShowName?: boolean | null;
 };
 
 export type PublicContestsQueryParams = {
@@ -484,47 +486,6 @@ export function useUpdateContestMutation() {
       }
       qc.invalidateQueries({ queryKey: queryKeys.user.contests() });
       qc.invalidateQueries({ queryKey: queryKeys.user.profileSummary() });
-      qc.invalidateQueries({ queryKey: queryKeys.user.savedContests() });
-      qc.invalidateQueries({ queryKey: queryKeys.public.contests({}) });
-    },
-  });
-}
-
-export function useUploadContestLogoMutation() {
-  const qc = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({ id, file }: { id: string; file: File }) => {
-      const formData = new FormData();
-
-      formData.append('file', file);
-      const { data } = await api.post(`/contests/${id}/logo`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-
-      return data as Contest;
-    },
-    onSuccess: (data) => {
-      qc.setQueryData(queryKeys.user.contestById(data._id), data);
-      qc.invalidateQueries({ queryKey: queryKeys.user.contests() });
-      qc.invalidateQueries({ queryKey: queryKeys.user.savedContests() });
-      qc.invalidateQueries({ queryKey: queryKeys.public.contests({}) });
-    },
-  });
-}
-
-export function useClearContestLogoMutation() {
-  const qc = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const { data } = await api.delete(`/contests/${id}/logo`);
-
-      return data as Contest;
-    },
-    onSuccess: (data) => {
-      qc.setQueryData(queryKeys.user.contestById(data._id), data);
-      qc.invalidateQueries({ queryKey: queryKeys.user.contests() });
       qc.invalidateQueries({ queryKey: queryKeys.user.savedContests() });
       qc.invalidateQueries({ queryKey: queryKeys.public.contests({}) });
     },

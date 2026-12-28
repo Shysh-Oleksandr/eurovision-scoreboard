@@ -3,6 +3,11 @@ import { useCallback } from 'react';
 import { useStore } from 'zustand';
 
 import { useConfirmation } from '@/hooks/useConfirmation';
+import {
+  cancelLowerPointsList,
+  isLowerPointsListOpen,
+  useLowerPointsListStore,
+} from '@/lowerPoints/store';
 import { playHaptic } from '@/native/haptics';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -37,10 +42,19 @@ export const useSimulationActions = () => {
       !!state.pastStates[state.pastStates.length - 1].currentStageId,
   );
 
+  // The list of lower points gave nothing yet: undo takes it away.
+  const isListOpen = useLowerPointsListStore((state) => state.list !== null);
   const canUndo =
-    hasUndoablePast && (!viewedStageId || viewedStageId === currentStageId);
+    (hasUndoablePast || isListOpen) &&
+    (!viewedStageId || viewedStageId === currentStageId);
 
   const undo = useCallback(() => {
+    if (isLowerPointsListOpen()) {
+      cancelLowerPointsList();
+      playHaptic({ id: 'undo' });
+
+      return;
+    }
     useScoreboardStore.temporal.getState().undo();
     useScoreboardStore.getState().clearReveal();
     playHaptic({ id: 'undo' });

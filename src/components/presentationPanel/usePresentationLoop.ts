@@ -3,6 +3,15 @@ import { useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/shallow';
 
 import { douzeDurationScale } from '@/douze/options';
+import {
+  dropPendingDouze,
+  isLowerPointsListOpen,
+  openLowerPointsList,
+  pauseLowerPointsList,
+  resumeLowerPointsList,
+  useLowerPointsListStore,
+} from '@/lowerPoints/store';
+import { presentationTimings } from '@/lowerPoints/timings';
 import { EventStage } from '@/models';
 import { useGeneralStore } from '@/state/generalStore';
 import { isJuryTogetherPhase } from '@/state/scoreboard/juryAnnouncement';
@@ -14,6 +23,10 @@ import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 export const MIN_SPEED_SECONDS = 0.5;
 export const MAX_SPEED_SECONDS = 7.5;
+
+/** A presentation's pause between two awards that aren't animated. */
+const getStepMs = (speedSeconds: number) =>
+  Math.max(MIN_SPEED_SECONDS, MAX_SPEED_SECONDS - speedSeconds) * 1000;
 
 /**
  * Whether the scale-countdown reveal owns this stage's jury vote. Read from the
@@ -122,11 +135,9 @@ export const usePresentationLoop = () => {
       const latestStage = getCurrentStage();
       const generalStore = useGeneralStore.getState();
 
-      const {
-        presentationJuryGrouping,
-        presentationSpeedSeconds,
-        pauseAfterAnimatedPoints,
-      } = generalStore.presentationSettings;
+      const { presentationSpeedSeconds, pauseAfterAnimatedPoints } =
+        generalStore.presentationSettings;
+      const { juryPointsReveal } = generalStore.settings;
 
       if (!latestStage || latestStage.isOver) return;
 
@@ -193,10 +204,23 @@ export const usePresentationLoop = () => {
           .getState()
           .finishJuryVotingRandomly({ together: true });
       } else if (latestStage.isJuryVoting) {
-        if (presentationJuryGrouping === 'grouped') {
-          givePredefinedJuryPointsGrouped();
-        } else {
+        // The list of lower points (docs/lower-points-list.md) closes by
+        // itself; the loop goes on once it has (the subscription below).
+        if (
+          isLowerPointsListOpen() ||
+          (juryPointsReveal === 'list' &&
+            openLowerPointsList(presentationTimings(getNextDelayMs(false))))
+        ) {
+          resumeLowerPointsList();
+          timeoutRef.current = null;
+
+          return;
+        }
+
+        if (juryPointsReveal === 'individual') {
           givePredefinedJuryPoint();
+        } else {
+          givePredefinedJuryPointsGrouped();
         }
       } else {
         givePredefinedTelevotePoints();
@@ -223,9 +247,27 @@ export const usePresentationLoop = () => {
     // Start the loop
     const initialDelay = 1000;
 
+    // Random's own 12 after a list: the presentation gives it.
+    dropPendingDouze();
     timeoutRef.current = setTimeout(runOnce, initialDelay);
 
+    const unsubscribe = useLowerPointsListStore.subscribe((now, before) => {
+      if (now.endedCount === before.endedCount) return;
+
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(
+        runOnce,
+        getStepMs(
+          useGeneralStore.getState().presentationSettings
+            .presentationSpeedSeconds,
+        ),
+      );
+    });
+
     return () => {
+      unsubscribe();
+      // Paused: the list stays up until Present, or a tap on it.
+      pauseLowerPointsList();
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;

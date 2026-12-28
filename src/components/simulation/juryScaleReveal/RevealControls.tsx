@@ -6,8 +6,13 @@ import { useShallow } from 'zustand/shallow';
 import Button from '../../common/Button';
 import CountryInfo from '../../controlsPanel/CountryInfo';
 
+import type { RevealGiverModel } from './useRevealColumns';
+
+import { VoterMark } from '@/components/jurors/JurorMark';
+import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { StageVotingMode } from '@/models';
 import { useShortcut } from '@/shortcuts/registry';
+import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { useQualifiedCountriesPanelGlowStyle } from '@/theme/useQualifiedCountriesPanelGlowStyle';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
@@ -18,6 +23,8 @@ type Props = {
   isAwaitingFinish: boolean;
   /** Value the next advance reveals; null once the countdown is done. */
   nextStepPoints: number | null;
+  /** The jury whose points a tap gives; null while presenting. */
+  giver: RevealGiverModel | null;
 };
 
 /**
@@ -29,9 +36,13 @@ const RevealControls = ({
   isScalePhase,
   isAwaitingFinish,
   nextStepPoints,
+  giver,
 }: Props): JSX.Element => {
   const t = useTranslations('simulation');
   const { roundedCountryContainer } = useThemeSpecifics();
+  const enableMinimalisticFlags = useGeneralStore(
+    (state) => state.settings.enableMinimalisticFlags,
+  );
   const roundedPanelGlowStyle = useQualifiedCountriesPanelGlowStyle(
     roundedCountryContainer,
   );
@@ -78,9 +89,46 @@ const RevealControls = ({
                     count: nextStepPoints ?? 0,
                   })}
             </h4>
-            <h5 className="uppercase text-white/50 lg:text-sm text-xs lg:mt-1 mt-2">
-              {t('juryScaleReveal.title')}
-            </h5>
+            {isScalePhase && giver ? (
+              <div className="flex items-center gap-2 min-w-0 lg:mt-1 mt-2 lg:text-sm text-xs">
+                <VoterMark
+                  voter={giver.voter}
+                  size={20}
+                  className="!size-5 !text-[8px]"
+                >
+                  <img
+                    src={getFlagPath(
+                      giver.voter,
+                      'round',
+                      enableMinimalisticFlags,
+                    )}
+                    onError={(e) =>
+                      handleFlagError(e.currentTarget, giver.voter, 'round')
+                    }
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="size-5 rounded-full object-cover shrink-0"
+                  />
+                </VoterMark>
+                <span className="truncate font-medium text-white">
+                  {giver.voter.name}
+                </span>
+                <span className="shrink-0 text-white/50">
+                  {t.rich('ordinalOfCountries', {
+                    index: giver.position,
+                    length: giver.votersCount,
+                    span: (chunks) => (
+                      <span className="font-medium">{chunks}</span>
+                    ),
+                  })}
+                </span>
+              </div>
+            ) : (
+              <h5 className="uppercase text-white/50 lg:text-sm text-xs lg:mt-1 mt-2">
+                {t('juryScaleReveal.title')}
+              </h5>
+            )}
           </>
         ) : (
           <CountryInfo

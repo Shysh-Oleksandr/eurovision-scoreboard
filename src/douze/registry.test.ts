@@ -62,7 +62,7 @@ describe.each(DOUZE_SPEC_MODES)('the %s spec', (mode) => {
           frame.windowLeft !== undefined || frame.windowRight !== undefined,
       );
 
-      if (usesWindow || layer.cutBy) {
+      if (usesWindow || layer.cutBy || layer.aroundFlag) {
         expect(layer.clipTo, layer.id).toBeTruthy();
       }
     });

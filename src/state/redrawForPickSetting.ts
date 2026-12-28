@@ -1,24 +1,29 @@
 import { useGeneralStore } from '@/state/generalStore';
 import { ensureScoreboardEngine } from '@/state/scoreboard/engineLoader';
-import { resolveStageDrawPoints } from '@/state/scoreboard/stageOverrides';
+import {
+  isRankingDraw,
+  settlesQualifiers,
+} from '@/state/scoreboard/pickedDraw';
+import {
+  resolveStagePickQualifiers,
+  resolveStagePointsSystem,
+} from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 /*
- * Settings' Pick qualifiers switched while a stage runs. A picked stage that
- * sends on more places than one ballot reaches draws its hidden votes N…1
- * (`resolveStageDrawPoints`), and a scored stage draws its own points; the
- * board awards a vote by its points id, so votes drawn one way can't be
- * awarded the other. When the switch changes how the stage on the board
- * draws, its votes are drawn again: before any vote is on the board, with
+ * Settings' Pick qualifiers switched while a stage runs. A picked stage whose
+ * ballots can't rank every place it sends on draws them N…1 (`pickedDraw.ts`),
+ * and a scored stage always draws its own points; the board awards a vote by
+ * its points id, so votes drawn one way can't be awarded the other. When the
+ * votes the stage on the board holds don't suit the new choice, they are
+ * drawn again: before any vote is on the board, with
  * the qualifiers already picked put back in their order (each pick swaps
  * votes so it ranks where it was put, as a pick always does). Votes already
  * on the board, a replay's saved votes and a finished stage stay as they
  * are.
  */
 
-const values = (list: { value: number }[]) => list.map((p) => p.value).join();
-
-/** Whether the switch from `wasPicking` changes how the stage on the board draws, and it can be drawn again. */
+/** The stage on the board, when its votes don't suit the switch and can be drawn again. */
 const needsRedraw = (wasPicking: boolean) => {
   const board = useScoreboardStore.getState();
   const stage = board.getCurrentStage();
@@ -36,17 +41,20 @@ const needsRedraw = (wasPicking: boolean) => {
   }
 
   const general = useGeneralStore.getState();
-  const before = resolveStageDrawPoints(stage, {
-    ...general,
-    settings: { ...general.settings, isPickQualifiersMode: wasPicking },
+  const isPicking = resolveStagePickQualifiers(stage, general.settings);
+  const wasPicked = resolveStagePickQualifiers(stage, {
+    isPickQualifiersMode: wasPicking,
   });
-  const after = resolveStageDrawPoints(stage, general);
 
-  const same =
-    values(before.pointsSystem) === values(after.pointsSystem) &&
-    values(before.televotePointsSystem) === values(after.televotePointsSystem);
+  // The stage's own choice stands over the setting: nothing changed.
+  if (isPicking === wasPicked) return null;
 
-  return same ? null : stage;
+  const votes = board.predefinedVotes[stage.id] ?? {};
+  const suits = isPicking
+    ? settlesQualifiers(stage, votes, board.countryPoints[stage.id] ?? {})
+    : !isRankingDraw(votes, resolveStagePointsSystem(stage, general));
+
+  return suits ? null : stage;
 };
 
 export const redrawForPickSetting = async (wasPicking: boolean) => {

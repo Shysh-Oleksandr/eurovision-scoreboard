@@ -668,7 +668,8 @@ const ScoreboardRows: React.FC<{
 }> = ({ el, box }) => {
   const t = useTranslations('graphics.inspector.scoreboard');
   const update = useEditorStore((s) => s.updateElement);
-  const { countries } = useDesignData();
+  const { countries, nextStageLabels } = useDesignData();
+  const hasNextStages = !!nextStageLabels;
   const total = countries.length;
   const shown = el.limit > 0 ? Math.min(el.limit, total) : total;
   const set = (patch: Partial<typeof el>) => update(el.id, patch);
@@ -746,6 +747,13 @@ const ScoreboardRows: React.FC<{
         checked={!!el.showSongs}
         onChange={(showSongs) => set({ showSongs })}
       />
+      {(hasNextStages || el.showNextStage) && (
+        <Toggle
+          label={t('showNextStage')}
+          checked={!!el.showNextStage}
+          onChange={(showNextStage) => set({ showNextStage })}
+        />
+      )}
       <Field
         label={t('rowLimit')}
         hint={

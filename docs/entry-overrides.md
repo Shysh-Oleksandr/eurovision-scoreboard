@@ -142,6 +142,15 @@ of their own, in the backend's custom-entries module:
   header, plus an `EntryFlag` document (`userId`, `key`, `url`, `sha256`).
   The same image uploaded again returns the first one. 200 flags per account
   (`entry_flag_limit`).
+- Every flag upload (these and custom entries' `/custom-entries/:id/flag`) is
+  first scaled down in the browser to 800 px on its longest side
+  (`shrinkFlagImage`, called in the two upload mutations). The 500 KB limit
+  doesn't stop a flat flag of 3940 × 2304 px, which takes 36 MB decoded: 26 of
+  them on a board were decoded again on every repaint, with freezes of 400 ms
+  (GitHub #350). SVGs and smaller images go up as they are. Flags uploaded
+  before that are scaled down once by the backend's `npm run shrink:flags`
+  (same keys, dry run by default, originals kept locally, `--restore`);
+  linked images keep their size.
 - `GET /entry-flags/me` lists them, newest first (`useEntryFlagsQuery`,
   query key `['user', 'entry-flags']`, kept offline like the other account
   lists and cleared on logout). They show up under Your flags in both the

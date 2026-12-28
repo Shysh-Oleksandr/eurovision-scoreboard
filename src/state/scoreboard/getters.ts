@@ -36,7 +36,9 @@ export const createGetters: StateCreator<
 
   getCurrentStage: () => {
     const { eventStages, currentStageId } = get();
+
     if (!currentStageId) return undefined;
+
     return eventStages.find((s) => s.id === currentStageId);
   },
 
@@ -46,6 +48,7 @@ export const createGetters: StateCreator<
     const currentStage = eventStages.find(
       (s: EventStage) => s.id === currentStageId,
     );
+
     if (!currentStage) return null;
 
     const currentOrder = currentStage.order ?? 0;
@@ -73,6 +76,7 @@ export const createGetters: StateCreator<
     for (let i = nonFinalStages.length - 1; i >= 0; i -= 1) {
       const stage = nonFinalStages[i];
       const country = stage.countries.find((c) => c.code === countryCode);
+
       if (country) {
         return country;
       }

@@ -64,7 +64,13 @@ export type DouzeX =
   | number
   | {
       on: DouzeAnchor;
-      at?: 'left' | 'centre' | 'right';
+      /**
+       * `fill` (with `on: 'flag'`): where a colour filling the row beside
+       * the flag starts: the flag's right edge, or the row's left edge when
+       * a small or round flag leaves the row showing round it. The layer
+       * takes `aroundFlag` to keep that flag clear.
+       */
+      at?: 'left' | 'centre' | 'right' | 'fill';
       align?: 'left' | 'centre' | 'right';
       offset?: number;
       offsetRh?: number;
@@ -196,6 +202,13 @@ interface DouzeLayerBase {
    * rows and under it on rounded ones.
    */
   cutBy?: DouzeAnchor[];
+  /**
+   * With `clipTo`: on a row that shows round its flag (a small rectangle, a
+   * round flag), the flag, with a 12 box over it, is cut out of the layer,
+   * so a fill from the row's left edge (`at: 'fill'`) runs round it. Does
+   * nothing on a row whose flag fills its height.
+   */
+  aroundFlag?: boolean;
   /** Left out on low-performance and reduced-motion devices. */
   heavy?: boolean;
   /**

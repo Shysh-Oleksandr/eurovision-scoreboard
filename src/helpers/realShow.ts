@@ -41,10 +41,12 @@ export async function startRealShow({ year, whatIf }: RealShow) {
   await general.setYear(editionYear);
   applyThemeForContestYear();
 
-  const { allCountriesForYear, entryOverrides } = useCountriesStore.getState();
+  const { allCountriesForYear, lineupVoters, entryOverrides } =
+    useCountriesStore.getState();
   const { contest, snapshot } = buildRealShowSnapshot({
     history,
     lineup: allCountriesForYear,
+    lineupVoters: lineupVoters.voters,
     isGfOnly: useGeneralStore.getState().isGfOnly,
     pointsSystem: PREDEFINED_SYSTEMS_MAP.default,
     entryOverrides,

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveSnapshotParticipants, snapshotSongLookup } from './contestRows';
+import {
+  resolveSnapshotNextStages,
+  resolveSnapshotParticipants,
+  snapshotSongLookup,
+} from './contestRows';
 
 import type { ContestSnapshot } from '@/types/contestSnapshot';
 
@@ -61,5 +65,50 @@ describe('snapshotSongLookup', () => {
     expect(songOf('SE')).toEqual({ artist: 'Nova', song: 'Comet' });
     expect(songOf('NO')).toBeUndefined();
     expect(snapshotSongLookup(saved, undefined, edition)('NO')).toBe(undefined);
+  });
+});
+
+describe('resolveSnapshotNextStages', () => {
+  const saved = (finalRows: { code: string }[]) =>
+    snapshot(
+      {
+        stages: [
+          {
+            id: 'SF1',
+            name: 'Semi-Final 1',
+            qualifiesTo: [{ targetStageId: 'GF', amount: 1 }],
+          },
+          { id: 'GF', name: 'Grand Final' },
+        ],
+      },
+      {
+        simulation: {
+          stages: [
+            { id: 'SF1', isOver: true },
+            { id: 'GF', isOver: true },
+          ],
+          countriesStateByStage: {
+            SF1: [
+              { code: 'SE', qualifiedFromStageIds: ['SF1'] },
+              { code: 'NO' },
+            ],
+            GF: finalRows,
+          },
+        },
+      },
+    );
+
+  it('names where each entry of a finished stage went', () => {
+    const labels = { SE: 'GF', NO: 'NQ' };
+
+    expect(resolveSnapshotNextStages(saved([{ code: 'SE' }]), 'SF1')).toEqual(
+      labels,
+    );
+    // Saved before the final got its qualifiers.
+    expect(resolveSnapshotNextStages(saved([]), 'SF1')).toEqual(labels);
+  });
+
+  it('has none for the final', () => {
+    expect(resolveSnapshotNextStages(saved([]), 'GF')).toBeNull();
   });
 });

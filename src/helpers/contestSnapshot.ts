@@ -41,6 +41,7 @@ import {
 import { normalizeCombinedVotes } from '@/state/scoreboard/combinedBallot';
 import { ensureScoreboardEngine } from '@/state/scoreboard/engineLoader';
 import { getWinnerCountry } from '@/state/scoreboard/helpers';
+import { rankingPointsValue } from '@/state/scoreboard/pickedDraw';
 import {
   buildStageTiebreak,
   createTiebreakComparator,
@@ -190,6 +191,20 @@ const decodePredefinedVotes = (
     const televoteById = combinedStageIds?.has(stageId)
       ? juryById
       : stageMaps?.televoteById ?? globalTelevoteById;
+    // A picked stage's votes can be a ranking draw (`pickedDraw.ts`): N…1, so
+    // ids past the points system, which would all come back as 0.
+    const isRanking = (['jury', 'televote', 'combined'] as const).some(
+      (source) => {
+        const byId = source === 'televote' ? televoteById : juryById;
+
+        return Object.values(
+          ((stageVotes as any)?.[source] ?? {}) as Record<
+            string,
+            CompactVote[]
+          >,
+        ).some((votes) => votes.some(([, pointsId]) => !byId.has(pointsId)));
+      },
+    );
 
     const decodedStage: any = {};
 
@@ -203,12 +218,12 @@ const decodePredefinedVotes = (
       for (const [voterCode, votes] of Object.entries(byVoter)) {
         decodedByVoter[voterCode] = (votes as any[]).map((tuple) => {
           const [countryCode, pointsId] = tuple as [string, number];
-          const p = byId.get(pointsId);
+          const p = isRanking ? undefined : byId.get(pointsId);
 
           return {
             countryCode,
             pointsId,
-            points: p?.value ?? 0,
+            points: isRanking ? rankingPointsValue(pointsId) : p?.value ?? 0,
             showDouzePointsAnimation: !!p?.showDouzePoints,
           };
         });

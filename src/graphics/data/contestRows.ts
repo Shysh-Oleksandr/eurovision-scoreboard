@@ -6,7 +6,9 @@ import {
   effectiveEntrySong,
   sanitizeContestSongs,
 } from '@/data/countries/entrySongs';
+import { getStageShortLabel } from '@/helpers/stageShortLabel';
 import { Country } from '@/models';
+import { QUALIFIED_LABEL } from '@/state/scoreboard/nextStageLabels';
 import type { ContestSnapshot } from '@/types/contestSnapshot';
 
 export interface SnapshotStage {
@@ -81,6 +83,59 @@ export function resolveSnapshotCountries(
   countries.sort((a, b) => b.points - a.points);
 
   return { countries, stage: chosen };
+}
+
+/**
+ * Where each entry of a saved contest's finished stage went, as
+ * `getNextStageLabels` words it for the live board, from what the contest
+ * saved: the entries marked as qualified and the lineups of the stages they
+ * could go to. Null for a final and a stage that isn't over.
+ */
+export function resolveSnapshotNextStages(
+  snapshot: ContestSnapshot,
+  stageId: string,
+): Record<string, string> | null {
+  const { simulation, setup } = snapshot;
+  const rows = simulation?.countriesStateByStage[stageId] ?? [];
+  const qualifiesTo =
+    setup.stages.find((stage) => stage.id === stageId)?.qualifiesTo ?? [];
+  const isOver = simulation?.stages.find((s) => s.id === stageId)?.isOver;
+
+  if (!simulation || !isOver || qualifiesTo.length === 0) return null;
+
+  const targets = setup.stages.filter((stage) =>
+    qualifiesTo.some((target) => target.targetStageId === stage.id),
+  );
+  const labelOf = (stage: { name: string }) =>
+    getStageShortLabel(stage.name) || QUALIFIED_LABEL;
+  const withdrawals = simulation.stages.flatMap((s) => s.withdrawals ?? []);
+
+  return Object.fromEntries(
+    rows.map(({ code, qualifiedFromStageIds }) => {
+      const next = targets.find((stage) =>
+        simulation.countriesStateByStage[stage.id]?.some(
+          (entry) => entry.code === code,
+        ),
+      );
+
+      if (next) return [code, labelOf(next)];
+
+      const withdrawal = withdrawals.find((w) => w.code === code);
+
+      if (withdrawal?.fromStageId === stageId) {
+        return [code, withdrawal.label === 'disqualified' ? 'DQ' : 'WD'];
+      }
+      // Saved before Continue: the next stages don't hold them yet.
+      if (qualifiedFromStageIds?.includes(stageId)) {
+        return [
+          code,
+          targets.length === 1 ? labelOf(targets[0]) : QUALIFIED_LABEL,
+        ];
+      }
+
+      return [code, 'NQ'];
+    }),
+  );
 }
 
 /**

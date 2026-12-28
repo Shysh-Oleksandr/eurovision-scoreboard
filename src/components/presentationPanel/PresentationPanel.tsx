@@ -89,17 +89,19 @@ const PresentationPanel = (): JSX.Element | null => {
     }),
   );
 
-  const {
-    isPresenting,
-    pauseAfterAnimatedPoints,
-    presentationSpeedSeconds,
-    presentationJuryGrouping,
-  } = presentationSettings;
+  const { isPresenting, pauseAfterAnimatedPoints, presentationSpeedSeconds } =
+    presentationSettings;
 
+  // This layout has no list (docs/lower-points-list.md): "List first" gives
+  // the points grouped here, so it shows as Grouped.
+  const juryPointsReveal = useGeneralStore(
+    (state) => state.settings.juryPointsReveal,
+  );
+  const setSettings = useGeneralStore((state) => state.setSettings);
   const activeTab =
-    presentationJuryGrouping === 'grouped'
-      ? PresentationPointsGrouping.GROUPED
-      : PresentationPointsGrouping.INDIVIDUAL;
+    juryPointsReveal === 'individual'
+      ? PresentationPointsGrouping.INDIVIDUAL
+      : PresentationPointsGrouping.GROUPED;
 
   const isNotQualifierModeStage = !isPickingQualifiers;
 
@@ -173,17 +175,14 @@ const PresentationPanel = (): JSX.Element | null => {
                 <Tabs
                   tabs={tabs}
                   activeTab={activeTab}
-                  setActiveTab={(tab) => {
-                    const grouping =
-                      (tab as PresentationPointsGrouping) ===
-                      PresentationPointsGrouping.GROUPED
-                        ? PresentationPointsGrouping.GROUPED
-                        : PresentationPointsGrouping.INDIVIDUAL;
-
-                    setPresentationSettings({
-                      presentationJuryGrouping: grouping,
-                    });
-                  }}
+                  setActiveTab={(tab) =>
+                    setSettings({
+                      juryPointsReveal:
+                        tab === PresentationPointsGrouping.GROUPED
+                          ? 'grouped'
+                          : 'individual',
+                    })
+                  }
                   containerClassName="!p-[3px] !overflow-hidden"
                   overlayClassName="!inset-y-[2px]"
                 />

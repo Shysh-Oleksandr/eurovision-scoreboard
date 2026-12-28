@@ -34,12 +34,16 @@ import OverflowMenu, {
 import UserInfo from '@/components/common/UserInfo';
 import { useLineupSuggestionStatus } from '@/components/lineupLibrary/LineupStatusText';
 import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
+import ContestLogo from '@/contestLogo/ContestLogo';
+import { LOGO_LIMITS, savedLogo } from '@/contestLogo/model';
+import { useLogoView } from '@/contestLogo/useContestLogo';
 import { POINTS_ARRAY } from '@/data/data';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { buildShareUrl } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useFormatItemTime } from '@/hooks/useFormatItemTime';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -143,6 +147,8 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
   }, [contest.customPointsSystem, hasSplitPointsSystem]);
 
   const customCountries = useCountriesStore((state) => state.customCountries);
+  const contestLogo = useLogoView(savedLogo(contest));
+  const isWide = useMediaQuery('(min-width: 640px)');
   const { logo, isExisting } = getHostingCountryLogo(
     contestHostCountry(contest, customCountries),
     true,
@@ -414,8 +420,8 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
       <div className="grid gap-4 p-4 sm:[grid-template-columns:minmax(0,230px)_1fr] grid-cols-1">
         {/* Left: status panel */}
         <div className="relative flex sm:flex-col items-center sm:justify-center justify-between gap-2.5 rounded-[12px] text-left sm:text-center sm:py-[18px] sm:px-[14px] sm:bg-black/20 sm:flex-nowrap flex-wrap overflow-hidden">
-          {/* Contest logo/banner */}
-          {contest.logoUrl && (
+          {/* A banner: an image from before logos had a place of their own. */}
+          {contest.logoUrl && !contest.logoDisplay && (
             <Image
               src={contest.logoUrl}
               alt=""
@@ -425,22 +431,29 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
             />
           )}
           <div className="flex sm:flex-col items-center sm:gap-2.5 gap-2 z-20">
-            {/* Host flag/logo */}
-            <Image
-              src={logo}
-              alt={t('simulation.header.hostingCountryLogo')}
-              className={`flex-none overflow-visible rounded-sm ${
-                isExisting
-                  ? 'sm:w-[52px] w-[36px] sm:h-[52px] h-[36px] object-cover'
-                  : 'w-[52px] h-[40px] object-cover'
-              }`}
-              width={52}
-              height={52}
-              onError={(e) => {
-                e.currentTarget.src = getFlagPath('ww');
-              }}
-              unoptimized
-            />
+            {/* The contest's logo, or the host's flag */}
+            {contestLogo ? (
+              <ContestLogo
+                logo={contestLogo}
+                limits={isWide ? LOGO_LIMITS.library : LOGO_LIMITS.cardPhone}
+              />
+            ) : (
+              <Image
+                src={logo}
+                alt={t('simulation.header.hostingCountryLogo')}
+                className={`flex-none overflow-visible rounded-sm ${
+                  isExisting
+                    ? 'sm:w-[52px] w-[36px] sm:h-[52px] h-[36px] object-cover'
+                    : 'w-[52px] h-[40px] object-cover'
+                }`}
+                width={52}
+                height={52}
+                onError={(e) => {
+                  e.currentTarget.src = getFlagPath('ww');
+                }}
+                unoptimized
+              />
+            )}
 
             {/* Contest name + year */}
             <h3 className="text-white font-[800] leading-tight sm:text-[17px] text-[16px] tracking-[-0.02em] text-balance">

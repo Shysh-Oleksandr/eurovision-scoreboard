@@ -12,6 +12,7 @@ import { ImageElement as ImageElementModel } from '../model/design';
 import { heartMaskStyle } from './eurovisionHeart';
 
 import { useShareBgImage } from '@/components/simulation/share/useShareBgImage';
+import { useLogoSrc } from '@/contestLogo/useContestLogo';
 import { getBackgroundImageForImageGeneration } from '@/helpers/getFlagPath';
 import { useGeneralStore } from '@/state/generalStore';
 import { getHostingCountryLogoForImageGeneration } from '@/theme/hosting';
@@ -35,7 +36,10 @@ export const maskStyle = (
 export function useImageSource(src: string): string | null {
   const themeBg = useShareBgImage();
   const local = useLocalAssetUrl(src);
-  const contestLogo = useGeneralStore((s) => s.activeContest?.logoUrl ?? null);
+  // One not uploaded yet first (docs/contest-logo.md); a banner counts here.
+  const draftLogo = useLogoSrc(useGeneralStore((s) => s.draftLogo));
+  const savedLogo = useGeneralStore((s) => s.activeContest?.logoUrl ?? null);
+  const contestLogo = draftLogo ?? savedLogo;
 
   // `getHostingCountry` reads other stores; subscribing keeps it fresh.
   useGeneralStore((s) => s.settings.hostingCountryCode);

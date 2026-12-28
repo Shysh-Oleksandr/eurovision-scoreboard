@@ -33,6 +33,13 @@ import Button from '@/components/common/Button';
 import { useCanStartNextYear } from '@/components/nextYear/useCanStartNextYear';
 import { useRealShowLabel } from '@/components/realShow/useRealShowLabel';
 import { useContestSave } from '@/components/setup/widgets-section/contests/useContestSave';
+import ContestLogo from '@/contestLogo/ContestLogo';
+import {
+  LOGO_LIMITS,
+  type LogoLimits,
+  showsContestName,
+} from '@/contestLogo/model';
+import { useContestLogo } from '@/contestLogo/useContestLogo';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useSeasonStore } from '@/seasons/seasonStore';
@@ -52,8 +59,20 @@ interface SimHeaderProps {
   onShare: () => void;
 }
 
-export const HostingLogo = ({ size }: { size: number }) => {
+/** The host's heart, or the contest's own logo in its place (docs/contest-logo.md). */
+export const HostingLogo = ({
+  size,
+  limits,
+  alt,
+}: {
+  size: number;
+  /** The largest box for the contest's own logo. */
+  limits: LogoLimits;
+  /** For the logo; empty when the contest's name is said beside it. */
+  alt?: string;
+}) => {
   const t = useTranslations('simulation.header');
+  const contestLogo = useContestLogo();
   const showHostingCountryLogo = useGeneralStore(
     (state) => state.settings.showHostingCountryLogo,
   );
@@ -65,6 +84,9 @@ export const HostingLogo = ({ size }: { size: number }) => {
   // `getHostingCountry` reads other stores; subscribing keeps the logo fresh.
   useGeneralStore((state) => state.settings.hostingCountryCode);
 
+  // One someone added shows with the heart switched off too.
+  if (contestLogo)
+    return <ContestLogo logo={contestLogo} limits={limits} alt={alt} />;
   if (!showHostingCountryLogo) return null;
 
   const { logo, isExisting } = getHostingCountryLogo(
@@ -268,7 +290,7 @@ const QuickActionsSheet = ({
   );
 };
 
-/** Hosting logo, stage name and contest. */
+/** The contest's logo or the host's heart, the stage's name and the contest's. */
 export const SimHeaderTitle = React.memo(
   ({
     isDesktop,
@@ -287,6 +309,10 @@ export const SimHeaderTitle = React.memo(
     const contestYear = useGeneralStore((state) => state.settings.contestYear);
     const contestName = useGeneralStore((state) => state.settings.contestName);
     const realShowLabel = useRealShowLabel(contestYear);
+    const contestLogo = useContestLogo();
+    const showsName =
+      !contestLogo ||
+      showsContestName(contestLogo.display, { phone: !isDesktop });
     const contestLabel = [
       `${contestName || 'Eurovision'} ${contestYear || ''}`.trim(),
       realShowLabel,
@@ -302,7 +328,16 @@ export const SimHeaderTitle = React.memo(
           compact ? 'min-h-[40px]' : isDesktop ? 'min-h-[46px]' : 'min-h-[44px]'
         }`}
       >
-        <HostingLogo size={compact ? 28 : isDesktop ? 40 : 32} />
+        <HostingLogo
+          size={compact ? 28 : isDesktop ? 40 : 32}
+          limits={
+            compact
+              ? LOGO_LIMITS.headerLandscape
+              : isDesktop
+              ? LOGO_LIMITS.header
+              : LOGO_LIMITS.headerPhone
+          }
+        />
         {/* Soft shadow keeps the white title legible over bright backgrounds. */}
         <h2
           className={`min-w-0 text-white [text-wrap:balance] [text-shadow:0_1px_2px_rgb(0_0_0/0.35),0_0_12px_rgb(0_0_0/0.2)] ${
@@ -319,13 +354,17 @@ export const SimHeaderTitle = React.memo(
             {stageName}
           </span>{' '}
           <span
-            className={`font-semibold text-white/70 ${
-              compact
-                ? 'ml-1 text-[13px]'
-                : isDesktop
-                ? 'ml-1 text-[15px]'
-                : 'block text-[12.5px]'
-            }`}
+            className={
+              showsName
+                ? `font-semibold text-white/70 ${
+                    compact
+                      ? 'ml-1 text-[13px]'
+                      : isDesktop
+                      ? 'ml-1 text-[15px]'
+                      : 'block text-[12.5px]'
+                  }`
+                : 'sr-only'
+            }
           >
             {contestLabel}
           </span>

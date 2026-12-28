@@ -3,6 +3,8 @@ import React from 'react';
 
 import { SegmentedItem } from '../model/types';
 
+import { InlineTip } from './InlineTip';
+
 import { Segmented } from '@/components/simulation/columnLayout/controls';
 import { Settings, useGeneralStore } from '@/state/generalStore';
 
@@ -20,8 +22,9 @@ export const SegmentedRow: React.FC<SegmentedRowProps> = ({ item }) => {
   return (
     <div className="px-3 py-2">
       {label && (
-        <div className="mb-1 block text-sm font-medium text-white/70">
+        <div className="mb-1 flex items-center gap-[7px] text-sm font-medium text-white/70">
           {label}
+          {item.tipKey && <InlineTip tipKey={item.tipKey} />}
         </div>
       )}
       {item.descKey && (

@@ -109,6 +109,17 @@ songs come from `useDesignData().songOf`: the open contest's for `live` and
 `useEditionSongsQuery` while the contest is that edition's year), none for
 `manual` rows. The Running order starter and the running order share turn
 it on; Results doesn't (docs/entry-songs.md §7).
+`showNextStage` puts where each entry went in its points box in place of the
+points: the next stage's short name ("QF1", "SF2", "GF"), NQ, or WD / DQ.
+The labels come from `useDesignData().nextStageLabels`:
+`getNextStageLabels` for the live board (the board's own
+`distributeQualifiers`, so it's right before Continue too) and
+`resolveSnapshotNextStages` for a saved contest. There are none for a final,
+a stage still voting, and manual or provided rows, which keep their points.
+Stage names are the user's own, so `getStageShortLabel`
+(`helpers/stageShortLabel.ts`) works the short name out from the words'
+first letters and the number, in any language. In the share window it's
+Show → Next stage, off by default and exclusive with Points.
 
 `StatsElement` renders `StatsTable` / `SplitStats` / `SummaryStats` from the
 `StatsSource` the stats modal passes to `DesignDataProvider`. The stats
@@ -632,8 +643,8 @@ results") when it reads the design's data.
   `state/profileContentRequestStore.ts`, read once by `UserContentSection`);
   above a profile it closes the page instead, showing that profile.
 
-**Other.** `contest:logo` image source (the loaded contest's logo, else the
-hosting country's). "Open in editor" on the Share stats modal binds the
+**Other.** `contest:logo` image source (the open contest's logo, one not
+uploaded yet first, else the hosting country's; docs/contest-logo.md). "Open in editor" on the Share stats modal binds the
 design to the live stage the modal showed.
 
 ## 10. Design theme, fonts and branding

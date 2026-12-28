@@ -104,8 +104,10 @@ const END_AGAIN = EXIT_AGAIN + DRAIN_MS + BOX_FADE_MS;
 
 type Placement = Exclude<DouzeX, number>;
 
-const FLAG_START: Placement = { on: 'flag', at: 'left' };
+const FLAG_START: Placement = { on: 'row', at: 'left' };
 const FLAG_EDGE: Placement = { on: 'flag', at: 'right' };
+/** Where the magenta starts: the box's edge, or the row's start when the flag (and the box) is small. */
+const FILL_START: Placement = { on: 'flag', at: 'fill' };
 const ROW_END: Placement = { on: 'row', at: 'right' };
 /** On pill rows the magenta stays in the strip, whose round end lies before the row's. */
 const STRIP_END: Placement = { on: 'strip', at: 'right' };
@@ -140,8 +142,8 @@ const passed = (drainFrom: Placement): DouzeKeyframe[] => [
   // past the strip, hidden).
   { t: EXIT - 1, opacity: 1, revealX: ROW_END },
   { t: EXIT, opacity: 1, revealX: drainFrom, ease: DRAIN_EASE },
-  { t: EXIT + DRAIN_MS, opacity: 1, revealX: FLAG_EDGE },
-  { t: EXIT + DRAIN_MS + 1, opacity: 0, revealX: FLAG_EDGE },
+  { t: EXIT + DRAIN_MS, opacity: 1, revealX: FILL_START },
+  { t: EXIT + DRAIN_MS + 1, opacity: 0, revealX: FILL_START },
 ];
 
 /**
@@ -173,11 +175,11 @@ const passedMoving = (drainFrom: Placement): DouzeKeyframe[] => {
     ...sweep(ARRIVE, 'revealX', open),
     { t: EXIT_AGAIN - 1, ...open, revealX: ROW_END },
     { t: EXIT_AGAIN, ...open, revealX: drainFrom, ease: DRAIN_EASE },
-    { t: EXIT_AGAIN + DRAIN_MS, ...open, revealX: FLAG_EDGE },
+    { t: EXIT_AGAIN + DRAIN_MS, ...open, revealX: FILL_START },
     {
       t: EXIT_AGAIN + DRAIN_MS + 1,
       opacity: 0,
-      revealX: FLAG_EDGE,
+      revealX: FILL_START,
       revealLeftX: WHOLE_LEFT,
     },
   ];
@@ -324,7 +326,8 @@ const rowLayers = ({
       kind: 'rect',
       fill: ROW_FILL,
       clipTo: 'row',
-      box: { anchor: 'row', left: { ...FLAG_EDGE, offsetRh: -0.03 } },
+      aroundFlag: true,
+      box: { anchor: 'row', left: { ...FILL_START, offsetRh: -0.03 } },
       keyframes: square,
     },
     // The 12 box turns magenta as it lands, and back at the end. Where the
@@ -391,7 +394,8 @@ const rowLayers = ({
       kind: 'rect',
       fill: ROW_FILL,
       clipTo: 'strip',
-      box: { anchor: 'strip', left: { ...FLAG_EDGE, offsetRh: -0.03 } },
+      aroundFlag: true,
+      box: { anchor: 'strip', left: { ...FILL_START, offsetRh: -0.03 } },
       keyframes: pill,
     },
     {
@@ -399,8 +403,9 @@ const rowLayers = ({
         `stripGlitter${suffix}`,
         [...windowOnly(pill), ...bursts],
         'strip',
-        FLAG_EDGE,
+        FILL_START,
       ),
+      aroundFlag: true,
       when,
       layout: 'rounded',
     },

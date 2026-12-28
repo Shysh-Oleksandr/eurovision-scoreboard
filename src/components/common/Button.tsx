@@ -23,7 +23,6 @@ type Props = {
     | 'secondary'
     | 'tertiary'
     | 'destructive'
-    | 'winner'
     | 'cta'
     | 'surface'
     | 'surfaceStrong'
@@ -106,8 +105,6 @@ const ButtonBase = ({
     secondary: `${legacyGradient} bg-gray-600 from-gray-600 to-gray-900/70 text-white hover:bg-gray-500`,
     tertiary: `${legacyGradient} bg-primary-800 from-primary-800 to-gray-600/70 text-white hover:bg-gray-500`,
     destructive: `${legacyGradient} bg-red-900 from-red-900 to-red-600/40 text-white hover:bg-red-700`,
-    winner:
-      'bg-white/10 border border-white/[0.22] text-white hover:bg-white/[0.18] !font-bold !tracking-[0.10em] !shadow-none',
     // Hue-derived design-system surfaces (src/styles.css `dp-*`, tokens.css).
     cta: 'dp-cta normal-case',
     surface: 'dp-act text-white normal-case',

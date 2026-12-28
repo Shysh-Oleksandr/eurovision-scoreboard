@@ -61,6 +61,13 @@ const ROW_SIZE_LABELS = {
   '2xl': 'XXL',
 } as const;
 
+/** The Show toggles' columns, by how many there are. */
+const SHOW_COLUMNS: Record<number, string> = {
+  3: 'grid-cols-3',
+  4: 'grid-cols-2 2cols:grid-cols-4',
+  5: 'grid-cols-2',
+};
+
 type CountriesMode = 'all' | 'top10' | 'custom';
 
 const TOP_PRESET = 10;
@@ -183,6 +190,11 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
     ? imageCustomization.showPointsForRunningOrder
     : imageCustomization.showPoints;
   // A running order always shows every country.
+  // Where each entry goes next in place of its points: only a finished stage
+  // that sends entries on has it.
+  const hasNextStage =
+    !isRunningOrder && !countriesOverride && !!isOver && !isFinal;
+  const showNextStage = hasNextStage && imageCustomization.showNextStage;
   const limit =
     !isRunningOrder && maxCountries > 0 && maxCountries < total
       ? maxCountries
@@ -238,6 +250,7 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
         },
         showPoints,
         showSongs,
+        showNextStage,
         statusMode: countriesOverride ? 'uniform' : 'live',
         dataSource: countriesOverride ? 'provided' : 'live',
       }),
@@ -257,6 +270,7 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
       limit,
       showPoints,
       showSongs,
+      showNextStage,
       countriesOverride,
     ],
   );
@@ -432,7 +446,7 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
       <ShareGroup label={t('show')}>
         <div
           className={`grid gap-1.5 ${
-            hasSongs ? 'grid-cols-2 2cols:grid-cols-4' : 'grid-cols-3'
+            SHOW_COLUMNS[3 + Number(hasSongs) + Number(hasNextStage)]
           }`}
         >
           <ShareToggle
@@ -442,15 +456,23 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
           />
           <ShareToggle
             label={t('points')}
-            pressed={showPoints}
+            // The two share the points box: one shows at a time.
+            pressed={showPoints && !showNextStage}
             onChange={(on) =>
               setImageCustomization(
                 isRunningOrder
                   ? { showPointsForRunningOrder: on }
-                  : { showPoints: on },
+                  : { showPoints: on, showNextStage: false },
               )
             }
           />
+          {hasNextStage && (
+            <ShareToggle
+              label={t('nextStage')}
+              pressed={showNextStage}
+              onChange={(on) => setImageCustomization({ showNextStage: on })}
+            />
+          )}
           <ShareToggle
             label={t('shortNames')}
             pressed={shortCountryNames}

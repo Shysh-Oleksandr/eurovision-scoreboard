@@ -2,7 +2,8 @@
  * Deterministic DOM → image export.
  *
  * Sequence: inline every <img> and CSS background-image under `node` as data
- * URLs and wait for them to be decoded; await `document.fonts.ready` and two
+ * URLs and wait for them to be decoded; read the uploaded fonts it uses
+ * (`exportFonts.ts`); await `document.fonts.ready` and two
  * animation frames; snapshot once. snapdom is the default engine; it reports
  * degradations (`image-fallback` = an image could not be inlined and a grey
  * placeholder was drawn), which triggers at most one re-capture with its
@@ -14,10 +15,11 @@
  * docs/plans/graphics-poc-results.md.
  */
 
+import { ExportFontFace, loadExportFonts } from './exportFonts';
 import { cappedExportScale, readExportCapLevel } from './exportSize';
 
+import { loadImageDataUrl } from '@/helpers/imageDataUrl';
 import { noteCrumb } from '@/native/crashWatch/crumbs';
-import { IS_NATIVE_APP } from '@/native/platform';
 
 export type ExportEngine = 'snapdom' | 'html-to-image';
 
@@ -56,77 +58,14 @@ const DEFAULT_ENGINE: ExportEngine = 'snapdom';
 /* Resource inlining                                                   */
 /* ------------------------------------------------------------------ */
 
-const blobToDataUrl = (blob: Blob): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-
 const dataUrlCache = new Map<string, Promise<string>>();
-
-const fetchDataUrl = (url: string, init?: RequestInit): Promise<string> =>
-  fetch(url, init)
-    .then((r) => {
-      if (!r.ok) throw new Error(`${r.status} ${url}`);
-
-      return r.blob();
-    })
-    .then(blobToDataUrl);
-
-const isCrossOrigin = (url: string) => {
-  try {
-    return new URL(url, window.location.href).origin !== window.location.origin;
-  } catch {
-    return false;
-  }
-};
-
-async function loadDataUrl(url: string): Promise<string> {
-  // No cache mode for blob: URLs (Firefox is strict about it).
-  if (url.startsWith('blob:')) return fetchDataUrl(url);
-  if (!isCrossOrigin(url)) return fetchDataUrl(url, { cache: 'force-cache' });
-
-  // Native apps: no /api/image-proxy route, and their origin
-  // (capacitor://localhost, https://localhost) is on no CDN's CORS
-  // allowlist. Native HTTP is not subject to CORS, so read the bytes there.
-  if (IS_NATIVE_APP) {
-    const { Capacitor } = await import('@capacitor/core');
-
-    if (Capacitor.isNativePlatform()) {
-      const { fetchImageDataUrlNatively } = await import(
-        '@/native/nativeImage'
-      );
-
-      return fetchImageDataUrlNatively(url);
-    }
-  }
-
-  // The preview already loaded this image without CORS (CSS background,
-  // plain <img>), so its HTTP cache entry has no Access-Control-Allow-Origin.
-  // A cache-first CORS fetch reuses that entry and fails; `no-cache`
-  // revalidates with an Origin header and the CDN answers with CORS headers.
-  try {
-    return await fetchDataUrl(url, { mode: 'cors', cache: 'no-cache' });
-  } catch (e) {
-    if (!url.startsWith('https://')) throw e;
-
-    // Origin not on the host's CORS allowlist (R2 allows only some app
-    // origins): go through the same-origin proxy instead.
-    return fetchDataUrl(`/api/image-proxy?url=${encodeURIComponent(url)}`, {
-      cache: 'force-cache',
-    });
-  }
-}
 
 async function toDataUrl(url: string): Promise<string> {
   if (url.startsWith('data:')) return url;
   let pending = dataUrlCache.get(url);
 
   if (!pending) {
-    pending = loadDataUrl(url);
+    pending = loadImageDataUrl(url);
     // Blob URLs are revoked by their owners; never cache them.
     if (!url.startsWith('blob:')) dataUrlCache.set(url, pending);
     pending.catch(() => dataUrlCache.delete(url));
@@ -278,6 +217,7 @@ async function captureSnapdom(
   height: number,
   scale: number,
   warnings: string[],
+  fonts: ExportFontFace[],
 ): Promise<Capture> {
   const { snapdom } = await import('@zumer/snapdom');
   // Tables and inline text can re-wrap once fonts are embedded; snapdom can
@@ -290,6 +230,7 @@ async function captureSnapdom(
       height,
       dpr: 1,
       embedFonts: true,
+      localFonts: fonts,
       fast: true,
       reconcile,
       invalidate,
@@ -351,7 +292,10 @@ export async function exportNode(
     }${capLevel ? ` cap${capLevel}` : ''}`,
   );
 
-  const restore = await inlineResources(node, warnings);
+  const [restore, fonts] = await Promise.all([
+    inlineResources(node, warnings),
+    loadExportFonts(node, warnings),
+  ]);
 
   try {
     await document.fonts.ready;
@@ -365,7 +309,7 @@ export async function exportNode(
     try {
       capture =
         engine === 'snapdom'
-          ? await captureSnapdom(node, width, height, scale, warnings)
+          ? await captureSnapdom(node, width, height, scale, warnings, fonts)
           : await captureHtmlToImage(node, width, height, scale);
     } catch (e) {
       if (noFallback) throw e;
@@ -374,7 +318,7 @@ export async function exportNode(
       usedFallback = true;
       capture =
         usedEngine === 'snapdom'
-          ? await captureSnapdom(node, width, height, scale, warnings)
+          ? await captureSnapdom(node, width, height, scale, warnings, fonts)
           : await captureHtmlToImage(node, width, height, scale);
     }
 

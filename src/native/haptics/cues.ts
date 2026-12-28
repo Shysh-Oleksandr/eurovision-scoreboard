@@ -59,10 +59,8 @@ export type HapticCue =
   | { id: 'revealClimb'; closeness: number }
   /** The winner is known: confetti. */
   | { id: 'winnerFireworks' }
-  /** The winner modal opens. */
+  /** The winner popup: its flag stands up, or its row lands. */
   | { id: 'winnerReveal' }
-  /** The winner modal counts up the score over `durationMs`. */
-  | { id: 'winnerScore'; durationMs: number }
   // ── Outside the simulation ──
   /** A dragged tile or row lifts (after the touch hold). */
   | { id: 'dragLift' }
@@ -702,43 +700,6 @@ export function buildHapticPattern(cue: HapticCue): HapticPattern {
         ],
         fallback: [{ at: 0, kind: 'success' }],
       };
-
-    case 'winnerScore': {
-      // WinnerModal counts up with an ease-out cubic: a tick each time the
-      // number passes another 1/22 of the score, so they slow down with it.
-      const duration = Math.max(300, cue.durationMs);
-      const steps = 22;
-      const events: HapticEvent[] = [];
-
-      for (let k = 1; k < steps; k += 1) {
-        const progress = 1 - Math.cbrt(1 - k / steps);
-
-        events.push({
-          type: 'tap',
-          at: Math.round(progress * duration),
-          intensity: 0.25 + 0.2 * (k / steps),
-          sharpness: 0.85,
-        });
-      }
-      events.push(
-        { type: 'tap', at: duration, intensity: 1, sharpness: 0.6 },
-        {
-          type: 'hum',
-          at: duration + 20,
-          duration: 400,
-          intensity: 0.4,
-          sharpness: 0.3,
-          shape: 'fall',
-        },
-      );
-
-      return {
-        priority: 2,
-        holdMs: duration + 200,
-        events,
-        fallback: [{ at: duration, kind: 'heavy' }],
-      };
-    }
 
     // ── Outside the simulation ──
 

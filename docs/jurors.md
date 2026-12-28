@@ -60,7 +60,7 @@ DESIGN.md "Stage setup"; nothing new in the toolbar.
 - **Voter window** (column, phone sheet's peek, stripe): `CrossfadeFlag` draws a juror's picture full-bleed, or its initials large on `--p-900` (container-query sized), crossfading like flags; a failed picture link falls back to the initials, never the globe.
 - **Caption**: `useVoterInfo` gives `voterKind` (`voterKindOf` over the round's voters): "3rd of 8 jurors" when every jury voter is a juror, "3rd of 12 voters" when mixed, countries otherwise (`simulation.ordinalOfJurors` / `ordinalOfVoters`). The televote phase always counts countries.
 - The board greys nothing while a juror votes (the self-vote check compares codes).
-- **Jury scale reveal** (`RevealColumn`): `VoterMark` round marks in the award stacks.
+- **Jury scale reveal** (`ScaleBar`, the classic `RevealColumn`): `VoterMark` round marks in the award stacks.
 - The final televote reveal never names voters. The classic layout (deprecated) shows the name only.
 - Tests: `columnLayout/CrossfadeFlag.jurors.test.tsx`, `jurors.test.ts` (`voterKindOf`).
 

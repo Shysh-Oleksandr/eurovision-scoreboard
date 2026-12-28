@@ -532,8 +532,8 @@ Google, including iPhone users who signed in with Apple. Details:
   year) and never says whether it appeared or whether anyone rated, so the
   app decides only *who* is asked and *when*:
   - **When:** right after a success, never during one. 1.5 s after the
-    winner card closes (`WinnerModal`'s `startClose`, so both "Start over"
-    and the backdrop), or 1 s after a result image is shared or saved
+    winner popup closes (`WinnerModal`'s `startClose`, so every button and
+    a tap outside), or 1 s after a result image is shared or saved
     (share results, stats, graphics exports and template images; not
     design backups). `askForReviewSoon(moment)`.
   - **Who** (`reviewPolicy.ts`, unit tested): three finished contests, or

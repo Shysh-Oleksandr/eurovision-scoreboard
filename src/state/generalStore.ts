@@ -32,6 +32,7 @@ import {
   resolveWinterEffectsMode,
   type WinterEffectsMode,
 } from '@/components/effects/snow/season';
+import type { DraftLogo } from '@/contestLogo/model';
 import { ContestType, resolveContestType } from '@/data/contestTypes';
 import type { EntryOverrides } from '@/data/countries/entryOverrides';
 import { deleteLegacyCustomBgImage } from '@/helpers/indexedDB';
@@ -61,10 +62,19 @@ export enum ShareImageAspectRatio {
   PORTRAIT = '750x1000',
 }
 
+/** The old `presentationJuryGrouping`'s values (app versions up to 1.4). */
 export enum PresentationPointsGrouping {
   INDIVIDUAL = 'individual',
   GROUPED = 'grouped',
 }
+
+/**
+ * How a jury's points come in (docs/lower-points-list.md), in presentations
+ * and with Random's whole vote: one value at a time (the whole vote: all of
+ * it at once), the lower points together and then the 12, or the lower
+ * points as a list of their own first.
+ */
+export type JuryPointsReveal = 'individual' | 'grouped' | 'list';
 
 export type SettingsModalTab = 'General' | 'Odds' | 'Relations';
 
@@ -76,6 +86,9 @@ export type FinalRevealStyle = 'ladder' | 'bar';
  * the active theme's accents, or the winner's flag.
  */
 export type WinnerConfettiColors = 'rainbow' | 'theme' | 'flag';
+
+/** GLOSSARY: Winner popup style. `flag` is the default. */
+export type WinnerPopupStyle = 'flag' | 'row';
 
 export type GeneralSettingsCategoryId =
   | 'contest'
@@ -96,6 +109,7 @@ const DEFAULT_SETTINGS: Settings = {
   showQualificationModal: true,
   showQualifierTargetStages: true,
   showWinnerModal: true,
+  winnerPopupStyle: 'flag',
   showWinnerConfetti: true,
   winnerConfettiAmount: 5,
   winnerConfettiDuration: 10,
@@ -127,6 +141,7 @@ const DEFAULT_SETTINGS: Settings = {
   revealTelevoteLowestToHighest: false,
   presentationModeEnabled: true,
   useGroupedJuryPoints: false,
+  juryPointsReveal: 'list',
   enableJuryScaleReveal: false,
   keepJuryScaleRevealAwards: true,
   autoStartPresentation: false,
@@ -197,6 +212,8 @@ export const DEFAULT_IMAGE_CUSTOMIZATION: ImageCustomizationSettings = {
   // order card), off for results. Only offered when a row has one.
   showSongs: false,
   showSongsForRunningOrder: true,
+  // Where each entry goes next ("QF1") in place of its points.
+  showNextStage: false,
   shortCountryNames: false,
   aspectRatio: getInitialAspectRatio(),
   itemSize: 'lg' as 'sm' | 'md' | 'lg' | 'xl' | '2xl',
@@ -231,6 +248,8 @@ export interface Settings {
   showQualificationModal: boolean;
   showQualifierTargetStages: boolean;
   showWinnerModal: boolean;
+  /** The winner popup: a raised flag, or the winner's board row (docs/winner-popup.md). */
+  winnerPopupStyle: WinnerPopupStyle;
   showWinnerConfetti: boolean;
   /**
    * Winner confetti (`components/effects/confetti/confettiPlan.ts`): 1–10,
@@ -273,7 +292,13 @@ export interface Settings {
   splitScreenCandidatesCount: number;
   revealTelevoteLowestToHighest: boolean;
   presentationModeEnabled: boolean;
+  /**
+   * Read by app versions up to 1.4 only; `juryPointsReveal` took over. A new
+   * name, so everyone starts on its default: settings are stored and synced
+   * whether they were touched or not, and an old `false` can't say which.
+   */
   useGroupedJuryPoints: boolean;
+  juryPointsReveal: JuryPointsReveal;
   /**
    * Presents jury voting as the JESC 2024 "scale countdown": every 1 point from
    * every jury at once, then every 2 … then spokespersons for the 12s.
@@ -372,6 +397,7 @@ export interface Settings {
 export interface PresentationSettings {
   isPresenting: boolean;
   presentationSpeedSeconds: number; // delay between actions in seconds
+  /** Read by app versions up to 1.4 only; `settings.juryPointsReveal` took over. */
   presentationJuryGrouping: PresentationPointsGrouping;
   pauseAfterAnimatedPoints: boolean;
   scoreboardMobileLayout: ScoreboardMobileLayout;
@@ -389,6 +415,7 @@ export interface ImageCustomizationSettings {
   showPointsForRunningOrder: boolean;
   showSongs: boolean;
   showSongsForRunningOrder: boolean;
+  showNextStage: boolean;
   shortCountryNames: boolean;
   aspectRatio: ShareImageAspectRatio;
   itemSize: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
@@ -477,6 +504,14 @@ export interface GeneralState {
    * (see helpers/contestFingerprint). Drives the "Unsaved changes" badge.
    */
   loadedContestFingerprint: string | null;
+  /**
+   * The open contest's logo while it's only on this device: picked before
+   * the contest was saved, or its upload failed (docs/contest-logo.md §4).
+   * Goes with the open contest: another one loaded or an edition picked
+   * clears it.
+   */
+  draftLogo: DraftLogo | null;
+  setDraftLogo: (logo: DraftLogo | null) => void;
   importedCustomEntries: BaseCountry[]; // Imported from active contest
   setActiveContest: (contest: Contest | null) => void;
   setImportedCustomEntries: (entries: BaseCountry[]) => void;
@@ -523,6 +558,7 @@ export const useGeneralStore = create<GeneralState>()(
         customTheme: null,
         activeContest: null,
         loadedContestFingerprint: null,
+        draftLogo: null,
         importedCustomEntries: [],
         pointsSystem: initialPointsSystem,
         settingsPointsSystem: initialPointsSystem,
@@ -572,6 +608,7 @@ export const useGeneralStore = create<GeneralState>()(
             },
             activeContest: null,
             loadedContestFingerprint: null,
+            draftLogo: null,
             importedCustomEntries: [],
           });
 
@@ -667,11 +704,19 @@ export const useGeneralStore = create<GeneralState>()(
           set({ blockedActiveThemeId: id });
         },
         setActiveContest: (contest: Contest | null) => {
-          set(
-            contest
+          // The same contest again (a save, its season): its logo stays.
+          const keepsLogo =
+            !!contest && get().activeContest?._id === contest._id;
+
+          set({
+            ...(contest
               ? { activeContest: contest }
-              : { activeContest: null, loadedContestFingerprint: null },
-          );
+              : { activeContest: null, loadedContestFingerprint: null }),
+            ...(keepsLogo ? {} : { draftLogo: null }),
+          });
+        },
+        setDraftLogo: (logo: DraftLogo | null) => {
+          set({ draftLogo: logo });
         },
         setSuppressActiveContestOnce: (value: boolean) => {
           set({ suppressActiveContestOnce: value });
@@ -963,6 +1008,7 @@ export const useGeneralStore = create<GeneralState>()(
             customTheme: state.customTheme,
             activeContest: state.activeContest,
             loadedContestFingerprint: state.loadedContestFingerprint,
+            draftLogo: state.draftLogo,
             importedCustomEntries: state.importedCustomEntries,
             lastSeenUpdate: state.lastSeenUpdate,
             shouldShowNewChangesIndicator: state.shouldShowNewChangesIndicator,

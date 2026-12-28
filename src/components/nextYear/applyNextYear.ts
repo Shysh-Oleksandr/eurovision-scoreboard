@@ -1,6 +1,7 @@
 import { enterDrawMode } from '@/components/setup/allocation-draw/drawMode';
 import { useDrawUiStore } from '@/components/setup/allocation-draw/drawUiStore';
 import { forgetDefaultVoters } from '@/components/setup/post-setup/defaultStageVoters';
+import type { DraftLogo } from '@/contestLogo/model';
 import { historicalNamesFor } from '@/data/countries/entryOverrides';
 import type { ContestSongs } from '@/data/countries/entrySongs';
 import { useAllocationDrawStore } from '@/state/allocationDrawStore';
@@ -22,6 +23,8 @@ interface ApplyNextYearArgs {
    * this year's otherwise (`state/contestSongs.ts`).
    */
   songs: ContestSongs;
+  /** "Use last year's logo"; next year starts without one otherwise. */
+  logo?: DraftLogo | null;
 }
 
 /**
@@ -37,6 +40,7 @@ export const applyNextYear = ({
   openDraw,
   odds,
   songs,
+  logo = null,
 }: ApplyNextYearArgs): void => {
   const draw = useAllocationDrawStore.getState();
   const { eventAssignments: before, setEventAssignments } =
@@ -117,6 +121,7 @@ export const applyNextYear = ({
     },
     activeContest: null,
     loadedContestFingerprint: null,
+    draftLogo: logo,
   }));
 
   useScoreboardStore.getState().leaveEvent();

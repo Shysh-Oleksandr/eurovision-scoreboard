@@ -21,6 +21,9 @@ import type { DouzeAnimationSpec, DouzeKeyframe, DouzeX } from '../model';
  *
  * One colour, `c1` (the theme's douze colour with theme colours), with text
  * on it in `ink`.
+ *
+ * A small or round flag, and the box over it, leaves the row showing round
+ * it: there the red starts at the row's left edge and runs round the flag.
  */
 
 /** The app's own box drops onto the flag this long (useAnimatePoints). */
@@ -46,7 +49,8 @@ const EXIT = 1850;
 const DRAIN_MS = 400;
 const DRAIN_EASE = 'cubic-bezier(0.333, 0, 0.667, 0.333)';
 
-const FLAG_EDGE: DouzeX = { on: 'flag', at: 'right' };
+/** The box's edge, or the row's start when the flag (and the box) is small. */
+const FLAG_EDGE: DouzeX = { on: 'flag', at: 'fill' };
 const ROW_END: DouzeX = { on: 'row', at: 'right' };
 /** On pill rows the red stays in the strip, whose round end lies before the row's. */
 const STRIP_END: DouzeX = { on: 'strip', at: 'right' };
@@ -89,6 +93,7 @@ export const year2017Douze: DouzeAnimationSpec = {
       fill: 'var(--douze-c1)',
       clipTo: 'row',
       cutBy: ['lastPoints'],
+      aroundFlag: true,
       box: { anchor: 'row', left: { ...FLAG_EDGE, offsetRh: -0.03 } },
       keyframes: SQUARE_EDGE,
     },
@@ -123,6 +128,7 @@ export const year2017Douze: DouzeAnimationSpec = {
       kind: 'rect',
       fill: 'var(--douze-c1)',
       clipTo: 'strip',
+      aroundFlag: true,
       box: { anchor: 'strip', left: { ...FLAG_EDGE, offsetRh: -0.03 } },
       keyframes: PILL_EDGE,
     },

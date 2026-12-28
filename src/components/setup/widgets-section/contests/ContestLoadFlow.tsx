@@ -100,6 +100,8 @@ const ContestLoadFlow: React.FC = () => {
         // with the copied parts, never the copied contest with another line-up.
         if (mode === 'open') {
           useGeneralStore.getState().setActiveContest(contest);
+          // The same contest loaded again is as it was saved.
+          useGeneralStore.getState().setDraftLogo(null);
           markContestSetupClean();
         }
 

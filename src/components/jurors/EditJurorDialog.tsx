@@ -93,7 +93,8 @@ const EditJurorDialog: React.FC<EditJurorDialogProps> = ({
     <Modal
       isOpen={!!juror}
       onClose={onClose}
-      overlayClassName="!z-[1001]"
+      // Above the stage setup it opens from (`PostSetupModal`, 1002).
+      overlayClassName="!z-[1003]"
       containerClassName="!w-[min(100%,460px)]"
       contentClassName="text-white narrow-scrollbar dp-flat"
       fullScreenOnPhone

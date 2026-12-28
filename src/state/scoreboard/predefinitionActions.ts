@@ -6,9 +6,11 @@ import { useGeneralStore } from '../generalStore';
 
 import { deriveCombined, hasHalves, stageCombineBy } from './combinedBallot';
 import { resolveDiaspora } from './diaspora';
+import { DRAW_TRIES, rankingPoints, settlesQualifiers } from './pickedDraw';
 import {
-  resolveStageDrawPoints,
+  ResolvedPointsSystem,
   resolveStageOdds,
+  resolveStagePickQualifiers,
   resolveStagePointsSystem,
 } from './stageOverrides';
 import {
@@ -77,25 +79,51 @@ export const drawStageVotes = (
     },
   );
 
-  // A picked stage may draw N…1 so its hidden ballots rank every place it
-  // sends on (`resolveStageDrawPoints`).
-  const { pointsSystem, televotePointsSystem, allowMultiplePointsToSameEntry } =
-    resolveStageDrawPoints(stage, generalState);
+  const own = resolveStagePointsSystem(stage, generalState);
+  const draw = (
+    points: Pick<
+      ResolvedPointsSystem,
+      'pointsSystem' | 'televotePointsSystem' | 'allowMultiplePointsToSameEntry'
+    >,
+  ) =>
+    predefineStageVotes(
+      stage.countries,
+      votingCountries,
+      stage.votingMode,
+      countryOdds,
+      randomnessLevel,
+      pointsSpread,
+      points.pointsSystem,
+      points.televotePointsSystem,
+      points.allowMultiplePointsToSameEntry,
+      resolveDiaspora(diaspora),
+      getEffectiveVoterChannels(stage),
+      stageCombineBy(stage),
+    );
 
-  return predefineStageVotes(
-    stage.countries,
-    votingCountries,
-    stage.votingMode,
-    countryOdds,
-    randomnessLevel,
-    pointsSpread,
-    pointsSystem,
-    televotePointsSystem,
-    allowMultiplePointsToSameEntry,
-    resolveDiaspora(diaspora),
-    getEffectiveVoterChannels(stage),
-    stageCombineBy(stage),
-  );
+  if (!resolveStagePickQualifiers(stage, generalState.settings)) {
+    return draw(own);
+  }
+
+  // A picked stage's votes have to rank every place it sends on
+  // (`pickedDraw.ts`): its own points, else a ranking of all its entries.
+  const ranking = {
+    pointsSystem: rankingPoints(stage),
+    televotePointsSystem: rankingPoints(stage),
+    allowMultiplePointsToSameEntry: false,
+  };
+
+  for (const points of [own, ranking]) {
+    for (let i = 0; i < DRAW_TRIES; i += 1) {
+      const votes = draw(points);
+
+      if (settlesQualifiers(stage, votes, tallyCountryPoints(stage, votes))) {
+        return votes;
+      }
+    }
+  }
+
+  return draw(ranking);
 };
 
 /**

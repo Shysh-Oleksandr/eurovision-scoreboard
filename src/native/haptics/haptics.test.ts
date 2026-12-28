@@ -50,7 +50,6 @@ const SAMPLE_CUES: Record<HapticCueId, HapticCue> = {
   revealClimb: { id: 'revealClimb', closeness: 0.5 },
   winnerFireworks: { id: 'winnerFireworks' },
   winnerReveal: { id: 'winnerReveal' },
-  winnerScore: { id: 'winnerScore', durationMs: 3000 },
   dragLift: { id: 'dragLift' },
   dragOver: { id: 'dragOver' },
   dragSlot: { id: 'dragSlot' },
@@ -111,15 +110,6 @@ describe('haptic cues', () => {
     }
   });
 
-  it('slows the winner score ticks down and lands on the duration', () => {
-    const pattern = buildHapticPattern({ id: 'winnerScore', durationMs: 3000 });
-    const taps = pattern.events.filter((event) => event.type === 'tap');
-    const gaps = taps.slice(1).map((tap, index) => tap.at - taps[index].at);
-
-    expect(taps[taps.length - 1].at).toBe(3000);
-    expect(gaps[gaps.length - 2]).toBeGreaterThan(gaps[0]);
-  });
-
   it('marks the lead with a double tap', () => {
     const climb = buildHapticPattern({ id: 'climb', places: 3, lead: true });
 
@@ -174,7 +164,6 @@ describe('simple mode', () => {
       'nextJury',
       'revealBeat',
       'dragSlot',
-      'winnerScore',
     ] as const) {
       expect(simpleHapticFor(SAMPLE_CUES[id])).toBeNull();
     }

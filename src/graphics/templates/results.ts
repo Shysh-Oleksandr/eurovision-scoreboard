@@ -12,6 +12,8 @@ export interface ResultsTemplateInput {
   showPoints: boolean;
   /** Artists and songs under the rows; resolved like `showPoints`. */
   showSongs: boolean;
+  /** Where each entry goes next in place of its points. */
+  showNextStage?: boolean;
   /** `uniform` for running-order / podium shares, `live` for the scoreboard. */
   statusMode: 'live' | 'uniform';
   /** `provided` when the caller hands in the rows. */
@@ -27,6 +29,7 @@ export function buildResultsDesign({
   settings,
   showPoints,
   showSongs,
+  showNextStage = false,
   statusMode,
   dataSource,
 }: ResultsTemplateInput): Design {
@@ -122,6 +125,7 @@ export function buildResultsDesign({
             showRankings: settings.showRankings,
             shortNames: settings.shortCountryNames,
             showSongs,
+            showNextStage,
             limit: settings.maxCountries > 0 ? settings.maxCountries : 0,
             statusMode,
             rowOrder: 'ranked',

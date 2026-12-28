@@ -223,6 +223,12 @@ export const scoreboardElementSchema = z.object({
    * (docs/entry-songs.md). The rows' pitch grows by `songPitch`.
    */
   showSongs: z.boolean().default(false),
+  /**
+   * Where each entry went in place of its points: "QF1", "SF2", "GF", else
+   * NQ (`getNextStageLabels`). Only for a finished stage that sends entries
+   * on; other rows keep their points.
+   */
+  showNextStage: z.boolean().default(false),
   /** Take the first N rows of the resolved ranking; 0/absent = all. */
   limit: z.number().int().min(0).default(0),
   /**

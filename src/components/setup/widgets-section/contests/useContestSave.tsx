@@ -40,6 +40,7 @@ export function useContestSave({
     mode: SaveContestDialogMode;
     key: number;
     open: boolean;
+    focusLogo?: boolean;
   } | null>(null);
 
   const ownsOpenContest =
@@ -47,8 +48,16 @@ export function useContestSave({
   /** Signed in and the open contest is someone else's. */
   const isCopy = !!activeContest && !!user && !ownsOpenContest;
 
-  const openDialog = (mode: SaveContestDialogMode) =>
-    setDialog((prev) => ({ mode, key: (prev?.key ?? 0) + 1, open: true }));
+  const openDialog = (
+    mode: SaveContestDialogMode,
+    { focusLogo = false }: { focusLogo?: boolean } = {},
+  ) =>
+    setDialog((prev) => ({
+      mode,
+      key: (prev?.key ?? 0) + 1,
+      open: true,
+      focusLogo,
+    }));
 
   const save = () => {
     if (!user) {
@@ -76,6 +85,7 @@ export function useContestSave({
         dialog.mode === 'details' ? activeContest ?? undefined : undefined
       }
       returnFocusTo={returnFocusTo}
+      focusLogo={dialog.focusLogo}
     />
   ) : null;
 

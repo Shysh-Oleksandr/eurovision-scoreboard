@@ -5,6 +5,8 @@ import {
   type AnchorRects,
   easingFunction,
   fillKeyframes,
+  flagLeavesGap,
+  liesOnFlag,
   resolveBox,
   resolveOrigin,
   toWebKeyframes,
@@ -383,5 +385,37 @@ describe('transformSampler', () => {
     expect(sample(50).sx).toBeCloseTo(1 + 0.2 * eased);
     // Held after the last keyframe (x and y hold their last values).
     expect(sample(500)).toMatchObject({ tx: -20, ty: -40, sx: 1, sy: 1 });
+  });
+});
+
+describe('a fill beside the flag', () => {
+  const row = { x: 40, y: 0, w: 400, h: 40 };
+  const big = { row, flag: { x: 40, y: 0, w: 50, h: 40 } };
+  const small = { row, flag: { x: 45, y: 8.5, w: 34, h: 23 } };
+  const from = (parts: typeof big) =>
+    resolveBox({ anchor: 'row', left: { on: 'flag', at: 'fill' } }, parts)?.x;
+
+  it('starts at the edge of a flag that fills the row', () => {
+    expect(flagLeavesGap(big)).toBe(false);
+    expect(from(big)).toBe(90);
+  });
+
+  it('starts at the row’s left edge when the row shows round the flag', () => {
+    // It used to start at the small flag's edge, leaving the row's own
+    // colour round the flag.
+    expect(flagLeavesGap(small)).toBe(true);
+    expect(from(small)).toBe(40);
+  });
+
+  it('counts a 12 box over the flag as the flag, not one beside the total', () => {
+    expect(liesOnFlag('lastPoints', { ...small, lastPoints: small.flag })).toBe(
+      true,
+    );
+    expect(
+      liesOnFlag('lastPoints', {
+        ...small,
+        lastPoints: { x: 330, y: 0, w: 36, h: 40 },
+      }),
+    ).toBe(false);
   });
 });

@@ -21,6 +21,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import React, { useMemo, useRef, useState } from 'react';
 
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 
 import { useContestSave } from './useContestSave';
@@ -48,6 +49,9 @@ import DrawToggleButton, {
 } from '@/components/setup/allocation-draw/DrawToggleButton';
 import { useReplayRealShow } from '@/components/setup/hooks/useReplayRealShow';
 import { useSetupUiStore } from '@/components/setup/hub/state/setupUiStore';
+import ContestLogo from '@/contestLogo/ContestLogo';
+import { LOGO_LIMITS } from '@/contestLogo/model';
+import { useContestLogo } from '@/contestLogo/useContestLogo';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import type { EditionSeries } from '@/history/editionsData';
 import { hasHistoryEdition } from '@/history/editionYears.generated';
@@ -55,6 +59,7 @@ import { openHistory } from '@/history/navigation';
 import { historyPath } from '@/history/route';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { languageTag } from '@/i18n/catalog';
 import { saveOpenSeasonContest } from '@/seasons/seasonActions';
 import { useSeasonStore } from '@/seasons/seasonStore';
@@ -63,6 +68,10 @@ import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { openWhatIf } from '@/state/whatIfStore';
 import { getHostingCountryLogo } from '@/theme/hosting';
+
+const LogoDialog = dynamic(() => import('@/contestLogo/LogoDialog'), {
+  ssr: false,
+});
 
 /**
  * Layouts from roomiest to tightest, picked by `useFitStep` (see
@@ -148,6 +157,23 @@ const ContestCard: React.FC<ContestCardProps> = ({
   } = useContestSave({
     returnFocusTo: () => moreRef.current?.querySelector('button'),
   });
+
+  // The contest's logo, or the heart, opens where it's changed: Edit details
+  // for a saved contest of the user's own, else a dialog that keeps it on
+  // this device (docs/contest-logo.md §4).
+  const contestLogo = useContestLogo();
+  const isWide = useMediaQuery('(min-width: 576px)');
+  const [logoDialog, setLogoDialog] = useState<{
+    key: number;
+    open: boolean;
+  } | null>(null);
+  const logoLabel = contestLogo
+    ? t('contestLogo.change')
+    : t('contestLogo.add');
+  const onLogoClick = () => {
+    if (ownsOpenContest) openSaveDialog('details', { focusLogo: true });
+    else setLogoDialog((prev) => ({ key: (prev?.key ?? 0) + 1, open: true }));
+  };
 
   const { confirm: confirmResetContest } = useConfirmation();
   const realShow = useReplayRealShow();
@@ -427,22 +453,37 @@ const ContestCard: React.FC<ContestCardProps> = ({
           data-save-menu=""
         >
           <div className="dp-cc-head flex items-center gap-2.5 2cols:gap-[13px] min-w-0">
-            {showHostingCountryLogo && (
-              <Image
-                src={logo}
-                alt={t('simulation.header.hostingCountryLogo')}
-                className={`flex-none rounded-sm ${
-                  isExisting
-                    ? 'w-[32px] h-[32px] 2cols:w-[40px] 2cols:h-[40px] overflow-visible'
-                    : 'w-[40px] h-[30px] object-cover'
-                }`}
-                width={40}
-                height={40}
-                onError={(e) => {
-                  e.currentTarget.src = getFlagPath('ww');
-                }}
-                unoptimized
-              />
+            {(contestLogo || showHostingCountryLogo) && (
+              <button
+                type="button"
+                onClick={onLogoClick}
+                aria-label={logoLabel}
+                title={logoLabel}
+                className="flex-none rounded-lg transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {contestLogo ? (
+                  <ContestLogo
+                    logo={contestLogo}
+                    limits={isWide ? LOGO_LIMITS.card : LOGO_LIMITS.cardPhone}
+                  />
+                ) : (
+                  <Image
+                    src={logo}
+                    alt=""
+                    className={`rounded-sm ${
+                      isExisting
+                        ? 'w-[32px] h-[32px] 2cols:w-[40px] 2cols:h-[40px] overflow-visible'
+                        : 'w-[40px] h-[30px] object-cover'
+                    }`}
+                    width={40}
+                    height={40}
+                    onError={(e) => {
+                      e.currentTarget.src = getFlagPath('ww');
+                    }}
+                    unoptimized
+                  />
+                )}
+              </button>
             )}
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
@@ -620,6 +661,15 @@ const ContestCard: React.FC<ContestCardProps> = ({
       </div>
 
       {saveDialogElement}
+      {logoDialog && (
+        <LogoDialog
+          key={`logo-${logoDialog.key}`}
+          isOpen={logoDialog.open}
+          onClose={() =>
+            setLogoDialog((current) => current && { ...current, open: false })
+          }
+        />
+      )}
     </>
   );
 };

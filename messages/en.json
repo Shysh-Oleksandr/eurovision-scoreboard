@@ -951,7 +951,10 @@
       "juryVoteComplete": "Jury vote complete",
       "showResults": "Show results",
       "continueToTelevote": "Continue to televote",
-      "moreVoters": "+{count}"
+      "inTheLead": "In the lead",
+      "moreVoters": "+{count}",
+      "alreadyGave": "{voter} has already given points to {country}",
+      "cantVoteForItself": "{voter} can't vote for itself"
     },
     "qualifiers": "{stageName} Qualifiers",
     "qualifiedForTheGrandFinal": "Qualified<br></br>for the<br></br><span>Grand Final</span>",
@@ -963,15 +966,15 @@
       "pointsGrouping": {
         "title": "Points grouping",
         "individual": "Individual",
-        "grouped": "Grouped"
+        "grouped": "Grouped",
+        "list": "List first"
       },
       "pauseAfterAnimatedPoints": "Pause after animated points",
       "slow": "Slow",
       "fast": "Fast"
     },
     "winnerModal": {
-      "title": "We have a winner!",
-      "points": "<span1>{country}</span1> won with <span2>{points}</span2> points!",
+      "winsWith": "wins {event} with <b>{points} {count, plural, one {point} other {points}}</b>",
       "startOver": "Start over"
     },
     "header": {
@@ -1411,8 +1414,6 @@
       "confirmCreateNewContestDescription": "You have an active contest ({name}). Make sure you save it before creating a new one.",
       "venue": "Venue",
       "hosts": "Hosts",
-      "logoBanner": "Logo / banner",
-      "logoBannerHint": "Optional image shown on the contest card",
       "entryStats": {
         "pickerTitle": "Your entry stats",
         "pickerSubtitle": "Search and select a country or custom entry to see results across your completed contests.",
@@ -1514,7 +1515,7 @@
         "privateHint": "Only you can open it.",
         "publicHint": "Anyone can open it from Public contests or your profile, and its results count in the country leaderboard.",
         "moreDetails": "More details",
-        "moreDetailsHint": "Description, venue, hosts, logo",
+        "moreDetailsHint": "Description, venue, hosts",
         "descriptionPlaceholder": "A line or two about your edition",
         "venuePlaceholder": "e.g. St. Jakobshalle, Basel",
         "hostsPlaceholder": "e.g. Petra Mede",
@@ -2050,6 +2051,7 @@
     "points": "Points",
     "shortNames": "Short names",
     "songs": "Songs",
+    "nextStage": "Next stage",
     "voterNames": "Voter names",
     "layout": "Layout",
     "auto": "Auto",
@@ -2186,7 +2188,7 @@
       },
       "moreOptions": {
         "title": "More Voting Options",
-        "content": "Additional options in Settings → Voting and the simulation header:<list><item><strong>Split screen qualifier reveal</strong> — an ESC 2025-style moment where several candidates appear side-by-side and you click one to qualify them. Configure 2–6 candidates per reveal, and whether the last qualifier also uses the split screen.</item><item><strong>Televote reveal order</strong> — set to lowest-to-highest to announce televote results from fewest to most points, as in ESC 2016–2018.</item><item><strong>Allow points to the same entry multiple times</strong> — enables a voting country to award multiple point tokens to the same entry. This simulates the pre-1975 Eurovision voting system where each jury distributed ten equal tokens freely.</item><item><strong>Group random jury voting</strong> — the 'Vote randomly' button awards points in realistic batches (1–8+10 together, or just 12) instead of one value at a time.</item><item><strong>Undo and Restart</strong> — Undo steps back up to 100 actions; Restart resets the full simulation.</item><item><strong>Scale countdown jury reveal</strong> — the JESC 2024 format: the jury vote is shown on a bar chart that reveals every 1 point from all juries at once, then every 2, and so on, before the spokespersons announce their 12 points.</item></list>"
+        "content": "Additional options in Settings → Voting and the simulation header:<list><item><strong>Split screen qualifier reveal</strong> — an ESC 2025-style moment where several candidates appear side-by-side and you click one to qualify them. Configure 2–6 candidates per reveal, and whether the last qualifier also uses the split screen.</item><item><strong>Televote reveal order</strong> — set to lowest-to-highest to announce televote results from fewest to most points, as in ESC 2016–2018.</item><item><strong>Allow points to the same entry multiple times</strong> — enables a voting country to award multiple point tokens to the same entry. This simulates the pre-1975 Eurovision voting system where each jury distributed ten equal tokens freely.</item><item><strong>Jury points</strong> — how a country's jury points come in, in presentations and when Random gives a whole vote: individual, grouped (the lower points, then the 12), or the lower points in a list of their own first, as at Eurovision. The presentation options have it too.</item><item><strong>Undo and Restart</strong> — Undo steps back up to 100 actions; Restart resets the full simulation.</item><item><strong>Scale countdown jury reveal</strong> — the JESC 2024 format: the jury vote is shown on a bar chart that reveals every 1 point from all juries at once, then every 2, and so on, before the spokespersons announce their 12 points.</item></list>"
       }
     },
     "themes": {
@@ -2465,10 +2467,9 @@
       "televoteRevealOrderTooltip": "When enabled, the televote points will be announced from lowest to highest (ESC 2016–2018 system). Otherwise, order follows jury points.",
       "limitManualTelevotePoints": "Limit manual televote points",
       "limitManualTelevotePointsTooltip": "When enabled, limits the total televote points you can award (when manually entering points) and shows how many remain.",
-      "groupRandomJuryVoting": "Group random jury voting",
-      "groupRandomJuryVotingTooltip": "When enabled, clicking 'Vote randomly' will award one set of jury points, grouped as either (1–8, 10) or (12).",
+      "juryPointsTooltip": "How a country's jury points come in, in presentations and when Random gives a whole vote.<br></br>Individual: one value at a time. Random's whole vote gives them all at once.<br></br>Grouped: the lower points together, then the 12.<br></br>List first: the lower points appear in a list of their own, as at Eurovision. Then they land on the scoreboard and the 12 follows.",
       "enableJuryScaleReveal": "Scale countdown jury reveal (JESC 2024 format)",
-      "enableJuryScaleRevealTooltip": "When enabled, the jury vote is revealed the way Junior Eurovision 2024 did it (JESC 2024 format).<br></br>First the whole scale is counted down: every 1 point from every jury appears at once, then every 2, and so on. Only then do the spokespersons appear, one at a time, to announce their 12 points.<br></br>Replaces the scoreboard with a bar chart for the jury vote. Televoting is unaffected, and the 'Group random jury voting' option is ignored while this is on.",
+      "enableJuryScaleRevealTooltip": "When enabled, the jury vote is revealed the way Junior Eurovision 2024 did it (JESC 2024 format).<br></br>First the whole scale is counted down: every 1 point from every jury appears at once, then every 2, and so on. Only then do the spokespersons appear, one at a time, to announce their 12 points.<br></br>Tap a country to give the points yourself: the juries take turns. Random gives the rest.<br></br>Replaces the scoreboard with a bar chart for the jury vote. Televoting is unaffected, and the 'Jury points' option is ignored while this is on.",
       "keepJuryScaleRevealAwards": "Keep revealed points until the next set",
       "keepJuryScaleRevealAwardsTooltip": "When enabled, each revealed set of points and the flags of the juries that awarded them stay on screen until the next set replaces them, instead of clearing after a few seconds.<br></br>Applies to the countdown only — the 12 points always stay on screen for the whole spokesperson phase.",
       "enablePredefinedVoting": "Enable predefined voting",
@@ -2489,6 +2490,9 @@
       "showQualifiersPopup": "Show qualifiers popup",
       "showQualifierTargetStages": "Show qualifier target stages",
       "showWinnerPopup": "Show winner popup",
+      "winnerPopupStyle": "Winner popup style",
+      "winnerPopupStyleFlag": "Raised flag",
+      "winnerPopupStyleRow": "Scoreboard row",
       "showWinnerConfetti": "Show winner confetti",
       "winnerConfettiAmount": "Confetti amount",
       "winnerConfettiDuration": "Confetti duration",
@@ -3134,6 +3138,7 @@
         "showRankings": "Show rankings",
         "shortNames": "Short country names",
         "showSongs": "Show artists and songs",
+        "showNextStage": "Show the next stage instead of points",
         "rowLimit": "Row limit",
         "nOfTotal": "{n} of {total}",
         "allN": "all {total}",
@@ -3537,7 +3542,32 @@
     "participationAddDebuts": "Debuts",
     "participationTitle": "Who takes part",
     "joins": "{country} joins",
-    "participationAddCustom": "Custom entries"
+    "participationAddCustom": "Custom entries",
+    "lastLogoOff": "{year} starts without a logo. You can add a new one when you save it.",
+    "lastLogoOn": "{next} starts with the same logo."
+  },
+  "contestLogo": {
+    "title": "Logo",
+    "upload": "Upload a logo",
+    "hint": "Shows on the scoreboard in place of the host's heart.",
+    "showName": "Show the contest name",
+    "showNameOn": "Next to the stage. Turn it off if the logo already says it.",
+    "showNameOnWide": "Next to the stage. Phones have no room for it beside a wide logo.",
+    "showNameOff": "Only the logo and the stage show.",
+    "showNameWide": "Off, since wide logos usually include it.",
+    "banner": "Show it on the scoreboard",
+    "bannerOff": "Off for images added when this was a banner for the contest card.",
+    "bannerOn": "In place of the host's heart.",
+    "bannerFailed": "This image couldn't be loaded. Upload it again instead.",
+    "unreadable": "This image is empty or can't be read. Try another one.",
+    "lastYear": "Use last year's logo",
+    "add": "Add a logo",
+    "change": "Change the logo",
+    "dialogHint": "Shows on your scoreboard right away, and it's saved with the contest.",
+    "dialogHintOther": "Only you see it, until you save a copy of this contest.",
+    "gone": "The logo no longer exists, so the contest was saved without it.",
+    "notUploaded": "The contest is saved, but its logo didn't upload. Save again to retry.",
+    "preview": "How it looks on the scoreboard"
   },
   "calendar": {
     "title": "Calendar",

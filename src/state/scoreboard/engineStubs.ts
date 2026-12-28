@@ -32,6 +32,7 @@ const LAZY_ENGINE_ACTIONS = [
   // juryScaleRevealActions
   'advanceJuryScaleReveal',
   'finishJuryScaleRevealRandomly',
+  'giveJuryScaleRevealPoints',
   'hideJuryScaleRevealAwards',
   'resetJuryScaleReveal',
   // predefinitionActions

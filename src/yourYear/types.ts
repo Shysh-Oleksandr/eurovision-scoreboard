@@ -83,6 +83,8 @@ export interface YearFacts {
   community: { likesReceived: number; followersGained: number };
   /** Custom entries' names by code (removed in a viewer's copy). */
   customNames: Record<string, string>;
+  /** Their flags' URLs, same codes. Absent in recaps built before 2026-12-28. */
+  customFlags?: Record<string, string>;
 }
 
 export const LABEL_IDS = [

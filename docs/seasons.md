@@ -78,6 +78,9 @@ stats, share images and the graphics studio work on them unchanged.
   `SEASON_LIMIT`), 60 national finals per season (403
   `national_final_limit`, `SEASON_NATIONAL_FINAL_LIMIT`).
 - Account deletion deletes the seasons (and logos) before the contests.
+- A contest's own logo (docs/contest-logo.md) is apart from the season's.
+  `makeItASeason` uploads one the contest had only on the device; season
+  contests that aren't on the account can't have one.
 - Tests: `season-rules.spec.ts`, `seasons.service.spec.ts`,
   `season-contests.spec.ts`, `national-finals-excluded.spec.ts`; a smoke
   run on a throwaway local mongod is the recipe in the memory notes.
@@ -278,18 +281,23 @@ once it's over (`useQualificationStatus`), Pick qualifiers never applies to
 it, and a stage sending everyone to it says "Qualified for the Final"
 (`namedFinalTarget`), not "the Grand Final".
 
-**A picked stage's hidden draw** (`resolveStageDrawPoints`, used by
-`drawStageVotes`): its votes only rank its entries, so when one ballot can't
-reach the last place it sends on (a 67-act selection sending places 11–15
-to a wildcard with Eurovision's 10 values), every ballot ranks all entries
-N…1 instead, or those places would fall to the running order. The stage's
-own points are left as they are; the hidden votes carry N…1 (seen in its
-stats afterwards). Switching Settings' Pick qualifiers while such a stage
-runs draws it again (`redrawForPickSetting`, from `Simulation`): only when
-the switch changes how it draws and no vote is on the board yet; the
+**A picked stage's hidden draw** (`pickedDraw.ts`, used by
+`drawStageVotes`): the stage's own points, since its stats show them
+afterwards. The votes also rank its entries, so they must settle who takes
+each target stage's last place without the running order
+(`settlesQualifiers`). Five draws that don't (a 67-act selection with one
+ballot of 10 values, places 11–15 to a wildcard) and every ballot ranks all
+entries N…1 instead (a ranking draw, seen as such in its stats). Until
+2026-12-28 any stage sending on more than 10 places drew N…1. Saves keep
+only points ids, and a ranking draw's go past the points system, so loading
+reads such a stage as id + 1 (`decodePredefinedVotes`; they used to load as
+0 points, the best entries last). Switching Settings' Pick qualifiers while
+a stage runs draws it again (`redrawForPickSetting`, from `Simulation`):
+only when its votes don't suit the switch and no vote is on the board yet; the
 qualifiers already picked go back in their order (`pickQualifier`'s
 `silent`), a replay's saved votes and votes already given stay. Tests:
-`stageOverrides.pick.test.ts`, `seasons/pickedStage.test.ts`.
+`pickedDraw.test.ts`, `stageOverrides.pick.test.ts`,
+`seasons/pickedStage.test.ts`.
 
 ## 8. The end of a national final (mock 02 §5)
 

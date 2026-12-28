@@ -44,7 +44,9 @@ the other collections and builds `YearFacts` with the pure functions in
   each stage's deciding channels; a combined stage's halves never count),
   jury against televote (split finals with stats v2+), closest finish,
   favourite theme and host, what was made, likes and follows gained;
-- `customNames` for custom entry codes (user text, never sent to the AI);
+- `customNames` and `customFlags` for custom entry codes (the user's own,
+  never sent to the AI). The flags come from the contests' `customEntries`
+  and aren't in `factsHash`, so adding one doesn't rewrite the AI text;
 - `tier`: `none` (nothing made), `basic` (fewer than 3 finished, no AI) or
   `full`.
 

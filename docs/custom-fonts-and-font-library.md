@@ -144,7 +144,11 @@ as covered and never synthesises a faux bold. Custom-font scopes additionally se
    and sets the same inline variables before first paint. Its face-CSS builder
    must stay byte-identical to `buildFontFaceCss()` so hydration finds the
    pre-injected style and leaves it alone.
-6. **Family names** — custom fonts are registered as `'dp-font-<fontId>'` followed
+6. **Exports** — `src/graphics/export/exportFonts.ts` reads the uploaded faces
+   an image uses and hands them to snapdom as data URLs (`localFonts`).
+   snapdom's own download gives up after 3 seconds, silently, and keeps the
+   result, so on a slow connection share images came out in the built-in font.
+7. **Family names** — custom fonts are registered as `'dp-font-<fontId>'` followed
    by the built-in fallback stack, so they can never collide with bundled or
    system families.
 

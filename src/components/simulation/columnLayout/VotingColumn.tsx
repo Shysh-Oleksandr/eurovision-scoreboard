@@ -18,6 +18,7 @@ import VoterWindow from './VoterWindow';
 import { VoterLine } from './VotingSheet';
 
 import VotingPointsInfo from '@/components/controlsPanel/VotingPointsInfo';
+import { useLowerPointsListStore } from '@/lowerPoints/store';
 import { useGeneralStore } from '@/state/generalStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
@@ -39,8 +40,15 @@ export const VotingHint = ({
     (state) => state.settings.hideVotingHints,
   );
   const boardTapped = useSimViewStore((state) => state.boardTapped);
+  // Nothing to choose while the list of lower points is up.
+  const isListOpen = useLowerPointsListStore((state) => state.list !== null);
 
-  if (hideVotingHints || boardTapped || voter.phase === 'televote') {
+  if (
+    hideVotingHints ||
+    boardTapped ||
+    isListOpen ||
+    voter.phase === 'televote'
+  ) {
     return null;
   }
 
@@ -54,13 +62,14 @@ export const VotingHint = ({
 };
 
 /** The theme's own jury points strip (`VotingPointsInfo`), unchanged. */
-export const ThemePointsStrip = () => {
+export const ThemePointsStrip = ({ activeIndex }: { activeIndex?: number }) => {
   const { isJuryPointsPanelRounded, juryActivePointsUnderline } =
     useThemeSpecifics();
 
   return (
     <div className="[&>div]:!mt-0">
       <VotingPointsInfo
+        activeIndex={activeIndex}
         juryActivePointsUnderline={juryActivePointsUnderline}
         isRounded={isJuryPointsPanelRounded}
       />

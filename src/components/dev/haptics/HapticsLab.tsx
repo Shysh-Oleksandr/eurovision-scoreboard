@@ -326,24 +326,8 @@ const GROUPS: { title: string; cues: LabCue[] }[] = [
       {
         key: 'winnerReveal',
         label: 'Modal ta-da',
-        note: 'The winner card springs in.',
+        note: 'The flag stands up, or the row lands.',
         build: () => ({ id: 'winnerReveal' }),
-      },
-      {
-        key: 'winnerScore',
-        label: 'Score count',
-        note: 'Ticks that slow with the count.',
-        params: [
-          {
-            key: 'duration',
-            label: 'Duration ms',
-            min: 1000,
-            max: 5000,
-            step: 500,
-            initial: 3000,
-          },
-        ],
-        build: (v) => ({ id: 'winnerScore', durationMs: v.duration }),
       },
     ],
   },
@@ -566,11 +550,10 @@ const SEQUENCES: {
   },
   {
     label: 'Winner celebration',
-    note: 'Confetti, the modal at 3 s, its count from 4.4 s.',
+    note: 'Confetti, then the popup at 3 s: the flag stands up 0.5 s later.',
     steps: [
       [0, { id: 'winnerFireworks' }],
-      [3080, { id: 'winnerReveal' }],
-      [4380, { id: 'winnerScore', durationMs: 3000 }],
+      [3390, { id: 'winnerReveal' }],
     ],
   },
   {

@@ -16,6 +16,10 @@ import BoardStage, { BoardBox } from './BoardStage';
 import QualifiersColumn from './QualifiersColumn';
 import QualifiersSheet from './QualifiersSheet';
 import ResultsPanel from './ResultsPanel';
+import ScaleColumn from './scale/ScaleColumn';
+import { ScaleRevealProvider } from './scale/ScaleRevealContext';
+import ScaleSheet from './scale/ScaleSheet';
+import ScaleStage from './scale/ScaleStage';
 import SimHeader, { SimHeaderActions, SimHeaderTitle } from './SimHeader';
 import SimStripe from './SimStripe';
 import { useSimViewStore } from './simViewStore';
@@ -79,9 +83,10 @@ const REVEAL_RETURN_DELAY_MS = 1400;
 interface SimulationColumnLayoutProps {
   /**
    * `qualifiers`: a semi-final in Pick qualifiers mode (no points: the board
-   * is the line-up, the column the qualifiers so far).
+   * is the line-up, the column the qualifiers so far). `scale`: the jury
+   * scale countdown (docs/jury-scale-reveal.md: bars instead of the board).
    */
-  mode?: 'vote' | 'qualifiers';
+  mode?: 'vote' | 'qualifiers' | 'scale';
   revealData: RevealData | null;
   isRevealAnimationComplete: boolean;
   onRevealComplete: () => void;
@@ -143,6 +148,7 @@ const SimulationColumnLayout = ({
   usePresentationLoop();
 
   const isQualifiers = mode === 'qualifiers';
+  const isScale = mode === 'scale';
 
   // Compact: a phone on its side gets the desktop arrangement, fitted to
   // its short screen (§8 of the doc).
@@ -247,6 +253,8 @@ const SimulationColumnLayout = ({
     return () => observer.disconnect();
   }, [isDesktop, usesStripe, compact]);
 
+  // The standard sheet: also the scale countdown's results.
+  const showsVotingSheet = !isQualifiers && (!isScale || isOver);
   const hasFloating = !controlsHidden && (showsStripe || !isDesktop);
   let bottomReserve = DESKTOP_BOTTOM_GAP;
 
@@ -259,177 +267,205 @@ const SimulationColumnLayout = ({
   const fitReserve = bottomReserve + (compact && !hasFloating ? safeBottom : 0);
 
   return (
-    <div
-      className={`dp-sim mx-auto min-h-full w-full ${
-        compact ? 'is-compact grid gap-y-1.5 pt-2' : ''
-      } ${
-        isDesktop && !compact
-          ? 'grid gap-y-5 pt-7 lg:max-w-[min(100%,3200px)]'
-          : ''
-      } ${isDesktop ? '' : 'flex flex-col gap-2 px-[2%] pt-3'}`}
-      style={{
-        paddingBottom: bottomReserve,
-        // The same inset on both sides: the logo lines up with the board's
-        // first column, the ⋯ button with the column's right edge.
-        paddingInline: compact
-          ? 'clamp(10px, 1.6vw, 16px)'
-          : isDesktop
-          ? 'clamp(40px, 4vw, 120px)'
-          : undefined,
-        // Desktop grid: header row, then the board row. A zero-width second
-        // track carries the actions down the page's right edge, so they can
-        // stay on screen with a sticky column while a long board scrolls.
-        gridTemplateColumns: isDesktop ? 'minmax(0, 1fr) 0' : undefined,
-        gridTemplateRows: isDesktop ? 'auto 1fr' : undefined,
-      }}
-    >
-      {isDesktop ? (
-        <>
-          <header
-            className="col-start-1 row-start-1 flex min-w-0"
-            style={{
-              zoom: chromeZoom === 1 ? undefined : chromeZoom,
-              paddingRight: actionsWidth ? actionsWidth + 12 : undefined,
-            }}
-          >
-            <SimHeaderTitle isDesktop compact={compact} centered={usesStripe} />
-          </header>
-          {!usesStripe && (
+    <ScaleRevealProvider enabled={isScale}>
+      <div
+        className={`dp-sim mx-auto min-h-full w-full ${
+          compact ? 'is-compact grid gap-y-1.5 pt-2' : ''
+        } ${
+          isDesktop && !compact
+            ? 'grid gap-y-5 pt-7 lg:max-w-[min(100%,3200px)]'
+            : ''
+        } ${isDesktop ? '' : 'flex flex-col gap-2 px-[2%] pt-3'}`}
+        style={{
+          paddingBottom: bottomReserve,
+          // The same inset on both sides: the logo lines up with the board's
+          // first column, the ⋯ button with the column's right edge.
+          paddingInline: compact
+            ? 'clamp(10px, 1.6vw, 16px)'
+            : isDesktop
+            ? 'clamp(40px, 4vw, 120px)'
+            : undefined,
+          // Desktop grid: header row, then the board row. A zero-width second
+          // track carries the actions down the page's right edge, so they can
+          // stay on screen with a sticky column while a long board scrolls.
+          gridTemplateColumns: isDesktop ? 'minmax(0, 1fr) 0' : undefined,
+          gridTemplateRows: isDesktop ? 'auto 1fr' : undefined,
+        }}
+      >
+        {isDesktop ? (
+          <>
+            <header
+              className="col-start-1 row-start-1 flex min-w-0"
+              style={{
+                zoom: chromeZoom === 1 ? undefined : chromeZoom,
+                paddingRight: actionsWidth ? actionsWidth + 12 : undefined,
+              }}
+            >
+              <SimHeaderTitle
+                isDesktop
+                compact={compact}
+                centered={usesStripe}
+              />
+            </header>
+            {!usesStripe && (
+              <div
+                className="z-30 col-start-2 row-span-2 row-start-1 flex w-0 justify-end self-start justify-self-end"
+                style={
+                  columnFit.sticky
+                    ? {
+                        position: 'sticky',
+                        top: compact ? '0.5rem' : '1.75rem',
+                      }
+                    : undefined
+                }
+              >
+                <div
+                  ref={actionsRef}
+                  style={chromeZoom === 1 ? undefined : { zoom: chromeZoom }}
+                >
+                  <SimHeaderActions
+                    isDesktop
+                    compact={compact}
+                    onShare={openShare}
+                  />
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="px-1">
+            <SimHeader
+              isDesktop={false}
+              chromeHidden={usesStripe}
+              onShare={openShare}
+            />
+          </div>
+        )}
+
+        <div
+          className={`flex min-h-0 ${
+            isDesktop ? 'col-span-2 col-start-1 row-start-2' : 'flex-1'
+          }`}
+        >
+          {isScale ? (
+            <ScaleStage
+              isDesktop={isDesktop}
+              compact={compact}
+              onBoardBox={setBoardBox}
+              chromeZoom={chromeZoom}
+              wide={showsStripe}
+              bottomReserve={fitReserve}
+            />
+          ) : (
+            <BoardStage
+              qualifiers={isQualifiers}
+              isDesktop={isDesktop}
+              compact={compact}
+              onBoardBox={setBoardBox}
+              chromeZoom={chromeZoom}
+              wide={showsStripe || controlsHidden}
+              bottomReserve={fitReserve}
+              revealData={revealData}
+              isRevealAnimationComplete={isRevealAnimationComplete}
+              onRevealComplete={onRevealComplete}
+            />
+          )}
+          {hasColumn && (
+            // As tall as the board (`useColumnFit`). It folds away (width and
+            // opacity) while the final reveal runs, and unfolds after it with
+            // the results.
             <div
-              className="z-30 col-start-2 row-span-2 row-start-1 flex w-0 justify-end self-start justify-self-end"
+              ref={columnRef}
+              className={`dp-sim-col flex flex-none flex-col self-start ${
+                controlsHidden ? 'is-folded' : ''
+              }`}
+              aria-hidden={controlsHidden || undefined}
               style={
-                columnFit.sticky
-                  ? { position: 'sticky', top: compact ? '0.5rem' : '1.75rem' }
-                  : undefined
+                {
+                  ...columnFit.style,
+                  '--sim-col-w': compact
+                    ? 'clamp(250px, 34vw, 320px)'
+                    : 'clamp(320px, 24vw, 440px)',
+                  zoom: chromeZoom === 1 ? undefined : chromeZoom,
+                } as React.CSSProperties
               }
             >
-              <div
-                ref={actionsRef}
-                style={chromeZoom === 1 ? undefined : { zoom: chromeZoom }}
-              >
-                <SimHeaderActions
-                  isDesktop
-                  compact={compact}
-                  onShare={openShare}
-                />
+              <div className="relative flex min-h-0 w-[var(--sim-col-w)] flex-1 flex-col">
+                {!controlsHidden && (
+                  <SnowCap seed="sim:column" depth={12} lip={4} radius={16} />
+                )}
+                {controlsHidden ? (
+                  <div className="dp-sim-panel flex-1 rounded-[16px]" />
+                ) : isQualifiers ? (
+                  <QualifiersColumn
+                    isPresenting={isShowMode}
+                    compact={compact}
+                    onShare={openShare}
+                  />
+                ) : isOver ? (
+                  <ResultsPanel
+                    variant="column"
+                    compact={compact}
+                    onShare={openShare}
+                    onBackToScoreboard={backToScoreboard}
+                  />
+                ) : isScale ? (
+                  <ScaleColumn isPresenting={isShowMode} compact={compact} />
+                ) : (
+                  <VotingColumn isPresenting={isShowMode} compact={compact} />
+                )}
               </div>
             </div>
           )}
-        </>
-      ) : (
-        <div className="px-1">
-          <SimHeader
-            isDesktop={false}
-            chromeHidden={usesStripe}
-            onShare={openShare}
-          />
         </div>
-      )}
 
-      <div
-        className={`flex min-h-0 ${
-          isDesktop ? 'col-span-2 col-start-1 row-start-2' : 'flex-1'
-        }`}
-      >
-        <BoardStage
-          qualifiers={isQualifiers}
-          isDesktop={isDesktop}
-          compact={compact}
-          onBoardBox={setBoardBox}
-          chromeZoom={chromeZoom}
-          wide={showsStripe || controlsHidden}
-          bottomReserve={fitReserve}
-          revealData={revealData}
-          isRevealAnimationComplete={isRevealAnimationComplete}
-          onRevealComplete={onRevealComplete}
-        />
-        {hasColumn && (
-          // As tall as the board (`useColumnFit`). It folds away (width and
-          // opacity) while the final reveal runs, and unfolds after it with
-          // the results.
-          <div
-            ref={columnRef}
-            className={`dp-sim-col flex flex-none flex-col self-start ${
-              controlsHidden ? 'is-folded' : ''
-            }`}
-            aria-hidden={controlsHidden || undefined}
-            style={
-              {
-                ...columnFit.style,
-                '--sim-col-w': compact
-                  ? 'clamp(250px, 34vw, 320px)'
-                  : 'clamp(320px, 24vw, 440px)',
-                zoom: chromeZoom === 1 ? undefined : chromeZoom,
-              } as React.CSSProperties
-            }
-          >
-            <div className="relative flex min-h-0 w-[var(--sim-col-w)] flex-1 flex-col">
-              {!controlsHidden && (
-                <SnowCap seed="sim:column" depth={12} lip={4} radius={16} />
-              )}
-              {controlsHidden ? (
-                <div className="dp-sim-panel flex-1 rounded-[16px]" />
-              ) : isQualifiers ? (
-                <QualifiersColumn
-                  isPresenting={isShowMode}
-                  compact={compact}
-                  onShare={openShare}
-                />
-              ) : isOver ? (
-                <ResultsPanel
-                  variant="column"
-                  compact={compact}
-                  onShare={openShare}
-                  onBackToScoreboard={backToScoreboard}
-                />
-              ) : (
-                <VotingColumn isPresenting={isShowMode} compact={compact} />
-              )}
-            </div>
-          </div>
+        {!isDesktop && !usesStripe && !controlsHidden && isQualifiers && (
+          <QualifiersSheet
+            isPresenting={isShowMode}
+            onShare={openShare}
+            onPeekHeight={setFloatingHeight}
+          />
+        )}
+        {!isDesktop && !usesStripe && isScale && !isOver && (
+          <ScaleSheet
+            isPresenting={isShowMode}
+            onPeekHeight={setFloatingHeight}
+          />
+        )}
+        {!isDesktop && !usesStripe && !controlsHidden && showsVotingSheet && (
+          <VotingSheet
+            isOver={isOver}
+            isPresenting={isShowMode}
+            onShare={openShare}
+            onBackToScoreboard={backToScoreboard}
+            onPeekHeight={setFloatingHeight}
+          />
+        )}
+        {showsStripe && (
+          <SimStripe
+            mode={mode}
+            zoom={chromeZoom}
+            isDesktop={isDesktop}
+            compact={compact}
+            isPresenting={isShowMode}
+            isOver={isOver}
+            onShare={openShare}
+            onBackToScoreboard={backToScoreboard}
+            onLeave={usesStripe ? () => setMinimalView(false) : undefined}
+            onHeight={setFloatingHeight}
+          />
+        )}
+
+        {isQualifiers && <SplitScreenStep />}
+        {(shareOpen || shareLoaded) && (
+          <ShareResultsModal
+            isOpen={shareOpen}
+            onClose={() => setShareOpen(false)}
+            onLoaded={() => setShareLoaded(true)}
+          />
         )}
       </div>
-
-      {!isDesktop && !usesStripe && !controlsHidden && isQualifiers && (
-        <QualifiersSheet
-          isPresenting={isShowMode}
-          onShare={openShare}
-          onPeekHeight={setFloatingHeight}
-        />
-      )}
-      {!isDesktop && !usesStripe && !controlsHidden && !isQualifiers && (
-        <VotingSheet
-          isOver={isOver}
-          isPresenting={isShowMode}
-          onShare={openShare}
-          onBackToScoreboard={backToScoreboard}
-          onPeekHeight={setFloatingHeight}
-        />
-      )}
-      {showsStripe && (
-        <SimStripe
-          mode={mode}
-          zoom={chromeZoom}
-          isDesktop={isDesktop}
-          compact={compact}
-          isPresenting={isShowMode}
-          isOver={isOver}
-          onShare={openShare}
-          onBackToScoreboard={backToScoreboard}
-          onLeave={usesStripe ? () => setMinimalView(false) : undefined}
-          onHeight={setFloatingHeight}
-        />
-      )}
-
-      {isQualifiers && <SplitScreenStep />}
-      {(shareOpen || shareLoaded) && (
-        <ShareResultsModal
-          isOpen={shareOpen}
-          onClose={() => setShareOpen(false)}
-          onLoaded={() => setShareLoaded(true)}
-        />
-      )}
-    </div>
+    </ScaleRevealProvider>
   );
 };
 

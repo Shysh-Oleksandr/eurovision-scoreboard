@@ -108,7 +108,7 @@ export const PairListCard: React.FC<PairListCardProps> = ({
             <div className="mt-0.5 text-xs text-white/40">{sub}</div>
           </div>
         </button>
-        <ToggleButton isActive={on} onToggle={onToggle} />
+        <ToggleButton isActive={on} onToggle={onToggle} label={title} />
       </div>
 
       <div

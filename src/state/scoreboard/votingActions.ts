@@ -21,6 +21,7 @@ import {
   isVotingOver,
   stabilizeCountries,
 } from './helpers';
+import { getJuryPointsGroup } from './juryPointsGroup';
 import { getQualifiersAmount as getStageQualifiersAmount } from './qualifiersAmount';
 import { resolveStagePointsSystem } from './stageOverrides';
 import type { StageVotesLike } from './tiebreak';
@@ -513,7 +514,8 @@ export type VotingActions = {
   finishJuryVotingRandomly: (options?: { together?: boolean }) => void;
   finishTelevoteVotingRandomly: () => void;
   givePredefinedJuryPoint: () => void;
-  givePredefinedJuryPointsGrouped: () => void;
+  /** `silent`: no sound or haptic (the list of lower points played them). */
+  givePredefinedJuryPointsGrouped: (options?: { silent?: boolean }) => void;
   givePredefinedTelevotePoints: () => void;
   giveManualTelevotePointsInRevealMode: (countryCode: string) => void;
   pickQualifier: (countryCode: string, options?: { silent?: boolean }) => void;
@@ -829,7 +831,7 @@ export const createVotingActions: StateCreator<
     }));
   },
 
-  givePredefinedJuryPointsGrouped: () => {
+  givePredefinedJuryPointsGrouped: (options) => {
     const state = get();
     const countriesStore = useCountriesStore.getState();
     const currentStage = state.getCurrentStage();
@@ -857,27 +859,10 @@ export const createVotingActions: StateCreator<
 
     if (!predefinedVotesForCountry) return;
 
-    // Determine the group slice [startIndex, endIndex]
-    const startIndex = state.votingPointsIndex;
-    let endIndex = startIndex;
-
-    if (startIndex < pointsSystem.length) {
-      if (pointsSystem[startIndex].showDouzePoints) {
-        endIndex = startIndex; // animated point alone
-      } else {
-        // include all until (but excluding) the next animated point
-        let i = startIndex;
-
-        while (
-          i + 1 < pointsSystem.length &&
-          !pointsSystem[i + 1].showDouzePoints
-        ) {
-          i += 1;
-        }
-        // If the next item is animated, stop before it; otherwise include till the end
-        endIndex = i;
-      }
-    }
+    const { startIndex, endIndex } = getJuryPointsGroup(
+      pointsSystem,
+      state.votingPointsIndex,
+    );
 
     const pointsToGive = pointsSystem.slice(startIndex, endIndex + 1);
 
@@ -905,8 +890,12 @@ export const createVotingActions: StateCreator<
       (p) => !p.showDouzePointsAnimation,
     );
 
-    playThemeSoundPointsAwardedIfNonDouze(!batchHasNonDouze);
-    hapticJuryAwards(countriesWithRecentPoints, pointsSystem);
+    // The list of lower points (docs/lower-points-list.md) played them as it
+    // opened.
+    if (!options?.silent) {
+      playThemeSoundPointsAwardedIfNonDouze(!batchHasNonDouze);
+      hapticJuryAwards(countriesWithRecentPoints, pointsSystem);
+    }
 
     const updatedCountries = stabilizeCountries(
       currentStage.countries,
@@ -950,6 +939,16 @@ export const createVotingActions: StateCreator<
     );
 
     const isEndOfPointsSet = endIndex === pointsSystem.length - 1;
+
+    // The last jury's points were still to be cleared after its move: that
+    // would take these away now.
+    if (
+      startIndex === 0 &&
+      !isEndOfPointsSet &&
+      isTeleportBoardAnimationEnabled()
+    ) {
+      get().setShouldResetLastPointsAfterTeleport(false);
+    }
 
     // Reset last points after animation duration
     if (state.lastPointsResetTimerId && !isEndOfPointsSet) {

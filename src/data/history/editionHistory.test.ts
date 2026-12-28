@@ -12,7 +12,13 @@ import {
 } from './editionHistory';
 
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
-import { BaseCountry, Country, EventStage, StageId } from '@/models';
+import {
+  BaseCountry,
+  CountriesPreset,
+  Country,
+  EventStage,
+  StageId,
+} from '@/models';
 import { buildRankedCountriesFromVotes } from '@/state/scoreboard/votesShareHelpers';
 
 /*
@@ -31,7 +37,7 @@ const editions: EditionHistory[] = fs
     JSON.parse(fs.readFileSync(path.join(publicDir, 'history', name), 'utf8')),
   );
 
-const readLineup = (year: number): BaseCountry[] => {
+const readPreset = (year: number): CountriesPreset => {
   const raw = JSON.parse(
     fs.readFileSync(
       path.join(publicDir, 'countries', `countries-${year}.json`),
@@ -39,8 +45,10 @@ const readLineup = (year: number): BaseCountry[] => {
     ),
   );
 
-  return Array.isArray(raw) ? raw : raw.countries;
+  return Array.isArray(raw) ? { countries: raw } : raw;
 };
+
+const readLineup = (year: number) => readPreset(year).countries;
 
 const rounds = editions.flatMap((edition) =>
   edition.rounds.map((round) => ({
@@ -135,6 +143,33 @@ describe('the real results', () => {
 });
 
 describe('the lineup files', () => {
+  it.each(editions)(
+    '$year: who voted without an entry (`voters`)',
+    (edition) => {
+      const { countries, voters = [] } = readPreset(edition.year);
+      // The Rest of the World isn't in the files: the app adds it.
+      const known = new Set(['WW', ...countries.map((c) => c.code)]);
+      const extraIn = (round?: HistoryRound) =>
+        [
+          ...new Set(Object.values(round?.ballots ?? {}).flatMap(Object.keys)),
+        ].filter((code) => !known.has(code));
+      const semiOf = (code: string) =>
+        edition.rounds.find(
+          (round) =>
+            round.stage !== StageId.GF && extraIn(round).includes(code),
+        )?.stage;
+      const final = edition.rounds.find((round) => round.stage === StageId.GF);
+
+      expect(
+        voters.map((v) => `${v.code} ${v.aqSemiFinalGroup}`).sort(),
+      ).toEqual(
+        extraIn(final)
+          .map((code) => `${code} ${semiOf(code)}`)
+          .sort(),
+      );
+    },
+  );
+
   it.each(editions)('$year: who sang where and who qualified', (edition) => {
     const lineup = readLineup(edition.year);
     const semis = edition.rounds.filter((round) => round.stage !== StageId.GF);

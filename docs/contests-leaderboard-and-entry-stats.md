@@ -152,7 +152,7 @@ How each entry of an official edition does in the fans' contests built from that
 - **Saved real shows:** a contest saved from Replay the real show or What if… carries `setup.realShow: true` (frontend `holdsRealShowVotes`, `edition-history.md` §6), copied to `Contest.realShow`. Older saves can't be told apart. A re-save that drops the marker or the edition `$unset`s the field (`editionUnset`).
 - **What counts:** a winner, not a national final, `realShow` not true, public and private alike (`editionContestFilter`). Counted by country code; `custom-*` codes are ignored.
 - **Per code:** `contests` (in the lineup or on a board), `finals`, `avgFinalPlace` (rank = index in `gfResults` + 1, 2 decimals, null without finals), `semiFinals` and `qualified` (`semiQualifications()`), `wins` (`Contest.winner`). Rows come best average place first, codes without a final last (`EditionEntryStatsAggregator`, sorted in code: Atlas Flex can't spill a sort to disk). Contests are streamed with a cursor from the stored stats; no snapshot is decoded.
-- **Storage:** `edition_entry_stats`, one document per `(contestType, baseYear)` (unique index). A sibling of `leaderboard_snapshots`, whose unique `{ scope, year }` index can't hold two series of one year. Recomputed when a read finds it stale (6 h for the current year, the year before and later; 24 h for older editions) and daily at 04:00 for every series, the year before to the year after (`EditionStatsService.recomputeRecentEditions`). Concurrent stale reads share one recompute.
+- **Storage:** `edition_entry_stats`, one document per `(contestType, baseYear)` (unique index). A sibling of `leaderboard_snapshots`, whose unique `{ scope, year }` index can't hold two series of one year. Recomputed when a read finds it stale (6 h for the current year, the year before and later; 24 h for older editions) and daily at 04:00 for every series, the year before to the year after (`EditionStatsService.recomputeRecentEditions`). Concurrent stale reads share one recompute. The contest-stats backfill clears the collection after `--apply`, so results computed before or during it don't linger.
 - **HTTP:** `GET /contests/editions/:type/:year/entry-stats`, no guard, `Cache-Control: public, max-age=300`. Response `{ type, year, computedAt, contestCount, entries: [{ code, contests, finals, avgFinalPlace, semiFinals, qualified, wins }] }`. 400 `Invalid edition` for a type other than `esc` / `jesc` / `asia` or a year that isn't four digits from 1956 to the current year + 2; an edition without contests returns `entries: []`. The 20-contest threshold (spec §7.1) is the frontend's to apply.
 
 ---
@@ -198,3 +198,10 @@ Semi-final ranks use the same order without step 2. Contests whose stats predate
 | API hooks | `eurovision-scoreboard/src/api/contests.ts` |
 | Public row type | `eurovision-scoreboard/src/types/publicLeaderboard.ts` |
 | Custom select (search + empty filter) | `eurovision-scoreboard/src/components/common/customSelect/CustomSelect.tsx` |
+
+## Whose results count (stats version 5)
+
+- **Participants** are the setup's entries plus everyone on a board: the setup may have been changed or emptied after the show, and the winner then went missing from the stats.
+- **The final** is `GF`. In a contest without one (a national final opened on its own has `F`), it is the last stage that sends nobody on and that the recorded winner took part in (`finalStageKey`).
+- **`Contest.winner` follows the snapshot.** A save whose simulation has no winner (restarted, or not run yet) removes it, with every other derived field the new snapshot lacks (`splitDerivedFields`). Before 2026-12-28 the old winner stayed: the contest counted a win, while its results had the entry anywhere. Contests saved that way (about 900) keep it until their next save; the backfill doesn't touch `winner`.
+- After deploying a new stats version, run `npm run backfill:contest-stats -- --apply`.

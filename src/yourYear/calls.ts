@@ -25,7 +25,7 @@ import { themes } from '@/theme/themes';
  */
 
 export type CallPicture =
-  | { kind: 'flag'; code: string; name: string }
+  | ({ kind: 'flag' } & CallFlag)
   | { kind: 'pair'; first: CallFlag; second: CallFlag }
   | { kind: 'image'; src: string }
   | { kind: 'points'; value: number | string }
@@ -37,6 +37,8 @@ export type CallPicture =
 export interface CallFlag {
   code: string;
   name: string;
+  /** A custom entry's own flag; a country's is drawn from its code. */
+  flag?: string;
 }
 
 export interface Call {
@@ -78,6 +80,7 @@ export function buildCalls(
   const flag = (code: string): CallFlag => ({
     code,
     name: entryName(code, facts, ctx),
+    ...(facts.customFlags?.[code] ? { flag: facts.customFlags[code] } : {}),
   });
 
   return buildCards(recap, ctx).map((card): Call => {
@@ -135,27 +138,25 @@ export function buildCalls(
         };
       }
       case 'champion': {
-        const { code } = facts.champion!;
-        const { name } = flag(code);
+        const entry = flag(facts.champion!.code);
 
         return {
           ...base,
-          picture: { kind: 'flag', code, name },
+          picture: { kind: 'flag', ...entry },
           lines: aiBlurb(recap, 'champion', locale)
             ? lines
             : card.lines.slice(0, 1),
-          title: name,
+          title: entry.name,
           sentence: false,
         };
       }
       case 'douze': {
-        const { code } = facts.douze!;
-        const { name } = flag(code);
+        const entry = flag(facts.douze!.code);
 
         return {
           ...base,
-          picture: { kind: 'flag', code, name },
-          title: name,
+          picture: { kind: 'flag', ...entry },
+          title: entry.name,
           sentence: false,
         };
       }
@@ -215,13 +216,13 @@ export function buildCalls(
           };
         }
         if (host) {
-          const { name } = flag(host.code);
+          const entry = flag(host.code);
 
           return {
             ...base,
             lines: ai ? [ai] : card.lines.slice(-1),
-            picture: { kind: 'flag', code: host.code, name },
-            title: name,
+            picture: { kind: 'flag', ...entry },
+            title: entry.name,
             sentence: false,
           };
         }

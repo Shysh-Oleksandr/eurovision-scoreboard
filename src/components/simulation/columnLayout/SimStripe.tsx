@@ -18,6 +18,16 @@ import {
   useQualifiedCaption,
 } from './QualifierParts';
 import ResultsPanel from './ResultsPanel';
+import {
+  ScaleFinishButton,
+  ScaleFinishNote,
+  ScaleLine,
+  ScalePointsStrip,
+  ScaleRandomSplitButton,
+  ScaleRefusal,
+  useScaleProgress,
+} from './scale/ScaleParts';
+import { useScaleReveal } from './scale/ScaleRevealContext';
 import TelevoteEntry from './TelevoteEntry';
 import { useQualifiers } from './useQualifiers';
 import { useRoundProgress } from './useRoundProgress';
@@ -38,8 +48,11 @@ const DESKTOP_WIDTH = 970;
 const CONTROL = '!h-[40px]';
 
 interface SimStripeProps {
-  /** `qualifiers`: Pick qualifiers mode (the latest qualifier, the places). */
-  mode: 'vote' | 'qualifiers';
+  /**
+   * `qualifiers`: Pick qualifiers mode (the latest qualifier, the places).
+   * `scale`: the jury scale countdown (the value, or the spokesperson).
+   */
+  mode: 'vote' | 'qualifiers' | 'scale';
   /** Desktop chrome scale on big screens. */
   zoom: number;
   isDesktop: boolean;
@@ -92,11 +105,16 @@ const SimStripe = ({
     (state) => state.settings.shouldShowJuryVotingProgress,
   );
   const isQualifiers = mode === 'qualifiers';
-  const progress = isQualifiers
-    ? showProgress
-      ? q.progress
-      : undefined
-    : voteProgress;
+  const isScale = mode === 'scale';
+  const scaleProgress = useScaleProgress();
+  const { isAwaitingFinish } = useScaleReveal();
+  // The beat after the last 12: one button takes the hand controls' place.
+  const showsFinish = isScale && isAwaitingFinish && !isPresenting;
+  let progress = voteProgress;
+
+  if (isQualifiers) progress = showProgress ? q.progress : undefined;
+  else if (isScale) progress = scaleProgress;
+
   const setPresentationSettings = useGeneralStore(
     (state) => state.setPresentationSettings,
   );
@@ -192,6 +210,9 @@ const SimStripe = ({
     );
 
     if (isQualifiers) middle = <PlaceChips q={q} size={30} />;
+    else if (isScale) {
+      middle = isAwaitingFinish ? <ScaleFinishNote /> : <ScalePointsStrip />;
+    }
 
     content = (
       <div
@@ -203,7 +224,13 @@ const SimStripe = ({
         }}
       >
         <div className="w-[230px] min-w-0 shrink">
-          {isQualifiers ? <QualifierLine q={q} /> : <VoterLine voter={voter} />}
+          {isQualifiers ? (
+            <QualifierLine q={q} />
+          ) : isScale ? (
+            <ScaleLine />
+          ) : (
+            <VoterLine voter={voter} />
+          )}
         </div>
         {middle && (
           <>
@@ -216,12 +243,16 @@ const SimStripe = ({
         <div className="ml-auto h-8 w-px shrink-0 bg-hair" />
         <div className="flex shrink-0 items-center gap-2">
           {!isPresenting &&
+            !showsFinish &&
             (isQualifiers ? (
               <QualifierRandomSplitButton q={q} />
+            ) : isScale ? (
+              <ScaleRandomSplitButton />
             ) : (
               !voter.together && <RandomSplitButton voter={voter} />
             ))}
-          {canPresent && (
+          {showsFinish && <ScaleFinishButton size="md" className={CONTROL} />}
+          {canPresent && !showsFinish && (
             <>
               <Button
                 variant="cta"
@@ -289,10 +320,12 @@ const SimStripe = ({
     );
 
     if (isQualifiers) second = <PlaceChips q={q} />;
+    else if (showsFinish) second = <ScaleFinishButton className="w-full" />;
+    else if (isScale) second = <ScalePointsStrip />;
 
     const trailing = (
       <div className="flex gap-2">
-        {canPresent && (
+        {canPresent && !showsFinish && (
           <Button
             variant="cta"
             size="lg"
@@ -319,6 +352,8 @@ const SimStripe = ({
       <div className="flex flex-col gap-3">
         {isQualifiers ? (
           <QualifierLine q={q} trailing={trailing} />
+        ) : isScale ? (
+          <ScaleLine trailing={trailing} />
         ) : (
           <VoterLine voter={voter} trailing={trailing} />
         )}
@@ -369,14 +404,15 @@ const SimStripe = ({
       >
         {!isOver && <EdgeProgress progress={progress} inset={18} />}
         {splitPanel}
+        {isScale && !isOver && <ScaleRefusal />}
         {content}
       </div>
       <Popover
-        open={optionsOpen && isDesktop && !isOver}
+        open={optionsOpen && isDesktop && !isOver && !showsFinish}
         anchor={(optionsRef.current?.firstElementChild as HTMLElement) ?? null}
         onClose={() => setOptionsOpen(false)}
         ariaLabel={t('view.presentationOptions')}
-        className="w-[300px]"
+        className="w-[340px]"
       >
         <div className="mb-3 text-[14px] font-extrabold">
           {t('view.presentation')}

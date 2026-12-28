@@ -135,3 +135,47 @@ describe('buildCalls', () => {
     expect(byId('juryTelevote').caption).toBe('8 finals');
   });
 });
+
+describe("custom entries' flags", () => {
+  const facts = {
+    ...recap.facts,
+    champion: { code: 'custom-1', wins: 2, distinctWinners: 2 },
+    douze: { code: 'SE', count: 4, allTwelve: true },
+    closestFinish: {
+      contestId: 'c',
+      contestName: 'C',
+      contestIsPublic: true,
+      first: 'custom-1',
+      second: 'custom-2',
+      margin: 1,
+    },
+    customNames: { 'custom-1': 'Ontario', 'custom-2': 'Michigan' },
+    customFlags: { 'custom-1': 'https://cdn/ontario.png' },
+  };
+  const picture = (id: string) =>
+    buildCalls({ ...recap, facts }, ctx, extras).find((c) => c.id === id)
+      ?.picture;
+
+  it('draws the flag the facts carry, and the code alone without one', () => {
+    expect(picture('champion')).toEqual({
+      kind: 'flag',
+      code: 'custom-1',
+      name: 'Ontario',
+      flag: 'https://cdn/ontario.png',
+    });
+    expect(picture('douze')).toEqual({
+      kind: 'flag',
+      code: 'SE',
+      name: 'Sweden',
+    });
+    expect(picture('closestFinish')).toEqual({
+      kind: 'pair',
+      first: {
+        code: 'custom-1',
+        name: 'Ontario',
+        flag: 'https://cdn/ontario.png',
+      },
+      second: { code: 'custom-2', name: 'Michigan' },
+    });
+  });
+});

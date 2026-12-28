@@ -25,6 +25,7 @@ import {
 } from '../custom/KeyboardShortcutsList';
 import { LanguageItem } from '../custom/LanguageItem';
 import { PointsBlock } from '../custom/PointsBlock';
+import { WinnerPopupPreviewItem } from '../custom/WinnerPopupPreviewItem';
 
 import { Category } from './types';
 
@@ -219,11 +220,26 @@ export const CATEGORIES: Category[] = [
         tipKey: 'settings.voting.limitManualTelevotePointsTooltip',
       },
       {
-        kind: 'switch',
-        id: 'useGroupedJuryPoints',
-        settingKey: 'useGroupedJuryPoints',
-        labelKey: 'settings.voting.groupRandomJuryVoting',
-        tipKey: 'settings.voting.groupRandomJuryVotingTooltip',
+        kind: 'segmented',
+        // The same choice as in the presentation options.
+        id: 'juryPointsReveal',
+        settingKey: 'juryPointsReveal',
+        labelKey: 'simulation.view.juryPoints',
+        tipKey: 'settings.voting.juryPointsTooltip',
+        options: [
+          {
+            value: 'individual',
+            labelKey: 'simulation.presentation.pointsGrouping.individual',
+          },
+          {
+            value: 'grouped',
+            labelKey: 'simulation.presentation.pointsGrouping.grouped',
+          },
+          {
+            value: 'list',
+            labelKey: 'simulation.presentation.pointsGrouping.list',
+          },
+        ],
       },
       {
         kind: 'switch',
@@ -361,6 +377,27 @@ export const CATEGORIES: Category[] = [
         id: 'showWinnerModal',
         settingKey: 'showWinnerModal',
         labelKey: 'settings.ui.showWinnerPopup',
+        children: [
+          {
+            kind: 'segmented',
+            id: 'winnerPopupStyle',
+            settingKey: 'winnerPopupStyle',
+            labelKey: 'settings.ui.winnerPopupStyle',
+            options: [
+              { value: 'flag', labelKey: 'settings.ui.winnerPopupStyleFlag' },
+              { value: 'row', labelKey: 'settings.ui.winnerPopupStyleRow' },
+            ],
+          },
+          {
+            kind: 'custom',
+            id: 'winnerPopupPreview',
+            searchTextKeys: [
+              'settings.ui.winnerConfettiPreview',
+              'settings.ui.showWinnerPopup',
+            ],
+            render: () => <WinnerPopupPreviewItem />,
+          },
+        ],
       },
       {
         kind: 'switch',

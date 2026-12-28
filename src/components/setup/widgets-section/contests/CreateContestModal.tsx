@@ -2,8 +2,6 @@ import { ChevronRight, CloudOff, Globe, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import Image from 'next/image';
-
 import { showContestSavedToast } from './contestSavedToast';
 import {
   Field,
@@ -21,20 +19,30 @@ import {
 
 import {
   useApplyContestMutation,
-  useClearContestLogoMutation,
   useContestGroupsQuery,
   useCreateContestMutation,
   useUpdateContestMutation,
-  useUploadContestLogoMutation,
 } from '@/api/contests';
-import { UploadIcon } from '@/assets/icons/UploadIcon';
-import Button from '@/components/common/Button';
 import ChoiceRow from '@/components/common/ChoiceRow';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import Modal from '@/components/common/Modal/Modal';
 import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
 import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
 import { Segmented } from '@/components/simulation/columnLayout/controls';
+import LogoField from '@/contestLogo/LogoField';
+import {
+  copyOfLogo,
+  type DraftLogo,
+  type LogoValue,
+  savedLogo,
+} from '@/contestLogo/model';
+import {
+  attachLogo,
+  clearLogo,
+  LogoGoneError,
+  sendLogo,
+  toastLogoProblem,
+} from '@/contestLogo/saveLogo';
 import { RestOfWorld } from '@/data/countries';
 import { DEFAULT_HOSTING_COUNTRY_CODE } from '@/data/data';
 import {
@@ -44,7 +52,6 @@ import {
 import { buildContestSnapshotFromStores } from '@/helpers/contestSnapshot';
 import { toast } from '@/helpers/toast';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
-import { useImageUpload } from '@/hooks/useImageUpload';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { getChainDefaults } from '@/state/nextYearStore';
@@ -75,6 +82,8 @@ interface CreateContestModalProps {
    * is gone (a menu item).
    */
   returnFocusTo?: () => HTMLElement | null | undefined;
+  /** Opened to change the logo: focus starts there. */
+  focusLogo?: boolean;
 }
 
 const contestLabel = (contest: Pick<Contest, 'name' | 'year'>) =>
@@ -87,6 +96,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
   contest,
   onLoaded,
   returnFocusTo,
+  focusLogo = false,
 }) => {
   const t = useTranslations();
   const tDialog = useTranslations('widgets.contests.saveDialog');
@@ -115,8 +125,24 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
     // A contest Next year started saves where last year's went.
     const chain = kind === 'save' ? getChainDefaults(settings) : null;
 
+    // One not uploaded yet belongs to the open contest. A copy starts with
+    // the original's, a file of its own once it's saved.
+    const draftLogo =
+      !isDetails || editsOpenContest
+        ? useGeneralStore.getState().draftLogo
+        : null;
+    const logo: LogoValue | null =
+      draftLogo ??
+      (isDetails
+        ? savedLogo(contest)
+        : kind === 'save'
+        ? null
+        : copyOfLogo(activeContest));
+
     return {
       kind,
+      logo,
+      lastYearLogo: chain?.lastLogo ?? null,
       editsOpenContest,
       openContest: activeContest,
       lineup:
@@ -146,7 +172,6 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
           kind === 'details' || kind === 'saveAsNew'
             ? source?.groupId ?? ''
             : chain?.groupId ?? '',
-        logoUrl: isDetails ? contest!.logoUrl ?? '' : '',
       },
     };
   });
@@ -167,16 +192,13 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
   const [groupChoice, setGroupId] = useState(setup.form.groupId);
   // Then offer it to the national final library (a real show's lineup).
   const [suggestAfterSave, setSuggestAfterSave] = useState(false);
-  const [logoUrl, setLogoUrl] = useState(setup.form.logoUrl);
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [logoCleared, setLogoCleared] = useState(false);
-  const [isDragOver, setIsDragOver] = useState(false);
+  const [logo, setLogo] = useState(setup.logo);
+  const [logoBusy, setLogoBusy] = useState(false);
   const [showMore, setShowMore] = useState(
     () =>
       !!(
         setup.form.venue ||
         setup.form.hosts ||
-        setup.form.logoUrl ||
         (kind === 'details' && setup.form.description)
       ),
   );
@@ -187,16 +209,9 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const yearRef = useRef<HTMLInputElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  // A new contest that was created before a later step (the logo upload)
-  // failed: Save again updates it instead of creating a second one.
-  const createdRef = useRef<Contest | null>(null);
 
-  const imageUpload = useImageUpload({ maxSizeInMB: 1.5 });
   const { mutateAsync: createContest } = useCreateContestMutation();
   const { mutateAsync: updateContest } = useUpdateContestMutation();
-  const { mutateAsync: uploadContestLogo } = useUploadContestLogoMutation();
-  const { mutateAsync: clearContestLogo } = useClearContestLogoMutation();
   const { mutateAsync: applyContestToProfile } = useApplyContestMutation();
   const { data: contestGroups = [], isSuccess: groupsLoaded } =
     useContestGroupsQuery(!!user && isOpen);
@@ -259,12 +274,6 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
   );
   const showGroup = !!user && (contestGroups.length > 0 || !!groupId);
 
-  const displayLogo = uploadedFile
-    ? imageUpload.base64
-    : logoCleared
-    ? null
-    : logoUrl || null;
-
   const title = {
     save: tDialog('titleSave'),
     saveAsNew: tDialog('titleSaveAsNew'),
@@ -312,7 +321,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
     hostingCountryCode !== RestOfWorld.code;
 
   const handleSave = async () => {
-    if (submitting) return;
+    if (submitting || logoBusy) return;
 
     const trimmedName = name.trim();
     const parsedYear = parseContestYear(year);
@@ -350,20 +359,29 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
         ...(contestKind ? { kind: contestKind } : {}),
       };
       let saved: Contest;
+      let draftLogo: DraftLogo | null = null;
 
       if (kind === 'details') {
         saved = await updateContest({
           id: contest!._id,
           ...details,
           ...groupPatch(contest!.groupId),
+          // The same logo, with or without the name beside it.
+          ...(logo?.kind === 'saved' && logo !== setup.logo
+            ? { logoShowName: logo.display?.showName ?? null }
+            : {}),
         });
-      } else if (createdRef.current) {
-        saved = await updateContest({
-          id: createdRef.current._id,
-          ...details,
-          ...groupPatch(createdRef.current.groupId),
-        });
-        createdRef.current = saved;
+        if (logo && logo.kind !== 'saved') {
+          try {
+            saved = await sendLogo(saved._id, logo);
+          } catch (error) {
+            // Anything else keeps the dialog open, to save again.
+            if (!(error instanceof LogoGoneError)) throw error;
+            toastLogoProblem('gone', t);
+          }
+        } else if (!logo && contest!.logoUrl) {
+          saved = await clearLogo(saved._id);
+        }
       } else {
         saved = await createContest({
           ...details,
@@ -371,17 +389,15 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
           snapshot: buildContestSnapshotFromStores(),
           ...(groupId ? { groupId } : {}),
         });
-        createdRef.current = saved;
-      }
+        // Saved by now: a logo that fails stays here for the next save.
+        const attached = await attachLogo(
+          saved,
+          logo?.kind === 'saved' ? null : logo,
+        );
 
-      if (uploadedFile) {
-        saved = await uploadContestLogo({ id: saved._id, file: uploadedFile });
-        setUploadedFile(null);
-        imageUpload.clear();
-        setLogoUrl(saved.logoUrl ?? '');
-      } else if (logoCleared && logoUrl === '' && setup.form.logoUrl) {
-        saved = await clearContestLogo(saved._id);
-        setLogoCleared(false);
+        saved = attached.contest;
+        draftLogo = attached.draft;
+        toastLogoProblem(attached.problem, t);
       }
 
       const generalInfo = {
@@ -398,6 +414,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
         ) {
           useGeneralStore.setState((state) => ({
             activeContest: saved,
+            draftLogo: null,
             settings: { ...state.settings, ...generalInfo },
           }));
           rebaseLoadedContestGeneralInfo(generalInfo);
@@ -409,6 +426,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
         // saves mid-vote).
         useGeneralStore.setState((state) => ({
           activeContest: saved,
+          draftLogo,
           settings: { ...state.settings, ...generalInfo },
         }));
         markContestSetupClean();
@@ -462,32 +480,6 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
     }
   };
 
-  const handleFileChange = async (file: File | null) => {
-    if (!file) return;
-
-    const { isValid, error } = await imageUpload.validateAndSetFile(file);
-
-    if (isValid) {
-      setUploadedFile(file);
-      setLogoCleared(false);
-    } else if (error) {
-      toast.error(error);
-    }
-  };
-
-  const stopDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const handleClearLogo = () => {
-    setUploadedFile(null);
-    imageUpload.clear();
-    setLogoUrl('');
-    setLogoCleared(true);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  };
-
   const titleId = `${ids}-title`;
   const summaryId = `${ids}-summary`;
   const nameId = `${ids}-name`;
@@ -511,7 +503,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
           onClose={onClose}
           onSave={() => void handleSave()}
           isSaving={submitting}
-          saveButtonDisabled={offline}
+          saveButtonDisabled={offline || logoBusy}
           saveButtonText={saveLabel}
           className="border-t border-[var(--hair)]"
         />
@@ -606,6 +598,16 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
               {tDialog('yearInvalid')}
             </FieldError>
           )}
+
+          <LogoField
+            value={logo}
+            onChange={setLogo}
+            contestLabel={`${name} ${year}`.trim()}
+            hostCode={hostingCountryCode}
+            lastYear={setup.lastYearLogo}
+            autoFocus={focusLogo}
+            onBusyChange={setLogoBusy}
+          />
 
           {/* A season's contest is as public as its season (seasons spec §12). */}
           {!(kind === 'details' && contest?.seasonId) && (
@@ -760,86 +762,6 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
                       className={INPUT_CLASS}
                     />
                   </Field>
-
-                  <div className="pt-1">
-                    <p className="px-1 text-[13px] font-extrabold">
-                      {t('widgets.contests.logoBanner')}
-                    </p>
-                    <p className="px-1 mt-0.5 text-[12.5px] font-semibold text-white/75">
-                      {t('widgets.contests.logoBannerHint')}
-                    </p>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/png, image/jpeg, image/webp, image/svg+xml"
-                      onChange={(e) =>
-                        handleFileChange(e.target.files?.[0] ?? null)
-                      }
-                      className="hidden"
-                      tabIndex={-1}
-                      aria-hidden="true"
-                    />
-                    {displayLogo ? (
-                      <div className="mt-2 flex flex-col gap-2">
-                        <Image
-                          src={displayLogo}
-                          alt={t('widgets.contests.logoBanner')}
-                          className="h-20 w-full max-w-[240px] rounded-[10px] object-cover"
-                          width={240}
-                          height={80}
-                          unoptimized
-                        />
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="surface"
-                            label={tDialog('logoReplace')}
-                            onClick={() => fileInputRef.current?.click()}
-                          />
-                          <Button
-                            size="sm"
-                            variant="surface"
-                            label={tDialog('logoRemove')}
-                            onClick={handleClearLogo}
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        onDragEnter={(e) => {
-                          stopDrag(e);
-                          if (e.dataTransfer.items?.length) setIsDragOver(true);
-                        }}
-                        onDragLeave={(e) => {
-                          stopDrag(e);
-                          setIsDragOver(false);
-                        }}
-                        onDragOver={stopDrag}
-                        onDrop={(e) => {
-                          stopDrag(e);
-                          setIsDragOver(false);
-                          if (e.dataTransfer.files?.length) {
-                            void handleFileChange(e.dataTransfer.files[0]);
-                          }
-                        }}
-                        className={`mt-2 w-full flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-4 text-[13px] font-semibold text-white/85 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
-                          isDragOver
-                            ? 'border-accent bg-white/[0.06]'
-                            : 'border-[var(--hair-2)] hover:border-white/30 hover:bg-white/[0.04]'
-                        }`}
-                      >
-                        <UploadIcon
-                          className="size-6 text-white/85 pointer-events-none"
-                          aria-hidden="true"
-                        />
-                        <span className="pointer-events-none text-center">
-                          {t('common.dragAndDropOrClickToUpload')}
-                        </span>
-                      </button>
-                    )}
-                  </div>
                 </div>
               </div>
             </div>

@@ -17,10 +17,7 @@ import {
 import { playHaptic } from '@/native/haptics';
 import type { ShortcutId } from '@/shortcuts/actions';
 import { ShortcutHint, useAriaKeyShortcuts } from '@/shortcuts/hints';
-import {
-  PresentationPointsGrouping,
-  useGeneralStore,
-} from '@/state/generalStore';
+import { JuryPointsReveal, useGeneralStore } from '@/state/generalStore';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
@@ -35,6 +32,8 @@ interface SegmentedProps<T extends string> {
   ariaLabel: string;
   /** Shown but not changeable (the reason goes in a hint beside it). */
   disabled?: boolean;
+  /** Labels may take two lines (three long ones in a narrow panel). */
+  wrap?: boolean;
 }
 
 export function Segmented<T extends string>({
@@ -43,6 +42,7 @@ export function Segmented<T extends string>({
   onChange,
   ariaLabel,
   disabled = false,
+  wrap = false,
 }: SegmentedProps<T>) {
   return (
     <div
@@ -69,7 +69,9 @@ export function Segmented<T extends string>({
             }}
             className={`${
               isOn ? 'is-on' : 'text-white/70 hover:text-white'
-            } h-11 min-h-[44px] min-w-0 flex-1 truncate rounded-lg px-2 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
+            } h-11 min-h-[44px] min-w-0 flex-1 rounded-lg ${
+              wrap ? 'px-1 leading-[1.15]' : 'truncate px-2'
+            } text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
           >
             {option.icon ? (
               <span className="flex items-center justify-center gap-1.5 min-w-0">
@@ -193,13 +195,15 @@ export const PresentationOptions = ({
   const t = useTranslations('simulation');
   const checkboxId = useId();
   const { withJuryOptions, withGrouping } = usePresentationGroupingFlags();
-  const { grouping, pauseAfterAnimatedPoints } = useGeneralStore(
+  const { juryPointsReveal, pauseAfterAnimatedPoints } = useGeneralStore(
     useShallow((state) => ({
-      grouping: state.presentationSettings.presentationJuryGrouping,
+      juryPointsReveal: state.settings.juryPointsReveal,
       pauseAfterAnimatedPoints:
         state.presentationSettings.pauseAfterAnimatedPoints,
     })),
   );
+  // Random's whole vote follows it too, so it's one of Settings' own.
+  const setSettings = useGeneralStore((state) => state.setSettings);
   const setPresentationSettings = useGeneralStore(
     (state) => state.setPresentationSettings,
   );
@@ -211,26 +215,25 @@ export const PresentationOptions = ({
           <span className="text-[12.5px] font-bold text-white/75">
             {t('view.juryPoints')}
           </span>
-          <Segmented
+          <Segmented<JuryPointsReveal>
+            wrap
             ariaLabel={t('view.juryPoints')}
-            value={
-              grouping === PresentationPointsGrouping.GROUPED
-                ? PresentationPointsGrouping.GROUPED
-                : PresentationPointsGrouping.INDIVIDUAL
-            }
+            value={juryPointsReveal}
             options={[
               {
-                value: PresentationPointsGrouping.INDIVIDUAL,
+                value: 'individual',
                 label: t('presentation.pointsGrouping.individual'),
               },
               {
-                value: PresentationPointsGrouping.GROUPED,
+                value: 'grouped',
                 label: t('presentation.pointsGrouping.grouped'),
               },
+              {
+                value: 'list',
+                label: t('presentation.pointsGrouping.list'),
+              },
             ]}
-            onChange={(value) =>
-              setPresentationSettings({ presentationJuryGrouping: value })
-            }
+            onChange={(value) => setSettings({ juryPointsReveal: value })}
           />
         </div>
       )}
@@ -319,7 +322,7 @@ export const PresentRow = ({
         anchor={(gearRef.current?.firstElementChild as HTMLElement) ?? null}
         onClose={() => setOptionsOpen(false)}
         ariaLabel={t('view.presentationOptions')}
-        className="w-[300px]"
+        className="w-[340px]"
       >
         <div className="mb-3 text-[14px] font-extrabold">
           {t('view.presentation')}
@@ -360,8 +363,24 @@ export const AtRandomGroup = ({
   /** After any of them (the phone sheet closes to show the board). */
   onRun?: () => void;
 }) => {
-  const t = useTranslations('simulation.view');
   const { actions, quick } = useQuickRandomAction(voter);
+
+  return (
+    <RandomActionsGroup actions={actions} quickId={quick.id} onRun={onRun} />
+  );
+};
+
+export const RandomActionsGroup = ({
+  actions,
+  quickId,
+  onRun,
+}: {
+  actions: RandomAction[];
+  /** The scope Space runs. */
+  quickId: RandomAction['id'];
+  onRun?: () => void;
+}) => {
+  const t = useTranslations('simulation.view');
   const groupId = useId();
 
   return (
@@ -395,7 +414,7 @@ export const AtRandomGroup = ({
             // Space runs the scope the one-tap Random repeats; its hint
             // moves there after a whole vote.
             shortcut={
-              action.id === quick.id
+              action.id === quickId
                 ? 'random'
                 : RANDOM_SCOPE_SHORTCUTS[action.id]
             }
@@ -421,9 +440,26 @@ export const RandomSplitButton = ({
   voter: VoterInfo;
   /** As wide as its container (the compact column), not as its label. */
   stretch?: boolean;
+}) => (
+  <RandomActionsSplitButton
+    {...useQuickRandomAction(voter)}
+    stretch={stretch}
+  />
+);
+
+export const RandomActionsSplitButton = ({
+  actions,
+  quick,
+  isWholeVote = false,
+  stretch = false,
+}: {
+  actions: RandomAction[];
+  quick: RandomAction;
+  /** Says "whole vote" under Random. */
+  isWholeVote?: boolean;
+  stretch?: boolean;
 }) => {
   const t = useTranslations('simulation');
-  const { actions, quick, isWholeVote } = useQuickRandomAction(voter);
   const randomKeys = useAriaKeyShortcuts('random');
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);

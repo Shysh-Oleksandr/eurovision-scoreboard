@@ -32,6 +32,7 @@ export const MasterBlock: React.FC<MasterBlockProps> = ({
         <ToggleButton
           isActive={enabled}
           onToggle={() => setDiaspora({ enabled: !enabled })}
+          label={t('title')}
         />
       </div>
 

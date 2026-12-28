@@ -41,7 +41,9 @@ export const SwitchRow: React.FC<SwitchRowProps> = ({ item, query }) => {
         if (!onSwitch) playHaptic({ id: 'toggle', on: !value });
         toggle();
       }}
-      control={<ToggleButton isActive={value} onToggle={toggle} />}
+      control={
+        <ToggleButton isActive={value} onToggle={toggle} label={label} />
+      }
     />
   );
 };

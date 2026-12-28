@@ -11,8 +11,8 @@ const Flag: React.FC<{ flag: CallFlag; style?: React.CSSProperties }> = ({
   style,
 }) => (
   <img
-    src={getFlagPath(flag.code)}
-    onError={(e) => handleFlagError(e.currentTarget, flag.code)}
+    src={getFlagPath(flag)}
+    onError={(e) => handleFlagError(e.currentTarget, flag)}
     alt={flag.name}
     className="absolute h-full w-full object-cover"
     style={style ?? { inset: 0 }}
@@ -32,8 +32,8 @@ const PictureBody: React.FC<{ call: Call }> = ({ call }) => {
           {[picture.first, picture.second].map((side) => (
             <img
               key={side.code}
-              src={getFlagPath(side.code)}
-              onError={(e) => handleFlagError(e.currentTarget, side.code)}
+              src={getFlagPath(side)}
+              onError={(e) => handleFlagError(e.currentTarget, side)}
               alt={side.name}
             />
           ))}

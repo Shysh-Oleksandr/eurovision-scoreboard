@@ -309,6 +309,7 @@ export function createSeasonSync({
           standardThemeId: contest.standardThemeId,
           themeId: contest.themeId,
           logoUrl: contest.logoUrl,
+          logoDisplay: contest.logoDisplay,
           kind: contest.kind,
         },
         snapshot,

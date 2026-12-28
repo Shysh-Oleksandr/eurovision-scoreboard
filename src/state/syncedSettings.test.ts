@@ -45,3 +45,17 @@ describe('applyUserPreferences: winter effects', () => {
     });
   });
 });
+
+describe('the lower points’ list (docs/lower-points-list.md)', () => {
+  it('leaves its default alone for an account an older version saved', () => {
+    const next = applySettings({ useGroupedJuryPoints: false });
+
+    expect('juryPointsReveal' in next).toBe(false);
+  });
+
+  it('keeps a choice made since', () => {
+    expect(applySettings({ juryPointsReveal: 'grouped' })).toEqual({
+      juryPointsReveal: 'grouped',
+    });
+  });
+});

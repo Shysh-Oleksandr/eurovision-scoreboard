@@ -156,7 +156,7 @@ avatar, name and followers count; "Sign in" when signed out).
 - **Presentation Panel** (`PresentationPanel.tsx`): Auto-play mode with:
   - Play/Pause button
   - Speed slider (0.5s - 7.5s between actions)
-  - Points grouping: Individual vs Grouped jury points
+  - Jury points: Individual, Grouped or List first (the default, docs/lower-points-list.md)
   - Pause after animated points toggle
   - One-column / Two-column layout toggle (mobile)
 
@@ -173,7 +173,7 @@ avatar, name and followers count; "Sign in" when signed out).
   - **Qualification Board**: Specialized board for qualifier selection
 
 - **Winner celebration**:
-  - **Winner Modal** (`WinnerModal.tsx`): Sparkle effects, flag display, points, delay-open animation
+  - **Winner popup** (`WinnerModal.tsx`, `winner/`): 3 s after the show, a waving flag on a pole or the winner's board row with the flag behind it (setting), the points, the song and what's next (docs/winner-popup.md)
   - **Winner Confetti** (`WinnerConfetti.tsx` → `effects/confetti/ConfettiShower.tsx`): canvas confetti drawn with the user's amount, duration, fall speed and colours (Rainbow, the theme's accents, or the winner's flag read off its image by `confettiColors.ts`, or a custom entry's own colours); `confettiPlan.ts` maps the settings to react-confetti options. It marks `isWinnerAnimationAlreadyDisplayed` once the last piece has fallen
 
 - **Final Stats** (`finalStats/`, `FinalStatsModal`; look in DESIGN.md "Stats modal"):
@@ -228,7 +228,7 @@ Three tabs: **General**, **Odds** and **Relations**, in the libraries' frame: th
 - Always show rankings
 - Rank change indicator
 - Qualifiers popup toggle
-- Winner popup toggle
+- Winner popup toggle and style (Raised flag / Scoreboard row, with a Preview)
 - Winner confetti toggle, with amount, duration, fall speed, colours and a Preview button
 - Fullscreen mode
 - Jury voting progress bar

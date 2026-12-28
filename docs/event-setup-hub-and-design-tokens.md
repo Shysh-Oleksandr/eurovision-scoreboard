@@ -342,6 +342,10 @@ dialog:
   never reloads the snapshot into the stores, because that would reset the
   board in the middle of a simulation.
 
+A logo picked before the contest was saved (`draftLogo`) is uploaded by any
+of these, and the card's heart is the button that adds one: see
+[contest-logo.md](contest-logo.md) §4.
+
 **From the contest list:**
 
 - The list's Create opens mode `new`.
@@ -546,7 +550,8 @@ year's qualifiers and participants; setups saved before
 the assignments, drops "Votes in" pins of countries that moved, turns draw mode on
 with the waiting countries, sets `contestYear` / `hostingCountryCode` (the
 lineup preset `year` and the theme stay), clears the description and
-`activeContest`, then `leaveEvent()` opens the setup. Clearing `activeContest`
+`activeContest`, sets the logo (none, or last year's with "Use last year's
+logo": contest-logo.md §5), then `leaveEvent()` opens the setup. Clearing `activeContest`
 matters: Save must create next year's contest, not overwrite this one. With
 the draw it also opens the draw window. The header's Contest combo then
 shows the new contest as the contest card does ("Custom contest",

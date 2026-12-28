@@ -8,6 +8,7 @@ import {
 } from '../saveContest';
 
 import { useUpdateContestMutation } from '@/api/contests';
+import { attachLogo, toastLogoProblem } from '@/contestLogo/saveLogo';
 import { computeCurrentSetupFingerprint } from '@/helpers/contestFingerprint';
 import { buildContestSnapshotFromStores } from '@/helpers/contestSnapshot';
 import { toast } from '@/helpers/toast';
@@ -38,7 +39,7 @@ export function useSaveOpenContest() {
       const fingerprint = computeCurrentSetupFingerprint();
       const year = parseContestYear(settings.contestYear);
 
-      const contest = await updateContest({
+      const updated = await updateContest({
         id: activeContest._id,
         name: settings.contestName.trim() || activeContest.name,
         description: settings.contestDescription.trim(),
@@ -50,10 +51,18 @@ export function useSaveOpenContest() {
         snapshot,
       });
 
+      // One whose upload failed when the contest was first saved.
+      const logo = useGeneralStore.getState().draftLogo;
+      const { contest, draft, problem } = await attachLogo(updated, logo);
+
+      toastLogoProblem(problem, t);
+
       // Still the same contest (nothing else was loaded meanwhile).
       if (useGeneralStore.getState().activeContest?._id === contest._id) {
         useGeneralStore.setState({
           activeContest: contest,
+          // Kept as it was when it failed again.
+          draftLogo: draft && logo,
           loadedContestFingerprint: fingerprint,
         });
       }

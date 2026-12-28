@@ -20,6 +20,7 @@ import {
 } from './boardMoveHaptics';
 
 import { sweepSnow } from '@/components/effects/snow/snowSweep';
+import { getLandingDelayMs } from '@/lowerPoints/store';
 import { playHaptic } from '@/native/haptics';
 import { useGeneralStore } from '@/state/generalStore';
 
@@ -571,6 +572,10 @@ export const useBoardAnimations = (
   );
 
   useEffect(() => {
+    // Right after a list of lower points the board stands a while in its old
+    // order (docs/lower-points-list.md). Read as the points land.
+    const landingDelay = isDouzePointsAwarded ? null : getLandingDelayMs();
+    const moveDelay = flipMoveDelay && (landingDelay ?? flipMoveDelay);
     const newOrder = sortedCountries.map((c) => c.code);
     const currentOrder = displayOrderRef.current;
     const nextPointsByCode = getPointsByCode(sortedCountries);
@@ -641,7 +646,7 @@ export const useBoardAnimations = (
         }
         setDisplayOrder(newOrder);
         if (isMoveFelt) playHaptic(climbCue);
-      }, flipMoveDelay);
+      }, moveDelay);
 
       return;
     }
@@ -673,7 +678,7 @@ export const useBoardAnimations = (
         isDouzePointsAwarded,
         shouldAnimateByCode,
       );
-    }, flipMoveDelay);
+    }, moveDelay);
   }, [
     sortedCountries,
     hasHost,
@@ -882,7 +887,9 @@ export const useBoardAnimations = (
 
   useEffect(() => {
     if (alwaysShowRankings && wasTheFirstPointsAwarded) {
-      const delay = flipMoveDelay === 0 ? 0 : flipMoveDelay + 200;
+      const landingDelay = isDouzePointsAwarded ? null : getLandingDelayMs();
+      const delay =
+        flipMoveDelay === 0 ? 0 : (landingDelay ?? flipMoveDelay) + 200;
       const timer = setTimeout(() => {
         setDelayedSortedCountries(sortedCountries);
       }, delay);
@@ -895,6 +902,7 @@ export const useBoardAnimations = (
     alwaysShowRankings,
     wasTheFirstPointsAwarded,
     flipMoveDelay,
+    isDouzePointsAwarded,
   ]);
 
   const shouldUseFlipAnimationForCountry = useCallback(

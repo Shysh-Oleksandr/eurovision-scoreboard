@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { persist } from 'zustand/middleware';
 
+import type { DraftLogo } from '@/contestLogo/model';
 import { safeLocalStorage } from '@/state/safeLocalStorage';
 
 /**
@@ -32,6 +33,8 @@ export interface NextYearChain {
   /** Contest group id, '' for none. */
   groupId: string;
   isPublic: boolean;
+  /** Last year's logo, for "Use last year's logo"; none if it had none. */
+  lastLogo?: DraftLogo | null;
 }
 
 interface NextYearState {
@@ -95,12 +98,16 @@ export const openNextYear = (source: NextYearSource) =>
 export const getChainDefaults = (settings: {
   contestName: string;
   contestYear: string;
-}): Pick<NextYearChain, 'groupId' | 'isPublic'> | null => {
+}): Pick<NextYearChain, 'groupId' | 'isPublic' | 'lastLogo'> | null => {
   const { chain } = useNextYearStore.getState();
 
   return chain &&
     chain.name === settings.contestName &&
     chain.year === settings.contestYear
-    ? { groupId: chain.groupId, isPublic: chain.isPublic }
+    ? {
+        groupId: chain.groupId,
+        isPublic: chain.isPublic,
+        lastLogo: chain.lastLogo ?? null,
+      }
     : null;
 };

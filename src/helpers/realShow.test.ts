@@ -224,6 +224,8 @@ describe('replaying a real show', () => {
     expect(final.votingMode).toBe(StageVotingMode.COMBINED);
     // Every voter votes with its televote, which is its whole ballot.
     expect(voters.length).toBeGreaterThan(30);
+    // Serbia & Montenegro voted without an entry, 11th in the final.
+    expect(voters[10].code).toBe('CS');
     voters.forEach((voter) =>
       expect(getVoterChannelMode(voter.code, final.voterChannels)).toBe(
         'televote',

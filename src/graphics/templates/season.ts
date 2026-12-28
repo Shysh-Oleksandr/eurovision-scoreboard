@@ -165,6 +165,7 @@ export function buildSeasonDesign(input: SeasonTemplateInput): Design {
             showRankings: false,
             shortNames: false,
             showSongs: true,
+            showNextStage: false,
             limit: 0,
             statusMode: 'uniform' as const,
             rowOrder: 'ranked' as const,

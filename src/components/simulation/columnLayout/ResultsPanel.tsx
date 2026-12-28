@@ -18,6 +18,8 @@ import React, { useId, useState } from 'react';
 
 import dynamic from 'next/dynamic';
 
+import { useEventLabel } from '../hooks/useEventLabel';
+
 import { usePhaseResults } from './usePhaseResults';
 import { WindowFrame } from './VoterWindow';
 import { WINDOW_CLASS } from './VotingColumn';
@@ -28,7 +30,6 @@ import {
   useCanStartNextYear,
   useIsShowOver,
 } from '@/components/nextYear/useCanStartNextYear';
-import { useRealShowLabel } from '@/components/realShow/useRealShowLabel';
 import { useMakeItASeason } from '@/components/seasons/useMakeItASeason';
 import { useNationalFinalEnd } from '@/components/seasons/useNationalFinalEnd';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
@@ -37,7 +38,6 @@ import { historyPath } from '@/history/route';
 import { useEntrySong } from '@/hooks/useEntrySongs';
 import { useShortcut } from '@/shortcuts/registry';
 import { useCountriesStore } from '@/state/countriesStore';
-import { useGeneralStore } from '@/state/generalStore';
 import { openNextYear } from '@/state/nextYearStore';
 import {
   useCanWatchQuickResult,
@@ -66,21 +66,6 @@ interface ResultsPanelProps {
   /** Stripe only: leaves the minimal view. */
   trailing?: React.ReactNode;
 }
-
-const useEventLabel = () => {
-  const contestYear = useGeneralStore((state) => state.settings.contestYear);
-  const contestName = useGeneralStore((state) => state.settings.contestName);
-  // A what-if's winner didn't win the real one: "wins Eurovision 2023,
-  // juries only".
-  const whatIfLabel = useRealShowLabel(contestYear, { whatIfOnly: true });
-
-  return [
-    `${contestName || 'Eurovision'} ${contestYear || ''}`.trim(),
-    whatIfLabel,
-  ]
-    .filter(Boolean)
-    .join(', ');
-};
 
 /** A select drawn as a `surface` button, as tall as its neighbours (`size`). */
 const StageSelect = ({
@@ -141,7 +126,9 @@ const ResultsPanel = ({
 }: ResultsPanelProps) => {
   const t = useTranslations('simulation');
   const tNextYear = useTranslations('nextYear');
-  const eventLabel = useEventLabel();
+  const { event, whatIf } = useEventLabel();
+  // "wins Eurovision 2023, juries only".
+  const eventLabel = [event, whatIf].filter(Boolean).join(', ');
   const results = usePhaseResults();
   const canStartNextYear = useCanStartNextYear();
   const tSeason = useTranslations('seasons.end');

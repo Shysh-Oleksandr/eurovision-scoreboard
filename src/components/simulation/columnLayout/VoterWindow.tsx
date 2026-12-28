@@ -141,7 +141,9 @@ interface VoterWindowProps {
   windowClassName?: string;
 }
 
-export const useOrdinalCaption = (voter: VoterInfo) => {
+export const useOrdinalCaption = (
+  voter: Pick<VoterInfo, 'index' | 'total' | 'voterKind'>,
+) => {
   const t = useTranslations('simulation');
 
   const key =

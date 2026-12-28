@@ -951,7 +951,10 @@
       "juryVoteComplete": "Votación del jurado completada",
       "showResults": "Mostrar resultados",
       "continueToTelevote": "Continuar al televoto",
-      "moreVoters": "+{count}"
+      "inTheLead": "En cabeza",
+      "moreVoters": "+{count}",
+      "alreadyGave": "{voter} ya ha dado puntos a {country}",
+      "cantVoteForItself": "{voter} no puede votarse a sí mismo"
     },
     "qualifiers": "Clasificados de {stageName}",
     "qualifiedForTheGrandFinal": "Clasificado<br></br>para la<br></br><span>Gran Final</span>",
@@ -963,15 +966,15 @@
       "pointsGrouping": {
         "title": "Agrupación de puntos",
         "individual": "Individual",
-        "grouped": "Agrupado"
+        "grouped": "Agrupado",
+        "list": "Lista primero"
       },
       "pauseAfterAnimatedPoints": "Pausa tras puntos animados",
       "slow": "Lento",
       "fast": "Rápido"
     },
     "winnerModal": {
-      "title": "¡Tenemos ganador!",
-      "points": "<span1>{country}</span1> ganó con <span2>{points}</span2> puntos!",
+      "winsWith": "gana {event} con <b>{points} {count, plural, one {punto} other {puntos}}</b>",
       "startOver": "Empezar de nuevo"
     },
     "header": {
@@ -1411,8 +1414,6 @@
       "confirmCreateNewContestDescription": "Tienes un concurso activo ({name}). Asegúrate de guardarlo antes de crear uno nuevo.",
       "venue": "Lugar",
       "hosts": "Presentadores",
-      "logoBanner": "Logo / banner",
-      "logoBannerHint": "Imagen opcional que se muestra en la tarjeta del concurso",
       "entryStats": {
         "pickerTitle": "Tus estadísticas de entrada",
         "pickerSubtitle": "Busca y selecciona un país o entrada personalizada para ver los resultados de tus concursos completados.",
@@ -1514,7 +1515,7 @@
         "privateHint": "Solo tú puedes abrirlo.",
         "publicHint": "Cualquiera puede abrirlo desde Concursos públicos o tu perfil, y sus resultados cuentan en la clasificación por países.",
         "moreDetails": "Más detalles",
-        "moreDetailsHint": "Descripción, lugar, presentadores, logo",
+        "moreDetailsHint": "Descripción, lugar, presentadores",
         "descriptionPlaceholder": "Una o dos frases sobre tu edición",
         "venuePlaceholder": "p. ej. St. Jakobshalle, Basilea",
         "hostsPlaceholder": "p. ej. Petra Mede",
@@ -2050,6 +2051,7 @@
     "points": "Puntos",
     "shortNames": "Nombres cortos",
     "songs": "Canciones",
+    "nextStage": "Siguiente etapa",
     "voterNames": "Votantes",
     "layout": "Diseño",
     "auto": "Auto",
@@ -2186,7 +2188,7 @@
       },
       "moreOptions": {
         "title": "Más opciones de votación",
-        "content": "Opciones adicionales en Ajustes → Votación y la cabecera de simulación:<list><item><strong>Modo de pantalla dividida para la clasificación</strong> — un momento estilo ESC 2025 donde varios candidatos aparecen lado a lado y eliges uno para clasificarlo. Configura 2–6 candidatos por revelación y si el último clasificado también usa la pantalla dividida.</item><item><strong>Orden del televoto</strong> — configúralo de menor a mayor para anunciar resultados del televoto de menos a más puntos, como en ESC 2016–2018.</item><item><strong>Agrupar votación aleatoria del jurado</strong> — el botón « Votar aleatoriamente » otorga puntos en lotes realistas (1–8+10 juntos, o solo 12) en lugar de un valor a la vez.</item><item><strong>Deshacer y Reiniciar</strong> — Deshacer retrocede hasta 100 acciones; Reiniciar restablece toda la simulación.</item><item><strong>Puntos para la misma entrada múltiples veces</strong> — permite a un país votante otorgar múltiples tokens de puntos a la misma entrada. Esto simula el sistema de votación de Eurovisión antes de 1975, donde cada jurado distribuía diez tokens iguales libremente.</item><item><strong>Revelación del jurado con cuenta atrás de la escala</strong> — el formato de JESC 2024: el voto del jurado se muestra en un gráfico de barras que revela todos los 1 punto de todos los jurados a la vez, luego todos los 2, y así sucesivamente, antes de que los portavoces anuncien sus 12 puntos.</item></list>"
+        "content": "Opciones adicionales en Ajustes → Votación y la cabecera de simulación:<list><item><strong>Modo de pantalla dividida para la clasificación</strong> — un momento estilo ESC 2025 donde varios candidatos aparecen lado a lado y eliges uno para clasificarlo. Configura 2–6 candidatos por revelación y si el último clasificado también usa la pantalla dividida.</item><item><strong>Orden del televoto</strong> — configúralo de menor a mayor para anunciar resultados del televoto de menos a más puntos, como en ESC 2016–2018.</item><item><strong>Puntos del jurado</strong> — cómo aparecen los puntos del jurado de un país, en las presentaciones y cuando el voto aleatorio da un voto completo: individual, agrupado (los puntos más bajos y luego los 12) o los puntos más bajos primero en una lista propia, como en Eurovisión. También está en las opciones de presentación.</item><item><strong>Deshacer y Reiniciar</strong> — Deshacer retrocede hasta 100 acciones; Reiniciar restablece toda la simulación.</item><item><strong>Puntos para la misma entrada múltiples veces</strong> — permite a un país votante otorgar múltiples tokens de puntos a la misma entrada. Esto simula el sistema de votación de Eurovisión antes de 1975, donde cada jurado distribuía diez tokens iguales libremente.</item><item><strong>Revelación del jurado con cuenta atrás de la escala</strong> — el formato de JESC 2024: el voto del jurado se muestra en un gráfico de barras que revela todos los 1 punto de todos los jurados a la vez, luego todos los 2, y así sucesivamente, antes de que los portavoces anuncien sus 12 puntos.</item></list>"
       }
     },
     "themes": {
@@ -2465,10 +2467,9 @@
       "televoteRevealOrderTooltip": "Si está activado, los puntos del televoto se anunciarán de menor a mayor (sistema ESC 2016–2018). Si no, el orden seguirá los puntos del jurado.",
       "limitManualTelevotePoints": "Limitar puntos de televoto manuales",
       "limitManualTelevotePointsTooltip": "Si está activado, limita el total de puntos de televoto que puedes asignar manualmente y muestra cuántos quedan.",
-      "groupRandomJuryVoting": "Agrupar votación aleatoria del jurado",
-      "groupRandomJuryVotingTooltip": "Si está activado, al hacer clic en 'Votar aleatoriamente' se asignará un único conjunto de puntos del jurado, agrupados como (1–8, 10) o (12).",
+      "juryPointsTooltip": "Cómo aparecen los puntos del jurado de un país, en las presentaciones y cuando el voto aleatorio da un voto completo.<br></br>Individual: un valor cada vez. El voto completo aleatorio los da todos a la vez.<br></br>Agrupado: los puntos más bajos juntos y luego los 12.<br></br>Lista primero: los puntos más bajos aparecen en una lista propia, como en Eurovisión. Luego pasan al marcador y llegan los 12.",
       "enableJuryScaleReveal": "Revelación del jurado con cuenta atrás de la escala (formato JESC 2024)",
-      "enableJuryScaleRevealTooltip": "Si está activado, la votación del jurado se revela como en Junior Eurovision 2024 (formato JESC 2024).<br></br>Primero se cuenta atrás toda la escala: cada 1 punto de cada jurado aparece a la vez, luego cada 2, y así sucesivamente. Solo entonces aparecen los portavoces, uno a uno, para anunciar sus 12 puntos.<br></br>Sustituye el marcador por un gráfico de barras para la votación del jurado. El televoto no se ve afectado, y la opción «Agrupar votación aleatoria del jurado» se ignora mientras esto esté activado.",
+      "enableJuryScaleRevealTooltip": "Si está activado, la votación del jurado se revela como en Junior Eurovision 2024 (formato JESC 2024).<br></br>Primero se cuenta atrás toda la escala: cada 1 punto de cada jurado aparece a la vez, luego cada 2, y así sucesivamente. Solo entonces aparecen los portavoces, uno a uno, para anunciar sus 12 puntos.<br></br>Toca un país para dar los puntos tú mismo: los jurados se turnan. «Aleatorio» da el resto.<br></br>Sustituye el marcador por un gráfico de barras para la votación del jurado. El televoto no se ve afectado, y la opción «Puntos del jurado» se ignora mientras esto esté activado.",
       "keepJuryScaleRevealAwards": "Mantener los puntos revelados hasta el siguiente conjunto",
       "keepJuryScaleRevealAwardsTooltip": "Si está activado, cada conjunto de puntos revelado y las banderas de los jurados que los otorgaron permanecen en pantalla hasta que el siguiente conjunto los reemplace, en lugar de desaparecer tras unos segundos.<br></br>Se aplica solo a la cuenta atrás — los 12 puntos permanecen siempre en pantalla durante toda la fase de portavoces.",
       "enablePredefinedVoting": "Activar votación predefinida",
@@ -2489,6 +2490,9 @@
       "showQualifiersPopup": "Mostrar ventana de clasificados",
       "showQualifierTargetStages": "Mostrar etapas de destino de clasificados",
       "showWinnerPopup": "Mostrar ventana del ganador",
+      "winnerPopupStyle": "Estilo de la ventana del ganador",
+      "winnerPopupStyleFlag": "Bandera en alto",
+      "winnerPopupStyleRow": "Fila del marcador",
       "showWinnerConfetti": "Mostrar confeti del ganador",
       "winnerConfettiAmount": "Cantidad de confeti",
       "winnerConfettiDuration": "Duración del confeti",
@@ -3134,6 +3138,7 @@
         "showRankings": "Mostrar posiciones",
         "shortNames": "Nombres de país cortos",
         "showSongs": "Mostrar artistas y canciones",
+        "showNextStage": "Mostrar la siguiente etapa en vez de los puntos",
         "rowLimit": "Límite de filas",
         "nOfTotal": "{n} de {total}",
         "allN": "todas las {total}",
@@ -3537,7 +3542,32 @@
     "participationAddDebuts": "Debuta",
     "participationTitle": "Quién participa",
     "joins": "{country} participa",
-    "participationAddCustom": "Entradas personalizadas"
+    "participationAddCustom": "Entradas personalizadas",
+    "lastLogoOff": "{year} empieza sin logo. Puedes añadir uno nuevo al guardarlo.",
+    "lastLogoOn": "{next} empieza con el mismo logo."
+  },
+  "contestLogo": {
+    "title": "Logo",
+    "upload": "Subir un logo",
+    "hint": "Aparece en el marcador en lugar del corazón del país anfitrión.",
+    "showName": "Mostrar el nombre del concurso",
+    "showNameOn": "Junto a la gala. Desactívalo si el logo ya lo dice.",
+    "showNameOnWide": "Junto a la gala. En el móvil no cabe al lado de un logo ancho.",
+    "showNameOff": "Solo se muestran el logo y la gala.",
+    "showNameWide": "Desactivado: los logos anchos suelen incluirlo.",
+    "banner": "Mostrarlo en el marcador",
+    "bannerOff": "Desactivado en las imágenes añadidas cuando esto era un banner para la tarjeta del concurso.",
+    "bannerOn": "En lugar del corazón del país anfitrión.",
+    "bannerFailed": "No se pudo cargar esta imagen. Súbela de nuevo.",
+    "unreadable": "Esta imagen está vacía o no se puede leer. Prueba con otra.",
+    "lastYear": "Usar el logo del año pasado",
+    "add": "Añadir un logo",
+    "change": "Cambiar el logo",
+    "dialogHint": "Aparece enseguida en tu marcador y se guarda con el concurso.",
+    "dialogHintOther": "Solo lo ves tú, hasta que guardes una copia de este concurso.",
+    "gone": "El logo ya no existe, así que el concurso se guardó sin él.",
+    "notUploaded": "El concurso está guardado, pero el logo no se subió. Guarda otra vez para reintentarlo.",
+    "preview": "Así se ve en el marcador"
   },
   "calendar": {
     "title": "Calendario",

@@ -35,11 +35,14 @@ The file is either a plain array of countries or an object:
 ```jsonc
 {
   "semiFinalVotingMode": "JURY_AND_TELEVOTE", // optional; StageVotingMode for the semi-finals
+  "voters": [ /* optional; countries that voted without an entry */ ],
   "countries": [ /* BaseCountry[] */ ]
 }
 ```
 
 With a plain array, `semiFinalVotingMode` defaults to `TELEVOTE_ONLY`, which is correct for ESC 2004–2009 and 2023–2025. Use the object form when the semi-finals have a jury, as in ESC 2010–2022 and 2026–2027.
+
+`voters` lists the countries that voted that year but had no entry, like Serbia & Montenegro in 2006: `name`, `code`, `aqSemiFinalGroup` (the semi-final it voted in) and `spokespersonOrder`. Never put them in `countries`: everything that reads it (odds, songs, participation history, Next year) takes them for entries. They vote by default while the contest is still that edition: its year, with more than half of its entries (`editionVoters` in `defaultStageVoters.ts`). They're also in Set voters → The year's real voters. The Rest of the World isn't listed; the app adds it. `editionHistory.test.ts` checks the list against the real ballots.
 
 Country entry (`BaseCountry` in `src/models/index.ts`; only the preset fields are listed):
 

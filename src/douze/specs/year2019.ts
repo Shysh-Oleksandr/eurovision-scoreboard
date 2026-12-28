@@ -63,8 +63,9 @@ const END = EXIT + DRAIN_MS + BOX_FADE_MS;
 
 type Placement = Exclude<DouzeX, number>;
 
-const FLAG_EDGE: Placement = { on: 'flag', at: 'right' };
-const ROW_END: Placement = { on: 'row', at: 'right' };
+/** The card's edge, or the row's start when the flag (and the card) is small. */
+const FLAG_EDGE: Placement = { on: 'flag', at: 'fill' };
+const ROW_END = { on: 'row', at: 'right' } as const satisfies Placement;
 /** On pill rows the cream stays in the strip, whose round end lies before the row's. */
 const STRIP_END: Placement = { on: 'strip', at: 'right' };
 
@@ -161,6 +162,7 @@ const whiteLight = (id: string, clipTo: 'row' | 'strip'): DouzeLayer => ({
     (1 - (2 * LIGHT_FRONT) / LIGHT_W) * 100,
   )}%, transparent 100%)`,
   clipTo,
+  aroundFlag: true,
   box: { anchor: 'row', w: LIGHT_W },
   keyframes: light(),
 });
@@ -208,6 +210,7 @@ export const year2019Douze: DouzeAnimationSpec = {
       kind: 'rect',
       fill: CREAM,
       clipTo: 'row',
+      aroundFlag: true,
       box: { anchor: 'row', left: { ...FLAG_EDGE, offsetRh: -0.03 } },
       keyframes: SQUARE_EDGE,
     },
@@ -240,6 +243,7 @@ export const year2019Douze: DouzeAnimationSpec = {
       kind: 'rect',
       fill: CREAM,
       clipTo: 'strip',
+      aroundFlag: true,
       box: { anchor: 'strip', left: { ...FLAG_EDGE, offsetRh: -0.03 } },
       keyframes: PILL_EDGE,
     },

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
 import { queryKeys } from './queryKeys';
 
+import { shrinkFlagImage } from '@/helpers/shrinkFlagImage';
 import type { CustomEntry, CustomEntryGroup } from '@/types/customEntry';
 
 export type CreateCustomEntryInput = {
@@ -210,7 +211,7 @@ export function useUploadCustomEntryFlagMutation() {
     mutationFn: async ({ id, file }: { id: string; file: File }) => {
       const formData = new FormData();
 
-      formData.append('file', file);
+      formData.append('file', await shrinkFlagImage(file));
       const { data } = await api.post(`/custom-entries/${id}/flag`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });

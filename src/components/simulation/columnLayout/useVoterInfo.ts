@@ -1,5 +1,6 @@
 import { useShallow } from 'zustand/shallow';
 
+import { useLowerPointsListStore } from '@/lowerPoints/store';
 import { StageVotingMode, VotingCountry } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -78,6 +79,11 @@ export const useVoterInfo = (): VoterInfo => {
     (state) => state.getStageVotingCountries,
   );
 
+  // While the list of lower points is up, the next value is the one after it.
+  const pointsAfterList = useLowerPointsListStore(
+    (state) => state.list?.nextPoints,
+  );
+
   // Read imperatively; the subscriptions above (index, phase) keep it fresh.
   const votingCountry = getVotingCountry();
   const isCombined = votingMode === StageVotingMode.COMBINED;
@@ -92,7 +98,7 @@ export const useVoterInfo = (): VoterInfo => {
       index: votingCountryIndex + 1,
       total,
       progress: total ? Math.min(votingCountryIndex / total, 1) : 0,
-      points: votingPoints,
+      points: pointsAfterList ?? votingPoints,
       isCombined,
       voterKind: voterKindOf(juryVoters),
       together: juryTogether,

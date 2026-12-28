@@ -81,6 +81,25 @@ export const writeAppAsset = async (key: string, value: unknown) => {
   }
 };
 
+/** Deletes the `appAssets` values under `prefix`, except the keys in `keep`. */
+export const deleteAppAssets = async (prefix: string, keep: Set<string>) => {
+  try {
+    const db = await getDB();
+    const keys = await db.getAllKeys(ASSETS_STORE_NAME);
+
+    await Promise.all(
+      keys
+        .filter(
+          (key): key is string =>
+            typeof key === 'string' && key.startsWith(prefix) && !keep.has(key),
+        )
+        .map((key) => db.delete(ASSETS_STORE_NAME, key)),
+    );
+  } catch {
+    // Left for the next time.
+  }
+};
+
 /**
  * Removes the image of the retired "custom background image" setting, which
  * lived under this key in `appAssets`.

@@ -5,11 +5,14 @@ import { useGSAP } from '@gsap/react';
 
 import { getSpecialBackgroundStyle } from '@/components/countryItem/utils/gradientUtils';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
+import { useLowerPointsListStore } from '@/lowerPoints/store';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 type VotingPointsInfoProps = {
   customVotingPointsIndex?: number; // used for custom theme preview
+  /** The value to light instead of the board's next one (the jury scale reveal). */
+  activeIndex?: number;
   overrides?: Record<string, string>; // theme overrides for preview
   themeYear?: string; // base theme year for preview (falls back to store)
   juryActivePointsUnderline?: boolean;
@@ -18,6 +21,7 @@ type VotingPointsInfoProps = {
 
 const VotingPointsInfo: React.FC<VotingPointsInfoProps> = ({
   customVotingPointsIndex,
+  activeIndex,
   overrides: propOverrides,
   themeYear: propThemeYear,
   juryActivePointsUnderline = true,
@@ -32,9 +36,14 @@ const VotingPointsInfo: React.FC<VotingPointsInfoProps> = ({
 
     return state.getCurrentStage()?.overrides?.pointsSystem?.pointsSystem;
   });
-  const _votingPointsIndex = useScoreboardStore(
+  const boardPointsIndex = useScoreboardStore(
     (state) => state.votingPointsIndex,
   );
+  // The list of lower points shows all the values before this one.
+  const indexAfterList = useLowerPointsListStore(
+    (state) => state.list?.nextIndex,
+  );
+  const _votingPointsIndex = indexAfterList ?? boardPointsIndex;
   const globalOverrides = useGeneralStore(
     (s) => s.customTheme?.overrides || null,
   );
@@ -47,7 +56,8 @@ const VotingPointsInfo: React.FC<VotingPointsInfoProps> = ({
   const pointsSystem = customVotingPointsIndex
     ? PREDEFINED_SYSTEMS_MAP.default
     : stageJuryOverride ?? _pointsSystem;
-  const votingPointsIndex = customVotingPointsIndex ?? _votingPointsIndex;
+  const votingPointsIndex =
+    activeIndex ?? customVotingPointsIndex ?? _votingPointsIndex;
 
   useGSAP(
     () => {

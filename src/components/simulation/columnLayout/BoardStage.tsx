@@ -12,9 +12,11 @@ import { useShallow } from 'zustand/shallow';
 import FinalReveal from '../FinalReveal';
 
 import { createFramePassBudget, reportFitLoop } from './fitLoopGuard';
+import LowerPointsList from './LowerPointsList';
 import { allNamesFit, measureNames, namesReadWell } from './nameFit';
 import QualifierBoard from './QualifierBoard';
 import { PhoneBoardColumns, useSimViewStore } from './simViewStore';
+import { useEventShortCodes } from './useEventShortCodes';
 
 import Board from '@/components/board/Board';
 import BoardHeader from '@/components/board/BoardHeader';
@@ -22,8 +24,10 @@ import {
   BoardLayoutContext,
   BoardLayoutOverride,
 } from '@/components/board/BoardLayoutContext';
-import { getShortCodes } from '@/data/countries/shortCodes';
-import { useChosenShortCodes } from '@/hooks/useChosenShortCodes';
+import {
+  setLowerPointsScreen,
+  useLowerPointsListStore,
+} from '@/lowerPoints/store';
 import { useGeneralStore } from '@/state/generalStore';
 import type { RevealData } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -472,12 +476,7 @@ const useRelayoutFlags = (
   return signature !== settledSignature;
 };
 
-/**
- * The board area: picks the column count, scales the whole board to the
- * screen on desktop (zoom, so row proportions never change) and shows the
- * final televote reveal in its place.
- */
-const getScrollParent = (el: HTMLElement) => {
+export const getScrollParent = (el: HTMLElement) => {
   let node = el.parentElement;
 
   while (node && node !== document.body) {
@@ -488,6 +487,11 @@ const getScrollParent = (el: HTMLElement) => {
   return document.scrollingElement as HTMLElement | null;
 };
 
+/**
+ * The board area: picks the column count, scales the whole board to the
+ * screen on desktop (zoom, so row proportions never change) and shows the
+ * final televote reveal in its place.
+ */
 const BoardStage = ({
   qualifiers = false,
   isDesktop,
@@ -520,6 +524,20 @@ const BoardStage = ({
   );
 
   const showRevealPanel = revealData !== null;
+
+  // The list of lower points takes the board's place while it's up
+  // (docs/lower-points-list.md). The board stays mounted, unseen.
+  const isListOpen = useLowerPointsListStore((state) => state.list !== null);
+  const showsBoard = !showRevealPanel && !qualifiers;
+
+  useEffect(() => {
+    if (!showsBoard) return undefined;
+
+    setLowerPointsScreen(true);
+
+    return () => setLowerPointsScreen(false);
+  }, [showsBoard]);
+
   // The reveal replaces the rows: fit them again when they come back.
   const lineupKey = `${stageId}|${countriesCount}|${showAllParticipants}|${showRevealPanel}`;
   const phoneStep = usePhoneColumnFit(
@@ -541,33 +559,7 @@ const BoardStage = ({
 
   const appearReady = isDesktop ? zoomMeasured : phoneStep.settled;
   const showCodes = !isDesktop && phoneStep.names === 'code';
-  // Every entry of the event, so a custom entry keeps one code across
-  // stages and with the non-qualifiers shown. A string, so awards (new
-  // stage objects) don't recompute it.
-  const eventEntries = useScoreboardStore((state) =>
-    showCodes
-      ? state.eventStages
-          .flatMap((stage) =>
-            stage.countries.map((c) => `${c.code}\u0000${c.name}`),
-          )
-          .join('\u0001')
-      : '',
-  );
-  const chosenShortCodes = useChosenShortCodes();
-  const shortCodes = useMemo(
-    () =>
-      eventEntries
-        ? getShortCodes(
-            eventEntries.split('\u0001').map((entry) => {
-              const [code, name] = entry.split('\u0000');
-
-              return { code, name };
-            }),
-            chosenShortCodes,
-          )
-        : undefined,
-    [eventEntries, chosenShortCodes],
-  );
+  const shortCodes = useEventShortCodes(showCodes);
   const layout = useMemo<BoardLayoutOverride>(
     () => ({ columns, appearReady, shortCodes }),
     [columns, appearReady, shortCodes],
@@ -802,7 +794,10 @@ const BoardStage = ({
         onClickCapture={onRowTap}
         // Next to the column the board starts at the page's edge (lined up
         // with the header's logo); alone it is centred.
-        className={`relative ${wide ? 'mx-auto' : ''}`}
+        className={`dp-sim-board-face relative ${wide ? 'mx-auto' : ''} ${
+          isListOpen ? 'is-away' : ''
+        }`}
+        aria-hidden={isListOpen || undefined}
         style={
           isDesktop
             ? {
@@ -841,6 +836,16 @@ const BoardStage = ({
           )}
         </BoardLayoutContext.Provider>
       </div>
+      {showsBoard && (
+        <LowerPointsList
+          isDesktop={isDesktop}
+          compact={compact}
+          wide={isDesktop && wide}
+          boardZoom={zoom}
+          bottomReserve={bottomReserve}
+          boardRef={scaledRef}
+        />
+      )}
     </div>
   );
 };

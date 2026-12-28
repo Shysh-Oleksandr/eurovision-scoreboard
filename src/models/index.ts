@@ -77,8 +77,18 @@ export interface QualifierTarget {
   maxRank?: number;
 }
 
+/**
+ * A country that voted in the edition without an entry in it (Serbia &
+ * Montenegro in 2006). `aqSemiFinalGroup` is the semi-final it voted in.
+ */
+export type LineupVoter = Pick<
+  BaseCountry,
+  'code' | 'name' | 'aqSemiFinalGroup' | 'spokespersonOrder'
+>;
+
 export interface CountriesPreset {
   semiFinalVotingMode?: StageVotingMode;
+  voters?: LineupVoter[];
   countries: BaseCountry[];
 }
 

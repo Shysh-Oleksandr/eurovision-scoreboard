@@ -82,7 +82,7 @@ backend, every cue becomes at most one of the device's own effects: tick
 (an award, controls), click, heavy click (the 12, a lock-in, the reveal's
 crossing), double click (the winner, success). The busy moments play
 nothing: board moves, page turns, zones and slots passed in a drag, the
-hearts, the reveal's heartbeat, the score count, the draw's pick and chips.
+hearts, the reveal's heartbeat, the draw's pick and chips.
 Decided 2026-11-06 after full patterns on that phone felt like constant
 buzzing. A strength below 0.5 also drops the ticks. The lab can force either
 mode. Phones with composition support (Pixels) and iPhones keep the full
@@ -112,7 +112,7 @@ timeline each one tracks.
 | Cue | Fired from | Priority |
 |---|---|---|
 | `points` (graded by value) | `giveJuryPoints` (also predefined and presentation awards) | 0 |
-| `pointsFlurry` (ends with the douze hit when it includes one) | grouped points, `giveRandomJuryPoints` | 1 / 2 |
+| `pointsFlurry` (ends with the douze hit when it includes one) | grouped points, `giveRandomJuryPoints`, the list of lower points as it opens (its points then land without one) | 1 / 2 |
 | `douzeHit` | the 12's award, same call sites | 2 |
 | `douzeBloom` `hearts` / `sweep` | `HeartsGridAnimation` mount / `useAnimatePoints` parallelograms | 2 |
 | `climb` (ticks per place, double tap for the lead, a rise for the douze) | `useBoardAnimations`: the teleport timeline's start, or the FLIP move | 1 / 2 |
@@ -128,7 +128,7 @@ timeline each one tracks.
 | `revealCross` at the crossing, then `revealWinnerFlash` 1 s later; `revealFall` at a loss's verdict (after the hold, never at the stop), then `revealHold` 0.45 s later | `useRevealAnimation` timeline labels | 3 / 2 |
 | Ladder style: `revealBeat` on every beat of the chip's heartbeat (`closeness` = its intensity); `revealClimb` each time the pill moves up a place (firmer near first place); `revealCross` at the swap, `revealWinnerFlash` as it settles 0.49 s later; `revealHold` with the leader's WINNER tag when nobody overtakes | `useLadderRevealAnimation` (beat loop, `moveLast`, `swap`, `resolveNoWin`) | 1 / 1 / 3 / 2 |
 | `winnerFireworks` | `useSimulationHaptics`, on the confetti's gate | 3 |
-| `winnerReveal`, `winnerScore` | `WinnerModal` open and count-up | 3, 2 |
+| `winnerReveal` (its second tap as the flag stands up or the row lands) | `WinnerModal` open | 3 |
 
 Outside the simulation:
 
