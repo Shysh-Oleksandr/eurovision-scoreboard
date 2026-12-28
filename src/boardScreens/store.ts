@@ -4,9 +4,11 @@ import { useScoreboardStore } from '@/state/scoreboardStore';
 
 /*
  * Screens that take the board's place for a while: the list of lower points
- * (docs/lower-points-list.md) and the results so far (docs/results-so-far.md).
- * What both need: whether there's a board to stand in for, one at a time,
- * and going as soon as the vote changes under them.
+ * (docs/lower-points-list.md), the results so far (docs/results-so-far.md),
+ * the intro before each vote (docs/vote-intro.md) and the qualifiers
+ * (docs/qualifiers-screen.md). What they all need: whether there's a board to
+ * stand in for, one at a time, and going as soon as the vote changes under
+ * them.
  */
 
 interface BoardScreensState {

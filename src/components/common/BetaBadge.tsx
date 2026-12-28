@@ -57,6 +57,7 @@ const BetaBadge: React.FC<Props> = ({ className = '', feedback = false }) => {
           showModal={open}
           setShowModal={setOpen}
           onLoaded={() => setLoaded(true)}
+          withSettingLinks={false}
         />
       )}
     </>

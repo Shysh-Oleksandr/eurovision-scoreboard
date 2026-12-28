@@ -54,7 +54,14 @@ const JurorLayer = ({ layer, className, onAnimationEnd }: LayerProps) => {
  * fades in over the old one (the old one stays underneath until it has),
  * so the window never flashes empty: the one moment the chrome animates.
  */
-const CrossfadeFlag = ({ country }: { country?: VotingCountry }) => {
+const CrossfadeFlag = ({
+  country,
+  renderCard,
+}: {
+  country?: VotingCountry;
+  /** Drawn instead of the flag (an entry's name card), crossfading alike. */
+  renderCard?: (country: VotingCountry) => React.ReactNode;
+}) => {
   const [layers, setLayers] = useState<VotingCountry[]>(
     country ? [country] : [],
   );
@@ -69,6 +76,22 @@ const CrossfadeFlag = ({ country }: { country?: VotingCountry }) => {
     <>
       {layers.map((layer, index) => {
         const isIncoming = layers.length > 1 && index === layers.length - 1;
+
+        if (renderCard) {
+          return (
+            <div
+              key={layer.code}
+              className={`absolute inset-0 ${
+                isIncoming ? 'dp-sim-window-img' : ''
+              }`}
+              // Read once: the one on its way out is still mounted.
+              aria-hidden={(!isIncoming && layers.length > 1) || undefined}
+              onAnimationEnd={isIncoming ? () => setLayers([layer]) : undefined}
+            >
+              {renderCard(layer)}
+            </div>
+          );
+        }
 
         if (isJurorCode(layer.code)) {
           return (

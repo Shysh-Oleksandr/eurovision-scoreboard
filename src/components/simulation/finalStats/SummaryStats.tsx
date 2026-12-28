@@ -7,6 +7,7 @@ import { useBorderOpacity } from './useBorderOpacity';
 
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import {
   getHostingCountryLogo,
@@ -32,6 +33,7 @@ const SummaryStats: React.FC<SummaryStatsProps> = ({
   enableHover = true,
   aggregateTotalsOnly = false,
 }) => {
+  const sharedFlag = useSharedFlag();
   const t = useTranslations('simulation.finalStats');
   const shouldShowHeartFlagIcon = useGeneralStore(
     (state) => state.settings.shouldShowHeartFlagIcon,
@@ -210,6 +212,8 @@ const SummaryStats: React.FC<SummaryStatsProps> = ({
                 <td className={tableStyles.countryCell}>
                   <div className={tableStyles.countryContent}>
                     {(() => {
+                      if (sharedFlag) return null;
+
                       const { logo, isExisting } = enableHover
                         ? getHostingCountryLogo(
                             country,

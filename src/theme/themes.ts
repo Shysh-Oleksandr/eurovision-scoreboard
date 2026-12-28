@@ -1355,6 +1355,7 @@ export const escThemes: Partial<ThemeRecord> = {
       isJuryPointsPanelRounded: true,
       fontAlias: 'gotham',
       douzePointsAnimationMode: 'year2026',
+      voteIntroLook: 'heart',
     },
   },
 };

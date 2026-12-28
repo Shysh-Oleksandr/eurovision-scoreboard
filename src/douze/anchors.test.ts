@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildCutMask,
   drawsOver,
+  measureAnchors,
   mirrorText,
   paintCopy,
   resizeType,
@@ -236,6 +237,52 @@ describe('resizeType', () => {
   });
 });
 
+describe('measureAnchors', () => {
+  const part = (anchor: string, rect: [number, number, number, number]) => {
+    const node = el();
+    const [, , w] = rect;
+
+    node.dataset.douzeAnchor = anchor;
+    Object.defineProperty(node, 'offsetWidth', { value: w });
+    node.dataset.rect = JSON.stringify(rect);
+
+    return node;
+  };
+
+  const measure = (parts: HTMLElement[]) => {
+    const parent = el({}, parts);
+
+    parent.dataset.rect = JSON.stringify([0, 0, 400, 40]);
+    document.body.appendChild(parent);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      function rectOf(this: Element) {
+        const [x, y, w, h] = JSON.parse(
+          (this as HTMLElement).dataset.rect ?? '[0,0,0,0]',
+        );
+
+        return new DOMRect(x, y, w, h);
+      },
+    );
+
+    return measureAnchors(parent);
+  };
+
+  it("stands a row without a flag at the row's left edge", () => {
+    const { flag } = measure([part('row', [46, 0, 350, 40])]);
+
+    expect(flag).toEqual({ x: 46, y: 0, w: 0, h: 40 });
+  });
+
+  it('measures the flag there is', () => {
+    const { flag } = measure([
+      part('row', [46, 0, 350, 40]),
+      part('flag', [46, 0, 50, 40]),
+    ]);
+
+    expect(flag?.w).toBe(50);
+  });
+});
+
 describe('shownTextOf', () => {
   it("is a part's text without screen-reader-only copies", () => {
     // A phone row showing a short code keeps the full name for readers.
@@ -244,6 +291,10 @@ describe('shownTextOf', () => {
     name.innerHTML =
       '<span aria-hidden="true">GBR</span><span class="sr-only">United Kingdom</span>';
     expect(shownTextOf(name)).toBe('GBR');
+
+    // The song beside it isn't the name (docs/shared-flag.md).
+    name.innerHTML = '<b>Stine</b><span data-entry-song="">E kishim nis</span>';
+    expect(shownTextOf(name)).toBe('Stine');
 
     name.innerHTML = '  United\n  Kingdom ';
     expect(shownTextOf(name)).toBe('United Kingdom');

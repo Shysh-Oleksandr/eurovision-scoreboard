@@ -7,6 +7,7 @@ import FramedModal from '../common/Modal/FramedModal';
 
 import { LATEST_UPDATE_KEY, UPCOMING_FEATURES, WHATS_NEW } from './data';
 import RateAppCard from './RateAppCard';
+import type { UpdateSetting } from './types';
 import UpdateList from './UpdateList';
 
 import { FilledHeartIcon } from '@/assets/icons/FilledHeartIcon';
@@ -17,29 +18,41 @@ import {
   TERMS_OF_USE_URL,
 } from '@/helpers/shareUrl';
 import { IS_NATIVE_APP } from '@/native/platform';
+import { useSettingsModalStore } from '@/state/settingsModalStore';
 
 export type FeedbackTab = 'feedback' | 'whats-new' | 'upcoming';
 
 /**
  * Feedback, What's new and Upcoming in the modal frame: the tabs beside the
  * title, else (and on phones) in the bar at the bottom. What's new carries a
- * dot until it's been seen.
+ * dot until it's been seen. It stays after the first open, so coming back
+ * from a setting finds the list where it was.
  */
 const FeedbackModal = ({
   showModal,
   setShowModal,
   onLoaded,
   initialTab = 'feedback',
+  withSettingLinks = true,
 }: {
   showModal: boolean;
   setShowModal: (show: boolean) => void;
   onLoaded?: () => void;
   initialTab?: FeedbackTab;
+  /**
+   * What's new's links to a setting. Off over another modal (Graphics),
+   * which could cover the Settings they open.
+   */
+  withSettingLinks?: boolean;
 }) => {
   // const locale = useLocale();
   const t = useTranslations('feedbackInfo');
   const tCommon = useTranslations('common');
   const [activeTab, setActiveTab] = useState<FeedbackTab>(initialTab);
+  // Before this visit counts as one: entries after it are marked New.
+  const [seenBefore] = useState(
+    () => useGeneralStore.getState().lastSeenUpdate,
+  );
   const setLastSeenUpdate = useGeneralStore((state) => state.setLastSeenUpdate);
   const setShouldShowNewChangesIndicator = useGeneralStore(
     (state) => state.setShouldShowNewChangesIndicator,
@@ -58,6 +71,11 @@ const FeedbackModal = ({
     onLoaded?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, setLastSeenUpdate, setShouldShowNewChangesIndicator]);
+
+  const openSetting = ({ category, id }: UpdateSetting) => {
+    setShowModal(false);
+    useSettingsModalStore.getState().openAt(category, id);
+  };
 
   const tabs = [
     { label: t('feedback'), value: 'feedback' as const },
@@ -103,6 +121,7 @@ const FeedbackModal = ({
         placement: 'bar',
       }}
       withBlur
+      keepMounted
       widthClassName="2cols:!w-[min(100%,780px)] 2cols:!max-w-[780px]"
       heightClassName="2cols:!h-[calc(100dvh-170px)] 2cols:!max-h-[640px] 2cols:!min-h-[420px]"
       renderPanel={(tab) => (
@@ -217,7 +236,14 @@ const FeedbackModal = ({
             </div>
           )}
 
-          {tab === 'whats-new' && <UpdateList items={WHATS_NEW} compact />}
+          {tab === 'whats-new' && (
+            <UpdateList
+              items={WHATS_NEW}
+              compact
+              seenBefore={seenBefore}
+              onOpenSetting={withSettingLinks ? openSetting : undefined}
+            />
+          )}
 
           {tab === 'upcoming' && (
             <div>

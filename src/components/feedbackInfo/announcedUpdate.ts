@@ -1,4 +1,5 @@
 import { LATEST_UPDATE_KEY } from './data';
+import { isUpdateSeen } from './updateKey';
 
 /**
  * The apps' What's new toast (`WhatsNewToast`, docs/native-apps.md §11)
@@ -20,7 +21,11 @@ export function shouldAnnounceLatestUpdate({
   /** The newest entry the user opened What's new on (`generalStore`). */
   lastSeenUpdate: string | null;
 }): boolean {
-  return latest !== null && latest !== announced && latest !== lastSeenUpdate;
+  return (
+    latest !== null &&
+    !isUpdateSeen(announced, latest) &&
+    !isUpdateSeen(lastSeenUpdate, latest)
+  );
 }
 
 export function readAnnouncedUpdate(): string | null {

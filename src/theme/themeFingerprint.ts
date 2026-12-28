@@ -30,6 +30,7 @@ export interface ThemeContentInput {
   roundedCountryContainer?: boolean;
   boardAnimationMode?: string;
   douzePointsAnimationMode?: string;
+  voteIntroLook?: string;
   /** "Customize animation" (douze/options.ts); any shape, sanitized here. */
   douzeOptions?: unknown;
   themeSounds?: Record<
@@ -107,6 +108,7 @@ export const themeContentFingerprint = (input: ThemeContentInput): string =>
     ...(input.lastPointsPosition
       ? { lastPointsPosition: input.lastPointsPosition }
       : {}),
+    ...(input.voteIntroLook ? { voteIntroLook: input.voteIntroLook } : {}),
   });
 
 /**

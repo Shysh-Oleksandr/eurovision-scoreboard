@@ -7,7 +7,8 @@ follows. It's the default since 2026-12-28, on every theme.
 
 Code: `src/lowerPoints/` (what it shows, its pace, its sequence, its size, its
 entrances) and `src/components/simulation/columnLayout/LowerPointsList.tsx`
-(the screen). The results so far (docs/results-so-far.md) stand in the same
+(the screen). The intro before each vote (docs/vote-intro.md) comes right before the list,
+which opens under it. The results so far (docs/results-so-far.md) stand in the same
 place; what both need is in `src/boardScreens/` (one screen at a time, watching
 the vote, the pausable timer, the pace) and `columnLayout/boardScreen.ts` (the
 place, the entrance, the fade out). Spec, grilling log and references:
@@ -93,6 +94,10 @@ so a theme, a custom one included, gets the one that goes with its 12, and
 there's no setting to add or store. Modes without their own play the 2023
 slanted wipe (`slantedWipe`). Reduced motion: the rows fade in together.
 
+Entrances bring the last row in first, since the highest points are on top. The
+qualifiers screen isn't a ranking, so it hands them its rows the other way
+round (`useScreenEntrance`'s `from`, docs/qualifiers-screen.md).
+
 To add one:
 
 1. Write a `ListEntrance`: `durationMs(rowCount, speed)` for all the rows, and
@@ -101,6 +106,12 @@ To add one:
    canvas drawn per frame), not `element.animate()`: with it a finished row
    could vanish for one frame as its animation ended. Leave a row
    alone once it's in.
+   Its way out is `exit` (`RowsExit`), the entrance backwards and quicker;
+   without one the wipe's plays (`getExit`): the edge covers the rows again
+   from the right, 0.42 s a row. The popups during the vote use it
+   (docs/vote-popups.md §3) and the results so far when they close by
+   themselves (docs/results-so-far.md §3). The list doesn't: its points land on the board as
+   it goes, and a longer way out would cover them.
 2. Add it to `ENTRANCES` under its mode.
 3. Keep nine rows near 2.5 s, whatever the broadcast took: it plays for every
    country.

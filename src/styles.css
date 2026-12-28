@@ -1163,7 +1163,9 @@ html .dp-toast-out {
 /* Two columns on a phone: the rounded points cell gets room for three
    digits. */
 @media (width < 480px) {
-  .dp-sim-board .container-wrapping-flipper[data-cols='2'] [data-points-current] {
+  .dp-sim-board
+    .container-wrapping-flipper[data-cols='2']
+    [data-points-current] {
     width: 3.2rem;
   }
 
@@ -1181,19 +1183,35 @@ html .dp-toast-out {
   row-gap: var(--sim-row-gap, 1px);
 }
 
-.dp-sim-board[data-tall] .container-wrapping-flipper > div > .dp-scoreboard-font > button,
-.dp-sim-board[data-tall] .container-wrapping-flipper > div > .dp-scoreboard-font > div:first-child {
+.dp-sim-board[data-tall]
+  .container-wrapping-flipper
+  > div
+  > .dp-scoreboard-font
+  > button,
+.dp-sim-board[data-tall]
+  .container-wrapping-flipper
+  > div
+  > .dp-scoreboard-font
+  > div:first-child {
   height: var(--sim-row-h);
 }
 
-.dp-sim-board[data-tall] .container-wrapping-flipper > div > .dp-scoreboard-font > div:first-child {
+.dp-sim-board[data-tall]
+  .container-wrapping-flipper
+  > div
+  > .dp-scoreboard-font
+  > div:first-child {
   min-width: var(--sim-row-h);
 }
 
 /* Phones (the board has `data-names` only there): a rounded theme's place
    badge is a circle at any row height, never a pill (its inline width is
    the classic tablet one). */
-.dp-sim-board[data-names] .container-wrapping-flipper > div > .dp-scoreboard-font > div:first-child[class~='!rounded-full'] {
+.dp-sim-board[data-names]
+  .container-wrapping-flipper
+  > div
+  > .dp-scoreboard-font
+  > div:first-child[class~='!rounded-full'] {
   width: auto !important;
   aspect-ratio: 1;
 }
@@ -1230,16 +1248,330 @@ html .dp-toast-out {
 }
 
 /* The screen spaces its rows itself. */
-.dp-sim-board .dp-board-screen .container-wrapping-flipper[data-cols] .dp-scoreboard-font > button {
+.dp-sim-board
+  .dp-board-screen
+  .container-wrapping-flipper[data-cols]
+  .dp-scoreboard-font
+  > button {
   margin-bottom: 0;
+}
+
+/* The qualifiers: no points beside the name, so a rounded row's strip is the
+   whole row and a name keeps no room for them. */
+.dp-sim-board
+  .dp-qualifiers
+  [data-douze-layout='rounded']
+  [data-douze-anchor='strip'] {
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.dp-sim-board .dp-qualifiers [data-entry-name],
+.dp-sim-board .dp-qualifiers .dp-entry-line {
+  margin-right: 0.75rem;
+}
+
+.dp-sim-board .dp-qualifiers .dp-entry-line > [data-entry-song] {
+  margin-right: 0;
 }
 
 /* Nothing in a row changes state here. The board's `transition-all` also
    held on to `visibility`: the rounded total stayed on screen, alone, while
    the screen waited hidden for its first row. */
-.dp-sim-board .dp-board-screen .container-wrapping-flipper[data-cols] .dp-scoreboard-font > button,
-.dp-sim-board .dp-board-screen .container-wrapping-flipper[data-cols] .dp-scoreboard-font > button * {
+.dp-sim-board
+  .dp-board-screen
+  .container-wrapping-flipper[data-cols]
+  .dp-scoreboard-font
+  > button,
+.dp-sim-board
+  .dp-board-screen
+  .container-wrapping-flipper[data-cols]
+  .dp-scoreboard-font
+  > button
+  * {
   transition: none;
+}
+
+/* The intro before each vote (docs/vote-intro.md): behind the whole
+   simulation, in front of the theme's background. `isolation` keeps the
+   negative z-index above that background, only while the intro is here. */
+.dp-sim[data-vote-intro] {
+  isolation: isolate;
+}
+
+.dp-vote-intro {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Settings' and the theme editor's Preview, over the dialog. */
+.dp-vote-intro-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background-position: center;
+  background-size: cover;
+  cursor: pointer;
+  font-family: var(--dp-font-family);
+}
+
+.dp-vote-intro-preview .dp-vote-intro {
+  position: absolute;
+  z-index: auto;
+}
+
+.dp-vote-intro-preview.is-leaving {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+
+.dp-vote-intro.is-leaving {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+
+.dp-vote-intro.is-still:not(.is-leaving) {
+  animation: dp-vote-intro-in 250ms ease-out both;
+}
+
+@keyframes dp-vote-intro-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.dp-vote-intro > canvas,
+.dp-vote-intro-card,
+.dp-vote-intro-card > canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* The flag parade: reduced motion's cards fade over each other. */
+.dp-vote-intro-card.is-still {
+  animation: dp-vote-intro-in 250ms ease-out both;
+}
+
+.dp-vote-intro-card.is-leaving {
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+
+.dp-vote-intro-name {
+  position: absolute;
+  width: max-content;
+  font-family: var(--dp-scoreboard-font-family, inherit);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.dp-vote-intro-name.is-top,
+.dp-vote-intro-song {
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 45%), 0 3px 18px rgb(0 0 0 / 35%);
+}
+
+.dp-vote-intro-song {
+  position: absolute;
+  width: max-content;
+  font-family: var(--dp-scoreboard-font-family, inherit);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.dp-vote-intro-song b {
+  font-weight: 700;
+}
+
+.dp-vote-intro-song.is-stacked > * {
+  display: block;
+}
+
+.dp-vote-intro-number {
+  position: absolute;
+  font-family: var(--dp-scoreboard-font-family, inherit);
+  transform-origin: 0 0;
+}
+
+.dp-vote-intro-heart {
+  position: absolute;
+  will-change: transform;
+}
+
+.dp-vote-intro-heart img,
+.dp-vote-intro-heart svg {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.dp-vote-intro-heart > div {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.dp-vote-intro-heart > div > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.dp-vote-intro-cut {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background: var(--p-700);
+  color: #fff;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.dp-vote-intro-cut img {
+  object-fit: cover;
+}
+
+/* The popups during the vote (VotePopup, docs/vote-popups.md): the theme's
+   board row under a title, over the voter's window or on the voter's line. */
+.dp-vote-popup {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dp-vote-popup[data-place='window'] {
+  gap: 11px;
+  padding-inline: 18px;
+}
+
+/* As tall as it needs, in the middle of a line that may be lower. */
+.dp-vote-popup[data-place='line'] {
+  inset: 50% 0 auto;
+  height: 46px;
+  gap: 4px;
+  transform: translateY(-50%);
+}
+
+.dp-vote-popup.is-leaving {
+  opacity: 0;
+  transition-property: opacity;
+  transition-timing-function: ease-out;
+}
+
+.dp-voter-line {
+  transition: opacity 200ms ease-out;
+}
+
+.dp-voter-line.is-away {
+  opacity: 0;
+}
+
+/* The popup goes as it came: the line waits until its row has gone. */
+.dp-voter-line.is-coming-back {
+  transition-delay: 380ms;
+}
+
+.dp-vote-popup-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--p-900) center / cover;
+}
+
+.dp-vote-popup-bg::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 28%);
+  content: '';
+}
+
+/* The last title or row lies under the next one. */
+.dp-vote-popup-layers {
+  display: grid;
+  position: relative;
+  min-width: 0;
+}
+
+.dp-vote-popup-layers > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.dp-vote-popup-title {
+  overflow: hidden;
+  color: #fff;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 50%);
+  white-space: nowrap;
+}
+
+.dp-vote-popup-title.is-leader,
+.dp-vote-popup-title b {
+  font-weight: 700;
+}
+
+.dp-vote-popup-title.is-leaving {
+  opacity: 0 !important;
+  transition: opacity 180ms ease-out;
+}
+
+/* Gone before the next name comes in: the title is that one's already. */
+.dp-vote-popup-row.is-leaving {
+  opacity: 0;
+  transition: opacity 130ms ease-out;
+}
+
+.dp-vote-popup[data-place='line'] .dp-vote-popup-title {
+  text-align: left;
+  text-shadow: none;
+}
+
+.dp-vote-popup-row .dp-scoreboard-font > button {
+  margin-bottom: 0;
+  opacity: 1;
+}
+
+/* Nothing in it changes state (as in the screens in the board's place). */
+.dp-vote-popup-row .dp-scoreboard-font > button,
+.dp-vote-popup-row .dp-scoreboard-font > button * {
+  transition: none;
+}
+
+/* No points beside the name: a rounded row's strip is the whole row. */
+.dp-vote-popup-row [data-douze-layout='rounded'] [data-douze-anchor='strip'] {
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.dp-vote-popup-row [data-entry-name] {
+  display: block;
+  overflow: hidden;
+  margin-right: 14px;
+  margin-left: 0.5rem;
+  font-size: var(--vote-popup-name, 18px);
+  line-height: inherit;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Names on one line, whatever the board under it does with its own. */
@@ -1267,7 +1599,102 @@ html .dp-toast-out {
   }
 }
 
-.dp-sim-board[data-tall] .container-wrapping-flipper > div > .dp-scoreboard-font > button img:not(.rounded-full),
+/* The stage's qualifiers in one column on a low screen: lower rows. */
+.dp-sim-places-tight .dp-scoreboard-font > * {
+  height: 26px;
+}
+
+/* A row whose list shares one flag (docs/shared-flag.md, EntryLine): the
+   name, then the song. One line high: a song left with less than its basis
+   wraps to a second line, out of sight, so it never shortens the name and
+   nothing is measured. */
+.dp-entry-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  overflow: hidden;
+  height: 1.4em;
+  line-height: 1.4;
+}
+
+.dp-entry-line > * {
+  min-width: 0;
+  line-height: inherit;
+}
+
+/* The line keeps the room on both sides (hosts give names margins). */
+.dp-entry-line > [data-entry-name],
+.dp-entry-line > [data-douze-name] {
+  flex: 0 1 auto;
+  max-width: 100%;
+  margin: 0 !important;
+}
+
+.dp-entry-line > [data-entry-song] {
+  flex: 1 1 3.6em;
+  overflow: hidden;
+  margin-left: 0.6em;
+  font-size: 0.9em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.72;
+}
+
+/* Square rows lay the last points over the name's end, beside the total. */
+.dp-entry-line.keeps-last-points > [data-entry-song] {
+  margin-right: 2.6rem;
+}
+
+/* Phones, two columns. Picking qualifiers, the song is a small second line,
+   under a name that takes one: two lines of the name fill the height. */
+.dp-sim-board[data-names='wrap'] .dp-entry-line {
+  display: block;
+  height: auto;
+  max-height: 2.1em;
+  line-height: 1.05;
+}
+
+.dp-sim-board[data-names='wrap'] .dp-entry-line > [data-entry-song] {
+  display: block;
+  margin: 0;
+  font-size: 0.86em;
+  line-height: 1.15;
+}
+
+/* Voting there, and a code in the name's place, leave no room for a song.
+   It stays for screen readers. */
+.dp-sim-board[data-names='wrap']:not([data-picks])
+  .dp-entry-line
+  > [data-entry-song],
+.dp-sim-board[data-names='code'] .dp-entry-line > [data-entry-song] {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.dp-sim-board .dp-lower-list [data-points-beside] .dp-entry-line {
+  margin-right: 4.4rem;
+}
+
+.dp-vote-popup-row .dp-entry-line {
+  margin-right: 14px;
+  font-size: var(--vote-popup-name, 18px);
+}
+
+@media (width >= 1024px) {
+  .dp-sim-board .dp-lower-list [data-points-beside] .dp-entry-line {
+    margin-right: 5.2rem;
+  }
+}
+
+.dp-sim-board[data-tall]
+  .container-wrapping-flipper
+  > div
+  > .dp-scoreboard-font
+  > button
+  img:not(.rounded-full),
 .dp-sim-board[data-tall] [data-douze-flag]:not(.rounded-full) {
   flex-shrink: 0;
   width: var(--sim-flag-w, auto);
@@ -2076,6 +2503,18 @@ html .dp-toast-out {
   background: transparent;
 }
 
+/* A setting reached from What's new (.dp-set-row) */
+@keyframes dp-set-found {
+  0%,
+  60% {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
 /* General settings redesign: category pane enter animation */
 @keyframes st2-pane-fade {
   from {
@@ -2200,8 +2639,15 @@ html .dp-toast-out {
  * moves. Also how the phone fit measures rows at rest. After the
  * `.checkbox-wrapper *` rules (selector order).
  */
-.dp-sim-board:is([data-relayout], [data-resizing]) .container-wrapping-flipper > div > .dp-scoreboard-font,
-.dp-sim-board:is([data-relayout], [data-resizing]) .container-wrapping-flipper > div > .dp-scoreboard-font * {
+.dp-sim-board:is([data-relayout], [data-resizing])
+  .container-wrapping-flipper
+  > div
+  > .dp-scoreboard-font,
+.dp-sim-board:is([data-relayout], [data-resizing])
+  .container-wrapping-flipper
+  > div
+  > .dp-scoreboard-font
+  * {
   transition: none !important;
 }
 
@@ -2801,7 +3247,9 @@ html .dp-toast-out {
   }
 
   /* Under the address, a quiet Remove's label lines up with the text. */
-  .dp-signin-list[data-layout='stack'] .dp-signin-actions > .dp-act--quiet:first-child {
+  .dp-signin-list[data-layout='stack']
+    .dp-signin-actions
+    > .dp-act--quiet:first-child {
     margin-left: -10.5px;
   }
 
@@ -4060,6 +4508,10 @@ html .dp-toast-out {
     border-top: 1px solid var(--hair);
   }
 
+  .dp-sim-caption.is-first {
+    border-top: 0;
+  }
+
   .dp-sim-progress {
     background: rgb(255 255 255 / 10%);
   }
@@ -4164,6 +4616,52 @@ html .dp-toast-out {
     background: color-mix(in oklch, var(--p-950) 55%, black);
   }
 
+  /* An entry's name and song where its flag would fill the box
+     (docs/shared-flag.md): the split screen's tiles, the voter window. */
+  .dp-name-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    padding: clamp(6px, calc(var(--card-h, 200px) * 0.08), 18px)
+      clamp(8px, calc(var(--card-h, 200px) * 0.1), 18px);
+    background: var(--p-900);
+    color: white;
+    text-align: left;
+  }
+
+  .dp-name-card-name {
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .dp-name-card-song {
+    overflow: hidden;
+    flex: none;
+    margin-top: 0.4em;
+    font-size: clamp(12px, calc(var(--card-h, 200px) * 0.09), 24px);
+    font-weight: 600;
+    line-height: 1.25;
+    color: rgb(255 255 255 / 80%);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .dp-name-card.is-quiet {
+    background: color-mix(in oklch, var(--p-900) 60%, var(--p-950));
+    color: rgb(255 255 255 / 80%);
+  }
+
+  .dp-name-card[data-low] .dp-name-card-song {
+    display: none;
+  }
+
   .dp-sim-tile-name {
     background: var(--p-900);
     border-top: 1px solid var(--hair);
@@ -4187,6 +4685,13 @@ html .dp-toast-out {
 
   .dp-sim-chip {
     box-shadow: 0 0 0 1px rgb(255 255 255 / 20%);
+  }
+
+  /* A place taken, where a flag would say nothing. */
+  .dp-sim-chip.is-filled {
+    container-type: inline-size;
+    background: rgb(255 255 255 / 18%);
+    color: white;
   }
 
   .dp-sim-chip.is-empty,
@@ -4306,6 +4811,20 @@ html .dp-toast-out {
     background: currentcolor;
     transition: clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
     content: '';
+  }
+
+  /* No flag at the foot (docs/shared-flag.md): the climb starts at the
+     bottom, and the name keeps clear of a pill's round end. */
+  .dp-scale[data-no-foot] .dp-scale-bar {
+    --foot: 0px;
+  }
+
+  .dp-scale[data-no-foot] .dp-scale-well {
+    bottom: 0;
+  }
+
+  .dp-scale[data-no-foot][data-rounded] .dp-scale-name {
+    bottom: calc(var(--bar-w) * 0.42);
   }
 
   .dp-scale-name {
@@ -4446,8 +4965,7 @@ html .dp-toast-out {
 
   .dp-scale-bar.has-edge .is-new > .dp-scale-value,
   .dp-scale-bar.has-edge .dp-scale-total {
-    box-shadow: 0 0 0 1.5px
-      color-mix(in srgb, currentcolor 70%, transparent);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, currentcolor 70%, transparent);
   }
 
   .dp-scale-bar.is-faded :is(.dp-scale-well, .dp-scale-foot, .dp-scale-total) {
@@ -4638,9 +5156,7 @@ html .dp-toast-out {
     font-weight: 700;
     color: rgb(255 255 255 / 80%);
     white-space: nowrap;
-    transition:
-      background-color 0.15s ease-out,
-      color 0.15s ease-out;
+    transition: background-color 0.15s ease-out, color 0.15s ease-out;
   }
 
   .dp-yy-switch:hover {
@@ -5143,6 +5659,233 @@ html .dp-toast-out {
     .dp-frame-row[data-fit-measuring] .dp-frame-title,
     .dp-frame-row[data-fit-measuring] .dp-frame-h {
       flex: none;
+    }
+  }
+
+  /* ---------- What's new and Upcoming (feedbackInfo/UpdateList.tsx) ----------
+     An entry per date on hairlines. From 600px of list the date has a column
+     of its own; narrower, it's a line above the entry. Either way it stays in
+     view for as long as its entry does. */
+  .dp-up {
+    container: dp-up / inline-size;
+  }
+
+  .dp-up-entry {
+    padding-bottom: 28px;
+  }
+
+  .dp-up-entry + .dp-up-entry {
+    border-top: 1px solid var(--hair);
+  }
+
+  /* Over the panel's padding, so the text scrolls away under it. */
+  .dp-up-when {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 -1rem 2px;
+    padding: 13px 1rem 10px;
+    background: var(--p-950);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink-70);
+  }
+
+  .dp-up-entry:first-child .dp-up-when {
+    margin-top: -1rem;
+  }
+
+  .dp-up-when > em {
+    font-style: normal;
+    color: color-mix(in oklch, var(--accent) 78%, white);
+  }
+
+  .dp-up-what {
+    min-width: 0;
+    max-width: 66ch;
+  }
+
+  .dp-up-feature + .dp-up-feature {
+    margin-top: 22px;
+  }
+
+  .dp-up-feature > h3 {
+    font-size: 16.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  .dp-up-feature > p,
+  .dp-up-list,
+  .dp-up-text {
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 82%);
+    text-wrap: pretty;
+  }
+
+  .dp-up-feature > p {
+    margin-top: 4px;
+  }
+
+  .dp-up-feature + .dp-up-also {
+    margin-top: 28px;
+  }
+
+  .dp-up-also > h3 {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-70);
+  }
+
+  .dp-up-list > li {
+    position: relative;
+    padding-left: 16px;
+  }
+
+  .dp-up-list > li + li {
+    margin-top: 8px;
+  }
+
+  .dp-up-list > li::before {
+    content: '';
+    position: absolute;
+    top: 0.68em;
+    left: 1px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 50%);
+  }
+
+  .dp-up-list > li:has(> .dp-up-link) {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .dp-up-link {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 76%);
+    transition: color 0.14s;
+  }
+
+  /* A finger's height around a line of text. */
+  .dp-up-link::after {
+    content: '';
+    position: absolute;
+    inset: -11px -8px;
+  }
+
+  .dp-up-link > svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.4;
+  }
+
+  .dp-up-link:hover {
+    color: var(--ink);
+  }
+
+  .dp-up-link:focus-visible {
+    border-radius: 6px;
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .dp-up-feature > .dp-up-link {
+    margin-top: 9px;
+  }
+
+  .dp-up-feature > .dp-up-link > span {
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 28%);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .dp-up-feature > .dp-up-link:hover > span {
+    text-decoration-color: currentcolor;
+  }
+
+  .dp-up-list > li > .dp-up-link {
+    align-self: flex-start;
+  }
+
+  .dp-up-more {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 6%);
+    font-size: 14px;
+    font-weight: 700;
+    transition: background 0.14s;
+  }
+
+  .dp-up-more:hover {
+    background: rgb(255 255 255 / 11%);
+  }
+
+  .dp-up-more:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @container dp-up (width >= 600px) {
+    .dp-up-entry {
+      display: grid;
+      grid-template-columns: 116px minmax(0, 1fr);
+      column-gap: 22px;
+      padding-block: 26px 30px;
+    }
+
+    .dp-up-entry:first-child {
+      padding-top: 6px;
+    }
+
+    .dp-up-when,
+    .dp-up-entry:first-child .dp-up-when {
+      top: 26px;
+      display: block;
+      align-self: start;
+      margin: 0;
+      padding: 0;
+      background: none;
+    }
+
+    .dp-up-when > em {
+      display: block;
+    }
+  }
+
+  /* A setting What's new linked to: ringed for a moment (useSettingJump). */
+  .dp-set-row {
+    border-radius: 10px;
+  }
+
+  .dp-set-row[data-found] {
+    animation: dp-set-found 2.2s ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-set-row[data-found] {
+      animation-timing-function: step-end;
     }
   }
 
@@ -5900,8 +6643,7 @@ html .dp-toast-out {
     display: none;
   }
 
-  .dp-ss-head-row:is([data-tabs='short'], [data-tabs='tight'])
-    .dp-ss-tab-long {
+  .dp-ss-head-row:is([data-tabs='short'], [data-tabs='tight']) .dp-ss-tab-long {
     display: none;
   }
 
@@ -6482,8 +7224,7 @@ html .dp-toast-out {
     flex: none;
   }
 
-  .dp-stats-tabs:is([data-tabs='tight'], [data-tabs='scroll'])
-    > [role='tab'] {
+  .dp-stats-tabs:is([data-tabs='tight'], [data-tabs='scroll']) > [role='tab'] {
     padding-inline: 7px;
     font-size: 13.5px;
   }
@@ -7821,6 +8562,24 @@ html .dp-toast-out {
 
   .dp-votes-node.is-center .dp-votes-num {
     font-size: 46px;
+  }
+
+  /* An entry without a flag (docs/shared-flag.md): its initials name it, so
+     the number goes under them instead of over. */
+  .dp-votes-node.is-initials:not(:has(.dp-votes-num:empty)) .dp-votes-img {
+    align-items: flex-start;
+    padding-top: 28px;
+    font-size: 40px !important;
+    color: rgb(255 255 255 / 82%);
+  }
+
+  .dp-votes-node.is-initials .dp-votes-num {
+    inset: 46px 0 0;
+    font-size: 54px;
+  }
+
+  .dp-votes-node.is-initials .dp-votes-disc::before {
+    display: none;
   }
 
   .dp-votes-pills {
@@ -9394,7 +10153,6 @@ html .dp-toast-out {
     }
   }
 
-
   /* ---------- Calendar (.scratch/calendar/spec.md) ----------
      The setup's row: the Calendar library tile, then event cards that
      scroll sideways. Cards are the library buttons' quiet tile; the box on
@@ -9665,7 +10423,6 @@ html .dp-toast-out {
       transform: scale(1.04);
     }
   }
-
 
   @media (width >= 576px) {
     .dp-season-add {

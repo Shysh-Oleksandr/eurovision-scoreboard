@@ -7,6 +7,7 @@ import { RevealBarStyles } from './types';
 
 import { handleFlagError } from '@/helpers/getFlagPath';
 import { Country } from '@/models';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import { getHostingCountryLogo } from '@/theme/hosting';
 
@@ -48,6 +49,8 @@ const RevealBar = ({
   const shouldUse2026WhiteHeartFlags = useGeneralStore(
     (state) => state.settings.shouldUse2026WhiteHeartFlags,
   );
+  // The same flag on both badges (docs/shared-flag.md).
+  const hasSharedFlag = useSharedFlag() !== null;
   const { logo: leaderLogo, isExisting: leaderLogoIsHeart } =
     getHostingCountryLogo(leaderCountry, true, shouldUse2026WhiteHeartFlags);
   const { logo: lastLogo, isExisting: lastLogoIsHeart } = getHostingCountryLogo(
@@ -78,7 +81,11 @@ const RevealBar = ({
       {/* Leader badge — overlaps the left card */}
       <div
         ref={leaderBadgeRef}
-        className="absolute -left-4 z-20 flex items-center gap-1.5 bg-countryItem-juryPointsBg/95 rounded-full lg:pl-7 xs:pl-6 pl-4 lg:pr-[43px] xs:pr-[36px] pr-[28px] xs:py-2 py-1.5 shadow-lg"
+        className={`absolute -left-4 z-20 flex items-center gap-1.5 bg-countryItem-juryPointsBg/95 rounded-full xs:py-2 py-1.5 shadow-lg ${
+          hasSharedFlag
+            ? 'lg:px-7 xs:px-6 px-4'
+            : 'lg:pl-7 xs:pl-6 pl-4 lg:pr-[43px] xs:pr-[36px] pr-[28px]'
+        }`}
         style={{
           filter: ROUNDED_SUBTLE_GLOW,
           boxShadow: 'inset 0 -0.1px 1px 0.3px #dfe2ebc9',
@@ -100,7 +107,9 @@ const RevealBar = ({
           onError={(e) => handleFlagError(e.currentTarget, leaderCountry)}
           alt={leaderCountry.name}
           className={
-            leaderLogoIsHeart
+            hasSharedFlag
+              ? 'hidden'
+              : leaderLogoIsHeart
               ? 'lg:w-16 lg:h-16 xs:w-12 w-10 xs:h-12 h-10 absolute lg:right-[-15px] right-[-11px] z-10'
               : 'w-12 h-9 object-cover rounded absolute -right-2 z-10'
           }
@@ -110,7 +119,11 @@ const RevealBar = ({
       {/* Last country badge — overlaps the right card */}
       <div
         ref={lastBadgeRef}
-        className="absolute -right-5 z-20 flex items-center gap-1.5 bg-countryItem-juryPointsBg/95 rounded-full lg:pr-7 xs:pr-6 pr-4 lg:pl-[43px] xs:pl-[36px] pl-[28px] xs:py-2 py-1.5 shadow-lg"
+        className={`absolute -right-5 z-20 flex items-center gap-1.5 bg-countryItem-juryPointsBg/95 rounded-full xs:py-2 py-1.5 shadow-lg ${
+          hasSharedFlag
+            ? 'lg:px-7 xs:px-6 px-4'
+            : 'lg:pr-7 xs:pr-6 pr-4 lg:pl-[43px] xs:pl-[36px] pl-[28px]'
+        }`}
         style={{
           filter: ROUNDED_SUBTLE_GLOW,
           boxShadow: 'inset 0 -0.1px 1px 0.3px #dfe2ebc9',
@@ -128,7 +141,9 @@ const RevealBar = ({
           onError={(e) => handleFlagError(e.currentTarget, lastCountry)}
           alt={lastCountry.name}
           className={
-            lastLogoIsHeart
+            hasSharedFlag
+              ? 'hidden'
+              : lastLogoIsHeart
               ? 'lg:w-16 lg:h-16 xs:w-12 w-10 xs:h-12 h-10 absolute lg:left-[-13px] left-[-11px] z-10'
               : 'w-12 h-9 object-cover rounded absolute -left-2 z-10'
           }

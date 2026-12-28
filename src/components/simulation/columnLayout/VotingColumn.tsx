@@ -9,6 +9,7 @@ import {
   JuryTogetherButton,
   PresentRow,
   RandomSplitButton,
+  SkipParadeButton,
   SpeedSlider,
 } from './controls';
 import { useSimViewStore } from './simViewStore';
@@ -119,7 +120,17 @@ const VotingColumn = ({
   let controls: React.ReactNode = null;
   let footer: React.ReactNode = null;
 
-  if (isPresenting) {
+  if (voter.phase === 'parade') {
+    // Nobody votes yet (docs/flag-parade.md).
+    controls = <SkipParadeButton />;
+    footer = (isPresenting || presentationModeEnabled) && (
+      <>
+        {isPresenting && <SpeedSlider />}
+        <div className="h-px bg-hair" />
+        <PresentRow isPresenting={isPresenting} />
+      </>
+    );
+  } else if (isPresenting) {
     // Read-only during a presentation: which value is next.
     controls = voter.atStop ? (
       <ContinueToTelevoteButton quiet className="w-full" />

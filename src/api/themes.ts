@@ -24,6 +24,7 @@ import type {
   ThemeListResponse,
   ThemeState,
 } from '@/types/customTheme';
+import type { VoteIntroLook } from '@/voteIntro/looks';
 
 export type CreateThemeInput = {
   name: string;
@@ -48,6 +49,7 @@ export type CreateThemeInput = {
   roundedCountryContainer?: boolean;
   boardAnimationMode?: BoardAnimationMode;
   douzePointsAnimationMode?: DouzePointsAnimationMode;
+  voteIntroLook?: VoteIntroLook;
   douzeOptions?: DouzeOptions;
   themeSounds?: Record<string, { url: string; delayMs?: number } | null>;
   groupId?: string;
@@ -84,6 +86,7 @@ export type UpdateThemeInput = {
   roundedCountryContainer?: boolean | null;
   boardAnimationMode?: BoardAnimationMode | null;
   douzePointsAnimationMode?: DouzePointsAnimationMode | null;
+  voteIntroLook?: VoteIntroLook | null;
   /** null removes the theme's animation options. */
   douzeOptions?: DouzeOptions | null;
   themeSounds?: Record<string, { url: string; delayMs?: number } | null>;

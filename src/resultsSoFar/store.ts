@@ -17,7 +17,7 @@ import {
 } from '@/boardScreens/store';
 import { createPausableTimer } from '@/boardScreens/timer';
 import { douzeDurationScale } from '@/douze/options';
-import { getListEntrance } from '@/lowerPoints/entrances';
+import { getExit, getListEntrance } from '@/lowerPoints/entrances';
 import { LIST_LEAD_MS } from '@/lowerPoints/timings';
 import { EventStage, StageVotingMode } from '@/models';
 import { playHaptic } from '@/native/haptics';
@@ -25,9 +25,15 @@ import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { VoterKind, voterKindOf } from '@/state/jurors';
 import { createStageComparator } from '@/state/scoreboard/helpers';
+import { isJuryTogether } from '@/state/scoreboard/juryAnnouncement';
 import type { ScoreboardState } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
+import {
+  afterNewLeader,
+  dropVotePopup,
+  isNewLeaderBusy,
+} from '@/votePopups/store';
 
 /*
  * "Results so far" (docs/results-so-far.md): the first places on a screen of
@@ -66,6 +72,17 @@ interface ResultsState {
    */
   phase: ResultsKind | null;
   open: OpenResults | null;
+  /**
+   * Their time is over and the rows go as they came; the board stays away
+   * until they have. Nothing waits for it: the vote goes on, and cuts it.
+   */
+  going: OpenResults | null;
+  /**
+   * The stop: who's in the lead, for the voter's window. Null while the last
+   * voter is still up with their 12. Not after All juries or All at once:
+   * nobody saw that one vote.
+   */
+  leaderCode: string | null;
   /** Counts the ones that ended, however: a presentation goes on. */
   endedCount: number;
 }
@@ -73,6 +90,8 @@ interface ResultsState {
 export const useResultsStore = create<ResultsState>(() => ({
   phase: null,
   open: null,
+  going: null,
+  leaderCode: null,
   endedCount: 0,
 }));
 
@@ -118,13 +137,52 @@ const stop = () => {
 export const endResults = () => {
   if (!isResultsBusy()) return;
 
+  // The televote takes the voter's place.
+  if (isResultsStop()) dropVotePopup();
+
   stop();
   leaveBoard(endResults);
   store.setState((state) => ({
     phase: null,
     open: null,
+    leaderCode: null,
     endedCount: state.endedCount + 1,
   }));
+};
+
+/** The rows have gone, or something else wants the board's place. */
+const endGoing = () => {
+  if (!store.getState().going) return;
+
+  stop();
+  leaveBoard(endGoing);
+  store.setState({ going: null });
+};
+
+const getOpenEntrance = (open: OpenResults) =>
+  getListEntrance(
+    resolveThemeSpecificsForGeneralState(useGeneralStore.getState())
+      .douzePointsAnimationMode,
+    open.rows.length,
+  );
+
+/** Their time is over: as `endResults`, but the rows go as they came. */
+const endByThemselves = () => {
+  const { open } = store.getState();
+
+  endResults();
+  if (!open || !hasBoardScreen()) return;
+
+  takeBoard(endGoing);
+  store.setState({ going: open });
+  stopWatching = watchVote(endGoing);
+  timer.set(
+    getExit(getOpenEntrance(open)).durationMs(
+      open.rows.length,
+      open.timings.speed,
+    ),
+    endGoing,
+  );
 };
 
 /** The next vote starts: results that haven't come up yet don't. */
@@ -143,6 +201,12 @@ export const skipResults = (): boolean => {
   return true;
 };
 
+/** The stage's entries in the board's order. */
+const sortEntries = (state: ScoreboardState, stage: EventStage) =>
+  [...stage.countries].sort(
+    createStageComparator(stage, state.predefinedVotes[stage.id]),
+  );
+
 const buildResults = (kind: ResultsKind): OpenResults | null => {
   const state = useScoreboardStore.getState();
   const stage = state.getCurrentStage();
@@ -158,10 +222,7 @@ const buildResults = (kind: ResultsKind): OpenResults | null => {
         ? undefined
         : { channel: 'jury' },
     );
-  const sorted = [...stage.countries].sort(
-    createStageComparator(stage, state.predefinedVotes[stage.id]),
-  );
-  const rows = sorted
+  const rows = sortEntries(state, stage)
     .slice(0, size)
     .map(({ code, points }) => ({ code, points }));
   const { presentationSpeedSeconds } =
@@ -186,9 +247,20 @@ const buildResults = (kind: ResultsKind): OpenResults | null => {
 };
 
 /** Closes the open screen by itself after `ms`. */
-const closeAfter = (ms: number) => timer.set(ms, endResults);
+const closeAfter = (ms: number) => timer.set(ms, endByThemselves);
 
 const openResults = () => {
+  // A new leader comes first (docs/vote-popups.md).
+  if (isNewLeaderBusy()) {
+    stopWaiting?.();
+    stopWaiting = afterNewLeader(() => {
+      stopWaiting = null;
+      openResults();
+    });
+
+    return;
+  }
+
   const { phase } = store.getState();
   const open = phase && hasBoardScreen() ? buildResults(phase) : null;
 
@@ -199,21 +271,18 @@ const openResults = () => {
   }
 
   takeBoard(endResults);
-  store.setState({ open });
+  store.setState({
+    open,
+    leaderCode: open.kind === 'stop' ? open.rows[0]?.code ?? null : null,
+  });
   playHaptic({ id: 'snap' });
 
   // By hand the stop waits; paused on the way here, so does the other one.
   if (!isPresenting() && (open.kind === 'stop' || isHeld)) return;
 
-  const entrance = getListEntrance(
-    resolveThemeSpecificsForGeneralState(useGeneralStore.getState())
-      .douzePointsAnimationMode,
-    open.rows.length,
-  );
-
   closeAfter(
     LIST_LEAD_MS +
-      entrance.durationMs(open.rows.length, open.timings.speed) +
+      getOpenEntrance(open).durationMs(open.rows.length, open.timings.speed) +
       open.timings.holdMs,
   );
 };
@@ -259,9 +328,9 @@ const openAtRest = () => {
   });
 };
 
-const arm = (kind: ResultsKind) => {
+const arm = (kind: ResultsKind, leaderCode: string | null = null) => {
   stop();
-  store.setState({ phase: kind, open: null });
+  store.setState({ phase: kind, open: null, going: null, leaderCode });
   stopWatching = watchVote(endResults);
   openAtRest();
 };
@@ -322,7 +391,18 @@ const watchForTheStop = () =>
       previous.votingCountries === stage.votingCountries &&
       getSetting() !== 'off'
     ) {
-      arm('stop');
+      // One voter's points, or everyone's who was left at once?
+      const lastVoterSpoke =
+        before.votingCountryIndex ===
+          useCountriesStore
+            .getState()
+            .getStageVotingCountries(undefined, { channel: 'jury' }).length -
+            1 && !isJuryTogether(stage);
+
+      arm(
+        'stop',
+        lastVoterSpoke ? null : sortEntries(state, stage)[0]?.code ?? null,
+      );
     }
   });
 

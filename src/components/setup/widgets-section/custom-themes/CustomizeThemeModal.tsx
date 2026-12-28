@@ -78,6 +78,7 @@ import { checkBackgroundVideoLink } from '@/theme/backgroundVideo/backgroundVide
 import { normalizeFontAlias } from '@/theme/fontAliases';
 import { checkPortraitBgLink } from '@/theme/portraitBackground';
 import { themeContentFingerprint } from '@/theme/themeFingerprint';
+import { getThemeForYear } from '@/theme/themes';
 import {
   THEME_SOUND_EVENTS,
   type ThemeSoundEventId,
@@ -102,6 +103,8 @@ import {
   CustomTheme,
   DouzePointsAnimationMode,
 } from '@/types/customTheme';
+import { VOTE_INTRO_LOOKS, type VoteIntroLook } from '@/voteIntro/looks';
+import { PreviewButton } from '@/voteIntro/PreviewButton';
 
 const ALL_THEME_OPTIONS = [
   ...THEME_OPTIONS,
@@ -217,6 +220,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   const [douzePointsAnimationMode, setDouzePointsAnimationMode] =
     useState<DouzePointsAnimationMode>('heartsGrid');
   const [douzeOptions, setDouzeOptions] = useState<DouzeOptions | null>(null);
+  const [voteIntroLook, setVoteIntroLook] = useState<VoteIntroLook>('bands');
   /** Bumped by every change to the options: the preview plays the 12 again. */
   const [douzeReplay, setDouzeReplay] = useState(0);
   // What is saved and played: only what the chosen animation offers (the
@@ -347,6 +351,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       setBoardAnimationMode(specifics.boardAnimationMode);
       setDouzePointsAnimationMode(specifics.douzePointsAnimationMode);
       setDouzeOptions(specifics.douzeOptions ?? null);
+      setVoteIntroLook(specifics.voteIntroLook);
       // Base-theme defaults reset both font slots (custom picks are re-applied
       // by the init effect when editing an existing theme).
       const alias = normalizeFontAlias(specifics.fontAlias);
@@ -813,6 +818,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         boardAnimationMode,
         douzePointsAnimationMode,
         douzeOptions: activeDouzeOptions,
+        voteIntroLook,
         themeSounds: formSounds,
         fontAlias: payloadFontAlias,
         fontId: payloadFontId,
@@ -838,6 +844,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         boardAnimationMode: srcSpecifics.boardAnimationMode,
         douzePointsAnimationMode: srcSpecifics.douzePointsAnimationMode,
         douzeOptions: srcSpecifics.douzeOptions,
+        voteIntroLook: srcSpecifics.voteIntroLook,
         themeSounds: initialTheme.themeSounds,
         fontAlias: normalizeFontAlias(srcSpecifics.fontAlias),
         fontId: initialTheme.fontId,
@@ -988,6 +995,9 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           (initialTheme.themeSpecifics?.douzePointsAnimationMode !==
             undefined &&
             initialTheme.themeSpecifics?.douzePointsAnimationMode !== null);
+        const hasCustomVoteIntroLook =
+          !!initialTheme.voteIntroLook ||
+          !!initialTheme.themeSpecifics?.voteIntroLook;
 
         // If previously had a non-default value but now is default, set to null to delete
         if (
@@ -1107,6 +1117,12 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           payload.douzePointsAnimationMode = douzePointsAnimationMode;
         }
 
+        if (voteIntroLook !== defaultThemeSpecifics.voteIntroLook) {
+          payload.voteIntroLook = voteIntroLook;
+        } else if (hasCustomVoteIntroLook) {
+          payload.voteIntroLook = null;
+        }
+
         if (activeDouzeOptions) {
           payload.douzeOptions = activeDouzeOptions;
         } else if (initialTheme.douzeOptions) {
@@ -1160,6 +1176,9 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           defaultThemeSpecifics.douzePointsAnimationMode
         ) {
           payload.douzePointsAnimationMode = douzePointsAnimationMode;
+        }
+        if (voteIntroLook !== defaultThemeSpecifics.voteIntroLook) {
+          payload.voteIntroLook = voteIntroLook;
         }
         if (activeDouzeOptions) {
           payload.douzeOptions = activeDouzeOptions;
@@ -2008,6 +2027,36 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                       withIndicator={false}
                     />
                   )}
+                </div>
+
+                <div className="flex items-end gap-3">
+                  <CustomSelect
+                    options={VOTE_INTRO_LOOKS.map((look) => ({
+                      label: t(`simulation.voteIntro.looks.${look}`),
+                      value: look,
+                    }))}
+                    value={voteIntroLook}
+                    labelClassName="!text-base !font-medium mb-1"
+                    onChange={(value) =>
+                      setVoteIntroLook(value as VoteIntroLook)
+                    }
+                    id="vote-intro-look-select"
+                    label={t('simulation.voteIntro.title')}
+                    className="min-w-0 flex-1"
+                    dataTheme="custom-preview"
+                    withIndicator={false}
+                  />
+                  <PreviewButton
+                    look={voteIntroLook}
+                    uppercase={uppercaseEntryName}
+                    background={{
+                      color: defaultColors.appBgColor,
+                      image:
+                        displayBg ||
+                        getThemeForYear(baseThemeYear).backgroundImage,
+                    }}
+                    dataTheme="custom-preview"
+                  />
                 </div>
 
                 <DouzeOptionsSection

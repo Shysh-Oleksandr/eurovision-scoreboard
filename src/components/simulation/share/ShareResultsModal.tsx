@@ -27,6 +27,7 @@ import { buildResultsDesign } from '@/graphics/templates/results';
 import { buildShareUrl } from '@/helpers/shareUrl';
 import { useEntrySongs } from '@/hooks/useEntrySongs';
 import { Country, StageVotingMode } from '@/models';
+import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 import { useCountriesStore } from '@/state/countriesStore';
 import { ShareImageAspectRatio, useGeneralStore } from '@/state/generalStore';
 import { isFinalStage } from '@/state/scoreboard/qualifiersAmount';
@@ -209,12 +210,15 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
     ? imageCustomization.showSongsForRunningOrder
     : imageCustomization.showSongs;
   const showSongs = hasSongs && wantsSongs;
+  // Inside the rows there, not on lines of their own (docs/shared-flag.md).
+  const hasSharedFlag = sharesOneFlag(sortedCountries);
   /** The auto layout for `count` rows, their song lines counted in. */
   const autoLayoutFor = (
     count: number,
     ratio: ShareImageAspectRatio,
     songs = showSongs,
-  ) => getAutoShareLayout(layoutRowCount(count, songs), ratio);
+  ) =>
+    getAutoShareLayout(layoutRowCount(count, songs && !hasSharedFlag), ratio);
   const auto = autoLayoutFor(shownCount, aspectRatio);
   const isAutoLayout = layout === auto.layout && itemSize === auto.itemSize;
 

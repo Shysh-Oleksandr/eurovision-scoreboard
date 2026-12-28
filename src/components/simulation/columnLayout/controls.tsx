@@ -9,12 +9,16 @@ import Popover from './Popover';
 import { RandomAction, useQuickRandomAction } from './useRandomActions';
 import { VoterInfo } from './useVoterInfo';
 
+import { useBoardScreensStore } from '@/boardScreens/store';
 import Button from '@/components/common/Button';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import {
   MAX_SPEED_SECONDS,
   MIN_SPEED_SECONDS,
 } from '@/components/presentationPanel/usePresentationLoop';
+import { canPlayByHand } from '@/flagParade/rules';
+import { FLAG_PARADE_OPTIONS, FlagParade } from '@/flagParade/settings';
+import { skipFlagParade } from '@/flagParade/store';
 import { playHaptic } from '@/native/haptics';
 import { RESULTS_SO_FAR_OPTIONS, ResultsSoFar } from '@/resultsSoFar/moments';
 import { endResults } from '@/resultsSoFar/store';
@@ -23,6 +27,7 @@ import { ShortcutHint, useAriaKeyShortcuts } from '@/shortcuts/hints';
 import { JuryPointsReveal, useGeneralStore } from '@/state/generalStore';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { VOTE_INTRO_OPTIONS, VoteIntro } from '@/voteIntro/looks';
 
 // ---------------------------------------------------------------------------
 // Segmented control
@@ -198,15 +203,28 @@ export const PresentationOptions = ({
   const t = useTranslations('simulation');
   const checkboxId = useId();
   const { withJuryOptions, withGrouping } = usePresentationGroupingFlags();
-  const { juryPointsReveal, resultsSoFar, pauseAfterAnimatedPoints } =
-    useGeneralStore(
-      useShallow((state) => ({
-        juryPointsReveal: state.settings.juryPointsReveal,
-        resultsSoFar: state.settings.resultsSoFar,
-        pauseAfterAnimatedPoints:
-          state.presentationSettings.pauseAfterAnimatedPoints,
-      })),
-    );
+  // Also before a stage that's televote only, unlike the jury's options.
+  const hasScreen = useBoardScreensStore((state) => state.hasScreen);
+  const isFresh = useScoreboardStore((state) =>
+    canPlayByHand(state.getCurrentStage(), state),
+  );
+  const withParade = withGrouping || (hasScreen && isFresh);
+  const {
+    juryPointsReveal,
+    resultsSoFar,
+    flagParade,
+    voteIntro,
+    pauseAfterAnimatedPoints,
+  } = useGeneralStore(
+    useShallow((state) => ({
+      juryPointsReveal: state.settings.juryPointsReveal,
+      resultsSoFar: state.settings.resultsSoFar,
+      flagParade: state.settings.flagParade,
+      voteIntro: state.settings.voteIntro,
+      pauseAfterAnimatedPoints:
+        state.presentationSettings.pauseAfterAnimatedPoints,
+    })),
+  );
   // Random's whole vote follows it too, so it's one of Settings' own.
   const setSettings = useGeneralStore((state) => state.setSettings);
   const setPresentationSettings = useGeneralStore(
@@ -257,6 +275,44 @@ export const PresentationOptions = ({
               setSettings({ resultsSoFar: value as ResultsSoFar })
             }
             ariaLabel={t('resultsSoFar.title')}
+            className="w-full"
+            withIndicator={false}
+          />
+        </div>
+      )}
+      {withParade && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12.5px] font-bold text-white/75">
+            {t('flagParade.title')}
+          </span>
+          <CustomSelect
+            options={FLAG_PARADE_OPTIONS.map((value) => ({
+              value,
+              label: t(`flagParade.options.${value}`),
+            }))}
+            value={flagParade}
+            onChange={(value) =>
+              setSettings({ flagParade: value as FlagParade })
+            }
+            ariaLabel={t('flagParade.title')}
+            className="w-full"
+            withIndicator={false}
+          />
+        </div>
+      )}
+      {withGrouping && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12.5px] font-bold text-white/75">
+            {t('voteIntro.title')}
+          </span>
+          <CustomSelect
+            options={VOTE_INTRO_OPTIONS.map((value) => ({
+              value,
+              label: t(`voteIntro.options.${value}`),
+            }))}
+            value={voteIntro}
+            onChange={(value) => setSettings({ voteIntro: value as VoteIntro })}
+            ariaLabel={t('voteIntro.title')}
             className="w-full"
             withIndicator={false}
           />
@@ -385,6 +441,32 @@ export const ContinueToTelevoteButton = ({
       shortcut="continue"
     >
       {t('continueToTelevote')}
+    </Button>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// The flag parade (docs/flag-parade.md)
+
+/** In the points strip's place while everyone comes by. */
+export const SkipParadeButton = ({
+  size = 'lg',
+  className = '',
+}: {
+  size?: 'md' | 'lg';
+  className?: string;
+}) => {
+  const t = useTranslations('simulation.flagParade');
+
+  return (
+    <Button
+      variant="surface"
+      size={size}
+      className={`w-full justify-center ${className}`}
+      onClick={skipFlagParade}
+      shortcut="continue"
+    >
+      {t('skip')}
     </Button>
   );
 };

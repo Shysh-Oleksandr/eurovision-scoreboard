@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/shallow';
 import { JurorMark } from '@/components/jurors/JurorMark';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { BaseCountry } from '@/models';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import { isJurorCode } from '@/state/jurors';
 import { getHostingCountryLogo } from '@/theme/hosting';
@@ -70,5 +71,12 @@ const StatsFlag = ({ country, settings, size = 'md' }: StatsFlagProps) => {
     />
   );
 };
+
+/**
+ * An entry's flag in its row, left out where every entry has the same one
+ * (docs/shared-flag.md). Voters, even in the same table, use `StatsFlag`.
+ */
+export const EntryFlag = (props: StatsFlagProps) =>
+  useSharedFlag() ? null : <StatsFlag {...props} />;
 
 export default StatsFlag;

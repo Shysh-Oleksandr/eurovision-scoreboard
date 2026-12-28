@@ -4,6 +4,7 @@ import { Country, VotingCountry } from '../../../models';
 
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import {
   getHostingCountryLogo,
@@ -48,6 +49,8 @@ const CountryStatsRow: React.FC<CountryStatsRowProps> = ({
         shouldUse2026WhiteHeartFlags,
       );
 
+  const sharedFlag = useSharedFlag();
+
   return (
     <tr
       className={`border-b border-solid border-primary-900 ${
@@ -59,19 +62,21 @@ const CountryStatsRow: React.FC<CountryStatsRowProps> = ({
           <span className="text-lg font-bold w-6 text-center">
             {country.rank}
           </span>
-          <img
-            loading="lazy"
-            src={logo}
-            alt={country.name}
-            className={`${
-              isExisting ? 'w-8 h-8' : 'w-8 h-6 object-cover rounded-sm'
-            }`}
-            width={32}
-            height={32}
-            onError={(e) => {
-              e.currentTarget.src = getFlagPath('ww');
-            }}
-          />
+          {!sharedFlag && (
+            <img
+              loading="lazy"
+              src={logo}
+              alt={country.name}
+              className={`${
+                isExisting ? 'w-8 h-8' : 'w-8 h-6 object-cover rounded-sm'
+              }`}
+              width={32}
+              height={32}
+              onError={(e) => {
+                e.currentTarget.src = getFlagPath('ww');
+              }}
+            />
+          )}
           <span className="font-medium truncate flex-1 leading-normal">
             {country.name}
           </span>

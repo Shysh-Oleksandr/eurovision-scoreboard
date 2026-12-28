@@ -7,6 +7,7 @@ import { useBorderOpacity } from './useBorderOpacity';
 
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import {
   getHostingCountryLogo,
@@ -35,6 +36,7 @@ const SplitStats: React.FC<SplitStatsProps> = ({
   enableHover = true,
   aggregateTotalsOnly = false,
 }) => {
+  const sharedFlag = useSharedFlag();
   const t = useTranslations('simulation.finalStats');
   const shouldShowHeartFlagIcon = useGeneralStore(
     (state) => state.settings.shouldShowHeartFlagIcon,
@@ -220,6 +222,8 @@ const SplitStats: React.FC<SplitStatsProps> = ({
                 <td className={tableStyles.countryCell}>
                   <div className={tableStyles.countryContent}>
                     {(() => {
+                      if (sharedFlag) return null;
+
                       const { logo, isExisting } = enableHover
                         ? getHostingCountryLogo(
                             totalCountry,
@@ -267,6 +271,8 @@ const SplitStats: React.FC<SplitStatsProps> = ({
                     <td className={tableStyles.countryCell}>
                       <div className={tableStyles.countryContent}>
                         {(() => {
+                          if (sharedFlag) return null;
+
                           const { logo, isExisting } = enableHover
                             ? getHostingCountryLogo(
                                 juryCountry,
@@ -316,6 +322,8 @@ const SplitStats: React.FC<SplitStatsProps> = ({
                     <td className={tableStyles.countryCell}>
                       <div className={tableStyles.countryContent}>
                         {(() => {
+                          if (sharedFlag) return null;
+
                           const { logo, isExisting } = enableHover
                             ? getHostingCountryLogo(
                                 televoteCountry,

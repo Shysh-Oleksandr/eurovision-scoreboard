@@ -77,6 +77,9 @@ const Popover = ({
       position: 'fixed',
       top: Math.max(top, MARGIN),
       left,
+      // A phone on its side can be shorter than the presentation's options.
+      maxHeight: window.innerHeight - MARGIN * 2,
+      overflowY: 'auto',
       zIndex: 10000,
       visibility: 'visible',
     });

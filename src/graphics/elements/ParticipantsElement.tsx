@@ -28,14 +28,16 @@ const CONTENT_LINE_RH = 30;
  * height is the largest at which every line fits the element's space; the
  * names are measured in the row font.
  */
+const NO_ONE: never[] = [];
+
 const ParticipantsElement: React.FC<{ el: ParticipantsElementModel }> = ({
   el,
 }) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const probeRef = useRef<HTMLDivElement | null>(null);
-  const { participants = [] } = useDesignData();
+  const { participants = NO_ONE } = useDesignData();
   const { area, measured } = useFitArea(rootRef, el.h !== undefined);
-  const look = useRowLook();
+  const look = useRowLook(participants);
   const geometry = useMemo(
     () => rowGeometry(el.flagStyle, look),
     [el.flagStyle, look],

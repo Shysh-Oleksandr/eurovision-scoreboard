@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { describe, expect, it } from 'vitest';
 
-import { getListEntrance, slantedClip } from './entrances';
+import { getExit, getListEntrance, slantedClip } from './entrances';
 import { fitLowerPointsList } from './fit';
 import { buildLowerPointsList } from './rows';
 import { presentationTimings, RANDOM_TIMINGS } from './timings';
@@ -185,6 +185,31 @@ describe('timings', () => {
     expect(getListEntrance('heartsGrid')).toBe(wipe);
     expect(getListEntrance(undefined)).toBe(wipe);
     expect(slantedClip(0.5)).toContain('calc(50% + 14px)');
+  });
+
+  it('takes the rows out again backwards, and quicker', () => {
+    const exit = getExit(wipe);
+    const rows = Array.from({ length: 5 }, () => document.createElement('div'));
+    const before = gsap.globalTimeline.getChildren(false).length;
+    const playing = exit.play(rows, 1);
+    const timeline = gsap.globalTimeline.getChildren(false)[
+      before
+    ] as gsap.core.Timeline;
+
+    expect(timeline.duration() * 1000).toBeCloseTo(exit.durationMs(5, 1));
+    expect(exit.durationMs(1, 1)).toBeLessThan(wipe.durationMs(1, 1) / 2);
+    expect(exit.durationMs(25, 1)).toBeLessThan(1000);
+
+    // The first row, the last to come in, is the first to go.
+    timeline.time(0.43);
+    expect(rows[0].style.clipPath).toBe(slantedClip(-0.12));
+    expect(rows[4].style.clipPath).not.toBe(slantedClip(-0.12));
+    timeline.progress(1);
+    rows.forEach((row) => expect(row.style.clipPath).toBe(slantedClip(-0.12)));
+    playing.cancel();
+    expect(rows[0].style.clipPath).toBe('');
+    // An entrance without its own way out goes like the wipe.
+    expect(getExit({ ...wipe, exit: undefined })).toBe(exit);
   });
 
   it('hides the rows at once and leaves them wide open, from the last', () => {

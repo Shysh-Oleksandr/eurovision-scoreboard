@@ -71,7 +71,7 @@ const OddsRankList: React.FC<OddsRankListProps> = ({
 }) => {
   const t = useTranslations('settings.odds');
   const locale = useLocale();
-  const look = useBoardRowLook();
+  const look = useBoardRowLook(countries);
   const keysHintId = useId();
 
   const signature = oddsSignature(countries, countryOdds, channel);

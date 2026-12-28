@@ -130,6 +130,14 @@ export const measureAnchors = (ancestor: HTMLElement): AnchorRects => {
     if (rect) rects[anchor] = rect;
   });
 
+  // A row without a flag: what starts at the flag's edge starts at the row's
+  // (a flag of no width). Copies of the flag itself have nothing to copy.
+  const { row } = rects;
+
+  if (!rects.flag && row) {
+    rects.flag = { x: row.x, y: row.y, w: 0, h: row.h };
+  }
+
   return rects;
 };
 
@@ -278,14 +286,19 @@ export const resizeType = (
 
 /**
  * The text a part shows: its text without screen-reader-only copies (a
- * row showing a short code keeps the full name in an `sr-only` span).
+ * row showing a short code keeps the full name in an `sr-only` span), and
+ * without the song beside a name (docs/shared-flag.md).
  */
 export const shownTextOf = (el: Element): string => {
   const parts: string[] = [];
   const walk = (node: Node) => {
     if (node.nodeType === Node.TEXT_NODE) {
       parts.push(node.textContent ?? '');
-    } else if (node instanceof Element && !node.classList.contains('sr-only')) {
+    } else if (
+      node instanceof Element &&
+      !node.classList.contains('sr-only') &&
+      !node.hasAttribute('data-entry-song')
+    ) {
       node.childNodes.forEach(walk);
     }
   };

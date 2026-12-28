@@ -34,9 +34,9 @@ mode's options: `.impeccable/mocks/sim-pick-qualifiers.html` (option A built,
 `Simulation.tsx` renders `SimulationColumnLayout` for every kind of vote.
 Semi-finals in Pick qualifiers mode render it with `mode="qualifiers"` (§7),
 the jury scale countdown with `mode="scale"` (§9). The winner modal,
-confetti and qualification modal are shared, except that the qualification
-modal stays off while picking qualifiers in the column layout (the column
-shows the qualifiers).
+confetti are shared. The qualification modal is the classic layout's alone:
+here the qualifiers take the board's place (docs/qualifiers-screen.md), and
+while picking them the column shows them.
 
 When the classic layout goes, delete the classic branch, the setting (and
 its sync key and translations), the `?simLayout` switch, `ControlsPanel`,
@@ -76,7 +76,12 @@ SimulationColumnLayout          usePresentationLoop(), the Share shortcut
   `useShownVoter()`, which keeps the jury that gave the 12 up while any
   country's `showDouzePointsAnimation` is set (jury → jury, forwards only,
   capped at `MAX_HOLD_MS`), and while the results so far after its vote are
-  on their way or up (docs/results-so-far.md). Display only: controls, hints, shortcuts and the
+  on their way or up (docs/results-so-far.md), and in a presentation until the
+  next one's intro starts (docs/vote-intro.md), and while a new leader is
+  about to show. That popup then has the voter's place for a while
+  (`VotePopup`, docs/vote-popups.md). Before the first vote the flag parade
+  shows its entries there (`useVoterInfo`'s phase `parade`,
+  docs/flag-parade.md). Display only: controls, hints, shortcuts and the
   progress line use the real voter, and the next award clears the 12, so a
   click during the hold ends it.
 - **Random actions** come from `useRandomActions(voter)`: jury → next value,
@@ -336,9 +341,16 @@ each other never let the frame end, and React stops at 50 nested updates
 (error #185, the error page). One such crash came from an iPhone with a
 393 × 267 window on 2026-11-15, cause unknown. `fitLoopGuard.ts` caps the
 passes at 16 per animation frame (a normal fit needs at most six): past that,
-the fit settles on the last finished layout under the current key, and the
-page posts `Board fit loop stopped (phone)` to `/errors` once, with the key,
-the fit state, the board's top and the visual viewport.
+the fit settles (`settleAfterStop`) on the last finished layout if it was for
+the same stage and rows, else on the step it was trying at the natural row
+size, and runs again 400 ms later, up to twice for the same line-up and space
+(the key's last part counts the retries). Since seasons shipped (2026-12-25)
+it fires at nearly every stage switch of a multi-heat national final, and the
+old fallback gave the new stage the previous one's row sizes: a Second Chance
+of ten drawn with a heat of six's row height (ticket 13). The page posts
+`Board fit loop stopped (phone)` to `/errors` once, with the key, the fit
+state, the board's top, the visual viewport and the last 20 passes
+(`passes`: phase, step and key, newest last), which show what cycles.
 
 Overflow is measured from the name's text range, not `scrollWidth` (which
 rounds, and a 0.3px overflow already draws an ellipsis): `measureName` in
@@ -379,7 +391,10 @@ rise. A 1.5s fallback shows the board if it never settles.
 **The list of lower points** takes the board's place while it's up
 (`LowerPointsList`, a sibling of the scaled board inside the host; the board
 stays mounted at opacity 0, so nothing is fitted again):
-docs/lower-points-list.md. The results so far do the same (`ResultsScreen`,
+docs/lower-points-list.md. The intro before each vote (`VoteIntro`,
+docs/vote-intro.md) fades and masks the board by hand and draws on a layer
+behind the whole simulation; so does the flag parade (`FlagParade`,
+docs/flag-parade.md), whose taller sheet doesn't have the board fitted again. The results so far do the same as the list (`ResultsScreen`,
 docs/results-so-far.md); after the last jury they stop the show: `useVoterInfo`
 returns `atStop`, and "Continue to televote" replaces the voting controls in
 the column, the sheet and the stripe.
@@ -455,13 +470,12 @@ column sizing, sheet, stripe, minimal view, presenting) and swaps the parts:
   118px strip are two rows of 5. Lines with fewer (bigger) flags come first,
   and no line holds more than twice the flags of another. The tiles are
   positioned absolutely, so a re-plan on resize doesn't remount them. The
-  grid is part of the column, so the "Show qualifiers popup" setting
-  (`showQualificationModal`) doesn't touch it; that setting still governs
-  the popup (`QualificationResultsModal`) in the classic layout and after a
-  semi-final with points. The popup names the target stages the same way:
-  a "Qualified for the {stage}" title over each target stage's qualifiers
-  (grouped by rank) when target stages show and they aren't all going to
-  the Grand Final, no label on the rows.
+  grid is part of the column, so the "Show qualifiers after each stage"
+  setting (`showQualificationModal`) doesn't touch it; that setting governs
+  the qualifiers screen after a stage with points
+  (docs/qualifiers-screen.md) and the classic layout's popup
+  (`QualificationResultsModal`), which has a "Qualified for the {stage}"
+  title over each target stage's qualifiers.
 - **Column** (`QualifiersColumn`): window, the hint (until the first row is
   tapped), "Qualified for the Grand Final" as numbered places in two columns
   filled top to bottom (`QualifiedList`, compact theme rows, dashed outlines
@@ -470,6 +484,10 @@ column sizing, sheet, stripe, minimal view, presenting) and swaps the parts:
   ("Next qualifier" or "One of these 3", "All 6 left"), Present pinned at the
   bottom. Over: the window's grid, the full list, Stats and Share side by
   side, Continue.
+- **Every entry has the same flag** (a national final, `docs/shared-flag.md`):
+  the window and the split screen's tiles are name cards, the places are
+  numbers, and once it's over there's no window: the list takes one column
+  with songs (`useListFit`).
 - **The places as flags** (`PlaceChips`): one row while every circle can be
   22px or more, otherwise more rows (a contest with 20-odd places); an empty
   place's number is 46% of its circle (`cqi`, the circle is a size

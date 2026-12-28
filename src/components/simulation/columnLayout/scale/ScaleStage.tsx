@@ -8,6 +8,7 @@ import { DESKTOP_LIMITS, PHONE_LIMITS, planScale } from './scaleFit';
 import { useScaleReveal } from './ScaleRevealContext';
 import { useScaleColours } from './useScaleColours';
 
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
@@ -140,6 +141,7 @@ const ScaleBoard = ({
   const colours = useScaleColours();
 
   const count = columns.length;
+  const hasFoot = !useSharedFlag();
   const fit = useMemo(() => {
     const limits = isDesktop ? DESKTOP_LIMITS : PHONE_LIMITS;
 
@@ -147,8 +149,9 @@ const ScaleBoard = ({
       ...limits,
       maxWidth: limits.maxWidth * chromeZoom,
       maxFont: limits.maxFont * chromeZoom,
+      hasFoot,
     });
-  }, [width, height, count, scaleTop, isDesktop, chromeZoom]);
+  }, [width, height, count, scaleTop, isDesktop, chromeZoom, hasFoot]);
 
   const isDouze = latest?.kind === 'voter';
   const awardKey = isDouze ? `voter-${latest.position}` : `${latest?.points}`;
@@ -159,6 +162,7 @@ const ScaleBoard = ({
       key={stageKey}
       className="dp-scale"
       data-rounded={roundedCountryContainer ? '' : undefined}
+      data-no-foot={hasFoot ? undefined : ''}
       // Two short lines beat one cut off, once a bar is wide enough for them.
       data-wrap={fit.barWidth >= fit.nameFont * 2.5 ? '' : undefined}
       style={

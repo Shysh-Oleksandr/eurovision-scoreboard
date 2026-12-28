@@ -6,11 +6,14 @@ import CrossfadeFlag from './CrossfadeFlag';
 import { useRoundProgress } from './useRoundProgress';
 import { useShownVoter } from './useShownVoter';
 import { VoterInfo } from './useVoterInfo';
+import VotePopupLayer, { useShownVotePopup } from './VotePopup';
 import WaitingFlagsMosaic from './WaitingFlagsMosaic';
 
 import { VoterMark } from '@/components/jurors/JurorMark';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { VotingCountry } from '@/models';
+import NameCard from '@/sharedFlag/NameCard';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 
 /** At most this many marks in the jury's window ("All at once"). */
 const JURY_MARKS = 5;
@@ -71,7 +74,8 @@ interface WindowFrameProps {
   country?: VotingCountry;
   /** Replaces the flag (the televote reveal shows the countries waiting). */
   feature?: React.ReactNode;
-  title: React.ReactNode;
+  /** Left out when the picture says it (an entry's name card). */
+  title?: React.ReactNode;
   /** A sentence ("Semi-Final 1 is over"), not a name: no capitals. */
   sentenceTitle?: boolean;
   caption?: React.ReactNode;
@@ -79,6 +83,8 @@ interface WindowFrameProps {
   detail?: React.ReactNode;
   /** 0-1; omitted hides the line. */
   progress?: number;
+  /** Over the picture and its caption, not the line (the popups). */
+  overlay?: React.ReactNode;
   className?: string;
   /** Sizes the picture (default: whatever height the frame leaves it). */
   windowClassName?: string;
@@ -97,23 +103,26 @@ export const WindowFrame = ({
   caption,
   detail,
   progress,
+  overlay,
   className = '',
   windowClassName = 'flex-1 min-h-[150px]',
 }: WindowFrameProps) => (
-  <div className={`flex flex-col ${className}`}>
+  <div className={`relative flex flex-col ${className}`}>
     <div
       className={`dp-sim-window relative overflow-hidden ${windowClassName}`}
     >
       {feature ?? <CrossfadeFlag country={country} />}
     </div>
     <div className="dp-sim-caption flex shrink-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 pt-[11px] pb-3">
-      <span
-        className={`min-w-0 font-extrabold leading-tight tracking-[-0.01em] text-white [overflow-wrap:anywhere] ${
-          sentenceTitle ? 'text-[17px]' : 'text-[19px] uppercase'
-        }`}
-      >
-        {title}
-      </span>
+      {title && (
+        <span
+          className={`min-w-0 font-extrabold leading-tight tracking-[-0.01em] text-white [overflow-wrap:anywhere] ${
+            sentenceTitle ? 'text-[17px]' : 'text-[19px] uppercase'
+          }`}
+        >
+          {title}
+        </span>
+      )}
       {caption && (
         <span className="text-[14px] font-semibold leading-tight text-white/75">
           {caption}
@@ -132,6 +141,16 @@ export const WindowFrame = ({
         <i style={{ width: `${Math.round(progress * 100)}%` }} />
       </div>
     )}
+    {overlay && (
+      // Not one of the column's heights (`useColumnFit`).
+      <div
+        data-col-overlay=""
+        className="pointer-events-none absolute inset-x-0 top-0"
+        style={{ bottom: progress === undefined ? 0 : 3 }}
+      >
+        {overlay}
+      </div>
+    )}
   </div>
 );
 
@@ -142,9 +161,17 @@ interface VoterWindowProps {
 }
 
 export const useOrdinalCaption = (
-  voter: Pick<VoterInfo, 'index' | 'total' | 'voterKind'>,
+  voter: Pick<VoterInfo, 'index' | 'total' | 'voterKind' | 'isLeader'> &
+    Partial<Pick<VoterInfo, 'phase'>>,
 ) => {
   const t = useTranslations('simulation');
+
+  // Every jury has voted: the window shows who's ahead.
+  if (voter.isLeader) return t('resultsSoFar.inTheLead');
+  // Entries, not voters: only how far it is.
+  if (voter.phase === 'parade') {
+    return t('flagParade.count', { index: voter.index, total: voter.total });
+  }
 
   const key =
     voter.voterKind === 'jurors'
@@ -160,6 +187,10 @@ export const useOrdinalCaption = (
   });
 };
 
+/** Whether `country` is one of the stage's entries, not who votes. */
+export const showsEntry = (voter: VoterInfo) =>
+  voter.phase === 'televote' || !!voter.isLeader;
+
 const VoterWindow = ({
   voter,
   className,
@@ -171,6 +202,8 @@ const VoterWindow = ({
   const shown = useShownVoter(voter);
   const ordinal = useOrdinalCaption(shown);
   const jury = useJuryTogetherLine(voter);
+  const popup = useShownVotePopup(voter, shown);
+  const sharedFlag = useSharedFlag();
 
   // Lowest to highest: no voter to show, so the window shows who the value
   // could go to, the countries still waiting; the caption names the value.
@@ -203,6 +236,30 @@ const VoterWindow = ({
     );
   }
 
+  // An entry rather than a voter (the televote goes through them, the leader
+  // at the stop), where every entry has the same flag.
+  if (sharedFlag && shown.country && showsEntry(shown)) {
+    return (
+      <WindowFrame
+        className={className}
+        windowClassName={windowClassName}
+        feature={
+          <CrossfadeFlag
+            country={shown.country}
+            renderCard={(entry) => (
+              <NameCard
+                name={entry.name}
+                song={sharedFlag.songOf(entry.code)?.song}
+              />
+            )}
+          />
+        }
+        caption={ordinal}
+        progress={progress}
+      />
+    );
+  }
+
   return (
     <WindowFrame
       className={className}
@@ -211,6 +268,7 @@ const VoterWindow = ({
       title={shown.country?.name ?? ''}
       caption={ordinal}
       progress={progress}
+      overlay={<VotePopupLayer shown={popup} place="window" />}
     />
   );
 };

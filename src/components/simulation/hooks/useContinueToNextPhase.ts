@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { dropDueQualifiers } from '@/qualifiersScreen/store';
 import { useCountriesStore } from '@/state/countriesStore';
 import { StageVotes } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -39,6 +40,7 @@ export const useContinueToNextPhase = () => {
   }, [eventStages, getCurrentStage]);
 
   const handleContinue = () => {
+    dropDueQualifiers();
     setCurrentSetupStageType('next');
 
     if (nextSetupStage && !nextSetupStage.isPreparedForNextStage) {

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ANIMATION_DURATION } from '@/data/data';
 import { type DouzeOptions, douzeDurationScale } from '@/douze/options';
 import { doesDouzeStartBeforeMove, getDouzeSpec } from '@/douze/registry';
+import { noteCrumb } from '@/native/crashWatch/crumbs';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
@@ -76,6 +77,18 @@ const useDouzePointsAnimation = (
   );
   const { boardAnimationMode, douzePointsAnimationMode, douzeOptions } =
     useThemeSpecifics();
+
+  // The apps' crash reports: a 12 starting, with what draws it (ticket 11).
+  // Not in the theme editor's preview (it passes its own options).
+  useEffect(() => {
+    if (runId > 0 && douzeOptionsOverride === undefined) {
+      noteCrumb(
+        `douze:start ${douzePointsAnimationMode} ${boardAnimationMode}`,
+      );
+    }
+    // Once per 12: the run id alone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runId]);
   const options =
     douzeOptionsOverride !== undefined ? douzeOptionsOverride : douzeOptions;
   // The overlay stays up as long as the animation runs ("Customize

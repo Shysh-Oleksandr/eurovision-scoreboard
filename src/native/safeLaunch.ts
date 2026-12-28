@@ -8,6 +8,9 @@
  * theme's douze overlay), and the crash watch notes it (`safe:` crumbs), so
  * the next reports tell whether those parts or the rows themselves kill it.
  *
+ * A second crash on a flip board within 30 minutes, at any point of the show,
+ * makes the next launch lite too, without asking (`repeat`).
+ *
  * Decided once, when this module loads: before the crash watch starts this
  * launch's record and before the board can mount.
  */
@@ -15,9 +18,13 @@
 import { create } from 'zustand';
 
 import {
+  diedOnFlipBoard,
+  nextFlipBoardCrashes,
   PAGE_SESSION_KEY,
+  readFlipBoardCrashes,
   readSessionRecord,
   stageEntryCrash,
+  writeFlipBoardCrashes,
   type StageEntryCrash,
 } from './crashWatch/core';
 import { IS_NATIVE_APP } from './platform';
@@ -30,28 +37,46 @@ import { setActiveThemeSpecificsOverride } from '@/theme/themeSpecifics';
  */
 export type SafeLaunchMode = 'off' | 'held' | 'lite';
 
+/**
+ * Why this launch is safe: a crash as a stage's board started, a relaunch
+ * dying too (`stageEntryCrash`: the board waits for a go-ahead), or a second
+ * crash on a flip board within 30 minutes (`repeat`: lite at once, without
+ * asking).
+ */
+export type SafeLaunchReason = StageEntryCrash | 'repeat';
+
 type SafeLaunchState = {
   mode: SafeLaunchMode;
-  /** Why this launch is safe (`stageEntryCrash`), null when it isn't. */
-  reason: StageEntryCrash | null;
+  /** Why this launch is safe, null when it isn't. */
+  reason: SafeLaunchReason | null;
   /** Mounts the board (lite). */
   continueShow: () => void;
 };
 
-function decide(): StageEntryCrash | null {
+function decide(): SafeLaunchReason | null {
   if (!IS_NATIVE_APP || typeof window === 'undefined') return null;
 
   try {
-    const previous = readSessionRecord(window.localStorage);
+    const storage = window.localStorage;
+    const previous = readSessionRecord(storage);
     const sameWebView =
       !!previous &&
       window.sessionStorage.getItem(PAGE_SESSION_KEY) ===
         String(previous.startedAt);
+    const bundle = process.env.NEXT_PUBLIC_LIVE_UPDATE_VERSION || 'built-in';
+    const onFlipBoard = diedOnFlipBoard(previous, sameWebView, bundle);
+    const crashes = nextFlipBoardCrashes(
+      readFlipBoardCrashes(storage),
+      onFlipBoard && previous
+        ? { startedAt: previous.startedAt, at: previous.updatedAt }
+        : null,
+    );
 
-    return stageEntryCrash(
-      previous,
-      sameWebView,
-      process.env.NEXT_PUBLIC_LIVE_UPDATE_VERSION || 'built-in',
+    if (onFlipBoard) writeFlipBoardCrashes(storage, crashes);
+
+    return (
+      stageEntryCrash(previous, sameWebView, bundle) ??
+      (onFlipBoard && crashes.length >= 2 ? 'repeat' : null)
     );
   } catch {
     return null;
@@ -67,8 +92,14 @@ if (reason) {
   });
 }
 
+const initialMode = (): SafeLaunchMode => {
+  if (!reason) return 'off';
+
+  return reason === 'repeat' ? 'lite' : 'held';
+};
+
 export const useSafeLaunchStore = create<SafeLaunchState>()((set) => ({
-  mode: reason ? 'held' : 'off',
+  mode: initialMode(),
   reason,
   continueShow: () =>
     set((state) => (state.mode === 'held' ? { mode: 'lite' } : state)),

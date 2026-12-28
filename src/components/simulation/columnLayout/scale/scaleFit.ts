@@ -7,6 +7,8 @@ export interface ScaleFitLimits {
   /** Widest bar; room past it goes to the gaps, then stays empty. */
   maxWidth: number;
   maxFont: number;
+  /** False: bars without a flag at the foot (docs/shared-flag.md). */
+  hasFoot?: boolean;
 }
 
 export const PHONE_LIMITS: ScaleFitLimits = {
@@ -99,7 +101,10 @@ export const planScale = (
   const totalFont = Math.min(nameFont + 1, (barWidth - 1) / (digits * 0.64));
   // What a bar has left at its top once its name took all it may (64% of the
   // climb, `.dp-scale-name`): the points given, then the juries' flags.
-  const foot = Math.min(barWidth * 0.8, plan.rowHeight * 0.17) + 2;
+  const foot =
+    limits.hasFoot === false
+      ? 0
+      : Math.min(barWidth * 0.8, plan.rowHeight * 0.17) + 2;
   const track = plan.rowHeight - 6 - totalFont * 1.66;
   const top = (track - foot) * 0.36 - nameFont * 0.7;
   const flagsRoom = top - barWidth * 0.2 - totalFont * 1.6;

@@ -86,7 +86,6 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
   const tStage = useTranslations('setup.eventStageModal');
   const tSongs = useTranslations('setup.entrySongs');
   const tWithdraw = useTranslations('withdraw');
-  const look = useBoardRowLook();
   const songOf = useEntrySongs();
   const {
     orderedCodes,
@@ -101,6 +100,7 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
     handleRemoveHalves,
     handleMoveToOtherHalf,
   } = ro;
+  const look = useBoardRowLook(orderedCountries);
   const real = useRealRunningOrder(stageId);
 
   const [last, setLast] = useState<LastAction | null>(null);

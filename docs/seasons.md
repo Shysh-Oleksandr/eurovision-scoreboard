@@ -196,7 +196,9 @@ account's custom entries (which would bury that library and cost a
   (`buildContestSnapshotFromStores`).
 - The artist is the board row's name, the song the contest song
   (`contestSongs[code].song`). The flag is the country's (the default), a
-  preset or an image link: no uploads (`FlagPicker` `tabs`).
+  preset or an image link: no uploads (`FlagPicker` `tabs`). While every
+  entry has the country's flag, the scoreboard shows the song in its place
+  (docs/shared-flag.md); the editor says so under the row's preview.
 - `addContestEntry` / `updateContestEntry` / `removeContestEntry` change the
   open contest only; an edit redraws the running show's copies (stages,
   winner, undo history) like entry overrides do. `saveContestEntryToAccount`

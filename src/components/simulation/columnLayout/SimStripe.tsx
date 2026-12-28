@@ -9,6 +9,7 @@ import {
   JuryTogetherButton,
   PresentationOptions,
   RandomSplitButton,
+  SkipParadeButton,
 } from './controls';
 import Popover from './Popover';
 import {
@@ -114,6 +115,8 @@ const SimStripe = ({
   // Every jury has voted (docs/results-so-far.md): the same, before the
   // televote.
   const waitsForTelevote = voter.atStop && !isPresenting;
+  // Nobody votes yet (docs/flag-parade.md): one button in the strip's place.
+  const isParade = voter.phase === 'parade';
   let progress = voteProgress;
 
   if (isQualifiers) progress = showProgress ? q.progress : undefined;
@@ -203,7 +206,9 @@ const SimStripe = ({
     // when a presentation starts: what steps out leaves its place empty.
     // Pick qualifiers: the latest qualifier | the places as flags | the same.
     // All at once (docs/jurors.md): the jury's one button in the strip's place.
-    let middle: React.ReactNode = voter.atStop ? (
+    let middle: React.ReactNode = isParade ? (
+      <SkipParadeButton size="md" className={CONTROL} />
+    ) : voter.atStop ? (
       // The button is with the actions; while presenting it's here.
       isPresenting && (
         <ContinueToTelevoteButton
@@ -258,6 +263,7 @@ const SimStripe = ({
           {!isPresenting &&
             !showsFinish &&
             !waitsForTelevote &&
+            !isParade &&
             (isQualifiers ? (
               <QualifierRandomSplitButton q={q} />
             ) : isScale ? (
@@ -326,7 +332,9 @@ const SimStripe = ({
   } else {
     // Phones: the voter line with Present / Pause and leave, the round's
     // control under it (the jury strip stays while presenting).
-    let second: React.ReactNode = voter.atStop ? (
+    let second: React.ReactNode = isParade ? (
+      <SkipParadeButton />
+    ) : voter.atStop ? (
       <ContinueToTelevoteButton quiet={isPresenting} className="w-full" />
     ) : isJury ? (
       voter.together ? (

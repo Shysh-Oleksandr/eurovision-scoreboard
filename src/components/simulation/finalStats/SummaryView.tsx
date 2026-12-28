@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import StatsFlag, { useFlagSettings } from './StatsFlag';
+import { EntryFlag, useFlagSettings } from './StatsFlag';
 import { StageRankings } from './statsRankings';
 
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
@@ -78,7 +78,7 @@ const SummaryView = ({ rankings, getPoints }: SummaryViewProps) => {
                 <th scope="row" className="dp-stats-rowhead">
                   <span className="dp-stats-rowhead-in">
                     <span className="dp-stats-place">{index + 1}</span>
-                    <StatsFlag country={country} settings={flagSettings} />
+                    <EntryFlag country={country} settings={flagSettings} />
                     <span className="min-w-0 flex-1 flex flex-col gap-[5px]">
                       <span className="dp-stats-name">{country.name}</span>
                       {hasSplit && maxTotal > 0 && (

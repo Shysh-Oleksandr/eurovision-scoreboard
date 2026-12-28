@@ -52,6 +52,7 @@ import { useConfirmation } from '@/hooks/useConfirmation';
 import { useConfirmModalClose } from '@/hooks/useConfirmModalClose';
 import { BaseCountry, CountryAssignmentGroup } from '@/models';
 import { playHaptic } from '@/native/haptics';
+import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import { currentLineupSongs, useLineupSongs } from '@/state/editionSongs';
@@ -160,6 +161,11 @@ const EntrySongsModal: React.FC = () => {
   });
   const codes = useMemo(
     () => groups.flatMap((group) => group.countries.map((c) => c.code)),
+    [groups],
+  );
+  // Every entry has the same flag (docs/shared-flag.md).
+  const isShared = useMemo(
+    () => sharesOneFlag(groups.flatMap((group) => group.countries)),
     [groups],
   );
   const [initial] = useState<Draft>(() => {
@@ -609,10 +615,12 @@ const EntrySongsModal: React.FC = () => {
                           role="rowheader"
                           className="dp-songs-entry flex min-w-0 items-center gap-[11px]"
                         >
-                          <StatsFlag
-                            country={country}
-                            settings={flagSettings}
-                          />
+                          {!isShared && (
+                            <StatsFlag
+                              country={country}
+                              settings={flagSettings}
+                            />
+                          )}
                           <span className="flex min-w-0 flex-col">
                             <span className="truncate text-[14px] font-bold leading-[1.2]">
                               {country.name}

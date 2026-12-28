@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import StatsFlag, { useFlagSettings } from './StatsFlag';
+import StatsFlag, { EntryFlag, useFlagSettings } from './StatsFlag';
 import { TopPointsChannel, TopPointsData } from './topPointsData';
 
 import { getShortCodes } from '@/data/countries/shortCodes';
@@ -196,7 +196,7 @@ const TopPointsView = ({
                           onClick={() => onOpen(row.code)}
                         >
                           {country && (
-                            <StatsFlag
+                            <EntryFlag
                               country={country}
                               settings={flagSettings}
                             />

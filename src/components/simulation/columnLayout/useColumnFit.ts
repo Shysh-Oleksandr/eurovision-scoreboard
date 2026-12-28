@@ -33,7 +33,9 @@ const measureVotingNeed = (column: HTMLElement) => {
   // frame squeezed below its content reports less than they take.
   const underWindow = Array.from(frame.children).reduce(
     (sum, child) =>
-      child === win ? sum : sum + (child as HTMLElement).offsetHeight,
+      child === win || child.hasAttribute('data-col-overlay')
+        ? sum
+        : sum + (child as HTMLElement).offsetHeight,
     0,
   );
 

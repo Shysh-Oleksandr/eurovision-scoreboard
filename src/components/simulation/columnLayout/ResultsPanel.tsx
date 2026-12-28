@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   LayoutList,
+  ListChecks,
   Share2,
   Split,
   Layers,
@@ -24,6 +25,7 @@ import { usePhaseResults } from './usePhaseResults';
 import { WindowFrame } from './VoterWindow';
 import { WINDOW_CLASS } from './VotingColumn';
 
+import { useBoardScreensStore } from '@/boardScreens/store';
 import Button from '@/components/common/Button';
 import EntrySongText from '@/components/common/EntrySongText';
 import {
@@ -36,6 +38,12 @@ import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { openHistory } from '@/history/navigation';
 import { historyPath } from '@/history/route';
 import { useEntrySong } from '@/hooks/useEntrySongs';
+import {
+  canShowQualifiers,
+  closeQualifiersScreen,
+  openQualifiersScreen,
+  useQualifiersScreenStore,
+} from '@/qualifiersScreen/store';
 import { useShortcut } from '@/shortcuts/registry';
 import { useCountriesStore } from '@/state/countriesStore';
 import { openNextYear } from '@/state/nextYearStore';
@@ -113,8 +121,8 @@ const StageSelect = ({
 };
 
 /**
- * Once a stage is over: the winner's window (final) or "Semi-Final 1 is
- * over", Stats, Share, the stage select and non-qualifiers after the final,
+ * Once a stage is over: its winner's window ("wins Semi-Final 1", "wins
+ * Eurovision 2026"; "… is over" only when nobody got a point), Stats, Share, the stage select and non-qualifiers after the final,
  * and Continue, the only filled button.
  */
 const ResultsPanel = ({
@@ -165,6 +173,15 @@ const ResultsPanel = ({
     nextPhase,
     handleContinue,
   } = results;
+
+  // The qualifiers and the board, one button for both ways
+  // (docs/qualifiers-screen.md §3).
+  const hasBoardScreen = useBoardScreensStore((state) => state.hasScreen);
+  const canSeeQualifiers =
+    useScoreboardStore(canShowQualifiers) && hasBoardScreen;
+  const isQualifiersUp = useQualifiersScreenStore(
+    (state) => state.open !== null,
+  );
 
   // While the final reveal is still on screen, picking a stage or the
   // non-qualifiers also leaves it, so the board shows the change.
@@ -239,6 +256,33 @@ const ResultsPanel = ({
       shortcut="continue"
     >
       {t('backToScoreboard')}
+    </Button>
+  );
+
+  // A full-width button on phones would make the sheet taller, and the board
+  // over it would have to shrink: an icon there, as in the stripe.
+  const isQualifiersIcon = variant !== 'column';
+  const qualifiersLabel = isQualifiersUp
+    ? t('backToScoreboard')
+    : t('qualifiersScreen.button');
+  const qualifiersButton = canSeeQualifiers && (
+    <Button
+      variant="surface"
+      size={variant === 'stripe' ? 'md' : 'lg'}
+      className={isQualifiersIcon ? '' : 'w-full justify-center'}
+      title={isQualifiersIcon ? qualifiersLabel : undefined}
+      aria-label={isQualifiersIcon ? qualifiersLabel : undefined}
+      Icon={
+        isQualifiersUp ? (
+          <LayoutList className="size-[18px]" />
+        ) : (
+          <ListChecks className="size-[18px]" />
+        )
+      }
+      onClick={isQualifiersUp ? closeQualifiersScreen : openQualifiersScreen}
+      shortcut={isQualifiersUp ? 'random' : undefined}
+    >
+      {isQualifiersIcon ? undefined : qualifiersLabel}
     </Button>
   );
 
@@ -513,6 +557,7 @@ const ResultsPanel = ({
               {t('header.share')}
             </Button>
           </div>
+          {qualifiersButton}
           {stageSelect}
           {nqToggle}
           {(continueButton || nextYearButton || seasonButtons) && (
@@ -593,6 +638,7 @@ const ResultsPanel = ({
         {watchButton}
         {statsButton}
         {shareButton}
+        {qualifiersButton}
         {continueButton && <div className="shrink-0">{continueButton}</div>}
         {whatIfButton}
         {realResultsButton}
@@ -643,8 +689,10 @@ const ResultsPanel = ({
           {summary}
           {statsButton}
           {shareButton}
+          {qualifiersButton}
         </div>
       )}
+      {compact && qualifiersButton}
       {(stageSelect || nqToggle) && (
         <div className="grid grid-cols-2 gap-2 [&>*]:min-w-0">
           {stageSelect}

@@ -125,6 +125,8 @@ A failing lineup check means the lineup file is wrong, or the dataset is: compar
 - **The label.** The header's contest line says it in its own words and style: "Eurovision 2008, real votes" (`useRealShowLabel`, `SimHeaderTitle`), while the contest year is the show's. A what-if names what it changed instead (§7). The first version was a "Real results" pill after the name; the owner dropped it on 2026-11-30 as an AI tell (DESIGN.md: no chips next to a title).
 - **Votes can still be changed**, as in any replay: tap a row, or turn on hand-set votes. The label stays.
 
+The final opens with the flag parade in a presentation, as any final does (docs/flag-parade.md). A what-if's final doesn't by itself.
+
 ### When it ends
 
 The flag goes with:

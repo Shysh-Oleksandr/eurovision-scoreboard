@@ -1,12 +1,21 @@
 'use client';
 import { ArrowRight, ChartBar, ChevronDown, Dices, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import dynamic from 'next/dynamic';
 
 import { CountryQualificationItem } from '../qualification/CountryQualificationItem';
 
+import { getScrollParent } from './BoardStage';
+import CrossfadeFlag from './CrossfadeFlag';
 import { mosaicTiles, seamed, useFlagMosaic } from './flagMosaic';
 import Popover from './Popover';
 import { HostingLogo } from './SimHeader';
@@ -24,6 +33,8 @@ import { LOGO_LIMITS } from '@/contestLogo/model';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { BaseCountry } from '@/models';
 import { playHaptic } from '@/native/haptics';
+import NameCard from '@/sharedFlag/NameCard';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { ShortcutHint, useAriaKeyShortcuts } from '@/shortcuts/hints';
 import { useShortcut } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
@@ -93,6 +104,7 @@ export const SplitTiles = ({
 }) => {
   const t = useTranslations('simulation');
   const pickQualifier = useScoreboardStore((state) => state.pickQualifier);
+  const sharedFlag = useSharedFlag();
   const key = candidates.map((country) => country.code).join('|');
   const cuedRef = useRef<string | null>(null);
 
@@ -128,19 +140,29 @@ export const SplitTiles = ({
           className="dp-sim-tile dp-sim-tile-in group relative min-h-0 overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
           style={{ animationDelay: `${index * 90}ms` }}
         >
-          <img
-            src={flagSrc(country)}
-            onError={(e) => handleFlagError(e.currentTarget, country)}
-            alt=""
-            className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-          />
-          <span
-            className={`dp-sim-tile-name absolute inset-x-0 bottom-0 truncate font-extrabold uppercase tracking-[-0.01em] text-white ${
-              small ? 'px-2 py-1.5 text-[11.5px]' : 'px-3 py-2 text-[13px]'
-            }`}
-          >
-            {country.name}
-          </span>
+          {sharedFlag ? (
+            <NameCard
+              name={country.name}
+              song={sharedFlag.songOf(country.code)?.song}
+              className="group-hover:bg-[var(--p-800)]"
+            />
+          ) : (
+            <>
+              <img
+                src={flagSrc(country)}
+                onError={(e) => handleFlagError(e.currentTarget, country)}
+                alt=""
+                className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              <span
+                className={`dp-sim-tile-name absolute inset-x-0 bottom-0 truncate font-extrabold uppercase tracking-[-0.01em] text-white ${
+                  small ? 'px-2 py-1.5 text-[11.5px]' : 'px-3 py-2 text-[13px]'
+                }`}
+              >
+                {country.name}
+              </span>
+            </>
+          )}
         </button>
       ))}
     </div>
@@ -202,9 +224,13 @@ export const QualifiersFlagGrid = ({
 /**
  * Whether the window shows the qualifiers' flags: once the stage is over. Part
  * of the column, not a popup, so "Show qualifiers popup" doesn't hide it.
+ * Never a wall of the same flag (docs/shared-flag.md).
  */
-export const useShowsClosingGrid = (q: QualifiersState) =>
-  q.isOver && q.qualified.length > 0;
+export const useShowsClosingGrid = (q: QualifiersState) => {
+  const sharedFlag = useSharedFlag();
+
+  return q.isOver && q.qualified.length > 0 && !sharedFlag;
+};
 
 export const QualifierWindow = ({
   q,
@@ -223,6 +249,7 @@ export const QualifierWindow = ({
   const caption = useQualifiedCaption(q);
   const nextCaption = useQualifiedCaption(q, 'next');
   const showsGrid = useShowsClosingGrid(q);
+  const sharedFlag = useSharedFlag();
   const progress = showProgress && !q.isOver ? q.progress : undefined;
   const frame = { className, windowClassName, caption, progress };
 
@@ -255,6 +282,35 @@ export const QualifierWindow = ({
           />
         }
         title={t('chooseCountryToQualify')}
+      />
+    );
+  }
+
+  // Over, with one flag for everyone: the list says it all, so it gets the
+  // window's room.
+  if (sharedFlag && q.isOver && q.qualified.length > 0) {
+    return (
+      <div className="dp-sim-caption is-first shrink-0 px-4 pb-3 pt-[11px] text-[17px] font-extrabold leading-tight tracking-[-0.01em] text-white [overflow-wrap:anywhere]">
+        {t('view.stageOver', { stage: q.stage?.name ?? '' })}
+      </div>
+    );
+  }
+
+  if (q.latest && sharedFlag) {
+    return (
+      <WindowFrame
+        {...frame}
+        feature={
+          <CrossfadeFlag
+            country={q.latest}
+            renderCard={(entry) => (
+              <NameCard
+                name={entry.name}
+                song={sharedFlag.songOf(entry.code)?.song}
+              />
+            )}
+          />
+        }
       />
     );
   }
@@ -294,10 +350,12 @@ export const QualifierLine = ({
 }) => {
   const caption = useQualifiedCaption(q);
   const { latest } = q;
+  const sharedFlag = useSharedFlag();
+  const song = latest && sharedFlag?.songOf(latest.code)?.song;
 
   return (
     <div className="flex items-center gap-3">
-      {latest ? (
+      {latest && sharedFlag ? null : latest ? (
         <img
           src={flagSrc(latest)}
           onError={(e) => handleFlagError(e.currentTarget, latest)}
@@ -316,6 +374,11 @@ export const QualifierLine = ({
           }`}
         >
           {latest ? latest.name : q.stage?.name}
+          {song && (
+            <span className="ml-1.5 text-[14px] font-semibold normal-case text-white/80">
+              {song}
+            </span>
+          )}
         </p>
         <p className="truncate text-[12.5px] font-semibold text-white/75">
           {caption}
@@ -347,55 +410,132 @@ export const PlaceChips = ({
   q: QualifiersState;
   className?: string;
   size?: number;
-}) => (
-  <div
-    aria-hidden="true"
-    className={`grid ${className}`}
-    style={{
-      // As many MIN_CHIP tracks per row as fit (auto-fit counts with the
-      // minimum, then drops the empty ones), sharing the row; each circle
-      // stays at most `size` wide, centred in its track.
-      gridTemplateColumns: `repeat(auto-fit, minmax(${MIN_CHIP}px, 1fr))`,
-      gap: '4px 6px',
-    }}
-  >
-    {Array.from({ length: q.total }, (_, index) => {
-      const country = q.qualified[index];
+}) => {
+  const sharedFlag = useSharedFlag();
 
-      return country ? (
-        <img
-          key={country.code}
-          src={flagSrc(country)}
-          onError={(e) => handleFlagError(e.currentTarget, country)}
-          alt=""
-          className="dp-sim-chip aspect-square w-full justify-self-center rounded-full object-cover"
-          style={{ maxWidth: size }}
-        />
-      ) : (
-        <span
-          key={`empty-${index}`}
-          className="dp-sim-chip is-empty grid aspect-square w-full place-items-center justify-self-center rounded-full font-bold tabular-nums"
-          style={{ maxWidth: size }}
-        >
-          <span className="dp-sim-chip-num">{index + 1}</span>
-        </span>
-      );
-    })}
-  </div>
-);
+  return (
+    <div
+      aria-hidden="true"
+      className={`grid ${className}`}
+      style={{
+        // As many MIN_CHIP tracks per row as fit (auto-fit counts with the
+        // minimum, then drops the empty ones), sharing the row; each circle
+        // stays at most `size` wide, centred in its track.
+        gridTemplateColumns: `repeat(auto-fit, minmax(${MIN_CHIP}px, 1fr))`,
+        gap: '4px 6px',
+      }}
+    >
+      {Array.from({ length: q.total }, (_, index) => {
+        const country = q.qualified[index];
+
+        if (country && sharedFlag) {
+          return (
+            <span
+              key={country.code}
+              className="dp-sim-chip is-filled grid aspect-square w-full place-items-center justify-self-center rounded-full font-bold tabular-nums"
+              style={{ maxWidth: size }}
+            >
+              <span className="dp-sim-chip-num">{index + 1}</span>
+            </span>
+          );
+        }
+
+        return country ? (
+          <img
+            key={country.code}
+            src={flagSrc(country)}
+            onError={(e) => handleFlagError(e.currentTarget, country)}
+            alt=""
+            className="dp-sim-chip aspect-square w-full justify-self-center rounded-full object-cover"
+            style={{ maxWidth: size }}
+          />
+        ) : (
+          <span
+            key={`empty-${index}`}
+            className="dp-sim-chip is-empty grid aspect-square w-full place-items-center justify-self-center rounded-full font-bold tabular-nums"
+            style={{ maxWidth: size }}
+          >
+            <span className="dp-sim-chip-num">{index + 1}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+/** How the places are laid out: one column (roomy, then tight) or two. */
+type ListFit = 'one' | 'tight' | 'two';
+const FIT_ORDER: ListFit[] = ['one', 'tight', 'two'];
+/** The column may come this close to the bottom of the screen. */
+const FIT_BOTTOM_GAP = 8;
+
+/**
+ * The stage is over and every entry has the same flag: one column of places,
+ * each with its song, as long as the whole column (its buttons too) stays on
+ * the screen; else two columns of names. Where the list scrolls (a phone's sheet, a
+ * phone on its side) it's always one. Each step is tried once per size of the window.
+ */
+const useListFit = (
+  ref: React.RefObject<HTMLDivElement | null>,
+  enabled: boolean,
+  count: number,
+): ListFit => {
+  const [size, setSize] = useState('');
+  const key = `${enabled}|${count}|${size}`;
+  const [tried, setTried] = useState({ key, step: 0 });
+
+  // A new size starts over (derived state, before anything is painted).
+  if (tried.key !== key) setTried({ key, step: 0 });
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+
+    const read = () => setSize(`${window.innerWidth}x${window.innerHeight}`);
+
+    read();
+    window.addEventListener('resize', read);
+
+    return () => window.removeEventListener('resize', read);
+  }, [enabled]);
+
+  useLayoutEffect(() => {
+    const aside = ref.current?.closest('aside');
+
+    if (!enabled || !aside || tried.key !== key) return;
+    if (tried.step >= FIT_ORDER.length - 1) return;
+
+    // A phone on its side: the column scrolls inside its height either way.
+    if (getComputedStyle(aside).overflowY === 'auto') return;
+
+    const scroller = getScrollParent(aside);
+    const bottom =
+      aside.getBoundingClientRect().bottom -
+      (scroller?.getBoundingClientRect().top ?? 0) +
+      (scroller?.scrollTop ?? 0);
+    const fits =
+      bottom <= (scroller?.clientHeight ?? window.innerHeight) - FIT_BOTTOM_GAP;
+
+    if (!fits) setTried({ key, step: tried.step + 1 });
+  }, [ref, enabled, key, tried]);
+
+  return enabled ? FIT_ORDER[tried.step] : 'two';
+};
 
 /** One target stage's places (or all of them), numbered from `start`. */
 const QualifiedPlaces = ({
   q,
   section,
+  fit,
 }: {
   q: QualifiersState;
   section: QualifierPlaces;
+  fit: ListFit;
 }) => {
   const t = useTranslations('simulation.view');
   const { roundedCountryContainer } = useThemeSpecifics();
   const headingId = useId();
-  const rows = Math.ceil(section.places.length / 2);
+  const columns = fit === 'two' ? 2 : 1;
+  const rows = Math.ceil(section.places.length / columns);
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2.5">
@@ -412,9 +552,11 @@ const QualifiedPlaces = ({
       </div>
       <ol
         start={section.start + 1}
-        className="grid grid-flow-col gap-x-2.5 gap-y-1.5"
+        className={`grid grid-flow-col gap-x-2.5 ${
+          fit === 'tight' ? 'dp-sim-places-tight gap-y-0.5' : 'gap-y-1.5'
+        }`}
         style={{
-          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${rows}, auto)`,
         }}
       >
@@ -443,6 +585,7 @@ const QualifiedPlaces = ({
                     country={country}
                     compact
                     shouldAnimate
+                    song={columns === 1 ? 'end' : 'none'}
                   />
                 </div>
               ) : (
@@ -467,13 +610,19 @@ const QualifiedPlaces = ({
  * target stages, one such list per target stage ("Qualified for the Grand
  * Final", then "…for the Wildcard round"), numbered on from the last.
  */
-export const QualifiedList = ({ q }: { q: QualifiersState }) => (
-  <div className="flex flex-col gap-4">
-    {q.sections.map((section) => (
-      <QualifiedPlaces key={section.key} q={q} section={section} />
-    ))}
-  </div>
-);
+export const QualifiedList = ({ q }: { q: QualifiersState }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const sharedFlag = useSharedFlag();
+  const fit = useListFit(ref, !!sharedFlag && q.isOver, q.qualified.length);
+
+  return (
+    <div ref={ref} className="flex flex-col gap-4">
+      {q.sections.map((section) => (
+        <QualifiedPlaces key={section.key} q={q} section={section} fit={fit} />
+      ))}
+    </div>
+  );
+};
 
 // ---------------------------------------------------------------------------
 // At random

@@ -3,6 +3,7 @@ import {
   Ban,
   CalendarPlus,
   Expand,
+  Flag,
   LogOut,
   Maximize2,
   MoreHorizontal,
@@ -26,6 +27,7 @@ import { DRAG_THRESHOLD, useSheetDrag } from './useSheetDrag';
 
 import { SaveIcon } from '@/assets/icons/SaveIcon';
 import { SlidersIcon } from '@/assets/icons/SlidersIcon';
+import { useBoardScreensStore } from '@/boardScreens/store';
 import AnchoredMenu, {
   AnchoredMenuEntry,
 } from '@/components/common/AnchoredMenu';
@@ -40,6 +42,8 @@ import {
   showsContestName,
 } from '@/contestLogo/model';
 import { useContestLogo } from '@/contestLogo/useContestLogo';
+import { canPlayByHand } from '@/flagParade/rules';
+import { playFlagParade, useFlagParadeStore } from '@/flagParade/store';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useSeasonStore } from '@/seasons/seasonStore';
@@ -417,6 +421,14 @@ export const SimHeaderActions = React.memo(
       getWithdrawableStagesOnBoard(state).some((s) => s.countries.length > 0),
     );
     const tWithdraw = useTranslations('withdraw');
+    // Every entry on a card of its own (docs/flag-parade.md): until the first
+    // points, where there's a board to stand in for.
+    const hasBoardScreen = useBoardScreensStore((state) => state.hasScreen);
+    const isParadeUp = useFlagParadeStore((state) => state.parade !== null);
+    const isFresh = useScoreboardStore((state) =>
+      canPlayByHand(state.getCurrentStage(), state),
+    );
+    const canPlayParade = hasBoardScreen && isFresh && !isParadeUp;
     const setMinimalView = useSimViewStore((state) => state.setMinimalView);
     const fullscreen = useFullscreenToggle();
     // The keys show at the end of the menu rows (website, mouse only).
@@ -454,6 +466,15 @@ export const SimHeaderActions = React.memo(
         onClick: restart,
         trailing: hint('restart'),
       },
+      ...(canPlayParade
+        ? [
+            {
+              label: t('flagParade.play'),
+              icon: <Flag className={iconClass} />,
+              onClick: playFlagParade,
+            },
+          ]
+        : []),
       ...(quickResult !== 'none'
         ? [
             {

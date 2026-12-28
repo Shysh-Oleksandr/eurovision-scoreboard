@@ -11,14 +11,24 @@ import { useShallow } from 'zustand/shallow';
 
 import FinalReveal from '../FinalReveal';
 
-import { createFramePassBudget, reportFitLoop } from './fitLoopGuard';
+import {
+  createFramePassBudget,
+  FIT_RETRY_MS,
+  MAX_FIT_RETRIES,
+  passLabel,
+  reportFitLoop,
+  settleAfterStop,
+} from './fitLoopGuard';
+import FlagParade from './FlagParade';
 import LowerPointsList from './LowerPointsList';
 import { allNamesFit, measureNames, namesReadWell } from './nameFit';
 import { fitPhoneRows, PhoneRows } from './phoneRows';
 import QualifierBoard from './QualifierBoard';
+import QualifiersScreen from './QualifiersScreen';
 import ResultsScreen from './ResultsScreen';
 import { PhoneBoardColumns, useSimViewStore } from './simViewStore';
 import { useEventShortCodes } from './useEventShortCodes';
+import VoteIntro from './VoteIntro';
 
 import { setBoardScreen } from '@/boardScreens/store';
 import Board from '@/components/board/Board';
@@ -28,7 +38,9 @@ import {
   BoardLayoutOverride,
 } from '@/components/board/BoardLayoutContext';
 import { useLowerPointsListStore } from '@/lowerPoints/store';
+import { useQualifiersScreenStore } from '@/qualifiersScreen/store';
 import { useResultsStore } from '@/resultsSoFar/store';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import type { RevealData } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -256,7 +268,13 @@ const usePhoneColumnFit = (
       ? TWO_FULL_NAMES
       : STEP_ORDER[phoneColumns];
   const lastStep = order.length - 1;
-  const key = `${lineupKey}|${space.width}|${space.height}|${phoneColumns}|${fullNames}|${fontsVersion}`;
+  // A stopped fit runs again a moment later (`retry`), up to MAX_FIT_RETRIES
+  // times for the same line-up and space.
+  const [retry, setRetry] = useState(0);
+  const [retryPending, setRetryPending] = useState(false);
+  const retries = useRef({ base: '', left: 0 });
+  const baseKey = `${lineupKey}|${space.width}|${space.height}|${phoneColumns}|${fullNames}|${fontsVersion}`;
+  const key = `${baseKey}|${retry}`;
   const [fit, setFit] = useState<{
     key: string;
     /** Index into `order`. */
@@ -283,6 +301,19 @@ const usePhoneColumnFit = (
   // that layout instead of crashing the app.
   const lastDone = useRef<typeof fit | null>(null);
   const [passBudget] = useState(() => createFramePassBudget());
+  const passes = useRef<string[]>([]);
+
+  // A stop's retry, a moment later, once the switch that looped is over.
+  useEffect(() => {
+    if (!retryPending) return undefined;
+
+    const id = window.setTimeout(() => {
+      setRetryPending(false);
+      setRetry((value) => value + 1);
+    }, FIT_RETRY_MS);
+
+    return () => window.clearTimeout(id);
+  }, [retryPending]);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -290,14 +321,26 @@ const usePhoneColumnFit = (
     if (fit.phase === 'done') lastDone.current = fit;
     if (!enabled || !el || fit.phase === 'done' || fit.key !== key) return;
 
+    passes.current = [...passes.current.slice(-19), passLabel(fit, key)];
+
     if (!passBudget.spend()) {
       reportFitLoop({
         key,
         fit,
         lastDone: lastDone.current,
         boardTop: Math.round(el.getBoundingClientRect().top),
+        // The passes before the stop, newest last (ticket 13).
+        passes: passes.current,
+        retry,
       });
-      setFit({ ...(lastDone.current ?? fit), key, phase: 'done' });
+      if (retries.current.base !== baseKey) {
+        retries.current = { base: baseKey, left: MAX_FIT_RETRIES };
+      }
+      if (retries.current.left > 0) {
+        retries.current.left -= 1;
+        setRetryPending(true);
+      }
+      setFit(settleAfterStop(fit, lastDone.current, key, lineupKey));
 
       return;
     }
@@ -323,7 +366,10 @@ const usePhoneColumnFit = (
 
       const rows = fitPhoneRows(
         board,
-        el.querySelector<HTMLElement>(`${ROW_SELECTOR} > button`),
+        // Not `button`: a finished Pick qualifiers board has plain rows.
+        el.querySelector<HTMLElement>(
+          `${ROW_SELECTOR} > [data-douze-anchor="row"]`,
+        ),
         Math.ceil(board.children.length / columns),
         space.height,
       );
@@ -352,7 +398,19 @@ const usePhoneColumnFit = (
     }
 
     setFit({ ...fit, phase: 'done' });
-  }, [enabled, fit, key, lastStep, order, ref, space.height, passBudget]);
+  }, [
+    enabled,
+    fit,
+    key,
+    baseKey,
+    lineupKey,
+    retry,
+    lastStep,
+    order,
+    ref,
+    space.height,
+    passBudget,
+  ]);
 
   const step = STEPS[order[Math.min(fit.step, lastStep)]];
   const applied = fit.phase !== 'rows';
@@ -462,12 +520,19 @@ const BoardStage = ({
 
   const showRevealPanel = revealData !== null;
 
-  // The list of lower points or the results so far take the board's place
-  // while they're up (docs/lower-points-list.md, docs/results-so-far.md).
-  // The board stays mounted, unseen.
+  // The list of lower points, the results so far or the qualifiers take the
+  // board's place while they're up (docs/lower-points-list.md,
+  // docs/results-so-far.md, docs/qualifiers-screen.md).
+  // The board stays mounted, unseen. (The intro before a vote and the
+  // flag parade fade it by hand: docs/vote-intro.md, docs/flag-parade.md.)
   const isListOpen = useLowerPointsListStore((state) => state.list !== null);
-  const isResultsOpen = useResultsStore((state) => state.open !== null);
-  const isAway = isListOpen || isResultsOpen;
+  const isResultsOpen = useResultsStore(
+    (state) => state.open !== null || state.going !== null,
+  );
+  const isQualifiersOpen = useQualifiersScreenStore(
+    (state) => state.open !== null,
+  );
+  const isAway = isListOpen || isResultsOpen || isQualifiersOpen;
   const isHeld = useResultsStore((state) => state.phase === 'stop');
   const showsBoard = !showRevealPanel && !qualifiers;
 
@@ -480,7 +545,9 @@ const BoardStage = ({
   }, [showsBoard]);
 
   // The reveal replaces the rows: fit them again when they come back.
-  const lineupKey = `${stageId}|${countriesCount}|${showAllParticipants}|${showRevealPanel}`;
+  // Rows without a flag leave the names more room (docs/shared-flag.md).
+  const hasSharedFlag = useSharedFlag() !== null;
+  const lineupKey = `${stageId}|${countriesCount}|${showAllParticipants}|${showRevealPanel}|${hasSharedFlag}`;
   const phoneStep = usePhoneColumnFit(
     hostRef,
     !isDesktop,
@@ -726,6 +793,7 @@ const BoardStage = ({
       ref={hostRef}
       className="dp-sim-board relative min-w-0 flex-1"
       data-names={isDesktop ? undefined : phoneStep.names}
+      data-picks={qualifiers ? '' : undefined}
       data-tall={rowHeight ? '' : undefined}
       data-relayout={relayout ? '' : undefined}
       style={
@@ -794,6 +862,13 @@ const BoardStage = ({
             chromeZoom={chromeZoom}
             boardColumns={columns}
           />
+          <QualifiersScreen
+            {...screenProps}
+            chromeZoom={chromeZoom}
+            boardColumns={columns}
+          />
+          <FlagParade {...screenProps} />
+          <VoteIntro {...screenProps} />
         </>
       )}
     </div>

@@ -1,12 +1,8 @@
 import { useMemo } from 'react';
 
-import {
-  getQualifierSections,
-  groupQualifiersBySection,
-  QualifierSection,
-} from '@/helpers/qualifierTargetResolution';
+import { QualifierSection } from '@/helpers/qualifierTargetResolution';
 import { EventStage } from '@/models';
-import { createStageComparator } from '@/state/scoreboard/helpers';
+import { splitBySection } from '@/qualifiersScreen/who';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 export type QualifierSectionGroup<T> = QualifierSection & {
@@ -30,30 +26,9 @@ export const useQualifierSections = <T extends { code: string }>(
     stage ? state.predefinedVotes[stage.id] : undefined,
   );
 
-  return useMemo(() => {
-    const sections = getQualifierSections(stage?.qualifiesTo, eventStages);
-
-    if (!stage || sections.length === 0) return [];
-
-    let placeOf = (_qualifier: T, index: number) => index;
-
-    if (!byPickOrder) {
-      const ranked = [...stage.countries]
-        .sort(createStageComparator(stage, stageVotes))
-        .map((country) => country.code);
-
-      placeOf = (qualifier, index) => {
-        const rank = ranked.indexOf(qualifier.code);
-
-        return rank === -1 ? index : rank;
-      };
-    }
-
-    const groups = groupQualifiersBySection(sections, qualifiers, placeOf);
-
-    return sections.map((section, index) => ({
-      ...section,
-      qualifiers: groups[index],
-    }));
-  }, [stage, stageVotes, qualifiers, byPickOrder, eventStages]);
+  return useMemo(
+    () =>
+      splitBySection(stage, eventStages, stageVotes, qualifiers, byPickOrder),
+    [stage, stageVotes, qualifiers, byPickOrder, eventStages],
+  );
 };

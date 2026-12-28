@@ -9,6 +9,11 @@ import {
 } from '@/boardScreens/pace';
 import { douzeDurationScale } from '@/douze/options';
 import {
+  openFlagParade,
+  pauseFlagParade,
+  resumeFlagParade,
+} from '@/flagParade/store';
+import {
   dropPendingDouze,
   isLowerPointsListOpen,
   openLowerPointsList,
@@ -32,6 +37,8 @@ import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
+import { cancelVoteIntro, openVoteIntro } from '@/voteIntro/store';
+import { afterNewLeader, isNewLeaderBusy } from '@/votePopups/store';
 
 export { MAX_SPEED_SECONDS, MIN_SPEED_SECONDS };
 
@@ -137,6 +144,9 @@ export const usePresentationLoop = () => {
       return;
     }
 
+    let isActive = true;
+    let stopWaiting: (() => void) | null = null;
+
     // Single-step executor that reschedules itself after completion
     const runOnce = () => {
       const latestStage = getCurrentStage();
@@ -157,7 +167,42 @@ export const usePresentationLoop = () => {
         return;
       }
 
+      // A new leader has the voter's place for a while (docs/vote-popups.md):
+      // the next points come once its time is over.
+      if (isNewLeaderBusy()) {
+        timeoutRef.current = null;
+        stopWaiting?.();
+        stopWaiting = afterNewLeader((isTimeOver) => {
+          stopWaiting = null;
+          // Taken away by an undo: a pause first, as after any step.
+          timeoutRef.current = setTimeout(
+            runOnce,
+            isTimeOver ? 0 : getStepMs(presentationSpeedSeconds),
+          );
+        });
+
+        return;
+      }
+
       let isScaleRevealStep = false;
+
+      // Before anything is given: everyone who's in it (docs/flag-parade.md).
+      if (
+        openFlagParade((done) => {
+          if (!isActive) return;
+          if (done) runOnce();
+          else {
+            timeoutRef.current = setTimeout(
+              runOnce,
+              getStepMs(presentationSpeedSeconds),
+            );
+          }
+        })
+      ) {
+        timeoutRef.current = null;
+
+        return;
+      }
 
       const getNextDelayMs = (awardedAnimated: boolean) => {
         const baseSeconds = MAX_SPEED_SECONDS - presentationSpeedSeconds;
@@ -220,6 +265,25 @@ export const usePresentationLoop = () => {
           .getState()
           .finishJuryVotingRandomly({ together: true });
       } else if (latestStage.isJuryVoting) {
+        // The voter's intro first (docs/vote-intro.md), then the vote.
+        // Taken away by an undo, it's the step to come again.
+        if (
+          openVoteIntro({
+            stepMs: getNextDelayMs(false),
+            onEnd: (done) => {
+              if (!isActive) return;
+              if (done) runOnce();
+              else {
+                timeoutRef.current = setTimeout(runOnce, getNextDelayMs(false));
+              }
+            },
+          })
+        ) {
+          timeoutRef.current = null;
+
+          return;
+        }
+
         // The list of lower points (docs/lower-points-list.md) closes by
         // itself; the loop goes on once it has (the subscription below).
         if (
@@ -264,6 +328,10 @@ export const usePresentationLoop = () => {
 
     // Random's own 12 after a list: the presentation gives it.
     dropPendingDouze();
+    // And its intro: the presentation plays its own.
+    cancelVoteIntro();
+    // Paused on a card, or started by hand: it goes on.
+    resumeFlagParade();
     timeoutRef.current = setTimeout(runOnce, initialDelay);
 
     const goOnAfterScreen = (
@@ -285,9 +353,14 @@ export const usePresentationLoop = () => {
     const unsubscribeResults = useResultsStore.subscribe(goOnAfterScreen);
 
     return () => {
+      isActive = false;
+      stopWaiting?.();
+      // Paused: the board comes back, and Present plays it again.
+      cancelVoteIntro();
       unsubscribeList();
       unsubscribeResults();
       // Paused: the screen stays up until Present, or a tap on it.
+      pauseFlagParade();
       pauseLowerPointsList();
       pauseResults();
       if (timeoutRef.current) {

@@ -16,6 +16,7 @@ import StatsFlag, {
   useFlagSettings,
 } from '@/components/simulation/finalStats/StatsFlag';
 import { BaseCountry } from '@/models';
+import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 import { CountryOdds } from '@/state/countriesStore';
 
 interface OddsTableProps {
@@ -69,6 +70,9 @@ const OddsTable: React.FC<OddsTableProps> = ({
     () => new Map(countries.map((c) => [c.code, c])),
     [countries],
   );
+
+  // Every entry has the same flag (docs/shared-flag.md).
+  const isShared = useMemo(() => sharesOneFlag(countries), [countries]);
 
   const moveFocus = useCallback(
     (row: number, column: OddsChannel, delta: 1 | -1) => {
@@ -151,7 +155,9 @@ const OddsTable: React.FC<OddsTableProps> = ({
                 role="rowheader"
                 className="flex min-w-0 items-center gap-[11px]"
               >
-                <StatsFlag country={country} settings={flagSettings} />
+                {!isShared && (
+                  <StatsFlag country={country} settings={flagSettings} />
+                )}
                 <span className="min-w-0 text-[14px] font-bold leading-[1.2] [overflow-wrap:anywhere]">
                   {country.name}
                 </span>

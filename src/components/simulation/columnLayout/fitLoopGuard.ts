@@ -41,6 +41,45 @@ export function createFramePassBudget(
   };
 }
 
+/** Times a stopped fit runs again, once the moment that looped has passed. */
+export const MAX_FIT_RETRIES = 2;
+/** How long after a stop the fit runs again, ms. */
+export const FIT_RETRY_MS = 400;
+
+export type StoppedFit = {
+  key: string;
+  step: number;
+  phase: 'rows' | 'names' | 'done';
+  rowHeight?: number;
+  flagWidth?: number;
+  rowGap?: number;
+};
+
+/**
+ * The layout a stopped fit settles on: the last finished one while it was
+ * for the same stage and rows (`lineupKey` starts the fit's key), else the
+ * step it was trying at the natural row size. A stop at a stage switch used
+ * to keep the previous stage's sizes: a heat's six tall rows' height for a
+ * Second Chance of ten (2026-12-28 reports, ticket 13).
+ */
+export function settleAfterStop(
+  fit: StoppedFit,
+  lastDone: StoppedFit | null,
+  key: string,
+  lineupKey: string,
+): StoppedFit {
+  if (lastDone?.key.startsWith(`${lineupKey}|`)) {
+    return { ...lastDone, key, phase: 'done' };
+  }
+
+  return { key, step: fit.step, phase: 'done' };
+}
+
+/** Labels for the passes before a stop (newest last), so a report shows the cycle. */
+export function passLabel(fit: StoppedFit, key: string): string {
+  return `${fit.phase[0]}${fit.step} ${key}`.slice(0, 60);
+}
+
 let reported = false;
 
 /**

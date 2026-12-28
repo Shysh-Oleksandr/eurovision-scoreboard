@@ -13,6 +13,8 @@ import {
 } from '@/components/countryItem/utils/roundedCountryItemGlow';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { BaseCountry } from '@/models';
+import EntryLine, { sharedFlagStart } from '@/sharedFlag/EntryLine';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { FlagShape } from '@/theme/types';
@@ -41,6 +43,11 @@ interface CountryQualificationItemProps {
   highlighted?: boolean;
   /** Extra classes on the row (the column layout's board spacing). */
   rowClassName?: string;
+  /**
+   * Without a flag (docs/shared-flag.md), where the song goes: after the
+   * name, at the row's end, or left out.
+   */
+  song?: 'after' | 'end' | 'none';
 }
 
 /** Compact rows keep each flag shape at a 30px row's scale. */
@@ -68,13 +75,19 @@ export const CountryQualificationItem: React.FC<
   nonQualified = false,
   highlighted = false,
   rowClassName = '',
+  song = 'after',
 }) => {
   const overrides = useGeneralStore((s) => s.customTheme?.overrides || null);
   const themeYear = useGeneralStore(
     (s) => s.customTheme?.baseThemeYear ?? s.themeYear,
   );
-  const { uppercaseEntryName, flagShape, roundedCountryContainer } =
-    useThemeSpecifics();
+  const {
+    uppercaseEntryName,
+    flagShape: themeFlagShape,
+    roundedCountryContainer,
+  } = useThemeSpecifics();
+  const sharedFlag = useSharedFlag();
+  const flagShape = sharedFlag ? 'none' : themeFlagShape;
   const getCurrentStage = useScoreboardStore((s) => s.getCurrentStage);
   const enableMinimalisticFlags = useGeneralStore(
     (s) => s.settings.enableMinimalisticFlags,
@@ -231,26 +244,53 @@ export const CountryQualificationItem: React.FC<
               />
             )
       }
-      renderName={() => (
-        <span
-          className={`${uppercaseEntryName ? 'uppercase' : ''} text-left ${
-            compact
-              ? 'ml-1.5 text-[12.5px]'
-              : 'ml-2 xl:text-lg lg:text-[1.05rem] md:text-base xs:text-sm text-[0.9rem]'
-          } font-bold truncate flex-1 min-w-0`}
-          title={country.name}
-          data-entry-name=""
-        >
-          {shortCode ? (
-            <>
-              <span aria-hidden="true">{shortCode}</span>
-              <span className="sr-only">{country.name}</span>
-            </>
-          ) : (
-            country.name
-          )}
-        </span>
-      )}
+      renderName={() => {
+        const sizeClassName = compact
+          ? 'text-[12.5px]'
+          : 'xl:text-lg lg:text-[1.05rem] md:text-base xs:text-sm text-[0.9rem]';
+        const name = (
+          <span
+            className={`${
+              uppercaseEntryName ? 'uppercase' : ''
+            } font-bold truncate ${
+              sharedFlag
+                ? ''
+                : `text-left flex-1 min-w-0 ${sizeClassName} ${
+                    compact ? 'ml-1.5' : 'ml-2'
+                  }`
+            }`}
+            title={country.name}
+            data-entry-name=""
+          >
+            {shortCode ? (
+              <>
+                <span aria-hidden="true">{shortCode}</span>
+                <span className="sr-only">{country.name}</span>
+              </>
+            ) : (
+              country.name
+            )}
+          </span>
+        );
+
+        return sharedFlag ? (
+          <EntryLine
+            song={
+              song === 'none'
+                ? undefined
+                : sharedFlag.songOf(country.code)?.song
+            }
+            songAtEnd={song === 'end'}
+            className={`${sizeClassName} ${
+              compact ? 'mx-3' : sharedFlagStart(roundedCountryContainer)
+            } ${compact ? '' : 'mr-3'}`}
+          >
+            {name}
+          </EntryLine>
+        ) : (
+          name
+        );
+      }}
       renderPoints={
         targetStageName
           ? () => (

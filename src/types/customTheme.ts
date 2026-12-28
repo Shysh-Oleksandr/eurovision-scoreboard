@@ -9,6 +9,7 @@ import {
   ThemeSpecifics,
 } from '@/theme/types';
 import type { ThemeFontSnapshot } from '@/types/font';
+import type { VoteIntroLook } from '@/voteIntro/looks';
 
 export type { BoardAnimationMode, DouzePointsAnimationMode };
 
@@ -65,6 +66,7 @@ export interface CustomTheme {
   roundedCountryContainer?: boolean;
   boardAnimationMode?: BoardAnimationMode;
   douzePointsAnimationMode?: DouzePointsAnimationMode;
+  voteIntroLook?: VoteIntroLook;
   /** "Customize animation": changes to a spec douze animation (douze/options.ts). */
   douzeOptions?: DouzeOptions | null;
   themeSpecifics?: Partial<ThemeSpecifics>;

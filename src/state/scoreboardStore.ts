@@ -5,6 +5,10 @@ import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
 import deepMerge from './deepMerge';
+import {
+  encodePredefinedVotes,
+  restorePredefinedVotes,
+} from './scoreboard/compactVotes';
 import { createEngineStubs } from './scoreboard/engineStubs';
 import { createEventActions } from './scoreboard/eventActions';
 import { createGetters } from './scoreboard/getters';
@@ -76,7 +80,7 @@ export const useScoreboardStore = create<ScoreboardState>()(
           name: 'scoreboard-storage',
           storage: safeLocalStorage(),
           merge: (persistedState, currentState) =>
-            deepMerge(currentState, persistedState),
+            deepMerge(currentState, restorePredefinedVotes(persistedState)),
           partialize: (state) => ({
             eventStages: state.eventStages,
             currentStageId: state.currentStageId,
@@ -86,7 +90,9 @@ export const useScoreboardStore = create<ScoreboardState>()(
             winnerCountry: state.winnerCountry,
             showAllParticipants: state.showAllParticipants,
             televotingProgress: state.televotingProgress,
-            predefinedVotes: state.predefinedVotes,
+            // Tuples, under a new key (./scoreboard/compactVotes.ts): big
+            // contests' votes didn't fit localStorage as objects.
+            predefinedVotesV2: encodePredefinedVotes(state.predefinedVotes),
             // A replay reloaded mid-show must keep its votes at the next
             // stage, not draw new ones.
             isReplayingSavedVotes: state.isReplayingSavedVotes,

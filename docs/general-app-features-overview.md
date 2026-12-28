@@ -158,6 +158,9 @@ avatar, name and followers count; "Sign in" when signed out).
   - Speed slider (0.5s - 7.5s between actions)
   - Jury points: Individual, Grouped or List first (the default, docs/lower-points-list.md)
   - Results so far: the top 3, 5 (the default), 10 or everyone now and then during the jury vote, and a stop with everyone before the televote; off, or only the stop (docs/results-so-far.md)
+  - Flag parade: every entry on a card before finals (the default), before every stage, or off; also by hand from the ⋯ menu until the first points (docs/flag-parade.md)
+  - Intro before each vote: off, in presentations (the default), or with Random's whole vote too (docs/vote-intro.md)
+  - Popups during the vote: off, New leader (the default), or 12 points from … too (docs/vote-popups.md)
   - Pause after animated points toggle
   - One-column / Two-column layout toggle (mobile)
 
@@ -169,7 +172,7 @@ avatar, name and followers count; "Sign in" when signed out).
 
 - **Qualification** subsystem:
   - **Pick Qualifiers mode**: Select qualifiers without awarding points
-  - **Qualification Results modal**: Shows who qualified
+  - **Qualifiers screen**: who goes through, in the board's place after a stage (docs/qualifiers-screen.md); the classic layout keeps the Qualification Results modal
   - **Split Screen Qualifier Reveal** (`SplitScreenQualifierModal`): ESC 2025-style dramatic reveal with configurable candidate count (2-6)
   - **Qualification Board**: Specialized board for qualifier selection
 
@@ -228,7 +231,7 @@ Three tabs: **General**, **Odds** and **Relations**, in the libraries' frame: th
 - Heart flag icons toggle
 - Always show rankings
 - Rank change indicator
-- Qualifiers popup toggle
+- Show qualifiers after each stage
 - Winner popup toggle and style (Raised flag / Scoreboard row, with a Preview)
 - Winner confetti toggle, with amount, duration, fall speed, colours and a Preview button
 - Fullscreen mode

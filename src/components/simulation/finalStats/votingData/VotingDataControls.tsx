@@ -9,13 +9,14 @@ import {
 import { useTranslations } from 'next-intl';
 import React, { useRef, useState } from 'react';
 
-import StatsFlag, { useFlagSettings } from '../StatsFlag';
+import StatsFlag, { EntryFlag, useFlagSettings } from '../StatsFlag';
 
 import AnchoredMenu, {
   AnchoredMenuEntry,
 } from '@/components/common/AnchoredMenu';
 import { BaseCountry } from '@/models';
 import { playHaptic } from '@/native/haptics';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { MAX_JURY_SIZE, MIN_JURY_SIZE } from '@/state/scoreboard/votingData';
 
 type Country = Pick<BaseCountry, 'code' | 'name' | 'flag'>;
@@ -52,9 +53,14 @@ export const VotingDataVoterPicker = ({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
-  const item = (country: Country): AnchoredMenuEntry => ({
+  // An entry that votes: its flag may be everyone's (docs/shared-flag.md).
+  const sharedFlag = useSharedFlag();
+  const item = (country: Country, isEntry = false): AnchoredMenuEntry => ({
     label: country.name,
-    icon: <StatsFlag country={country} settings={flagSettings} size="sm" />,
+    icon:
+      isEntry && sharedFlag ? undefined : (
+        <StatsFlag country={country} settings={flagSettings} size="sm" />
+      ),
     onClick: () => onSelect(country.code),
     trailing:
       country.code === selected?.code ? (
@@ -66,20 +72,23 @@ export const VotingDataVoterPicker = ({
     ...(entries.length && (votersOnly.length || jurors.length)
       ? [{ variant: 'header' as const, label: t('entries') }]
       : []),
-    ...entries.map(item),
+    ...entries.map((country) => item(country, true)),
     ...(votersOnly.length
       ? [
           { variant: 'header' as const, label: t('votingOnly') },
-          ...votersOnly.map(item),
+          ...votersOnly.map((country) => item(country)),
         ]
       : []),
     ...(jurors.length
       ? [
           { variant: 'header' as const, label: t('jurors') },
-          ...jurors.map(item),
+          ...jurors.map((country) => item(country)),
         ]
       : []),
   ];
+
+  const SelectedFlag =
+    selected && entries.includes(selected) ? EntryFlag : StatsFlag;
 
   const step = (move: () => void) => () => {
     playHaptic({ id: 'selection' });
@@ -102,7 +111,11 @@ export const VotingDataVoterPicker = ({
           </span>
           <span className="flex min-w-0 items-center gap-2 text-[15px] font-extrabold tracking-[-0.01em]">
             {selected && (
-              <StatsFlag country={selected} settings={flagSettings} size="sm" />
+              <SelectedFlag
+                country={selected}
+                settings={flagSettings}
+                size="sm"
+              />
             )}
             <span className="truncate">{selected?.name}</span>
           </span>

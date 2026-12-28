@@ -6,6 +6,7 @@ import { VoterMark } from '@/components/jurors/JurorMark';
 import type { RevealColumn } from '@/components/simulation/juryScaleReveal/useRevealColumns';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import type { Country } from '@/models';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 
 interface ScaleBarProps {
   column: RevealColumn;
@@ -64,6 +65,8 @@ const ScaleBar = ({
 }: ScaleBarProps) => {
   const t = useTranslations('simulation');
   const { country, scalePercent, voters, isLeader, qualification } = column;
+  // Everyone's foot would be the same flag (docs/shared-flag.md).
+  const hasFoot = !useSharedFlag();
   const isLatest = column.isLatest && !hidesAward;
   const award = hidesAward ? null : column.awardedPoints;
   const isEliminated = qualification === 'eliminated';
@@ -152,12 +155,14 @@ const ScaleBar = ({
             {name}
           </span>
         </span>
-        <img
-          src={getFlagPath(country, 'big-rectangle', minimalisticFlags)}
-          onError={(e) => handleFlagError(e.currentTarget, country)}
-          alt=""
-          className="dp-scale-foot"
-        />
+        {hasFoot && (
+          <img
+            src={getFlagPath(country, 'big-rectangle', minimalisticFlags)}
+            onError={(e) => handleFlagError(e.currentTarget, country)}
+            alt=""
+            className="dp-scale-foot"
+          />
+        )}
         {/* Under the award, whose ground then keeps it off wide numbers. */}
         {isLeader && <span className="dp-scale-leader" />}
         {!!award && (

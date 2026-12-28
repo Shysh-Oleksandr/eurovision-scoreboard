@@ -35,11 +35,11 @@ export const usePhaseResults = () => {
   const setViewedStageId = useScoreboardStore(
     (state) => state.setViewedStageId,
   );
-  const viewedStageVotes = useScoreboardStore((state) =>
-    state.viewedStageId
-      ? state.predefinedVotes[state.viewedStageId]
-      : undefined,
-  );
+  const viewedStageVotes = useScoreboardStore((state) => {
+    const stageId = state.viewedStageId ?? state.currentStageId;
+
+    return stageId ? state.predefinedVotes[stageId] : undefined;
+  });
 
   const { nextPhase } = useNextEventName();
   const { handleContinue } = useContinueToNextPhase();
@@ -64,14 +64,19 @@ export const usePhaseResults = () => {
     }
   }, [isEventOver, viewedStageId, currentStageId, setViewedStageId]);
 
-  const viewedWinner =
-    isAnotherStageDisplayed && viewedStage
-      ? getWinnerCountry(
-          viewedStage.countries ?? [],
-          viewedStage,
-          viewedStageVotes,
-        )
-      : winnerCountry;
+  // The show's winner is only set by the last stage; any other stage has its
+  // own, the first on its board (nobody without points: picked qualifiers).
+  let winner = winnerCountry;
+
+  if (viewedStage && (isAnotherStageDisplayed || !isLastStage)) {
+    const first = getWinnerCountry(
+      viewedStage.countries ?? [],
+      viewedStage,
+      viewedStageVotes,
+    );
+
+    winner = first && first.points > 0 ? first : null;
+  }
 
   const selectStage = (stageId: string) => {
     if (showAllParticipants) toggleShowAllParticipants();
@@ -83,8 +88,8 @@ export const usePhaseResults = () => {
     isVotingOver,
     isLastStage,
     viewedStage,
-    /** The final's (or the viewed stage's) winner; null before the final. */
-    winner: isLastStage || isAnotherStageDisplayed ? viewedWinner : null,
+    /** Who won the stage on screen; null when nobody got a point. */
+    winner,
     eventStages,
     showStageSelect: isEventOver,
     showNonQualifiersToggle: isEventOver && !isAnotherStageDisplayed,

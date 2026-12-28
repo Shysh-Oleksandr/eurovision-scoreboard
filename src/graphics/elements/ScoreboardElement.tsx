@@ -20,6 +20,8 @@ import EntrySongText from '@/components/common/EntrySongText';
 import ShareCountryItem from '@/components/simulation/share/ShareCountryItem';
 import type { EntrySong } from '@/data/countries/entrySongs';
 import { useReorderCountries } from '@/hooks/useReorderCountries';
+import { SharedFlagScope } from '@/sharedFlag/SharedFlagScope';
+import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 
 const COLUMN_CLASS: Record<number, string> = {
   1: 'grid-cols-1',
@@ -43,6 +45,8 @@ const GAP_CLASS: Record<ItemSize, string> = {
 
 const SongCaption: React.FC<{ entry: EntrySong | undefined }> = ({ entry }) =>
   entry ? <EntrySongText entry={entry} songClassName="font-bold" /> : null;
+
+const NO_SONGS = () => undefined;
 
 /**
  * The share-image country grid: rows are the real `ShareCountryItem`, filled
@@ -83,6 +87,10 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
     !!el.showSongs &&
     !!songOf &&
     limited.some((country) => !!songOf(country.code));
+  // One flag for every row: it goes, and the song sits inside the row, so
+  // the rows are no taller (docs/shared-flag.md).
+  const isShared = useMemo(() => sharesOneFlag(ranked), [ranked]);
+  const withCaption = withSongs && !isShared;
   const auto = el.fit === 'auto';
   const hasHeight = el.h !== undefined;
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -133,10 +141,10 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
             limited.length,
             area.w,
             rowsHeightIn(area.h, el.paddingY),
-            withSongs,
+            withCaption,
           )
         : null,
-    [auto, area, limited.length, el.paddingY, withSongs],
+    [auto, area, limited.length, el.paddingY, withCaption],
   );
   const columns = fit?.columns ?? el.columns;
   const itemSize = fit?.itemSize ?? el.itemSize;
@@ -176,9 +184,9 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
           shortCountryNames={el.shortNames}
           isVotingOver={uniform ? false : isVotingOver}
           withConsistentCountryStatus={uniform}
-          withCaption={withSongs}
+          withCaption={withCaption}
           caption={
-            withSongs && songOf ? (
+            withCaption && songOf ? (
               <SongCaption entry={songOf(country.code)} />
             ) : undefined
           }
@@ -187,11 +195,17 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
     </div>
   );
 
+  const rows = (
+    <SharedFlagScope entries={ranked} songOf={withSongs ? songOf : NO_SONGS}>
+      {grid}
+    </SharedFlagScope>
+  );
+
   // A free auto-fit box centres its rows vertically.
   return auto && hasHeight ? (
-    <div className="flex flex-col justify-center h-full">{grid}</div>
+    <div className="flex flex-col justify-center h-full">{rows}</div>
   ) : (
-    grid
+    rows
   );
 };
 

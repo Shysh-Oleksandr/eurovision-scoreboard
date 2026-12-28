@@ -29,6 +29,7 @@ import {
 } from '@/hooks/simulationChunkImports';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { hideSplashWhenPainted } from '@/native/splash';
+import { BoardSharedFlagScope } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import { redrawForPickSetting } from '@/state/redrawForPickSetting';
 import { getFinalRevealInfo } from '@/state/scoreboard/helpers';
@@ -291,8 +292,9 @@ const Simulation = () => {
       {showWinnerModal && (isRevealAnimationComplete || !showRevealPanel) && (
         <WinnerModal />
       )}
-      {/* Picking qualifiers in the column layout, the column shows them. */}
-      {showQualificationModal && !(useColumnLayout && isPickingQualifiers) && (
+      {/* The column layout has a screen of its own for them, in the board's
+          place (docs/qualifiers-screen.md). */}
+      {showQualificationModal && !useColumnLayout && (
         <QualificationResultsModalGate />
       )}
     </>
@@ -307,7 +309,7 @@ const Simulation = () => {
 
   if (useColumnLayout) {
     return (
-      <>
+      <BoardSharedFlagScope>
         {shortcuts}
         <SimulationColumnLayout
           mode={columnMode}
@@ -319,12 +321,12 @@ const Simulation = () => {
         {celebrationModals}
         {showWinnerConfetti &&
           (isRevealAnimationComplete || !showRevealPanel) && <WinnerConfetti />}
-      </>
+      </BoardSharedFlagScope>
     );
   }
 
   return (
-    <>
+    <BoardSharedFlagScope>
       {shortcuts}
       <div className="lg:pt-8 md:pt-6 xs:pt-4 pt-2">
         <div className="sm:w-[min(90%,1024px)] xl:w-[min(88%,1100px)] w-[93%] mx-auto lg:pb-16 md:pb-12 pb-8 lg:pt-5 sm:pt-4 pt-2">
@@ -375,7 +377,7 @@ const Simulation = () => {
 
       {showWinnerConfetti &&
         (isRevealAnimationComplete || !showRevealPanel) && <WinnerConfetti />}
-    </>
+    </BoardSharedFlagScope>
   );
 };
 

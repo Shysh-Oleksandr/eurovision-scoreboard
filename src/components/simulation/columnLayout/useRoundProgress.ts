@@ -8,13 +8,16 @@ import { useGeneralStore } from '@/state/generalStore';
  * window's caption, the sheet's and the stripe's top edge), or undefined
  * when its setting is off: the juries through "Show jury voting progress",
  * the televote as the points given of the stage's total (the televote
- * limit's bar, so shown with the limit on).
+ * limit's bar, so shown with the limit on). The flag parade's cards always:
+ * that's no vote, and people want to know how long it takes.
  */
 export const useRoundProgress = (voter: VoterInfo): number | undefined => {
   const showJuryProgress = useGeneralStore(
     (state) => state.settings.shouldShowJuryVotingProgress,
   );
   const { televoteProgress } = useTelevoteProgress();
+
+  if (voter.phase === 'parade') return voter.progress;
 
   if (voter.phase === 'jury') {
     return showJuryProgress ? voter.progress : undefined;

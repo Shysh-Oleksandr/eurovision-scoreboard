@@ -71,6 +71,8 @@ Loaded on demand (it pulls in the vote engine).
   replay keeps the votes it saved). `EventSetupModal` loads the module while
   the stage starts and the run turns an auto-started presentation off first,
   so no vote is given in between.
+- **No qualifiers screen by itself** (docs/qualifiers-screen.md): the board is
+  what was asked for. The results' Qualifiers button opens it.
 - **No stop after the juries** (docs/results-so-far.md): the televote ends
   right after the jury vote, in the same go, which takes the stop away.
 - **One undo step**: the temporal history is paused for the whole run (the

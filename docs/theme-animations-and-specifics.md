@@ -14,6 +14,7 @@ Shared type in `src/theme/types.ts`:
   - `lastPointsPosition: 'total' | 'flag' | 'flagFlip'`: where a row shows the points it was just given (§11)
   - `boardAnimationMode: 'flip' | 'teleport'`
   - `douzePointsAnimationMode: 'parallelograms' | 'heartsGrid' | 'year2016' | 'year2017' | 'year2018' | 'year2019' | 'year2021' | 'year2022' | 'year2023' | 'year2024' | 'year2026'` (the year modes are spec-driven, §10)
+  - `voteIntroLook: 'bands' | 'heart'`: the title card before a jury votes (docs/vote-intro.md)
   - `uppercaseEntryName: boolean`
   - `juryActivePointsUnderline: boolean`
   - `isJuryPointsPanelRounded: boolean`
@@ -421,6 +422,9 @@ The list of lower points and the results so far (docs/results-so-far.md) take
 their entrance from the 12 points animation too
 (`src/lowerPoints/entrances.ts`, docs/lower-points-list.md §5). A new mode
 plays the 2023 wipe there until it has its own.
+
+The intro before each vote has a field of its own, `voteIntroLook`
+(docs/vote-intro.md §2): changing the 12 points animation doesn't change it.
 
 ### 11. Last points over the flag, and rows holding points
 

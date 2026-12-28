@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useLayoutEffect, useRef } from 'react';
 
-import StatsFlag, { useFlagSettings } from '../StatsFlag';
+import StatsFlag, { EntryFlag, useFlagSettings } from '../StatsFlag';
 
 import { useStatusText } from './useStatusText';
 import type { VotesCountry, VotesDirection, VotesLink } from './votesData';
@@ -86,6 +86,8 @@ const VotesCard: React.FC<VotesCardProps> = ({
     ? t('statusWithPoints', { status, points: country.points ?? 0 })
     : status;
 
+  const Flag = country.isEntry ? EntryFlag : StatsFlag;
+
   return (
     <div
       ref={ref}
@@ -95,7 +97,7 @@ const VotesCard: React.FC<VotesCardProps> = ({
       aria-hidden={interactive ? undefined : true}
     >
       <div className="dp-votes-card-head">
-        <StatsFlag country={country.country} settings={flagSettings} />
+        <Flag country={country.country} settings={flagSettings} />
         <p className="dp-votes-card-name">{country.name}</p>
       </div>
       {song && (

@@ -1,6 +1,9 @@
 import { CSSProperties, useMemo } from 'react';
 
 import { getSpecialBackgroundStyle } from '@/components/countryItem/utils/gradientUtils';
+import { BaseCountry } from '@/models';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
+import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 import { useGeneralStore } from '@/state/generalStore';
 import { FlagShape, PointsContainerShape } from '@/theme/types';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
@@ -20,14 +23,26 @@ export type BoardRowLook = {
   placeStyle?: CSSProperties;
 };
 
-/** The active theme's board row look. */
-export const useBoardRowLook = (): BoardRowLook => {
+/**
+ * The active theme's board row look. For a list of `entries` that all have
+ * the same flag, or inside a scope that leaves it out, it has none
+ * (docs/shared-flag.md).
+ */
+export const useBoardRowLook = (
+  entries?: readonly BaseCountry[],
+): BoardRowLook => {
+  const isInScope = useSharedFlag() !== null;
+  const isShared = useMemo(
+    () => (entries ? sharesOneFlag(entries) : isInScope),
+    [entries, isInScope],
+  );
   const {
     uppercaseEntryName,
-    flagShape,
+    flagShape: themeFlagShape,
     pointsContainerShape,
     roundedCountryContainer,
   } = useThemeSpecifics();
+  const flagShape = isShared ? 'none' : themeFlagShape;
   const minimalisticFlags = useGeneralStore(
     (s) => s.settings.enableMinimalisticFlags,
   );

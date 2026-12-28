@@ -11,6 +11,7 @@ import {
   importWinnerModal,
 } from './simulationChunkImports';
 
+import { useGeneralStore } from '@/state/generalStore';
 import { ensureScoreboardEngine } from '@/state/scoreboard/engineLoader';
 
 let didPreload = false;
@@ -36,7 +37,10 @@ export const useSimulationChunksPreload = () => {
       void import('@gsap/react');
       void importSimulation();
       void importPresentationPanel();
-      void importQualificationResultsModal();
+      // The classic layout's alone (docs/qualifiers-screen.md).
+      if (useGeneralStore.getState().settings.enableClassicSimulationLayout) {
+        void importQualificationResultsModal();
+      }
       void importPickQualifiersSimulation();
       void importJuryScaleRevealSimulation();
       void importWinnerModal();

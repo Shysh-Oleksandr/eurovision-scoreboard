@@ -215,6 +215,79 @@ export function stageEntryCrash(
   return null;
 }
 
+/** Where the recent crashes on a flip board are kept (`nextFlipBoardCrashes`). */
+export const FLIP_CRASHES_KEY = 'dp:flip-board-crashes';
+/** Two crashes on a flip board this close together make the next launch lite. */
+export const FLIP_CRASH_WINDOW_MS = 30 * 60 * 1000;
+
+/** A crash on a flip board: the session it ended, and when. */
+export type FlipBoardCrash = { startedAt: number; at: number };
+
+/**
+ * Whether the previous page died showing a flip board, with the same iOS
+ * evidence as `stageEntryCrash`. Records from before 2026-12-24 have no
+ * `boardMode` and never count.
+ */
+export function diedOnFlipBoard(
+  previous: SessionRecord | null,
+  sameWebView: boolean,
+  bundle: string,
+): boolean {
+  return (
+    !!previous &&
+    previous.state === 'visible' &&
+    sameWebView &&
+    previous.bundle === bundle &&
+    !!previous.ctx?.stage &&
+    previous.ctx.load?.settings?.boardMode === 'flip'
+  );
+}
+
+/**
+ * The crashes on a flip board within the window, this one added once
+ * (a reload of the same launch doesn't count it twice). The 2026-12-27
+ * iPhone died 30–300 s into the Grand Final, again and again, outside
+ * `stageEntryCrash`'s 12 s (ticket 11): its second crash in 30 minutes makes
+ * the next launch lite.
+ */
+export function nextFlipBoardCrashes(
+  history: FlipBoardCrash[],
+  crash: FlipBoardCrash | null,
+): FlipBoardCrash[] {
+  if (!crash) return history;
+
+  const kept = history.filter(
+    (item) =>
+      crash.at - item.at < FLIP_CRASH_WINDOW_MS &&
+      item.startedAt !== crash.startedAt,
+  );
+
+  return [...kept, crash];
+}
+
+/** The saved crashes on a flip board; anything unreadable is none. */
+export function readFlipBoardCrashes(
+  storage: KeyValueStorage,
+): FlipBoardCrash[] {
+  const value = readJson(storage, FLIP_CRASHES_KEY);
+
+  return Array.isArray(value)
+    ? value.filter(
+        (item): item is FlipBoardCrash =>
+          isObject(item) &&
+          typeof item.startedAt === 'number' &&
+          typeof item.at === 'number',
+      )
+    : [];
+}
+
+export function writeFlipBoardCrashes(
+  storage: KeyValueStorage,
+  crashes: FlipBoardCrash[],
+) {
+  writeJson(storage, FLIP_CRASHES_KEY, crashes);
+}
+
 /** How long an export may run before the death no longer counts as its. */
 const EXPORT_DEATH_S = 30;
 

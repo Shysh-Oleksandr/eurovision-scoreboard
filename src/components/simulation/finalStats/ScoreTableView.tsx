@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
 import { ScoreTable } from './scoreTableData';
-import StatsFlag, { useFlagSettings } from './StatsFlag';
+import { EntryFlag, useFlagSettings } from './StatsFlag';
 
 import { getShortCodes } from '@/data/countries/shortCodes';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
@@ -97,7 +97,7 @@ const ScoreTableView = ({ table }: ScoreTableViewProps) => {
                   <th scope="row" className="dp-stats-rowhead">
                     <span className="dp-stats-rowhead-in">
                       <span className="dp-stats-place">{row.place}</span>
-                      <StatsFlag
+                      <EntryFlag
                         country={row.country}
                         settings={flagSettings}
                       />

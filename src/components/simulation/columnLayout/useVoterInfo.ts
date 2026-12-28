@@ -1,5 +1,6 @@
 import { useShallow } from 'zustand/shallow';
 
+import { useParadeCard } from '@/flagParade/store';
 import { useLowerPointsListStore } from '@/lowerPoints/store';
 import { StageVotingMode, VotingCountry } from '@/models';
 import { useResultsStore } from '@/resultsSoFar/store';
@@ -18,17 +19,21 @@ export type VoterPhase =
   /** One country's televote points are entered, lowest jury score first. */
   | 'televote'
   /** ESC 2016-2018 style: a points value is revealed, the user picks who gets it. */
-  | 'reveal';
+  | 'reveal'
+  /** Nobody votes yet: every entry is shown first (docs/flag-parade.md). */
+  | 'parade';
 
 export interface VoterInfo {
   phase: VoterPhase;
-  /** The voter (jury) or the country receiving televote points. */
+  /** The voter (jury), the country receiving televote points, or the parade's entry. */
   country?: VotingCountry;
   /**
    * Every jury has voted and the televote waits for a press
-   * (docs/results-so-far.md): the last voter stays, the voting controls go.
+   * (docs/results-so-far.md): the voting controls go. `country` is the last
+   * voter, then the leader (`isLeader`).
    */
   atStop: boolean;
+  isLeader?: boolean;
   /** 1-based position in the order of voters / televote entries. */
   index: number;
   total: number;
@@ -94,21 +99,42 @@ export const useVoterInfo = (): VoterInfo => {
   );
 
   const atStop = useResultsStore((state) => state.phase === 'stop');
+  const leaderCode = useResultsStore((state) => state.leaderCode);
+  const paradeCard = useParadeCard();
 
   // Read imperatively; the subscriptions above (index, phase) keep it fresh.
   const votingCountry = getVotingCountry();
   const isCombined = votingMode === StageVotingMode.COMBINED;
 
+  if (paradeCard) {
+    const { entry, index, total } = paradeCard;
+
+    return {
+      phase: 'parade',
+      country: entry as VotingCountry,
+      atStop,
+      index,
+      total,
+      progress: index / total,
+      points: 0,
+      isCombined,
+      voterKind: 'countries',
+      together: false,
+      juryVoters: [],
+    };
+  }
+
   if (atStop) {
     const juryVoters = getStageVotingCountries(undefined, { channel: 'jury' });
-    const together = isJuryTogether(
-      useScoreboardStore.getState().getCurrentStage(),
-    );
+    const stage = useScoreboardStore.getState().getCurrentStage();
+    const leader = stage?.countries.find(({ code }) => code === leaderCode);
+    const together = !leader && isJuryTogether(stage);
 
     return {
       phase: 'jury',
-      country: juryVoters[juryVoters.length - 1],
+      country: leader ?? juryVoters[juryVoters.length - 1],
       atStop,
+      isLeader: !!leader,
       index: juryVoters.length,
       total: juryVoters.length,
       progress: 1,

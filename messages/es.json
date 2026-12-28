@@ -956,10 +956,54 @@
       "alreadyGave": "{voter} ya ha dado puntos a {country}",
       "cantVoteForItself": "{voter} no puede votarse a sí mismo"
     },
+    "flagParade": {
+      "title": "Desfile de banderas",
+      "play": "Ver el desfile de banderas",
+      "skip": "Saltar desfile",
+      "next": "Siguiente participante",
+      "count": "{index} de {total}",
+      "options": {
+        "off": "No",
+        "finals": "Antes de las finales",
+        "all": "Antes de cada fase"
+      }
+    },
+    "voteIntro": {
+      "title": "Intro antes de cada voto",
+      "skip": "Saltar la intro",
+      "options": {
+        "off": "No",
+        "presentations": "En las presentaciones",
+        "random": "En las presentaciones y con Aleatorio"
+      },
+      "look": "Estilo de la intro",
+      "looks": {
+        "theme": "El del tema",
+        "bands": "Bandas",
+        "heart": "Corazón"
+      }
+    },
+    "votePopups": {
+      "title": "Popups durante la votación",
+      "options": {
+        "off": "No",
+        "leader": "Nuevo líder",
+        "leaderAndDouze": "Nuevo líder y 12 puntos"
+      },
+      "newLeader": "Nuevo líder",
+      "pointsFrom": "<b>{points, plural, =1 {# punto} other {# puntos}}</b> de {voter}"
+    },
+    "qualifiersScreen": {
+      "grandFinal": "Clasificados para la Gran Final",
+      "target": "Clasificados para {stageName}",
+      "stage": "Clasificados de {stageName}",
+      "button": "Clasificados"
+    },
     "resultsSoFar": {
       "title": "Resultados parciales",
       "after": "Resultados tras {voted} de {total} {kind, select, jurors {miembros del jurado} countries {países} other {votantes}}",
       "afterAll": "Resultados tras todos los {kind, select, jurors {miembros del jurado} countries {jurados} other {votantes}}",
+      "inTheLead": "En cabeza",
       "options": {
         "off": "No",
         "stop": "Solo tras todos los jurados",
@@ -1165,6 +1209,7 @@
       "showFewerControls": "Mostrar menos controles",
       "columns": "Columnas del marcador",
       "columnsAuto": "Auto",
+      "moreWaiting": "{count} más",
       "stageOver": "Fin de {stage}",
       "winsEvent": "gana {event}",
       "showNonQualifiers": "Mostrar no clasificados",
@@ -2041,7 +2086,11 @@
     "rateCardTitle": "Valora DouzePoints",
     "rateCardText": "Una valoración o una reseña breve en la tienda ayuda a otros fans a encontrar la app.",
     "updatedToast": "DouzePoints se ha actualizado.",
-    "seeWhatsNew": "Ver novedades"
+    "seeWhatsNew": "Ver novedades",
+    "new": "Nuevo",
+    "alsoNew": "También nuevo",
+    "changeInSettings": "Cambiar en Ajustes",
+    "showOlder": "Ver novedades anteriores"
   },
   "share": {
     "titleResults": "Compartir resultados",
@@ -2482,6 +2531,9 @@
       "limitManualTelevotePointsTooltip": "Si está activado, limita el total de puntos de televoto que puedes asignar manualmente y muestra cuántos quedan.",
       "juryPointsTooltip": "Cómo aparecen los puntos del jurado de un país, en las presentaciones y cuando el voto aleatorio da un voto completo.<br></br>Individual: un valor cada vez. El voto completo aleatorio los da todos a la vez.<br></br>Agrupado: los puntos más bajos juntos y luego los 12.<br></br>Lista primero: los puntos más bajos aparecen en una lista propia, como en Eurovisión. Luego pasan al marcador y llegan los 12.",
       "resultsSoFarTooltip": "Muestra a los líderes en una pantalla propia de vez en cuando durante la votación del jurado, en las presentaciones y cuando Aleatorio da un voto completo. Tras el último jurado muestra a todos y espera antes del televoto.<br></br>Solo tras todos los jurados: solo esa última pantalla.<br></br>No: ninguna, el televoto empieza enseguida.",
+      "flagParadeTooltip": "Antes de los primeros puntos de una final, la presentación muestra a todos los participantes uno por uno: número, nombre, artista y canción.<br></br>Con un toque se pasa al siguiente; «Saltar desfile» va directamente a la votación.<br></br>Necesita al menos 6 participantes con banderas distintas. También puedes verlo desde el menú ⋯ antes de los primeros puntos de cualquier fase.",
+      "voteIntroTooltip": "Muestra durante unos dos segundos, en grande, quién vota a continuación, en las presentaciones antes de los puntos de cada país o jurado.<br></br>En las presentaciones y con Aleatorio: también antes de un voto completo de Aleatorio.<br></br>Un toque la salta. El estilo de abajo puede ser el del tema o el mismo para todos.",
+      "votePopupsTooltip": "Popups breves en el lugar del votante, durante unos tres segundos.<br></br>Nuevo líder: qué país acaba de ponerse en cabeza, cuando el votante ha terminado. No con los primeros votantes.<br></br>Nuevo líder y 12 puntos: también quién recibe los 12 puntos de cada votante.",
       "enableJuryScaleReveal": "Revelación del jurado con cuenta atrás de la escala (formato JESC 2024)",
       "enableJuryScaleRevealTooltip": "Si está activado, la votación del jurado se revela como en Junior Eurovision 2024 (formato JESC 2024).<br></br>Primero se cuenta atrás toda la escala: cada 1 punto de cada jurado aparece a la vez, luego cada 2, y así sucesivamente. Solo entonces aparecen los portavoces, uno a uno, para anunciar sus 12 puntos.<br></br>Toca un país para dar los puntos tú mismo: los jurados se turnan. «Aleatorio» da el resto.<br></br>Sustituye el marcador por un gráfico de barras para la votación del jurado. El televoto no se ve afectado, y la opción «Puntos del jurado» se ignora mientras esto esté activado.",
       "keepJuryScaleRevealAwards": "Mantener los puntos revelados hasta el siguiente conjunto",
@@ -2501,7 +2553,7 @@
       "alwaysShowFullCountryNames": "Mostrar siempre los nombres completos de los países",
       "enableClassicSimulationLayout": "Usar el diseño clásico de la simulación",
       "showRankChangeIndicator": "Mostrar indicador de cambio de posición",
-      "showQualifiersPopup": "Mostrar ventana de clasificados",
+      "showQualifiersPopup": "Mostrar los clasificados después de cada fase",
       "showQualifierTargetStages": "Mostrar etapas de destino de clasificados",
       "showWinnerPopup": "Mostrar ventana del ganador",
       "winnerPopupStyle": "Estilo de la ventana del ganador",
@@ -4565,6 +4617,7 @@
     }
   },
   "contestEntries": {
+    "sharedFlagHint": "El marcador muestra las banderas cuando una entrada tiene una distinta.",
     "newTitle": "Nueva entrada",
     "editTitle": "Editar entrada",
     "where": "Esta entrada pertenece solo a este concurso. Guardar en mis entradas, en su menú, la copia en tu cuenta.",

@@ -11,6 +11,7 @@ import {
   getFlagPathForImageGeneration,
   handleFlagError,
 } from '@/helpers/getFlagPath';
+import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScopedTheme } from '@/theme/ThemeScope';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
@@ -57,7 +58,10 @@ export interface RowLook {
 }
 
 /** The design theme's row look (ThemeScope, else the app's theme). */
-export function useRowLook(): RowLook {
+export function useRowLook(
+  /** The rows' entries: no flag when they all have the same one. */
+  entries?: readonly RowCountry[],
+): RowLook {
   const scoped = useScopedTheme();
   const { uppercaseEntryName, roundedCountryContainer, flagShape } =
     useThemeSpecifics();
@@ -66,7 +70,8 @@ export function useRowLook(): RowLook {
   );
   const overrides = scoped.customTheme?.overrides || null;
   const themeYear = scoped.customTheme?.baseThemeYear ?? scoped.themeYear;
-  const shape = String(flagShape ?? 'big-rectangle');
+  const isShared = useMemo(() => sharesOneFlag(entries), [entries]);
+  const shape = isShared ? 'none' : String(flagShape ?? 'big-rectangle');
 
   return useMemo<RowLook>(
     () => ({

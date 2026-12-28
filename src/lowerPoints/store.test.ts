@@ -116,6 +116,12 @@ beforeEach(() => {
     enablePredefinedVotes: false,
     isPickQualifiersMode: false,
     juryPointsReveal: 'list',
+    // The list alone; with the intro before it: voteIntro/store.test.ts.
+    // The first step of a final otherwise.
+    flagParade: 'off',
+    voteIntro: 'off',
+    // A new leader holds a presentation up: votePopups/store.test.ts.
+    votePopups: 'off',
   });
   useGeneralStore.getState().setPresentationSettings({
     isPresenting: false,

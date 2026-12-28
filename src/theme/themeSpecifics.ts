@@ -9,6 +9,7 @@ import {
 
 import { sanitizeDouzeOptions } from '@/douze/options';
 import { CustomTheme } from '@/types/customTheme';
+import { isVoteIntroLook } from '@/voteIntro/looks';
 
 export const DEFAULT_THEME_SPECIFICS: ThemeSpecifics = {
   flagShape: 'big-rectangle',
@@ -16,6 +17,7 @@ export const DEFAULT_THEME_SPECIFICS: ThemeSpecifics = {
   lastPointsPosition: 'total',
   boardAnimationMode: 'teleport',
   douzePointsAnimationMode: 'heartsGrid',
+  voteIntroLook: 'bands',
   uppercaseEntryName: true,
   juryActivePointsUnderline: true,
   isJuryPointsPanelRounded: false,
@@ -126,6 +128,10 @@ const sanitizeThemeSpecifics = (
     sanitized.douzePointsAnimationMode = specifics.douzePointsAnimationMode;
   }
 
+  if (isVoteIntroLook(specifics.voteIntroLook)) {
+    sanitized.voteIntroLook = specifics.voteIntroLook;
+  }
+
   if (typeof specifics.uppercaseEntryName === 'boolean') {
     sanitized.uppercaseEntryName = specifics.uppercaseEntryName;
   }
@@ -178,6 +184,7 @@ const mapLegacyCustomThemeSpecifics = (
     lastPointsPosition: customTheme.lastPointsPosition,
     boardAnimationMode: customTheme.boardAnimationMode,
     douzePointsAnimationMode: customTheme.douzePointsAnimationMode,
+    voteIntroLook: customTheme.voteIntroLook,
     uppercaseEntryName: customTheme.uppercaseEntryName,
     juryActivePointsUnderline: customTheme.juryActivePointsUnderline,
     isJuryPointsPanelRounded: customTheme.isJuryPointsPanelRounded,

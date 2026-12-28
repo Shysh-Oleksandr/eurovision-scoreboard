@@ -9,7 +9,7 @@ any key or turn shortcuts off. Terms: `GLOSSARY.md` ("keyboard shortcut",
 
 | Key | Action (`ShortcutId`) | Where it runs |
 |---|---|---|
-| Space | `random`: the one-tap Random | Jury: the scope picked last (`simViewStore.quickRandom`); televote: this country; lowest-to-highest reveal: the next points; Pick qualifiers: the next qualifier; jury scale reveal: its Random |
+| Space | `random`: the one-tap Random | Jury: the scope picked last (`simViewStore.quickRandom`); televote: this country; lowest-to-highest reveal: the next points; Pick qualifiers: the next qualifier; jury scale reveal: its Random; the qualifiers screen (docs/qualifiers-screen.md): back to the board |
 | N / V / F | `randomNext` / `randomVoter` / `randomAll` | The At random scopes. N and V become the quick scope, like clicking them (the classic layout's Random and Vote randomly too). F also fills every qualifier place left and finishes the jury scale reveal |
 | ⌘Z / Ctrl+Z | `undo` | When Undo is available (`canUndo`) |
 | R | `restart` | Asks first (confirmation key `restart-simulation`); the ⋯ menu's Restart doesn't |
@@ -24,6 +24,11 @@ any key or turn shortcuts off. Terms: `GLOSSARY.md` ("keyboard shortcut",
 
 While the list of lower points is up (docs/lower-points-list.md), Space, N and
 V only close it; Space does in a presentation too. Undo takes it away. The
+intro before a vote is skipped the same way (docs/vote-intro.md). In the flag
+parade Space goes to the next card, Enter and Undo skip all of it, and N, V
+and F wait (docs/flag-parade.md). The popups
+during the vote never take a key: Space gives the next points
+(docs/vote-popups.md). The
 results so far during the jury vote do the same (docs/results-so-far.md). At
 the stop after the last jury Enter and Space go on to the televote, Space only
 once the results are up; N, V and F wait.

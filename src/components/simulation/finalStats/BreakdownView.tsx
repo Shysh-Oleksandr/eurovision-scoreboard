@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 
 import { buildStatsAccessors, StatsVoteType } from './statsAccessors';
-import StatsFlag, { useFlagSettings } from './StatsFlag';
+import StatsFlag, { EntryFlag, useFlagSettings } from './StatsFlag';
 import { stageHasSplit } from './statsRankings';
 
 import { getShortCodes } from '@/data/countries/shortCodes';
@@ -268,7 +268,7 @@ const BreakdownView = ({
               <th scope="row" className="dp-stats-rowhead">
                 <span className="dp-stats-rowhead-in">
                   <span className="dp-stats-place">{country.rank}</span>
-                  <StatsFlag country={country} settings={flagSettings} />
+                  <EntryFlag country={country} settings={flagSettings} />
                   <span className="dp-stats-rowname">{country.name}</span>
                   <span aria-hidden="true" className="dp-stats-rowcode">
                     {codes[country.code]}

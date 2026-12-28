@@ -47,7 +47,18 @@ const TileGrid: React.FC<TileGridProps> = ({
 
   // Stage lists draw their tiles as the theme's board rows.
   const isStage = listId.startsWith('stage:');
-  const boardRowLook = useBoardRowLook();
+  const entries = useMemo(
+    () =>
+      isStage
+        ? codes.flatMap((code) => {
+            const country = byCode.get(code);
+
+            return country ? [country] : [];
+          })
+        : [],
+    [byCode, codes, isStage],
+  );
+  const boardRowLook = useBoardRowLook(entries);
   const gridRef = useRef<HTMLDivElement>(null);
 
   useTileEntrance(gridRef, codes, { enabled: isStage, replayKey });

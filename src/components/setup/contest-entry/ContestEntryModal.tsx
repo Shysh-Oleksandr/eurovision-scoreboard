@@ -25,7 +25,9 @@ import {
 } from '@/data/countries/shortCodes';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useConfirmation } from '@/hooks/useConfirmation';
+import { CountryAssignmentGroup } from '@/models';
 import { useOpenNationalFinalCountry } from '@/seasons/seasonStore';
+import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 import {
   addContestEntry,
   removeContestEntry,
@@ -102,6 +104,19 @@ const ContestEntryModal: React.FC = () => {
   const usesLink = !!linkUrl;
   const linkIsValid = isImageLink(linkUrl);
   const chosenFlag = usesLink ? linkUrl : flag;
+  // The scoreboard leaves this flag out: every entry has it.
+  const hasSharedFlag = useCountriesStore((state) =>
+    sharesOneFlag(
+      state
+        .getAllCountries()
+        .filter(
+          ({ code }) =>
+            state.eventAssignments[code] &&
+            state.eventAssignments[code] !==
+              CountryAssignmentGroup.NOT_PARTICIPATING,
+        ),
+    ),
+  );
   const previewFlag = usesLink && !linkIsValid ? flag : chosenFlag;
   const linkError =
     !usesLink || !linkTouched
@@ -240,6 +255,11 @@ const ContestEntryModal: React.FC = () => {
           flag={previewFlag}
           placeholder={t('artistPlaceholder')}
         />
+        {hasSharedFlag && (
+          <p className="mt-2 text-[12.5px] font-semibold leading-snug text-white/70 text-balance">
+            {t('sharedFlagHint')}
+          </p>
+        )}
 
         <form
           className="mt-6 flex flex-col gap-2"

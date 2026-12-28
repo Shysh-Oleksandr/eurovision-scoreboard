@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 import { noteCrumb } from '@/native/crashWatch/crumbs';
 import { IS_NATIVE_APP } from '@/native/platform';
@@ -8,7 +8,10 @@ import { IS_NATIVE_APP } from '@/native/platform';
  * 11): iPhones die 2–10 s after a stage starts, and the 5 s samples can't
  * say how far the board got. `board:mounted` once its rows are in the page,
  * `board:images` once their images are decoded, `board:fonts` once the fonts
- * are ready, each with the time since the mount.
+ * are ready, each with the time since the mount. The returned `onFlipStart`
+ * (the Flipper's `onStart`) notes the stage's first FLIP move, `board:flip`.
+ * The entrance notes itself (`board:entrance` / `board:entered`,
+ * `useBoardAnimations`).
  */
 export function useBoardMountCrumbs(
   stageId: string | undefined,
@@ -22,10 +25,16 @@ export function useBoardMountCrumbs(
 
   facts.current = { rows, boardMode, douzeMode };
 
+  const mountedAt = useRef(0);
+  const flipped = useRef(false);
+
   useEffect(() => {
     if (!IS_NATIVE_APP || !stageId) return undefined;
 
     const startedAt = performance.now();
+
+    mountedAt.current = startedAt;
+    flipped.current = false;
     const since = () => `${Math.round(performance.now() - startedAt)}ms`;
     const { rows: count, boardMode: board, douzeMode: douze } = facts.current;
     let cancelled = false;
@@ -54,4 +63,12 @@ export function useBoardMountCrumbs(
       cancelled = true;
     };
   }, [stageId, containerRef]);
+
+  return useCallback(() => {
+    if (!IS_NATIVE_APP || flipped.current) return;
+    flipped.current = true;
+    noteCrumb(
+      `board:flip ${Math.round(performance.now() - mountedAt.current)}ms`,
+    );
+  }, []);
 }

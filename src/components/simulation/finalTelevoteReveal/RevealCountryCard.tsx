@@ -2,6 +2,7 @@ import React from 'react';
 
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { Country } from '@/models';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 
 type Props = {
   country: Country;
@@ -23,6 +24,9 @@ const RevealCountryCard = ({
   label,
 }: Props) => {
   const isLeader = side === 'leader';
+  // Both have the same flag: the song says more (docs/shared-flag.md).
+  const sharedFlag = useSharedFlag();
+  const song = sharedFlag?.songOf(country.code)?.song;
 
   return (
     <div
@@ -41,17 +45,24 @@ const RevealCountryCard = ({
         borderRadius: isLeader ? '22px 22px 0 22px' : '22px 22px 22px 0',
       }}
     >
-      <img
-        ref={flagRef}
-        src={getFlagPath(country)}
-        onError={(e) => handleFlagError(e.currentTarget, country)}
-        alt={country.name}
-        className="lg:w-[150px] xs:w-[120px] w-[90px] lg:h-[110px] xs:h-[90px] h-[70px] object-cover rounded shadow-lg"
-      />
+      {!sharedFlag && (
+        <img
+          ref={flagRef}
+          src={getFlagPath(country)}
+          onError={(e) => handleFlagError(e.currentTarget, country)}
+          alt={country.name}
+          className="lg:w-[150px] xs:w-[120px] w-[90px] lg:h-[110px] xs:h-[90px] h-[70px] object-cover rounded shadow-lg"
+        />
+      )}
       <div ref={textRef} className="text-center">
         <div className="text-white font-bold lg:text-3xl md:text-2xl xs:text-xl text-lg leading-tight break-words">
           {country.name}
         </div>
+        {song && (
+          <div className="mt-1 text-white/80 lg:text-xl xs:text-base text-sm font-semibold leading-tight break-words">
+            {song}
+          </div>
+        )}
         <div className="text-white/70 xs:text-sm text-xs font-semibold uppercase tracking-widest mt-2 opacity-80">
           {label}
         </div>

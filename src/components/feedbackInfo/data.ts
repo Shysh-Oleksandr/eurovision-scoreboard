@@ -1,4 +1,5 @@
 import type { UpdateItem } from './types';
+import { updateKey } from './updateKey';
 
 import { APP_STORES_LIVE, APP_STORES_RELEASE_DATE } from '@/config/appStores';
 
@@ -414,13 +415,126 @@ const OLD_WHATS_NEW = [
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
     date: '2026-12-28',
-    title:
-      '<list><item>A country’s lower points now show in a list of their own first, like at Eurovision. Then they land on the scoreboard and the 12 points follow. It’s on in presentations and when Random gives a whole vote, and a tap on the list skips ahead. Prefer it the old way? Change "Jury points" in the presentation options or in Settings → Voting</item><item>After the last jury, the full jury result now stays on screen until you continue to the televote. During the vote, the top 5 shows now and then in presentations and when Random gives whole votes. Choose the top 3, the top 10 or everyone, or turn it off, under "Results so far" in the presentation options or in Settings → Voting</item><item>Give your contest its own logo: it takes the place of the host’s heart on the scoreboard. Tap the heart on the contest card in the setup to add one, before or after you save</item><item>Share images can show where each country goes next in place of its points</item><item>Bug fixes & small improvements</item></list>',
+    features: [
+      {
+        title: 'Flag parade',
+        text: 'A final’s presentation now opens with every entry on its own card, with its number, artist and song in its flag’s colours. Tap for the next one. Voting by hand? Play it from the ⋯ menu.',
+        setting: { category: 'voting', id: 'flagParade' },
+      },
+      {
+        title: 'An intro before each vote',
+        text: 'In presentations, the name of whoever votes next takes the scoreboard’s place for a moment, in their flag’s colours. Pick bands, like in 2023, or a heart, like in 2026.',
+        setting: { category: 'voting', id: 'voteIntro' },
+      },
+      {
+        title: 'Lower points in a list first',
+        text: 'A country’s lower points show in a list of their own, like at Eurovision. Then they land on the scoreboard and the 12 follows. Tap the list to skip ahead.',
+        setting: { category: 'voting', id: 'juryPointsReveal' },
+      },
+      {
+        title: 'Results so far',
+        text: 'The top 5 shows now and then during the jury vote. After the last jury, the full result stays until you continue to the televote.',
+        setting: { category: 'voting', id: 'resultsSoFar' },
+      },
+      {
+        title: 'A new winner popup',
+        text: 'The winner’s flag is raised on a pole and waves over the scoreboard. If you prefer, the winner’s row can rise from the scoreboard instead.',
+        setting: { category: 'look', id: 'winnerPopupStyle' },
+      },
+      {
+        title: 'Your contest’s own logo',
+        text: 'It takes the place of the host’s heart on the scoreboard. Tap the heart on the contest card in the setup to add one.',
+      },
+    ],
+    also: [
+      {
+        text: 'A "New leader" popup when a country takes the lead in the jury vote',
+        setting: { category: 'voting', id: 'votePopups' },
+      },
+      {
+        text: 'After a semi-final, the qualifiers take the scoreboard’s place, in the order they sang',
+        setting: { category: 'look', id: 'showQualificationModal' },
+      },
+      {
+        text: 'National finals show each artist and song instead of the same flag on every row',
+      },
+      {
+        text: 'The JESC 2024 jury reveal has a new design, and you can give the points yourself',
+        setting: { category: 'voting', id: 'enableJuryScaleReveal' },
+      },
+      {
+        text: 'Share images can show where each country goes next in place of its points',
+      },
+      { text: 'Bug fixes & small improvements' },
+    ],
   },
   {
     date: '2026-12-25',
-    title:
-      '<list><item>Added seasons: a year’s national finals and the main contest in one place, played in any order. Each winner becomes its country’s entry, and countries without a final send a real or made-up song. Choose "Make it a season" in the contest card’s ⋯ menu. Seasons save on their own, and you can make them public or start your own from another fan’s</item><item>Added a National finals tab to the contest picker, with the real lineups of 2025 and 2026. Know one that’s missing? Build it and choose "Suggest as the real lineup" in the contest card’s ⋯ menu</item><item>Added History: every Eurovision since 1956 and Junior Eurovision since 2003, with results, voting grids, records and a page for every country. See who votes for whom, what’s worth knowing about each year, what happened on this day and how fans’ contests compare with the real results. Share a country, two countries’ votes or a record as an image. Find it in the setup</item><item>Your 2026 in DouzePoints: your champion, your closest finish and a label that fits, told like a jury spokesperson. Sign in and open it from the setup or your profile until 31 January, then share it as an image</item><item>Two more ways to play Trivia: the Quiz, ten questions from 1 point to douze points, and the Road, with every finalist since 1975 to guess, from the easiest to the hardest</item><item>Added Quick result: get a stage’s result, or the whole contest’s, without watching the vote. Find it in the stage setup. Changed your mind? Choose "Watch it anyway"</item><item>Added a Voting data tab to the stats: how each juror ranked every song, and each country’s full televote ranking. Choose how many jurors a jury has</item><item>Withdraw or disqualify an entry between stages: the next in line can take its place, or leave it empty. Find it in the simulation’s ⋯ menu</item><item>Next year can bring withdrawals, returns and debuts. Turn them on when you start the next edition</item><item>National finals can have jurors that aren’t countries, each with a name and picture. Their points can come one by one or all at once</item><item>Combined voting now follows the real rules: choose "Points added" (2009–2012) or "Ranks added" (2013–2015) in the stage editor</item><item>Choose "Pick the qualifiers" for a single stage, in its setup</item><item>Added the ESC 2013 douze points animation (ice shatter) for custom themes. In the ESC 2016 one, a row that climbs now leaves in a flash and comes back at its new place</item><item>Custom themes can have a different background image on phones, and their own colours for the leader’s place and the voting country</item><item>Made-up songs are more varied, with titles in many more languages</item><item>Designs in Graphics have their own page: give them 12 points, save them and see more by the same fan</item><item>Turn your phone sideways to see the whole scoreboard next to the voting</item><item>Bug fixes & small improvements</item><item>Merry Christmas and a happy New Year! 🎄</item></list>',
+    features: [
+      {
+        title: 'Seasons',
+        text: 'Play a year’s national finals and its main contest together, in any order. Each winner becomes its country’s entry. Choose "Make it a season" in the contest card’s ⋯ menu.',
+      },
+      {
+        title: 'History',
+        text: 'Every Eurovision since 1956 and Junior Eurovision since 2003: results, voting grids, records and a page for every country. Find it in the setup.',
+      },
+      {
+        title: 'Your 2026 in DouzePoints',
+        text: 'Your champion, your closest finish and a label that fits, told like a jury spokesperson. Sign in and open it from the setup or your profile until 31 January.',
+      },
+      {
+        title: 'Real national finals',
+        text: 'The contest picker has a National finals tab, with the real lineups of 2025 and 2026. If one is missing, build it and choose "Suggest as the real lineup" in the contest card’s ⋯ menu.',
+      },
+      {
+        title: 'Two more ways to play Trivia',
+        text: 'The Quiz asks ten questions, from 1 point to douze points. The Road has every finalist since 1975 to guess, from the easiest to the hardest.',
+      },
+      {
+        title: 'Quick result',
+        text: 'Get the result of a stage, or of the whole contest, without watching the vote. Find it in the stage setup. Changed your mind? Choose "Watch it anyway".',
+      },
+    ],
+    also: [
+      {
+        text: 'A Voting data tab in the stats: how each juror ranked every song, and each country’s full televote ranking',
+      },
+      {
+        text: 'Withdraw or disqualify an entry between stages, from the simulation’s ⋯ menu',
+      },
+      { text: 'Next year can bring withdrawals, returns and debuts' },
+      {
+        text: 'Seasons can be public, and you can start your own from another fan’s',
+      },
+      {
+        text: 'National finals can have jurors that aren’t countries, each with a name and picture',
+      },
+      {
+        text: 'Combined voting follows the real rules: "Points added" (2009–2012) or "Ranks added" (2013–2015), in the stage editor',
+      },
+      { text: 'Choose "Pick the qualifiers" for a single stage, in its setup' },
+      {
+        text: 'Custom themes can use the ESC 2013 douze points animation (ice shatter)',
+      },
+      {
+        text: 'In the ESC 2016 animation, a row that climbs leaves in a flash and comes back at its new place',
+      },
+      {
+        text: 'Custom themes can have a different background image on phones, and their own colours for the leader’s place and the voting country',
+      },
+      {
+        text: 'Made-up songs are more varied, with titles in many more languages',
+      },
+      {
+        text: 'Designs in Graphics have their own page: give them 12 points, save them and see more by the same fan',
+      },
+      {
+        text: 'Turn your phone sideways to see the whole scoreboard next to the voting',
+      },
+      { text: 'Bug fixes & small improvements' },
+      { text: 'Merry Christmas and a happy New Year! 🎄' },
+    ],
   },
   {
     date: '2026-12-20',
@@ -575,6 +689,7 @@ const APP_RELEASE_UPDATE: UpdateItem | null =
   APP_STORES_LIVE && APP_STORES_RELEASE_DATE
     ? {
         date: APP_STORES_RELEASE_DATE,
+        id: `${APP_STORES_RELEASE_DATE}-apps`,
         title:
           'DouzePoints is now an app for iPhone, iPad and Android: find it on the App Store and Google Play, or at douzepoints.app/get-app. Store links are also in Settings → Look & feel',
       }
@@ -600,10 +715,10 @@ export const WHATS_NEW = insertByDate(WEBSITE_UPDATES, APP_RELEASE_UPDATE);
 
 /**
  * Names the newest update: the feedback button's dot (`lastSeenUpdate`) and
- * the apps' What's new toast compare against it.
+ * the apps' What's new toast compare against it (`isUpdateSeen`).
  */
 export const LATEST_UPDATE_KEY: string | null = WHATS_NEW[0]
-  ? `${WHATS_NEW[0].date}-${WHATS_NEW[0].title}`
+  ? updateKey(WHATS_NEW[0])
   : null;
 
 export const UPCOMING_FEATURES: UpdateItem[] = [

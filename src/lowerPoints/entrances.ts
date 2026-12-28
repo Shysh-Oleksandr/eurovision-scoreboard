@@ -14,6 +14,17 @@ import type { DouzePointsAnimationMode } from '@/theme/types';
  * row was gone for one frame, right as its own animation ended.
  */
 
+/** How rows go, played backwards from how they came. */
+export interface RowsExit {
+  /** How long they take, all of them. */
+  durationMs: (rowCount: number, speed: number) => number;
+  /**
+   * Plays it on the rows, given from the top: the last one in goes first.
+   * They stay hidden after it; `cancel` brings them back.
+   */
+  play: (rows: HTMLElement[], speed: number) => { cancel: () => void };
+}
+
 export interface ListEntrance {
   /**
    * Effects that draw run on every row at once: with more rows than this
@@ -28,6 +39,8 @@ export interface ListEntrance {
    * them all as they are without it.
    */
   play: (rows: HTMLElement[], speed: number) => { cancel: () => void };
+  /** Its own way out (`getExit`); without one, the slanted wipe's. */
+  exit?: RowsExit;
 }
 
 /** Reduced motion: the rows fade in together. */
@@ -64,12 +77,58 @@ export const slantedClip = (share: number) => {
   return `polygon(-${ROOM_PX}px -${ROOM_PX}px, ${top} -${ROOM_PX}px, ${bottom} calc(100% + ${ROOM_PX}px), -${ROOM_PX}px calc(100% + ${ROOM_PX}px))`;
 };
 
+/** Going is quicker than coming: it's been read. */
+const EXIT_ROW_MS = 420;
+const EXIT_STEP_MS = 50;
+/** All the rows of a long screen start within this. */
+const EXIT_SPREAD_MS = 400;
+const EXIT_EASE = easingFunction('cubic-bezier(0.6, 0, 0.7, 0.65)');
+
+const exitStepMs = (rowCount: number) =>
+  Math.min(EXIT_STEP_MS, EXIT_SPREAD_MS / Math.max(rowCount - 1, 1));
+
+/** The slanted wipe's way back: the edge covers each row from the right. */
+const slantedWipeBack: RowsExit = {
+  durationMs: (rowCount, speed) =>
+    (Math.max(rowCount - 1, 0) * exitStepMs(rowCount) + EXIT_ROW_MS) / speed,
+  play: (rows, speed) => {
+    const timeline = gsap.timeline();
+
+    rows.forEach((row, index) => {
+      const edge = { share: WIPE_TO };
+
+      timeline.to(
+        edge,
+        {
+          share: WIPE_FROM,
+          duration: EXIT_ROW_MS / speed / 1000,
+          ease: EXIT_EASE,
+          onUpdate: () => {
+            row.style.clipPath = slantedClip(edge.share);
+          },
+        },
+        (index * exitStepMs(rows.length)) / speed / 1000,
+      );
+    });
+
+    return {
+      cancel: () => {
+        timeline.kill();
+        rows.forEach((row) => {
+          row.style.clipPath = '';
+        });
+      },
+    };
+  },
+};
+
 /**
  * ESC 2023: a slanted edge uncovers each row from the left (flag, name,
  * points, total), the lowest value first, each row starting before the last
  * one is done. The broadcast's nine rows take 3.8 s; ours 2.5.
  */
 const slantedWipe: ListEntrance = {
+  exit: slantedWipeBack,
   durationMs: (rowCount, speed) =>
     (Math.max(rowCount - 1, 0) * stepMs(rowCount) + ROW_MS) / speed,
   play: (rows, speed) => {
@@ -106,21 +165,28 @@ const slantedWipe: ListEntrance = {
   },
 };
 
+/** Reduced motion: the rows fade, all together. */
+const fadeRows = (rows: HTMLElement[], from: number, to: number) => {
+  const fade = gsap.fromTo(
+    rows,
+    { opacity: from },
+    { opacity: to, duration: REDUCED_FADE_MS / 1000, ease: 'none' },
+  );
+
+  return {
+    cancel: () => {
+      fade.kill();
+      gsap.set(rows, { clearProps: 'opacity' });
+    },
+  };
+};
+
 const reducedFade: ListEntrance = {
   durationMs: () => REDUCED_FADE_MS,
-  play: (rows) => {
-    const fade = gsap.fromTo(
-      rows,
-      { opacity: 0 },
-      { opacity: 1, duration: REDUCED_FADE_MS / 1000, ease: 'none' },
-    );
-
-    return {
-      cancel: () => {
-        fade.kill();
-        gsap.set(rows, { clearProps: 'opacity' });
-      },
-    };
+  play: (rows) => fadeRows(rows, 0, 1),
+  exit: {
+    durationMs: () => REDUCED_FADE_MS,
+    play: (rows) => fadeRows(rows, 1, 0),
   },
 };
 
@@ -145,3 +211,7 @@ export const getListEntrance = (
   prefersReducedMotion()
     ? reducedFade
     : pickEntrance(mode && ENTRANCES[mode], rowCount);
+
+/** How the rows of an entrance go again: its own way, or the wipe's. */
+export const getExit = (entrance: ListEntrance): RowsExit =>
+  entrance.exit ?? slantedWipeBack;

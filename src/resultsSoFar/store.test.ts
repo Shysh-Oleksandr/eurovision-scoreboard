@@ -110,6 +110,13 @@ const start = async (
   vi.useFakeTimers();
 };
 
+/** To the moment the open screen's time is over. */
+const untilTimeIsOver = () => {
+  expect(opened()).not.toBeNull();
+  for (let i = 0; i < 1000 && opened(); i += 1) pass(20);
+  expect(opened()).toBeNull();
+};
+
 const settings = (
   resultsSoFar: ResultsSoFar,
   juryPointsReveal: JuryPointsReveal = 'individual',
@@ -140,6 +147,8 @@ beforeEach(() => {
   useGeneralStore.getState().setSettings({
     enablePredefinedVotes: false,
     isPickQualifiersMode: false,
+    // A new leader holds the results up: votePopups/store.test.ts.
+    votePopups: 'off',
   });
   settings('top5');
   useGeneralStore.getState().setPresentationSettings({
@@ -242,6 +251,54 @@ describe('during the vote, with Random’s whole vote', () => {
     for (let i = 0; i < 10; i += 1) random('next');
     expect(board().votingCountryIndex).toBe(4);
     expect(isResultsBusy()).toBe(false);
+  });
+
+  it('goes as it came once its time is over, and the board waits', async () => {
+    await start();
+    votes(4);
+    rest();
+    const shown = opened();
+    const going = () => useResultsStore.getState().going;
+
+    untilTimeIsOver();
+    // The vote goes on: only the rows are still on their way out.
+    expect(isResultsBusy()).toBe(false);
+    expect(going()).toBe(shown);
+    pass(600);
+    expect(going()).toBe(shown);
+    pass(40);
+    expect(going()).toBeNull();
+  });
+
+  it('the next points, or a list, cut its way out', async () => {
+    await start();
+    votes(4);
+    rest();
+    untilTimeIsOver();
+    expect(useResultsStore.getState().going).not.toBeNull();
+    random('next');
+    expect(useResultsStore.getState().going).toBeNull();
+    expect(board().votingPointsIndex).toBe(1);
+
+    cleanup();
+    vi.useRealTimers();
+    await start();
+    votes(4);
+    rest();
+    untilTimeIsOver();
+    settings('top5', 'list');
+    random('voter');
+    expect(isLowerPointsListOpen()).toBe(true);
+    expect(useResultsStore.getState().going).toBeNull();
+  });
+
+  it('a press only fades it', async () => {
+    await start();
+    votes(4);
+    rest();
+    random('voter');
+    expect(opened()).toBeNull();
+    expect(useResultsStore.getState().going).toBeNull();
   });
 
   it('Random only closes it', async () => {
@@ -384,7 +441,38 @@ describe('the stop after the last jury', () => {
     expect(isResultsBusy()).toBe(false);
   });
 
-  it('the last voter stays, with the televote’s controls held back', async () => {
+  it('All juries shows the leader at once, never a voter', async () => {
+    await start();
+    votes(2);
+    const { result } = renderHook(() => useShownVoter(useVoterInfo()));
+
+    random('all');
+    const best = Math.max(...stage().countries.map((c) => c.points));
+    const { country, isLeader } = result.current;
+
+    expect(isLeader).toBe(true);
+    expect(
+      stage().countries.find((c) => c.code === country?.code)?.points,
+    ).toBe(best);
+    rest();
+    expect(result.current.country?.code).toBe(country?.code);
+    expect(opened()!.rows[0].code).toBe(country?.code);
+  });
+
+  it('the last voter stays for their 12, then the leader', async () => {
+    await start();
+    votes(8);
+    const { result } = renderHook(() => useShownVoter(useVoterInfo()));
+
+    expect(result.current.country?.code).toBe('V7');
+    rest();
+    expect(result.current).toMatchObject({
+      isLeader: true,
+      country: { code: opened()!.rows[0].code },
+    });
+  });
+
+  it('holds the televote’s controls back until it ends', async () => {
     await start();
     votes(8);
     const { result } = renderHook(() => useVoterInfo());
@@ -534,8 +622,12 @@ describe('presentations', () => {
     pass(20_000);
     expect(isResultsStop()).toBe(true);
     present(true);
-    pass(1100 + 4500);
+    untilTimeIsOver();
     expect(isResultsBusy()).toBe(false);
+    // All of them, before the first televote points.
+    expect(useResultsStore.getState().going?.isEveryone).toBe(true);
+    pass(1200);
+    expect(useResultsStore.getState().going).toBeNull();
     pass(3000);
     expect(stage().countries.some((c) => c.isVotingFinished)).toBe(true);
   });

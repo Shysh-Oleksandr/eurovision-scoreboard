@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useLayoutEffect, useRef } from 'react';
+import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 
 import StatsFlag, {
   useFlagSettings,
@@ -8,6 +8,7 @@ import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { cn } from '@/helpers/utils';
 import { useHasFinePointer } from '@/hooks/useHasFinePointer';
 import type { BaseCountry } from '@/models';
+import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 
 export type VoterValidity = 'valid' | 'invalid' | 'incomplete' | null;
 
@@ -90,6 +91,11 @@ export const VotingPredefinitionTable: React.FC<Props> = ({
 }) => {
   const tSetup = useTranslations('setup.votingPredefinition');
   const flagSettings = useFlagSettings();
+  // The participants' flags, not the voters' (docs/shared-flag.md).
+  const isShared = useMemo(
+    () => sharesOneFlag(rankedCountries),
+    [rankedCountries],
+  );
   const isFinePointer = useHasFinePointer();
   const localTableRef = useRef<HTMLTableElement | null>(null);
 
@@ -345,11 +351,13 @@ export const VotingPredefinitionTable: React.FC<Props> = ({
               >
                 <span className="dp-vp-rowhead-in">
                   <span className="dp-vp-place">{country.rank}</span>
-                  <StatsFlag
-                    country={country}
-                    settings={flagSettings}
-                    size="sm"
-                  />
+                  {!isShared && (
+                    <StatsFlag
+                      country={country}
+                      settings={flagSettings}
+                      size="sm"
+                    />
+                  )}
                   <span className="dp-vp-rowname">{country.name}</span>
                   <span aria-hidden="true" className="dp-vp-rowcode">
                     {codes[country.code]}

@@ -21,6 +21,7 @@ import {
 
 import { sweepSnow } from '@/components/effects/snow/snowSweep';
 import { getLandingDelayMs } from '@/lowerPoints/store';
+import { noteCrumb } from '@/native/crashWatch/crumbs';
 import { playHaptic } from '@/native/haptics';
 import { useGeneralStore } from '@/state/generalStore';
 
@@ -837,6 +838,7 @@ export const useBoardAnimations = (
       const fallback = window.setTimeout(() => {
         appearedKeyRef.current = appearKey;
         container.style.opacity = '';
+        noteCrumb('board:entrance fallback');
       }, APPEAR_FALLBACK_MS);
 
       return () => window.clearTimeout(fallback);
@@ -846,6 +848,8 @@ export const useBoardAnimations = (
     container.style.opacity = '';
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      noteCrumb(`board:entrance ${rows.length} rows (reduced motion)`);
+
       return undefined;
     }
 
@@ -855,6 +859,8 @@ export const useBoardAnimations = (
 
     entranceEndsAtRef.current =
       performance.now() + (duration + stagger * (rows.length - 1)) * 1000;
+    // The apps' crash reports: iPhones die 2–7 s into a stage (ticket 11).
+    noteCrumb(`board:entrance ${rows.length} rows`);
 
     gsap.fromTo(
       rows,
@@ -868,6 +874,7 @@ export const useBoardAnimations = (
         ease: 'power3.out',
         stagger,
         clearProps: 'opacity,transform',
+        onComplete: () => noteCrumb('board:entered'),
       },
     );
 

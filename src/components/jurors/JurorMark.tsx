@@ -56,7 +56,29 @@ export const JurorMark = ({
     );
   }
 
-  const initials = jurorInitials(juror.name);
+  return (
+    <InitialsMark
+      name={juror.name}
+      size={size}
+      shape={shape}
+      className={className}
+    />
+  );
+};
+
+/** A name's initials on the theme's surface, where a flag would say nothing. */
+export const InitialsMark = ({
+  name,
+  size = 28,
+  shape = 'circle',
+  className = '',
+}: { name: string } & Pick<JurorMarkProps, 'size' | 'shape' | 'className'>) => {
+  const initials = jurorInitials(name);
+  const box = {
+    width: shape === 'circle' ? size : Math.round((size * 3) / 2),
+    height: size,
+  };
+  const radius = shape === 'circle' ? 'rounded-full' : 'rounded-[3px]';
 
   return (
     <span

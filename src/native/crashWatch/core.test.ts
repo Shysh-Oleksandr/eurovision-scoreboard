@@ -8,6 +8,11 @@ import {
   contextCrumbs,
   deviceKey,
   diedDuringExport,
+  diedOnFlipBoard,
+  FLIP_CRASHES_KEY,
+  nextFlipBoardCrashes,
+  readFlipBoardCrashes,
+  writeFlipBoardCrashes,
   loadNote,
   createSessionTracker,
   MAX_SENT_PER_DAY,
@@ -683,5 +688,90 @@ describe('report ids', () => {
       },
     });
     expect(report.generalInfo).not.toHaveProperty('reportId');
+  });
+});
+
+describe('crashes on a flip board', () => {
+  const flipLoad = (boardMode: string) => ({
+    heapMB: null,
+    heapLimitMB: null,
+    images: 0,
+    videos: 0,
+    animations: 0,
+    keptModals: 0,
+    keptModalsOpen: 0,
+    dpr: 3,
+    settings: { boardMode },
+  });
+  // The 2026-12-27 iPhone: 64 s into the Grand Final, on a flip board.
+  const crashed = record({
+    startedAt: 0,
+    updatedAt: 280_000,
+    ctx: context({
+      stage: 'Grand Final (JURY_AND_TELEVOTE)',
+      load: flipLoad('flip'),
+    }),
+  });
+
+  it('finds a crash on a flip board', () => {
+    expect(diedOnFlipBoard(crashed, true, 'built-in')).toBe(true);
+  });
+
+  it('needs a stage, the flip board and the crash evidence', () => {
+    expect(
+      diedOnFlipBoard(
+        { ...crashed, ctx: { ...crashed.ctx!, load: flipLoad('teleport') } },
+        true,
+        'built-in',
+      ),
+    ).toBe(false);
+    expect(
+      diedOnFlipBoard(
+        { ...crashed, ctx: { ...crashed.ctx!, stage: null } },
+        true,
+        'built-in',
+      ),
+    ).toBe(false);
+    // Records from before the field existed.
+    expect(
+      diedOnFlipBoard(
+        { ...crashed, ctx: { ...crashed.ctx!, load: undefined } },
+        true,
+        'built-in',
+      ),
+    ).toBe(false);
+    expect(diedOnFlipBoard(crashed, false, 'built-in')).toBe(false);
+    expect(
+      diedOnFlipBoard({ ...crashed, state: 'hidden' }, true, 'built-in'),
+    ).toBe(false);
+  });
+
+  it('keeps the crashes of the last 30 minutes, each once', () => {
+    const minute = 60_000;
+    const first = { startedAt: 1, at: 10 * minute };
+    const second = { startedAt: 2, at: 25 * minute };
+
+    expect(nextFlipBoardCrashes([], first)).toEqual([first]);
+    expect(nextFlipBoardCrashes([first], second)).toEqual([first, second]);
+    // A reload of the same launch: counted once.
+    expect(nextFlipBoardCrashes([first], first)).toEqual([first]);
+    // Over 30 minutes apart: the old one drops.
+    expect(
+      nextFlipBoardCrashes([first], { startedAt: 3, at: 41 * minute }),
+    ).toEqual([{ startedAt: 3, at: 41 * minute }]);
+    expect(nextFlipBoardCrashes([first], null)).toEqual([first]);
+  });
+
+  it('saves and reads them back, ignoring anything broken', () => {
+    const { storage } = memoryStorage();
+
+    writeFlipBoardCrashes(storage, [{ startedAt: 1, at: 2 }]);
+    expect(readFlipBoardCrashes(storage)).toEqual([{ startedAt: 1, at: 2 }]);
+    expect(
+      readFlipBoardCrashes(
+        memoryStorage({ [FLIP_CRASHES_KEY]: '[{"startedAt":1},3,"x"]' })
+          .storage,
+      ),
+    ).toEqual([]);
   });
 });

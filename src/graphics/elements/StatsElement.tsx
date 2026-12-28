@@ -12,6 +12,7 @@ import { stageHasSplit } from '@/components/simulation/finalStats/statsRankings'
 import StatsTable from '@/components/simulation/finalStats/StatsTable';
 import SummaryStats from '@/components/simulation/finalStats/SummaryStats';
 import { StageVotingType, StatsTableType } from '@/models';
+import { SharedFlagScope } from '@/sharedFlag/SharedFlagScope';
 
 const VOTE_TYPES = {
   Total: 'Total',
@@ -54,25 +55,11 @@ export function useStatsSource(el: StatsElementModel): StatsSource | null {
   }, [stats, statsStage, el.voteType]);
 }
 
-/**
- * One of the final-stats tables. Without any source (manual rows, a saved
- * contest) it renders a labelled placeholder so the element stays visible
- * and selectable in the editor.
- */
-const StatsElement: React.FC<{ el: StatsElementModel }> = ({ el }) => {
-  const t = useTranslations('graphics.data');
-  const stats = useStatsSource(el);
-
-  if (!stats) {
-    return (
-      <div className="gfx-stats-empty">
-        <Table2 className="size-6" />
-        <span>{t('statsNeedLive')}</span>
-        <small>{t('statsNeedLiveHint')}</small>
-      </div>
-    );
-  }
-
+/** The table itself, in the scope that leaves a flag they all share out. */
+const StatsTables: React.FC<{
+  el: StatsElementModel;
+  stats: StatsSource;
+}> = ({ el, stats }) => {
   switch (el.table) {
     case StatsTableType.BREAKDOWN:
       return (
@@ -111,6 +98,32 @@ const StatsElement: React.FC<{ el: StatsElementModel }> = ({ el }) => {
     default:
       return null;
   }
+};
+
+/**
+ * One of the final-stats tables. Without any source (manual rows, a saved
+ * contest) it renders a labelled placeholder so the element stays visible
+ * and selectable in the editor.
+ */
+const StatsElement: React.FC<{ el: StatsElementModel }> = ({ el }) => {
+  const t = useTranslations('graphics.data');
+  const stats = useStatsSource(el);
+
+  if (!stats) {
+    return (
+      <div className="gfx-stats-empty">
+        <Table2 className="size-6" />
+        <span>{t('statsNeedLive')}</span>
+        <small>{t('statsNeedLiveHint')}</small>
+      </div>
+    );
+  }
+
+  return (
+    <SharedFlagScope entries={stats.rankedCountries}>
+      <StatsTables el={el} stats={stats} />
+    </SharedFlagScope>
+  );
 };
 
 export default StatsElement;

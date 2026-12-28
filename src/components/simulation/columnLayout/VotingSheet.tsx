@@ -10,6 +10,7 @@ import {
   JuryTogetherButton,
   PresentationOptions,
   Segmented,
+  SkipParadeButton,
 } from './controls';
 import CrossfadeFlag from './CrossfadeFlag';
 import ResultsPanel from './ResultsPanel';
@@ -19,14 +20,17 @@ import { useQuickRandomAction } from './useRandomActions';
 import { useRoundProgress } from './useRoundProgress';
 import { useShownVoter } from './useShownVoter';
 import { useVoterInfo, VoterInfo } from './useVoterInfo';
+import VotePopupLayer, { useShownVotePopup, voterLineClass } from './VotePopup';
 import {
   JuryMarks,
   useJuryTogetherLine,
+  showsEntry,
   useOrdinalCaption,
 } from './VoterWindow';
 import { ThemePointsStrip, VotingHint } from './VotingColumn';
 
 import Button from '@/components/common/Button';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 
 /** Flag, name and "17th of 37 countries": the peek's first line. */
@@ -42,6 +46,12 @@ export const VoterLine = ({
   const voter = useShownVoter(realVoter);
   const ordinal = useOrdinalCaption(voter);
   const jury = useJuryTogetherLine(realVoter);
+  const popup = useShownVotePopup(realVoter, voter);
+  // An entry whose flag everyone has: its song instead.
+  const sharedFlag = useSharedFlag();
+  const isNameOnly = !!sharedFlag && showsEntry(voter);
+  const song =
+    isNameOnly && voter.country && sharedFlag.songOf(voter.country.code)?.song;
 
   // "All at once": the jury as one voter (docs/jurors.md).
   if (jury) {
@@ -71,24 +81,38 @@ export const VoterLine = ({
 
   return (
     <div className="flex items-center gap-3">
-      {voter.country ? (
-        <span className="relative h-[31px] w-[46px] shrink-0 overflow-hidden rounded-[5px] ring-1 ring-white/20">
-          <CrossfadeFlag country={voter.country} />
-        </span>
-      ) : (
-        <span className="grid h-[31px] min-w-[46px] shrink-0 place-items-center rounded-[5px] bg-white/10 px-1.5 text-[15px] font-black tabular-nums text-white">
-          {voter.points}
-        </span>
-      )}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[16px] font-extrabold uppercase leading-tight tracking-[-0.01em] text-white">
-          {voter.phase === 'reveal'
-            ? t('pointsGoTo', { count: voter.points })
-            : voter.country?.name}
-        </p>
-        <p className="truncate text-[12.5px] font-semibold text-white/75">
-          {ordinal}
-        </p>
+      <div className="relative min-w-0 flex-1">
+        <div
+          className={`dp-voter-line flex items-center gap-3 ${voterLineClass(
+            popup,
+          )}`}
+        >
+          {isNameOnly ? null : voter.country ? (
+            <span className="relative h-[31px] w-[46px] shrink-0 overflow-hidden rounded-[5px] ring-1 ring-white/20">
+              <CrossfadeFlag country={voter.country} />
+            </span>
+          ) : (
+            <span className="grid h-[31px] min-w-[46px] shrink-0 place-items-center rounded-[5px] bg-white/10 px-1.5 text-[15px] font-black tabular-nums text-white">
+              {voter.points}
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[16px] font-extrabold uppercase leading-tight tracking-[-0.01em] text-white">
+              {voter.phase === 'reveal'
+                ? t('pointsGoTo', { count: voter.points })
+                : voter.country?.name}
+              {song && (
+                <span className="ml-1.5 text-[14px] font-semibold normal-case text-white/80">
+                  {song}
+                </span>
+              )}
+            </p>
+            <p className="truncate text-[12.5px] font-semibold text-white/75">
+              {ordinal}
+            </p>
+          </div>
+        </div>
+        <VotePopupLayer shown={popup} place="line" />
       </div>
       {trailing}
     </div>
@@ -197,6 +221,39 @@ const VotingSheet = ({
         onBackToScoreboard={onBackToScoreboard}
       />
     );
+  } else if (voter.phase === 'parade') {
+    // Nobody votes yet (docs/flag-parade.md).
+    peek = (
+      <div className="flex flex-col gap-3">
+        <VoterLine
+          voter={voter}
+          trailing={
+            (isPresenting || presentationModeEnabled) && (
+              <Button
+                variant="cta"
+                size="lg"
+                title={isPresenting ? tPresentation('pause') : t('present')}
+                aria-label={
+                  isPresenting ? tPresentation('pause') : t('present')
+                }
+                Icon={
+                  isPresenting ? (
+                    <Pause className="size-5" fill="currentColor" />
+                  ) : (
+                    <Play className="size-[18px]" fill="currentColor" />
+                  )
+                }
+                onClick={() =>
+                  setPresentationSettings({ isPresenting: !isPresenting })
+                }
+                shortcut="present"
+              />
+            )
+          }
+        />
+        <SkipParadeButton />
+      </div>
+    );
   } else if (isPresenting) {
     peek = (
       <div className="flex flex-col gap-3">
@@ -274,7 +331,10 @@ const VotingSheet = ({
         // the peek's Random now repeats a jury scope). All at once has
         // nothing to randomise but the whole jury, already in the peek.
         !voter.together &&
-        !voter.atStop && <AtRandomGroup voter={voter} onRun={close} />
+        !voter.atStop &&
+        voter.phase !== 'parade' && (
+          <AtRandomGroup voter={voter} onRun={close} />
+        )
       )}
       <div className="h-px bg-hair" />
       <BoardColumnsSetting />

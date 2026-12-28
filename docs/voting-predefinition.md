@@ -56,6 +56,17 @@ store's `predefinedVotes[stageId]`; the reveal animation replays it verbatim.
 
 ---
 
+**Saved on the device as tuples.** `scoreboard-storage` keeps them under
+`predefinedVotesV2`, each vote `[countryCode, points, pointsId]` (a 4th `1` for
+a douze) instead of an object (`state/scoreboard/compactVotes.ts`, encoded in
+the store's `partialize`, decoded in its `merge`). A contest of 130–209
+voters with a points system that ranks everyone saved 5–12 MB as objects,
+over the quota (about 5 MB on iPhones), so the show wasn't saved and a reload
+lost it (2026-12-28, ticket 05). Tuples are about 5.6 times smaller. The new
+key means a bundle from before this (a rolled-back live update, an old tab)
+finds no `predefinedVotes` instead of misreading tuples, and the new code still
+reads a `predefinedVotes` saved the old way.
+
 ## 2. Architecture at a glance
 
 ```

@@ -10,12 +10,21 @@ import { useVoterInfo } from './columnLayout/useVoterInfo';
 import { useFullscreenToggle } from './hooks/useFullscreenToggle';
 import { useSimulationActions } from './hooks/useSimulationActions';
 
+import {
+  skipFlagParade,
+  skipParadeCard,
+  useFlagParadeStore,
+} from '@/flagParade/store';
 import { useHasFinePointer } from '@/hooks/useHasFinePointer';
 import {
   skipLowerPointsList,
   useLowerPointsListStore,
 } from '@/lowerPoints/store';
 import { IS_NATIVE_APP } from '@/native/platform';
+import {
+  skipQualifiersScreen,
+  useQualifiersScreenStore,
+} from '@/qualifiersScreen/store';
 import { endResults, skipResults, useResultsStore } from '@/resultsSoFar/store';
 import { useShortcut, useShortcutScope } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
@@ -23,6 +32,7 @@ import { isJuryTogether } from '@/state/scoreboard/juryAnnouncement';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { useSettingsModalStore } from '@/state/settingsModalStore';
+import { skipVoteIntro, useVoteIntroStore } from '@/voteIntro/store';
 
 interface SimulationShortcutsProps {
   /** The column layout (minimal view exists there only). */
@@ -88,9 +98,20 @@ const SimulationShortcuts = ({
       isResultsUp: state.open !== null,
     })),
   );
+  // Everyone comes by first (docs/flag-parade.md): nothing is given under it.
+  const isParadeUp = useFlagParadeStore((state) => state.parade !== null);
   const canVote =
-    hasStage && !isOver && !isPresenting && !isScaleRevealActive && !isStop;
+    hasStage &&
+    !isOver &&
+    !isPresenting &&
+    !isScaleRevealActive &&
+    !isStop &&
+    !isParadeUp;
   const isListOpen = useLowerPointsListStore((state) => state.list !== null);
+  const isIntroUp = useVoteIntroStore((state) => state.intro !== null);
+  const isQualifiersUp = useQualifiersScreenStore(
+    (state) => state.open !== null,
+  );
   const runScope = (id: 'next' | 'voter') =>
     actions.find((action) => action.id === id)?.run();
 
@@ -98,7 +119,15 @@ const SimulationShortcuts = ({
     'random',
     () => {
       // A screen in the board's place closes on it, in a presentation too.
-      if (skipLowerPointsList() || skipResults()) return;
+      if (
+        skipParadeCard() ||
+        skipVoteIntro() ||
+        skipLowerPointsList() ||
+        skipResults() ||
+        skipQualifiersScreen()
+      ) {
+        return;
+      }
       if (isStop) {
         endResults();
 
@@ -109,9 +138,15 @@ const SimulationShortcuts = ({
     },
     // At the stop only once everyone has seen it: Space pressed again and
     // again during the last 12 doesn't skip it.
-    canVote || isListOpen || isResultsUp,
+    canVote ||
+      isParadeUp ||
+      isListOpen ||
+      isResultsUp ||
+      isIntroUp ||
+      isQualifiersUp,
   );
   useShortcut('continue', endResults, isStop);
+  useShortcut('continue', skipFlagParade, isParadeUp);
   useShortcut(
     'randomNext',
     () => (isPickingQualifiers ? qualifierRandom.next() : runScope('next')),

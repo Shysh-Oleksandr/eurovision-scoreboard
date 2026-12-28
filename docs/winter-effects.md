@@ -72,7 +72,7 @@ as an overflow.
 - **The button that moves the show forward**, one per screen, via
   `Button`'s `snowCap` prop: the setup's Start and Go to the draw, Start
   <stage>, Present (column and phone sheet), Continue to <stage> (results
-  and qualifiers panels, the qualification popup, the classic layout's
+  and qualifiers panels, the classic layout's qualification popup and its
   continue). A short drift over 30–60% of the top, none under 96px wide. Not
   on Save, Cancel, Close, Settings or any other button.
 - **The spokesperson column** (`SimulationColumnLayout`): `.dp-sim-col`

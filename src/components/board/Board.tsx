@@ -109,7 +109,7 @@ const Board = (): JSX.Element => {
     ),
   );
 
-  useBoardMountCrumbs(
+  const onFlipStart = useBoardMountCrumbs(
     currentStageId,
     sortedCountries.length,
     boardItemAnimationMode,
@@ -193,6 +193,7 @@ const Board = (): JSX.Element => {
           key={entranceKey ?? `${currentStageId}-${showAllParticipants}`}
           flipKey={flipKey}
           spring={FLIP_SPRING}
+          onStart={onFlipStart}
           className={roundedCountryContainer ? 'gap-y-[1px]' : ''}
         >
           {finalCountries.map(renderItem)}

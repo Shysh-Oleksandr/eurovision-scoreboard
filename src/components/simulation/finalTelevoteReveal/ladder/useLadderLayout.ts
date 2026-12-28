@@ -22,6 +22,8 @@ import {
   U_PER_HEIGHT_MIN,
 } from './ladderConstants';
 
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
+
 /** Where the panel lives, for its height. */
 export interface LadderFit {
   /**
@@ -119,6 +121,10 @@ export const useLadderLayout = (
 ): LadderLayout => {
   const [layout, setLayout] = useState<LadderLayout>(INITIAL);
   const { layout: fitLayout, bottomReserve = 0 } = fit;
+  // Both have the same flag: the pills leave it out (docs/shared-flag.md).
+  const flagW = useSharedFlag() ? 0 : FLAG_W;
+  // A code needs the flag beside it to say who it is.
+  const keepsNames = alwaysShowFullNames || flagW === 0;
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -182,7 +188,7 @@ export const useLadderLayout = (
         // The name renders letter by letter (inline blocks, no kerning
         // across them), so it runs a little wider than the measured text.
         const pill = (key: string) =>
-          CAP_W + FLAG_W + 2 * NAME_PAD_X + (widths[key] ?? 0) * 1.04 + 2;
+          CAP_W + flagW + 2 * NAME_PAD_X + (widths[key] ?? 0) * 1.04 + 2;
         const tag = (key: string) => (widths[key] ?? 0) + 2 * TAG_PAD_X;
 
         return Math.max(
@@ -203,7 +209,7 @@ export const useLadderLayout = (
       if (u * PILL_H * scale < MIN_PILL_PX) {
         const codeU = fitU('code');
 
-        if (alwaysShowFullNames) {
+        if (keepsNames) {
           // Keep the names, cut with "…", at the size codes would get.
           u = Math.max(u, codeU);
         } else {
@@ -227,7 +233,7 @@ export const useLadderLayout = (
       const sideRoom = (width / u - TRACK_W) / 2 - PILL_GAP;
       const nameMax = Math.max(
         0,
-        (sideRoom - CAP_W - FLAG_W - 2 * NAME_PAD_X) * u,
+        (sideRoom - CAP_W - flagW - 2 * NAME_PAD_X) * u,
       );
 
       const next: LadderLayout = {
@@ -291,8 +297,9 @@ export const useLadderLayout = (
     totalPlaces,
     fitLayout,
     bottomReserve,
-    alwaysShowFullNames,
+    keepsNames,
     textKey,
+    flagW,
   ]);
 
   return layout;

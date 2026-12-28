@@ -2,6 +2,7 @@ import React from 'react';
 
 import {
   SegmentedItem,
+  SelectItem,
   SettingsEnv,
   SettingsItem,
   SwitchItem,
@@ -22,15 +23,37 @@ interface ItemProps {
   query?: string;
 }
 
+/** A row that What's new can link to (`useSettingJump`). */
+const LinkableRow: React.FC<{ id: string; children: React.ReactNode }> = ({
+  id,
+  children,
+}) => (
+  <div className="dp-set-row" data-setting={id}>
+    {children}
+  </div>
+);
+
 /** Renders a single item's control row — no conditional children, no env gating. */
 export const ItemControl: React.FC<ItemProps> = ({ item, query }) => {
   switch (item.kind) {
     case 'switch':
-      return <SwitchRow item={item} query={query} />;
+      return (
+        <LinkableRow id={item.id}>
+          <SwitchRow item={item} query={query} />
+        </LinkableRow>
+      );
     case 'select':
-      return <SelectRow item={item} />;
+      return (
+        <LinkableRow id={item.id}>
+          <SelectRow item={item} />
+        </LinkableRow>
+      );
     case 'segmented':
-      return <SegmentedRow item={item} />;
+      return (
+        <LinkableRow id={item.id}>
+          <SegmentedRow item={item} />
+        </LinkableRow>
+      );
     case 'slider':
       return <SliderRow item={item} />;
     case 'field':
@@ -61,8 +84,9 @@ const ChildItems: React.FC<{
   </div>
 );
 
-const SegmentedWithChildren: React.FC<{
-  item: SegmentedItem;
+/** A segmented or select row with rows of its own under some of its values. */
+const ChoiceWithChildren: React.FC<{
+  item: SegmentedItem | SelectItem;
   env: SettingsEnv;
   query?: string;
 }> = ({ item, env, query }) => {
@@ -71,7 +95,7 @@ const SegmentedWithChildren: React.FC<{
 
   return (
     <>
-      <SegmentedRow item={item} />
+      <ItemControl item={item} query={query} />
       {showChildren && item.children && item.children.length > 0 && (
         <ChildItems items={item.children} env={env} query={query} />
       )}
@@ -88,7 +112,7 @@ const SwitchWithChildren: React.FC<{
 
   return (
     <>
-      <SwitchRow item={item} query={query} />
+      <ItemControl item={item} query={query} />
       {on && item.children && item.children.length > 0 && (
         <ChildItems items={item.children} env={env} query={query} />
       )}
@@ -112,8 +136,12 @@ export const ItemNode: React.FC<ItemNodeProps> = ({ item, env, query }) => {
   if (item.kind === 'switch' && item.children && item.children.length > 0) {
     return <SwitchWithChildren item={item} env={env} query={query} />;
   }
-  if (item.kind === 'segmented' && item.children && item.children.length > 0) {
-    return <SegmentedWithChildren item={item} env={env} query={query} />;
+  if (
+    (item.kind === 'segmented' || item.kind === 'select') &&
+    item.children &&
+    item.children.length > 0
+  ) {
+    return <ChoiceWithChildren item={item} env={env} query={query} />;
   }
 
   return <ItemControl item={item} query={query} />;

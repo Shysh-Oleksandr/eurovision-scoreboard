@@ -7,7 +7,8 @@ own, in the board's place. It's on by default since 2026-12-28, on every theme.
 Code: `src/resultsSoFar/` (when, how long, the size, the sequence) and
 `src/components/simulation/columnLayout/ResultsScreen.tsx` (the screen). What
 it shares with the list of lower points (docs/lower-points-list.md) is in
-`src/boardScreens/` and `columnLayout/boardScreen.ts`. Spec, grilling log and
+`src/boardScreens/` and `columnLayout/boardScreen.ts`, with the qualifiers
+screen (docs/qualifiers-screen.md) too. Spec, grilling log and
 the broadcast pictures: `.scratch/broadcast-moments/`; mock:
 `.impeccable/mocks/recap.html`.
 
@@ -63,6 +64,14 @@ The dropdown's list is portaled to the body, so `Popover` leaves presses on
    sound: nothing is given.
 3. **Gone:** during the vote after 3 s and 0.1 s a row. The stop waits.
 
+**How they go.** When their time is over (during the vote, and the stop in a
+presentation) the rows go as they came, backwards, the leader first, and the
+title fades (`going`, `useScreenExit`, `getExit`: 0.6 s for five rows, 0.8 for
+everyone, faster with the presentation's speed). The board stays away until
+they have gone. Nothing waits for it: the vote has gone on already, and the
+next points, a list or an intro cut it. Closed by a press ("Continue to
+televote" too) they only fade.
+
 **It's only a view.** The points are on the board, and at the stop the stage is
 already in its televote: the store just holds the controls back. So it's never
 saved, never in the undo history, and a reload at the stop opens the televote.
@@ -79,8 +88,13 @@ have the board.
 - "Continue to televote", Enter or Space. A tap on the screen does nothing.
   Space only works once the screen is up, so pressing it through the last 12
   doesn't skip it.
-- `useVoterInfo` returns `atStop` with the last voter, so the televote field
-  isn't mounted (it would take the focus). The column, sheet and stripe show
+- The window (and the sheet's and stripe's line) shows who's in the lead
+  (`leaderCode`), not a top 3: the whole table is next to it. The last voter
+  stays for their 12 first and hands over as the results come up. After All
+  juries or All at once it's the leader right away, since nobody saw the last
+  one vote.
+- `useVoterInfo` returns `atStop`, so the televote field isn't mounted (it
+  would take the focus). The column, sheet and stripe show
   `ContinueToTelevoteButton`: filled in Present's place, or quiet while
   presenting.
 - The board keeps the jury's colours and takes no taps (`is-held`).
@@ -89,6 +103,12 @@ have the board.
 
 `useShownVoter` keeps the voter that has just finished in the window until the
 results during the vote are gone.
+
+**Before it,** a new leader (docs/vote-popups.md): the results open once its
+time is over, and it stays in the window while they're up. At the stop it
+turns into "In the lead".
+
+**After it,** in a presentation, the next voter's intro (docs/vote-intro.md).
 
 **Presentations:** the loop waits while `isResultsBusy` and goes on with
 `endedCount`. How long the screen stays follows the speed slider, at least

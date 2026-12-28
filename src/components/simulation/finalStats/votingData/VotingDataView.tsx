@@ -2,7 +2,7 @@ import { ChevronDown, Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-import StatsFlag, { useFlagSettings } from '../StatsFlag';
+import { EntryFlag, useFlagSettings } from '../StatsFlag';
 
 import { getShortCodes } from '@/data/countries/shortCodes';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
@@ -652,7 +652,7 @@ const VotingDataView = ({
                           {run.get(row.code)}
                         </span>
                         {country && (
-                          <StatsFlag
+                          <EntryFlag
                             country={country}
                             settings={flagSettings}
                           />

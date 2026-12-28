@@ -956,10 +956,54 @@
       "alreadyGave": "{voter}: punkty dla {country} już przyznane",
       "cantVoteForItself": "{voter} nie może głosować na siebie"
     },
+    "flagParade": {
+      "title": "Parada flag",
+      "play": "Odtwórz paradę flag",
+      "skip": "Pomiń paradę",
+      "next": "Następny uczestnik",
+      "count": "{index} z {total}",
+      "options": {
+        "off": "Wyłączone",
+        "finals": "Przed finałami",
+        "all": "Przed każdym etapem"
+      }
+    },
+    "voteIntro": {
+      "title": "Intro przed każdym głosem",
+      "skip": "Pomiń intro",
+      "options": {
+        "off": "Wyłączone",
+        "presentations": "W prezentacjach",
+        "random": "W prezentacjach i przy Losowo"
+      },
+      "look": "Styl intro",
+      "looks": {
+        "theme": "Z motywu",
+        "bands": "Wstęgi",
+        "heart": "Serce"
+      }
+    },
+    "votePopups": {
+      "title": "Popupy podczas głosowania",
+      "options": {
+        "off": "Wyłączone",
+        "leader": "Nowy lider",
+        "leaderAndDouze": "Nowy lider i 12 punktów"
+      },
+      "newLeader": "Nowy lider",
+      "pointsFrom": "<b>{points, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}</b> od: {voter}"
+    },
+    "qualifiersScreen": {
+      "grandFinal": "Zakwalifikowani do Finału",
+      "target": "Awans do etapu „{stageName}”",
+      "stage": "{stageName}: zakwalifikowani",
+      "button": "Zakwalifikowani"
+    },
     "resultsSoFar": {
       "title": "Dotychczasowe wyniki",
       "after": "Wyniki po głosach {voted} z {total} {kind, select, jurors {jurorów} countries {krajów} other {głosujących}}",
       "afterAll": "Wyniki po głosach wszystkich {kind, select, jurors {jurorów} countries {jury} other {głosujących}}",
+      "inTheLead": "Na prowadzeniu",
       "options": {
         "off": "Wyłączone",
         "stop": "Tylko po wszystkich jury",
@@ -1165,6 +1209,7 @@
       "showFewerControls": "Pokaż mniej opcji",
       "columns": "Kolumny tablicy",
       "columnsAuto": "Auto",
+      "moreWaiting": "Jeszcze {count}",
       "stageOver": "Koniec: {stage}",
       "winsEvent": "wygrywa {event}",
       "showNonQualifiers": "Pokaż niezakwalifikowanych",
@@ -2041,7 +2086,11 @@
     "rateCardTitle": "Oceń DouzePoints",
     "rateCardText": "Ocena lub krótka recenzja w sklepie pomaga innym fanom znaleźć aplikację.",
     "updatedToast": "Aplikacja DouzePoints została zaktualizowana.",
-    "seeWhatsNew": "Zobacz, co nowego"
+    "seeWhatsNew": "Zobacz, co nowego",
+    "new": "Nowe",
+    "alsoNew": "Również nowe",
+    "changeInSettings": "Zmień w ustawieniach",
+    "showOlder": "Pokaż starsze aktualizacje"
   },
   "share": {
     "titleResults": "Udostępnij wyniki",
@@ -2482,6 +2531,9 @@
       "limitManualTelevotePointsTooltip": "Po włączeniu ogranicza całkowitą liczbę punktów televote, które możesz przyznać ręcznie, i pokazuje, ile pozostało.",
       "juryPointsTooltip": "Jak pojawiają się punkty jury danego kraju, w prezentacjach i gdy losowanie przyznaje całe głosowanie.<br></br>Indywidualnie: jedna wartość naraz. Losowe całe głosowanie przyznaje je wszystkie naraz.<br></br>W grupach: niższe punkty razem, a potem 12.<br></br>Najpierw lista: niższe punkty pojawiają się na osobnej liście, jak na Eurowizji. Potem trafiają na tablicę, a po nich 12.",
       "resultsSoFarTooltip": "Co jakiś czas podczas głosowania jury pokazuje liderów na osobnym ekranie, w prezentacjach i gdy Losowo daje cały głos. Po ostatnim jury pokazuje wszystkich i czeka przed televote.<br></br>Tylko po wszystkich jury: tylko ten ostatni ekran.<br></br>Wyłączone: żaden z nich, televote zaczyna się od razu.",
+      "flagParadeTooltip": "Przed pierwszymi punktami finału prezentacja pokazuje po kolei wszystkich uczestników: numer, nazwę, wykonawcę i piosenkę.<br></br>Dotknięcie przechodzi do następnego, „Pomiń paradę” od razu do głosowania.<br></br>Potrzeba co najmniej 6 uczestników z różnymi flagami. Paradę można też odtworzyć z menu ⋯ przed pierwszymi punktami każdego etapu.",
+      "voteIntroTooltip": "Przez około dwie sekundy pokazuje dużym napisem, kto głosuje następny, w prezentacjach przed punktami każdego kraju lub jurora.<br></br>W prezentacjach i przy Losowo: także przed całym głosem z Losowo.<br></br>Dotknięcie je pomija. Styl poniżej może być z motywu albo jeden dla wszystkich.",
+      "votePopupsTooltip": "Krótkie popupy w miejscu głosującego, na około trzy sekundy.<br></br>Nowy lider: który kraj właśnie objął prowadzenie, gdy głosujący skończy. Nie przy pierwszych głosujących.<br></br>Nowy lider i 12 punktów: także kto dostał 12 punktów od każdego głosującego.",
       "enableJuryScaleReveal": "Ujawnianie głosów jury z odliczaniem skali (format JESC 2024)",
       "enableJuryScaleRevealTooltip": "Po włączeniu głosowanie jury jest ujawniane tak jak w Junior Eurovision 2024 (format JESC 2024).<br></br>Najpierw odliczana jest cała skala: każdy 1 punkt od każdego jury pojawia się jednocześnie, potem każdy 2 i tak dalej. Dopiero wtedy pojawiają się przedstawiciele, jeden po drugim, aby ogłosić swoje 12 punktów.<br></br>Dotknij kraju, aby samemu przyznać punkty: jury głosują po kolei. „Losowo” przyznaje resztę.<br></br>Zastępuje tablicę wyników wykresem słupkowym dla głosowania jury. Televote pozostaje bez zmian, a opcja «Punkty jury» jest ignorowana, gdy to jest włączone.",
       "keepJuryScaleRevealAwards": "Zachowaj ujawnione punkty do następnego zestawu",
@@ -2501,7 +2553,7 @@
       "alwaysShowFullCountryNames": "Zawsze pokazuj pełne nazwy krajów",
       "enableClassicSimulationLayout": "Klasyczny układ symulacji",
       "showRankChangeIndicator": "Pokaż wskaźnik zmiany miejsca",
-      "showQualifiersPopup": "Pokaż popup kwalifikantów",
+      "showQualifiersPopup": "Pokaż zakwalifikowanych po każdym etapie",
       "showQualifierTargetStages": "Pokaż docelowe etapy kwalifikantów",
       "showWinnerPopup": "Pokaż popup zwycięzcy",
       "winnerPopupStyle": "Styl popupu zwycięzcy",
@@ -4565,6 +4617,7 @@
     }
   },
   "contestEntries": {
+    "sharedFlagHint": "Tablica wyników pokazuje flagi, gdy któreś zgłoszenie ma inną.",
     "newTitle": "Nowe zgłoszenie",
     "editTitle": "Edytuj zgłoszenie",
     "where": "To zgłoszenie należy tylko do tego konkursu. „Zapisz do moich wpisów” w jego menu kopiuje je na twoje konto.",

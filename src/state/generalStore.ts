@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
 import { LATEST_UPDATE_KEY } from '../components/feedbackInfo/data';
+import { isUpdateSeen } from '../components/feedbackInfo/updateKey';
 import { Year } from '../config';
 import {
   ALL_THEMES,
@@ -35,6 +36,11 @@ import {
 import type { DraftLogo } from '@/contestLogo/model';
 import { ContestType, resolveContestType } from '@/data/contestTypes';
 import type { EntryOverrides } from '@/data/countries/entryOverrides';
+import {
+  DEFAULT_FLAG_PARADE,
+  FlagParade,
+  resolveFlagParade,
+} from '@/flagParade/settings';
 import { deleteLegacyCustomBgImage } from '@/helpers/indexedDB';
 import { BaseCountry, PointsItem } from '@/models';
 import { DEFAULT_DISPLAY_SIZE } from '@/native/displaySize';
@@ -55,6 +61,19 @@ import {
 } from '@/theme/themeUtils';
 import { Contest } from '@/types/contest';
 import { CustomTheme, ThemeCreator } from '@/types/customTheme';
+import {
+  DEFAULT_VOTE_INTRO,
+  DEFAULT_VOTE_INTRO_LOOK,
+  resolveVoteIntro,
+  resolveVoteIntroLookSetting,
+  VoteIntro,
+  VoteIntroLookSetting,
+} from '@/voteIntro/looks';
+import {
+  DEFAULT_VOTE_POPUPS,
+  resolveVotePopups,
+  VotePopups,
+} from '@/votePopups/settings';
 
 export enum ScoreboardMobileLayout {
   ONE_COLUMN = 'one-column',
@@ -148,6 +167,10 @@ const DEFAULT_SETTINGS: Settings = {
   useGroupedJuryPoints: false,
   juryPointsReveal: 'list',
   resultsSoFar: DEFAULT_RESULTS_SO_FAR,
+  flagParade: DEFAULT_FLAG_PARADE,
+  voteIntro: DEFAULT_VOTE_INTRO,
+  voteIntroLook: DEFAULT_VOTE_INTRO_LOOK,
+  votePopups: DEFAULT_VOTE_POPUPS,
   enableJuryScaleReveal: false,
   keepJuryScaleRevealAwards: true,
   autoStartPresentation: false,
@@ -310,6 +333,14 @@ export interface Settings {
    * before the televote (docs/results-so-far.md). Off: neither.
    */
   resultsSoFar: ResultsSoFar;
+  /** The title card with the next voter's name (docs/vote-intro.md). */
+  voteIntro: VoteIntro;
+  /** Before which stages a presentation shows every entry (docs/flag-parade.md). */
+  flagParade: FlagParade;
+  /** Its look: the theme's own, or one for every theme. */
+  voteIntroLook: VoteIntroLookSetting;
+  /** New leader and 12 points from …, in the voter's place (docs/vote-popups.md). */
+  votePopups: VotePopups;
   /**
    * Presents jury voting as the JESC 2024 "scale countdown": every 1 point from
    * every jury at once, then every 2 … then spokespersons for the 12s.
@@ -601,7 +632,10 @@ export const useGeneralStore = create<GeneralState>()(
         checkForNewUpdates: () => {
           const { lastSeenUpdate } = get();
 
-          if (LATEST_UPDATE_KEY && lastSeenUpdate !== LATEST_UPDATE_KEY) {
+          if (
+            LATEST_UPDATE_KEY &&
+            !isUpdateSeen(lastSeenUpdate, LATEST_UPDATE_KEY)
+          ) {
             set({ shouldShowNewChangesIndicator: true });
           }
         },
@@ -1105,6 +1139,12 @@ export const useGeneralStore = create<GeneralState>()(
             ...persistedSettings,
             contestType: resolveContestType(legacySettings),
             resultsSoFar: resolveResultsSoFar(persistedSettings.resultsSoFar),
+            flagParade: resolveFlagParade(persistedSettings.flagParade),
+            voteIntro: resolveVoteIntro(persistedSettings.voteIntro),
+            voteIntroLook: resolveVoteIntroLookSetting(
+              persistedSettings.voteIntroLook,
+            ),
+            votePopups: resolveVotePopups(persistedSettings.votePopups),
             overrideThemeFont: persistedSettings.overrideThemeFont ?? false,
             overrideThemeFontAlias: normalizeFontAlias(
               persistedSettings.overrideThemeFontAlias,

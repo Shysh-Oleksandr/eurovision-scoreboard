@@ -85,15 +85,45 @@ before they land on it and the 12 follows, as at Eurovision. The default for
 presentations and for Random's whole vote.
 _Avoid_: lower points reveal, points screen
 
+**Intro before each vote**:
+A title card with the name of whoever votes next, in the board's place, before
+their points. On in presentations.
+_Avoid_: postcard (Eurovision's clips before the songs), splash, country intro
+
+**Flag parade**:
+Every entry of a stage on a card of its own before the first points: number,
+name, artist and song. A presentation's first step before a final.
+_Avoid_: intro (that's before a vote), line-up, opening
+
+**Look** (of the intro):
+How the intro and the flag parade's cards are drawn: Bands or Heart. Every theme has its own; Settings can
+pick one for all of them ("Intro style" in the interface).
+_Avoid_: animation, theme
+
 **Results so far**:
 The first places (or everyone) on a screen of their own in the board's place,
 now and then during the jury vote.
 _Avoid_: recap (that's the year recap, and Eurovision's song clips), standings
 
+**Popups during the vote**:
+"New leader" and "12 points from …": the theme's board row under a title in
+the voter's place for about three seconds.
+_Avoid_: pop-up (the app spells it popup), toast, banner
+
+**New leader**:
+Whoever leads once a voter has given everything, if it isn't who led before
+that voter.
+_Avoid_: a lead that another of the same voter's points takes back
+
 **Stop before the televote**:
 After the last jury everyone's results show and the televote waits until it's
 asked for. In a presentation it goes on by itself.
 _Avoid_: pause, finish beat (the scale countdown's)
+
+**Qualifiers screen**:
+Who goes through from a finished stage, in its running order, in the board's
+place until the fan goes back or on.
+_Avoid_: qualifiers popup, modal (the classic layout's), results
 
 ## Results
 
@@ -103,6 +133,17 @@ then points from more countries, then more 12s, 10s … down to 1s (both
 counted in the televote, or the stage's only vote), then earlier in the
 running order. The ballots only count once they're on the board.
 _Avoid_: tiebreaker order, countback (for the whole chain)
+
+## Shared flag
+
+**Shared flag**:
+The one flag every entry of a list has, as in a national final. Such lists
+leave it out and show songs.
+_Avoid_: same flag mode, national final rows
+
+**Name card**:
+An entry's name and song filling a box its flag would.
+_Avoid_: title card (that's the intro before a vote), tile
 
 ## Final reveal
 

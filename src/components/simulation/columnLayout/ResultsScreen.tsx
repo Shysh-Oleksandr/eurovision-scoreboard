@@ -11,6 +11,7 @@ import {
   screenRect,
   useLeavingScreen,
   useScreenEntrance,
+  useScreenExit,
 } from './boardScreen';
 import { measureNames, namesReadWell } from './nameFit';
 import { fitPhoneRows, PhoneRows } from './phoneRows';
@@ -21,7 +22,7 @@ import {
   BoardLayoutOverride,
 } from '@/components/board/BoardLayoutContext';
 import CountryItem from '@/components/countryItem/CountryItem';
-import { getListEntrance } from '@/lowerPoints/entrances';
+import { getExit, getListEntrance } from '@/lowerPoints/entrances';
 import { Country } from '@/models';
 import { fitResults, RESULTS_COLUMN_GAP, ResultsFit } from '@/resultsSoFar/fit';
 import {
@@ -300,10 +301,14 @@ const titleLook = (
 
 const Results = ({
   results,
+  going,
   leaving,
   stage,
 }: {
   results: OpenResults;
+  /** Their time is over: the rows go as they came. */
+  going: boolean;
+  /** The whole screen fades, whatever is left on it. */
   leaving: boolean;
   stage: ResultsScreenProps;
 }) => {
@@ -368,17 +373,26 @@ const Results = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDesktop, compact, wide, boardZoom, bottomReserve, boardRef]);
 
-  useScreenEntrance(
+  const getEntrance = () =>
+    getListEntrance(douzePointsAnimationMode, countries.length);
+
+  useScreenEntrance(screenRef, fitted, getEntrance, results.timings.speed);
+
+  // Once gone they stay so while the screen fades: nothing left to show.
+  const [hasGone, setHasGone] = useState(going);
+
+  if (going && !hasGone) setHasGone(true);
+  useScreenExit(
     screenRef,
-    fitted,
-    () => getListEntrance(douzePointsAnimationMode, countries.length),
+    hasGone,
+    () => getExit(getEntrance()),
     results.timings.speed,
   );
 
   const [onFitted] = useState(() => () => setFitted(true));
   const Rows = isEveryone && !isDesktop ? PhoneEveryone : ScaledRows;
   // The stop waits for its button: a tap here would lose it.
-  const close = leaving || kind === 'stop' ? undefined : skipResults;
+  const close = leaving || hasGone || kind === 'stop' ? undefined : skipResults;
 
   return (
     <div
@@ -400,7 +414,11 @@ const Results = ({
       <h2
         ref={titleRef}
         className="dp-scoreboard-font max-w-full shrink-0 text-center font-bold leading-[1.15] tracking-[-0.01em] text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.55),0_0_14px_rgb(0_0_0/0.35)] [text-wrap:balance]"
-        style={look}
+        style={{
+          ...look,
+          opacity: hasGone ? 0 : undefined,
+          transition: 'opacity 250ms ease-out',
+        }}
       >
         {kind === 'stop'
           ? t('resultsSoFar.afterAll', { kind: voterKind })
@@ -434,12 +452,20 @@ const Results = ({
  */
 const ResultsScreen = (props: ResultsScreenProps) => {
   const open = useResultsStore((state) => state.open);
-  const shown = useLeavingScreen(open);
+  const going = useResultsStore((state) => state.going);
+  const isUp = !!(open ?? going);
+  const shown = useLeavingScreen(open ?? going);
 
   if (!shown) return null;
 
   return (
-    <Results key={shown.key} results={shown} leaving={!open} stage={props} />
+    <Results
+      key={shown.key}
+      results={shown}
+      going={!!going}
+      leaving={!isUp}
+      stage={props}
+    />
   );
 };
 

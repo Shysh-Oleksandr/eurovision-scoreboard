@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useRef } from 'react';
 
-import StatsFlag, { FlagSettings, useFlagSettings } from './StatsFlag';
+import { EntryFlag, FlagSettings, useFlagSettings } from './StatsFlag';
 import { StageRankings } from './statsRankings';
 
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
@@ -44,7 +44,7 @@ const Entry = ({
         className="dp-stats-split-name"
       >
         <span className="flex items-center gap-2.5 min-w-0">
-          <StatsFlag country={country} settings={flagSettings} />
+          <EntryFlag country={country} settings={flagSettings} />
           <span className="dp-stats-name">{country.name}</span>
         </span>
       </td>

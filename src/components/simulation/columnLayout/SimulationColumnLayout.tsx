@@ -34,6 +34,7 @@ import VotingSheet from './VotingSheet';
 
 import { SnowCap } from '@/components/effects/snow/SnowCap';
 import { usePresentationLoop } from '@/components/presentationPanel/usePresentationLoop';
+import { isFlagParadeUp } from '@/flagParade/store';
 import { useShortcut } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
 import type { RevealData } from '@/state/scoreboard/types';
@@ -167,6 +168,15 @@ const SimulationColumnLayout = ({
   const [shareLoaded, setShareLoaded] = useState(false);
   const [floatingHeight, setFloatingHeight] = useState(0);
   const openShare = useCallback(() => setShareOpen(true), []);
+  // The sheet is a little taller with the flag parade's button. The board it
+  // covers keeps the room it had, or it would be fitted again twice.
+  const onFloatingHeight = useCallback(
+    (height: number) =>
+      setFloatingHeight((last) =>
+        last > 0 && isFlagParadeUp() ? last : height,
+      ),
+    [],
+  );
 
   useShortcut('share', openShare);
 
@@ -438,7 +448,7 @@ const SimulationColumnLayout = ({
             isPresenting={isShowMode}
             onShare={openShare}
             onBackToScoreboard={backToScoreboard}
-            onPeekHeight={setFloatingHeight}
+            onPeekHeight={onFloatingHeight}
           />
         )}
         {showsStripe && (
@@ -452,7 +462,7 @@ const SimulationColumnLayout = ({
             onShare={openShare}
             onBackToScoreboard={backToScoreboard}
             onLeave={usesStripe ? () => setMinimalView(false) : undefined}
-            onHeight={setFloatingHeight}
+            onHeight={onFloatingHeight}
           />
         )}
 

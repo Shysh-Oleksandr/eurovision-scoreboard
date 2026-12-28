@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { CategoryPane } from './general/CategoryPane';
 import { CATEGORIES } from './general/model/settingsModel';
@@ -7,6 +7,7 @@ import { SearchResults } from './general/SearchResults';
 import { SettingsSearchBar } from './general/SettingsSearchBar';
 import { SidebarNav } from './general/SidebarNav';
 import { SubTabStrip } from './general/SubTabStrip';
+import { useSettingJump } from './general/useSettingJump';
 import { useSettingsSearch } from './general/useSettingsSearch';
 
 import { useHasFinePointer } from '@/hooks/useHasFinePointer';
@@ -27,6 +28,10 @@ export const GeneralSettings: React.FC = () => {
   );
   const setSettings = useGeneralStore((state) => state.setSettings);
   const [query, setQuery] = useState('');
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useSettingJump(rootRef);
+
   // Search can temporarily highlight a matching category without persisting it.
   const [searchHighlight, setSearchHighlight] = useState<string | null>(null);
   const isMobile = useMediaQuery('(max-width: 720px)');
@@ -102,7 +107,7 @@ export const GeneralSettings: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col gap-1 text-white">
+    <div ref={rootRef} className="flex flex-col gap-1 text-white">
       <SettingsSearchBar value={query} onChange={setQuery} />
 
       {search.active ? (

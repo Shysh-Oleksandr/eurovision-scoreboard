@@ -40,8 +40,8 @@ interface ItemBase {
   /** Env-based visibility only (e.g. fullscreen support). Parent-toggle gating uses `children`. */
   when?: SettingsPredicate;
   /**
-   * Rendered indented when the parent switch is on, or for a segmented
-   * parent when `childrenWhen` accepts its value (non-search mode).
+   * Rendered indented when the parent switch is on, or for a segmented or
+   * select parent when `childrenWhen` accepts its value (non-search mode).
    */
   children?: SettingsItem[];
 }
@@ -58,6 +58,8 @@ export interface SelectItem extends ItemBase {
   settingKey: StringSettingKey;
   /** `labelKey`: a label from messages instead of the one given. */
   options: () => (Option | { value: string; labelKey: string })[];
+  /** Which values show the `children` (all of them when omitted). */
+  childrenWhen?: (value: string) => boolean;
 }
 
 /**

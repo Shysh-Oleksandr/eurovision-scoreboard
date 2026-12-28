@@ -40,6 +40,8 @@ import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useEntryColors } from '@/hooks/useEntryColors';
 import { useIsLowPerfDevice } from '@/hooks/useIsLowPerfDevice';
 import { useResultsStore } from '@/resultsSoFar/store';
+import EntryLine, { sharedFlagStart } from '@/sharedFlag/EntryLine';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { ScoreboardMobileLayout, useGeneralStore } from '@/state/generalStore';
 import { resolveLastPointsPosition } from '@/theme/themeSpecifics';
 import { ItemState } from '@/theme/types';
@@ -61,13 +63,16 @@ type Props = {
    */
   douzeMoves?: boolean;
   /**
-   * A row of a screen in the board's place, in the jury's colours. `points`:
+   * A row outside the board, in the jury's colours. `points`:
    * the list of lower points (docs/lower-points-list.md), with what the entry
    * gets and no place number. `results`: the results so far
    * (docs/results-so-far.md), always with the place, and no room kept for
-   * last points.
+   * last points. `popup`: the popups during the vote (docs/vote-popups.md),
+   * the flag and the name alone. `qualifier`: the qualifiers screen
+   * (docs/qualifiers-screen.md), the same, but in the finished board's
+   * colours unless the theme's rows are rounded.
    */
-  listRow?: 'points' | 'results';
+  listRow?: 'points' | 'results' | 'popup' | 'qualifier';
 };
 
 const CountryItem = ({
@@ -107,11 +112,18 @@ const CountryItem = ({
   // A host short of width shows a code ("NOR") in place of the name.
   const shortCode = layoutOverride?.shortCodes?.[country.code];
   // A custom entry's chosen colours stand in for its flag's in the douze.
-  const entryColors = useEntryColors(country.code);
+  const ownColors = useEntryColors(country.code);
+  // Every entry has the same flag: the row shows its song instead
+  // (docs/shared-flag.md).
+  const sharedFlag = useSharedFlag();
+  const entryColors = ownColors ?? sharedFlag?.colors;
 
   // After the last jury the board keeps the jury's look until the televote
   // starts (docs/results-so-far.md).
   const isStop = useResultsStore((state) => state.phase === 'stop');
+
+  const { roundedCountryContainer } = useThemeSpecifics();
+  const isFinishedRow = listRow === 'qualifier' && !roundedCountryContainer;
 
   // One shallow-compared primitive selector so memoized items only re-render
   // when the phase actually flips, not on every store write.
@@ -119,7 +131,7 @@ const CountryItem = ({
     useShallow((state) => {
       // The last jury's list fades out after its points ended the round, and
       // the results after all juries show once it's over.
-      if (listRow) return { isJuryVoting: true, isVotingOver: false };
+      if (listRow) return { isJuryVoting: !isFinishedRow, isVotingOver: false };
 
       const currentStage = state.getCurrentStage();
 
@@ -193,13 +205,13 @@ const CountryItem = ({
   );
   const {
     uppercaseEntryName,
-    flagShape,
+    flagShape: themeFlagShape,
     pointsContainerShape,
-    roundedCountryContainer,
     douzePointsAnimationMode,
     douzeOptions,
     lastPointsPosition: themeLastPointsPosition,
   } = useThemeSpecifics();
+  const flagShape = sharedFlag ? 'none' : themeFlagShape;
   const hasDouzeSpec = !!getDouzeSpec(douzePointsAnimationMode);
   const lastPointsPosition = resolveLastPointsPosition({
     lastPointsPosition: themeLastPointsPosition,
@@ -236,13 +248,23 @@ const CountryItem = ({
   );
 
   // Shared with the douze-points overlay, which lays its name over this one.
-  const nameClassName = `${uppercaseEntryName ? 'uppercase' : ''} text-left ${
-    isTwoColumnLayout ? 'xs:ml-2 ml-1.5 text-[0.8rem]' : 'ml-2 text-[0.9rem]'
-  } font-bold xl:text-lg lg:text-[1.05rem] md:text-base xs:text-sm truncate flex-1 ${
+  const nameSizeClassName = `${
+    isTwoColumnLayout ? 'text-[0.8rem]' : 'text-[0.9rem]'
+  } xl:text-lg lg:text-[1.05rem] md:text-base xs:text-sm`;
+  const nameRoomClassName = `${
+    sharedFlag
+      ? sharedFlagStart(roundedCountryContainer)
+      : isTwoColumnLayout
+      ? 'xs:ml-2 ml-1.5'
+      : 'ml-2'
+  } ${
     roundedCountryContainer
       ? 'mr-2 md:mr-2 lg:mr-2'
       : 'lg:mr-[2.57rem] md:mr-9 mr-8'
   }`;
+  const nameClassName = `${
+    uppercaseEntryName ? 'uppercase' : ''
+  } text-left font-bold truncate flex-1 ${nameSizeClassName} ${nameRoomClassName}`;
 
   /** Paints only the flag/name strip; outer row stays transparent under the last-points gutter. */
   const roundedNameStripSurfaceClasses = roundedCountryContainer
@@ -431,49 +453,71 @@ const CountryItem = ({
             }
           : undefined
       }
-      renderName={() => (
-        <h4
-          ref={nameRef}
-          className={nameClassName}
-          data-entry-name=""
-          data-douze-anchor="name"
-        >
-          {shortCode ? (
-            <>
-              <span aria-hidden="true">{shortCode}</span>
-              <span className="sr-only">{country.name}</span>
-            </>
-          ) : (
-            country.name
-          )}
-        </h4>
-      )}
-      renderPoints={(country) => (
-        <PointsSection
-          country={country}
-          pointsBgClass={pointsBgClass}
-          pointsTextClass={pointsTextClass}
-          shouldShowNQLabel={shouldShowNQLabel}
-          nqLabel={nqLabel}
-          showLastPoints={!isLastPointsOverFlag && listRow !== 'results'}
-          isFinished={
-            !!('isVotingFinished' in country && country.isVotingFinished)
-          }
-          lastPointsBgClass={lastPointsBgClass}
-          lastPointsTextClass={lastPointsTextClass}
-          lastPointsRef={lastPointsTextRef}
-          isTwoColumnLayout={isTwoColumnLayout}
-          lastPointsContainerRef={lastPointsContainerRef}
-          pointsContainerShape={pointsContainerShape}
-          roundedCountryLayout={roundedCountryContainer}
-          lastReceivedPointsActive={
-            'lastReceivedPoints' in country &&
-            country.lastReceivedPoints !== null &&
-            !isVotingFinished
-          }
-          pointsLayoutKey={themeLayoutKey}
-        />
-      )}
+      renderName={() => {
+        const name = (
+          <h4
+            ref={nameRef}
+            className={
+              sharedFlag
+                ? `${uppercaseEntryName ? 'uppercase' : ''} font-bold truncate`
+                : nameClassName
+            }
+            data-entry-name=""
+            // The line holds the name and the song: a copy takes both.
+            data-douze-anchor={sharedFlag ? undefined : 'name'}
+          >
+            {shortCode ? (
+              <>
+                <span aria-hidden="true">{shortCode}</span>
+                <span className="sr-only">{country.name}</span>
+              </>
+            ) : (
+              country.name
+            )}
+          </h4>
+        );
+
+        return sharedFlag ? (
+          <EntryLine
+            song={sharedFlag.songOf(country.code)?.song}
+            className={`${nameSizeClassName} ${nameRoomClassName} ${
+              roundedCountryContainer ? '' : 'keeps-last-points'
+            }`}
+          >
+            {name}
+          </EntryLine>
+        ) : (
+          name
+        );
+      }}
+      renderPoints={(country) =>
+        listRow === 'popup' || listRow === 'qualifier' ? null : (
+          <PointsSection
+            country={country}
+            pointsBgClass={pointsBgClass}
+            pointsTextClass={pointsTextClass}
+            shouldShowNQLabel={shouldShowNQLabel}
+            nqLabel={nqLabel}
+            showLastPoints={!isLastPointsOverFlag && listRow !== 'results'}
+            isFinished={
+              !!('isVotingFinished' in country && country.isVotingFinished)
+            }
+            lastPointsBgClass={lastPointsBgClass}
+            lastPointsTextClass={lastPointsTextClass}
+            lastPointsRef={lastPointsTextRef}
+            isTwoColumnLayout={isTwoColumnLayout}
+            lastPointsContainerRef={lastPointsContainerRef}
+            pointsContainerShape={pointsContainerShape}
+            roundedCountryLayout={roundedCountryContainer}
+            lastReceivedPointsActive={
+              'lastReceivedPoints' in country &&
+              country.lastReceivedPoints !== null &&
+              !isVotingFinished
+            }
+            pointsLayoutKey={themeLayoutKey}
+          />
+        )
+      }
       {...props}
     />
   );

@@ -7,6 +7,7 @@ import {
 } from '@/components/board/BoardLayoutContext';
 import CountryItem from '@/components/countryItem/CountryItem';
 import { Country } from '@/models';
+import { SharedFlagScope } from '@/sharedFlag/SharedFlagScope';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 const LAYOUT: BoardLayoutOverride = { columns: 1, appearReady: true };
@@ -26,25 +27,28 @@ const WinnerRow = ({ country }: { country: Country }) => {
   );
 
   return (
-    <BoardLayoutContext.Provider value={LAYOUT}>
-      <div
-        className={`container-wrapping-flipper pointer-events-none ${
-          roundedCountryContainer ? 'rounded-design' : ''
-        }`}
-        data-cols={1}
-        inert
-      >
-        <div>
-          <CountryItem
-            country={finished}
-            index={0}
-            onClick={noop}
-            showPlaceAnimation={false}
-            hasCountryFinishedVoting={false}
-          />
+    // The winner alone keeps the flag (docs/shared-flag.md).
+    <SharedFlagScope entries={null}>
+      <BoardLayoutContext.Provider value={LAYOUT}>
+        <div
+          className={`container-wrapping-flipper pointer-events-none ${
+            roundedCountryContainer ? 'rounded-design' : ''
+          }`}
+          data-cols={1}
+          inert
+        >
+          <div>
+            <CountryItem
+              country={finished}
+              index={0}
+              onClick={noop}
+              showPlaceAnimation={false}
+              hasCountryFinishedVoting={false}
+            />
+          </div>
         </div>
-      </div>
-    </BoardLayoutContext.Provider>
+      </BoardLayoutContext.Provider>
+    </SharedFlagScope>
   );
 };
 

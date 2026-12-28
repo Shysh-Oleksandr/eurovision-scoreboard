@@ -5,6 +5,7 @@ import type { RevealColumn as RevealColumnModel } from './useRevealColumns';
 
 import { VoterMark } from '@/components/jurors/JurorMark';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 
 /** Beyond this the stack of jury flags is summarised as "+N". */
@@ -52,6 +53,7 @@ const RevealColumn = ({
     ? qualification === 'qualified'
     : hasAward;
   const isDimmed = qualification === 'eliminated';
+  const sharedFlag = useSharedFlag();
   // Never the award above: it may be the one that just landed.
   const fade = `motion-safe:transition-opacity ${isFaded ? 'opacity-40' : ''}`;
 
@@ -152,15 +154,17 @@ const RevealColumn = ({
         )}
       </div>
 
-      <img
-        src={getFlagPath(country, 'round', enableMinimalisticFlags)}
-        onError={(e) => handleFlagError(e.currentTarget, country, 'round')}
-        alt={`${country.name} flag`}
-        width={28}
-        height={28}
-        loading="lazy"
-        className={`w-5 h-5 xs:w-7 xs:h-7 rounded-full object-cover ${fade}`}
-      />
+      {!sharedFlag && (
+        <img
+          src={getFlagPath(country, 'round', enableMinimalisticFlags)}
+          onError={(e) => handleFlagError(e.currentTarget, country, 'round')}
+          alt={`${country.name} flag`}
+          width={28}
+          height={28}
+          loading="lazy"
+          className={`w-5 h-5 xs:w-7 xs:h-7 rounded-full object-cover ${fade}`}
+        />
+      )}
 
       <div className={`w-full flex justify-center ${fade}`}>
         <div className="min-w-[1.6rem] xs:min-w-[1.9rem] px-1 py-[3px] rounded-full text-center text-[0.7rem] xs:text-sm font-bold leading-none bg-countryItem-juryPointsBg text-countryItem-juryPointsText">

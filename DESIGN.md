@@ -544,6 +544,21 @@ country stats and both leaderboards.
   tap). The button around it shows state with the accent border and ring,
   never a fill.
 
+### What's new and Upcoming (`feedbackInfo/UpdateList.tsx`, `.dp-up-*`)
+
+**A list to scan, not to read through.** Entries on hairlines, no cards.
+From 600px of list (a container query) the date has a column of its own;
+narrower, it's a line above. Either way it stays in view with its entry.
+
+- An entry's 4–6 main changes have a name (800, 16.5px) and a sentence or two
+  (500, 14.5px, 66ch at most); the rest are single lines under "Also new".
+- **Settings are links, never directions in the text**: "Change in Settings"
+  under a feature, a quiet "Settings ›" at the end of a line. They open
+  Settings with that row centred and ringed in the accent for two seconds
+  (`openAt(category, settingId)`, `.dp-set-row`).
+- "New" beside the date, in the accent, for entries since the last visit;
+  nothing on a first visit.
+
 ### Settings modal and Odds (`settings/`, `.dp-settings-*`, `.dp-odds-*`)
 
 **The libraries' frame, the simulation's layout.** Settings uses the
@@ -1146,15 +1161,45 @@ by the theme and never restyled here, only sized.
   the board's; two columns only when a long points system doesn't fit in one.
   No title (the voter is named next to it) and no close button: it leaves by
   itself, or on a tap anywhere on it.
+- **The intro before each vote** is the one moment that leaves the board's
+  place: the voter's name stands there, huge, in the scoreboard's font, and
+  the bands or hearts in the flag's colours run behind the header and the
+  controls to the edges of the screen, never boxed in. Flat colours, real
+  black, nothing across the name while it's read. Two looks (Bands, Heart),
+  the theme's own unless one is picked in Settings (docs/vote-intro.md).
+- **The flag parade** is the same looks with more words: the number in the
+  board's own place badge, the name, then the artist (bold) and the song in
+  the scoreboard's font. Each card's colours wipe the last card away, from
+  alternating sides, with no empty screen between them. The voter's window
+  shows the entry's flag and "7 of 26"; "Skip parade" is a quiet button
+  where the points strip was (docs/flag-parade.md).
+- **The popups during the vote** ("New leader", "12 points from …") stay out of
+  the board: the voter's window shows the theme's own board row, flag and name
+  only, under a title in the scoreboard's font, on the theme's background. On
+  the voter's line (sheet, stripe) it's the same at 46px, with no background
+  of its own. A row under a title can't be taken for the next voter; a big
+  flag with a caption could. They take no taps and move nothing around them
+  (docs/vote-popups.md).
 - **Results so far** take the board's place the same way: a white title in
   the scoreboard's font, centred, over the theme's board rows with their
   places and without last points (the row takes their lane). The first 3, 5
   or 10 are one column of big rows in the middle; everyone keeps the board's
   columns and size, on phones always two columns so nobody is under the sheet.
-  After the last jury they stay, and "Continue to televote" is the one filled
+  After the last jury they stay, the voter window shows the leader ("In the
+  lead"), and "Continue to televote" is the one filled
   button, in Present's place (quiet while presenting).
+- **The qualifiers** take the board's place once a stage is over
+  (docs/qualifiers-screen.md): a white title, the theme's rows with flag and
+  name only, in the running order, from the first one down. One column for as
+  long as its rows are no smaller than the board's, using the whole height;
+  rows are only as wide as the longest name needs, since nothing lines up at
+  their right end. Several destinations get a heading each, left over their
+  rows. They stay until a tap, and one quiet button in the results goes back
+  and forth ("View scoreboard", "Qualifiers"; an icon where a full button
+  would shrink the board).
 - **Results** take the controls' place (column, sheet or stripe): the
-  winner's window or "Semi-Final 1 is over", with Continue the only filled
+  winner's window after every stage ("wins Semi-Final 1"), so the column
+  never shrinks to a few buttons, with Continue the only filled
   button. After a Quick result (docs/quick-result.md), Watch it anyway is a
   surface button above Stats (an icon in the stripe, a third button in the
   winner popup), and the finished board rises in as on a new stage: no
@@ -1180,6 +1225,13 @@ by the theme and never restyled here, only sized.
   places (dashed outlines while empty), At random ("Next qualifier", "All 6
   left"), Present. Phones and the stripe show the places as a row of flags
   where the jury points strip sits; the split screen floats above them.
+- **A flag everyone shares says nothing** (national finals,
+  `docs/shared-flag.md`): rows lose it and show the song after the artist,
+  medium weight at 72% of the row's own colour, never in capitals, and never
+  at the cost of the name. Where a flag would fill a box there's a name card:
+  flat `--p-900`, the artist as large as fits at the bottom left, the song
+  under it. The winner keeps the flag. Never tint, crop or colour a repeated
+  flag to tell entries apart.
 - **Scale countdown** (`columnLayout/scale/`, `.dp-scale-*`): the board as
   upright bars, each the theme's board row stood on its end: its flag is the
   foot, the name runs up it, the total sits under it in the points box's

@@ -48,6 +48,7 @@ import {
 } from '@/models';
 import { playHaptic } from '@/native/haptics';
 import { IS_NATIVE_APP } from '@/native/platform';
+import { SharedFlagScope } from '@/sharedFlag/SharedFlagScope';
 import { useCountriesStore } from '@/state/countriesStore';
 import { isJurorCode } from '@/state/jurors';
 import {
@@ -579,201 +580,205 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
       topContent={topBar}
       bottomContent={footer}
     >
-      <div className="dp-stats flex flex-1 min-h-0 flex-col">
-        <div className="px-3 2cols:px-4 pt-3 pb-2.5">
-          <div
-            ref={controlsRef}
-            className="dp-stats-controls"
-            data-tab={
-              activeTab === FinalStatsTab.VOTING_DATA ? 'votingData' : undefined
-            }
-            {...fitStepAttributes(CONTROL_STEPS[controlStep])}
-          >
-            <StatsStagePicker
-              stages={finishedStages}
-              selectedStageId={selectedStageId}
-              onSelect={(id) => {
-                setSelectedStageId(id);
-                setSelectedVoteType('Total');
-              }}
-            />
-            {activeTab === FinalStatsTab.BREAKDOWN &&
-              voteTypeOptions.length > 0 && (
-                <StatsSegmented
-                  value={selectedVoteType}
-                  options={channelOptions}
-                  onChange={setSelectedVoteType}
-                  ariaLabel={t('channel')}
-                  className="dp-stats-switch"
-                />
-              )}
-            {activeTab === FinalStatsTab.SPLIT && rankings.hasSplit && (
-              <StatsSegmented
-                value={splitList}
-                options={[
-                  { value: 'total', label: t('total') },
-                  { value: 'jury', label: t('jury') },
-                  { value: 'televote', label: t('televote') },
-                ]}
-                onChange={setSplitList}
-                ariaLabel={t('channel')}
-                className="dp-stats-switch dp-stats-split-switch"
+      <SharedFlagScope entries={selectedStage?.countries ?? null}>
+        <div className="dp-stats flex flex-1 min-h-0 flex-col">
+          <div className="px-3 2cols:px-4 pt-3 pb-2.5">
+            <div
+              ref={controlsRef}
+              className="dp-stats-controls"
+              data-tab={
+                activeTab === FinalStatsTab.VOTING_DATA
+                  ? 'votingData'
+                  : undefined
+              }
+              {...fitStepAttributes(CONTROL_STEPS[controlStep])}
+            >
+              <StatsStagePicker
+                stages={finishedStages}
+                selectedStageId={selectedStageId}
+                onSelect={(id) => {
+                  setSelectedStageId(id);
+                  setSelectedVoteType('Total');
+                }}
               />
-            )}
-            {activeTab === FinalStatsTab.TOP_POINTS && (
-              <StatsSegmented
-                value={topMode}
-                options={[
-                  {
-                    value: 'top',
-                    label: tabLabels[FinalStatsTab.TOP_POINTS],
-                  },
-                  { value: 'all', label: t('topPoints.allScores') },
-                ]}
-                onChange={setTopMode}
-                ariaLabel={t('topPoints.mode')}
-                className="dp-stats-mode"
-              />
-            )}
-            {activeTab === FinalStatsTab.TOP_POINTS &&
-              (topPoints?.lists.length ?? 0) > 1 && (
+              {activeTab === FinalStatsTab.BREAKDOWN &&
+                voteTypeOptions.length > 0 && (
+                  <StatsSegmented
+                    value={selectedVoteType}
+                    options={channelOptions}
+                    onChange={setSelectedVoteType}
+                    ariaLabel={t('channel')}
+                    className="dp-stats-switch"
+                  />
+                )}
+              {activeTab === FinalStatsTab.SPLIT && rankings.hasSplit && (
                 <StatsSegmented
-                  value={topList}
+                  value={splitList}
                   options={[
+                    { value: 'total', label: t('total') },
                     { value: 'jury', label: t('jury') },
                     { value: 'televote', label: t('televote') },
                   ]}
-                  onChange={setTopList}
+                  onChange={setSplitList}
                   ariaLabel={t('channel')}
-                  // Side by side from 720px, but All scores shows one.
-                  className={
-                    topMode === 'top'
-                      ? 'dp-stats-switch dp-stats-top-switch'
-                      : 'dp-stats-switch'
-                  }
+                  className="dp-stats-switch dp-stats-split-switch"
                 />
               )}
-            {activeTab === FinalStatsTab.VOTING_DATA &&
-              votingDataVoterCountry && (
-                <VotingDataVoterPicker
-                  entries={votingDataVoters.entries}
-                  votersOnly={votingDataVoters.votersOnly}
-                  jurors={votingDataVoters.jurors}
-                  selected={votingDataVoterCountry}
-                  onSelect={setVotingDataVoter}
-                  onPrevious={() => stepVotingDataVoter(-1)}
-                  onNext={() => stepVotingDataVoter(1)}
-                />
-              )}
-            {activeTab === FinalStatsTab.VOTING_DATA && showJurySize && (
-              <JurySizeStepper value={jurySize} onChange={pickJurySize} />
-            )}
-            {activeTab === FinalStatsTab.VOTING_DATA &&
-              showVotingDataSwitch && (
+              {activeTab === FinalStatsTab.TOP_POINTS && (
                 <StatsSegmented
-                  value={votingDataShow}
+                  value={topMode}
                   options={[
-                    { value: 'jury', label: t('jury') },
-                    { value: 'televote', label: t('televote') },
+                    {
+                      value: 'top',
+                      label: tabLabels[FinalStatsTab.TOP_POINTS],
+                    },
+                    { value: 'all', label: t('topPoints.allScores') },
                   ]}
-                  onChange={setVotingDataShow}
-                  ariaLabel={t('channel')}
-                  className="dp-stats-switch dp-vd-switch"
+                  onChange={setTopMode}
+                  ariaLabel={t('topPoints.mode')}
+                  className="dp-stats-mode"
                 />
               )}
-            {/* Spreadsheet export is website-only (no native file download). */}
-            {activeTab === FinalStatsTab.BREAKDOWN && !IS_NATIVE_APP && (
-              <VoteSpreadsheetButtons
-                showImport={false}
-                onExport={handleExportSpreadsheet}
-                className="dp-stats-export"
-              />
-            )}
+              {activeTab === FinalStatsTab.TOP_POINTS &&
+                (topPoints?.lists.length ?? 0) > 1 && (
+                  <StatsSegmented
+                    value={topList}
+                    options={[
+                      { value: 'jury', label: t('jury') },
+                      { value: 'televote', label: t('televote') },
+                    ]}
+                    onChange={setTopList}
+                    ariaLabel={t('channel')}
+                    // Side by side from 720px, but All scores shows one.
+                    className={
+                      topMode === 'top'
+                        ? 'dp-stats-switch dp-stats-top-switch'
+                        : 'dp-stats-switch'
+                    }
+                  />
+                )}
+              {activeTab === FinalStatsTab.VOTING_DATA &&
+                votingDataVoterCountry && (
+                  <VotingDataVoterPicker
+                    entries={votingDataVoters.entries}
+                    votersOnly={votingDataVoters.votersOnly}
+                    jurors={votingDataVoters.jurors}
+                    selected={votingDataVoterCountry}
+                    onSelect={setVotingDataVoter}
+                    onPrevious={() => stepVotingDataVoter(-1)}
+                    onNext={() => stepVotingDataVoter(1)}
+                  />
+                )}
+              {activeTab === FinalStatsTab.VOTING_DATA && showJurySize && (
+                <JurySizeStepper value={jurySize} onChange={pickJurySize} />
+              )}
+              {activeTab === FinalStatsTab.VOTING_DATA &&
+                showVotingDataSwitch && (
+                  <StatsSegmented
+                    value={votingDataShow}
+                    options={[
+                      { value: 'jury', label: t('jury') },
+                      { value: 'televote', label: t('televote') },
+                    ]}
+                    onChange={setVotingDataShow}
+                    ariaLabel={t('channel')}
+                    className="dp-stats-switch dp-vd-switch"
+                  />
+                )}
+              {/* Spreadsheet export is website-only (no native file download). */}
+              {activeTab === FinalStatsTab.BREAKDOWN && !IS_NATIVE_APP && (
+                <VoteSpreadsheetButtons
+                  showImport={false}
+                  onExport={handleExportSpreadsheet}
+                  className="dp-stats-export"
+                />
+              )}
+            </div>
           </div>
-        </div>
 
-        {selectedStage ? (
-          <div className="flex-1 min-h-0">
-            {isViewMounted(FinalStatsTab.SUMMARY) && (
-              <div className={viewClass(FinalStatsTab.SUMMARY)}>
-                <SummaryView rankings={rankings} getPoints={getPoints} />
-              </div>
-            )}
-            {isViewMounted(FinalStatsTab.SPLIT) && (
-              <div className={viewClass(FinalStatsTab.SPLIT)}>
-                <SplitView
-                  rankings={rankings}
-                  getPoints={getPoints}
-                  show={splitList}
-                />
-              </div>
-            )}
-            {isViewMounted(FinalStatsTab.TOP_POINTS) && topPoints && (
-              <div className={viewClass(FinalStatsTab.TOP_POINTS)}>
-                <div className={topMode === 'top' ? 'h-full' : 'hidden'}>
-                  <TopPointsView
-                    data={topPoints}
-                    ranked={rankings.byTotal}
-                    voters={stageVoters}
-                    show={topList}
-                    onOpen={openInVotes}
-                    onOpenVoter={openInVotingData}
+          {selectedStage ? (
+            <div className="flex-1 min-h-0">
+              {isViewMounted(FinalStatsTab.SUMMARY) && (
+                <div className={viewClass(FinalStatsTab.SUMMARY)}>
+                  <SummaryView rankings={rankings} getPoints={getPoints} />
+                </div>
+              )}
+              {isViewMounted(FinalStatsTab.SPLIT) && (
+                <div className={viewClass(FinalStatsTab.SPLIT)}>
+                  <SplitView
+                    rankings={rankings}
+                    getPoints={getPoints}
+                    show={splitList}
                   />
                 </div>
-                {topMode === 'all' && <ScoreTableView table={scoreTable} />}
-              </div>
-            )}
-            {isViewMounted(FinalStatsTab.VOTES) && (
-              <div className={viewClass(FinalStatsTab.VOTES)}>
-                <div className="h-full px-3 2cols:px-4 pb-3 2cols:pb-4">
-                  <VotesView
+              )}
+              {isViewMounted(FinalStatsTab.TOP_POINTS) && topPoints && (
+                <div className={viewClass(FinalStatsTab.TOP_POINTS)}>
+                  <div className={topMode === 'top' ? 'h-full' : 'hidden'}>
+                    <TopPointsView
+                      data={topPoints}
+                      ranked={rankings.byTotal}
+                      voters={stageVoters}
+                      show={topList}
+                      onOpen={openInVotes}
+                      onOpenVoter={openInVotingData}
+                    />
+                  </div>
+                  {topMode === 'all' && <ScoreTableView table={scoreTable} />}
+                </div>
+              )}
+              {isViewMounted(FinalStatsTab.VOTES) && (
+                <div className={viewClass(FinalStatsTab.VOTES)}>
+                  <div className="h-full px-3 2cols:px-4 pb-3 2cols:pb-4">
+                    <VotesView
+                      stage={selectedStage}
+                      stages={eventStages}
+                      ranked={rankings.byTotal}
+                      voters={stageVoters}
+                      votes={stageVotes}
+                      getPoints={getTotalPoints}
+                      focus={votesFocus}
+                      onOpenVotingData={openInVotingData}
+                    />
+                  </div>
+                </div>
+              )}
+              {isViewMounted(FinalStatsTab.VOTING_DATA) && (
+                <div className={viewClass(FinalStatsTab.VOTING_DATA)}>
+                  <VotingDataView
                     stage={selectedStage}
-                    stages={eventStages}
-                    ranked={rankings.byTotal}
-                    voters={stageVoters}
-                    votes={stageVotes}
-                    getPoints={getTotalPoints}
-                    focus={votesFocus}
-                    onOpenVotingData={openInVotingData}
+                    data={votingData}
+                    voter={votingDataVoterCountry}
+                    countries={votingDataCountries}
+                    realShow={isRealShow}
+                    show={votingDataShow}
+                    onPrevious={() => stepVotingDataVoter(-1)}
+                    onNext={() => stepVotingDataVoter(1)}
                   />
                 </div>
-              </div>
-            )}
-            {isViewMounted(FinalStatsTab.VOTING_DATA) && (
-              <div className={viewClass(FinalStatsTab.VOTING_DATA)}>
-                <VotingDataView
-                  stage={selectedStage}
-                  data={votingData}
-                  voter={votingDataVoterCountry}
-                  countries={votingDataCountries}
-                  realShow={isRealShow}
-                  show={votingDataShow}
-                  onPrevious={() => stepVotingDataVoter(-1)}
-                  onNext={() => stepVotingDataVoter(1)}
-                />
-              </div>
-            )}
-            {isViewMounted(FinalStatsTab.BREAKDOWN) && (
-              <div className={viewClass(FinalStatsTab.BREAKDOWN)}>
-                <BreakdownView
-                  stage={selectedStage}
-                  voteType={selectedVoteType}
-                  rankedCountries={rankedCountries}
-                  getPoints={getPoints}
-                  getCellPoints={getCellPoints}
-                  votes={
-                    selectedStageId ? predefinedVotes[selectedStageId] : null
-                  }
-                />
-              </div>
-            )}
-          </div>
-        ) : (
-          <p className="m-0 p-8 text-center text-[13px] font-semibold text-white/60">
-            {t('noFinishedStages')}
-          </p>
-        )}
-      </div>
+              )}
+              {isViewMounted(FinalStatsTab.BREAKDOWN) && (
+                <div className={viewClass(FinalStatsTab.BREAKDOWN)}>
+                  <BreakdownView
+                    stage={selectedStage}
+                    voteType={selectedVoteType}
+                    rankedCountries={rankedCountries}
+                    getPoints={getPoints}
+                    getCellPoints={getCellPoints}
+                    votes={
+                      selectedStageId ? predefinedVotes[selectedStageId] : null
+                    }
+                  />
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="m-0 p-8 text-center text-[13px] font-semibold text-white/60">
+              {t('noFinishedStages')}
+            </p>
+          )}
+        </div>
+      </SharedFlagScope>
 
       {(isShareModalOpen || isShareModalLoaded) && (
         <ShareStatsModal

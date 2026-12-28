@@ -25,6 +25,7 @@ import {
 } from '../custom/KeyboardShortcutsList';
 import { LanguageItem } from '../custom/LanguageItem';
 import { PointsBlock } from '../custom/PointsBlock';
+import { VoteIntroPreviewItem } from '../custom/VoteIntroPreviewItem';
 import { WinnerPopupPreviewItem } from '../custom/WinnerPopupPreviewItem';
 
 import { Category } from './types';
@@ -36,11 +37,14 @@ import {
 } from '@/components/effects/confetti/confettiPlan';
 import { APP_STORES_LIVE } from '@/config/appStores';
 import { historicalNamesFor } from '@/data/countries/entryOverrides';
+import { FLAG_PARADE_OPTIONS } from '@/flagParade/settings';
 import { DISPLAY_SIZES } from '@/native/displaySize';
 import { RESULTS_SO_FAR_OPTIONS } from '@/resultsSoFar/moments';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { getInterfaceFontSelectOptions } from '@/theme/fontAliases';
+import { VOTE_INTRO_LOOK_OPTIONS, VOTE_INTRO_OPTIONS } from '@/voteIntro/looks';
+import { VOTE_POPUPS_OPTIONS } from '@/votePopups/settings';
 
 /**
  * "Historical names" flipped: the open contest gains or loses the names of
@@ -256,6 +260,65 @@ export const CATEGORIES: Category[] = [
           })),
       },
       {
+        kind: 'select',
+        // The same choice as in the presentation options.
+        id: 'flagParade',
+        settingKey: 'flagParade',
+        labelKey: 'simulation.flagParade.title',
+        tipKey: 'settings.voting.flagParadeTooltip',
+        options: () =>
+          FLAG_PARADE_OPTIONS.map((value) => ({
+            value,
+            labelKey: `simulation.flagParade.options.${value}`,
+          })),
+      },
+      {
+        kind: 'select',
+        // The same choice as in the presentation options.
+        id: 'voteIntro',
+        settingKey: 'voteIntro',
+        labelKey: 'simulation.voteIntro.title',
+        tipKey: 'settings.voting.voteIntroTooltip',
+        options: () =>
+          VOTE_INTRO_OPTIONS.map((value) => ({
+            value,
+            labelKey: `simulation.voteIntro.options.${value}`,
+          })),
+        childrenWhen: (value) => value !== 'off',
+        children: [
+          {
+            kind: 'select',
+            id: 'voteIntroLook',
+            settingKey: 'voteIntroLook',
+            labelKey: 'simulation.voteIntro.look',
+            options: () =>
+              VOTE_INTRO_LOOK_OPTIONS.map((value) => ({
+                value,
+                labelKey: `simulation.voteIntro.looks.${value}`,
+              })),
+          },
+          {
+            kind: 'custom',
+            id: 'voteIntroPreview',
+            searchTextKeys: ['common.preview', 'simulation.voteIntro.title'],
+            render: () => <VoteIntroPreviewItem />,
+          },
+        ],
+      },
+      {
+        kind: 'select',
+        // Not in the presentation options: it works by hand too.
+        id: 'votePopups',
+        settingKey: 'votePopups',
+        labelKey: 'simulation.votePopups.title',
+        tipKey: 'settings.voting.votePopupsTooltip',
+        options: () =>
+          VOTE_POPUPS_OPTIONS.map((value) => ({
+            value,
+            labelKey: `simulation.votePopups.options.${value}`,
+          })),
+      },
+      {
         kind: 'switch',
         id: 'enablePredefinedVotes',
         settingKey: 'enablePredefinedVotes',
@@ -382,6 +445,8 @@ export const CATEGORIES: Category[] = [
       },
       {
         kind: 'switch',
+        // Named after the modal it used to be, which the classic layout keeps
+        // (docs/qualifiers-screen.md §6).
         id: 'showQualificationModal',
         settingKey: 'showQualificationModal',
         labelKey: 'settings.ui.showQualifiersPopup',

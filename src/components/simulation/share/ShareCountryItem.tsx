@@ -17,6 +17,8 @@ import {
   handleFlagError,
 } from '@/helpers/getFlagPath';
 import { Country } from '@/models';
+import EntryLine from '@/sharedFlag/EntryLine';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { useScopedTheme } from '@/theme/ThemeScope';
@@ -100,9 +102,11 @@ const ShareCountryItem: React.FC<Props> = ({
   const {
     uppercaseEntryName,
     pointsContainerShape,
-    flagShape,
+    flagShape: themeFlagShape,
     roundedCountryContainer,
   } = useThemeSpecifics();
+  const sharedFlag = useSharedFlag();
+  const flagShape = sharedFlag ? 'none' : themeFlagShape;
 
   const enableMinimalisticFlags = useGeneralStore(
     (s) => s.settings.enableMinimalisticFlags,
@@ -370,17 +374,41 @@ const ShareCountryItem: React.FC<Props> = ({
               />
             )
       }
-      renderName={() => (
-        <h4
-          className={`${
-            showRoundedShareLayout ? currentSize.nameRounded : currentSize.name
-          } ${
-            uppercaseEntryName ? 'uppercase' : ''
-          } text-left ml-2 font-bold truncate flex-1 pr-2`}
-        >
-          {shortCountryNames ? country.name.slice(0, 3) : country.name}
-        </h4>
-      )}
+      renderName={() => {
+        const sizeClassName = showRoundedShareLayout
+          ? currentSize.nameRounded
+          : currentSize.name;
+        const caseClassName = uppercaseEntryName ? 'uppercase' : '';
+        const name = shortCountryNames
+          ? country.name.slice(0, 3)
+          : country.name;
+
+        return sharedFlag ? (
+          <EntryLine
+            song={
+              shortCountryNames
+                ? undefined
+                : sharedFlag.songOf(country.code)?.song
+            }
+            className={`${sizeClassName} ${
+              roundedCountryContainer ? 'ml-4' : 'ml-3'
+            } pr-2`}
+          >
+            <h4
+              data-entry-name=""
+              className={`${caseClassName} font-bold truncate`}
+            >
+              {name}
+            </h4>
+          </EntryLine>
+        ) : (
+          <h4
+            className={`${sizeClassName} ${caseClassName} text-left ml-2 font-bold truncate flex-1 pr-2`}
+          >
+            {name}
+          </h4>
+        );
+      }}
       renderPoints={(country) =>
         showPoints ? (
           <PointsSection

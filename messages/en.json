@@ -956,10 +956,54 @@
       "alreadyGave": "{voter} has already given points to {country}",
       "cantVoteForItself": "{voter} can't vote for itself"
     },
+    "flagParade": {
+      "title": "Flag parade",
+      "play": "Play the flag parade",
+      "skip": "Skip parade",
+      "next": "Next entry",
+      "count": "{index} of {total}",
+      "options": {
+        "off": "Off",
+        "finals": "Before finals",
+        "all": "Before every stage"
+      }
+    },
+    "voteIntro": {
+      "title": "Intro before each vote",
+      "skip": "Skip the intro",
+      "options": {
+        "off": "Off",
+        "presentations": "In presentations",
+        "random": "In presentations and with Random"
+      },
+      "look": "Intro style",
+      "looks": {
+        "theme": "Theme's own",
+        "bands": "Bands",
+        "heart": "Heart"
+      }
+    },
+    "votePopups": {
+      "title": "Popups during the vote",
+      "options": {
+        "off": "Off",
+        "leader": "New leader",
+        "leaderAndDouze": "New leader and 12 points"
+      },
+      "newLeader": "New leader",
+      "pointsFrom": "<b>{points, plural, =1 {# point} other {# points}}</b> from {voter}"
+    },
+    "qualifiersScreen": {
+      "grandFinal": "Qualified for the Grand Final",
+      "target": "Qualified for the {stageName}",
+      "stage": "{stageName} qualifiers",
+      "button": "Qualifiers"
+    },
     "resultsSoFar": {
       "title": "Results so far",
       "after": "Results after {voted} of {total} {kind, select, jurors {jurors} countries {countries} other {voters}}",
       "afterAll": "Results after all {kind, select, jurors {jurors} countries {juries} other {voters}}",
+      "inTheLead": "In the lead",
       "options": {
         "off": "Off",
         "stop": "Only after all juries",
@@ -1165,6 +1209,7 @@
       "showFewerControls": "Show fewer controls",
       "columns": "Board columns",
       "columnsAuto": "Auto",
+      "moreWaiting": "{count} more",
       "stageOver": "{stage} is over",
       "winsEvent": "wins {event}",
       "showNonQualifiers": "Show non-qualifiers",
@@ -2041,7 +2086,11 @@
     "rateCardTitle": "Rate DouzePoints",
     "rateCardText": "A rating or a short review in the store helps other fans find the app.",
     "updatedToast": "DouzePoints has been updated.",
-    "seeWhatsNew": "See what’s new"
+    "seeWhatsNew": "See what’s new",
+    "new": "New",
+    "alsoNew": "Also new",
+    "changeInSettings": "Change in Settings",
+    "showOlder": "Show older updates"
   },
   "share": {
     "titleResults": "Share results",
@@ -2482,6 +2531,9 @@
       "limitManualTelevotePointsTooltip": "When enabled, limits the total televote points you can award (when manually entering points) and shows how many remain.",
       "juryPointsTooltip": "How a country's jury points come in, in presentations and when Random gives a whole vote.<br></br>Individual: one value at a time. Random's whole vote gives them all at once.<br></br>Grouped: the lower points together, then the 12.<br></br>List first: the lower points appear in a list of their own, as at Eurovision. Then they land on the scoreboard and the 12 follows.",
       "resultsSoFarTooltip": "Shows the leaders on a screen of their own now and then during the jury vote, in presentations and with Random's whole vote. After the last jury it shows everyone and waits before the televote.<br></br>Only after all juries: just that last screen.<br></br>Off: neither, the televote starts right away.",
+      "flagParadeTooltip": "Before the first points of a final, a presentation shows every entry one by one: its number, name, artist and song.<br></br>A tap goes to the next one, Skip parade goes straight to the vote.<br></br>It needs at least 6 entries with different flags. You can also play it from the ⋯ menu before any stage's first points.",
+      "voteIntroTooltip": "Shows who votes next on a title card for about two seconds, in presentations before each country's or juror's points.<br></br>In presentations and with Random: before Random's whole vote too.<br></br>A tap skips it. The style below can be the theme's own or the same for every theme.",
+      "votePopupsTooltip": "Short popups in the voter's place, for about three seconds.<br></br>New leader: which country has just taken the lead, once the voter is done. Not for the first few voters.<br></br>New leader and 12 points: also who got each voter's 12 points.",
       "enableJuryScaleReveal": "Scale countdown jury reveal (JESC 2024 format)",
       "enableJuryScaleRevealTooltip": "When enabled, the jury vote is revealed the way Junior Eurovision 2024 did it (JESC 2024 format).<br></br>First the whole scale is counted down: every 1 point from every jury appears at once, then every 2, and so on. Only then do the spokespersons appear, one at a time, to announce their 12 points.<br></br>Tap a country to give the points yourself: the juries take turns. Random gives the rest.<br></br>Replaces the scoreboard with a bar chart for the jury vote. Televoting is unaffected, and the 'Jury points' option is ignored while this is on.",
       "keepJuryScaleRevealAwards": "Keep revealed points until the next set",
@@ -2501,7 +2553,7 @@
       "alwaysShowFullCountryNames": "Always show full country names",
       "enableClassicSimulationLayout": "Use the old simulation layout",
       "showRankChangeIndicator": "Show rank change indicator",
-      "showQualifiersPopup": "Show qualifiers popup",
+      "showQualifiersPopup": "Show qualifiers after each stage",
       "showQualifierTargetStages": "Show qualifier target stages",
       "showWinnerPopup": "Show winner popup",
       "winnerPopupStyle": "Winner popup style",
@@ -4565,6 +4617,7 @@
     }
   },
   "contestEntries": {
+    "sharedFlagHint": "The scoreboard shows flags once an entry has a different one.",
     "newTitle": "New entry",
     "editTitle": "Edit entry",
     "where": "This entry belongs to this contest only. Save to my entries, in its menu, copies it to your account.",

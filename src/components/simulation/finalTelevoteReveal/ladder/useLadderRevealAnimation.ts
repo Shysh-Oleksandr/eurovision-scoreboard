@@ -640,7 +640,8 @@ export const useLadderRevealAnimation = ({
         const bodyClip = refs.bodyClip.current;
         const connector = refs.connector.current;
 
-        if (!cap || !nameSeg || !flag || !bodyClip) return;
+        // No flag on boards where everyone has the same one.
+        if (!cap || !nameSeg || !bodyClip) return;
 
         const chars = gsap.utils.toArray<HTMLElement>(
           '[data-ladder-char]',
@@ -675,7 +676,7 @@ export const useLadderRevealAnimation = ({
         // The body hides behind the dot, so nothing shows before the dot.
         gsap.set(bodyClip, { autoAlpha: 0 });
         gsap.set(nameSeg, { x: s * bodyOffset });
-        gsap.set(flag, { x: s * flagOffset });
+        if (flag) gsap.set(flag, { x: s * flagOffset });
         gsap.set(chars, { opacity: 0 });
         gsap.set(refs.points.current, { opacity: 0 });
         gsap.set(
@@ -710,19 +711,20 @@ export const useLadderRevealAnimation = ({
         // out from behind it while it widens into the cap.
         const E = at.expand;
 
-        tl.to(nameSeg, { x: 0, duration: 0.42, ease: 'power2.out' }, E)
-          .to(
-            cap,
-            {
-              '--cap-w': CAP_W,
-              '--cap-flat': 0,
-              x: 0,
-              duration: 0.33,
-              ease: 'power2.out',
-            },
-            E,
-          )
-          .to(flag, { x: 0, duration: 0.3, ease: 'power2.out' }, E + 0.11);
+        tl.to(nameSeg, { x: 0, duration: 0.42, ease: 'power2.out' }, E).to(
+          cap,
+          {
+            '--cap-w': CAP_W,
+            '--cap-flat': 0,
+            x: 0,
+            duration: 0.33,
+            ease: 'power2.out',
+          },
+          E,
+        );
+        if (flag) {
+          tl.to(flag, { x: 0, duration: 0.3, ease: 'power2.out' }, E + 0.11);
+        }
 
         if (chars.length) {
           gsap.set(chars, {

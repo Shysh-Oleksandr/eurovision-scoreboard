@@ -11,6 +11,7 @@ import Modal from '@/components/common/Modal/Modal';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { cn } from '@/helpers/utils';
 import { playHaptic } from '@/native/haptics';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { playThemeSound } from '@/theme/playThemeSound';
@@ -42,6 +43,7 @@ const SplitScreenQualifierModal = () => {
   const pickQualifierFromSplitScreenCandidatesRandomly = useScoreboardStore(
     (state) => state.pickQualifierFromSplitScreenCandidatesRandomly,
   );
+  const sharedFlag = useSharedFlag();
   const candidatesGridRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -186,19 +188,26 @@ const SplitScreenQualifierModal = () => {
               }, CLOSE_ANIMATION_DELAY_MS);
             }}
           >
-            <div className="px-1 xs:px-4 sm:px-6 md:px-8">
-              <img
-                src={getFlagPath(country)}
-                onError={(e) => (e.currentTarget.src = getFlagPath('ww'))}
-                alt={country.name}
-                className="w-full aspect-[13/9] object-cover rounded-[6px]"
-                width={48}
-                height={36}
-              />
-            </div>
+            {!sharedFlag && (
+              <div className="px-1 xs:px-4 sm:px-6 md:px-8">
+                <img
+                  src={getFlagPath(country)}
+                  onError={(e) => (e.currentTarget.src = getFlagPath('ww'))}
+                  alt={country.name}
+                  className="w-full aspect-[13/9] object-cover rounded-[6px]"
+                  width={48}
+                  height={36}
+                />
+              </div>
+            )}
             <h2 className="text-white sm:text-2xl xs:text-xl text-lg leading-tight font-bold text-center line-clamp-2">
               {country.name}
             </h2>
+            {sharedFlag?.songOf(country.code)?.song && (
+              <p className="text-center text-white/80 sm:text-lg text-base font-medium leading-tight">
+                {sharedFlag.songOf(country.code)?.song}
+              </p>
+            )}
           </div>
         ))}
       </div>

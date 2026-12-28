@@ -191,6 +191,9 @@ const readList = (): LowerPointsListContent | null => {
   });
 };
 
+/** Whether the voter's points would open a list now. */
+export const hasLowerPointsList = () => readList() !== null;
+
 /** Opens the voter's list. False when it has none (see `readList`). */
 export const openLowerPointsList = (timings: ListTimings): boolean => {
   if (isLowerPointsListOpen()) return true;

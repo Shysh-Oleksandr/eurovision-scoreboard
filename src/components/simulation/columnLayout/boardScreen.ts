@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 
-import type { ListEntrance } from '@/lowerPoints/entrances';
+import type { ListEntrance, RowsExit } from '@/lowerPoints/entrances';
 import { LIST_LEAD_MS } from '@/lowerPoints/timings';
 
 /*
  * What the screens that take the board's place share: where it is, the
  * entrance of their rows, and staying mounted while they fade out
- * (docs/lower-points-list.md, docs/results-so-far.md).
+ * (docs/lower-points-list.md, docs/results-so-far.md,
+ * docs/qualifiers-screen.md).
  */
 
 /** A screen fades out over this once it closes. */
@@ -96,13 +97,16 @@ export const readBoardPlace = (
 
 /**
  * The entrance, once, on rows that have their size (`fitted`). Until the
- * first one comes in the screen is hidden, once the board has faded.
+ * first one comes in the screen is hidden, once the board has faded. `from`:
+ * entrances bring the last row in first, as the highest points are on top; a
+ * list without a ranking starts at the top.
  */
 export const useScreenEntrance = (
   screenRef: React.RefObject<HTMLElement | null>,
   fitted: boolean,
   entrance: () => ListEntrance,
   speed: number,
+  from: 'top' | 'bottom' = 'bottom',
 ) => {
   useLayoutEffect(() => {
     const screen = screenRef.current;
@@ -111,6 +115,8 @@ export const useScreenEntrance = (
 
     const nodes = Array.from(screen.querySelectorAll<HTMLElement>(SCREEN_ROWS));
     let playing: { cancel: () => void } | null = null;
+
+    if (from === 'top') nodes.reverse();
 
     screen.style.visibility = 'hidden';
 
@@ -127,6 +133,31 @@ export const useScreenEntrance = (
     // A theme changed meanwhile doesn't play it again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitted]);
+};
+
+/**
+ * The rows' way out, once (`going`): the entrance backwards, so the last row
+ * in goes first. For a screen that closes by itself; a press only fades it.
+ */
+export const useScreenExit = (
+  screenRef: React.RefObject<HTMLElement | null>,
+  going: boolean,
+  exit: () => RowsExit,
+  speed: number,
+) => {
+  useLayoutEffect(() => {
+    const screen = screenRef.current;
+
+    if (!going || !screen) return undefined;
+
+    const { cancel } = exit().play(
+      Array.from(screen.querySelectorAll<HTMLElement>(SCREEN_ROWS)),
+      speed,
+    );
+
+    return cancel;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [going]);
 };
 
 /** What's open, and the last one a while longer, for its fade out. */

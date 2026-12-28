@@ -25,6 +25,7 @@ import {
 
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { Country } from '@/models';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { getHostingCountryLogo } from '@/theme/hosting';
 
 /** `n` reference units as CSS. */
@@ -186,6 +187,7 @@ export const LadderPill = ({
   const inner = side === 'leader' ? 'right' : 'left';
   const outer = side === 'leader' ? 'left' : 'right';
   const classes = PILL_CLASSES[side];
+  const hasFlag = !useSharedFlag();
   const nameBox = (
     <div
       className={`flex h-full flex-none items-center ${classes.nameBg}`}
@@ -228,7 +230,7 @@ export const LadderPill = ({
         ...nameStyle,
         backgroundSize: '1000% 100%',
         backgroundPosition: inner,
-        width: U(FLAG_W + CAP_W - DOT_CENTRE),
+        width: U((hasFlag ? FLAG_W : 0) + CAP_W - DOT_CENTRE),
         marginBlock: 1,
       }}
     />
@@ -312,15 +314,17 @@ export const LadderPill = ({
             {nameBox}
             {filler}
           </div>
-          <img
-            ref={refs.flag}
-            src={getFlagPath(country)}
-            onError={(e) => handleFlagError(e.currentTarget, country)}
-            alt=""
-            draggable={false}
-            className="absolute top-0 h-full object-cover"
-            style={{ [inner]: U(CAP_W - DOT_CENTRE), width: U(FLAG_W) }}
-          />
+          {hasFlag && (
+            <img
+              ref={refs.flag}
+              src={getFlagPath(country)}
+              onError={(e) => handleFlagError(e.currentTarget, country)}
+              alt=""
+              draggable={false}
+              className="absolute top-0 h-full object-cover"
+              style={{ [inner]: U(CAP_W - DOT_CENTRE), width: U(FLAG_W) }}
+            />
+          )}
         </div>
         <div
           ref={refs.cap}
@@ -474,7 +478,12 @@ export const LadderSideFlag = ({
   whiteHearts: boolean;
 }) => {
   const isLeft = side === 'leader';
+  const hasSharedFlag = useSharedFlag() !== null;
   const heart = getHostingCountryLogo(country, showHeart, whiteHearts);
+
+  // The same flag on both sides (docs/shared-flag.md).
+  if (hasSharedFlag && !heart.isExisting) return null;
+
   // A flag fades out towards the ladder and the panel's edges: no box, just
   // the flag melting into the page. A heart logo stays solid.
   const mask = heart.isExisting

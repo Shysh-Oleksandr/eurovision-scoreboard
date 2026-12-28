@@ -15,9 +15,10 @@ import { layoutRing, RingLayout, RingSlot } from './ringLayout';
 import VotesCard from './VotesCard';
 import type { VotesDirection, VotesLink, VotesStageData } from './votesData';
 
-import { VoterMark } from '@/components/jurors/JurorMark';
+import { InitialsMark, VoterMark } from '@/components/jurors/JurorMark';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
+import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 
 /**
  * Every flag is laid out at this diameter and scaled to its size, so the
@@ -166,6 +167,7 @@ const VotesRing: React.FC<VotesRingProps> = ({
   onCrowdedChange,
   onToggleDirection,
 }) => {
+  const sharedFlag = useSharedFlag();
   const t = useTranslations('simulation.finalStats.votes');
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -1008,7 +1010,9 @@ const VotesRing: React.FC<VotesRingProps> = ({
               data-code={code}
               className={`dp-votes-node ${isCenter ? 'is-center' : ''} ${
                 isToggle ? 'is-toggle' : ''
-              } ${cardCode === code ? 'is-hl' : ''}`}
+              } ${cardCode === code ? 'is-hl' : ''} ${
+                country.isEntry && sharedFlag ? 'is-initials' : ''
+              }`}
               tabIndex={focusable ? 0 : -1}
               aria-hidden={!inView || (isCenter && !isToggle) || undefined}
               aria-label={
@@ -1030,28 +1034,36 @@ const VotesRing: React.FC<VotesRingProps> = ({
               }}
             >
               <span className="dp-votes-disc">
-                <VoterMark
-                  voter={country.country}
-                  size={BASE}
-                  className="dp-votes-img"
-                >
-                  <img
+                {country.isEntry && sharedFlag ? (
+                  <InitialsMark
+                    name={country.name}
+                    size={BASE}
                     className="dp-votes-img"
-                    src={getFlagPath(
-                      country.country,
-                      'round',
-                      minimalisticFlags,
-                    )}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    width={BASE}
-                    height={BASE}
-                    onError={(event) => {
-                      event.currentTarget.src = getFlagPath('ww');
-                    }}
                   />
-                </VoterMark>
+                ) : (
+                  <VoterMark
+                    voter={country.country}
+                    size={BASE}
+                    className="dp-votes-img"
+                  >
+                    <img
+                      className="dp-votes-img"
+                      src={getFlagPath(
+                        country.country,
+                        'round',
+                        minimalisticFlags,
+                      )}
+                      alt=""
+                      aria-hidden="true"
+                      draggable={false}
+                      width={BASE}
+                      height={BASE}
+                      onError={(event) => {
+                        event.currentTarget.src = getFlagPath('ww');
+                      }}
+                    />
+                  </VoterMark>
+                )}
               </span>
               <span
                 className="dp-votes-num dp-scoreboard-font"

@@ -13,6 +13,11 @@ import {
 import { giveWithResults, skipResults } from '@/resultsSoFar/store';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { openVoteIntro, skipVoteIntro } from '@/voteIntro/store';
+
+/** A screen in the board's place goes on a press. True if one was up. */
+const closeScreen = () =>
+  skipVoteIntro() || skipLowerPointsList() || skipResults();
 
 export interface RandomAction {
   id: 'next' | 'voter' | 'all';
@@ -83,7 +88,7 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
           run: () => {
             setQuickRandom('next');
             // With a screen in the board's place, Random only closes it.
-            if (skipLowerPointsList() || skipResults()) return;
+            if (closeScreen()) return;
             givePredefinedJuryPoint();
           },
         },
@@ -94,17 +99,30 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
           run: () => {
             setQuickRandom('voter');
 
-            if (skipLowerPointsList() || skipResults()) return;
-            if (juryPointsReveal === 'list') {
-              giveWholeVoteListFirst();
+            if (closeScreen()) return;
 
-              return;
+            const giveVote = () => {
+              if (juryPointsReveal === 'list') {
+                giveWholeVoteListFirst();
+
+                return;
+              }
+              giveWithResults(() => {
+                if (juryPointsReveal === 'grouped') {
+                  givePredefinedJuryPointsGrouped();
+                } else giveRandomJuryPoints();
+              });
+            };
+
+            // One press is one vote, its intro included.
+            if (
+              !openVoteIntro({
+                stepMs: null,
+                onEnd: (done) => done && giveVote(),
+              })
+            ) {
+              giveVote();
             }
-            giveWithResults(() => {
-              if (juryPointsReveal === 'grouped') {
-                givePredefinedJuryPointsGrouped();
-              } else giveRandomJuryPoints();
-            });
           },
         },
         {

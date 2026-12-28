@@ -1,6 +1,7 @@
 import { Year } from '../config';
 
 import type { DouzeOptions } from '@/douze/options';
+import type { VoteIntroLook } from '@/voteIntro/looks';
 
 export type PointsContainerShape = 'triangle' | 'square' | 'transparent';
 export type FlagShape =
@@ -39,6 +40,8 @@ export interface ThemeSpecifics {
   lastPointsPosition: LastPointsPosition;
   boardAnimationMode: BoardAnimationMode;
   douzePointsAnimationMode: DouzePointsAnimationMode;
+  /** The title card before a jury votes (docs/vote-intro.md); Settings can pick one for every theme. */
+  voteIntroLook: VoteIntroLook;
   uppercaseEntryName: boolean;
   juryActivePointsUnderline: boolean;
   isJuryPointsPanelRounded: boolean;

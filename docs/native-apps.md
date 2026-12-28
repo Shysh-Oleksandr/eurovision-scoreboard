@@ -777,7 +777,8 @@ Feedback modal on What's new, which also clears the feedback button's dot) and
   (prompt, required, store gate) is up; that launch skips it and the next
   one tries again.
 - `localStorage['dp-whats-new-announced']` holds the last entry announced
-  (`announcedUpdate.ts`). A first launch (no `countries_initialized` yet)
+  (`announcedUpdate.ts`): its id or date, never its text (`updateKey.ts`), so
+  rewording an entry announces nothing. A first launch (no `countries_initialized` yet)
   stores the current entry, so new installs get no toast; an update from a
   build without the toast (1.2 and older) has nothing stored and gets it.
   Opening What's new before the toast (`lastSeenUpdate`) also skips it.
@@ -1169,7 +1170,11 @@ apps. Each launch keeps `dp:app-session` in localStorage:
   (`crumbs.ts`; the newest 10 from before the crash watch starts are handed
   over when it does, and the website never sends them): a stage's board
   mounting (`useBoardMountCrumbs`: `board:mounted <rows> rows <board mode>
-  <douze mode>`, `board:images <n> <ms>`, `board:fonts <faces> <ms>`), image
+  <douze mode>`, `board:images <n> <ms>`, `board:fonts <faces> <ms>`, the
+  stage's first FLIP move `board:flip <ms after mount>` from the Flipper's
+  `onStart`), the rows' entrance (`useBoardAnimations`: `board:entrance <n>
+  rows`, `board:entered`, `board:entrance fallback`), each 12 as it starts
+  (`useDouzePointsAnimation`: `douze:start <douze mode> <board mode>`), image
   exports (`exportNode`: `export:<w>x<h>@<scale>` with ` (asked N)` when
   capped and ` cap<level>` on a lowered device, `export:done <size> <KB>
   <ms>`, `export:failed`)
@@ -1227,7 +1232,15 @@ crash.
   active theme's specifics are overridden (`setActiveThemeSpecificsOverride`):
   teleport instead of flip, the hearts grid instead of the theme's douze.
   The record notes `safe:held <reason>` and `safe:lite`, so a report from a
-  lite board says the rows themselves were enough.
+  lite board says the rows themselves were enough. A second reason (added
+  2026-12-28): one iPhone died again and again 30–300 s into a flip-board
+  Grand Final, outside the 12 s. Each crash on a flip board (`diedOnFlipBoard`:
+  the same iOS evidence, a stage on, `load.settings.boardMode` `flip`) is
+  kept in `dp:flip-board-crashes` (`nextFlipBoardCrashes`, 30 minutes, once
+  per session), and a second one within 30 minutes makes the next launch
+  lite at once, without the notice (reason `repeat`, `safe:lite repeat`). A
+  crash during a lite launch isn't on a flip board, so it doesn't count, and
+  the launch after goes back to the theme's board.
 - *Smaller exports* (`exportSize.ts`, ticket 10). A crash whose last
   `export:` crumb has no `export:done` / `export:failed` and came ≤ 30 s
   before the end (`diedDuringExport()`) raises `dp:export-cap-level`: the
