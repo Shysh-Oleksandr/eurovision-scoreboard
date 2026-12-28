@@ -35,7 +35,7 @@ import UserInfo from '@/components/common/UserInfo';
 import { useLineupSuggestionStatus } from '@/components/lineupLibrary/LineupStatusText';
 import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
 import ContestLogo from '@/contestLogo/ContestLogo';
-import { LOGO_LIMITS, savedLogo } from '@/contestLogo/model';
+import { bannerOf, LOGO_LIMITS, savedLogo } from '@/contestLogo/model';
 import { useLogoView } from '@/contestLogo/useContestLogo';
 import { POINTS_ARRAY } from '@/data/data';
 import { getFlagPath } from '@/helpers/getFlagPath';
@@ -148,6 +148,7 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
 
   const customCountries = useCountriesStore((state) => state.customCountries);
   const contestLogo = useLogoView(savedLogo(contest));
+  const banner = bannerOf(contest);
   const isWide = useMediaQuery('(min-width: 640px)');
   const { logo, isExisting } = getHostingCountryLogo(
     contestHostCountry(contest, customCountries),
@@ -420,10 +421,9 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
       <div className="grid gap-4 p-4 sm:[grid-template-columns:minmax(0,230px)_1fr] grid-cols-1">
         {/* Left: status panel */}
         <div className="relative flex sm:flex-col items-center sm:justify-center justify-between gap-2.5 rounded-[12px] text-left sm:text-center sm:py-[18px] sm:px-[14px] sm:bg-black/20 sm:flex-nowrap flex-wrap overflow-hidden">
-          {/* A banner: an image from before logos had a place of their own. */}
-          {contest.logoUrl && !contest.logoDisplay && (
+          {banner && (
             <Image
-              src={contest.logoUrl}
+              src={banner}
               alt=""
               unoptimized
               className="object-cover absolute top-0 left-0 bottom-0 right-0 z-10"

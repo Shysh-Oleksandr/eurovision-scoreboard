@@ -21,7 +21,6 @@ import {
 } from '@/components/setup/widgets-section/contests/dialogFields';
 import { useShareBgImage } from '@/components/simulation/share/useShareBgImage';
 import { getFlagPath } from '@/helpers/getFlagPath';
-import { loadImageDataUrl } from '@/helpers/imageDataUrl';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -45,8 +44,6 @@ interface LogoFieldProps {
   /** While an image is being prepared: saving waits. */
   onBusyChange?: (busy: boolean) => void;
 }
-
-const isBanner = (logo: LogoValue | null): boolean => !!logo && !logo.display;
 
 /**
  * A contest's logo in its dialogs: upload, a preview of the scoreboard's
@@ -108,61 +105,22 @@ const LogoField: React.FC<LogoFieldProps> = ({
     return t('unreadable');
   };
 
-  const prepare = async (
-    read: () => Promise<Blob>,
-    failure: (error: unknown) => string,
-    banner?: LogoValue,
-  ) => {
+  const pick = async (file: File | null | undefined) => {
+    if (!file || busy || locked) return;
     setError(null);
     setBusy(true);
     try {
-      const { dataUrl, display } = await prepareLogo(await read());
+      const { dataUrl, display } = await prepareLogo(file);
 
-      if (mounted.current)
-        onChange({
-          kind: 'picked',
-          dataUrl,
-          display,
-          ...(banner ? { banner } : {}),
-        });
+      if (mounted.current) onChange({ kind: 'picked', dataUrl, display });
     } catch (e) {
-      if (mounted.current) setError(failure(e));
+      if (mounted.current)
+        setError(
+          problemText(e instanceof LogoError ? e.problem : 'unreadable'),
+        );
     } finally {
       if (mounted.current) setBusy(false);
     }
-  };
-
-  const pick = (file: File | null | undefined) => {
-    if (!file || busy || locked) return;
-    void prepare(
-      async () => file,
-      (e) => problemText(e instanceof LogoError ? e.problem : 'unreadable'),
-    );
-  };
-
-  const banner =
-    value?.kind === 'picked' && value.banner
-      ? value.banner
-      : isBanner(value)
-      ? value
-      : null;
-
-  const showBanner = (on: boolean) => {
-    if (!banner || busy) return;
-    if (!on) {
-      setError(null);
-      onChange(banner);
-
-      return;
-    }
-    const url = 'url' in banner ? banner.url : '';
-
-    // Prepared as if it had just been picked: margins, size, backing.
-    void prepare(
-      async () => (await fetch(await loadImageDataUrl(url))).blob(),
-      () => t('bannerFailed'),
-      banner,
-    );
   };
 
   const stopDrag = (e: React.DragEvent) => {
@@ -194,7 +152,7 @@ const LogoField: React.FC<LogoFieldProps> = ({
       onDrop={(e) => {
         stopDrag(e);
         setDragOver(false);
-        pick(e.dataTransfer.files?.[0]);
+        void pick(e.dataTransfer.files?.[0]);
       }}
     >
       <span className="text-[12px] font-semibold leading-none text-white/75">
@@ -205,7 +163,7 @@ const LogoField: React.FC<LogoFieldProps> = ({
         type="file"
         accept={LOGO_TYPES.join(', ')}
         onChange={(e) => {
-          pick(e.target.files?.[0]);
+          void pick(e.target.files?.[0]);
           // The same file can be picked again.
           e.target.value = '';
         }}
@@ -275,44 +233,32 @@ const LogoField: React.FC<LogoFieldProps> = ({
               {t('hint')}
             </p>
           )}
-          {(banner || display) && (
+          {value && display && (
             <div className="-mx-2.5 -mb-1.5 flex flex-col">
-              {banner && (
-                <CheckRow
-                  pressed={!!display}
-                  onChange={showBanner}
-                  label={t('banner')}
-                  hint={display ? t('bannerOn') : t('bannerOff')}
-                />
-              )}
-              {value && display && (
-                <CheckRow
-                  pressed={showsContestName(display)}
-                  onChange={(on) =>
-                    onChange({
-                      ...value,
-                      display: {
-                        aspect: display.aspect,
-                        backing: display.backing,
-                        // What it would be anyway stays automatic.
-                        ...(on === !isWideLogo(display)
-                          ? {}
-                          : { showName: on }),
-                      },
-                    } as LogoValue)
-                  }
-                  label={t('showName')}
-                  hint={
-                    showsContestName(display)
-                      ? isWideLogo(display)
-                        ? t('showNameOnWide')
-                        : t('showNameOn')
-                      : isWideLogo(display)
-                      ? t('showNameWide')
-                      : t('showNameOff')
-                  }
-                />
-              )}
+              <CheckRow
+                pressed={showsContestName(display)}
+                onChange={(on) =>
+                  onChange({
+                    ...value,
+                    display: {
+                      aspect: display.aspect,
+                      backing: display.backing,
+                      // What it would be anyway stays automatic.
+                      ...(on === !isWideLogo(display) ? {} : { showName: on }),
+                    },
+                  } as LogoValue)
+                }
+                label={t('showName')}
+                hint={
+                  showsContestName(display)
+                    ? isWideLogo(display)
+                      ? t('showNameOnWide')
+                      : t('showNameOn')
+                    : isWideLogo(display)
+                    ? t('showNameWide')
+                    : t('showNameOff')
+                }
+              />
             </div>
           )}
         </>

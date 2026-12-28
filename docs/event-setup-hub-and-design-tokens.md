@@ -319,9 +319,9 @@ also regroups the entries.
 ## 4. Saving and "Unsaved changes"
 
 **Save on the contest card** (`ContestCard`) depends on whose contest is
-loaded. The simulation's ⋯ menu has the same Save. Both use
-`useContestSave` (`contests/useContestSave.tsx`), which also renders the
-dialog:
+loaded. The simulation's ⋯ menu has the same Save, and so does Save first in
+the load dialog. All use `useContestSave` (`contests/useContestSave.tsx`),
+which also renders the dialog:
 
 - **The signed-in user's own saved contest**: no dialog.
   `useSaveOpenContest` sends one PATCH with the snapshot, the theme
@@ -330,6 +330,13 @@ dialog:
   fingerprint taken *before* the request, so edits made while it runs stay
   unsaved. The card's ⋯ menu (always shown then, `data-save-menu`) holds
   "Edit details" and "Save as a new contest".
+  - **It asks first when another year would replace a finished contest**
+    (`replacesFinishedYear`: the saved contest has a winner and the year in
+    the settings differs). The server keeps no earlier version, and fans lost
+    contests by starting a new one on top of an old one. "Save as new" (the
+    default, also Enter) opens the dialog below; "Replace 2025" saves over it.
+    There's no "Don't show again". Edit details never asks: the year is
+    changed there on purpose.
 - **Anything else** opens `CreateContestModal` in mode `new`, which reads
   the open contest when it mounts:
   - "Save contest" when nothing is loaded ("On this device").

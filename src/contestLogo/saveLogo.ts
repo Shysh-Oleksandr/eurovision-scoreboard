@@ -106,6 +106,24 @@ export const clearLogo = async (id: string): Promise<Contest> => {
   return refreshContests(data as Contest);
 };
 
+/** Sent as it is: the library card crops it (docs/contest-logo.md §1). */
+export const sendBanner = async (id: string, file: File): Promise<Contest> => {
+  const form = new FormData();
+
+  form.append('file', file);
+  const { data } = await api.post(`/contests/${id}/banner`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+
+  return refreshContests(data as Contest);
+};
+
+export const clearBanner = async (id: string): Promise<Contest> => {
+  const { data } = await api.delete(`/contests/${id}/banner`);
+
+  return refreshContests(data as Contest);
+};
+
 /** What the Logo field holds as something this device can keep. */
 export const toDraftLogo = async (logo: LogoToSend): Promise<DraftLogo> =>
   logo.kind === 'picked'

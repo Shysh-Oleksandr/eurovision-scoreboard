@@ -192,8 +192,8 @@ the contest card and the library card.
 _Avoid_: emblem, brand, icon
 
 **Banner** (of a contest):
-An image added to a contest before logos reached the scoreboard. Only the
-library card shows it, cropped, until it's turned on as the contest logo.
+An optional image behind a contest's library card, cropped to fill it. Apart
+from the contest logo: a contest can have both.
 _Avoid_: cover, header image
 
 ## Themes

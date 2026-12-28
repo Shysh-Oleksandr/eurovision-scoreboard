@@ -62,7 +62,7 @@ Loader: `src/history/editionsData.ts` (`loadEditionsIndex`, `loadEdition`, types
 
 Intercepting routes were the alternative; static export doesn't support them.
 
-- **z-index 1004:** over the setup hub (1000) and the libraries / Trivia (FramedModal 1001), under What if… (1110), confirmations (1100), the near snow canvas (1250), the offline strip (1500), menus (`AnchoredMenu` 10000) and toasts. Actions that open Trivia leave History first.
+- **z-index 1004:** over the setup hub (1000) and the libraries / Trivia (FramedModal 1001), under What if… (1110), confirmations (1130), the near snow canvas (1250), the offline strip (1500), menus (`AnchoredMenu` 10000) and toasts. Actions that open Trivia leave History first.
 - `useBackHandler`: Android back steps back one entry (and pauses the keyboard shortcuts while History is open); `useCoversBackgroundVideo`; safe areas and `--offline-strip-h` on the frame.
 - **Apps:** the static export carries `/history` only (`src/app/history/page.tsx`); a page per entry would add thousands of files to every bundle. Reopening on a History URL works: Capacitor serves `index.html` for unknown paths, `Main` mounts and the layer reads the URL.
 - **Website:** `/history` and `src/app/history/[...path]/page.web.tsx` (website only) render the page on the server for a direct visit (§8), then History itself in `page` mode (`HistoryPage`): Close goes to `/`; the actions go to `/` and act there (`useLeaveHistory`).

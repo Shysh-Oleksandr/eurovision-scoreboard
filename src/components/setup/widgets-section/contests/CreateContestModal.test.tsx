@@ -9,6 +9,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 
 import messages from '../../../../../messages/en.json';
@@ -30,10 +31,6 @@ vi.mock('@/api/client', () => ({ api }));
 vi.mock('@/contestLogo/prepareLogo', async (original) => ({
   ...(await original<object>()),
   prepareLogo,
-}));
-vi.mock('@/helpers/imageDataUrl', async (original) => ({
-  ...(await original<object>()),
-  loadImageDataUrl: async () => 'data:image/png;base64,eA==',
 }));
 vi.mock('@/helpers/contestSnapshot', async (original) => ({
   ...(await original<object>()),
@@ -161,27 +158,99 @@ describe('the logo in the contest dialogs', () => {
     expect(logoCalls()).toEqual([]);
   });
 
-  it('keeps an old banner off the scoreboard until it’s turned on', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({ blob: async () => new Blob(['x']) })),
-    );
-    show(banner, 'details');
-    const toggle = () =>
-      screen.getByRole('button', { name: /Show it on the scoreboard/ });
+  describe('the banner', () => {
+    const FILE = new File(['x'], 'b.png', { type: 'image/png' });
+    const field = () => screen.getByRole('group', { name: 'Banner' });
+    const shown = () => field().querySelector('img')?.getAttribute('src');
+    const pickBanner = async () => {
+      fireEvent.change(field().querySelector('input[type=file]')!, {
+        target: { files: [FILE] },
+      });
+      await waitFor(() => expect(shown()).toMatch(/^data:/));
+    };
+    const inField = (name: string) =>
+      fireEvent.click(within(field()).getByRole('button', { name }));
+    const bannerCalls = () =>
+      [
+        ...api.post.mock.calls.map(([url]) => `POST ${url}`),
+        ...api.delete.mock.calls.map(([url]) => `DELETE ${url}`),
+      ].filter((call) => /\/(logo|banner)/.test(call));
 
-    expect(toggle().getAttribute('aria-pressed')).toBe('false');
-    expect(
-      screen.queryByRole('button', { name: /Show the contest name/ }),
-    ).toBeNull();
-    await act(async () => fireEvent.click(toggle()));
-    expect(toggle().getAttribute('aria-pressed')).toBe('true');
-    await act(async () => fireEvent.click(toggle()));
-    expect(toggle().getAttribute('aria-pressed')).toBe('false');
-    await act(async () => fireEvent.click(toggle()));
-    await save(/save details/i);
-    await waitFor(() => expect(logoCalls()).toEqual(['/contests/c1/logo']));
-    vi.unstubAllGlobals();
+    it('from before logos is still the banner, and stays untouched', async () => {
+      show(banner, 'details');
+      expect(shown()).toBe(URL_);
+      expect(
+        screen.getByRole('button', { name: /Upload a logo/ }),
+      ).toBeTruthy();
+      await save(/save details/i);
+      expect(bannerCalls()).toEqual([]);
+    });
+
+    it('is added as it is, without touching the logo', async () => {
+      show(withLogo, 'details');
+      expect(shown()).toBeUndefined();
+      await pickBanner();
+      await save(/save details/i);
+      await waitFor(() =>
+        expect(bannerCalls()).toEqual(['POST /contests/c1/banner']),
+      );
+      expect((api.post.mock.calls[0][1] as FormData).get('file')).toBe(FILE);
+      expect(prepareLogo).not.toHaveBeenCalled();
+    });
+
+    it('is replaced', async () => {
+      show(banner, 'details');
+      await pickBanner();
+      await save(/save details/i);
+      await waitFor(() =>
+        expect(bannerCalls()).toEqual(['POST /contests/c1/banner']),
+      );
+    });
+
+    it('is removed, and the logo stays', async () => {
+      show({ ...withLogo, bannerUrl: 'https://cdn.example/b.png' }, 'details');
+      expect(shown()).toBe('https://cdn.example/b.png');
+      inField('Remove');
+      await save(/save details/i);
+      await waitFor(() =>
+        expect(bannerCalls()).toEqual(['DELETE /contests/c1/banner']),
+      );
+    });
+
+    it('stays when a logo is added', async () => {
+      show(banner, 'details');
+      await pick();
+      await save(/save details/i);
+      await waitFor(() =>
+        expect(bannerCalls()).toEqual(['POST /contests/c1/logo']),
+      );
+    });
+
+    it('goes up with a new contest, which is saved without it if it fails', async () => {
+      api.post.mockImplementation(async (url: string) => {
+        if (url === '/contests') return { data: { ...mine, _id: 'new' } };
+        throw new Error('offline');
+      });
+      show(null, 'new');
+      await pickBanner();
+      await save(/save contest/i);
+      await waitFor(() =>
+        expect(bannerCalls()).toEqual(['POST /contests/new/banner']),
+      );
+      await waitFor(() =>
+        expect(useGeneralStore.getState().activeContest?._id).toBe('new'),
+      );
+    });
+
+    it('isn’t taken over by a copy', async () => {
+      show({ ...banner, _id: 'theirs', userId: 'other' }, 'new');
+      expect(shown()).toBeUndefined();
+      await save(/save a copy/i);
+      await waitFor(() =>
+        expect(useGeneralStore.getState().activeContest?._id).toBe('new'),
+      );
+      expect(bannerCalls()).toEqual([]);
+    });
   });
 
   it('says when an image can’t be read', async () => {

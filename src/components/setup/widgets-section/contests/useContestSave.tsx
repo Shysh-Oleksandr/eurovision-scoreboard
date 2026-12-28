@@ -7,8 +7,10 @@ import dynamic from 'next/dynamic';
 
 import type { SaveContestDialogMode } from './CreateContestModal';
 import { useSaveOpenContest } from './hooks/useSaveOpenContest';
+import { parseContestYear, replacesFinishedYear } from './saveContest';
 
 import { toast } from '@/helpers/toast';
+import { useConfirmation } from '@/hooks/useConfirmation';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -18,22 +20,27 @@ const CreateContestModal = dynamic(() => import('./CreateContestModal'), {
 });
 
 /**
- * Save for the open contest, shared by the contest card and the simulation's
- * ⋯ menu: one tap on a contest the signed-in user already saved, the save
+ * Save for the open contest, shared by the contest card, the simulation's ⋯
+ * menu and the load dialog's Save first: one tap on a contest the signed-in user already saved, the save
  * dialog otherwise (not saved yet, or someone else's: "Save a copy"), a
- * sign-in toast when signed out. Render `dialogElement` next to the button.
+ * sign-in toast when signed out. With another year typed over a contest that
+ * has a winner it asks first: save as new, or replace it. Render `dialogElement` next to the button.
  */
 export function useContestSave({
   returnFocusTo,
+  dialogOverlayClassName,
 }: {
   /** Where focus goes after the dialog when its opener is gone (a menu). */
   returnFocusTo?: () => HTMLElement | null | undefined;
+  /** The save dialog's layer, when it opens over another dialog. */
+  dialogOverlayClassName?: string;
 } = {}) {
   const t = useTranslations();
   const user = useAuthStore((state) => state.user);
   const activeContest = useGeneralStore((state) => state.activeContest);
   const offline = useIsOffline();
   const { save: saveOpenContest, isSaving } = useSaveOpenContest();
+  const { confirm } = useConfirmation();
   // Stays set after closing so the dialog can animate out; `key` remounts
   // it per open so its form starts from the current state.
   const [dialog, setDialog] = useState<{
@@ -66,6 +73,34 @@ export function useContestSave({
       return;
     }
     if (ownsOpenContest) {
+      const { contestYear } = useGeneralStore.getState().settings;
+
+      if (replacesFinishedYear(activeContest, contestYear)) {
+        // As text: a number would be grouped ("2,025").
+        const savedYear = String(activeContest.year);
+
+        confirm({
+          key: 'save-over-finished-year',
+          type: 'alert',
+          title: t('widgets.contests.saveDialog.otherYearTitle', {
+            year: String(parseContestYear(contestYear)),
+          }),
+          description: t('widgets.contests.saveDialog.otherYearText', {
+            name: activeContest.name,
+            savedYear,
+          }),
+          confirmText: t('widgets.contests.saveDialog.buttonSaveAsNew'),
+          onConfirm: () => openDialog('new'),
+          secondaryAction: {
+            text: t('widgets.contests.saveDialog.otherYearReplace', {
+              savedYear,
+            }),
+            onSelect: () => void saveOpenContest(),
+          },
+        });
+
+        return;
+      }
       void saveOpenContest();
 
       return;
@@ -86,6 +121,7 @@ export function useContestSave({
       }
       returnFocusTo={returnFocusTo}
       focusLogo={dialog.focusLogo}
+      overlayClassName={dialogOverlayClassName}
     />
   ) : null;
 

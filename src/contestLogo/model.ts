@@ -18,7 +18,7 @@ export interface LogoDisplay {
 /**
  * A logo the open contest has on this device only: an image not uploaded
  * yet (`draftImages.ts`), or another contest's logo to copy when this one
- * is saved. Without `display` it's a banner (see `LogoValue`).
+ * is saved.
  */
 export type DraftLogo =
   | { kind: 'image'; key: string; display: LogoDisplay }
@@ -26,23 +26,14 @@ export type DraftLogo =
       kind: 'copy';
       fromContestId: string;
       url: string;
-      display?: LogoDisplay;
+      display: LogoDisplay;
     };
 
-/**
- * What the Logo field holds. A saved or copied image without `display` is a
- * banner: added when the image was only for the library card, so it stays
- * off the scoreboard until it's turned on (`picked` with its `banner`).
- */
+/** What the Logo field holds. */
 export type LogoValue =
   | DraftLogo
-  | { kind: 'saved'; url: string; display?: LogoDisplay }
-  | {
-      kind: 'picked';
-      dataUrl: string;
-      display: LogoDisplay;
-      banner?: LogoValue;
-    };
+  | { kind: 'saved'; url: string; display: LogoDisplay }
+  | { kind: 'picked'; dataUrl: string; display: LogoDisplay };
 
 /** The largest box a logo may take, its backing included. */
 export interface LogoLimits {
@@ -115,15 +106,35 @@ export const logoBox = (
 
 type WithLogo = Pick<Contest, '_id' | 'logoUrl' | 'logoDisplay'>;
 
-/** A contest's image as the Logo field shows it. */
+/**
+ * A contest's banner, the library card's background. It's `logoUrl` while
+ * there's no logo, as it was before logos (docs/contest-logo.md §1).
+ */
+export const bannerOf = (
+  contest: Pick<Contest, 'logoUrl' | 'logoDisplay' | 'bannerUrl'> | null,
+): string | null =>
+  (contest?.logoDisplay ? contest.bannerUrl : contest?.logoUrl) || null;
+
+/** The fields that hold a contest's logo and banner: they go together. */
+export const contestImages = ({
+  logoUrl,
+  logoDisplay,
+  bannerUrl,
+}: Pick<Contest, 'logoUrl' | 'logoDisplay' | 'bannerUrl'>) => ({
+  logoUrl,
+  logoDisplay,
+  bannerUrl,
+});
+
+/** A contest's logo as the Logo field shows it. */
 export const savedLogo = (contest: WithLogo | null): LogoValue | null =>
-  contest?.logoUrl
+  contest?.logoUrl && contest.logoDisplay
     ? { kind: 'saved', url: contest.logoUrl, display: contest.logoDisplay }
     : null;
 
-/** A contest's image as another contest takes it over. */
+/** A contest's logo as another contest takes it over; a banner isn't. */
 export const copyOfLogo = (contest: WithLogo | null): DraftLogo | null =>
-  contest?.logoUrl
+  contest?.logoUrl && contest.logoDisplay
     ? {
         kind: 'copy',
         fromContestId: contest._id,
@@ -132,12 +143,8 @@ export const copyOfLogo = (contest: WithLogo | null): DraftLogo | null =>
       }
     : null;
 
-/** Only when it's on the scoreboard: Next year doesn't offer a banner. */
+/** The logo on the scoreboard, as Next year offers it. */
 export const scoreboardLogoOf = (
   draft: DraftLogo | null,
   contest: WithLogo | null,
-): DraftLogo | null => {
-  if (draft?.display) return draft;
-
-  return contest?.logoDisplay ? copyOfLogo(contest) : null;
-};
+): DraftLogo | null => draft ?? copyOfLogo(contest);

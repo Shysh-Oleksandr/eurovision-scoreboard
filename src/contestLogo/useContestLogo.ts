@@ -51,8 +51,7 @@ export const useLogoView = (logo: LogoValue | null): ContestLogoView | null => {
 
 /**
  * The open contest's logo as the scoreboard shows it, or null: the host's
- * heart then. One on this device only comes before the saved one. Banners
- * (docs/contest-logo.md §1) never show.
+ * heart then. One on this device only comes before the saved one.
  */
 export const useContestLogo = (): ContestLogoView | null => {
   const draft = useGeneralStore((state) => state.draftLogo);

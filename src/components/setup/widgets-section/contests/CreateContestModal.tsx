@@ -29,8 +29,10 @@ import Modal from '@/components/common/Modal/Modal';
 import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
 import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
 import { Segmented } from '@/components/simulation/columnLayout/controls';
+import BannerField, { type BannerValue } from '@/contestLogo/BannerField';
 import LogoField from '@/contestLogo/LogoField';
 import {
+  bannerOf,
   copyOfLogo,
   type DraftLogo,
   type LogoValue,
@@ -38,8 +40,10 @@ import {
 } from '@/contestLogo/model';
 import {
   attachLogo,
+  clearBanner,
   clearLogo,
   LogoGoneError,
+  sendBanner,
   sendLogo,
   toastLogoProblem,
 } from '@/contestLogo/saveLogo';
@@ -84,6 +88,8 @@ interface CreateContestModalProps {
   returnFocusTo?: () => HTMLElement | null | undefined;
   /** Opened to change the logo: focus starts there. */
   focusLogo?: boolean;
+  /** Its layer (default: over the setup and the libraries). */
+  overlayClassName?: string;
 }
 
 const contestLabel = (contest: Pick<Contest, 'name' | 'year'>) =>
@@ -97,6 +103,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
   onLoaded,
   returnFocusTo,
   focusLogo = false,
+  overlayClassName = '!z-[1002]',
 }) => {
   const t = useTranslations();
   const tDialog = useTranslations('widgets.contests.saveDialog');
@@ -142,6 +149,8 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
     return {
       kind,
       logo,
+      // A copy starts without the original's.
+      banner: isDetails ? bannerOf(contest) : null,
       lastYearLogo: chain?.lastLogo ?? null,
       editsOpenContest,
       openContest: activeContest,
@@ -194,11 +203,13 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
   const [suggestAfterSave, setSuggestAfterSave] = useState(false);
   const [logo, setLogo] = useState(setup.logo);
   const [logoBusy, setLogoBusy] = useState(false);
+  const [banner, setBanner] = useState<BannerValue | null>(setup.banner);
   const [showMore, setShowMore] = useState(
     () =>
       !!(
         setup.form.venue ||
         setup.form.hosts ||
+        setup.banner ||
         (kind === 'details' && setup.form.description)
       ),
   );
@@ -379,8 +390,14 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
             if (!(error instanceof LogoGoneError)) throw error;
             toastLogoProblem('gone', t);
           }
-        } else if (!logo && contest!.logoUrl) {
+        } else if (!logo && setup.logo && saved.logoDisplay) {
+          // Only while it's there: without a logo this removes the banner.
           saved = await clearLogo(saved._id);
+        }
+        if (banner instanceof File) {
+          saved = await sendBanner(saved._id, banner);
+        } else if (!banner && setup.banner) {
+          saved = await clearBanner(saved._id);
         }
       } else {
         saved = await createContest({
@@ -398,6 +415,13 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
         saved = attached.contest;
         draftLogo = attached.draft;
         toastLogoProblem(attached.problem, t);
+        if (banner instanceof File) {
+          try {
+            saved = await sendBanner(saved._id, banner);
+          } catch {
+            toast.error(t('contestLogo.bannerNotUploaded'));
+          }
+        }
       }
 
       const generalInfo = {
@@ -495,7 +519,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
       ariaDescribedBy={summaryId}
       containerClassName="dp-dialog !w-[min(calc(100%-1.5rem),480px)] !mx-0 !rounded-2xl"
       contentClassName="!px-4 !pt-[18px] !pb-4 2cols:!px-[22px] 2cols:!pt-[22px] 2cols:!pb-5"
-      overlayClassName="!z-[1002]"
+      overlayClassName={overlayClassName}
       unstyledSurface
       withBlur
       bottomContent={
@@ -762,6 +786,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
                       className={INPUT_CLASS}
                     />
                   </Field>
+                  <BannerField value={banner} onChange={setBanner} />
                 </div>
               </div>
             </div>

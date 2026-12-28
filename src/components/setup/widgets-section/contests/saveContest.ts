@@ -3,6 +3,7 @@ import type { useTranslations } from 'next-intl';
 import { parseAxiosError } from '@/helpers/parseAxiosError';
 import { toast } from '@/helpers/toast';
 import { useGeneralStore } from '@/state/generalStore';
+import type { Contest } from '@/types/contest';
 
 /**
  * The theme a save stores with the contest: the custom theme if one is on,
@@ -28,6 +29,20 @@ export const parseContestYear = (value: string | number): number | null => {
   const year = Number(text);
 
   return year >= 1 ? year : null;
+};
+
+/**
+ * Whether saving over this contest would put another year in place of one
+ * that already has a winner: likely a new contest started from an old one,
+ * and the server keeps no earlier version to go back to.
+ */
+export const replacesFinishedYear = (
+  saved: Pick<Contest, 'year' | 'winner'>,
+  yearNow: string | number,
+): boolean => {
+  const year = parseContestYear(yearNow);
+
+  return !!saved.winner && !!saved.year && year !== null && year !== saved.year;
 };
 
 /** Stage and country counts of a snapshot built from the stores. */

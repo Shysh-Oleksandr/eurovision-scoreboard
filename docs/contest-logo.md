@@ -5,23 +5,31 @@ the setup's contest card and the library card. Spec and decisions:
 `.scratch/contest-logo/`. Code: `src/contestLogo/`; backend:
 `douze-points-backend/src/contests/contest-logo.ts`.
 
-## 1. Logo or banner
+## 1. Logo and banner
 
-`Contest.logoUrl` is older than logos on the scoreboard. It used to be a
-"Logo / banner", drawn as a cropped background on the library card. So what
-counts is a second field:
+A contest can have both, each optional:
+
+- **The logo** shows everywhere in §2.
+- **The banner** is the library card's cropped background, behind the logo or
+  the heart (and Graphics' `contest:logo` when there's no logo). It's older
+  than logos. `BannerField`, last in the dialogs' More details, uploads the
+  image as it is, up to 1.5 MB.
 
 ```ts
-logoDisplay?: { aspect: number; backing: boolean; showName?: boolean }
+logoUrl?: string;
+logoDisplay?: { aspect: number; backing: boolean; showName?: boolean };
+bannerUrl?: string;
 ```
 
-- **With `logoDisplay`** the image is a logo and shows everywhere below.
-- **Without it** it's a banner: only the library card shows it, as before
-  (and Graphics' `contest:logo`). Contests from before, and uploads from
-  older app versions, which don't send `display`, stay banners. Nothing was
-  migrated.
-- "Show it on the scoreboard" in the Logo field turns a banner into a logo:
-  the saved image is prepared (§3) and uploaded again.
+**Where the banner is stored.** Before logos it was `logoUrl`, and it still is
+while the contest has no logo: `logoUrl` without `logoDisplay` is a banner.
+Beside a logo it's `bannerUrl`. So nothing was migrated, and app versions that
+only know `logoUrl` still show, add and remove banners. The server moves it
+when a logo is added or removed (`imagesOf` / `imageFields`). In the app, read
+it with `bannerOf`, never `logoUrl`, and pass a contest's images on together
+with `contestImages`.
+
+A copy (Save a copy, Next year, Make it yours) never takes the banner over.
 
 ## 2. Where and how it shows
 
@@ -48,7 +56,7 @@ logoDisplay?: { aspect: number; backing: boolean; showName?: boolean }
 | Header, qualifiers before the first pick | `HostingLogo` (`columnLayout/SimHeader.tsx`) |
 | Contest card | `ContestCard` |
 | Library card | `ContestListItem` |
-| Graphics `contest:logo` | `ImageElement` (the device's logo, then `logoUrl`, banners too) |
+| Graphics `contest:logo` | `ImageElement` (the device's logo, then `logoUrl`: the logo, else the banner) |
 
 ## 3. Preparing an image (`prepareLogo`)
 
@@ -83,9 +91,9 @@ a detailed PNG is scaled down further until it's under the server's 2 MB.
 
 ## 5. Copies and Next year
 
-- **Save a copy / Save as a new contest** start with the original's image and
+- **Save a copy / Save as a new contest** start with the original's logo and
   copy it on the server (`POST /contests/:id/logo/copy`), a file of its own:
-  deleting a contest deletes its logo. A banner is copied as a banner.
+  deleting a contest deletes its logo.
 - **Next year starts without a logo.** "Use last year's logo" in its dialog is
   off every time, and only there when this year's logo is on the scoreboard.
   Ticked, it becomes the new contest's `draftLogo`; either way it's kept as
@@ -98,9 +106,11 @@ a detailed PNG is scaled down further until it's under the server's 2 MB.
 
 | Route | |
 |---|---|
-| `POST /contests/:id/logo` | multipart `file` + `display` (JSON, optional: without it `logoDisplay` is removed) |
+| `POST /contests/:id/logo` | multipart `file` + `display` (JSON). Without it (older apps) the image is the banner |
 | `POST /contests/:id/logo/copy` | `{ from }`: public or the user's own, else 404 `logo_not_found` |
-| `DELETE /contests/:id/logo` | |
+| `DELETE /contests/:id/logo` | the banner stays; without a logo it removes the banner (older apps) |
+| `POST /contests/:id/banner` | multipart `file`; the logo stays |
+| `DELETE /contests/:id/banner` | |
 | `PATCH /contests/:id` | `logoShowName`: true, false, null (automatic) |
 
 Uploads (seasons' logos too) are at most 2 MB and named by their bytes

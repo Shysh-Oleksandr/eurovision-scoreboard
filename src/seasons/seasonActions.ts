@@ -30,6 +30,7 @@ import {
   getContestThemePayload,
   parseContestYear,
 } from '@/components/setup/widgets-section/contests/saveContest';
+import { contestImages } from '@/contestLogo/model';
 import { attachLogo } from '@/contestLogo/saveLogo';
 import { CONTEST_TYPE_NAMES } from '@/data/contestTypes';
 import { ContestSongs, EntrySongs } from '@/data/countries/entrySongs';
@@ -108,12 +109,7 @@ export const currentContestMeta = (): SeasonContestMeta => {
     year: parseContestYear(settings.contestYear) ?? Number(year),
     hostingCountryCode: settings.hostingCountryCode,
     ...getContestThemePayload(),
-    ...(activeContest?.logoUrl
-      ? {
-          logoUrl: activeContest.logoUrl,
-          logoDisplay: activeContest.logoDisplay,
-        }
-      : {}),
+    ...(activeContest?.logoUrl ? contestImages(activeContest) : {}),
     ...(activeContest?.kind ? { kind: activeContest.kind } : {}),
   };
 };
@@ -434,8 +430,7 @@ const asContest = (
     hostingCountryCode: copy.meta.hostingCountryCode,
     standardThemeId: copy.meta.standardThemeId,
     themeId: copy.meta.themeId,
-    logoUrl: copy.meta.logoUrl,
-    logoDisplay: copy.meta.logoDisplay,
+    ...contestImages(copy.meta),
     kind: copy.meta.kind,
     isPublic: false,
     likes: 0,
@@ -491,8 +486,7 @@ const loadSeasonContest = async (
           hostingCountryCode: contest.hostingCountryCode,
           standardThemeId: contest.standardThemeId,
           themeId: contest.themeId,
-          logoUrl: contest.logoUrl,
-          logoDisplay: contest.logoDisplay,
+          ...contestImages(contest),
           kind: contest.kind,
         },
         snapshot,
@@ -653,9 +647,7 @@ const makeItASeasonNow = async (name: string): Promise<ContestSeason> => {
       role: 'main',
       meta: {
         ...meta,
-        ...(contest.logoUrl
-          ? { logoUrl: contest.logoUrl, logoDisplay: contest.logoDisplay }
-          : {}),
+        ...(contest.logoUrl ? contestImages(contest) : {}),
       },
       snapshot,
       serverUpdatedAt:

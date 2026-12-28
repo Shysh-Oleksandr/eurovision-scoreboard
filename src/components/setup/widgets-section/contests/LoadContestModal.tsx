@@ -12,7 +12,7 @@ import {
   hasSavedVotes,
   openLoadOptions,
 } from './contestLoadOptions';
-import { useSaveOpenContest } from './hooks/useSaveOpenContest';
+import { useContestSave } from './useContestSave';
 
 import { useThemeByIdQuery } from '@/api/themes';
 import { TrophyIcon } from '@/assets/icons/TrophyIcon';
@@ -30,7 +30,6 @@ import { getFlagPath } from '@/helpers/getFlagPath';
 import { playHaptic } from '@/native/haptics';
 import { useCountriesStore } from '@/state/countriesStore';
 import { ContestLoadRequest, useGeneralStore } from '@/state/generalStore';
-import { useAuthStore } from '@/state/useAuthStore';
 import { contestHostCountry, getHostingCountryLogo } from '@/theme/hosting';
 
 interface LoadContestModalProps {
@@ -75,7 +74,6 @@ const LoadContestModal: React.FC<LoadContestModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const user = useAuthStore((state) => state.user);
   const activeContest = useGeneralStore((state) => state.activeContest);
   const openContestName = useGeneralStore(
     (state) => state.settings.contestName,
@@ -88,9 +86,12 @@ const LoadContestModal: React.FC<LoadContestModalProps> = ({
   const customCountries = useCountriesStore((state) => state.customCountries);
 
   const hasUnsavedChanges = useContestDirtyState();
-  const { save: saveOpenContest, isSaving } = useSaveOpenContest();
-  const ownsOpenContest =
-    !!activeContest && !!user && activeContest.userId.toString() === user._id;
+  const {
+    save: saveOpenContest,
+    ownsOpenContest,
+    isSaving,
+    dialogElement: saveDialogElement,
+  } = useContestSave({ dialogOverlayClassName: '!z-[1111]' });
 
   const hasVotes = hasSavedVotes(request);
 
@@ -215,211 +216,214 @@ const LoadContestModal: React.FC<LoadContestModalProps> = ({
     'flex items-start gap-2 min-h-[44px] -mx-1 px-1 py-2.5 rounded-lg text-left text-[13.5px] leading-[1.4] font-extrabold text-white/85 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
 
   return (
-    <Modal
-      isOpen
-      onClose={onClose}
-      ariaLabelledBy={titleId}
-      ariaDescribedBy={facts.length > 0 ? summaryId : undefined}
-      containerClassName="dp-dialog !w-[min(calc(100%-1.5rem),480px)] !mx-0 !rounded-2xl"
-      contentClassName="dp-flat !px-4 !pt-[18px] !pb-3 2cols:!px-[22px] 2cols:!pt-[22px] 2cols:!pb-4"
-      overlayClassName="!z-[1110]"
-      unstyledSurface
-      withBlur
-      bottomContent={
-        <ModalBottomContent
-          onClose={onClose}
-          onSave={() => void handleLoad()}
-          isSaving={isLoading}
-          saveButtonDisabled={!canLoad}
-          saveButtonText={
-            mode === 'open' ? t('common.load') : tLoad('copyAction')
-          }
-          saveButtonIcon={
-            mode === 'open' ? (
-              <TrophyIcon className="size-5" />
-            ) : (
-              <CopyPlus className="size-5" />
-            )
-          }
-          className="border-t border-[var(--hair)]"
-        />
-      }
-    >
-      <div className="text-white" onKeyDown={onKeyDown}>
-        <div className="flex items-center gap-3">
-          <Image
-            src={logo}
-            alt=""
-            className={`flex-none rounded-sm object-cover ${
-              isExisting ? 'size-11' : 'w-11 h-[33px]'
-            }`}
-            width={44}
-            height={44}
-            onError={(e) => {
-              e.currentTarget.src = getFlagPath('ww');
-            }}
-            unoptimized
+    <>
+      <Modal
+        isOpen
+        onClose={onClose}
+        ariaLabelledBy={titleId}
+        ariaDescribedBy={facts.length > 0 ? summaryId : undefined}
+        containerClassName="dp-dialog !w-[min(calc(100%-1.5rem),480px)] !mx-0 !rounded-2xl"
+        contentClassName="dp-flat !px-4 !pt-[18px] !pb-3 2cols:!px-[22px] 2cols:!pt-[22px] 2cols:!pb-4"
+        overlayClassName="!z-[1110]"
+        unstyledSurface
+        withBlur
+        bottomContent={
+          <ModalBottomContent
+            onClose={onClose}
+            onSave={() => void handleLoad()}
+            isSaving={isLoading}
+            saveButtonDisabled={!canLoad}
+            saveButtonText={
+              mode === 'open' ? t('common.load') : tLoad('copyAction')
+            }
+            saveButtonIcon={
+              mode === 'open' ? (
+                <TrophyIcon className="size-5" />
+              ) : (
+                <CopyPlus className="size-5" />
+              )
+            }
+            className="border-t border-[var(--hair)]"
           />
-          <div className="min-w-0">
-            <h2
-              id={titleId}
-              className="m-0 text-[19px] font-extrabold tracking-[-.02em] leading-[1.25] text-balance"
-            >
-              {[contest.name, contest.year].filter(Boolean).join(' ')}
-            </h2>
-            {facts.length > 0 && (
-              <p
-                id={summaryId}
-                className="mt-0.5 text-[13px] font-semibold leading-[1.45] text-white/75"
+        }
+      >
+        <div className="text-white" onKeyDown={onKeyDown}>
+          <div className="flex items-center gap-3">
+            <Image
+              src={logo}
+              alt=""
+              className={`flex-none rounded-sm object-cover ${
+                isExisting ? 'size-11' : 'w-11 h-[33px]'
+              }`}
+              width={44}
+              height={44}
+              onError={(e) => {
+                e.currentTarget.src = getFlagPath('ww');
+              }}
+              unoptimized
+            />
+            <div className="min-w-0">
+              <h2
+                id={titleId}
+                className="m-0 text-[19px] font-extrabold tracking-[-.02em] leading-[1.25] text-balance"
               >
-                {facts.join(', ')}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {mode === 'open' ? (
-          <>
-            {hasVotes && (
-              <fieldset className="mt-5">
-                <legend className="mb-2 text-[14px] font-extrabold">
-                  {tLoad('howToOpen')}
-                </legend>
-                <div className="flex flex-col gap-2">
-                  {choices.map((item) => (
-                    <ChoiceRow
-                      key={item.value}
-                      type="radio"
-                      name={`${ids}-choice`}
-                      checked={choice === item.value}
-                      onChange={() => {
-                        playHaptic({ id: 'selection' });
-                        setChoice(item.value);
-                      }}
-                      title={item.title}
-                      hint={item.hint}
-                      inputRef={
-                        choice === item.value ? firstChoiceRef : undefined
-                      }
-                    />
-                  ))}
-                </div>
-              </fieldset>
-            )}
-
-            {showUnsaved && (
-              <div className="mt-4 flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  className="size-2 flex-none rounded-full bg-accent"
-                />
-                <p className="min-w-0 flex-1 text-[13px] font-semibold leading-[1.45] text-white/85 text-pretty">
-                  {tLoad('unsavedChanges', {
-                    name: openContestName.trim() || activeContest?.name || '',
-                  })}
+                {[contest.name, contest.year].filter(Boolean).join(' ')}
+              </h2>
+              {facts.length > 0 && (
+                <p
+                  id={summaryId}
+                  className="mt-0.5 text-[13px] font-semibold leading-[1.45] text-white/75"
+                >
+                  {facts.join(', ')}
                 </p>
-                {ownsOpenContest && (
-                  <Button
-                    variant="surface"
-                    size="sm"
-                    className="flex-none"
-                    isLoading={isSaving}
-                    onClick={() => void saveOpenContest()}
-                  >
-                    {tLoad('saveFirst')}
-                  </Button>
-                )}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => switchMode('copy')}
-              className={`${switchClassName} mt-3`}
-            >
-              <ChevronRight
-                aria-hidden="true"
-                className="mt-px size-[18px] flex-none text-white/75"
-              />
-              <span>{tLoad('copyInstead')}</span>
-            </button>
-          </>
-        ) : (
-          <fieldset className="mt-5">
-            <legend className="text-[14px] font-extrabold">
-              {tLoad('copyTitle')}
-            </legend>
-            <p className="mt-0.5 mb-2.5 text-[12.5px] font-semibold leading-[1.45] text-white/75 text-pretty">
-              {tLoad('copyHint')}
-            </p>
-            <div className="flex flex-col gap-2">
-              <ChoiceRow
-                type="checkbox"
-                checked={parts.generalInfo}
-                onChange={() => togglePart('generalInfo')}
-                title={tLoad('partDetails')}
-                hint={tLoad('partDetailsHint')}
-                inputRef={firstChoiceRef}
-              />
-              {showThemeRow && (
-                <ChoiceRow
-                  type="checkbox"
-                  checked={parts.theme}
-                  onChange={() => togglePart('theme')}
-                  title={t('common.theme')}
-                  hint={themeName}
-                />
-              )}
-              <ChoiceRow
-                type="checkbox"
-                checked={parts.setup}
-                onChange={() => togglePart('setup')}
-                title={tLoad('partLineup')}
-                hint={tLoad('partLineupHint')}
-              />
-              {hasVotes && (
-                <ChoiceRow
-                  type="checkbox"
-                  checked={!!copyOptions.simulation}
-                  disabled={!parts.setup}
-                  onChange={() => togglePart('simulation')}
-                  title={tLoad('partVotes')}
-                  hint={
-                    parts.setup
-                      ? tLoad('partVotesHint')
-                      : tLoad('partVotesNeedsLineup')
-                  }
-                  className="ml-7"
-                />
               )}
             </div>
+          </div>
 
-            {initialMode === 'open' && (
+          {mode === 'open' ? (
+            <>
+              {hasVotes && (
+                <fieldset className="mt-5">
+                  <legend className="mb-2 text-[14px] font-extrabold">
+                    {tLoad('howToOpen')}
+                  </legend>
+                  <div className="flex flex-col gap-2">
+                    {choices.map((item) => (
+                      <ChoiceRow
+                        key={item.value}
+                        type="radio"
+                        name={`${ids}-choice`}
+                        checked={choice === item.value}
+                        onChange={() => {
+                          playHaptic({ id: 'selection' });
+                          setChoice(item.value);
+                        }}
+                        title={item.title}
+                        hint={item.hint}
+                        inputRef={
+                          choice === item.value ? firstChoiceRef : undefined
+                        }
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {showUnsaved && (
+                <div className="mt-4 flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="size-2 flex-none rounded-full bg-accent"
+                  />
+                  <p className="min-w-0 flex-1 text-[13px] font-semibold leading-[1.45] text-white/85 text-pretty">
+                    {tLoad('unsavedChanges', {
+                      name: openContestName.trim() || activeContest?.name || '',
+                    })}
+                  </p>
+                  {ownsOpenContest && (
+                    <Button
+                      variant="surface"
+                      size="sm"
+                      className="flex-none"
+                      isLoading={isSaving}
+                      onClick={saveOpenContest}
+                    >
+                      {tLoad('saveFirst')}
+                    </Button>
+                  )}
+                </div>
+              )}
+
               <button
                 type="button"
-                onClick={() => switchMode('open')}
+                onClick={() => switchMode('copy')}
                 className={`${switchClassName} mt-3`}
               >
-                <ChevronLeft
+                <ChevronRight
                   aria-hidden="true"
                   className="mt-px size-[18px] flex-none text-white/75"
                 />
-                <span>{tLoad('openInstead')}</span>
+                <span>{tLoad('copyInstead')}</span>
               </button>
-            )}
-          </fieldset>
-        )}
+            </>
+          ) : (
+            <fieldset className="mt-5">
+              <legend className="text-[14px] font-extrabold">
+                {tLoad('copyTitle')}
+              </legend>
+              <p className="mt-0.5 mb-2.5 text-[12.5px] font-semibold leading-[1.45] text-white/75 text-pretty">
+                {tLoad('copyHint')}
+              </p>
+              <div className="flex flex-col gap-2">
+                <ChoiceRow
+                  type="checkbox"
+                  checked={parts.generalInfo}
+                  onChange={() => togglePart('generalInfo')}
+                  title={tLoad('partDetails')}
+                  hint={tLoad('partDetailsHint')}
+                  inputRef={firstChoiceRef}
+                />
+                {showThemeRow && (
+                  <ChoiceRow
+                    type="checkbox"
+                    checked={parts.theme}
+                    onChange={() => togglePart('theme')}
+                    title={t('common.theme')}
+                    hint={themeName}
+                  />
+                )}
+                <ChoiceRow
+                  type="checkbox"
+                  checked={parts.setup}
+                  onChange={() => togglePart('setup')}
+                  title={tLoad('partLineup')}
+                  hint={tLoad('partLineupHint')}
+                />
+                {hasVotes && (
+                  <ChoiceRow
+                    type="checkbox"
+                    checked={!!copyOptions.simulation}
+                    disabled={!parts.setup}
+                    onChange={() => togglePart('simulation')}
+                    title={tLoad('partVotes')}
+                    hint={
+                      parts.setup
+                        ? tLoad('partVotesHint')
+                        : tLoad('partVotesNeedsLineup')
+                    }
+                    className="ml-7"
+                  />
+                )}
+              </div>
 
-        {failed && (
-          <p
-            role="alert"
-            className="mt-3 text-[13px] font-bold leading-[1.45] text-[var(--badge-red-ink)]"
-          >
-            {tLoad('loadFailed')}
-          </p>
-        )}
-      </div>
-    </Modal>
+              {initialMode === 'open' && (
+                <button
+                  type="button"
+                  onClick={() => switchMode('open')}
+                  className={`${switchClassName} mt-3`}
+                >
+                  <ChevronLeft
+                    aria-hidden="true"
+                    className="mt-px size-[18px] flex-none text-white/75"
+                  />
+                  <span>{tLoad('openInstead')}</span>
+                </button>
+              )}
+            </fieldset>
+          )}
+
+          {failed && (
+            <p
+              role="alert"
+              className="mt-3 text-[13px] font-bold leading-[1.45] text-[var(--badge-red-ink)]"
+            >
+              {tLoad('loadFailed')}
+            </p>
+          )}
+        </div>
+      </Modal>
+      {saveDialogElement}
+    </>
   );
 };
 

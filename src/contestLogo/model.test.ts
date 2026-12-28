@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  bannerOf,
   copyOfLogo,
   LOGO_LIMITS,
   logoBox,
+  savedLogo,
   scoreboardLogoOf,
   showsContestName,
 } from './model';
@@ -57,17 +59,24 @@ describe('showsContestName', () => {
   });
 });
 
-describe('a contest’s image', () => {
+describe('a contest’s images', () => {
   const contest = { _id: 'c1', logoUrl: 'https://cdn/x.png' };
 
-  it('is copied as what it is, a banner too', () => {
-    expect(copyOfLogo(contest)).toEqual({
-      kind: 'copy',
-      fromContestId: 'c1',
-      url: 'https://cdn/x.png',
-      display: undefined,
-    });
-    expect(copyOfLogo({ _id: 'c1' })).toBeNull();
+  it('has a banner from before logos, which is no logo', () => {
+    expect(bannerOf(contest)).toBe('https://cdn/x.png');
+    expect(savedLogo(contest)).toBeNull();
+    expect(copyOfLogo(contest)).toBeNull();
+    expect(bannerOf(null)).toBeNull();
+    expect(bannerOf({})).toBeNull();
+  });
+
+  it('has a logo, with or without a banner', () => {
+    const withLogo = { ...contest, logoDisplay: display(1) };
+
+    expect(bannerOf(withLogo)).toBeNull();
+    expect(bannerOf({ ...withLogo, bannerUrl: 'b' })).toBe('b');
+    expect(savedLogo(withLogo)).toMatchObject({ url: 'https://cdn/x.png' });
+    expect(copyOfLogo(withLogo)).toMatchObject({ fromContestId: 'c1' });
   });
 
   it('is offered to next year only from the scoreboard', () => {

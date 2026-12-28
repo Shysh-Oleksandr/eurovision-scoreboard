@@ -76,11 +76,17 @@ export const planSeasonCopy = (
 
   const contests: DeviceContest[] = source.contests.map((contest) => {
     const { simulation, ...rest } = contest.snapshot;
-    // Logos are the source owner's uploads: the copy goes without them.
-    const { logoUrl: _logo, logoDisplay: _display, ...meta } = contest.meta;
+    // Images are the source owner's uploads: the copy goes without them.
+    const {
+      logoUrl: _logo,
+      logoDisplay: _display,
+      bannerUrl: _banner,
+      ...meta
+    } = contest.meta;
 
     void _logo;
     void _display;
+    void _banner;
 
     const kept = (
       keepResults && simulation ? { ...rest, simulation } : rest

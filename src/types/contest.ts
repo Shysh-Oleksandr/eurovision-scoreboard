@@ -28,10 +28,12 @@ export interface Contest {
   hosts?: string;
   logoUrl?: string;
   /**
-   * How the scoreboard draws the logo. Unset with a `logoUrl`: a banner,
-   * shown on the library card only (docs/contest-logo.md).
+   * How the scoreboard draws the logo. Unset with a `logoUrl`: that's the
+   * library card's banner (`bannerOf`, docs/contest-logo.md §1).
    */
   logoDisplay?: LogoDisplay;
+  /** The banner of a contest that has a logo too. */
+  bannerUrl?: string;
   isPublic: boolean;
   /** A real show's lineup (a national final) or a fictional contest; unset for older contests. */
   kind?: 'real' | 'fictional';

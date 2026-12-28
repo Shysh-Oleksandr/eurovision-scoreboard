@@ -20,6 +20,7 @@ const IGNORE_DO_NOT_SHOW_AGAIN_KEYS = [
   'moderation-remove',
   'moderation-delete-user',
   'lineup-remove-official',
+  'save-over-finished-year',
 ];
 
 interface ConfirmationModalProps {
@@ -112,8 +113,9 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      // Confirmations can be raised from any modal (editor 1002, font picker 1003); always sit above them.
-      overlayClassName="!z-[1100]"
+      // Confirmations can be raised from any modal (the editor 1002, the load
+      // dialog 1110, sign-in 1120); always sit above them.
+      overlayClassName="!z-[1130]"
       containerClassName="!w-[min(90%,450px)]"
       withBlur
       bottomContent={

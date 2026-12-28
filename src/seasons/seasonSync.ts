@@ -14,6 +14,7 @@ import {
   type SeasonRole,
 } from './types';
 
+import { contestImages } from '@/contestLogo/model';
 import type { ContestSnapshot } from '@/types/contestSnapshot';
 
 /*
@@ -308,8 +309,7 @@ export function createSeasonSync({
           hostingCountryCode: contest.hostingCountryCode,
           standardThemeId: contest.standardThemeId,
           themeId: contest.themeId,
-          logoUrl: contest.logoUrl,
-          logoDisplay: contest.logoDisplay,
+          ...contestImages(contest),
           kind: contest.kind,
         },
         snapshot,
