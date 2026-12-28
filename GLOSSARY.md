@@ -85,6 +85,16 @@ before they land on it and the 12 follows, as at Eurovision. The default for
 presentations and for Random's whole vote.
 _Avoid_: lower points reveal, points screen
 
+**Results so far**:
+The first places (or everyone) on a screen of their own in the board's place,
+now and then during the jury vote.
+_Avoid_: recap (that's the year recap, and Eurovision's song clips), standings
+
+**Stop before the televote**:
+After the last jury everyone's results show and the televote waits until it's
+asked for. In a presentation it goes on by itself.
+_Avoid_: pause, finish beat (the scale countdown's)
+
 ## Results
 
 **Tie-break**:

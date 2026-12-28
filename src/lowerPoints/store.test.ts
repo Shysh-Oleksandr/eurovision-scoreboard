@@ -15,10 +15,10 @@ import {
   closeLowerPointsList,
   giveWholeVoteListFirst,
   isLowerPointsListOpen,
-  setLowerPointsScreen,
   useLowerPointsListStore,
 } from './store';
 
+import { setBoardScreen as setLowerPointsScreen } from '@/boardScreens/store';
 import { usePresentationLoop } from '@/components/presentationPanel/usePresentationLoop';
 import { useRandomActions } from '@/components/simulation/columnLayout/useRandomActions';
 import { useVoterInfo } from '@/components/simulation/columnLayout/useVoterInfo';

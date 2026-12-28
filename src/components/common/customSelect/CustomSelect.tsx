@@ -583,6 +583,15 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
         // Named by the label above plus its own text (the selected option).
         id={id && label ? `${id}-trigger` : undefined}
         aria-labelledby={id && label ? `${id}-label ${id}-trigger` : undefined}
+        aria-label={
+          !label && !isCombo && ariaLabel
+            ? `${ariaLabel}, ${
+                (groups ? groups.flatMap((g) => g.options) : options).find(
+                  (option) => option.value === value,
+                )?.label ?? ''
+              }`
+            : undefined
+        }
         onKeyDown={(e) => {
           // Esc closes the list, not the dialog around it.
           if (e.key === 'Escape' && isOpen) {
@@ -650,6 +659,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
             <>
               <div
                 ref={dropdownRef}
+                data-select-list=""
                 style={dropdownStyle}
                 className={`bg-[var(--p-800)]/95 backdrop-blur-sm rounded-[12px] border border-[var(--hair)] shadow-[var(--shadow-menu)] bg-primary-800/60 ${
                   dropdownFooter

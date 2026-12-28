@@ -13,7 +13,7 @@ any key or turn shortcuts off. Terms: `GLOSSARY.md` ("keyboard shortcut",
 | N / V / F | `randomNext` / `randomVoter` / `randomAll` | The At random scopes. N and V become the quick scope, like clicking them (the classic layout's Random and Vote randomly too). F also fills every qualifier place left and finishes the jury scale reveal |
 | ⌘Z / Ctrl+Z | `undo` | When Undo is available (`canUndo`) |
 | R | `restart` | Asks first (confirmation key `restart-simulation`); the ⋯ menu's Restart doesn't |
-| Enter | `continue` | The results panel's filled button: Continue to the next stage, or View scoreboard after the final reveal; the jury scale reveal's Continue / Show results |
+| Enter | `continue` | The results panel's filled button: Continue to the next stage, or View scoreboard after the final reveal; the jury scale reveal's Continue / Show results; Continue to televote after the last jury (docs/results-so-far.md) |
 | S | `setup` | Opens Event Setup |
 | P | `present` | Present / Pause |
 | M | `minimalView` | Toggles the minimal view (column layout) |
@@ -23,7 +23,10 @@ any key or turn shortcuts off. Terms: `GLOSSARY.md` ("keyboard shortcut",
 | none | `share`, `fullscreen`, `cancel` | Bindable in settings |
 
 While the list of lower points is up (docs/lower-points-list.md), Space, N and
-V only close it; Space does in a presentation too. Undo takes it away.
+V only close it; Space does in a presentation too. Undo takes it away. The
+results so far during the jury vote do the same (docs/results-so-far.md). At
+the stop after the last jury Enter and Space go on to the televote, Space only
+once the results are up; N, V and F wait.
 
 Why these defaults: Random is pressed a hundred times per contest, so it gets
 the biggest key, the one presentation tools use for "next". Enter stays on

@@ -9,7 +9,15 @@ import {
   RANDOM_TIMINGS,
 } from './timings';
 
+import {
+  hasBoardScreen,
+  leaveBoard,
+  takeBoard,
+  watchVote,
+} from '@/boardScreens/store';
+import { createPausableTimer } from '@/boardScreens/timer';
 import { StageVotingMode } from '@/models';
+import { dropResultsDuring, giveWithResults } from '@/resultsSoFar/store';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { ensureScoreboardEngine } from '@/state/scoreboard/engineLoader';
@@ -29,7 +37,7 @@ import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
  * Nothing is given while the list is up, so it's kept out of the scoreboard
  * store: it's never saved, never in the undo history, and gone after a
  * reload. Whatever changes the vote under it (undo, restart, leaving,
- * another load, All juries) cancels it: see `watchTheVote`.
+ * another load, All juries) cancels it: see `watchVote`.
  */
 
 export interface OpenList extends LowerPointsListContent {
@@ -41,87 +49,40 @@ export interface OpenList extends LowerPointsListContent {
 interface LowerPointsListState {
   /** The list on screen, or null. */
   list: OpenList | null;
-  /** A screen that can show it is mounted (the column layout's board). */
-  hasScreen: boolean;
   /** Counts lists that ended, closed or cancelled: a presentation goes on. */
   endedCount: number;
 }
 
 export const useLowerPointsListStore = create<LowerPointsListState>(() => ({
   list: null,
-  hasScreen: false,
   endedCount: 0,
 }));
 
 const listStore = useLowerPointsListStore;
 
-type Timer = ReturnType<typeof setTimeout>;
-
 /** Closes the list, or gives the 12 after it: never both at once. */
-let timer: Timer | null = null;
-let timerEndsAt = 0;
-/** What was left of the list's time when a presentation paused. */
-let pausedMs: number | null = null;
+const timer = createPausableTimer();
 let stopWatching: (() => void) | null = null;
 let openedCount = 0;
 /** The points of a list are landing: the board keeps its order this long. */
 let landing: { until: number; ms: number } | null = null;
 
-const setTimer = (ms: number, run: () => void) => {
-  if (timer) clearTimeout(timer);
-
-  timerEndsAt = Date.now() + ms;
-  timer = setTimeout(() => {
-    timer = null;
-    run();
-  }, ms);
-};
-
-const clearTimer = () => {
-  if (timer) clearTimeout(timer);
-  timer = null;
-};
-
-/** Whose vote it is and how far it is: a change of any part is another vote. */
-const readVote = () => {
-  const state = useScoreboardStore.getState();
-  const stage = state.getCurrentStage();
-
-  return [
-    stage?.id,
-    stage?.isJuryVoting,
-    stage?.isOver,
-    state.votingCountryIndex,
-    state.votingPointsIndex,
-    state.viewedStageId,
-    state.restartCounter,
-    state.startCounter,
-    stage ? state.predefinedVotes[stage.id] : undefined,
-  ];
-};
-
 /** Drops the list or the coming 12 as soon as the vote isn't the same one. */
 const watchTheVote = () => {
-  const vote = readVote();
-
   stopWatching?.();
-  stopWatching = useScoreboardStore.subscribe(() => {
-    if (readVote().some((part, i) => part !== vote[i])) {
-      cancelLowerPointsList();
-    }
-  });
+  stopWatching = watchVote(cancelLowerPointsList);
 };
 
 const stop = () => {
-  clearTimer();
+  timer.clear();
   stopWatching?.();
   stopWatching = null;
-  pausedMs = null;
 };
 
 const endList = () => {
   if (!listStore.getState().list) return;
 
+  leaveBoard(cancelLowerPointsList);
   listStore.setState((state) => ({
     list: null,
     endedCount: state.endedCount + 1,
@@ -163,14 +124,16 @@ const giveTheRestAfter = (ms: number) => {
   if (votingPointsIndex === 0) return;
 
   watchTheVote();
-  setTimer(ms, () => {
+  timer.set(ms, () => {
     stop();
 
     if (useGeneralStore.getState().presentationSettings.isPresenting) return;
 
     const wasSpecial = nextValueIsSpecial();
 
-    useScoreboardStore.getState().givePredefinedJuryPointsGrouped();
+    giveWithResults(() =>
+      useScoreboardStore.getState().givePredefinedJuryPointsGrouped(),
+    );
     // A points system with more special values: the next one after its
     // animation.
     giveTheRestAfter(wasSpecial ? 6000 : RANDOM_TIMINGS.landedMs + 2000);
@@ -189,9 +152,11 @@ export const closeLowerPointsList = () => {
 
   landing = { until: Date.now() + landedMs, ms: landedMs };
   // Before the list goes: the board has the points when it's back.
-  useScoreboardStore.getState().givePredefinedJuryPointsGrouped({
-    silent: true,
-  });
+  giveWithResults(() =>
+    useScoreboardStore
+      .getState()
+      .givePredefinedJuryPointsGrouped({ silent: true }),
+  );
   endList();
 
   if (!useGeneralStore.getState().presentationSettings.isPresenting) {
@@ -207,7 +172,7 @@ const readList = (): LowerPointsListContent | null => {
   const general = useGeneralStore.getState();
   const stage = state.getCurrentStage();
 
-  if (!listStore.getState().hasScreen || !stage) return null;
+  if (!hasBoardScreen() || !stage) return null;
   if (state.viewedStageId && state.viewedStageId !== stage.id) return null;
   if (resolveStagePickQualifiers(stage, general.settings)) return null;
 
@@ -237,6 +202,8 @@ export const openLowerPointsList = (timings: ListTimings): boolean => {
   // After a reload the engine may not be there yet; the points need it.
   void ensureScoreboardEngine();
   stop();
+  dropResultsDuring();
+  takeBoard(cancelLowerPointsList);
   openedCount += 1;
 
   const general = useGeneralStore.getState();
@@ -254,7 +221,7 @@ export const openLowerPointsList = (timings: ListTimings): boolean => {
 
   listStore.setState({ list: { ...content, key: openedCount, timings } });
   watchTheVote();
-  setTimer(
+  timer.set(
     LIST_LEAD_MS +
       entrance.durationMs(content.rows.length, timings.speed) +
       timings.holdMs,
@@ -266,18 +233,12 @@ export const openLowerPointsList = (timings: ListTimings): boolean => {
 
 /** A presentation paused: the list stays up until it goes on (or a tap). */
 export const pauseLowerPointsList = () => {
-  if (!isLowerPointsListOpen() || !timer) return;
-
-  pausedMs = Math.max(0, timerEndsAt - Date.now());
-  clearTimer();
+  if (isLowerPointsListOpen()) timer.pause();
 };
 
 /** A presentation goes on with the list that's up. */
 export const resumeLowerPointsList = () => {
-  if (!isLowerPointsListOpen() || pausedMs === null) return;
-
-  setTimer(Math.max(1000, pausedMs), closeLowerPointsList);
-  pausedMs = null;
+  if (isLowerPointsListOpen()) timer.resume(1000);
 };
 
 /** Random's coming 12 is off: a presentation gives it. */
@@ -302,17 +263,11 @@ export const skipLowerPointsList = (): boolean => {
 export const giveWholeVoteListFirst = () => {
   if (openLowerPointsList(RANDOM_TIMINGS)) return;
 
-  const { givePredefinedJuryPointsGrouped } = useScoreboardStore.getState();
+  giveWithResults(() =>
+    useScoreboardStore.getState().givePredefinedJuryPointsGrouped(),
+  );
 
-  givePredefinedJuryPointsGrouped();
-
-  if (listStore.getState().hasScreen) {
+  if (hasBoardScreen()) {
     giveTheRestAfter(500 + DOUZE_AFTER_MOVE_MS);
   }
-};
-
-/** The board that shows the list mounts and unmounts. */
-export const setLowerPointsScreen = (hasScreen: boolean) => {
-  if (!hasScreen) cancelLowerPointsList();
-  listStore.setState({ hasScreen });
 };

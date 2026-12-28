@@ -6,6 +6,7 @@ import React from 'react';
 import BottomSheet from './BottomSheet';
 import {
   AtRandomGroup,
+  ContinueToTelevoteButton,
   JuryTogetherButton,
   PresentationOptions,
   Segmented,
@@ -213,7 +214,19 @@ const VotingSheet = ({
             />
           }
         />
-        {voter.phase === 'jury' && !voter.together && <ThemePointsStrip />}
+        {voter.atStop ? (
+          <ContinueToTelevoteButton quiet className="w-full" />
+        ) : (
+          voter.phase === 'jury' && !voter.together && <ThemePointsStrip />
+        )}
+      </div>
+    );
+  } else if (voter.atStop) {
+    // Every jury has voted: the televote waits for this.
+    peek = (
+      <div className="flex flex-col gap-3">
+        <VoterLine voter={voter} />
+        <ContinueToTelevoteButton className="w-full" />
       </div>
     );
   } else if (voter.together) {
@@ -260,7 +273,8 @@ const VotingSheet = ({
         // Any scope closes the sheet, so the board shows what it did (and
         // the peek's Random now repeats a jury scope). All at once has
         // nothing to randomise but the whole jury, already in the peek.
-        !voter.together && <AtRandomGroup voter={voter} onRun={close} />
+        !voter.together &&
+        !voter.atStop && <AtRandomGroup voter={voter} onRun={close} />
       )}
       <div className="h-px bg-hair" />
       <BoardColumnsSetting />
@@ -275,7 +289,7 @@ const VotingSheet = ({
       peek={peek}
       body={isOver ? undefined : body}
       progress={isOver ? undefined : progress}
-      resetKey={`${isOver}|${voter.phase}|${isPresenting}`}
+      resetKey={`${isOver}|${voter.phase}|${voter.atStop}|${isPresenting}`}
       onPeekHeight={onPeekHeight}
     />
   );

@@ -956,6 +956,19 @@
       "alreadyGave": "{voter} hat {country} schon Punkte gegeben",
       "cantVoteForItself": "{voter} kann nicht für sich selbst stimmen"
     },
+    "resultsSoFar": {
+      "title": "Zwischenstand",
+      "after": "Ergebnisse nach {voted} von {total} {kind, select, jurors {Juroren} countries {Ländern} other {Abstimmenden}}",
+      "afterAll": "Ergebnisse nach allen {kind, select, jurors {Juroren} countries {Jurys} other {Abstimmenden}}",
+      "options": {
+        "off": "Aus",
+        "stop": "Nur nach allen Jurys",
+        "top3": "Top 3",
+        "top5": "Top 5",
+        "top10": "Top 10",
+        "all": "Alle"
+      }
+    },
     "qualifiers": "{stageName}-Qualifikanten",
     "qualifiedForTheGrandFinal": "Qualifiziert<br></br>für das<br></br><span>Grand Final</span>",
     "qualifiedForStage": "Qualifiziert<br></br>für<br></br><span>{stageName}</span>",
@@ -2468,6 +2481,7 @@
       "limitManualTelevotePoints": "Manuelle Televote-Punkte begrenzen",
       "limitManualTelevotePointsTooltip": "Begrenzt die gesamte Anzahl an manuell vergebbaren Televote-Punkten und zeigt den verbleibenden Betrag an.",
       "juryPointsTooltip": "Wie die Jurypunkte eines Landes erscheinen, in Präsentationen und wenn „Zufällig“ eine ganze Wertung vergibt.<br></br>Einzeln: ein Wert nach dem anderen. Die ganze Wertung per Zufall kommt auf einmal.<br></br>Gruppiert: die niedrigeren Punkte zusammen, dann die 12.<br></br>Erst Liste: Die niedrigeren Punkte erscheinen wie beim Eurovision in einer eigenen Liste. Dann kommen sie auf das Scoreboard und die 12 folgen.",
+      "resultsSoFarTooltip": "Zeigt die Führenden während des Juryvotings ab und zu auf einem eigenen Bildschirm, in Präsentationen und wenn „Zufällig“ eine ganze Wertung vergibt. Nach der letzten Jury zeigt er alle und wartet vor dem Televote.<br></br>Nur nach allen Jurys: nur dieser letzte Bildschirm.<br></br>Aus: beides nicht, das Televote beginnt sofort.",
       "enableJuryScaleReveal": "Jury-Enthüllung mit Skalen-Countdown (JESC 2024-Format)",
       "enableJuryScaleRevealTooltip": "Wenn aktiviert, wird das Juryvoting so enthüllt wie beim Junior Eurovision Song Contest 2024 (JESC 2024-Format).<br></br>Zuerst wird die gesamte Skala heruntergezählt: jeder 1 Punkt von jeder Jury erscheint gleichzeitig, dann jeder 2, und so weiter. Erst danach erscheinen die Sprecher nacheinander, um ihre 12 Punkte bekannt zu geben.<br></br>Tippe auf ein Land, um die Punkte selbst zu vergeben: Die Jurys sind nacheinander dran. „Zufällig“ vergibt den Rest.<br></br>Ersetzt das Scoreboard durch ein Balkendiagramm für das Juryvoting. Das Televoting bleibt unverändert, und die Option „Jurypunkte“ wird ignoriert, solange dies aktiv ist.",
       "keepJuryScaleRevealAwards": "Enthüllte Punkte bis zum nächsten Set behalten",

@@ -15,6 +15,11 @@ import type { DouzePointsAnimationMode } from '@/theme/types';
  */
 
 export interface ListEntrance {
+  /**
+   * Effects that draw run on every row at once: with more rows than this
+   * (the results so far of a whole final) the slanted wipe plays instead.
+   */
+  maxRows?: number;
   /** How long the rows take to come in, all of them. */
   durationMs: (rowCount: number, speed: number) => number;
   /**
@@ -123,9 +128,20 @@ const ENTRANCES: Partial<Record<DouzePointsAnimationMode, ListEntrance>> = {
   year2023: slantedWipe,
 };
 
+/** The rows an entrance that draws can take (`maxRows`). */
+export const DRAWN_MAX_ROWS = 10;
+
+/** The theme's own entrance, unless there are more rows than it can take. */
+export const pickEntrance = (
+  own: ListEntrance | undefined,
+  rowCount: number,
+): ListEntrance =>
+  own && rowCount <= (own.maxRows ?? Infinity) ? own : slantedWipe;
+
 export const getListEntrance = (
   mode: DouzePointsAnimationMode | undefined,
+  rowCount = 0,
 ): ListEntrance =>
   prefersReducedMotion()
     ? reducedFade
-    : (mode && ENTRANCES[mode]) || slantedWipe;
+    : pickEntrance(mode && ENTRANCES[mode], rowCount);

@@ -144,7 +144,7 @@ Outside the simulation:
 | `selection` | `Tabs`, `RelSegmented`, the studio's `Seg`, the voting predefinition's points bar (a picked value) and whole-vote taps | 0 |
 | `sliderTick` (firmer at the ends and detents) | `RangeSlider`, `DivergingSlider` (0 is a detent), the studio's `RangeField`, via `useSliderHaptics`: every step, or every 5% past 40 steps | 0 |
 | `toggle` (on: a knock and a catch; off: one softer knock) | `ToggleButton`, settings `SwitchRow` row clicks, `Checkbox`, the studio's `Toggle` | 0 |
-| `snap` | the studio's `useGestures`: a new snap guide, straight rotation, each 15° stop with Shift | 0 |
+| `snap` | the studio's `useGestures`: a new snap guide, straight rotation, each 15° stop with Shift; the results so far as they come up (docs/results-so-far.md) | 0 |
 | `success`, `warning`, `error` | every toast of that type (`toast-root.tsx`, `toast.onChange`), unless another cue played within 300 ms before or 80 ms after it (the action already had its own cue: a drop that moved a country) | 1 |
 | `warning` | `useConfirmation` opening an alert or danger dialog | 1 |
 

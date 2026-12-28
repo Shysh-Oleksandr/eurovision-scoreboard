@@ -1,0 +1,127 @@
+# Results so far, and the stop before the televote
+
+Broadcasts pause the jury vote now and then to show who leads, and show the
+whole table before the televote. "Results so far" does both on a screen of its
+own, in the board's place. It's on by default since 2026-12-28, on every theme.
+
+Code: `src/resultsSoFar/` (when, how long, the size, the sequence) and
+`src/components/simulation/columnLayout/ResultsScreen.tsx` (the screen). What
+it shares with the list of lower points (docs/lower-points-list.md) is in
+`src/boardScreens/` and `columnLayout/boardScreen.ts`. Spec, grilling log and
+the broadcast pictures: `.scratch/broadcast-moments/`; mock:
+`.impeccable/mocks/recap.html`.
+
+Never call it a recap in the interface: that's the year recap, and the song
+clips at Eurovision.
+
+## 1. When it shows
+
+**During the vote** (`isResultsMoment`), after a voter's last points:
+
+| Voters in the round | After |
+|---|---|
+| under 8 | never |
+| 8–15 | half of them |
+| 16 or more | every 10, if at least 6 are left |
+
+So 10 and 20 of 35, as on air in 2026. Only for points the app gave: a
+presentation or Random's whole vote. Those go through `giveWithResults`, which
+compares the voter before and after. A tapped 12, Random's next value and All
+juries don't, so they never bring it up.
+
+**The stop**, after the last jury, comes however the points were given. It
+isn't in any action: `watchForTheStop` sees the stage's `isJuryVoting` go off
+with a televote to come and the same voters (a loaded contest brings its own).
+
+| Case | During the vote | Stop |
+|---|---|---|
+| All juries, All at once (docs/jurors.md §10) | no | yes |
+| Quick result | no | no: the stage ends in the same go, which cancels it |
+| JESC 2024 reveal, Pick qualifiers, the classic layout | no | no: no board to stand in for (`hasBoardScreen`); the reveal has its own beat |
+| Combined, jury only | yes | no, the results follow |
+| Replay the real show | yes | yes |
+
+## 2. The setting
+
+`settings.resultsSoFar`, "Results so far", in Settings → Voting and in the
+presentation options: `off`, `stop` (only after all juries), `top3`, `top5`
+(default), `top10`, `all`. Everything but `off` has the stop, which always
+shows everyone. It syncs; a value this version doesn't know means the default
+(`resolveResultsSoFar`).
+
+The dropdown's list is portaled to the body, so `Popover` leaves presses on
+`[data-select-list]` alone.
+
+## 3. The sequence (`store.ts`)
+
+`phase` is set with the voter's last points, `open` once the screen is up.
+
+1. **On its way:** it waits until the board has cleared the last points and
+   isn't moving, and for a 12 at least 3.2 s (longer when the theme slows its
+   12 down), plus 0.4 s. After 12 s it opens anyway.
+2. **Up:** the board fades out, the rows come in, one light haptic. No points
+   sound: nothing is given.
+3. **Gone:** during the vote after 3 s and 0.1 s a row. The stop waits.
+
+**It's only a view.** The points are on the board, and at the stop the stage is
+already in its televote: the store just holds the controls back. So it's never
+saved, never in the undo history, and a reload at the stop opens the televote.
+`watchVote` takes it away when the vote changes. A new action that changes the
+vote needs nothing.
+
+**During the vote** a tap, Space or Random closes it and gives nothing, and
+Undo only takes it away. The next vote started before it came up drops it, the
+next voter's list of lower points too: `takeBoard` lets one screen at a time
+have the board.
+
+**At the stop:**
+
+- "Continue to televote", Enter or Space. A tap on the screen does nothing.
+  Space only works once the screen is up, so pressing it through the last 12
+  doesn't skip it.
+- `useVoterInfo` returns `atStop` with the last voter, so the televote field
+  isn't mounted (it would take the focus). The column, sheet and stripe show
+  `ContinueToTelevoteButton`: filled in Present's place, or quiet while
+  presenting.
+- The board keeps the jury's colours and takes no taps (`is-held`).
+- Undo takes back the last jury points. That's two steps of the history when
+  the board has already cleared the last points (a step of its own).
+
+`useShownVoter` keeps the voter that has just finished in the window until the
+results during the vote are gone.
+
+**Presentations:** the loop waits while `isResultsBusy` and goes on with
+`endedCount`. How long the screen stays follows the speed slider, at least
+1.5 s during the vote and 2 s at the stop, which goes on by itself. Pause keeps
+it up, also when it was only on its way; Present carries on.
+
+## 4. The screen
+
+- **Rows** are the board's `CountryItem` with `listRow="results"`: always the
+  place, no last points and no lane kept for them, the jury's colours. In the
+  board's order (`createStageComparator`), so entries level on points can stand
+  in another order than on air.
+- **3, 5, 10** (`fitResults`): one column in the middle of the board's place,
+  up to 1.55 times the board's rows (1.45 for more than five, 1.36 on phones).
+- **Everyone on desktop** and on a phone on its side: the board's columns at
+  the board's size, smaller only when the title leaves too little height.
+- **Everyone on a phone** (`PhoneEveryone`): always two columns, since the
+  usual phone board is one column that scrolls. Rows are fitted by measuring,
+  like the board's (`fitPhoneRows`), names or codes by the board's own rule
+  (`namesReadWell`). Without the lane for last points, 2026's names fit at
+  390px.
+- **The title** is measured first; the rows get what it leaves. "countries",
+  "jurors" or "voters" as in the voter window.
+
+## 5. Entrances
+
+The theme's list entrance (docs/lower-points-list.md §5). One that draws on
+every row sets `maxRows: DRAWN_MAX_ROWS` (10); with more rows the slanted wipe
+plays.
+
+## 6. Tests
+
+`moments.test.ts`, `fit.test.ts` (sizes, pace, entrances) and `store.test.ts`
+(the sequence on the real store with fake timers: each way to end the jury
+vote, undo, leaving, presentations). To look at it: replay the real 2026 final.
+Bulgaria leads with 64 after 10, 121 after 20 and 204 after all 35.

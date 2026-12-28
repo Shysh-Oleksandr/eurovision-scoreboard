@@ -157,6 +157,7 @@ avatar, name and followers count; "Sign in" when signed out).
   - Play/Pause button
   - Speed slider (0.5s - 7.5s between actions)
   - Jury points: Individual, Grouped or List first (the default, docs/lower-points-list.md)
+  - Results so far: the top 3, 5 (the default), 10 or everyone now and then during the jury vote, and a stop with everyone before the televote; off, or only the stop (docs/results-so-far.md)
   - Pause after animated points toggle
   - One-column / Two-column layout toggle (mobile)
 

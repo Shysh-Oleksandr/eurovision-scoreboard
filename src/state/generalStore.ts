@@ -38,6 +38,11 @@ import type { EntryOverrides } from '@/data/countries/entryOverrides';
 import { deleteLegacyCustomBgImage } from '@/helpers/indexedDB';
 import { BaseCountry, PointsItem } from '@/models';
 import { DEFAULT_DISPLAY_SIZE } from '@/native/displaySize';
+import {
+  DEFAULT_RESULTS_SO_FAR,
+  resolveResultsSoFar,
+  ResultsSoFar,
+} from '@/resultsSoFar/moments';
 import type { ShortcutOverrides } from '@/shortcuts/actions';
 import { safeLocalStorage } from '@/state/safeLocalStorage';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -142,6 +147,7 @@ const DEFAULT_SETTINGS: Settings = {
   presentationModeEnabled: true,
   useGroupedJuryPoints: false,
   juryPointsReveal: 'list',
+  resultsSoFar: DEFAULT_RESULTS_SO_FAR,
   enableJuryScaleReveal: false,
   keepJuryScaleRevealAwards: true,
   autoStartPresentation: false,
@@ -299,6 +305,11 @@ export interface Settings {
    */
   useGroupedJuryPoints: boolean;
   juryPointsReveal: JuryPointsReveal;
+  /**
+   * The results on a screen of their own during the jury vote, and the stop
+   * before the televote (docs/results-so-far.md). Off: neither.
+   */
+  resultsSoFar: ResultsSoFar;
   /**
    * Presents jury voting as the JESC 2024 "scale countdown": every 1 point from
    * every jury at once, then every 2 … then spokespersons for the 12s.
@@ -1093,6 +1104,7 @@ export const useGeneralStore = create<GeneralState>()(
           const settings = {
             ...persistedSettings,
             contestType: resolveContestType(legacySettings),
+            resultsSoFar: resolveResultsSoFar(persistedSettings.resultsSoFar),
             overrideThemeFont: persistedSettings.overrideThemeFont ?? false,
             overrideThemeFontAlias: normalizeFontAlias(
               persistedSettings.overrideThemeFontAlias,

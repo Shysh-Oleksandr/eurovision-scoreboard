@@ -956,6 +956,19 @@
       "alreadyGave": "{voter}: punkty dla {country} już przyznane",
       "cantVoteForItself": "{voter} nie może głosować na siebie"
     },
+    "resultsSoFar": {
+      "title": "Dotychczasowe wyniki",
+      "after": "Wyniki po głosach {voted} z {total} {kind, select, jurors {jurorów} countries {krajów} other {głosujących}}",
+      "afterAll": "Wyniki po głosach wszystkich {kind, select, jurors {jurorów} countries {jury} other {głosujących}}",
+      "options": {
+        "off": "Wyłączone",
+        "stop": "Tylko po wszystkich jury",
+        "top3": "Top 3",
+        "top5": "Top 5",
+        "top10": "Top 10",
+        "all": "Wszyscy"
+      }
+    },
     "qualifiers": "Kwalifikanci {stageName}",
     "qualifiedForTheGrandFinal": "Zakwalifikowany<br></br>do<br></br><span>Finału</span>",
     "qualifiedForStage": "Zakwalifikowany<br></br>do<br></br><span>{stageName}</span>",
@@ -2468,6 +2481,7 @@
       "limitManualTelevotePoints": "Ogranicz ręczne punkty televote",
       "limitManualTelevotePointsTooltip": "Po włączeniu ogranicza całkowitą liczbę punktów televote, które możesz przyznać ręcznie, i pokazuje, ile pozostało.",
       "juryPointsTooltip": "Jak pojawiają się punkty jury danego kraju, w prezentacjach i gdy losowanie przyznaje całe głosowanie.<br></br>Indywidualnie: jedna wartość naraz. Losowe całe głosowanie przyznaje je wszystkie naraz.<br></br>W grupach: niższe punkty razem, a potem 12.<br></br>Najpierw lista: niższe punkty pojawiają się na osobnej liście, jak na Eurowizji. Potem trafiają na tablicę, a po nich 12.",
+      "resultsSoFarTooltip": "Co jakiś czas podczas głosowania jury pokazuje liderów na osobnym ekranie, w prezentacjach i gdy Losowo daje cały głos. Po ostatnim jury pokazuje wszystkich i czeka przed televote.<br></br>Tylko po wszystkich jury: tylko ten ostatni ekran.<br></br>Wyłączone: żaden z nich, televote zaczyna się od razu.",
       "enableJuryScaleReveal": "Ujawnianie głosów jury z odliczaniem skali (format JESC 2024)",
       "enableJuryScaleRevealTooltip": "Po włączeniu głosowanie jury jest ujawniane tak jak w Junior Eurovision 2024 (format JESC 2024).<br></br>Najpierw odliczana jest cała skala: każdy 1 punkt od każdego jury pojawia się jednocześnie, potem każdy 2 i tak dalej. Dopiero wtedy pojawiają się przedstawiciele, jeden po drugim, aby ogłosić swoje 12 punktów.<br></br>Dotknij kraju, aby samemu przyznać punkty: jury głosują po kolei. „Losowo” przyznaje resztę.<br></br>Zastępuje tablicę wyników wykresem słupkowym dla głosowania jury. Televote pozostaje bez zmian, a opcja «Punkty jury» jest ignorowana, gdy to jest włączone.",
       "keepJuryScaleRevealAwards": "Zachowaj ujawnione punkty do następnego zestawu",

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import {
+  ContinueToTelevoteButton,
   EdgeProgress,
   JuryTogetherButton,
   PresentationOptions,
@@ -110,6 +111,9 @@ const SimStripe = ({
   const { isAwaitingFinish } = useScaleReveal();
   // The beat after the last 12: one button takes the hand controls' place.
   const showsFinish = isScale && isAwaitingFinish && !isPresenting;
+  // Every jury has voted (docs/results-so-far.md): the same, before the
+  // televote.
+  const waitsForTelevote = voter.atStop && !isPresenting;
   let progress = voteProgress;
 
   if (isQualifiers) progress = showProgress ? q.progress : undefined;
@@ -199,7 +203,16 @@ const SimStripe = ({
     // when a presentation starts: what steps out leaves its place empty.
     // Pick qualifiers: the latest qualifier | the places as flags | the same.
     // All at once (docs/jurors.md): the jury's one button in the strip's place.
-    let middle: React.ReactNode = isJury ? (
+    let middle: React.ReactNode = voter.atStop ? (
+      // The button is with the actions; while presenting it's here.
+      isPresenting && (
+        <ContinueToTelevoteButton
+          quiet
+          size="md"
+          className={`w-full ${CONTROL}`}
+        />
+      )
+    ) : isJury ? (
       voter.together ? (
         !isPresenting && <JuryTogetherButton size="md" />
       ) : (
@@ -244,6 +257,7 @@ const SimStripe = ({
         <div className="flex shrink-0 items-center gap-2">
           {!isPresenting &&
             !showsFinish &&
+            !waitsForTelevote &&
             (isQualifiers ? (
               <QualifierRandomSplitButton q={q} />
             ) : isScale ? (
@@ -252,7 +266,10 @@ const SimStripe = ({
               !voter.together && <RandomSplitButton voter={voter} />
             ))}
           {showsFinish && <ScaleFinishButton size="md" className={CONTROL} />}
-          {canPresent && !showsFinish && (
+          {waitsForTelevote && (
+            <ContinueToTelevoteButton size="md" className={CONTROL} />
+          )}
+          {canPresent && !showsFinish && !waitsForTelevote && (
             <>
               <Button
                 variant="cta"
@@ -309,7 +326,9 @@ const SimStripe = ({
   } else {
     // Phones: the voter line with Present / Pause and leave, the round's
     // control under it (the jury strip stays while presenting).
-    let second: React.ReactNode = isJury ? (
+    let second: React.ReactNode = voter.atStop ? (
+      <ContinueToTelevoteButton quiet={isPresenting} className="w-full" />
+    ) : isJury ? (
       voter.together ? (
         !isPresenting && <JuryTogetherButton className="w-full" />
       ) : (
@@ -325,7 +344,7 @@ const SimStripe = ({
 
     const trailing = (
       <div className="flex gap-2">
-        {canPresent && !showsFinish && (
+        {canPresent && !showsFinish && !waitsForTelevote && (
           <Button
             variant="cta"
             size="lg"
@@ -408,7 +427,13 @@ const SimStripe = ({
         {content}
       </div>
       <Popover
-        open={optionsOpen && isDesktop && !isOver && !showsFinish}
+        open={
+          optionsOpen &&
+          isDesktop &&
+          !isOver &&
+          !showsFinish &&
+          !waitsForTelevote
+        }
         anchor={(optionsRef.current?.firstElementChild as HTMLElement) ?? null}
         onClose={() => setOptionsOpen(false)}
         ariaLabel={t('view.presentationOptions')}

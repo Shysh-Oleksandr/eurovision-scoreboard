@@ -7,7 +7,10 @@ follows. It's the default since 2026-12-28, on every theme.
 
 Code: `src/lowerPoints/` (what it shows, its pace, its sequence, its size, its
 entrances) and `src/components/simulation/columnLayout/LowerPointsList.tsx`
-(the screen). Spec, grilling log and references:
+(the screen). The results so far (docs/results-so-far.md) stand in the same
+place; what both need is in `src/boardScreens/` (one screen at a time, watching
+the vote, the pausable timer, the pace) and `columnLayout/boardScreen.ts` (the
+place, the entrance, the fade out). Spec, grilling log and references:
 `.scratch/lower-points-reveal/`; mock: `.impeccable/mocks/lower-points-list.html`.
 
 ## 1. When it shows
@@ -26,7 +29,7 @@ points has a row for each, all with its final total.
 
 `readList` (`store.ts`) adds what depends on the app: no list while picking
 qualifiers, while another stage is viewed, or without a screen to show it
-(`hasScreen`, set by `BoardStage`). The classic layout and the JESC 2024
+(`hasBoardScreen`, set by `BoardStage`). The classic layout and the JESC 2024
 reveal have no screen, so there "List first" gives the points grouped.
 
 It never shows for a country tapped on the board, for Random's next value, for
@@ -49,7 +52,7 @@ All juries or for a Quick result.
 
 **Nothing is given while the list is up.** It lives in its own store
 (`useLowerPointsListStore`), not in the scoreboard's: it's never saved, never
-in the undo history, and gone after a reload. `watchTheVote` compares whose
+in the undo history, and gone after a reload. `watchVote` compares whose
 vote it is and how far it is on every scoreboard change, and cancels the list,
 or the coming 12, when that changes: undo, restart, leaving, loading, All
 juries, a country tapped. A new action that changes the vote needs nothing.
@@ -76,9 +79,9 @@ Two columns on a phone show short codes.
 
 Until the first row comes in the list is `visibility: hidden`, so nothing in
 it may have a transition: `transition-all` keeps a hidden part visible until it
-ends (styles.css, `.dp-lower-list`).
+ends (styles.css, `.dp-board-screen`).
 
-The rows are the board's `CountryItem` with `inPointsList`: no place number,
+The rows are the board's `CountryItem` with `listRow="points"`: no place number,
 the jury's colours, points that stay over the flag (2017 flips them away on
 the board). They're scaled with `zoom` like the board. The board stays mounted
 underneath, unseen, so its fit never runs again.
@@ -102,7 +105,9 @@ To add one:
 3. Keep nine rows near 2.5 s, whatever the broadcast took: it plays for every
    country.
 4. Effects that draw (glitter, waves, hearts) run on up to nine rows at once,
-   where the 12 runs on one. Check a slow phone, and give slow devices the wipe
+   where the 12 runs on one. Give them `maxRows: DRAWN_MAX_ROWS`: the results
+   so far use the same entrances with up to a whole final, and more than ten
+   rows get the wipe. Check a slow phone, and give slow devices the wipe
    if they can't.
 
 What the references show:

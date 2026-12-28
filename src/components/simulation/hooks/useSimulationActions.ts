@@ -9,6 +9,11 @@ import {
   useLowerPointsListStore,
 } from '@/lowerPoints/store';
 import { playHaptic } from '@/native/haptics';
+import {
+  isResultsStop,
+  skipResults,
+  useResultsStore,
+} from '@/resultsSoFar/store';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
@@ -42,10 +47,12 @@ export const useSimulationActions = () => {
       !!state.pastStates[state.pastStates.length - 1].currentStageId,
   );
 
-  // The list of lower points gave nothing yet: undo takes it away.
+  // The list of lower points gave nothing yet, nor do the results so far:
+  // undo takes them away.
   const isListOpen = useLowerPointsListStore((state) => state.list !== null);
+  const isResultsUp = useResultsStore((state) => state.open !== null);
   const canUndo =
-    (hasUndoablePast || isListOpen) &&
+    (hasUndoablePast || isListOpen || isResultsUp) &&
     (!viewedStageId || viewedStageId === currentStageId);
 
   const undo = useCallback(() => {
@@ -55,7 +62,19 @@ export const useSimulationActions = () => {
 
       return;
     }
-    useScoreboardStore.temporal.getState().undo();
+    if (skipResults()) {
+      playHaptic({ id: 'undo' });
+
+      return;
+    }
+
+    const { undo: undoStep } = useScoreboardStore.temporal.getState();
+    const wasStop = isResultsStop();
+
+    undoStep();
+    // The board clearing the last points is a step of its own. At the stop
+    // one press takes the points themselves back.
+    if (wasStop && isResultsStop()) undoStep();
     useScoreboardStore.getState().clearReveal();
     playHaptic({ id: 'undo' });
   }, []);

@@ -14,20 +14,21 @@ import FinalReveal from '../FinalReveal';
 import { createFramePassBudget, reportFitLoop } from './fitLoopGuard';
 import LowerPointsList from './LowerPointsList';
 import { allNamesFit, measureNames, namesReadWell } from './nameFit';
+import { fitPhoneRows, PhoneRows } from './phoneRows';
 import QualifierBoard from './QualifierBoard';
+import ResultsScreen from './ResultsScreen';
 import { PhoneBoardColumns, useSimViewStore } from './simViewStore';
 import { useEventShortCodes } from './useEventShortCodes';
 
+import { setBoardScreen } from '@/boardScreens/store';
 import Board from '@/components/board/Board';
 import BoardHeader from '@/components/board/BoardHeader';
 import {
   BoardLayoutContext,
   BoardLayoutOverride,
 } from '@/components/board/BoardLayoutContext';
-import {
-  setLowerPointsScreen,
-  useLowerPointsListStore,
-} from '@/lowerPoints/store';
+import { useLowerPointsListStore } from '@/lowerPoints/store';
+import { useResultsStore } from '@/resultsSoFar/store';
 import { useGeneralStore } from '@/state/generalStore';
 import type { RevealData } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -159,16 +160,9 @@ const STEP_ORDER: Record<PhoneBoardColumns, StepId[]> = {
  */
 const TWO_FULL_NAMES: StepId[] = ['two'];
 
-/** Phones: rows grow into spare height up to a comfortable tap target. */
-const MAX_PHONE_ROW_HEIGHT = 44;
-/** Rows never spread further apart than this. */
-const MAX_PHONE_ROW_GAP = 6;
-/** How much wider a flag may get in a taller row (the rest is cropped). */
-const MAX_FLAG_GROWTH = 6;
-
 const ROW_SELECTOR = '.container-wrapping-flipper > div > .dp-scoreboard-font';
 
-interface PhoneFit {
+interface PhoneFit extends PhoneRows {
   columns: 1 | 2;
   /**
    * `wrap`: two columns, where a long name may take two lines (and, two
@@ -177,12 +171,6 @@ interface PhoneFit {
    * of names.
    */
   names: 'normal' | 'wrap' | 'code';
-  /** Row height when there is spare height to give them, else undefined. */
-  rowHeight?: number;
-  /** Flag width that keeps the flag's shape at that row height. */
-  flagWidth?: number;
-  /** Spacing between rows for the height the rows don't take. */
-  rowGap?: number;
   /** The fit has finished for the current line-up and space. */
   settled: boolean;
 }
@@ -333,65 +321,14 @@ const usePhoneColumnFit = (
         }
       }
 
-      // Give the spare height to the rows: bigger tap targets, no dead
-      // space. Margins are read off the same row at the same moment, so a
-      // row still easing back from a previous height can't skew it.
-      const rowCount = Math.ceil(board.children.length / columns);
-      const firstRow = el.querySelector<HTMLElement>(
-        `${ROW_SELECTOR} > button`,
+      const rows = fitPhoneRows(
+        board,
+        el.querySelector<HTMLElement>(`${ROW_SELECTOR} > button`),
+        Math.ceil(board.children.length / columns),
+        space.height,
       );
-      let rowHeight: number | undefined;
-      let flagWidth: number | undefined;
-      let rowGap: number | undefined;
 
-      if (rowCount > 0 && firstRow?.parentElement) {
-        const gap = parseFloat(getComputedStyle(board).rowGap) || 0;
-        // Per-row space beyond the row itself (margins, a taller neighbour
-        // in the same grid row), from the board's natural height.
-        const overhead =
-          (board.offsetHeight - (rowCount - 1) * gap) / rowCount -
-          firstRow.offsetHeight;
-        const fitted =
-          Math.floor((space.height - (rowCount - 1) * gap) / rowCount) -
-          overhead;
-        // The board's own phone row heights: h-8, md:h-9 (CountryItem).
-        const natural = window.innerWidth >= 768 ? 31.5 : 28;
-
-        if (fitted >= natural + 2) {
-          rowHeight = Math.min(MAX_PHONE_ROW_HEIGHT, fitted);
-
-          // Flags keep the shape the theme gives them: they may widen a
-          // little with the row (the names need that width more), so the row
-          // stops growing where the flag would turn into a cropped slice.
-          const flag = firstRow.querySelector<HTMLImageElement>(
-            'img:not(.rounded-full)',
-          );
-
-          if (flag?.offsetHeight && flag.offsetWidth) {
-            const ratio = flag.offsetWidth / flag.offsetHeight;
-            const widest = flag.offsetWidth + MAX_FLAG_GROWTH;
-
-            rowHeight = Math.min(rowHeight, Math.floor(widest / ratio));
-            flagWidth = Math.min(widest, Math.round(rowHeight * ratio));
-          }
-
-          // Height the rows can't take becomes even spacing between them,
-          // so the board still reaches the sheet instead of leaving a gap.
-          if (rowCount > 1) {
-            const pitch = rowHeight + overhead;
-
-            rowGap = Math.min(
-              MAX_PHONE_ROW_GAP,
-              Math.max(
-                gap,
-                Math.floor((space.height - rowCount * pitch) / (rowCount - 1)),
-              ),
-            );
-          }
-        }
-      }
-
-      setFit({ ...fit, phase: 'names', rowHeight, flagWidth, rowGap });
+      setFit({ ...fit, phase: 'names', ...rows });
 
       return;
     }
@@ -525,17 +462,21 @@ const BoardStage = ({
 
   const showRevealPanel = revealData !== null;
 
-  // The list of lower points takes the board's place while it's up
-  // (docs/lower-points-list.md). The board stays mounted, unseen.
+  // The list of lower points or the results so far take the board's place
+  // while they're up (docs/lower-points-list.md, docs/results-so-far.md).
+  // The board stays mounted, unseen.
   const isListOpen = useLowerPointsListStore((state) => state.list !== null);
+  const isResultsOpen = useResultsStore((state) => state.open !== null);
+  const isAway = isListOpen || isResultsOpen;
+  const isHeld = useResultsStore((state) => state.phase === 'stop');
   const showsBoard = !showRevealPanel && !qualifiers;
 
   useEffect(() => {
     if (!showsBoard) return undefined;
 
-    setLowerPointsScreen(true);
+    setBoardScreen(true);
 
-    return () => setLowerPointsScreen(false);
+    return () => setBoardScreen(false);
   }, [showsBoard]);
 
   // The reveal replaces the rows: fit them again when they come back.
@@ -771,6 +712,15 @@ const BoardStage = ({
     ) ||
     (!isDesktop && !phoneStep.settled);
 
+  const screenProps = {
+    isDesktop,
+    compact,
+    wide: isDesktop && wide,
+    boardZoom: zoom,
+    bottomReserve,
+    boardRef: scaledRef,
+  };
+
   return (
     <div
       ref={hostRef}
@@ -795,9 +745,9 @@ const BoardStage = ({
         // Next to the column the board starts at the page's edge (lined up
         // with the header's logo); alone it is centred.
         className={`dp-sim-board-face relative ${wide ? 'mx-auto' : ''} ${
-          isListOpen ? 'is-away' : ''
-        }`}
-        aria-hidden={isListOpen || undefined}
+          isAway ? 'is-away' : ''
+        } ${isHeld ? 'is-held' : ''}`}
+        aria-hidden={isAway || undefined}
         style={
           isDesktop
             ? {
@@ -837,14 +787,14 @@ const BoardStage = ({
         </BoardLayoutContext.Provider>
       </div>
       {showsBoard && (
-        <LowerPointsList
-          isDesktop={isDesktop}
-          compact={compact}
-          wide={isDesktop && wide}
-          boardZoom={zoom}
-          bottomReserve={bottomReserve}
-          boardRef={scaledRef}
-        />
+        <>
+          <LowerPointsList {...screenProps} />
+          <ResultsScreen
+            {...screenProps}
+            chromeZoom={chromeZoom}
+            boardColumns={columns}
+          />
+        </>
       )}
     </div>
   );

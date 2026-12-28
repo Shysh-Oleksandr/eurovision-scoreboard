@@ -90,6 +90,7 @@ How a stage's jury announces: juror by juror (the default, `each`), or every jur
 - **The action**: `finishJuryVotingRandomly({ together: true })` adds every remaining jury ballot at once; each row's points box shows the jury total it got for a beat (`lastReceivedPoints`, cleared after the usual animation time), no douze animations. Then the televote as usual (the final televote reveal on the last stage), or the results on a Jury only stage. One undo step.
 - **The show** (`useVoterInfo`: `together`, `juryVoters`): the voter window shows the jury as one voter (one jury voter: itself; several: "The jury", "8 jurors" / "8 juries" / "8 voters", up to five marks on the flat panel: `JuryMarks`, `useJuryTogetherLine`). The column, the phone sheet and the stripe replace the points strip, the hint and Random with one CTA, **Show the jury's points** (`JuryTogetherButton`); every Random scope and the Random shortcuts do the same (`useRandomActions`, `SimulationShortcuts`). No hand-picking juror by juror: a fan sets their own jury votes in the votes matrix first.
 - **Present** (`usePresentationLoop`): the jury is one step.
+- **Results so far** (docs/results-so-far.md): none during the vote, since the jury is one step, but the stop after it comes as usual. Elsewhere its title says jurors or voters by the same `voterKindOf`.
 - **Settings' scale countdown** doesn't run on such a stage (`isJuryScaleRevealActive`); the General tab's hint says so when it's on.
 - Tests: `juryAnnouncement.test.ts`, `contestJurors.test.ts` (saved and loaded, totals, one undo).
 

@@ -10,11 +10,14 @@ import { RandomAction, useQuickRandomAction } from './useRandomActions';
 import { VoterInfo } from './useVoterInfo';
 
 import Button from '@/components/common/Button';
+import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import {
   MAX_SPEED_SECONDS,
   MIN_SPEED_SECONDS,
 } from '@/components/presentationPanel/usePresentationLoop';
 import { playHaptic } from '@/native/haptics';
+import { RESULTS_SO_FAR_OPTIONS, ResultsSoFar } from '@/resultsSoFar/moments';
+import { endResults } from '@/resultsSoFar/store';
 import type { ShortcutId } from '@/shortcuts/actions';
 import { ShortcutHint, useAriaKeyShortcuts } from '@/shortcuts/hints';
 import { JuryPointsReveal, useGeneralStore } from '@/state/generalStore';
@@ -195,13 +198,15 @@ export const PresentationOptions = ({
   const t = useTranslations('simulation');
   const checkboxId = useId();
   const { withJuryOptions, withGrouping } = usePresentationGroupingFlags();
-  const { juryPointsReveal, pauseAfterAnimatedPoints } = useGeneralStore(
-    useShallow((state) => ({
-      juryPointsReveal: state.settings.juryPointsReveal,
-      pauseAfterAnimatedPoints:
-        state.presentationSettings.pauseAfterAnimatedPoints,
-    })),
-  );
+  const { juryPointsReveal, resultsSoFar, pauseAfterAnimatedPoints } =
+    useGeneralStore(
+      useShallow((state) => ({
+        juryPointsReveal: state.settings.juryPointsReveal,
+        resultsSoFar: state.settings.resultsSoFar,
+        pauseAfterAnimatedPoints:
+          state.presentationSettings.pauseAfterAnimatedPoints,
+      })),
+    );
   // Random's whole vote follows it too, so it's one of Settings' own.
   const setSettings = useGeneralStore((state) => state.setSettings);
   const setPresentationSettings = useGeneralStore(
@@ -234,6 +239,26 @@ export const PresentationOptions = ({
               },
             ]}
             onChange={(value) => setSettings({ juryPointsReveal: value })}
+          />
+        </div>
+      )}
+      {withGrouping && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12.5px] font-bold text-white/75">
+            {t('resultsSoFar.title')}
+          </span>
+          <CustomSelect
+            options={RESULTS_SO_FAR_OPTIONS.map((value) => ({
+              value,
+              label: t(`resultsSoFar.options.${value}`),
+            }))}
+            value={resultsSoFar}
+            onChange={(value) =>
+              setSettings({ resultsSoFar: value as ResultsSoFar })
+            }
+            ariaLabel={t('resultsSoFar.title')}
+            className="w-full"
+            withIndicator={false}
           />
         </div>
       )}
@@ -330,6 +355,37 @@ export const PresentRow = ({
         <PresentationOptions withSpeed={!isPresenting} />
       </Popover>
     </div>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// The stop after the last jury (docs/results-so-far.md)
+
+/**
+ * On to the televote. By hand it's the one filled button, in Present's
+ * place; in a presentation it goes on by itself, so it's a quiet way to skip.
+ */
+export const ContinueToTelevoteButton = ({
+  size = 'lg',
+  quiet = false,
+  className = '',
+}: {
+  size?: 'md' | 'lg';
+  quiet?: boolean;
+  className?: string;
+}) => {
+  const t = useTranslations('simulation.juryScaleReveal');
+
+  return (
+    <Button
+      variant={quiet ? 'surface' : 'cta'}
+      size={size}
+      className={`justify-center ${className}`}
+      onClick={endResults}
+      shortcut="continue"
+    >
+      {t('continueToTelevote')}
+    </Button>
   );
 };
 

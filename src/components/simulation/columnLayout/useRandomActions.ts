@@ -10,6 +10,7 @@ import {
   giveWholeVoteListFirst,
   skipLowerPointsList,
 } from '@/lowerPoints/store';
+import { giveWithResults, skipResults } from '@/resultsSoFar/store';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
@@ -81,8 +82,9 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
           label: t('pointsCount', { count: voter.points }),
           run: () => {
             setQuickRandom('next');
-            // With the list of lower points up, Random only closes it.
-            if (!skipLowerPointsList()) givePredefinedJuryPoint();
+            // With a screen in the board's place, Random only closes it.
+            if (skipLowerPointsList() || skipResults()) return;
+            givePredefinedJuryPoint();
           },
         },
         {
@@ -92,11 +94,17 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
           run: () => {
             setQuickRandom('voter');
 
-            if (skipLowerPointsList()) return;
-            if (juryPointsReveal === 'list') giveWholeVoteListFirst();
-            else if (juryPointsReveal === 'grouped')
-              givePredefinedJuryPointsGrouped();
-            else giveRandomJuryPoints();
+            if (skipLowerPointsList() || skipResults()) return;
+            if (juryPointsReveal === 'list') {
+              giveWholeVoteListFirst();
+
+              return;
+            }
+            giveWithResults(() => {
+              if (juryPointsReveal === 'grouped') {
+                givePredefinedJuryPointsGrouped();
+              } else giveRandomJuryPoints();
+            });
           },
         },
         {

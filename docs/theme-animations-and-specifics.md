@@ -417,7 +417,8 @@ They're stored on the theme as `douzeOptions` (`{ colors?, custom?, speed?, off?
 
 ---
 
-The list of lower points takes its entrance from the 12 points animation too
+The list of lower points and the results so far (docs/results-so-far.md) take
+their entrance from the 12 points animation too
 (`src/lowerPoints/entrances.ts`, docs/lower-points-list.md §5). A new mode
 plays the 2023 wipe there until it has its own.
 

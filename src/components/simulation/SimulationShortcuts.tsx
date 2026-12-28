@@ -16,6 +16,7 @@ import {
   useLowerPointsListStore,
 } from '@/lowerPoints/store';
 import { IS_NATIVE_APP } from '@/native/platform';
+import { endResults, skipResults, useResultsStore } from '@/resultsSoFar/store';
 import { useShortcut, useShortcutScope } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
 import { isJuryTogether } from '@/state/scoreboard/juryAnnouncement';
@@ -80,7 +81,15 @@ const SimulationShortcuts = ({
   );
 
   // The hand controls are there: a stage runs, nobody presents.
-  const canVote = hasStage && !isOver && !isPresenting && !isScaleRevealActive;
+  // After the last jury the televote waits (docs/results-so-far.md).
+  const { isStop, isResultsUp } = useResultsStore(
+    useShallow((state) => ({
+      isStop: state.phase === 'stop',
+      isResultsUp: state.open !== null,
+    })),
+  );
+  const canVote =
+    hasStage && !isOver && !isPresenting && !isScaleRevealActive && !isStop;
   const isListOpen = useLowerPointsListStore((state) => state.list !== null);
   const runScope = (id: 'next' | 'voter') =>
     actions.find((action) => action.id === id)?.run();
@@ -88,13 +97,21 @@ const SimulationShortcuts = ({
   useShortcut(
     'random',
     () => {
-      // The list of lower points closes on it, in a presentation too.
-      if (skipLowerPointsList()) return;
+      // A screen in the board's place closes on it, in a presentation too.
+      if (skipLowerPointsList() || skipResults()) return;
+      if (isStop) {
+        endResults();
+
+        return;
+      }
       if (isPickingQualifiers) qualifierRandom.next();
       else quick.run();
     },
-    canVote || isListOpen,
+    // At the stop only once everyone has seen it: Space pressed again and
+    // again during the last 12 doesn't skip it.
+    canVote || isListOpen || isResultsUp,
   );
+  useShortcut('continue', endResults, isStop);
   useShortcut(
     'randomNext',
     () => (isPickingQualifiers ? qualifierRandom.next() : runScope('next')),

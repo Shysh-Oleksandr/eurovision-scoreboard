@@ -1198,8 +1198,9 @@ html .dp-toast-out {
   aspect-ratio: 1;
 }
 
-/* The list of lower points in the board's place (LowerPointsList,
-   docs/lower-points-list.md): the board steps back while it's up. */
+/* A screen in the board's place: the list of lower points (LowerPointsList,
+   docs/lower-points-list.md) or the results so far (ResultsScreen,
+   docs/results-so-far.md). The board steps back while it's up. */
 .dp-sim-board-face {
   transition: opacity 240ms ease-out;
 }
@@ -1209,35 +1210,40 @@ html .dp-toast-out {
   pointer-events: none;
 }
 
-.dp-lower-list {
+/* The last jury has voted: the rows aren't the televote's to tap yet. */
+.dp-sim-board-face.is-held {
+  pointer-events: none;
+}
+
+.dp-board-screen {
   transition-property: opacity;
   transition-timing-function: ease-out;
 }
 
-.dp-lower-list.is-leaving {
+.dp-board-screen.is-leaving {
   opacity: 0;
   pointer-events: none;
 }
 
-.dp-sim-board .dp-lower-list .container-wrapping-flipper .dp-scoreboard-font {
+.dp-sim-board .dp-board-screen .container-wrapping-flipper .dp-scoreboard-font {
   width: auto;
 }
 
-/* The list spaces its rows itself. */
-.dp-sim-board .dp-lower-list .container-wrapping-flipper[data-cols] .dp-scoreboard-font > button {
+/* The screen spaces its rows itself. */
+.dp-sim-board .dp-board-screen .container-wrapping-flipper[data-cols] .dp-scoreboard-font > button {
   margin-bottom: 0;
 }
 
 /* Nothing in a row changes state here. The board's `transition-all` also
    held on to `visibility`: the rounded total stayed on screen, alone, while
-   the list waited hidden for its first row. */
-.dp-sim-board .dp-lower-list .container-wrapping-flipper[data-cols] .dp-scoreboard-font > button,
-.dp-sim-board .dp-lower-list .container-wrapping-flipper[data-cols] .dp-scoreboard-font > button * {
+   the screen waited hidden for its first row. */
+.dp-sim-board .dp-board-screen .container-wrapping-flipper[data-cols] .dp-scoreboard-font > button,
+.dp-sim-board .dp-board-screen .container-wrapping-flipper[data-cols] .dp-scoreboard-font > button * {
   transition: none;
 }
 
 /* Names on one line, whatever the board under it does with its own. */
-.dp-sim-board .dp-lower-list [data-entry-name] {
+.dp-sim-board .dp-one-line [data-entry-name] {
   display: block;
   overflow: hidden;
   margin-left: 0.5rem;

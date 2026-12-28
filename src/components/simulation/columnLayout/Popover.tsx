@@ -12,6 +12,8 @@ import { useBackHandler } from '@/hooks/useBackHandler';
 
 const GAP = 8;
 const MARGIN = 8;
+/** The open list of a `CustomSelect` (portaled, so not inside the panel). */
+const SELECT_LIST = '[data-select-list]';
 
 interface PopoverProps {
   open: boolean;
@@ -91,11 +93,14 @@ const Popover = ({
       const target = e.target as Node;
 
       if (ref.current?.contains(target) || anchor?.contains(target)) return;
+      // A select inside opens its list in the body.
+      if (target instanceof Element && target.closest(SELECT_LIST)) return;
 
       onClose();
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      // An open select's list closes first.
+      if (e.key === 'Escape' && !document.querySelector(SELECT_LIST)) {
         e.stopPropagation();
         onClose();
         anchor?.focus();

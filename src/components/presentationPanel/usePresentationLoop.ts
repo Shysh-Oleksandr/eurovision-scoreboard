@@ -2,6 +2,11 @@ import { useEffect, useRef } from 'react';
 
 import { useShallow } from 'zustand/shallow';
 
+import {
+  getStepMs,
+  MAX_SPEED_SECONDS,
+  MIN_SPEED_SECONDS,
+} from '@/boardScreens/pace';
 import { douzeDurationScale } from '@/douze/options';
 import {
   dropPendingDouze,
@@ -13,6 +18,13 @@ import {
 } from '@/lowerPoints/store';
 import { presentationTimings } from '@/lowerPoints/timings';
 import { EventStage } from '@/models';
+import {
+  giveWithResults,
+  isResultsBusy,
+  pauseResults,
+  resumeResults,
+  useResultsStore,
+} from '@/resultsSoFar/store';
 import { useGeneralStore } from '@/state/generalStore';
 import { isJuryTogetherPhase } from '@/state/scoreboard/juryAnnouncement';
 import { isJuryScaleRevealActive } from '@/state/scoreboard/juryScaleReveal';
@@ -21,12 +33,7 @@ import { useScoreboardStore } from '@/state/scoreboardStore';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
-export const MIN_SPEED_SECONDS = 0.5;
-export const MAX_SPEED_SECONDS = 7.5;
-
-/** A presentation's pause between two awards that aren't animated. */
-const getStepMs = (speedSeconds: number) =>
-  Math.max(MIN_SPEED_SECONDS, MAX_SPEED_SECONDS - speedSeconds) * 1000;
+export { MAX_SPEED_SECONDS, MIN_SPEED_SECONDS };
 
 /**
  * Whether the scale-countdown reveal owns this stage's jury vote. Read from the
@@ -141,6 +148,15 @@ export const usePresentationLoop = () => {
 
       if (!latestStage || latestStage.isOver) return;
 
+      // The results so far (docs/results-so-far.md) come and go by
+      // themselves; the loop goes on once they have (the subscription below).
+      if (isResultsBusy()) {
+        resumeResults();
+        timeoutRef.current = null;
+
+        return;
+      }
+
       let isScaleRevealStep = false;
 
       const getNextDelayMs = (awardedAnimated: boolean) => {
@@ -217,11 +233,10 @@ export const usePresentationLoop = () => {
           return;
         }
 
-        if (juryPointsReveal === 'individual') {
-          givePredefinedJuryPoint();
-        } else {
-          givePredefinedJuryPointsGrouped();
-        }
+        giveWithResults(() => {
+          if (juryPointsReveal === 'individual') givePredefinedJuryPoint();
+          else givePredefinedJuryPointsGrouped();
+        });
       } else {
         givePredefinedTelevotePoints();
       }
@@ -251,7 +266,10 @@ export const usePresentationLoop = () => {
     dropPendingDouze();
     timeoutRef.current = setTimeout(runOnce, initialDelay);
 
-    const unsubscribe = useLowerPointsListStore.subscribe((now, before) => {
+    const goOnAfterScreen = (
+      now: { endedCount: number },
+      before: { endedCount: number },
+    ) => {
       if (now.endedCount === before.endedCount) return;
 
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -262,12 +280,16 @@ export const usePresentationLoop = () => {
             .presentationSpeedSeconds,
         ),
       );
-    });
+    };
+    const unsubscribeList = useLowerPointsListStore.subscribe(goOnAfterScreen);
+    const unsubscribeResults = useResultsStore.subscribe(goOnAfterScreen);
 
     return () => {
-      unsubscribe();
-      // Paused: the list stays up until Present, or a tap on it.
+      unsubscribeList();
+      unsubscribeResults();
+      // Paused: the screen stays up until Present, or a tap on it.
       pauseLowerPointsList();
+      pauseResults();
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;

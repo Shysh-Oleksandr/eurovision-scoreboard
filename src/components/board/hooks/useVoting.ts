@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/shallow';
 import { useCountriesStore } from '../../../state/countriesStore';
 import { useScoreboardStore } from '../../../state/scoreboardStore';
 
+import { useResultsStore } from '@/resultsSoFar/store';
 import { useGeneralStore } from '@/state/generalStore';
 
 export const useVoting = () => {
@@ -53,6 +54,8 @@ export const useVoting = () => {
   );
 
   useScoreboardStore((state) => state.votingCountryIndex);
+  // The televote waits after the last jury: nobody's turn yet.
+  const isStop = useResultsStore((state) => state.phase === 'stop');
 
   const { countriesWithPointsLength, wasTheFirstPointsAwarded } =
     useMemo(() => {
@@ -108,7 +111,7 @@ export const useVoting = () => {
   );
 
   return {
-    votingCountry: getVotingCountry(),
+    votingCountry: isStop ? undefined : getVotingCountry(),
     wasTheFirstPointsAwarded,
     hasCountryFinishedVoting,
     onClick,

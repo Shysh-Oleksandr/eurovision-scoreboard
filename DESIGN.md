@@ -1146,6 +1146,13 @@ by the theme and never restyled here, only sized.
   the board's; two columns only when a long points system doesn't fit in one.
   No title (the voter is named next to it) and no close button: it leaves by
   itself, or on a tap anywhere on it.
+- **Results so far** take the board's place the same way: a white title in
+  the scoreboard's font, centred, over the theme's board rows with their
+  places and without last points (the row takes their lane). The first 3, 5
+  or 10 are one column of big rows in the middle; everyone keeps the board's
+  columns and size, on phones always two columns so nobody is under the sheet.
+  After the last jury they stay, and "Continue to televote" is the one filled
+  button, in Present's place (quiet while presenting).
 - **Results** take the controls' place (column, sheet or stripe): the
   winner's window or "Semi-Final 1 is over", with Continue the only filled
   button. After a Quick result (docs/quick-result.md), Watch it anyway is a

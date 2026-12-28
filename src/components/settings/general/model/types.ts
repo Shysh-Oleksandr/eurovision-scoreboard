@@ -56,7 +56,8 @@ export interface SwitchItem extends ItemBase {
 export interface SelectItem extends ItemBase {
   kind: 'select';
   settingKey: StringSettingKey;
-  options: () => Option[];
+  /** `labelKey`: a label from messages instead of the one given. */
+  options: () => (Option | { value: string; labelKey: string })[];
 }
 
 /**

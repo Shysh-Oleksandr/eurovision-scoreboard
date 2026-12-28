@@ -75,7 +75,8 @@ SimulationColumnLayout          usePresentationLoop(), the Share shortcut
   line (`VoterLine`, sheet peek and stripe) pass it through
   `useShownVoter()`, which keeps the jury that gave the 12 up while any
   country's `showDouzePointsAnimation` is set (jury → jury, forwards only,
-  capped at `MAX_HOLD_MS`). Display only: controls, hints, shortcuts and the
+  capped at `MAX_HOLD_MS`), and while the results so far after its vote are
+  on their way or up (docs/results-so-far.md). Display only: controls, hints, shortcuts and the
   progress line use the real voter, and the next award clears the 12, so a
   click during the hold ends it.
 - **Random actions** come from `useRandomActions(voter)`: jury → next value,
@@ -378,7 +379,10 @@ rise. A 1.5s fallback shows the board if it never settles.
 **The list of lower points** takes the board's place while it's up
 (`LowerPointsList`, a sibling of the scaled board inside the host; the board
 stays mounted at opacity 0, so nothing is fitted again):
-docs/lower-points-list.md.
+docs/lower-points-list.md. The results so far do the same (`ResultsScreen`,
+docs/results-so-far.md); after the last jury they stop the show: `useVoterInfo`
+returns `atStop`, and "Continue to televote" replaces the voting controls in
+the column, the sheet and the stripe.
 
 ## 5. Styles and strings
 

@@ -84,6 +84,7 @@ export const SYNCED_SETTINGS_KEYS = [
   'shouldLimitManualTelevotePoints',
   'useGroupedJuryPoints',
   'juryPointsReveal',
+  'resultsSoFar',
   'enableJuryScaleReveal',
   'keepJuryScaleRevealAwards',
   'enablePredefinedVotes',

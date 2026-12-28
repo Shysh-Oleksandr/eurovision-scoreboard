@@ -956,6 +956,19 @@
       "alreadyGave": "{voter} has already given points to {country}",
       "cantVoteForItself": "{voter} can't vote for itself"
     },
+    "resultsSoFar": {
+      "title": "Results so far",
+      "after": "Results after {voted} of {total} {kind, select, jurors {jurors} countries {countries} other {voters}}",
+      "afterAll": "Results after all {kind, select, jurors {jurors} countries {juries} other {voters}}",
+      "options": {
+        "off": "Off",
+        "stop": "Only after all juries",
+        "top3": "Top 3",
+        "top5": "Top 5",
+        "top10": "Top 10",
+        "all": "Everyone"
+      }
+    },
     "qualifiers": "{stageName} Qualifiers",
     "qualifiedForTheGrandFinal": "Qualified<br></br>for the<br></br><span>Grand Final</span>",
     "qualifiedForStage": "Qualified<br></br>for the<br></br><span>{stageName}</span>",
@@ -2468,6 +2481,7 @@
       "limitManualTelevotePoints": "Limit manual televote points",
       "limitManualTelevotePointsTooltip": "When enabled, limits the total televote points you can award (when manually entering points) and shows how many remain.",
       "juryPointsTooltip": "How a country's jury points come in, in presentations and when Random gives a whole vote.<br></br>Individual: one value at a time. Random's whole vote gives them all at once.<br></br>Grouped: the lower points together, then the 12.<br></br>List first: the lower points appear in a list of their own, as at Eurovision. Then they land on the scoreboard and the 12 follows.",
+      "resultsSoFarTooltip": "Shows the leaders on a screen of their own now and then during the jury vote, in presentations and with Random's whole vote. After the last jury it shows everyone and waits before the televote.<br></br>Only after all juries: just that last screen.<br></br>Off: neither, the televote starts right away.",
       "enableJuryScaleReveal": "Scale countdown jury reveal (JESC 2024 format)",
       "enableJuryScaleRevealTooltip": "When enabled, the jury vote is revealed the way Junior Eurovision 2024 did it (JESC 2024 format).<br></br>First the whole scale is counted down: every 1 point from every jury appears at once, then every 2, and so on. Only then do the spokespersons appear, one at a time, to announce their 12 points.<br></br>Tap a country to give the points yourself: the juries take turns. Random gives the rest.<br></br>Replaces the scoreboard with a bar chart for the jury vote. Televoting is unaffected, and the 'Jury points' option is ignored while this is on.",
       "keepJuryScaleRevealAwards": "Keep revealed points until the next set",

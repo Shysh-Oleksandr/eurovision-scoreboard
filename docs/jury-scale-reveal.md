@@ -16,7 +16,9 @@ countdown jury reveal"** (`settings.enableJuryScaleReveal`).
    deliberately *not* committed. The board holds with the final douze on screen
    behind a single "Continue to televote" / "Show results" button. Without it the
    televote board or the results modal replaced the reveal the instant the last 12
-   landed, so nobody could see where it went.
+   landed, so nobody could see where it went. (The regular board has a stop of
+   its own since, docs/results-so-far.md: a screen over a jury vote that is
+   already committed. It never comes with this reveal.)
 
 A stage whose jury announces all at once (`overrides.juryAnnouncement: 'together'`, `docs/jurors.md` §10) never runs the countdown.
 

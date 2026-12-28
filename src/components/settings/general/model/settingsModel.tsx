@@ -37,6 +37,7 @@ import {
 import { APP_STORES_LIVE } from '@/config/appStores';
 import { historicalNamesFor } from '@/data/countries/entryOverrides';
 import { DISPLAY_SIZES } from '@/native/displaySize';
+import { RESULTS_SO_FAR_OPTIONS } from '@/resultsSoFar/moments';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { getInterfaceFontSelectOptions } from '@/theme/fontAliases';
@@ -240,6 +241,19 @@ export const CATEGORIES: Category[] = [
             labelKey: 'simulation.presentation.pointsGrouping.list',
           },
         ],
+      },
+      {
+        kind: 'select',
+        // The same choice as in the presentation options.
+        id: 'resultsSoFar',
+        settingKey: 'resultsSoFar',
+        labelKey: 'simulation.resultsSoFar.title',
+        tipKey: 'settings.voting.resultsSoFarTooltip',
+        options: () =>
+          RESULTS_SO_FAR_OPTIONS.map((value) => ({
+            value,
+            labelKey: `simulation.resultsSoFar.options.${value}`,
+          })),
       },
       {
         kind: 'switch',

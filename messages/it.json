@@ -956,6 +956,19 @@
       "alreadyGave": "{voter} ha già dato punti a {country}",
       "cantVoteForItself": "{voter} non può votare per sé"
     },
+    "resultsSoFar": {
+      "title": "Risultati parziali",
+      "after": "Risultati dopo {voted} {kind, select, jurors {giurati} countries {paesi} other {votanti}} su {total}",
+      "afterAll": "Risultati dopo {kind, select, jurors {tutti i giurati} countries {tutte le giurie} other {tutti i votanti}}",
+      "options": {
+        "off": "No",
+        "stop": "Solo dopo tutte le giurie",
+        "top3": "Top 3",
+        "top5": "Top 5",
+        "top10": "Top 10",
+        "all": "Tutti"
+      }
+    },
     "qualifiers": "Qualificati di {stageName}",
     "qualifiedForTheGrandFinal": "Qualificato<br></br>per la<br></br><span>Finale</span>",
     "qualifiedForStage": "Qualificato<br></br>per<br></br><span>{stageName}</span>",
@@ -2468,6 +2481,7 @@
       "limitManualTelevotePoints": "Limita punti televoto manuali",
       "limitManualTelevotePointsTooltip": "Se abilitato, limita il totale dei punti televoto che puoi assegnare (in inserimento manuale) e mostra quanti ne rimangono.",
       "juryPointsTooltip": "Come arrivano i punti della giuria di un paese, nelle presentazioni e quando il voto casuale assegna un voto completo.<br></br>Individuale: un valore alla volta. Il voto completo casuale li assegna tutti insieme.<br></br>Raggruppati: i punti più bassi insieme, poi i 12.<br></br>Prima la lista: i punti più bassi appaiono in una lista a parte, come all'Eurovision. Poi passano sul tabellone e arrivano i 12.",
+      "resultsSoFarTooltip": "Mostra ogni tanto i primi su una schermata a parte durante la votazione della giuria, nelle presentazioni e quando Casuale dà un voto intero. Dopo l'ultima giuria mostra tutti e aspetta prima del televoto.<br></br>Solo dopo tutte le giurie: solo quest'ultima schermata.<br></br>No: nessuna delle due, il televoto parte subito.",
       "enableJuryScaleReveal": "Rivelazione giuria con countdown della scala (formato JESC 2024)",
       "enableJuryScaleRevealTooltip": "Se abilitato, la votazione della giuria viene rivelata come al Junior Eurovision 2024 (formato JESC 2024).<br></br>Prima viene contata alla rovescia l'intera scala: ogni 1 punto di ogni giuria appare insieme, poi ogni 2, e così via. Solo allora compaiono i portavoce, uno alla volta, per annunciare i loro 12 punti.<br></br>Tocca un paese per assegnare tu i punti: le giurie si alternano. «Casuale» assegna il resto.<br></br>Sostituisce il tabellone con un grafico a barre per la votazione della giuria. Il televoto non è influenzato e l'opzione «Punti della giuria» viene ignorata finché questa è attiva.",
       "keepJuryScaleRevealAwards": "Mantieni i punti rivelati fino al set successivo",

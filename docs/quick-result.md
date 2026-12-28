@@ -71,6 +71,8 @@ Loaded on demand (it pulls in the vote engine).
   replay keeps the votes it saved). `EventSetupModal` loads the module while
   the stage starts and the run turns an auto-started presentation off first,
   so no vote is given in between.
+- **No stop after the juries** (docs/results-so-far.md): the televote ends
+  right after the jury vote, in the same go, which takes the stop away.
 - **One undo step**: the temporal history is paused for the whole run (the
   draw, the finish, the engine, the clean-up), then the board as it was
   just after the draw (`partializeUndoable`, exported from

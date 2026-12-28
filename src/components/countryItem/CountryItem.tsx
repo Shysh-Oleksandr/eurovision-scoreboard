@@ -39,6 +39,7 @@ import { getDouzeSpec } from '@/douze/registry';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useEntryColors } from '@/hooks/useEntryColors';
 import { useIsLowPerfDevice } from '@/hooks/useIsLowPerfDevice';
+import { useResultsStore } from '@/resultsSoFar/store';
 import { ScoreboardMobileLayout, useGeneralStore } from '@/state/generalStore';
 import { resolveLastPointsPosition } from '@/theme/themeSpecifics';
 import { ItemState } from '@/theme/types';
@@ -60,10 +61,13 @@ type Props = {
    */
   douzeMoves?: boolean;
   /**
-   * A row of the lower points' list (docs/lower-points-list.md): the board's
-   * row with its points, in the jury's colours, without a place number.
+   * A row of a screen in the board's place, in the jury's colours. `points`:
+   * the list of lower points (docs/lower-points-list.md), with what the entry
+   * gets and no place number. `results`: the results so far
+   * (docs/results-so-far.md), always with the place, and no room kept for
+   * last points.
    */
-  inPointsList?: boolean;
+  listRow?: 'points' | 'results';
 };
 
 const CountryItem = ({
@@ -76,7 +80,7 @@ const CountryItem = ({
   rootRef,
   themeLayoutKey = '',
   douzeMoves = false,
-  inPointsList = false,
+  listRow,
   ...props
 }: Props) => {
   const alwaysShowRankings = useGeneralStore(
@@ -98,23 +102,29 @@ const CountryItem = ({
     : scoreboardMobileLayout === ScoreboardMobileLayout.TWO_COLUMN;
 
   const shouldShowPlaceNumber =
-    !inPointsList && (alwaysShowRankings || showPlaceAnimation);
+    listRow === 'results' ||
+    (!listRow && (alwaysShowRankings || showPlaceAnimation));
   // A host short of width shows a code ("NOR") in place of the name.
   const shortCode = layoutOverride?.shortCodes?.[country.code];
   // A custom entry's chosen colours stand in for its flag's in the douze.
   const entryColors = useEntryColors(country.code);
 
+  // After the last jury the board keeps the jury's look until the televote
+  // starts (docs/results-so-far.md).
+  const isStop = useResultsStore((state) => state.phase === 'stop');
+
   // One shallow-compared primitive selector so memoized items only re-render
   // when the phase actually flips, not on every store write.
   const { isJuryVoting, isVotingOver } = useScoreboardStore(
     useShallow((state) => {
-      // The last jury's list fades out after its points ended the round.
-      if (inPointsList) return { isJuryVoting: true, isVotingOver: false };
+      // The last jury's list fades out after its points ended the round, and
+      // the results after all juries show once it's over.
+      if (listRow) return { isJuryVoting: true, isVotingOver: false };
 
       const currentStage = state.getCurrentStage();
 
       return {
-        isJuryVoting: !!currentStage?.isJuryVoting,
+        isJuryVoting: !!currentStage?.isJuryVoting || isStop,
         isVotingOver: !!currentStage?.isOver,
       };
     }),
@@ -205,7 +215,7 @@ const CountryItem = ({
     douzePointsRefs,
     lastPointsAnimation: lastPointsAnimationFor(
       // In the list the points stay over the flag (2017 flips back to it).
-      inPointsList && lastPointsPosition === 'flagFlip'
+      listRow && lastPointsPosition === 'flagFlip'
         ? 'flag'
         : lastPointsPosition,
       roundedCountryContainer,
@@ -445,7 +455,7 @@ const CountryItem = ({
           pointsTextClass={pointsTextClass}
           shouldShowNQLabel={shouldShowNQLabel}
           nqLabel={nqLabel}
-          showLastPoints={!isLastPointsOverFlag}
+          showLastPoints={!isLastPointsOverFlag && listRow !== 'results'}
           isFinished={
             !!('isVotingFinished' in country && country.isVotingFinished)
           }

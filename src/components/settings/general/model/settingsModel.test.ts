@@ -81,6 +81,11 @@ describe('general settings model', () => {
       if (item.kind === 'custom') {
         item.searchTextKeys.forEach((key) => keys.add(key));
       }
+      if (item.kind === 'select') {
+        item.options().forEach((option) => {
+          if ('labelKey' in option) keys.add(option.labelKey);
+        });
+      }
       if (item.kind === 'segmented') {
         item.options.forEach((option) => {
           if (option.labelKey) keys.add(option.labelKey);

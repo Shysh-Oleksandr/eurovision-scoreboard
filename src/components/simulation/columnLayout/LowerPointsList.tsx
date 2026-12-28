@@ -1,15 +1,17 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import React, {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useShallow } from 'zustand/shallow';
 
+import {
+  BoardScreenProps,
+  LEAVE_MS,
+  readBoardPlace,
+  SCREEN_ROWS,
+  useLeavingScreen,
+  useScreenEntrance,
+} from './boardScreen';
 import { useEventShortCodes } from './useEventShortCodes';
 
 import {
@@ -28,42 +30,19 @@ import {
   OpenList,
   useLowerPointsListStore,
 } from '@/lowerPoints/store';
-import { LIST_LEAD_MS } from '@/lowerPoints/timings';
 import { Country } from '@/models';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { resolveLastPointsPosition } from '@/theme/themeSpecifics';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
-/** The list fades out over this once it closes. */
-const LEAVE_MS = 200;
-/** The board fits as if it had a final's rows; so does the list. */
-const FULL_ROWS = 13;
-
-interface LowerPointsListProps {
+interface ListScreenProps extends BoardScreenProps {
   list: OpenList;
   leaving: boolean;
-  isDesktop: boolean;
-  compact: boolean;
-  /** No column beside the board: centred on the page. */
-  wide: boolean;
-  boardZoom: number;
-  bottomReserve: number;
-  /** The board's scaled box: the list takes its place. */
-  boardRef: React.RefObject<HTMLDivElement | null>;
 }
 
-const ROWS = '[data-list-row]';
-
-const ListScreen = ({
-  list,
-  leaving,
-  isDesktop,
-  compact,
-  wide,
-  boardZoom,
-  bottomReserve,
-  boardRef,
-}: LowerPointsListProps) => {
+const ListScreen = ({ list, leaving, ...stage }: ListScreenProps) => {
+  const { isDesktop, compact, wide, boardZoom, bottomReserve, boardRef } =
+    stage;
   const t = useTranslations('simulation');
   const screenRef = useRef<HTMLDivElement>(null);
   const themeSpecifics = useThemeSpecifics();
@@ -107,48 +86,21 @@ const ListScreen = ({
   // Before paint: where the board is, how tall a row is, then the fit.
   useLayoutEffect(() => {
     const screen = screenRef.current;
-    const host = screen?.parentElement;
-    const board = boardRef.current;
 
-    if (!screen || !host || !board) return undefined;
+    if (!screen) return undefined;
 
     const measure = () => {
-      const row = screen.querySelector<HTMLElement>(`${ROWS} button`);
-      const boardRow = board.querySelector<HTMLElement>('[data-flip-id]');
+      const row = screen.querySelector<HTMLElement>(`${SCREEN_ROWS} button`);
+      const place = readBoardPlace(screen, stage);
 
-      if (!row || !boardRow) return;
+      if (!row || !place) return;
 
-      const rect = (el: Element) =>
-        Element.prototype.getBoundingClientRect.call(el);
-      const hostRect = rect(host);
-      const boardRect = rect(board);
-      // A wide board is shifted to look centred (`centreShift`).
-      const place = wide ? hostRect : boardRect;
-      // A long board may be scrolled: the list stays on screen, clear of the
-      // status bar (`scroll-margin` only carries `--safe-top` here, in px).
-      const safeTop = parseFloat(getComputedStyle(screen).scrollMarginTop) || 0;
-      const top = Math.max(boardRect.top, safeTop + 8);
-      const room = window.innerHeight - top - bottomReserve;
-      // Next to the column: no taller than a final's board.
-      const heightPx =
-        isDesktop && !compact
-          ? Math.min(
-              room,
-              Math.max(FULL_ROWS * boardRow.offsetHeight * boardZoom, 1),
-            )
-          : room;
-
-      setBox({
-        top: Math.round(top - hostRect.top),
-        left: Math.round(place.left - hostRect.left),
-        width: Math.round(place.width),
-        height: Math.round(heightPx),
-      });
+      setBox(place.box);
       setFit(
         fitLowerPointsList({
           count: rows.length,
-          widthPx: place.width,
-          heightPx,
+          widthPx: place.widthPx,
+          heightPx: place.heightPx,
           rowHeight: row.offsetHeight,
           boardZoom,
           phone: !isDesktop,
@@ -160,35 +112,16 @@ const ListScreen = ({
     window.addEventListener('resize', measure);
 
     return () => window.removeEventListener('resize', measure);
+    // `stage` is these props.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, isDesktop, compact, wide, boardZoom, bottomReserve, boardRef]);
 
-  // The entrance, once per list, on rows that have their size.
-  const fitted = fit !== null;
-  const { speed } = list.timings;
-
-  useLayoutEffect(() => {
-    const screen = screenRef.current;
-
-    if (!fitted || !screen) return undefined;
-
-    const nodes = Array.from(screen.querySelectorAll<HTMLElement>(ROWS));
-    let playing: { cancel: () => void } | null = null;
-
-    screen.style.visibility = 'hidden';
-
-    const id = window.setTimeout(() => {
-      screen.style.visibility = '';
-      playing = getListEntrance(douzePointsAnimationMode).play(nodes, speed);
-    }, LIST_LEAD_MS);
-
-    return () => {
-      window.clearTimeout(id);
-      screen.style.visibility = '';
-      playing?.cancel();
-    };
-    // A theme changed meanwhile doesn't play it again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fitted]);
+  useScreenEntrance(
+    screenRef,
+    fit !== null,
+    () => getListEntrance(douzePointsAnimationMode),
+    list.timings.speed,
+  );
 
   const columns = fit?.columns ?? 1;
   const shortCodes = useEventShortCodes(!isDesktop && columns === 2);
@@ -200,7 +133,7 @@ const ListScreen = ({
   return (
     <div
       ref={screenRef}
-      className={`dp-lower-list absolute z-10 flex cursor-pointer items-center justify-center ${
+      className={`dp-board-screen dp-lower-list dp-one-line absolute z-10 flex cursor-pointer items-center justify-center ${
         leaving ? 'is-leaving' : ''
       }`}
       style={{
@@ -246,7 +179,7 @@ const ListScreen = ({
                   onClick={closeLowerPointsList}
                   showPlaceAnimation={false}
                   hasCountryFinishedVoting={false}
-                  inPointsList
+                  listRow="points"
                 />
               </div>
             ))}
@@ -268,22 +201,9 @@ const ListScreen = ({
  * A voter's lower points on a screen of their own, in the board's place,
  * before they land on it (docs/lower-points-list.md). A tap closes it early.
  */
-const LowerPointsList = (
-  props: Omit<LowerPointsListProps, 'list' | 'leaving'>,
-) => {
+const LowerPointsList = (props: BoardScreenProps) => {
   const list = useLowerPointsListStore((state) => state.list);
-  // The last list stays while it fades out.
-  const [shown, setShown] = useState(list);
-
-  if (list && list !== shown) setShown(list);
-
-  useEffect(() => {
-    if (list || !shown) return undefined;
-
-    const id = window.setTimeout(() => setShown(null), LEAVE_MS);
-
-    return () => window.clearTimeout(id);
-  }, [list, shown]);
+  const shown = useLeavingScreen(list);
 
   if (!shown) return null;
 

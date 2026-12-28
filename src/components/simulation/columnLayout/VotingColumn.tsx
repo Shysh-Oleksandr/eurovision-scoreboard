@@ -4,6 +4,7 @@ import React from 'react';
 
 import {
   AtRandomGroup,
+  ContinueToTelevoteButton,
   EdgeProgress,
   JuryTogetherButton,
   PresentRow,
@@ -19,6 +20,7 @@ import { VoterLine } from './VotingSheet';
 
 import VotingPointsInfo from '@/components/controlsPanel/VotingPointsInfo';
 import { useLowerPointsListStore } from '@/lowerPoints/store';
+import { useResultsStore } from '@/resultsSoFar/store';
 import { useGeneralStore } from '@/state/generalStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
@@ -40,13 +42,15 @@ export const VotingHint = ({
     (state) => state.settings.hideVotingHints,
   );
   const boardTapped = useSimViewStore((state) => state.boardTapped);
-  // Nothing to choose while the list of lower points is up.
+  // Nothing to choose while a screen has the board's place.
   const isListOpen = useLowerPointsListStore((state) => state.list !== null);
+  const isResultsOpen = useResultsStore((state) => state.open !== null);
 
   if (
     hideVotingHints ||
     boardTapped ||
     isListOpen ||
+    isResultsOpen ||
     voter.phase === 'televote'
   ) {
     return null;
@@ -117,8 +121,10 @@ const VotingColumn = ({
 
   if (isPresenting) {
     // Read-only during a presentation: which value is next.
-    controls = voter.phase === 'jury' && !voter.together && (
-      <ThemePointsStrip />
+    controls = voter.atStop ? (
+      <ContinueToTelevoteButton quiet className="w-full" />
+    ) : (
+      voter.phase === 'jury' && !voter.together && <ThemePointsStrip />
     );
     footer = (
       <>
@@ -127,6 +133,9 @@ const VotingColumn = ({
         <PresentRow isPresenting withJuryOptions={voter.phase === 'jury'} />
       </>
     );
+  } else if (voter.atStop) {
+    // Every jury has voted: the televote waits for this.
+    footer = <ContinueToTelevoteButton className="w-full" />;
   } else if (voter.together) {
     // All at once (docs/jurors.md): the whole jury is one button.
     controls = <JuryTogetherButton className="w-full" />;
