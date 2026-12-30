@@ -1645,18 +1645,8 @@
       "copyToNFields": "Αντιγραφή σε {count} {count, plural, =1 {πεδίο} other {πεδία}}",
       "searchFields": "Αναζήτηση πεδίων...",
       "noFieldsFound": "Δεν βρέθηκαν πεδία",
-      "basicInfo": "Βασικές Πληροφορίες",
-      "tabs": {
-        "identity": "Ταυτότητα",
-        "look": "Εμφάνιση",
-        "fonts": "Γραμματοσειρές",
-        "visuals": "Οπτικά",
-        "colors": "Χρώματα",
-        "sound": "Ήχος"
-      },
       "editingColor": "Επεξεργασία χρώματος",
       "makeThemePublic": "Κάντε το θέμα δημόσιο",
-      "main": "Κύριο",
       "baseTheme": "Βασικό Θέμα",
       "interfaceColor": "Χρώμα Διεπαφής",
       "backgroundImage": "Εικόνα Φόντου",
@@ -1672,8 +1662,6 @@
       "audioFilterLabel": "Ήχος",
       "audioFilterWithAudio": "Με ήχο",
       "countryItemColors": "Χρώματα Χωρών",
-      "editTheme": "Επεξεργασία Θέματος",
-      "createTheme": "Δημιουργία Θέματος",
       "themeNameIsRequired": "Απαιτείται όνομα θέματος",
       "themeUpdatedSuccessfully": "Το θέμα ενημερώθηκε με επιτυχία!",
       "themeCreatedSuccessfully": "Το θέμα δημιουργήθηκε με επιτυχία!",
@@ -2022,7 +2010,17 @@
       "nextState": "Επόμενη κατάσταση",
       "hidePreview": "Απόκρυψη προεπισκόπησης",
       "showPreview": "Εμφάνιση προεπισκόπησης",
-      "startAgain": "Από την αρχή"
+      "startAgain": "Από την αρχή",
+      "editor": {
+        "sections": {
+          "look": "Εμφάνιση",
+          "colors": "Χρώματα",
+          "fonts": "Γραμματοσειρές",
+          "sound": "Ήχος",
+          "rows": "Γραμμές",
+          "animations": "Κινήσεις"
+        }
+      }
     },
     "sortBadges": {
       "latest": "Πιο πρόσφατα",

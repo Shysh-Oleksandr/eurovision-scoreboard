@@ -1645,18 +1645,8 @@
       "copyToNFields": "Skopiuj do {count} {count, plural, =1 {pola} other {pól}}",
       "searchFields": "Szukaj pól...",
       "noFieldsFound": "Nie znaleziono pól",
-      "basicInfo": "Podstawowe informacje",
-      "tabs": {
-        "identity": "Tożsamość",
-        "look": "Wygląd",
-        "fonts": "Czcionki",
-        "visuals": "Elementy wizualne",
-        "colors": "Kolory",
-        "sound": "Dźwięk"
-      },
       "editingColor": "Edycja koloru",
       "makeThemePublic": "Udostępnij motyw publicznie",
-      "main": "Główny",
       "baseTheme": "Motyw bazowy",
       "interfaceColor": "Kolor interfejsu",
       "backgroundImage": "Obraz tła",
@@ -1672,8 +1662,6 @@
       "audioFilterLabel": "Dźwięk",
       "audioFilterWithAudio": "Z dźwiękiem",
       "countryItemColors": "Kolory elementów krajów",
-      "editTheme": "Edytuj motyw",
-      "createTheme": "Utwórz motyw",
       "themeNameIsRequired": "Nazwa motywu jest wymagana",
       "themeUpdatedSuccessfully": "Motyw zaktualizowany pomyślnie!",
       "themeCreatedSuccessfully": "Motyw utworzony pomyślnie!",
@@ -2022,7 +2010,17 @@
       "nextState": "Następny stan",
       "hidePreview": "Ukryj podgląd",
       "showPreview": "Pokaż podgląd",
-      "startAgain": "Od nowa"
+      "startAgain": "Od nowa",
+      "editor": {
+        "sections": {
+          "look": "Wygląd",
+          "colors": "Kolory",
+          "fonts": "Czcionki",
+          "sound": "Dźwięk",
+          "rows": "Wiersze",
+          "animations": "Animacje"
+        }
+      }
     },
     "sortBadges": {
       "latest": "Najnowsze",

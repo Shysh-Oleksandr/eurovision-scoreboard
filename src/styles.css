@@ -5988,6 +5988,134 @@ html .dp-toast-out {
     }
   }
 
+  /* The dock (`placement: 'dock'`, Modal/DockTabs.tsx): below 640px the
+     header is a phone's bar (× first, then the title) and the sections are
+     an app's tab bar at the bottom. Its names share the width by their
+     length; when they don't all fit, only the open one keeps its own. */
+  .dp-frame-row[data-mode='dock'] .dp-frame-h {
+    display: flex;
+    line-height: inherit;
+  }
+
+  .dp-dock-bar {
+    flex: none;
+    padding: 7px 8px calc(7px + var(--modal-safe-bottom, 0px));
+    background: var(--p-950);
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-dock {
+    display: flex;
+    min-width: 0;
+    padding: 3px;
+    border-radius: 15px;
+  }
+
+  .dp-dock > button {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 50px;
+    padding: 0 5px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 13px;
+    letter-spacing: -0.02em;
+    color: rgb(255 255 255 / 74%);
+    white-space: nowrap;
+    transition: color 0.14s;
+  }
+
+  .dp-dock > button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .dp-dock[data-names='open'] > button {
+    flex: 1 1 0;
+  }
+
+  .dp-dock[data-names='open'] > button.is-on {
+    flex: none;
+    padding: 0 10px;
+  }
+
+  /* Still read out. */
+  .dp-dock[data-names='open'] > button:not(.is-on) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (width < 640px) {
+    .dp-frame-head:has([data-mode='dock']) {
+      padding: 0 10px 0 4px;
+      border-bottom: 0;
+    }
+
+    .dp-frame-row[data-mode='dock'] {
+      flex-wrap: nowrap;
+      column-gap: 0;
+      min-height: 50px;
+    }
+
+    .dp-frame-row[data-mode='dock'] .dp-frame-tabs {
+      display: none;
+    }
+
+    .dp-frame-row[data-mode='dock'] .dp-frame-title {
+      flex: 1 1 0;
+      padding: 0;
+    }
+
+    .dp-frame-row[data-mode='dock'] .dp-frame-close {
+      order: 0;
+      width: 42px;
+      margin: 0;
+    }
+  }
+
+  @media (width >= 640px) {
+    .dp-dock-bar {
+      display: none;
+    }
+
+    /* A long name gives way before the sections do. */
+    .dp-frame-row[data-mode='dock'] .dp-frame-h {
+      max-width: 300px;
+      margin-left: -10px;
+    }
+
+    .dp-frame-row[data-mode='dock'][data-fit-measuring] .dp-frame-h {
+      max-width: 230px;
+    }
+
+    .dp-frame-row[data-mode='dock'][data-tabs='tight']
+      .dp-frame-tabs
+      > [role='tab'] {
+      padding: 0 9px;
+    }
+  }
+
+  /* A phone on its side: one row, if the name gives up more. */
+  @media (width >= 640px) and (height < 521px) {
+    .dp-frame-row[data-mode='dock'] {
+      column-gap: 8px;
+      min-height: 52px;
+    }
+
+    .dp-frame-row[data-mode='dock'][data-fit-measuring] .dp-frame-h {
+      max-width: 90px;
+    }
+  }
+
   /* ---------- What's new and Upcoming (feedbackInfo/UpdateList.tsx) ----------
      An entry per date on hairlines. From 600px of list the date has a column
      of its own; narrower, it's a line above the entry. Either way it stays in
@@ -6488,6 +6616,182 @@ html .dp-toast-out {
   .dp-preview-label:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+  }
+
+  /* ---------- Theme editor (custom-themes/editor/, docs/theme-editor.md) ----------
+     The frame with a dock: up to 1240 × 780px, controls on the left and the
+     board on the right. Full screen below 640px and on a phone on its side. */
+  .dp-frame-surface.dp-te-box {
+    display: flex;
+    flex-direction: column;
+    width: 100% !important;
+    max-width: 1240px !important;
+    height: min(780px, calc(100dvh - 40px));
+    margin: 0 20px !important;
+  }
+
+  .dp-te-content.dp-te-content {
+    flex: 1;
+    height: auto !important;
+    min-height: 0;
+    max-height: none !important;
+  }
+
+  .dp-te-body {
+    display: grid;
+    grid-template-columns: minmax(330px, 700px) minmax(296px, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+
+  .dp-te-controls,
+  .dp-te-preview {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .dp-te-section {
+    flex: 1;
+    min-height: 0;
+    padding: 20px 22px 28px;
+  }
+
+  .dp-te-section.flex {
+    padding-bottom: 0;
+  }
+
+  .dp-te-preview {
+    padding: 16px 18px 18px 0;
+    overflow-y: auto;
+  }
+
+  @media (width < 640px), (height < 521px) {
+    .dp-frame-surface.dp-te-box {
+      align-self: stretch;
+      max-width: none !important;
+      height: auto;
+      margin: 0 !important;
+      padding-top: calc(var(--safe-top) + var(--offline-strip-h, 0px));
+      border: 0;
+      border-radius: 0 !important;
+
+      --modal-safe-bottom: var(--safe-bottom-bar);
+    }
+  }
+
+  @media (width < 640px) {
+    .dp-te-body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dp-te-controls {
+      flex: 1;
+    }
+
+    .dp-te-section {
+      padding: 16px 16px 24px;
+    }
+
+    /* The board stays over the section that scrolls. */
+    .dp-te-preview {
+      flex: none;
+      order: -1;
+      padding: 0 12px 10px;
+      border-bottom: 1px solid var(--hair);
+    }
+  }
+
+  /* The theme's name, a button: it opens the name and details. */
+  .dp-te-name {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    min-width: 0;
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.022em;
+    transition: background 0.14s;
+  }
+
+  .dp-te-name > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-te-name > svg {
+    flex: none;
+    color: rgb(255 255 255 / 60%);
+  }
+
+  .dp-te-name:hover {
+    background: rgb(255 255 255 / 7%);
+  }
+
+  .dp-te-name:focus-visible,
+  .dp-te-icon:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .dp-te-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-right: 6px;
+    border-radius: 11px;
+    color: rgb(255 255 255 / 78%);
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-te-icon:hover {
+    background: rgb(255 255 255 / 7%);
+    color: #fff;
+  }
+
+  .dp-te-icon:disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .dp-te-save.dp-te-save {
+    height: 38px;
+    margin: 0 4px;
+    padding-inline: 20px;
+  }
+
+  @media (width < 640px) {
+    .dp-te-name {
+      gap: 7px;
+      padding: 0 4px;
+      font-size: 16.5px;
+    }
+
+    .dp-te-icon {
+      width: 42px;
+      height: 44px;
+      margin-right: 0;
+    }
+
+    .dp-te-save.dp-te-save {
+      margin-right: 0;
+      padding-inline: 15px;
+    }
+  }
+
+  /* No room for the pencil beside the name. */
+  @media (width < 360px) {
+    .dp-te-name > svg {
+      display: none;
+    }
   }
 
   /* ---------- Fonts (custom-themes/fonts/) ----------

@@ -1645,18 +1645,8 @@
       "copyToNFields": "Copy to {count} {count, plural, =1 {field} other {fields}}",
       "searchFields": "Search fields...",
       "noFieldsFound": "No fields found",
-      "basicInfo": "Basic Info",
-      "tabs": {
-        "identity": "Identity",
-        "look": "Look",
-        "fonts": "Fonts",
-        "visuals": "Visuals",
-        "colors": "Colors",
-        "sound": "Sound"
-      },
       "editingColor": "Editing color",
       "makeThemePublic": "Make theme public",
-      "main": "Main",
       "baseTheme": "Base Theme",
       "interfaceColor": "Interface Color",
       "backgroundImage": "Background Image",
@@ -1672,8 +1662,6 @@
       "audioFilterLabel": "Audio",
       "audioFilterWithAudio": "With audio",
       "countryItemColors": "Country Item Colors",
-      "editTheme": "Edit Theme",
-      "createTheme": "Create Theme",
       "themeNameIsRequired": "Theme name is required",
       "themeUpdatedSuccessfully": "Theme updated successfully!",
       "themeCreatedSuccessfully": "Theme created successfully!",
@@ -2022,7 +2010,17 @@
       "nextState": "Next state",
       "hidePreview": "Hide the preview",
       "showPreview": "Show the preview",
-      "startAgain": "Start again"
+      "startAgain": "Start again",
+      "editor": {
+        "sections": {
+          "look": "Look",
+          "colors": "Colors",
+          "fonts": "Fonts",
+          "sound": "Sound",
+          "rows": "Rows",
+          "animations": "Animations"
+        }
+      }
     },
     "sortBadges": {
       "latest": "Latest",

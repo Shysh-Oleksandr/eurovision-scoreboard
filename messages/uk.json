@@ -1645,18 +1645,8 @@
       "copyToNFields": "Скопіювати в {count} {count, plural, =1 {поле} other {поля}}",
       "searchFields": "Пошук полів...",
       "noFieldsFound": "Полів не знайдено",
-      "basicInfo": "Основна інформація",
-      "tabs": {
-        "identity": "Ідентичність",
-        "look": "Вигляд",
-        "fonts": "Шрифти",
-        "visuals": "Візуальні",
-        "colors": "Кольори",
-        "sound": "Звук"
-      },
       "editingColor": "Редагування кольору",
       "makeThemePublic": "Зробити тему публічною",
-      "main": "Головне",
       "baseTheme": "Базова тема",
       "interfaceColor": "Колір інтерфейсу",
       "backgroundImage": "Фонове зображення",
@@ -1672,8 +1662,6 @@
       "audioFilterLabel": "Аудіо",
       "audioFilterWithAudio": "З аудіо",
       "countryItemColors": "Кольори елемента країни",
-      "editTheme": "Редагувати тему",
-      "createTheme": "Створити тему",
       "themeNameIsRequired": "Потрібно вказати назву теми",
       "themeUpdatedSuccessfully": "Тему успішно оновлено!",
       "themeCreatedSuccessfully": "Тему успішно створено!",
@@ -2022,7 +2010,17 @@
       "nextState": "Наступний стан",
       "hidePreview": "Сховати перегляд",
       "showPreview": "Показати перегляд",
-      "startAgain": "Спочатку"
+      "startAgain": "Спочатку",
+      "editor": {
+        "sections": {
+          "look": "Вигляд",
+          "colors": "Кольори",
+          "fonts": "Шрифти",
+          "sound": "Звук",
+          "rows": "Рядки",
+          "animations": "Анімації"
+        }
+      }
     },
     "sortBadges": {
       "latest": "Нові",

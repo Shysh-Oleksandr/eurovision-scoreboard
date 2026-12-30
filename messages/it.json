@@ -1645,18 +1645,8 @@
       "copyToNFields": "Copia in {count} {count, plural, =1 {campo} other {campi}}",
       "searchFields": "Cerca campi...",
       "noFieldsFound": "Nessun campo trovato",
-      "basicInfo": "Informazioni di base",
-      "tabs": {
-        "identity": "Identità",
-        "look": "Aspetto",
-        "fonts": "Font",
-        "visuals": "Visivi",
-        "colors": "Colori",
-        "sound": "Audio"
-      },
       "editingColor": "Modifica colore",
       "makeThemePublic": "Rendi il tema pubblico",
-      "main": "Principale",
       "baseTheme": "Tema Base",
       "interfaceColor": "Colore Interfaccia",
       "backgroundImage": "Immagine di sfondo",
@@ -1672,8 +1662,6 @@
       "audioFilterLabel": "Audio",
       "audioFilterWithAudio": "Con Audio",
       "countryItemColors": "Colori elemento Paese",
-      "editTheme": "Modifica Tema",
-      "createTheme": "Crea Tema",
       "themeNameIsRequired": "Il nome del tema è obbligatorio",
       "themeUpdatedSuccessfully": "Tema aggiornato con successo!",
       "themeCreatedSuccessfully": "Tema creato con successo!",
@@ -2022,7 +2010,17 @@
       "nextState": "Stato successivo",
       "hidePreview": "Nascondi l’anteprima",
       "showPreview": "Mostra l’anteprima",
-      "startAgain": "Ricomincia"
+      "startAgain": "Ricomincia",
+      "editor": {
+        "sections": {
+          "look": "Aspetto",
+          "colors": "Colori",
+          "fonts": "Font",
+          "sound": "Audio",
+          "rows": "Righe",
+          "animations": "Animazioni"
+        }
+      }
     },
     "sortBadges": {
       "latest": "Ultimi",

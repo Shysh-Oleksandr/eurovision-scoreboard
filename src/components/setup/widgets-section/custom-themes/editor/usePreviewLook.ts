@@ -1,0 +1,115 @@
+import { useEffect, useMemo } from 'react';
+
+import { activeDouzeOptions } from '../draft/model';
+import { useThemeDraft, useThemeDraftStore } from '../draft/ThemeDraftProvider';
+import { themeFontsOf } from '../fonts/themeFonts';
+import type { ThemePreviewLook } from '../ThemePreviewBoard';
+
+import { useDebounce } from '@/hooks/useDebounce';
+import { useThrottledValue } from '@/hooks/useThrottledValue';
+import { checkBackgroundVideoLink } from '@/theme/backgroundVideo/backgroundVideoRules';
+import { applyCustomTheme } from '@/theme/themeUtils';
+import type { CustomTheme } from '@/types/customTheme';
+
+/**
+ * Every tick of the live colours rewrites the preview theme's <style> tag,
+ * which restyles the whole document (10–25 ms at 4× slowdown). Ten a second
+ * keep a drag at 60 fps with the preview still following it. A throttle, not
+ * a debounce: the drag's own stream would keep a debounce from ever firing.
+ */
+const LIVE_COLOR_MS = 100;
+
+/** Only its colours are ever read. */
+const PREVIEW_THEME: CustomTheme = {
+  _id: 'preview',
+  name: 'Preview',
+  userId: 'preview',
+  isPublic: false,
+  likes: 0,
+  saves: 0,
+  baseThemeYear: '',
+  hue: 0,
+  overrides: {},
+  createdAt: '',
+  updatedAt: '',
+};
+
+export const useLiveOverrides = () =>
+  useThrottledValue(
+    useThemeDraft((d) => d.overrides),
+    LIVE_COLOR_MS,
+  );
+
+/** Dresses `data-theme="custom-preview"` (the editor) in the draft's colours. */
+export function useLiveThemeColors() {
+  const baseThemeYear = useThemeDraft((d) => d.baseThemeYear);
+  const hue = useThrottledValue(
+    useThemeDraft((d) => d.hue),
+    LIVE_COLOR_MS,
+  );
+  const shadeValue = useThrottledValue(
+    useThemeDraft((d) => d.shadeValue),
+    LIVE_COLOR_MS,
+  );
+  const overrides = useLiveOverrides();
+
+  useEffect(() => {
+    applyCustomTheme(
+      { ...PREVIEW_THEME, baseThemeYear, hue, shadeValue, overrides },
+      true,
+    );
+  }, [baseThemeYear, hue, shadeValue, overrides]);
+}
+
+/** What the preview's board is drawn from; the same object until it changes. */
+export function usePreviewLook(
+  onBackgroundVideoError: (url: string) => void,
+): ThemePreviewLook {
+  const { fileUrls } = useThemeDraftStore();
+  const baseThemeYear = useThemeDraft((d) => d.baseThemeYear);
+  const options = useThemeDraft((d) => d.options);
+  const ownDouzeOptions = useThemeDraft((d) => d.douzeOptions);
+  const fontsDraft = useThemeDraft((d) => d.fonts);
+  const { image, video } = useThemeDraft((d) => d.backgrounds);
+  const overrides = useLiveOverrides();
+  // A link plays once typing pauses, not one request per keystroke.
+  const videoLink = useDebounce(video.url.trim(), 500);
+
+  const fonts = useMemo(() => themeFontsOf(fontsDraft), [fontsDraft]);
+  const douzeOptions = useMemo(
+    () => activeDouzeOptions({ options, douzeOptions: ownDouzeOptions }),
+    [options, ownDouzeOptions],
+  );
+  const backgroundImage = image.file
+    ? fileUrls.urlOf(image.file)
+    : image.url || null;
+  const backgroundVideo = video.file
+    ? fileUrls.urlOf(video.file)
+    : videoLink && !checkBackgroundVideoLink(videoLink)
+    ? videoLink
+    : null;
+
+  return useMemo(
+    () => ({
+      ...options,
+      baseThemeYear,
+      overrides,
+      fonts,
+      backgroundImage,
+      backgroundVideo,
+      onBackgroundVideoError: () =>
+        backgroundVideo && onBackgroundVideoError(backgroundVideo),
+      douzeOptions,
+    }),
+    [
+      options,
+      baseThemeYear,
+      overrides,
+      fonts,
+      backgroundImage,
+      backgroundVideo,
+      onBackgroundVideoError,
+      douzeOptions,
+    ],
+  );
+}

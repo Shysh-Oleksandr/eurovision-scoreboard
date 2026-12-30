@@ -187,9 +187,7 @@
     "description": "All of it",
     "douzeOptions": {
       "colors": "theme",
-      "off": [
-        "waves"
-      ],
+      "off": ["waves"],
       "speed": 1.5
     },
     "douzePointsAnimationMode": "year2022",
@@ -304,9 +302,7 @@
     "description": "All of it",
     "douzeOptions": {
       "colors": "theme",
-      "off": [
-        "waves"
-      ],
+      "off": ["waves"],
       "speed": 1.5
     },
     "douzePointsAnimationMode": "year2022",
@@ -351,9 +347,7 @@
     "description": "All of it",
     "douzeOptions": {
       "colors": "theme",
-      "off": [
-        "waves"
-      ],
+      "off": ["waves"],
       "speed": 1.5
     },
     "douzePointsAnimationMode": "year2022",
@@ -444,9 +438,7 @@
     "description": "All of it",
     "douzeOptions": {
       "colors": "theme",
-      "off": [
-        "waves"
-      ],
+      "off": ["waves"],
       "speed": 1.5
     },
     "douzePointsAnimationMode": "year2022",
