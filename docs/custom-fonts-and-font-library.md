@@ -293,3 +293,25 @@ stay in sync:
 Put a fallback that has the missing scripts second in the stack when the font
 lacks Cyrillic or Greek (the app ships Ukrainian and Greek): Neulis Cursive
 (ESC Asia 2026) uses `"Neulis Cursive", montserrat, sans-serif`.
+
+#### Fonts outside the repo
+
+The repo is public, so a font that mustn't be handed out with it stays out:
+`public/fonts/neulis-cursive-700.woff2` is gitignored. `yarn fetch:fonts`
+(`scripts/fetch-fonts.mjs`) puts it in place from our CDN, where it's the blob
+of an uploaded font, and checks its hash. It runs before `yarn dev`,
+`yarn build` (so on Cloudflare too) and `yarn build:native`. With the file
+there it needs no network. A build that can't get it fails; the dev servers
+only warn, and `npx next dev` skips it.
+
+The app itself hasn't changed: the font is served from `/fonts/` and ships in
+the native bundles.
+
+- **The blob has to stay.** The backend deletes it once no font in the library
+  uses it (§2). Keep the owner's "Neulis Cursive" upload, or upload the file
+  elsewhere and change `CDN`.
+- **Another one:** add its name and sha256 to `FONTS` and its path to
+  `.gitignore`.
+- **Taking it down:** remove it from `FONTS`, the alias's `@font-face`, and
+  the theme's `fontAlias`. The brand mark has its letters as shapes
+  (`brand-mark.md` §1).

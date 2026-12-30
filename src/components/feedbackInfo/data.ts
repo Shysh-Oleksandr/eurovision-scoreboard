@@ -414,8 +414,21 @@ const OLD_WHATS_NEW = [
 
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
-    date: '2026-12-29',
+    date: '2026-12-30',
     features: [
+      {
+        title: 'Every Eurovision since 1956',
+        text: 'Start any contest, with its real songs, running order and voters. The points are as they were too, like the ten single points of 1957. Pick a year in the setup.',
+      },
+      {
+        title: 'Every Junior Eurovision',
+        text: 'All contests since 2003 are there, with the Kids Jury from 2012 to 2015.',
+      },
+      {
+        title: 'DouzePoints on the scoreboard',
+        text: 'Streaming or sharing your screen? A small DouzePoints logo is now in the scoreboard’s corner, painted as the show opens. On phones it’s in the minimal view.',
+        setting: { category: 'look', id: 'showBrandMark' },
+      },
       {
         title: 'Try fonts on the scoreboard',
         text: 'The theme editor has a Fonts tab. Tap a font and the scoreboard beside the list changes right away. A Community font is only added to yours when you save the theme.',
@@ -430,6 +443,12 @@ const WEBSITE_UPDATES: UpdateItem[] = [
       },
     ],
     also: [
+      {
+        text: 'When a country gives one song several points, the list of lower points adds them up',
+      },
+      {
+        text: 'New songs in "Next year" follow each country’s form around that year',
+      },
       {
         text: 'The theme editor tells you which letters a font lacks, like Š or the Ukrainian ones',
       },

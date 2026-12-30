@@ -2560,6 +2560,7 @@
       "showQualifiersPopup": "Show qualifiers after each stage",
       "showQualifierTargetStages": "Show qualifier target stages",
       "showWinnerPopup": "Show winner popup",
+      "showBrandMark": "Show the DouzePoints logo",
       "winnerPopupStyle": "Winner popup style",
       "winnerPopupStyleFlag": "Raised flag",
       "winnerPopupStyleRow": "Scoreboard row",

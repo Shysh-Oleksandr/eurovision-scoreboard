@@ -19,7 +19,7 @@ export interface WinnerLayout {
 }
 
 export const POLE_WIDTH = 8;
-/** Clear of the close button. */
+/** Clear of the close button and the brand mark beside it. */
 const TOP_ROOM = 72;
 const EDGE = 16;
 /** Below this the flag no longer reads as one. */
@@ -109,8 +109,8 @@ export const fitWinner = (
   const rowHeight = hasRow ? clamp(rowWidth * 0.097, 44, 66) : 0;
   const overlap = rowHeight * 0.6;
   const gap = phone ? 22 : 30;
-  const topRoom = phone ? TOP_ROOM : 48;
-  const room = height - topRoom - EDGE - gap - textHeight - rowHeight + overlap;
+  const room =
+    height - TOP_ROOM - EDGE - gap - textHeight - rowHeight + overlap;
   const widest = hasRow
     ? rowWidth * (phone ? 0.86 : 0.74)
     : Math.min(600, width - 60);
@@ -119,7 +119,7 @@ export const fitWinner = (
   );
   const flagH = flagHeight(flagWidth);
   const blockHeight = flagH - overlap + rowHeight + gap + textHeight;
-  const top = Math.max(topRoom, Math.round((height - blockHeight) / 2));
+  const top = Math.max(TOP_ROOM, Math.round((height - blockHeight) / 2));
   const textTop = Math.round(top + flagH - overlap + rowHeight + gap);
 
   if (hasRow) {

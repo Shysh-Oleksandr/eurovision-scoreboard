@@ -47,7 +47,7 @@ else uses them), and `juryScaleReveal/` except `useRevealColumns`.
 
 ```
 SimulationColumnLayout          usePresentationLoop(), the Share shortcut
-├─ SimHeader                    logo (contest-logo.md) or heart, stage + contest, minimal view, Setup, ⋯
+├─ SimHeader                    logo (contest-logo.md) or heart, stage + contest, minimal view, the brand mark (brand-mark.md), Setup, ⋯
 ├─ BoardStage                   Board (or FinalTelevoteReveal) + column count + zoom
 ├─ VotingColumn | ResultsPanel  desktop ≥1024px or a phone on its side (§8), right of the board (.dp-sim-col)
 ├─ VotingSheet                  phones/tablets <1024px held upright, on BottomSheet (peek / open)
@@ -188,7 +188,8 @@ SimulationColumnLayout          usePresentationLoop(), the Share shortcut
 button, ⋯ on phones, the stripe's leave button, Escape); Present and Pause
 never change it, so a presentation runs in whichever view is on. In the
 minimal view the header keeps only the title (clean for screen recording),
-centred over the board.
+centred over the board, and the brand mark on its right (`brand-mark.md` §4;
+phones move the title left for it).
 The Android back button pauses a presentation first, then leaves it.
 
 `simViewStore` (`sim-view-storage` in localStorage, not synced to the account)

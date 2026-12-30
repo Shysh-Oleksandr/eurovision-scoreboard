@@ -41,6 +41,7 @@ export const SYNCED_SETTINGS_KEYS = [
   'showQualifierTargetStages',
   'showWinnerModal',
   'winnerPopupStyle',
+  'showBrandMark',
   'showWinnerConfetti',
   'winnerConfettiAmount',
   'winnerConfettiDuration',

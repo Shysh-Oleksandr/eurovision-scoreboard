@@ -191,6 +191,11 @@ A contest's own image in the place of the host's heart: on the scoreboard,
 the contest card and the library card.
 _Avoid_: emblem, brand, icon
 
+**Brand mark**:
+The app's own heart and name on the scoreboard, for people watching a stream
+or a recording. Fans see it in settings as "the DouzePoints logo".
+_Avoid_: logo (on its own), watermark
+
 **Banner** (of a contest):
 An optional image behind a contest's library card, cropped to fill it. Apart
 from the contest logo: a contest can have both.

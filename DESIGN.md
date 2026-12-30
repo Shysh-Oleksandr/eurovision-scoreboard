@@ -316,6 +316,10 @@ on hover, and the simulation's bottom sheet, floating stripe and popovers
   card, library card): whole, never cropped, never taller than the header's
   buttons, on a light backing when it's dark ink on nothing. A wide one
   replaces the contest's name too, never the stage's (docs/contest-logo.md).
+- **The brand mark** (the app's heart and "DouzePoints.app" in the
+  simulation's header) is the one thing on the board whose colours don't
+  follow the theme. It animates once per contest, then stays still at 80%,
+  and gives way to the title (docs/brand-mark.md).
 
 ## Components
 

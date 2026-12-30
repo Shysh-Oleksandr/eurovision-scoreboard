@@ -90,6 +90,8 @@ export interface BoardBox {
   /** Top edge, from the top of the scrolled content. */
   top: number;
   height: number;
+  /** The rows' right edge, from the window's left. */
+  right?: number;
   /** Height of the scroll container's viewport. */
   viewportHeight: number;
 }
@@ -655,37 +657,6 @@ const BoardStage = ({
     };
   }, [isDesktop, compact, chromeZoom, columns, bottomReserve, revealData]);
 
-  // Desktop: tell the column where the board is and how tall it shows.
-  useLayoutEffect(() => {
-    const scaled = scaledRef.current;
-
-    if (!isDesktop || !scaled || !onBoardBox) return undefined;
-
-    const scroller = getScrollParent(scaled);
-    const report = () => {
-      const rect = scaled.getBoundingClientRect();
-      const scrollerTop = scroller?.getBoundingClientRect().top ?? 0;
-
-      onBoardBox({
-        top: Math.round(rect.top - scrollerTop + (scroller?.scrollTop ?? 0)),
-        height: Math.round(rect.height),
-        viewportHeight: scroller?.clientHeight ?? window.innerHeight,
-      });
-    };
-
-    report();
-
-    const observer = new ResizeObserver(report);
-
-    observer.observe(scaled);
-    window.addEventListener('resize', report);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', report);
-    };
-  }, [isDesktop, onBoardBox, zoom, localWidth]);
-
   // Keep FLIP moves right under the zoom (rows mount per stage).
   useEffect(() => {
     const scaled = scaledRef.current;
@@ -740,6 +711,39 @@ const BoardStage = ({
     // In the board's own px: `left` on a zoomed element is scaled by it.
     setCentreShift(Math.round(shift / zoom));
   }, [isDesktop, wide, zoom, localWidth, columns, stageId, showRevealPanel]);
+
+  // Desktop: tell the column where the board is and how tall it shows.
+  useLayoutEffect(() => {
+    const scaled = scaledRef.current;
+
+    if (!isDesktop || !scaled || !onBoardBox) return undefined;
+
+    const scroller = getScrollParent(scaled);
+    const report = () => {
+      const rect = scaled.getBoundingClientRect();
+      const scrollerTop = scroller?.getBoundingClientRect().top ?? 0;
+
+      onBoardBox({
+        top: Math.round(rect.top - scrollerTop + (scroller?.scrollTop ?? 0)),
+        height: Math.round(rect.height),
+        // Without the lane kept empty for the latest points.
+        right: Math.round(rect.right - 2 * centreShift * zoom),
+        viewportHeight: scroller?.clientHeight ?? window.innerHeight,
+      });
+    };
+
+    report();
+
+    const observer = new ResizeObserver(report);
+
+    observer.observe(scaled);
+    window.addEventListener('resize', report);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', report);
+    };
+  }, [isDesktop, onBoardBox, zoom, localWidth, centreShift]);
 
   const rowHeight = isDesktop ? undefined : phoneStep.rowHeight;
 

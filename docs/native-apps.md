@@ -26,7 +26,7 @@ roadmap, research findings and status live in
     `IS_NATIVE_APP` from `src/native/platform.ts`. It means "this is the app
     bundle". `yarn build:native` sets both flags, `yarn dev:native` sets only
     this one.
-- **`yarn build:native`** runs `gen:messages`, then `next build` with both
+- **`yarn build:native`** runs `fetch:fonts` and `gen:messages`, then `next build` with both
   flags, `NEXT_PUBLIC_API_URL=https://api.douzepoints.app` and an empty
   Umami id (app sessions must not count as website traffic). Output: `out/`
   (gitignored), which holds the HTML, `/_next/static` and all of `public/`.

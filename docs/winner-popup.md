@@ -62,7 +62,8 @@ cloth is redrawn every frame.
 
 Scrim 150, **confetti 160** (`ConfettiShower`), winner 170: the confetti falls
 between the dimmed board and the winner, and behind every modal (1000 and up).
-The settings' preview sits at 1100.
+The settings' preview sits at 1100. The brand mark is at 155, over the scrim
+and under the confetti (`brand-mark.md` §5).
 
 ## 5. Fitting
 
