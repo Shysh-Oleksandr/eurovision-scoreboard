@@ -996,8 +996,14 @@
       "stage": "Qualificati di {stageName}",
       "button": "Qualificati"
     },
+    "contenders": {
+      "title": "Chi può ancora vincere?",
+      "show": "Mostra chi può ancora vincere",
+      "toLead": "per guidare"
+    },
     "resultsSoFar": {
       "title": "Risultati parziali",
+      "show": "Mostra i risultati parziali",
       "after": "Risultati dopo {voted} {kind, select, jurors {giurati} countries {paesi} other {votanti}} su {total}",
       "afterAll": "Risultati dopo {kind, select, jurors {tutti i giurati} countries {tutte le giurie} other {tutti i votanti}}",
       "inTheLead": "In testa",
@@ -2201,7 +2207,7 @@
       },
       "votingCountries": {
         "title": "Paesi votanti",
-        "content": "Premi “Ordine e votanti” accanto a Inizia o Continua per aprire queste schede. Nella scheda « Votanti » di ogni fase, scegli esattamente quali paesi votano in quella fase, nell’ordine in cui vengono chiamati i loro portavoce. Aggiungi paesi dalla lista « Aggiungi votanti » (sul telefono, con il pulsante Aggiungi) e rimuovili con ×, oppure sostituisci l’intera lista da « Scegli i votanti », per esempio con i veri votanti dell’anno. I set di votanti sono configurati per fase, quindi Semifinali e Finale possono avere votanti completamente diversi, e « Rest of the World » può essere aggiunto come votante in più."
+        "content": "Per aprire queste schede, premi la freccia su Inizia o Continua, poi “Prima imposta …”. Nella scheda « Votanti » di ogni fase, scegli esattamente quali paesi votano in quella fase, nell’ordine in cui vengono chiamati i loro portavoce. Aggiungi paesi dalla lista « Aggiungi votanti » (sul telefono, con il pulsante Aggiungi) e rimuovili con ×, oppure sostituisci l’intera lista da « Scegli i votanti », per esempio con i veri votanti dell’anno. I set di votanti sono configurati per fase, quindi Semifinali e Finale possono avere votanti completamente diversi, e « Rest of the World » può essere aggiunto come votante in più."
       },
       "voterChannels": {
         "title": "Votanti giuria vs. televoto",
@@ -2209,7 +2215,7 @@
       },
       "runningOrder": {
         "title": "Ordine di partenza",
-        "content": "Premi “Ordine e votanti” accanto a Inizia o Continua per aprire queste schede. Prima di avviare una fase, apri la scheda Ordine di partenza per trascinare le voci nell'ordine di esibizione preferito. L'ordine di partenza è anche usato come spareggio: se due voci hanno gli stessi punti totali e del televoto, quella esibita prima è più in alto in classifica."
+        "content": "Per aprire queste schede, premi la freccia su Inizia o Continua, poi “Prima imposta …”. Prima di avviare una fase, apri la scheda Ordine di partenza per trascinare le voci nell'ordine di esibizione preferito. L'ordine di partenza è anche usato come spareggio: se due voci hanno gli stessi punti totali e del televoto, quella esibita prima è più in alto in classifica."
       },
       "seasons": {
         "title": "Stagioni: selezioni nazionali e concorso principale",
@@ -2373,6 +2379,7 @@
         "overrideFont": "Ignorare i font di ogni tema (inclusi quelli caricati) e usare sempre quello scelto qui sotto, sia per l’interfaccia sia per il tabellone.",
         "winter": "La neve cade sull’app e si posa sui suoi bordi. Automatico: dal 1° dicembre fino alla primavera.",
         "confettiColors": "Arcobaleno è il mix classico. Tema usa i colori di accento del tuo tema, Bandiera quelli della bandiera del vincitore.",
+        "contenders": "Verso la fine del televoto di una finale, quando solo quattro partecipanti possono ancora vincere, li mostra su una schermata a parte con i punti che servono a ciascuno per andare in testa.<br></br>Puoi mostrarla anche dal menu ⋯, persino un po' prima.",
         "finalReveal": "Rivelare i punteggi finali del televoto un paese alla volta con un’animazione drammatica.",
         "predictableReveal": "Rivelare i punteggi del televoto in un ordine fluido e deterministico, senza suspense casuale.",
         "haptics": "Senti ogni voto: un tocco a ogni assegnazione di punti, un battito per i 12 punti, la scalata in classifica, la rivelazione finale e il vincitore.",
@@ -2523,7 +2530,7 @@
       "limitManualTelevotePoints": "Limita punti televoto manuali",
       "limitManualTelevotePointsTooltip": "Se abilitato, limita il totale dei punti televoto che puoi assegnare (in inserimento manuale) e mostra quanti ne rimangono.",
       "juryPointsTooltip": "Come arrivano i punti della giuria di un paese, nelle presentazioni e quando il voto casuale assegna un voto completo.<br></br>Individuale: un valore alla volta. Il voto completo casuale li assegna tutti insieme.<br></br>Raggruppati: i punti più bassi insieme, poi i 12.<br></br>Prima la lista: i punti più bassi appaiono in una lista a parte, come all'Eurovision. Poi passano sul tabellone e arrivano i 12.",
-      "resultsSoFarTooltip": "Mostra ogni tanto i primi su una schermata a parte durante la votazione della giuria, nelle presentazioni e quando Casuale dà un voto intero. Dopo l'ultima giuria mostra tutti e aspetta prima del televoto.<br></br>Solo dopo tutte le giurie: solo quest'ultima schermata.<br></br>No: nessuna delle due, il televoto parte subito.",
+      "resultsSoFarTooltip": "Mostra ogni tanto i primi su una schermata a parte durante la votazione della giuria, nelle presentazioni e quando Casuale dà un voto intero. Dopo l'ultima giuria mostra tutti e aspetta prima del televoto.<br></br>Solo dopo tutte le giurie: solo quest'ultima schermata.<br></br>No: nessuna delle due, il televoto parte subito.<br></br>Durante la votazione della giuria puoi mostrare i primi anche dal menu ⋯.",
       "flagParadeTooltip": "Prima dei primi punti di una finale, la presentazione mostra tutti i partecipanti uno per uno: numero, nome, artista e canzone.<br></br>Con un tocco si passa al successivo, «Salta la sfilata» porta subito al voto.<br></br>Servono almeno 6 partecipanti con bandiere diverse. Puoi avviarla anche dal menu ⋯ prima dei primi punti di qualsiasi fase.",
       "voteIntroTooltip": "Mostra in grande per circa due secondi chi vota dopo, nelle presentazioni prima dei punti di ogni paese o giurato.<br></br>Nelle presentazioni e con Casuale: anche prima di un voto intero di Casuale.<br></br>Un tocco la salta. Lo stile qui sotto può essere quello del tema o lo stesso per tutti.",
       "votePopupsTooltip": "Brevi popup al posto del votante, per circa tre secondi.<br></br>Nuovo leader: quale paese è appena passato in testa, quando il votante ha finito. Non con i primi votanti.<br></br>Nuovo leader e 12 punti: anche chi riceve i 12 punti di ogni votante.",
@@ -2537,8 +2544,8 @@
       "enablePresentationModeTooltip": "Se abilitato, mostra il pannello presentazione, che consente di eseguire la votazione automaticamente senza clic.",
       "autoStartPresentation": "Avvia presentazione automaticamente",
       "autoStartPresentationTooltip": "Se abilitato, la presentazione partirà automaticamente dopo l'inizio della votazione.",
-      "showStageSetup": "Mostra ordine e votanti prima di ogni serata",
-      "showStageSetupTooltip": "Si apre prima di ogni serata. Se disattivato, Inizia e Continua portano subito al tabellone."
+      "showStageSetup": "Imposta ogni serata prima che inizi",
+      "showStageSetupTooltip": "Ordine di partenza, votanti, quote e punti si aprono prima di ogni serata. Se disattivato, Inizia e Continua portano subito al tabellone."
     },
     "ui": {
       "dragAndDropToUpload": "Trascina e rilascia o clicca per caricare",
@@ -2567,6 +2574,7 @@
       "winnerConfettiStop": "Ferma",
       "winnerConfettiPreviewFlag": "Bandiera: {country}",
       "secondsValue": "{value} s",
+      "showContenders": "Mostra chi può ancora vincere",
       "enableFinalReveal": "Abilita la rivelazione finale del televoto",
       "finalRevealAnimationSpeed": "Velocità animazione rivelazione",
       "slow": "Lento",
@@ -2611,6 +2619,8 @@
       "enterContestName": "Inserisci il nome del concorso...",
       "enterContestYear": "Inserisci l'anno del concorso...",
       "showHostingCountryFlag": "Mostra bandiera del paese ospitante",
+      "showEditionLogos": "Mostra il logo di ogni edizione",
+      "showEditionLogosDesc": "Il logo dell’anno per Eurovision e Junior Eurovision. Disattivalo per vedere il cuore del paese ospitante.",
       "historicalNames": "Nomi storici",
       "historicalNamesDesc": "Ogni edizione usa i nomi che i paesi avevano allora: F.Y.R. Macedonia fino al 2018, Czech Republic fino al 2022.",
       "yourNamesAndFlags": "I tuoi nomi e bandiere",
@@ -2679,6 +2689,7 @@
         "continue": "Continua / vedi classifica",
         "setup": "Apri la configurazione",
         "stats": "Apri le statistiche",
+        "resultsSoFar": "Risultati parziali / chi può vincere",
         "minimalView": "Vista minimale",
         "share": "Condividi",
         "fullscreen": "Schermo intero",
@@ -3601,7 +3612,7 @@
   "contestLogo": {
     "title": "Logo",
     "upload": "Carica un logo",
-    "hint": "Appare sul tabellone al posto del cuore del paese ospitante.",
+    "hint": "Appare sul tabellone accanto al nome della fase.",
     "showName": "Mostra il nome del concorso",
     "showNameOn": "Accanto alla fase. Disattivalo se il logo lo dice già.",
     "showNameOnWide": "Accanto alla fase. Sui telefoni non c’è spazio accanto a un logo largo.",
@@ -4070,7 +4081,7 @@
         "region": "Da {region}",
         "name": {
           "region": "la regione",
-          "running": "l’ordine di uscita",
+          "running": "l’ordine di partenza",
           "title": "il titolo",
           "initials": "le iniziali dell’artista",
           "artist": "l’artista",
@@ -4832,7 +4843,7 @@
       "won": "vincitrice",
       "qualified": "qualificata",
       "notQualified": "non qualificata",
-      "sang": "Ordine di uscita: {running}.",
+      "sang": "Ordine di partenza: {running}.",
       "youtube": "Guarda su YouTube",
       "replayYear": "Rivivi quest’anno",
       "received": "Punti ricevuti",
@@ -5294,7 +5305,10 @@
     }
   },
   "firstVisit": {
-    "orderAndVoters": "Ordine e votanti",
+    "setUpFirst": "Prima imposta {stage}",
+    "setUpFirstHint": "Ordine di partenza, votanti, quote e punti",
+    "startOptions": "Altre opzioni",
+    "nextYearHint": "Un nuovo concorso che parte da questo risultato",
     "setUpReal": "Impostato come lo show reale",
     "yourVersion": "La tua versione",
     "backToReal": "Torna all'impostazione reale",
@@ -5307,7 +5321,6 @@
     "finalOnly": "Solo la finale",
     "countries": "{count, plural, one {# paese} other {# paesi}}",
     "cityAndCountries": "{city}, {count, plural, one {# paese} other {# paesi}}",
-    "finalFacts": "{count, plural, one {# paese} other {# paesi}}, più {qualifiers, plural, one {# qualificato} other {# qualificati}}",
     "runningOrder": "{stage}: ordine di esibizione",
     "inTheShow": "{stage}: paesi",
     "watchReal": "Guarda i risultati reali",

@@ -29,6 +29,8 @@ class FakeParam {
 const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
 
 class FakeSource {
+  static duration = 1;
+
   buffer: { name: string } | null = null;
 
   onended: (() => void) | null = null;
@@ -74,7 +76,13 @@ class FakeContext {
   }
 
   decodeAudioData(data: ArrayBuffer) {
-    return Promise.resolve({ name: new TextDecoder().decode(data) });
+    return Promise.resolve({
+      name: new TextDecoder().decode(data),
+      // Read as it plays, so a test can change it.
+      get duration() {
+        return FakeSource.duration;
+      },
+    });
   }
 
   resume() {
@@ -134,6 +142,7 @@ beforeEach(async () => {
   sources = [];
   elements = [];
   FakeContext.gains = [];
+  FakeSource.duration = 1;
   files = {};
   vi.stubGlobal('AudioContext', FakeContext);
   vi.stubGlobal('Audio', FakeAudio);
@@ -282,7 +291,92 @@ describe('effects', () => {
   });
 });
 
+describe('the end of a moment', () => {
+  const present = (isPresenting: boolean, presentationSpeedSeconds = 5) =>
+    useGeneralStore.setState((state) => ({
+      presentationSettings: {
+        ...state.presentationSettings,
+        isPresenting,
+        presentationSpeedSeconds,
+      },
+    }));
+
+  afterEach(() => present(false));
+
+  it('fades the sound before, also when the theme has none for the next', async () => {
+    await prepare({ stageStart: { url: url('start') } });
+    player.playSound('stageStart');
+    await settle(3000);
+    player.playSound('pointsAwarded');
+
+    expect(log).toEqual(['start start', 'stop start']);
+  });
+
+  it('leaves together what is given together, and never ends a big moment', async () => {
+    await prepare({
+      winner: { url: url('winner') },
+      pointsAwarded: { url: url('points') },
+      douzePoints: { url: url('douze') },
+    });
+    player.playSound('winner');
+    await settle(2000);
+    player.playSound('pointsAwarded');
+    await settle(100);
+    player.playSound('douzePoints');
+    await settle();
+
+    expect(log).toEqual(['start winner', 'start points', 'start douze']);
+  });
+
+  it('fades a televote number before the next step of a presentation', async () => {
+    await prepare({ televotePointsReveal: { url: url('number') } });
+    present(true);
+    player.playSound('televotePointsReveal');
+    await settle(1900);
+    expect(log).toEqual(['start number']);
+    // A step is 2.5 s at the default speed.
+    await settle(200);
+    expect(log).toEqual(['start number', 'stop number']);
+
+    log.length = 0;
+    present(false);
+    player.playSound('televotePointsReveal');
+    await settle(10_000);
+    expect(log).toEqual(['start number']);
+  });
+});
+
 describe('music', () => {
+  it('steps aside for any long track, and is back when it ends', async () => {
+    FakeSource.duration = 60;
+    await prepare({
+      simulationBackground: { url: url('music') },
+      stageComplete: { url: url('track') },
+    });
+    player.syncMusic(true);
+    await settle(10);
+
+    const music = last(elements.filter((element) => element.loop));
+
+    player.playSound('stageComplete');
+    await settle(1000);
+    expect(music.paused).toBe(true);
+    // Started again: no music in between.
+    player.playSound('stageComplete');
+    expect(music.paused).toBe(true);
+    await settle(1000);
+    expect(music.paused).toBe(true);
+    // The next stage.
+    player.playSound('stageStart');
+    await settle(10);
+    expect(music.paused).toBe(false);
+
+    FakeSource.duration = 5;
+    player.playSound('stageComplete');
+    await settle(1000);
+    expect(music.paused).toBe(false);
+  });
+
   const music = () => elements.find((element) => element.loop)!;
 
   it('steps aside for the reveal, and only for the winner until it is gone', async () => {

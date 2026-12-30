@@ -10,6 +10,7 @@ import {
 
 import { act, cleanup, renderHook } from '@testing-library/react';
 
+import { toggleResultsByHand, useAskableResults } from './byHand';
 import { ResultsSoFar } from './moments';
 import {
   endResults,
@@ -147,6 +148,8 @@ beforeEach(() => {
   useGeneralStore.getState().setSettings({
     enablePredefinedVotes: false,
     isPickQualifiersMode: false,
+    revealTelevoteLowestToHighest: false,
+    showContenders: true,
     // A new leader holds the results up: votePopups/store.test.ts.
     votePopups: 'off',
   });
@@ -371,6 +374,159 @@ describe('during the vote, with Random’s whole vote', () => {
   });
 });
 
+describe('asked for (the ⋯ menu, L)', () => {
+  const ask = () => act(() => toggleResultsByHand());
+  const isOffered = () => {
+    const { result, unmount } = renderHook(() => useAskableResults());
+    const { current } = result;
+
+    unmount();
+
+    return current !== null;
+  };
+
+  it('from the first points on, and only with a board to stand in for', async () => {
+    await start();
+    expect(isOffered()).toBe(false);
+    ask();
+    expect(isResultsBusy()).toBe(false);
+    random('next');
+    expect(isOffered()).toBe(true);
+    act(() => setBoardScreen(false));
+    expect(isOffered()).toBe(false);
+    ask();
+    expect(isResultsBusy()).toBe(false);
+  });
+
+  it('at once when the board is at rest, and stays until asked again', async () => {
+    await start();
+    votes(2);
+    rest();
+    ask();
+    pass(0);
+    expect(opened()).toMatchObject({ kind: 'during', voted: 2, voters: 8 });
+    pass(60_000);
+    expect(opened()).not.toBeNull();
+    ask();
+    expect(isResultsBusy()).toBe(false);
+    expect(board().votingCountryIndex).toBe(2);
+  });
+
+  it('after a tapped 12 it waits for the board', async () => {
+    await start();
+    votes(2);
+    ask();
+    pass(1000);
+    expect(opened()).toBeNull();
+    rest();
+    expect(opened()?.voted).toBe(2);
+  });
+
+  it('in the middle of a vote it counts no voters', async () => {
+    await start();
+    votes(2);
+    rest();
+    random('next');
+    random('next');
+    ask();
+    pass(0);
+    expect(opened()?.voted).toBeNull();
+    // The next points close it.
+    act(() => board().givePredefinedJuryPoint());
+    expect(isResultsBusy()).toBe(false);
+  });
+
+  it.each([
+    ['off', 5],
+    ['stop', 5],
+    ['top3', 3],
+    ['all', 14],
+  ] as const)('%s: %s places', async (setting, count) => {
+    settings(setting);
+    await start();
+    votes(2);
+    rest();
+    ask();
+    pass(0);
+    expect(opened()!.rows).toHaveLength(count);
+  });
+
+  it('with Random’s list up it comes after the 12', async () => {
+    settings('off', 'list');
+    await start();
+    act(() => board().giveRandomJuryPoints());
+    rest();
+    random('voter');
+    expect(isLowerPointsListOpen()).toBe(true);
+    ask();
+    pass(1000);
+    expect(isLowerPointsListOpen()).toBe(true);
+    pass(8000);
+    expect(board().votingCountryIndex).toBe(2);
+    rest();
+    expect(opened()?.voted).toBe(2);
+  });
+
+  it('asked for between the list and its 12, too', async () => {
+    settings('off', 'list');
+    await start();
+    random('voter');
+    for (let i = 0; i < 1000 && isLowerPointsListOpen(); i += 1) pass(20);
+    expect(board().votingPointsIndex).toBeGreaterThan(0);
+    ask();
+    pass(5000);
+    expect(board().votingCountryIndex).toBe(1);
+    rest();
+    expect(opened()?.voted).toBe(1);
+  });
+
+  it('an undo of the list takes back what was asked', async () => {
+    settings('off', 'list');
+    await start();
+    act(() => board().giveRandomJuryPoints());
+    rest();
+    random('voter');
+    ask();
+    const { result } = renderHook(() => useSimulationActions());
+
+    act(() => result.current.undo());
+    act(() => board().giveRandomJuryPoints());
+    rest();
+    expect(isResultsBusy()).toBe(false);
+  });
+
+  it('during the last jury’s vote the stop takes over', async () => {
+    settings('top5', 'list');
+    await start();
+    act(() => {
+      for (let i = 0; i < 7; i += 1) board().giveRandomJuryPoints();
+    });
+    rest();
+    random('voter');
+    ask();
+    pass(9000);
+    expect(isResultsStop()).toBe(true);
+    rest();
+    expect(opened()?.kind).toBe('stop');
+    ask();
+    expect(isResultsStop()).toBe(true);
+  });
+
+  it('at a moment of its own there’s one screen, which stays', async () => {
+    settings('top5', 'list');
+    await start();
+    act(() => {
+      for (let i = 0; i < 3; i += 1) board().giveRandomJuryPoints();
+    });
+    rest();
+    random('voter');
+    ask();
+    pass(60_000);
+    // No board clears the 12 here: the longest wait is over.
+    expect(opened()?.voted).toBe(4);
+  });
+});
+
 describe('the stop after the last jury', () => {
   const waits = () => {
     expect(isResultsStop()).toBe(true);
@@ -534,6 +690,209 @@ describe('the stop after the last jury', () => {
   });
 });
 
+describe('who can still win (docs/contenders.md)', () => {
+  const waiting = () =>
+    stage().countries.filter((c) => !c.isVotingFinished).length;
+  /** The contenders' screen is on its way or up. */
+  const isDue = () => useResultsStore.getState().phase === 'contenders';
+  const toTelevote = async (mode?: StageVotingMode) => {
+    settings('off');
+    await start(mode);
+    if (stage().isJuryVoting) random('all');
+    rest();
+  };
+  /** Gives televote points until the screen is due. */
+  const untilDue = () => {
+    while (!isDue() && waiting() > 1) random('next');
+  };
+
+  it.each([false, true])(
+    'comes with a few left, then goes (lowest points first: %s)',
+    async (revealTelevoteLowestToHighest) => {
+      useGeneralStore.getState().setSettings({ revealTelevoteLowestToHighest });
+      await toTelevote();
+      untilDue();
+      expect(isDue()).toBe(true);
+      expect(waiting()).toBeGreaterThanOrEqual(2);
+      expect(opened()).toBeNull();
+      pass(2600);
+
+      const { kind, rows } = opened() as OpenResults;
+
+      expect(kind).toBe('contenders');
+      expect(rows.length).toBeLessThanOrEqual(4);
+      expect(rows[0]).toMatchObject({ place: 1, toLead: 0 });
+      rows.slice(1).forEach((row) => {
+        expect(row.isDone).toBe(false);
+        expect(row.toLead).toBeGreaterThanOrEqual(0);
+      });
+      const left = waiting();
+
+      untilTimeIsOver();
+      expect(waiting()).toBe(left);
+      // Once.
+      random('next');
+      expect(isResultsBusy()).toBe(false);
+    },
+  );
+
+  it('Random only closes it, the next points too', async () => {
+    await toTelevote();
+    untilDue();
+    pass(2600);
+    const left = waiting();
+
+    random('next');
+    expect(isResultsBusy()).toBe(false);
+    expect(waiting()).toBe(left);
+
+    cleanup();
+    vi.useRealTimers();
+    await toTelevote();
+    untilDue();
+    pass(2600);
+    expect(opened()).not.toBeNull();
+    act(() => board().givePredefinedTelevotePoints());
+    expect(isResultsBusy()).toBe(false);
+  });
+
+  it('undo takes it away, then the points, and it comes again', async () => {
+    await toTelevote();
+    untilDue();
+    pass(2600);
+    const left = waiting();
+    const { result } = renderHook(() => useSimulationActions());
+
+    act(() => result.current.undo());
+    expect(isResultsBusy()).toBe(false);
+    expect(waiting()).toBe(left);
+    act(() => result.current.undo());
+    expect(waiting()).toBe(left + 1);
+    expect(isResultsBusy()).toBe(false);
+    random('next');
+    expect(isDue()).toBe(true);
+  });
+
+  it('off, all countries at once, and no board: nothing', async () => {
+    useGeneralStore.getState().setSettings({ showContenders: false });
+    await toTelevote();
+    untilDue();
+    expect(waiting()).toBe(1);
+
+    useGeneralStore.getState().setSettings({ showContenders: true });
+    vi.useRealTimers();
+    await toTelevote();
+    random('all');
+    expect(isResultsBusy()).toBe(false);
+
+    vi.useRealTimers();
+    setBoardScreen(false);
+    await toTelevote();
+    untilDue();
+    expect(waiting()).toBe(1);
+  });
+
+  it('turned off while it’s up it goes', async () => {
+    await toTelevote();
+    untilDue();
+    pass(2600);
+    act(() =>
+      useGeneralStore.getState().setSettings({ showContenders: false }),
+    );
+    expect(isResultsBusy()).toBe(false);
+  });
+
+  describe('asked for', () => {
+    const ask = () => act(() => toggleResultsByHand());
+    const askable = () => {
+      const { result, unmount } = renderHook(() => useAskableResults());
+      const { current } = result;
+
+      unmount();
+
+      return current;
+    };
+    const until = (left: number) => {
+      while (waiting() > left) {
+        act(() => board().givePredefinedTelevotePoints());
+      }
+    };
+
+    it('from nine waiting to two, and stays until asked again', async () => {
+      useGeneralStore.getState().setSettings({ showContenders: false });
+      await toTelevote();
+      until(10);
+      expect(askable()).toBeNull();
+      ask();
+      expect(isResultsBusy()).toBe(false);
+      until(9);
+      expect(askable()).toBe('contenders');
+      pass(2600);
+      // The row has moved long ago: at once.
+      ask();
+      pass(0);
+      expect(opened()?.kind).toBe('contenders');
+      expect(opened()!.rows.length).toBeGreaterThan(4);
+      pass(60_000);
+      expect(opened()).not.toBeNull();
+      ask();
+      expect(isResultsBusy()).toBe(false);
+      until(1);
+      expect(askable()).toBeNull();
+    });
+
+    it('right after points it waits for the row to move', async () => {
+      useGeneralStore.getState().setSettings({ showContenders: false });
+      await toTelevote();
+      until(5);
+      pass(1000);
+      ask();
+      pass(1500);
+      expect(opened()).toBeNull();
+      pass(100);
+      expect(opened()?.kind).toBe('contenders');
+    });
+
+    it('in a presentation it closes by itself and the show goes on', async () => {
+      useGeneralStore.getState().setSettings({ showContenders: false });
+      await toTelevote();
+      until(6);
+      renderHook(() => usePresentationLoop());
+      present(true);
+      ask();
+      pass(2600);
+      expect(opened()?.kind).toBe('contenders');
+      const left = waiting();
+
+      untilTimeIsOver();
+      expect(waiting()).toBe(left);
+      pass(4000);
+      expect(waiting()).toBeLessThan(left);
+    });
+  });
+
+  it('a presentation shows it once and goes on to the end', async () => {
+    await toTelevote();
+    let shown = 0;
+    let given = 0;
+    const stop = useResultsStore.subscribe((now, before) => {
+      if (now.open?.kind === 'contenders' && !before.open) {
+        shown += 1;
+        given = waiting();
+      }
+      // Nothing is given under it.
+      if (before.open && !now.open) expect(waiting()).toBe(given);
+    });
+
+    renderHook(() => usePresentationLoop());
+    present(true);
+    for (let i = 0; i < 400 && waiting() > 1; i += 1) pass(500);
+    stop();
+    expect(shown).toBe(1);
+    expect(waiting()).toBe(1);
+  });
+});
+
 describe('presentations', () => {
   /** Plays on, clearing the last points as the board does after a 12. */
   const play = (until: () => boolean, maxSeconds = 400) => {
@@ -612,6 +971,48 @@ describe('presentations', () => {
     rest();
     pass(60_000);
     expect(opened()?.kind).toBe('during');
+  });
+
+  it.each(['individual', 'grouped', 'list'] as const)(
+    'asked for, it waits for the results and goes on (%s)',
+    async (juryPointsReveal) => {
+      settings('off', juryPointsReveal);
+      await start();
+      renderHook(() => usePresentationLoop());
+      present(true);
+      play(() => board().votingCountryIndex === 1);
+      // In the middle of the second vote.
+      play(
+        () =>
+          isLowerPointsListOpen() ||
+          board().votingPointsIndex > 0 ||
+          board().votingCountryIndex > 1,
+      );
+      act(() => toggleResultsByHand());
+      play(() => !!opened());
+      expect(opened()?.voted).toBe(
+        juryPointsReveal === 'individual' ? null : 2,
+      );
+      const { votingCountryIndex } = board();
+
+      untilTimeIsOver();
+      expect(board().votingCountryIndex).toBe(votingCountryIndex);
+      play(() => board().votingCountryIndex > votingCountryIndex);
+      expect(board().votingCountryIndex).toBe(votingCountryIndex + 1);
+    },
+  );
+
+  it('asked for before it, Present lets it close by itself', async () => {
+    await start();
+    votes(2);
+    rest();
+    act(() => toggleResultsByHand());
+    pass(20_000);
+    expect(opened()).not.toBeNull();
+    renderHook(() => usePresentationLoop());
+    present(true);
+    untilTimeIsOver();
+    expect(isResultsBusy()).toBe(false);
   });
 
   it('Present at the stop goes on by itself', async () => {

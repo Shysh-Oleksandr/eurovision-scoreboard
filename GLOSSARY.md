@@ -105,6 +105,11 @@ The first places (or everyone) on a screen of their own in the board's place,
 now and then during the jury vote.
 _Avoid_: recap (that's the year recap, and Eurovision's song clips), standings
 
+**Who can still win?**:
+Near the end of a final's televote, the leader and everyone who can still pass
+it, on a screen of their own. In code: contenders.
+_Avoid_: finalists, favourites (that's the odds), top 4
+
 **Popups during the vote**:
 "New leader" and "12 points from …": the theme's board row under a title in
 the voter's place for about three seconds.
@@ -190,6 +195,12 @@ _Avoid_: rank, position, standing
 A contest's own image in the place of the host's heart: on the scoreboard,
 the contest card and the library card.
 _Avoid_: emblem, brand, icon
+
+**Edition logo**:
+The logo a real edition had, in the place of its host's heart: on the
+scoreboard, the contest card and in the contest picker. Shown while a contest
+still is that edition. A contest logo comes before it.
+_Avoid_: official logo, year logo
 
 **Brand mark**:
 The app's own heart and name on the scoreboard, for people watching a stream
@@ -339,10 +350,12 @@ An edition whose real setup the fan changed. Odds, songs, names, flags and
 the theme don't count.
 _Avoid_: custom contest (that's any contest of the fan's own), modified
 
-**Order and voters**:
-The button to a stage's setup (running order, voters, odds, general) before
-it starts. Start and Continue go straight to the show.
-_Avoid_: stage setup (in the interface), advanced
+**Set up … first**:
+What the arrow on Start and Continue offers: a stage's setup (running order,
+voters, odds, general) before it starts. The buttons themselves go straight
+to the show.
+_Avoid_: order and voters (its old name), stage setup (in the interface),
+advanced
 
 **Start screen**:
 What a new fan sees first: a real contest ready to start, or their own.

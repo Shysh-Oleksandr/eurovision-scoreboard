@@ -25,6 +25,7 @@ import {
   skipQualifiersScreen,
   useQualifiersScreenStore,
 } from '@/qualifiersScreen/store';
+import { toggleResultsByHand, useAskableResults } from '@/resultsSoFar/byHand';
 import { endResults, skipResults, useResultsStore } from '@/resultsSoFar/store';
 import { useShortcut, useShortcutScope } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
@@ -176,6 +177,13 @@ const SimulationShortcuts = ({
   ]);
 
   useShortcut('randomAll', finishAll, canVote);
+
+  // Up they close on it. In a presentation too, which waits for them.
+  useShortcut(
+    'resultsSoFar',
+    toggleResultsByHand,
+    useAskableResults() !== null,
+  );
 
   // ── Presentation and view ────────────────────────────────────────────────
   useShortcut(

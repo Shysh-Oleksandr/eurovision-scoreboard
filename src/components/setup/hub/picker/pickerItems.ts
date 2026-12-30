@@ -4,6 +4,7 @@ import {
   CONTEST_TYPE_TAB_NAMES,
   ContestType,
 } from '@/data/contestTypes';
+import type { EditionLogo } from '@/editionLogos/editionLogos';
 
 /** The series in the order the picker shows them. */
 export const PICKER_SERIES: readonly ContestType[] = ['esc', 'jesc', 'asia'];
@@ -21,6 +22,8 @@ export interface PickerItem {
   host?: string;
   /** Contests: the host heart, or a saved contest's heart or flag. */
   imageUrl?: string;
+  /** An edition's own logo, before `imageUrl` (docs/edition-logos.md). */
+  logo?: EditionLogo | null;
   /** False when `imageUrl` is a rectangular flag rather than a heart. */
   isHeart?: boolean;
   /** Themes: the swatch colour. */

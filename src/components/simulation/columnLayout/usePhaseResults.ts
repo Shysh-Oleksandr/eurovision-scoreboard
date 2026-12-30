@@ -100,7 +100,7 @@ export const usePhaseResults = () => {
     canContinue: isVotingOver && !isLastStage,
     nextPhase,
     handleContinue,
-    /** Order and voters; a real show has nothing to set up. */
+    /** The next stage's setup; a real show has nothing to set up. */
     openStageSetup: isRealShow ? undefined : openStageSetup,
   };
 };

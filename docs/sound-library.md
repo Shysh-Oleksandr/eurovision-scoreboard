@@ -45,7 +45,14 @@ sound, Sound set). ADR 0005: a library sound is a copy.
   year divided by the square root of all fans of that year, at least 3. A
   plain count calls almost everything 2026.
 - **Similar versions:** 50 ms loudness envelopes that correlate at 0.965 or
-  more. A hint; the admin decides.
+  more, only for clips of 4 s and up (short hits all fade alike). A hint; the
+  admin decides.
+- **The first fill:** `npm run fill:sounds` in the backend adds
+  `scripts/data/sound-library-plan.json`: sounds of 5 or more fans (identical
+  recordings once, compared by their spectra) and gives the official themes a
+  whole set that one fan made and others use: the favourites of each moment,
+  mixed, didn't fit together. A run again leaves every decision made in the
+  admin alone.
 - **Adding a set** adds its missing clips one request at a time: ten at once ran
   past the app's 60 s limit.
 - **Official themes:** each of the 18 opens on a draft: per moment what most
@@ -53,6 +60,11 @@ sound, Sound set). ADR 0005: a library sound is a copy.
   guess, filled from the nearest years. New moments have no history and get
   clips of a fitting length. Approving is live without a release.
 - Usage is counted when the admin presses Refresh, never on a fan's request.
+
+### Listening (`src/soundLibrary/`)
+
+One preview player for the editor and the admin page. The waveform is a slider:
+a press or a drag goes to that place and plays from there, arrow keys move 5 s.
 
 ### The theme editor
 
@@ -88,6 +100,20 @@ own, so those features don't know about sound. The reveal's clip is the same
 whoever wins: nothing before the result may hint at it. Theme previews and
 Settings' previews are silent.
 
+**When it stops.** A clip may be longer than its moment, so the moment ends it
+(`endEarlierSounds`, `watchDouze`):
+
+- The next moment fades the sound before it (0.6 s), also when the theme has no
+  sound for the next. Sounds started within half a second belong together
+  (points and their 12). The parade, the reveal and the winner aren't ended so.
+- In a presentation, televote points and picked qualifiers fade before the next
+  step (2.5 s at the default speed), or a longer clip would be cut and start
+  over at every number. By hand they play out.
+- The 12 points sound fades 1 s after the theme's animation.
+
+So a clip for a moment that repeats must have its hit in the first second. The
+first official 2026 televote sound was loudest at 8 s and never got there.
+
 **To add a moment:** the id in both repos (backend first), its name in
 `soundLibrary` (nine languages), the call or watcher, a row here.
 
@@ -121,8 +147,9 @@ Settings' previews are silent.
 - **At most two short effects at once**, the oldest stops. The parade, the
   reveal and the winner don't count and are never pushed out. A moment that
   comes again starts its sound over.
-- **The music steps aside** for the parade, the reveal and the winner, only if
-  that sound really plays. It comes back when the moment ends (not when a
+- **The music steps aside** for the parade, the reveal and the winner, and for
+  any sound of 20 s or more (two tracks at once is noise), only if that sound
+  really plays. It comes back when the moment ends (not when a
   shorter clip does), and after the winner only with the next stage, a restart
   or an undo.
 - **The silent switch** (iPhone): the website plays through it as before

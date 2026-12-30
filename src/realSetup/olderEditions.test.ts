@@ -431,6 +431,27 @@ describe('1956, with two songs a country', () => {
     ).toBe(7 * 55);
   });
 
+  it('has nobody’s turn once the last jury has voted', async () => {
+    const isTurn = () => countries().getVotingCountry()?.code;
+
+    // All at once, at random jury by jury, and all together.
+    await start();
+    expect(isTurn()).toBe('NL');
+    board().finishJuryVotingRandomly();
+    expect(board().getCurrentStage()!.isOver).toBe(true);
+    expect(isTurn()).toBeUndefined();
+
+    await start();
+    for (let i = 0; i < 7; i += 1) board().giveRandomJuryPoints();
+    expect(board().getCurrentStage()!.isOver).toBe(true);
+    expect(isTurn()).toBeUndefined();
+
+    await start();
+    board().finishJuryVotingRandomly({ together: true });
+    expect(board().getCurrentStage()!.isOver).toBe(true);
+    expect(isTurn()).toBeUndefined();
+  });
+
   it('knows both of a country’s songs', async () => {
     await start();
 

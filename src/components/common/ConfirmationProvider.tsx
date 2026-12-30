@@ -25,6 +25,7 @@ export const ConfirmationProvider: React.FC<ConfirmationProviderProps> = ({
           description={currentConfirmation.description}
           confirmationKey={currentConfirmation.key}
           type={currentConfirmation.type}
+          dataTheme={currentConfirmation.dataTheme}
           confirmText={currentConfirmation.confirmText}
           secondaryText={currentConfirmation.secondaryAction?.text}
           onSecondary={

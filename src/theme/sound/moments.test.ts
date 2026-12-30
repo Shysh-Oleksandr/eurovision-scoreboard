@@ -198,24 +198,27 @@ it('plays New leader once per popup, and not for 12 points', async () => {
   expect(calls).toEqual(['play newLeader', 'play newLeader']);
 });
 
+/** What started; the 12's fade has its own test. */
+const played = () => calls.filter((call) => call.startsWith('play'));
+
 describe('the end of the jury vote', () => {
   it('plays as the stop before the televote comes up', async () => {
     await start('top5');
     random('all');
-    expect(calls).toEqual([]);
+    expect(played()).toEqual([]);
     rest();
 
-    expect(calls).toEqual(['play juryVoteOver']);
+    expect(played()).toEqual(['play juryVoteOver']);
   });
 
   it('plays without the stop too, once the points have cleared', async () => {
     await start('off');
     random('all');
     pass(500);
-    expect(calls).toEqual([]);
+    expect(played()).toEqual([]);
     rest();
 
-    expect(calls).toEqual(['play juryVoteOver']);
+    expect(played()).toEqual(['play juryVoteOver']);
   });
 
   it('says nothing when it is undone, or the televote has started', async () => {
@@ -223,13 +226,13 @@ describe('the end of the jury vote', () => {
     random('all');
     undo();
     rest();
-    expect(calls).toEqual([]);
+    expect(played()).toEqual([]);
 
     random('all');
     random('all');
     rest();
     pass(7000);
-    expect(calls).toEqual([]);
+    expect(played()).toEqual([]);
   });
 
   it('says nothing when there is no televote', async () => {
@@ -238,6 +241,37 @@ describe('the end of the jury vote', () => {
     rest();
     pass(7000);
 
+    expect(played()).toEqual([]);
+  });
+});
+
+describe('the 12 points sound', () => {
+  const setDouze = (codes: string[]) =>
+    act(() =>
+      board().setEventStages(
+        board().eventStages.map((stage) => ({
+          ...stage,
+          countries: stage.countries.map((country) => ({
+            ...country,
+            showDouzePointsAnimation: codes.includes(country.code),
+          })),
+        })),
+      ),
+    );
+
+  it('fades once the animation is over, unless another 12 follows', async () => {
+    await start('off');
+    setDouze(['E0']);
+    pass(3000);
+    setDouze([]);
+    pass(500);
+    setDouze(['E1']);
+    pass(3000);
     expect(calls).toEqual([]);
+    setDouze([]);
+    pass(900);
+    expect(calls).toEqual([]);
+    pass(8000);
+    expect(calls).toEqual(['stop douzePoints']);
   });
 });

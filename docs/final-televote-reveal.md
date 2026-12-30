@@ -7,6 +7,9 @@ overtake?" animation, mirroring the tension of the real Eurovision broadcast.
 
 ---
 
+Two or three countries before it, the board gives way to "Who can still win?"
+(docs/contenders.md).
+
 ## What it is
 
 When the Grand Final televote reaches the point where **exactly one country has not yet

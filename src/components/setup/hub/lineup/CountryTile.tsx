@@ -34,6 +34,8 @@ export interface CountryTileProps {
   isDragging?: boolean;
   /** Stage lists: draw the tile as the theme's jury-state board row. */
   boardRow?: BoardRowLook | null;
+  /** Board rows only: nothing to press, the points box stays empty. */
+  readOnly?: boolean;
 }
 
 /** The points box keeps the transparent shape's look (no fill, row text colour). */
@@ -190,6 +192,7 @@ const CountryTile: React.FC<CountryTileProps> = ({
   dragHandleProps,
   isDragging = false,
   boardRow = null,
+  readOnly = false,
 }) => {
   const selectionMode = useSetupUiStore((state) => state.selectionMode);
   const isSelected = useSetupUiStore((state) =>
@@ -216,29 +219,18 @@ const CountryTile: React.FC<CountryTileProps> = ({
   );
 
   if (boardRow) {
-    return (
-      <button
-        type="button"
-        ref={innerRef}
-        onClick={handleClick}
-        aria-pressed={selectionMode ? isSelected : undefined}
-        aria-haspopup={selectionMode ? undefined : 'menu'}
-        aria-label={pinned ? `${country.name}, ${pinned}` : undefined}
-        title={country.name}
-        data-code={country.code}
-        className={`dp-board-tile dp-scoreboard-font bg-countryItem-juryBg text-countryItem-juryCountryText ${
-          boardRow.rounded ? 'rounded-full' : 'rounded-[3px]'
-        } ${isSelected ? 'is-selected' : ''} ${
-          isDragging ? 'is-dragging' : ''
-        } ${overlay ? 'dp-tile-overlay' : ''} ${
-          isFlashing ? 'dp-tile--flash' : ''
-        } flex items-center gap-[5px] md:gap-[6px] h-8 md:h-9 ${
-          // The board row's own heights (useItemState).
-          boardRow.rounded ? 'lg:h-9' : 'lg:h-10'
-        } min-w-0 overflow-hidden text-left select-none touch-manipulation`}
-        style={boardRow.rowStyle}
-        {...dragHandleProps}
-      >
+    const className = `dp-board-tile dp-scoreboard-font bg-countryItem-juryBg text-countryItem-juryCountryText ${
+      boardRow.rounded ? 'rounded-full' : 'rounded-[3px]'
+    } ${isSelected ? 'is-selected' : ''} ${isDragging ? 'is-dragging' : ''} ${
+      overlay ? 'dp-tile-overlay' : ''
+    } ${
+      isFlashing ? 'dp-tile--flash' : ''
+    } flex items-center gap-[5px] md:gap-[6px] h-8 md:h-9 ${
+      // The board row's own heights (useItemState).
+      boardRow.rounded ? 'lg:h-9' : 'lg:h-10'
+    } min-w-0 overflow-hidden text-left select-none touch-manipulation`;
+    const flagAndName = (
+      <>
         <BoardFlag country={country} look={boardRow} eager={eager} />
         <span
           className={`flex-1 min-w-0 font-bold truncate ${
@@ -249,6 +241,38 @@ const CountryTile: React.FC<CountryTileProps> = ({
         >
           {country.name}
         </span>
+      </>
+    );
+
+    if (readOnly) {
+      return (
+        <div
+          title={country.name}
+          data-code={country.code}
+          className={`${className} dp-board-tile--still`}
+          style={boardRow.rowStyle}
+        >
+          {flagAndName}
+          <BoardCap look={boardRow} />
+        </div>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        ref={innerRef}
+        onClick={handleClick}
+        aria-pressed={selectionMode ? isSelected : undefined}
+        aria-haspopup={selectionMode ? undefined : 'menu'}
+        aria-label={pinned ? `${country.name}, ${pinned}` : undefined}
+        title={country.name}
+        data-code={country.code}
+        className={className}
+        style={boardRow.rowStyle}
+        {...dragHandleProps}
+      >
+        {flagAndName}
         {pinned && !selectionMode && (
           <Pin className="size-3.5 flex-none opacity-70" aria-hidden="true" />
         )}

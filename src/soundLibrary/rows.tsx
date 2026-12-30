@@ -113,6 +113,9 @@ export const SoundSetRow: React.FC<SoundSetRowProps> = ({
         <Waveform
           peaks={lead.sound.peaks}
           previewId={previewId}
+          source={lead.sound.url}
+          label={title}
+          onError={onError}
           className="w-[64px] flex-none 2cols:w-[112px]"
         />
         {children}

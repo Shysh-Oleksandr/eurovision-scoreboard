@@ -43,6 +43,14 @@ describe('assignBinding', () => {
     expect(assignBinding({}, 'share', null).overrides).toEqual({});
   });
 
+  it('leaves a key the user gave away before an action had it', () => {
+    const before = { share: 'L' };
+
+    expect(getActionForBinding('L', before)).toBe('share');
+    expect(getBinding('resultsSoFar', before)).toBeNull();
+    expect(getActionForBinding('L', {})).toBe('resultsSoFar');
+  });
+
   it('clears a key', () => {
     const { overrides, displaced } = assignBinding({}, 'undo', null);
 

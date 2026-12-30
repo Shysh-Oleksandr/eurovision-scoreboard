@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { useSurfaceTheme } from '@/theme/surfaceTheme';
 
 export interface OverflowMenuItem {
   icon?: React.ReactNode;
@@ -50,6 +51,7 @@ const OverflowMenu: React.FC<OverflowMenuProps> = ({ items, className }) => {
   });
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const dataTheme = useSurfaceTheme();
 
   const updatePosition = useCallback(() => {
     if (!triggerRef.current) return;
@@ -123,6 +125,7 @@ const OverflowMenu: React.FC<OverflowMenuProps> = ({ items, className }) => {
         createPortal(
           <div
             ref={menuRef}
+            data-theme={dataTheme}
             style={menuStyle}
             className="bg-gradient-to-b from-primary-900 to-primary-950 border border-white/[0.16] rounded-xl p-1.5 min-w-[188px] shadow-2xl"
             onMouseDown={(e) => e.stopPropagation()}

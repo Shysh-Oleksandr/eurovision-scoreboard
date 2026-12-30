@@ -10,6 +10,7 @@ import React, {
 import { createPortal } from 'react-dom';
 
 import { useTouchDevice } from '@/hooks/useTouchDevice';
+import { useSurfaceTheme } from '@/theme/surfaceTheme';
 
 type Props = {
   content: string;
@@ -36,6 +37,7 @@ const mergeRefs = <T,>(
 
 const IconButtonTooltip = ({ content, children, className = '' }: Props) => {
   const isTouchDevice = useTouchDevice();
+  const dataTheme = useSurfaceTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [tooltipStyle, setTooltipStyle] = useState<React.CSSProperties>({
@@ -128,6 +130,7 @@ const IconButtonTooltip = ({ content, children, className = '' }: Props) => {
         createPortal(
           <span
             ref={tooltipRef}
+            data-theme={dataTheme}
             role="tooltip"
             className={`pointer-events-none whitespace-nowrap rounded px-2 py-1 text-xs font-medium normal-case tracking-normal text-white/90 bg-black bg-gradient-to-t from-primary-900/60 to-primary-800/50 shadow-md transition-all duration-200 ease-out ${
               isVisible

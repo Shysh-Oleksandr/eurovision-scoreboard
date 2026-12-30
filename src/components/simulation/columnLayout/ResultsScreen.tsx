@@ -22,6 +22,7 @@ import {
   BoardLayoutOverride,
 } from '@/components/board/BoardLayoutContext';
 import CountryItem from '@/components/countryItem/CountryItem';
+import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { getExit, getListEntrance } from '@/lowerPoints/entrances';
 import { Country } from '@/models';
 import { fitResults, RESULTS_COLUMN_GAP, ResultsFit } from '@/resultsSoFar/fit';
@@ -56,10 +57,12 @@ const noop = () => {};
 const ResultsRow = ({
   country,
   index,
+  listRow = 'results',
   ...props
 }: {
   country: Country;
   index: number;
+  listRow?: 'results' | 'contender';
   'data-list-row'?: string;
   role?: string;
 }) => (
@@ -69,7 +72,7 @@ const ResultsRow = ({
     onClick={noop}
     showPlaceAnimation
     hasCountryFinishedVoting={false}
-    listRow="results"
+    listRow={listRow}
     {...props}
   />
 );
@@ -78,6 +81,36 @@ const useFlipperClass = () =>
   `container-wrapping-flipper pointer-events-none ${
     useThemeSpecifics().roundedCountryContainer ? 'rounded-design' : ''
   }`;
+
+/** Beside a contender's row, in the row's own px. */
+const NEEDS_WIDTH = 78;
+
+/** What a contender needs to take the lead, or that it has it. */
+const ContenderNeeds = ({ toLead }: { toLead: number }) => {
+  const t = useTranslations('simulation');
+
+  return (
+    <div
+      className="flex shrink-0 flex-col justify-center pl-2.5 text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.55),0_0_10px_rgb(0_0_0/0.35)]"
+      style={{ width: NEEDS_WIDTH }}
+    >
+      {toLead > 0 ? (
+        <>
+          <span className="text-[16px] font-bold leading-none tabular-nums">
+            +{toFixedIfDecimalFloat(toLead)}
+          </span>
+          <span className="mt-0.5 text-[10px] font-semibold leading-none">
+            {t('contenders.toLead')}
+          </span>
+        </>
+      ) : (
+        <span className="text-[12px] font-bold leading-tight">
+          {t('resultsSoFar.inTheLead')}
+        </span>
+      )}
+    </div>
+  );
+};
 
 /** One column of big rows, or everyone in the board's own columns. */
 const ScaledRows = ({
@@ -92,6 +125,7 @@ const ScaledRows = ({
   const [fit, setFit] = useState<ResultsFit | null>(null);
   const flipperClass = useFlipperClass();
   const { isDesktop, boardZoom, boardColumns } = stage;
+  const isContenders = results.kind === 'contenders';
 
   useLayoutEffect(() => {
     const row = ref.current?.querySelector<HTMLElement>(
@@ -112,6 +146,7 @@ const ScaledRows = ({
           (results.isEveryone ? place.roomPx : place.heightPx) - titlePx,
         rowHeight: row.offsetHeight,
         phone: !isDesktop,
+        asideWidth: isContenders ? NEEDS_WIDTH : 0,
       }),
     );
     onFitted();
@@ -123,6 +158,7 @@ const ScaledRows = ({
     boardZoom,
     boardColumns,
     isDesktop,
+    isContenders,
     onFitted,
   ]);
 
@@ -159,9 +195,24 @@ const ScaledRows = ({
               key={country.code}
               role="listitem"
               data-list-row=""
-              className="min-w-0"
+              className={
+                isContenders ? 'flex min-w-0 items-stretch' : 'min-w-0'
+              }
             >
-              <ResultsRow country={country} index={index} />
+              {isContenders ? (
+                <>
+                  <div className="min-w-0 flex-1">
+                    <ResultsRow
+                      country={country}
+                      index={results.rows[index].place - 1}
+                      listRow="contender"
+                    />
+                  </div>
+                  <ContenderNeeds toLead={results.rows[index].toLead ?? 0} />
+                </>
+              ) : (
+                <ResultsRow country={country} index={index} />
+              )}
             </div>
           ))}
         </div>
@@ -340,7 +391,7 @@ const Results = ({
               points: row.points,
               lastReceivedPoints: null,
               showDouzePointsAnimation: false,
-              isVotingFinished: false,
+              isVotingFinished: !!row.isDone,
             } as Country,
           ]
         : [];
@@ -394,6 +445,16 @@ const Results = ({
   // The stop waits for its button: a tap here would lose it.
   const close = leaving || hasGone || kind === 'stop' ? undefined : skipResults;
 
+  // Asked for in the middle of a vote: no number of voters is right.
+  let title = t('resultsSoFar.title');
+
+  if (kind === 'contenders') title = t('contenders.title');
+  else if (kind === 'stop')
+    title = t('resultsSoFar.afterAll', { kind: voterKind });
+  else if (voted !== null) {
+    title = t('resultsSoFar.after', { voted, total: voters, kind: voterKind });
+  }
+
   return (
     <div
       ref={screenRef}
@@ -420,13 +481,7 @@ const Results = ({
           transition: 'opacity 250ms ease-out',
         }}
       >
-        {kind === 'stop'
-          ? t('resultsSoFar.afterAll', { kind: voterKind })
-          : t('resultsSoFar.after', {
-              voted,
-              total: voters,
-              kind: voterKind,
-            })}
+        {title}
       </h2>
       <Rows
         results={results}

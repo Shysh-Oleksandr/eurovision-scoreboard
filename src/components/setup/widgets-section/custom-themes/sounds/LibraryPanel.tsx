@@ -79,8 +79,11 @@ const LibrarySoundRow: React.FC<LibrarySoundRowProps> = ({
       <Waveform
         peaks={sound.peaks}
         previewId={previewId}
+        source={sound.url}
+        label={name}
+        onError={onError}
         bars={isWide ? 60 : 24}
-        className="pointer-events-none w-[72px] flex-none 2cols:w-auto 2cols:flex-[1.4]"
+        className="w-[72px] flex-none 2cols:w-auto 2cols:flex-[1.4]"
       />
       <span className="hidden w-[44px] flex-none text-right text-[13px] font-semibold tabular-nums text-white/70 2cols:block">
         {length}

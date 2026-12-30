@@ -312,6 +312,10 @@ on hover, and the simulation's bottom sheet, floating stripe and popovers
   the theme's `flagShape`, sized by the scoreboard's `useFlagClassName`).
   Heart flags appear only where the user's heart
   setting applies: the country pool, the hosting logo, the contest select.
+- **An edition's logo** comes before the heart in the header, on the contest
+  card and in the contest select from 2004 on: cropped to its symbol, rounded
+  corners or a light backing, the contest's name always beside it
+  (docs/edition-logos.md).
 - **A contest's own logo** takes the hosting heart's place (header, contest
   card, library card): whole, never cropped, never taller than the header's
   buttons, on a light backing when it's dark ink on nothing. A wide one
@@ -353,7 +357,8 @@ field isn't focused on open). Never a native select.
   all show in Latest gets no tab (ESC Asia while it has one edition). The
   picker opens on the tab holding the current pick. Too long for the row, the
   Quick select tab keeps only its pin.
-- **The grid**: four across, newest first, heart + year. A long one
+- **The grid**: four across, newest first, heart (from 2004 on the
+  edition's logo, at most 32px wide) + year. A long one
   (Eurovision, since 1956) has a plain heading per decade that scrolls along,
   and opens with the current pick in the middle. The tab panel is as
   tall as the tallest tab, up to 360px, so switching tabs moves nothing; search results
@@ -387,13 +392,20 @@ the picture, in the theme's board rows, as many as fit, fading at the end.
 "Make your own" sits under a hairline with two quiet buttons. Desktop: the
 choices on the left decide the height, the rows fill it on the right.
 
-The calmer setup folds each stage to its name and a line of facts, and shows
+The calmer setup shows the setup's own stage cards (`StageCard` `readOnly`),
+folded: the count without its menu, no pencil, empty points boxes. It has
 one tool, Change the lineup.
 
 ### Setup footer (`SetupFooter`, `.dp-setup-foot`)
 
-Order and voters is a surface button beside Start: one line, two lines, then
-its icon when Continue and Next year are there too. Start keeps its label.
+Close and Start, plus Next year from `2cols` once a show is over: never more
+than two buttons on a phone. Start is a **split button** (`SplitButton`): the
+button does the usual thing, the arrow (a hairline in the accent's ink apart)
+opens a menu upwards with the other ways to start, each named by what it does
+("Set up Semi-Final 1 first") over a line of what's in it. Continue in the
+results is the same. Use it when a filled button has a rarer variant that new
+fans shouldn't have to weigh up; don't put a second button beside it. Its
+halves brighten together and never scale.
 
 ### Stage cards and board rows (`StageCard`, `CountryTile`)
 
@@ -735,7 +747,8 @@ make up new ones for all, the real {year} songs, Clear all in red text.
   points 2025"), its own waveform, its length, one action. Labels say little,
   so the waveform (real peaks, never decoration) tells sounds apart; while it
   plays, the accent runs through it. Pressing the row plays it, only the
-  button takes it. The waveform is the only one in the app.
+  button takes it. Pressing the waveform goes to that
+  place in the sound. The waveform is the only one in the app.
 - **The Sound tab:** sets first, then the moments in the show's order, in flat
   groups with a sentence-case heading. A moment's row opens the picker; an
   empty one has a dashed circle with a plus. A sound that can't play says why

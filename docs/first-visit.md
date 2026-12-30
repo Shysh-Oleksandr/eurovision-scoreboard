@@ -46,8 +46,11 @@ The setup's stage lists follow the running order, so an unchanged edition shows 
 ## 3. Start and Continue go straight to the show
 
 - `readyStage()` (`setup/utils/readyStage.ts`) gives a stage the running order, voters and channels its stage setup would open with. Start, Continue and Quick result all use it. The stage setup opens with the same (`resolveStageOrder`, `resolveStageChannels`).
-- **Order and voters** beside Start and Continue opens the stage setup first. On phones Continue leaves out the stage's name. In the setup's footer the label takes one line, two, or becomes an icon (`FOOTER_STEPS`).
-- `needsStageSetup()`: it still opens by itself with votes set by hand, when nobody would vote in the jury or the televote, and with Settings → **Show order and voters before each stage** (`showStageSetup`, off, synced).
+- **Start and Continue are split buttons** (`SplitButton`, since 2026-12-30): the button starts the show, its arrow opens a menu with "Set up Semi-Final 1 first", which opens the stage setup (`useStageSetupItems`). Until then a separate "Order and voters" button stood beside them: a fourth button in the footer, too many for a phone, and new fans couldn't tell whether they needed it.
+- On phones the setup's **Next year** is in Start's menu too, so the footer never has more than two buttons. Narrow phones with long words take padding, then Start's icon, then size off (`FOOTER_STEPS`). Continue names the next stage everywhere (`ContinueButton`, `LABEL_STEPS`: down to two lines).
+- With the setting below on, Start and Continue open the stage setup anyway, so the item is gone (and the arrow, when nothing else is in the menu).
+- The classic layout has an icon button for it beside Continue.
+- `needsStageSetup()`: it still opens by itself with votes set by hand, when nobody would vote in the jury or the televote, and with Settings → **Set up each stage before it starts** (`showStageSetup`, off, synced).
 - A real show never opens it.
 - The simulation's ⋯ also has "Get the whole contest's result" (docs/quick-result.md).
 
@@ -57,7 +60,7 @@ The setup's stage lists follow the running order, so an unchanged edition shows 
 
 - **The start screen** (`StartScreen`) takes the setup's place until it's answered or closed. Not when the address leads somewhere (`hasDestination`: share links, a sign-in's return, any path). "New contest" in the contest picker opens it for everyone, on `INITIAL_YEAR`.
 - **Start empty** (`startFromScratch`): a name, one final, no countries, no contest year. `isFromScratch` saves it without `baseYear` (`setup.fromScratch`), so no edition's statistics count it.
-- **The calmer setup** (`useCalmSetup`, `CalmLineup`): stages folded, the lineup's tools hidden, until **Change the lineup** (`lineupOpened`) or a change.
+- **The calmer setup** (`useCalmSetup`, `CalmLineup`): the setup's own stage cards (`StageCard` `readOnly`, so they look and move the same), folded and without their tools, until **Change the lineup** (`lineupOpened`) or a change.
 - **Promotions wait** (`promotionsWait`) for the first winner: the app card, "Your 2026" and the snow message. The snow message also waits for the setup, so it doesn't cover the winner.
 
 ## 5. The first show

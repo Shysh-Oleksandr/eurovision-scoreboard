@@ -34,6 +34,21 @@ describe('the size of the rows', () => {
     expect(fitResults({ ...desktop, count: 3 }).zoom).toBe(five.zoom);
   });
 
+  it('leaves room for something beside the rows', () => {
+    const plain = fitResults({ ...desktop, count: 4 });
+    const beside = fitResults({ ...desktop, count: 4, asideWidth: 78 });
+
+    expect(beside.zoom).toBe(plain.zoom);
+    expect(beside.rowWidth).toBeGreaterThan(plain.rowWidth);
+    expect(beside.rowWidth * beside.zoom).toBeLessThanOrEqual(960.01);
+
+    const phone = { ...desktop, count: 4, phone: true, boardZoom: 1 };
+
+    expect(fitResults({ ...phone, asideWidth: 78 }).zoom).toBeLessThan(
+      fitResults(phone).zoom,
+    );
+  });
+
   it('fits ten in the place', () => {
     const ten = fitResults({ ...desktop, count: 10 });
 

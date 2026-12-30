@@ -16,14 +16,17 @@ import {
   CONTEST_TYPE_NAMES,
   ContestType,
   getContestKey,
+  isEditionNameAndYear,
   parseContestKey,
 } from '@/data/contestTypes';
 import { ALL_COUNTRIES } from '@/data/countries/common-countries';
 import {
   ASIA_YEAR_OPTIONS,
+  DEFAULT_HOSTING_COUNTRY_CODE,
   ESC_YEAR_OPTIONS,
   JESC_YEAR_OPTIONS,
 } from '@/data/data';
+import { getPickerLogo, isStillTheEdition } from '@/editionLogos/editionLogos';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { leaveSeason, openSeasonById } from '@/seasons/seasonActions';
@@ -54,10 +57,13 @@ const HOST_NAMES = new Map(
 );
 
 /**
- * Every official edition as a picker item, with the white 2026 hearts when
- * that setting is on.
+ * Every official edition as a picker item, with the white 2026 hearts and
+ * the editions' own logos when those settings are on.
  */
-const buildEditions = (shouldUse2026WhiteHeartFlags: boolean): PickerItem[] =>
+export const buildEditions = (
+  shouldUse2026WhiteHeartFlags: boolean,
+  showEditionLogos: boolean,
+): PickerItem[] =>
   SERIES_OPTIONS.flatMap(([series, options]) =>
     options.map((option) => {
       const { year } = parseContestKey(option.value);
@@ -74,6 +80,7 @@ const buildEditions = (shouldUse2026WhiteHeartFlags: boolean): PickerItem[] =>
             getHostingLogoByCountryCode(code, true)) ||
           option.imageUrl,
         isHeart: true,
+        logo: showEditionLogos ? getPickerLogo(series, Number(year)) : null,
       };
     }),
   );
@@ -97,6 +104,9 @@ export const useContestField = () => {
   );
   const shouldUse2026WhiteHeartFlags = useGeneralStore(
     (state) => state.settings.shouldUse2026WhiteHeartFlags,
+  );
+  const showEditionLogos = useGeneralStore(
+    (state) => state.settings.showEditionLogos,
   );
   // The boolean only: the board updates `eventStages` on every vote, and the
   // header (kept mounted while the setup is closed) shouldn't follow along.
@@ -233,8 +243,8 @@ export const useContestField = () => {
   }, [confirm, contestType, handleYearChange, isGfOnly, t, year]);
 
   const editions = useMemo(
-    () => buildEditions(shouldUse2026WhiteHeartFlags),
-    [shouldUse2026WhiteHeartFlags],
+    () => buildEditions(shouldUse2026WhiteHeartFlags, showEditionLogos),
+    [shouldUse2026WhiteHeartFlags, showEditionLogos],
   );
 
   // The account's quick select, the loaded contest included (marked there),
@@ -273,8 +283,15 @@ export const useContestField = () => {
   const ownYear = contestYear.trim();
   const isOwnContest =
     !activeContest &&
-    ((!!ownYear && ownYear !== year) ||
-      (!!ownName && ownName !== CONTEST_TYPE_NAMES[contestType]));
+    !isEditionNameAndYear({ year, contestType, contestName, contestYear });
+
+  const hasEditionHost = isStillTheEdition({
+    year,
+    contestType,
+    contestName,
+    contestYear,
+    hostCode: hostingCountryCode || DEFAULT_HOSTING_COUNTRY_CODE,
+  });
 
   const contestValue = activeContest
     ? activeContest._id
@@ -288,7 +305,10 @@ export const useContestField = () => {
   // one, else the edition.
   const current = useMemo<PickerItem | undefined>(() => {
     if (!activeContest && !isOwnContest) {
-      return editions.find((item) => item.value === contestValue);
+      const edition = editions.find((item) => item.value === contestValue);
+
+      // Another host: its heart again, as on the scoreboard.
+      return edition && !hasEditionHost ? { ...edition, logo: null } : edition;
     }
 
     const { logo, isExisting } = getHostingCountryLogo(
@@ -312,6 +332,7 @@ export const useContestField = () => {
   }, [
     activeContest,
     isOwnContest,
+    hasEditionHost,
     ownName,
     ownYear,
     contestType,

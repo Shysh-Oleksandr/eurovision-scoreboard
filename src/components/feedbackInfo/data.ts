@@ -425,6 +425,11 @@ const WEBSITE_UPDATES: UpdateItem[] = [
         text: 'All contests since 2003 are there, with the Kids Jury from 2012 to 2015.',
       },
       {
+        title: 'Each edition’s own logo',
+        text: 'Eurovision and Junior contests now show their year’s logo in place of the host’s heart. You’ll see it on the scoreboard and when you pick a year. Prefer the hearts? Turn it off in Settings.',
+        setting: { category: 'contest', id: 'showEditionLogos' },
+      },
+      {
         title: 'DouzePoints on the scoreboard',
         text: 'Streaming or sharing your screen? A small DouzePoints logo is now in the scoreboard’s corner, painted as the show opens. On phones it’s in the minimal view.',
         setting: { category: 'look', id: 'showBrandMark' },
@@ -443,6 +448,14 @@ const WEBSITE_UPDATES: UpdateItem[] = [
       },
     ],
     also: [
+      {
+        text: 'Near the end of a final’s televote, see who can still win and how many points each one needs',
+        setting: { category: 'effects', id: 'showContenders' },
+      },
+      {
+        text: 'Show the results so far at any time in the jury vote, from the ⋯ menu or with the L key',
+        setting: { category: 'voting', id: 'resultsSoFar' },
+      },
       {
         text: 'When a country gives one song several points, the list of lower points adds them up',
       },

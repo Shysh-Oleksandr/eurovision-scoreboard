@@ -1,10 +1,13 @@
 import { holdSound, playSound, resumeSound, stopSound } from './player';
 
+import { getDouzeSpec } from '@/douze/registry';
 import { useFlagParadeStore } from '@/flagParade/store';
 import type { EventStage } from '@/models';
 import { useResultsStore } from '@/resultsSoFar/store';
+import { useGeneralStore } from '@/state/generalStore';
 import type { ScoreboardState } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 import { useVoteIntroStore } from '@/voteIntro/store';
 import { useVotePopupsStore } from '@/votePopups/store';
 
@@ -17,6 +20,9 @@ import { useVotePopupsStore } from '@/votePopups/store';
 /** The last card is leaving: the parade's track goes with it. */
 const PARADE_FADE_MS = 1200;
 const INTRO_FADE_MS = 500;
+/** The 12's sound rings on a little after its animation. */
+const DOUZE_TAIL_MS = 1000;
+const DOUZE_FADE_MS = 1500;
 /** Points that never clear don't keep the jury vote's end waiting. */
 const MAX_SETTLE_MS = 6000;
 
@@ -129,6 +135,49 @@ const watchJuryVote = () => {
   };
 };
 
+const hasDouzeAnimation = (state: ScoreboardState) =>
+  !!currentStage(state)?.countries.some(
+    (country) => country.showDouzePointsAnimation,
+  );
+
+/** How long the theme's animation runs; its flag can clear before that. */
+const getDouzeMs = () => {
+  const { douzePointsAnimationMode, douzeOptions } =
+    resolveThemeSpecificsForGeneralState(useGeneralStore.getState());
+
+  return getDouzeSpec(douzePointsAnimationMode, douzeOptions)?.durationMs ?? 0;
+};
+
+/** The 12 points animation is over: a longer sound fades. */
+const watchDouze = () => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let startedAt = 0;
+
+  const stop = useScoreboardStore.subscribe((state, before) => {
+    if (state.eventStages === before.eventStages) return;
+
+    const isAnimating = hasDouzeAnimation(state);
+
+    if (isAnimating === hasDouzeAnimation(before)) return;
+    clearTimeout(timer);
+    if (isAnimating) {
+      startedAt = Date.now();
+    } else {
+      const leftMs = Math.max(0, startedAt + getDouzeMs() - Date.now());
+
+      timer = setTimeout(
+        () => stopSound('douzePoints', DOUZE_FADE_MS),
+        leftMs + DOUZE_TAIL_MS,
+      );
+    }
+  });
+
+  return () => {
+    clearTimeout(timer);
+    stop();
+  };
+};
+
 /** Watches while a show is on screen. Returns the stop. */
 export const watchSoundMoments = () => {
   const stops = [
@@ -136,6 +185,7 @@ export const watchSoundMoments = () => {
     watchIntro(),
     watchNewLeader(),
     watchJuryVote(),
+    watchDouze(),
   ];
 
   return () => stops.forEach((stop) => stop());

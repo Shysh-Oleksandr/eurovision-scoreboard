@@ -311,6 +311,7 @@ Key points:
     - `baseThemeYear`, `hue`, `shadeValue`, `overrides`, `backgroundImageUrl`
     - `usePointsCountUpAnimation`, `boardAnimationMode`, `douzePointsAnimationMode`
   - Applied via `applyCustomTheme(previewTheme, true)` with `data-theme="custom-preview"`.
+  - `Modal` hands its `dataTheme` down as context (`src/theme/surfaceTheme.tsx`), so what opens from the editor wears the edited theme although it's portaled to `<body>`: `AnchoredMenu`, `OverflowMenu`, `CustomSelect`, tooltips, nested modals, confirmations and font reports. A new component with its own portal must put `useSurfaceTheme()` on its box as `data-theme`.
   - Fonts aren't part of it: the preview sets them on itself (`previewFontStyle`), the editor keeps the app's font.
 - The preview is a small board (`ThemeEditorPreview` → `ThemePreviewBoard`), given one memoized `ThemePreviewLook` (base year, throttled overrides, fonts, background and the current `ThemeSpecifics`):
   - Five rows in three views, as data in `previewBoardRows.ts` (tested): Jury (leader, points received, none, the voting country), Televote (finished, active, waiting), Unqualified. Phones get three rows, one of each kind; the jury's points replace the third while Visuals or the Jury points group is open.

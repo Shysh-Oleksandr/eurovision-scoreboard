@@ -128,6 +128,9 @@ const MomentRow: React.FC<MomentRowProps> = ({
             <Waveform
               peaks={state.sound.peaks}
               previewId={previewId}
+              source={slot.file ?? slot.url}
+              label={name}
+              onError={onPlayError}
               className="w-[64px] flex-none 2cols:w-[112px]"
             />
           )}

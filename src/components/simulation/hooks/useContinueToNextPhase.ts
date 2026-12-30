@@ -45,7 +45,7 @@ export const useContinueToNextPhase = () => {
 
   /**
    * Goes on to the next stage: straight onto the board, or through its
-   * stage setup when it's asked for (Order and voters) or can't be skipped
+   * stage setup when it's asked for (Continue's menu) or can't be skipped
    * (`needsStageSetup`, docs/first-visit.md §3).
    */
   const goOn = (openSetup: boolean) => {
@@ -89,7 +89,7 @@ export const useContinueToNextPhase = () => {
 
   return {
     handleContinue: () => goOn(false),
-    /** Order and voters: the next stage's setup, before it starts. */
+    /** The next stage's setup, before it starts. */
     openStageSetup: () => goOn(true),
     nextSetupStage,
     onSaveContinue,

@@ -1,6 +1,7 @@
 import { dropSoundCopy, keepSoundCopy, readSoundCopy } from './deviceCopies';
 import { getEffectsVolume, getMusicVolume, getThemeSound } from './source';
 
+import { getStepMs } from '@/boardScreens/pace';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { useGeneralStore } from '@/state/generalStore';
 import type { ThemeSoundEventId } from '@/theme/themeSoundEvents';
@@ -20,6 +21,12 @@ const MAX_EFFECTS = 2;
 /** Bigger files play from memory as a stream instead of being decoded whole. */
 const MAX_DECODED_BYTES = 700 * 1024;
 const FADE_MS = 400;
+/** A sound started again: soft enough not to click. */
+const RESTART_FADE_MS = 120;
+/** The show has moved on to its next moment. */
+const NEXT_MOMENT_FADE_MS = 600;
+/** Sounds that belong together (points and their 12) start this close. */
+const TOGETHER_MS = 500;
 const MUSIC_FADE_MS = 700;
 
 /**
@@ -42,6 +49,29 @@ const MUSIC_PAUSERS: readonly ThemeSoundEventId[] = [
 ];
 /** They last as long as their moment: short effects don't push them out. */
 const isLong = (moment: ThemeSoundEventId) => MUSIC_PAUSERS.includes(moment);
+/** From this length a sound is music itself: two tracks at once is noise. */
+const TRACK_SECONDS = 20;
+
+/** A presentation plays these every step, so each fades before the next. */
+const EVERY_STEP: readonly ThemeSoundEventId[] = [
+  'televotePointsReveal',
+  'qualifierPicked',
+];
+const STEP_FADE_MS = 500;
+const MIN_STEP_SOUND_MS = 300;
+
+/** When a sound starts fading by itself, or null: it may play out. */
+const getFadeAtMs = (moment: ThemeSoundEventId, delayMs: number) => {
+  const { isPresenting, presentationSpeedSeconds } =
+    useGeneralStore.getState().presentationSettings;
+
+  if (!isPresenting || !EVERY_STEP.includes(moment)) return null;
+
+  return Math.max(
+    MIN_STEP_SOUND_MS,
+    getStepMs(presentationSpeedSeconds) - delayMs - STEP_FADE_MS,
+  );
+};
 
 // ── The context ──────────────────────────────────────────────────────────
 
@@ -250,6 +280,7 @@ export const prepareSounds = (urls: string[]) => {
 
 interface Voice {
   moment: ThemeSoundEventId;
+  startedAt: number;
   stop: (fadeMs: number) => void;
   hold: () => void;
   resume: () => void;
@@ -279,6 +310,7 @@ const playBuffer = (
   moment: ThemeSoundEventId,
   buffer: AudioBuffer,
   onEnd: (voice: Voice) => void,
+  onTrack: () => void,
 ): Voice => {
   const gain = context.createGain();
   let source: AudioBufferSourceNode | null = null;
@@ -306,6 +338,7 @@ const playBuffer = (
   };
   const voice: Voice = {
     moment,
+    startedAt: Date.now(),
     stop: (fadeMs) => {
       rampTo(gain, 0, fadeMs);
       halt(context.currentTime + fadeMs / 1000);
@@ -322,6 +355,7 @@ const playBuffer = (
   };
 
   start();
+  if (buffer.duration >= TRACK_SECONDS) onTrack();
 
   return voice;
 };
@@ -332,6 +366,7 @@ const playElement = (
   url: string,
   isReadable: boolean,
   onEnd: (voice: Voice) => void,
+  onTrack: () => void,
 ): Voice => {
   const element = new Audio(url);
   const gain = out && isReadable ? out.context.createGain() : null;
@@ -346,6 +381,7 @@ const playElement = (
   const finish = () => {
     element.onended = null;
     element.onerror = null;
+    element.onloadedmetadata = null;
     element.pause();
     element.removeAttribute('src');
     element.load();
@@ -353,6 +389,7 @@ const playElement = (
   };
   const voice: Voice = {
     moment,
+    startedAt: Date.now(),
     stop: (fadeMs) => {
       onEnd(voice);
       if (gain) {
@@ -375,6 +412,9 @@ const playElement = (
 
   element.onended = end;
   element.onerror = end;
+  element.onloadedmetadata = () => {
+    if (element.duration >= TRACK_SECONDS) onTrack();
+  };
   element.play().catch(end);
 
   return voice;
@@ -382,11 +422,23 @@ const playElement = (
 
 const onVoiceEnd = (voice: Voice) => {
   voices.delete(voice);
+  // The big moments give the music back themselves, when they're over.
+  if (voice.moment !== restarting) endTrack(voice.moment);
+};
+
+/** The moment whose track starts again: the music stays aside meanwhile. */
+let restarting: ThemeSoundEventId | null = null;
+
+/** A track in an ordinary moment is over: music again. */
+const endTrack = (moment: ThemeSoundEventId) => {
+  if (!isLong(moment) && pausers.has(moment) && !getVoice(moment)) {
+    letMusicBack(moment);
+  }
 };
 
 const start = async (
   moment: ThemeSoundEventId,
-  url: string,
+  { url, delayMs }: { url: string; delayMs: number },
   isCancelled: () => boolean,
 ) => {
   const entry = getEntry(url);
@@ -402,29 +454,46 @@ const start = async (
 
   const { loaded } = entry;
 
-  // Not there in time: skipped, never late over the next one.
-  if (!loaded || isCancelled()) return;
+  if (isCancelled()) return;
 
   const out = getOutput();
+  const canPlay = !!loaded && (!out || (await isRunning(out.context)));
 
-  if (out && !(await isRunning(out.context))) return;
   if (isCancelled()) return;
+  // Not there in time: skipped, never late over the next one.
+  if (!canPlay) {
+    endTrack(moment);
+
+    return;
+  }
 
   pending.delete(moment);
 
+  const onTrack = () => {
+    if (!isLong(moment)) pauseMusicFor(moment);
+  };
   const voice =
     loaded.kind === 'buffer' && out
-      ? playBuffer(out, moment, loaded.buffer, onVoiceEnd)
+      ? playBuffer(out, moment, loaded.buffer, onVoiceEnd, onTrack)
       : playElement(
           out,
           moment,
           loaded.kind === 'file' ? loaded.objectUrl : url,
           loaded.kind === 'file',
           onVoiceEnd,
+          onTrack,
         );
 
   voices.add(voice);
   if (isLong(moment)) pauseMusicFor(moment);
+
+  const fadeAt = getFadeAtMs(moment, delayMs);
+
+  if (fadeAt !== null) {
+    setTimeout(() => {
+      if (voices.has(voice)) voice.stop(STEP_FADE_MS);
+    }, fadeAt);
+  }
 
   const short = [...voices].filter((v) => !isLong(v.moment));
 
@@ -449,16 +518,41 @@ export const stopSound = (moment: ThemeSoundEventId, fadeMs = FADE_MS) => {
   if (moment !== 'winner' && pausers.has(moment)) letMusicBack(moment);
 };
 
-/** Plays a moment's sound from its start, if the theme has one. */
+/** The show moves on: what sounded before fades, whatever its length. */
+const endEarlierSounds = (moment: ThemeSoundEventId) => {
+  const time = Date.now();
+
+  [...voices].forEach((voice) => {
+    if (
+      voice.moment !== moment &&
+      !isLong(voice.moment) &&
+      time - voice.startedAt >= TOGETHER_MS
+    ) {
+      voice.stop(NEXT_MOMENT_FADE_MS);
+    }
+  });
+};
+
+/**
+ * Plays a moment's sound from its start, if the theme has one. Also without
+ * one, the moment before it is over.
+ */
 export const playSound = (moment: ThemeSoundEventId) => {
   const sound = getThemeSound(moment);
 
-  cutSound(moment, 0);
-  if (!sound || getEffectsVolume() <= 0) return;
+  endEarlierSounds(moment);
+  restarting = moment;
+  cutSound(moment, RESTART_FADE_MS);
+  restarting = null;
+  if (!sound || getEffectsVolume() <= 0) {
+    endTrack(moment);
+
+    return;
+  }
 
   let isCancelled = false;
   const timer = setTimeout(
-    () => void start(moment, sound.url, () => isCancelled),
+    () => void start(moment, sound, () => isCancelled),
     sound.delayMs,
   );
 

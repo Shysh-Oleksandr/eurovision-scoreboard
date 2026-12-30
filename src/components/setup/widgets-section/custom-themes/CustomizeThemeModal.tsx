@@ -153,6 +153,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     confirmKey: 'close-customize-theme',
     title: t('widgets.themes.confirmCloseCustomizeThemeTitle'),
     description: t('widgets.themes.confirmCloseCustomizeThemeDescription'),
+    dataTheme: 'custom-preview',
   });
 
   const themeYear = useGeneralStore((state) => state.themeYear);
@@ -1422,7 +1423,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                       withIndicator={false}
                       selectClassName="!shadow-none"
                       labelClassName="!text-base mb-1"
-                      dataTheme="custom-preview"
                     />
                   </div>
                 )}
@@ -1462,7 +1462,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     id="baseTheme-select-box"
                     label={t('widgets.themes.baseTheme')}
                     className="sm:w-[130px] w-[110px]"
-                    dataTheme="custom-preview"
                   />
 
                   <p className="text-white/50 text-xs basis-full mt-0.5">
@@ -1641,7 +1640,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     }
                     id="board-animation-mode-select"
                     label={t('widgets.themes.visualDetails.boardAnimation')}
-                    dataTheme="custom-preview"
                     withIndicator={false}
                   />
                   <CustomSelect
@@ -1662,7 +1660,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     label={t(
                       'widgets.themes.visualDetails.douzePointsAnimation',
                     )}
-                    dataTheme="custom-preview"
                     withIndicator={false}
                   />
                   <CustomSelect
@@ -1697,7 +1694,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     label={t(
                       'widgets.themes.visualDetails.pointsContainerShapes.title',
                     )}
-                    dataTheme="custom-preview"
                     withIndicator={false}
                   />
                   <CustomSelect
@@ -1744,7 +1740,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     onChange={(value) => setFlagShape(value as FlagShape)}
                     id="flag-shape-select"
                     label={t('widgets.themes.visualDetails.flagShapes.title')}
-                    dataTheme="custom-preview"
                     withIndicator={false}
                   />
                   {/* Over the flag needs a flag and square rows. */}
@@ -1768,7 +1763,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                       label={t(
                         'widgets.themes.visualDetails.lastPointsPositions.title',
                       )}
-                      dataTheme="custom-preview"
                       withIndicator={false}
                     />
                   )}
@@ -1788,7 +1782,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     id="vote-intro-look-select"
                     label={t('simulation.voteIntro.title')}
                     className="min-w-0 flex-1"
-                    dataTheme="custom-preview"
                     withIndicator={false}
                   />
                   <PreviewButton

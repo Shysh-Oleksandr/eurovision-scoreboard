@@ -5,6 +5,7 @@ import {
   Expand,
   FastForward,
   Flag,
+  ListOrdered,
   LogOut,
   Maximize2,
   MoreHorizontal,
@@ -45,11 +46,13 @@ import {
   type LogoLimits,
   showsContestName,
 } from '@/contestLogo/model';
-import { useContestLogo } from '@/contestLogo/useContestLogo';
+import { useScoreboardLogo } from '@/editionLogos/useEditionLogo';
 import { canPlayByHand } from '@/flagParade/rules';
 import { playFlagParade, useFlagParadeStore } from '@/flagParade/store';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { toggleResultsByHand, useAskableResults } from '@/resultsSoFar/byHand';
+import { useResultsStore } from '@/resultsSoFar/store';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import type { ShortcutId } from '@/shortcuts/actions';
 import { ShortcutHintText, useShortcutHintFormatter } from '@/shortcuts/hints';
@@ -67,20 +70,23 @@ interface SimHeaderProps {
   onShare: () => void;
 }
 
-/** The host's heart, or the contest's own logo in its place (docs/contest-logo.md). */
+/**
+ * The contest's own logo (docs/contest-logo.md), its edition's
+ * (docs/edition-logos.md), or the host's heart.
+ */
 export const HostingLogo = ({
   size,
   limits,
   alt,
 }: {
   size: number;
-  /** The largest box for the contest's own logo. */
+  /** The largest box for a logo. */
   limits: LogoLimits;
   /** For the logo; empty when the contest's name is said beside it. */
   alt?: string;
 }) => {
   const t = useTranslations('simulation.header');
-  const contestLogo = useContestLogo();
+  const contestLogo = useScoreboardLogo();
   const showHostingCountryLogo = useGeneralStore(
     (state) => state.settings.showHostingCountryLogo,
   );
@@ -92,7 +98,7 @@ export const HostingLogo = ({
   // `getHostingCountry` reads other stores; subscribing keeps the logo fresh.
   useGeneralStore((state) => state.settings.hostingCountryCode);
 
-  // One someone added shows with the heart switched off too.
+  // A contest's own shows with the heart switched off too.
   if (contestLogo)
     return <ContestLogo logo={contestLogo} limits={limits} alt={alt} />;
   if (!showHostingCountryLogo) return null;
@@ -317,12 +323,18 @@ export const SimHeaderTitle = React.memo(
     const contestYear = useGeneralStore((state) => state.settings.contestYear);
     const contestName = useGeneralStore((state) => state.settings.contestName);
     const realShowLabel = useRealShowLabel(contestYear);
-    const contestLogo = useContestLogo();
+    const contestLogo = useScoreboardLogo();
     // Phones: the winner popup puts the brand mark in the title's place.
     const isCovered = useBrandMarkStore((state) => state.popup === 'corner');
     const showsName =
       !contestLogo ||
+      contestLogo.isEdition ||
       showsContestName(contestLogo.display, { phone: !isDesktop });
+    const phoneLimits = !contestLogo?.isEdition
+      ? LOGO_LIMITS.headerPhone
+      : realShowLabel
+      ? LOGO_LIMITS.editionReplayPhone
+      : LOGO_LIMITS.editionPhone;
     const contestLabel = [
       `${contestName || 'Eurovision'} ${contestYear || ''}`.trim(),
       realShowLabel,
@@ -346,7 +358,7 @@ export const SimHeaderTitle = React.memo(
               ? LOGO_LIMITS.headerLandscape
               : isDesktop
               ? LOGO_LIMITS.header
-              : LOGO_LIMITS.headerPhone
+              : phoneLimits
           }
         />
         {/* Soft shadow keeps the white title legible over bright backgrounds. */}
@@ -437,6 +449,12 @@ export const SimHeaderActions = React.memo(
       canPlayByHand(state.getCurrentStage(), state),
     );
     const canPlayParade = hasBoardScreen && isFresh && !isParadeUp;
+    // The first places on their own screen (docs/results-so-far.md §3): once
+    // the jury vote has points, and who can still win (docs/contenders.md)
+    // near the end of a final's televote. Not while they're up.
+    const areResultsUp = useResultsStore((state) => state.open !== null);
+    const askable = useAskableResults();
+    const canShowResults = askable !== null && !areResultsUp;
     const setMinimalView = useSimViewStore((state) => state.setMinimalView);
     const fullscreen = useFullscreenToggle();
     // The keys show at the end of the menu rows (website, mouse only).
@@ -480,6 +498,20 @@ export const SimHeaderActions = React.memo(
               label: t('flagParade.play'),
               icon: <Flag className={iconClass} />,
               onClick: playFlagParade,
+            },
+          ]
+        : []),
+      ...(canShowResults
+        ? [
+            {
+              label: t(
+                askable === 'contenders'
+                  ? 'contenders.show'
+                  : 'resultsSoFar.show',
+              ),
+              icon: <ListOrdered className={iconClass} />,
+              onClick: toggleResultsByHand,
+              trailing: hint('resultsSoFar'),
             },
           ]
         : []),

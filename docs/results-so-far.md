@@ -3,6 +3,7 @@
 Broadcasts pause the jury vote now and then to show who leads, and show the
 whole table before the televote. "Results so far" does both on a screen of its
 own, in the board's place. It's on by default since 2026-12-28, on every theme.
+Fans can also ask for it at any time of the jury vote (§3, since 2026-12-30).
 
 Code: `src/resultsSoFar/` (when, how long, the size, the sequence) and
 `src/components/simulation/columnLayout/ResultsScreen.tsx` (the screen). What
@@ -11,6 +12,9 @@ it shares with the list of lower points (docs/lower-points-list.md) is in
 screen (docs/qualifiers-screen.md) too. Spec, grilling log and
 the broadcast pictures: `.scratch/broadcast-moments/`; mock:
 `.impeccable/mocks/recap.html`.
+
+The same screen and store show who can still win near the end of a final's
+televote (`kind: 'contenders'`, docs/contenders.md).
 
 Never call it a recap in the interface: that's the year recap, and the song
 clips at Eurovision.
@@ -28,7 +32,8 @@ clips at Eurovision.
 So 10 and 20 of 35, as on air in 2026. Only for points the app gave: a
 presentation or Random's whole vote. Those go through `giveWithResults`, which
 compares the voter before and after. A tapped 12, Random's next value and All
-juries don't, so they never bring it up.
+juries don't, so they never bring it up. Whoever gives points that way asks for
+it ("Asked for" in §3).
 
 **The stop**, after the last jury, comes however the points were given. It
 isn't in any action: `watchForTheStop` sees the stage's `isJuryVoting` go off
@@ -47,7 +52,8 @@ with a televote to come and the same voters (a loaded contest brings its own).
 `settings.resultsSoFar`, "Results so far", in Settings → Voting and in the
 presentation options: `off`, `stop` (only after all juries), `top3`, `top5`
 (default), `top10`, `all`. Everything but `off` has the stop, which always
-shows everyone. It syncs; a value this version doesn't know means the default
+shows everyone. Asked for, `off` and `stop` show the top 5 (`getSizeByHand`),
+so `off` means only when asked. It syncs; a value this version doesn't know means the default
 (`resolveResultsSoFar`).
 
 The dropdown's list is portaled to the body, so `Popover` leaves presses on
@@ -83,6 +89,22 @@ vote needs nothing.
 Undo only takes it away. The next vote started before it came up drops it, the
 next voter's list of lower points too: `takeBoard` lets one screen at a time
 have the board.
+
+**Asked for** (`byHand.ts`): "Show results so far" in the ⋯ menu, or L. The
+minimal view has no menu, so there it's only the key.
+
+- Offered from the jury vote's first points on (`canShowByHand`), with a board
+  to stand in for. Not at the stop. In the televote the same button and
+  key show who can still win (docs/contenders.md §2).
+- It comes at once when the board is at rest, else once the last points are
+  done. In the middle of a vote those stay on the board, so only a running
+  animation counts, and the title is just "Results so far" (`voted: null`).
+- While the app is giving a vote in one go (the intro or the list is up, or the
+  12 comes next) it comes after that vote (`isGivingVote`). After the last jury
+  the stop takes over.
+- It stays until L, a tap, Space, Random, Undo or the next points. In a
+  presentation it closes by itself and the show goes on. The next points given
+  before it's up drop it, like any other.
 
 **At the stop:**
 
@@ -144,5 +166,5 @@ plays.
 
 `moments.test.ts`, `fit.test.ts` (sizes, pace, entrances) and `store.test.ts`
 (the sequence on the real store with fake timers: each way to end the jury
-vote, undo, leaving, presentations). To look at it: replay the real 2026 final.
+vote, undo, leaving, presentations, asked for). To look at it: replay the real 2026 final.
 Bulgaria leads with 64 after 10, 121 after 20 and 204 after all 35.

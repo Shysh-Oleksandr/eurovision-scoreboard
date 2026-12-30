@@ -369,9 +369,14 @@ const EventSetupModal = () => {
     return startEventFromSetup();
   };
 
+  /** The stage the show starts with. */
+  const firstStage = [...eventStagesWithCountries]
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .find((s) => s.countries.length > 0);
+
   /**
    * The first stage goes straight onto the board, or through its stage
-   * setup when it's asked for (Order and voters) or can't be skipped
+   * setup when it's asked for (Start's menu) or can't be skipped
    * (docs/first-visit.md §3).
    */
   const proceed = (openSetup: boolean) => {
@@ -391,13 +396,9 @@ const EventSetupModal = () => {
 
     setTelevotePointsSystem(resolvedTelevotePointsSystem);
 
-    const sortedStages = [...eventStagesWithCountries].sort(
-      (a, b) => (a.order ?? 0) - (b.order ?? 0),
-    );
-    const firstStage = sortedStages.find((s) => s.countries.length > 0) || null;
-    const firstStageCountries: BaseCountry[] = firstStage?.countries || [];
-
     if (!firstStage) return;
+
+    const firstStageCountries: BaseCountry[] = firstStage.countries;
 
     const stageToStart = {
       ...firstStage,
@@ -660,7 +661,8 @@ const EventSetupModal = () => {
             }
             onClose={onClose}
             onStart={() => handleStartEvent()}
-            onOrderAndVoters={() => handleStartEvent(true)}
+            firstStageName={firstStage?.name}
+            onSetUpFirstStage={() => handleStartEvent(true)}
             waitingCount={toBeDrawnCountries.length}
             onOpenDraw={() => useDrawUiStore.getState().setWindowOpen(true)}
             onNextYear={
@@ -724,26 +726,28 @@ const EventSetupModal = () => {
           {/* The open season: its header line and row of contests */}
           <SeasonSection />
 
-          {calm ? (
-            <CalmLineup stages={eventStagesWithCountries} />
-          ) : (
-            <LineupProvider
-              model={lineupModel}
-              isSignedIn={!!user}
-              assignMany={handleBulkCountryAssignmentByCodes}
-              onEditCustomEntry={handleOpenEditModal}
-              onEditEntryOverride={setEntryOverrideCode}
-              onEditStage={handleOpenEditEventStageModal}
-              onCreateCustomEntry={handleOpenCreateModal}
-            >
-              <LineupDndBoundary>
-                <StageList isGfOnly={isGfOnly} />
-                <CountryPool isSignedIn={!!user} />
-                <SelectionTray />
-              </LineupDndBoundary>
-              <LineupMenus isSignedIn={!!user} />
-            </LineupProvider>
-          )}
+          <LineupProvider
+            model={lineupModel}
+            isSignedIn={!!user}
+            assignMany={handleBulkCountryAssignmentByCodes}
+            onEditCustomEntry={handleOpenEditModal}
+            onEditEntryOverride={setEntryOverrideCode}
+            onEditStage={handleOpenEditEventStageModal}
+            onCreateCustomEntry={handleOpenCreateModal}
+          >
+            {calm ? (
+              <CalmLineup isGfOnly={isGfOnly} />
+            ) : (
+              <>
+                <LineupDndBoundary>
+                  <StageList isGfOnly={isGfOnly} />
+                  <CountryPool isSignedIn={!!user} />
+                  <SelectionTray />
+                </LineupDndBoundary>
+                <LineupMenus isSignedIn={!!user} />
+              </>
+            )}
+          </LineupProvider>
         </div>
       </Modal>
 

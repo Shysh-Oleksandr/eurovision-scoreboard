@@ -150,6 +150,8 @@ const CandidateRow: React.FC<CandidateRowProps> = ({
         <Waveform
           peaks={peaks}
           previewId={id}
+          source={candidate.url}
+          label={name}
           bars={60}
           className={WAVE_CLASS}
         />

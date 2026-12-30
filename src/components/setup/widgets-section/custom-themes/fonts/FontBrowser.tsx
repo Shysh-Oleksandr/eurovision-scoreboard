@@ -49,6 +49,7 @@ import { useGeneralStore } from '@/state/generalStore';
 import { openReportDialog } from '@/state/reportDialogStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { FONT_ALIAS_ALLOWLIST } from '@/theme/fontAliases';
+import { useSurfaceTheme } from '@/theme/surfaceTheme';
 import type { Font } from '@/types/font';
 
 type FontPlace = 'yours' | 'builtin' | 'community';
@@ -115,6 +116,7 @@ const FontBrowser: React.FC<FontBrowserProps> = ({
     (s) => s.setSelectedProfileUser,
   );
   const offline = useIsOffline();
+  const dataTheme = useSurfaceTheme();
   const labelId = useId();
   const listId = useId();
   const listRef = useRef<HTMLDivElement>(null);
@@ -471,6 +473,7 @@ const FontBrowser: React.FC<FontBrowserProps> = ({
             id: font._id,
             name: font.name,
             creator,
+            dataTheme,
           }),
       });
     }

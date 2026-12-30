@@ -1,5 +1,5 @@
 'use client';
-import { ArrowRightIcon, ChartBar } from 'lucide-react';
+import { ArrowRightIcon, ChartBar, SlidersHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -148,9 +148,12 @@ export const PhaseActions = ({ onBackToScoreboard }: PhaseActionsProps) => {
           </Select>
         )}
         {isVotingOver && !isLastStage && !isRealShow && (
-          <Button variant="tertiary" onClick={openStageSetup}>
-            {tFirst('orderAndVoters')}
-          </Button>
+          <Button
+            variant="tertiary"
+            title={tFirst('setUpFirst', { stage: nextPhase ?? '' })}
+            Icon={<SlidersHorizontal className="w-5 h-5" />}
+            onClick={openStageSetup}
+          />
         )}
         {isVotingOver && !isLastStage && (
           <Button

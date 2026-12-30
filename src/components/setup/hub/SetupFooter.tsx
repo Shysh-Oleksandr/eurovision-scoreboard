@@ -1,20 +1,25 @@
 'use client';
-import { CalendarPlus, Dices, ListOrdered } from 'lucide-react';
+import { CalendarPlus, Dices } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useRef } from 'react';
 
+import { useStageSetupItems } from '../hooks/useStageSetupItems';
+
 import { PlayIcon } from '@/assets/icons/PlayIcon';
 import Button from '@/components/common/Button';
+import SplitButton from '@/components/common/SplitButton';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 /**
- * "Order and voters" on one line, on two, then as its icon (a phone with
- * Continue and Next year beside it). Start keeps its label.
+ * A narrow phone with long words ("Continuer" beside "Commencer"): less
+ * padding, then no icon on Start, then smaller labels.
  */
 const FOOTER_STEPS = [
-  { voters: 'line' },
-  { voters: 'wrap' },
-  { voters: 'icon' },
+  { foot: 'full' },
+  { foot: 'snug' },
+  { foot: 'bare' },
+  { foot: 'small' },
 ] as const;
 
 type SetupFooterProps = {
@@ -22,8 +27,9 @@ type SetupFooterProps = {
   closeLabel: string;
   onClose: () => void;
   onStart: () => void;
-  /** Opens the first stage's setup before it starts. */
-  onOrderAndVoters: () => void;
+  /** The stage Start begins with, and its setup before it starts. */
+  firstStageName?: string;
+  onSetUpFirstStage: () => void;
   /** Countries waiting in the allocation draw: the CTA becomes "Go to the draw". */
   waitingCount?: number;
   onOpenDraw?: () => void;
@@ -31,13 +37,17 @@ type SetupFooterProps = {
   onNextYear?: () => void;
 };
 
-/** Footer outside the scroll area: ghost Close (when a show is running) + accent Start CTA. */
+/**
+ * Footer outside the scroll area: ghost Close (when a show is running) and
+ * Start, whose arrow holds the other ways to start (docs/first-visit.md §3).
+ */
 const SetupFooter = ({
   canClose,
   closeLabel,
   onClose,
   onStart,
-  onOrderAndVoters,
+  firstStageName,
+  onSetUpFirstStage,
   waitingCount = 0,
   onOpenDraw,
   onNextYear,
@@ -46,9 +56,29 @@ const SetupFooter = ({
   const ref = useRef<HTMLDivElement>(null);
   const step = useFitStep(ref, FOOTER_STEPS);
   const toDraw = waitingCount > 0 && !!onOpenDraw;
+  const isWide = useMediaQuery('(min-width: 576px)');
+  const setUpItems = useStageSetupItems(firstStageName, onSetUpFirstStage);
   // A larger label: Start is the one loud thing here.
-  const ctaClassName =
-    'flex-1 justify-center gap-2.5 !uppercase !font-extrabold !text-base 2cols:!text-[17px]';
+  const split = {
+    size: 'xl' as const,
+    className: 'flex-1',
+    buttonClassName:
+      'dp-setup-foot-main gap-2.5 !uppercase !font-extrabold !text-base 2cols:!text-[17px]',
+    items: [
+      ...(toDraw ? [] : setUpItems),
+      ...(onNextYear && !isWide
+        ? [
+            {
+              label: t('nextYear.button'),
+              description: t('firstVisit.nextYearHint'),
+              icon: <CalendarPlus className="size-[18px]" />,
+              onClick: onNextYear,
+            },
+          ]
+        : []),
+    ],
+    menuLabel: t('firstVisit.startOptions'),
+  };
 
   return (
     <div className="dp-surface-footer px-3.5 pt-[10px] 2cols:px-5 pb-[calc(10px+var(--modal-safe-bottom,0px))] z-30">
@@ -61,52 +91,31 @@ const SetupFooter = ({
           <Button
             variant="ghost"
             size="xl"
-            className="px-[22px] text-[13.5px]"
+            className="dp-setup-foot-close flex-none px-[22px] text-[13.5px]"
             onClick={onClose}
           >
             {closeLabel}
           </Button>
         )}
         {/* Next year placement 4 of 4 (docs/event-setup-hub-and-design-tokens.md
-          §8). Phones keep its icon only: Start keeps its label. */}
-        {onNextYear && (
+          §8). On phones it's in Start's menu: two buttons fit, three don't. */}
+        {onNextYear && isWide && (
           <Button
             variant="surface"
             size="xl"
             className="flex-none justify-center px-4 text-[13.5px]"
-            title={t('nextYear.button')}
-            aria-label={t('nextYear.button')}
             onClick={onNextYear}
             Icon={<CalendarPlus className="size-5" />}
           >
-            <span className="hidden 2cols:inline">{t('nextYear.button')}</span>
-          </Button>
-        )}
-        {!toDraw && (
-          <Button
-            variant="surface"
-            size="xl"
-            className="dp-order-voters"
-            title={t('firstVisit.orderAndVoters')}
-            onClick={onOrderAndVoters}
-          >
-            <ListOrdered
-              className="dp-order-voters-icon size-5"
-              aria-hidden="true"
-            />
-            <span className="dp-order-voters-label">
-              {t('firstVisit.orderAndVoters')}
-            </span>
+            {t('nextYear.button')}
           </Button>
         )}
         {toDraw ? (
-          <Button
-            variant="cta"
+          <SplitButton
+            {...split}
             snowCap="setup-draw"
-            size="xl"
-            className={ctaClassName}
             onClick={onOpenDraw}
-            Icon={<Dices className="size-5" />}
+            Icon={<Dices className="dp-setup-foot-icon size-5 flex-none" />}
           >
             <span className="flex items-center gap-2.5 min-w-0">
               <span className="truncate">
@@ -118,18 +127,18 @@ const SetupFooter = ({
                 })}
               </span>
             </span>
-          </Button>
+          </SplitButton>
         ) : (
-          <Button
-            variant="cta"
+          <SplitButton
+            {...split}
             snowCap="setup-start"
-            size="xl"
-            className={ctaClassName}
             onClick={onStart}
-            Icon={<PlayIcon className="size-[19px]" />}
+            Icon={
+              <PlayIcon className="dp-setup-foot-icon size-[19px] flex-none" />
+            }
           >
-            {t('common.start')}
-          </Button>
+            <span className="whitespace-nowrap">{t('common.start')}</span>
+          </SplitButton>
         )}
       </div>
     </div>

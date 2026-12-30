@@ -94,6 +94,8 @@ const LibraryRow: React.FC<LibraryRowProps> = ({
       <Waveform
         peaks={sound.peaks}
         previewId={previewId}
+        source={sound.url}
+        label={name}
         bars={36}
         className="hidden w-[112px] flex-none 2cols:block lg:w-[220px]"
       />

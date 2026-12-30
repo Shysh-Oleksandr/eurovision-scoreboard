@@ -22,6 +22,8 @@ interface TileGridProps {
   extra?: React.ReactNode;
   /** Stage lists: a change replays the tiles' entrance (see `useTileEntrance`). */
   replayKey?: number;
+  /** Tiles to look at only (the calmer setup). */
+  readOnly?: boolean;
 }
 
 /** Auto-fill grid of country tiles for one list, filtered by the shared search. */
@@ -35,6 +37,7 @@ const TileGrid: React.FC<TileGridProps> = ({
   pinnedFor,
   extra,
   replayKey = 0,
+  readOnly = false,
 }) => {
   const t = useTranslations('setup.eventSetupModal');
   const { byCode } = useLineupModelContext();
@@ -88,6 +91,7 @@ const TileGrid: React.FC<TileGridProps> = ({
               eager={eager}
               pinned={pinnedFor ? pinnedFor(code) : null}
               boardRow={isStage ? boardRowLook : null}
+              readOnly={readOnly}
             />
           );
         })

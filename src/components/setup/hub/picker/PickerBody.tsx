@@ -24,6 +24,7 @@ import SegmentedTabs from '@/components/common/SegmentedTabs';
 import { QueryNotice } from '@/components/offline/OfflineNotice';
 import { CONTEST_TYPE_TAB_NAMES } from '@/data/contestTypes';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 export type PickerForm = 'panel' | 'sheet';
 
@@ -171,6 +172,7 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
     ref,
   ) => {
     const t = useTranslations();
+    const isNarrow = useMediaQuery('(max-width: 367px)');
     const idPrefix = useId();
     const latestId = `${idPrefix}latest`;
     const mainRef = useRef<HTMLDivElement>(null);
@@ -325,7 +327,7 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
           }`}
           style={{ height: tileHeight }}
         >
-          <PickerMark item={item} size="tile" />
+          <PickerMark item={item} size={isNarrow ? 'tileNarrow' : 'tile'} />
           {item.year}
         </button>
       );

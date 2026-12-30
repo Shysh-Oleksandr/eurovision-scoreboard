@@ -94,6 +94,7 @@ Example: JESC 2027 (single show).
 4. **Hosting logo** in `src/theme/hosting.ts`: add `'2027': { code: '<host ISO>', logo: '/hostingCountryLogos/<file>' }` to the right map.
    - Look for an existing logo first: `ls public/hostingCountryLogos | grep -i <country>`. Files are named either `<Country><Year>.svg` (official ESC logos) or `Euro<Spanish country name>.svg` (generic hearts, for example `EuroTailandia.svg` or `EuroMalta.svg`).
    - Without a logo, the option shows the logo of the map's fallback year. Prefer adding an SVG.
+   - The edition's own logo, once it's published: [edition-logos.md](edition-logos.md) §3. Until then the scoreboard and the picker show the heart.
    - Check that `code` is the **host country**, not a copy of the previous row. JESC 2026 once had `FR` with the Malta logo.
 5. **ESC only, when the year is new to the whole app** (for example the first ESC 2027 entry):
    - Add `'2027'` to `years` in `src/config/index.ts`. `hostingLogosByYear` is a `Record<Year, …>`, so the type check then requires its entry.

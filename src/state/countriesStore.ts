@@ -526,6 +526,11 @@ export const useCountriesStore = create<CountriesState>()(
 
             const currentStage = getCurrentStage();
 
+            // Nobody's turn once the stage is over. The index can still point
+            // at an entry: a stage without a televote ends on its number of
+            // voters, and Eurovision 1956 has 7 voters for 14 entries.
+            if (currentStage?.isOver) return undefined;
+
             return currentStage?.isJuryVoting
               ? getStageVotingCountries()[votingCountryIndex]
               : currentStage?.countries[votingCountryIndex];

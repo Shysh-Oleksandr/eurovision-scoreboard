@@ -7,6 +7,8 @@ type UseConfirmModalCloseOptions = {
   confirmKey: string;
   title: string;
   description?: string;
+  /** The closing modal's own `dataTheme`: this hook runs outside of it. */
+  dataTheme?: string;
 };
 
 export function useConfirmModalClose({
@@ -14,6 +16,7 @@ export function useConfirmModalClose({
   confirmKey,
   title,
   description,
+  dataTheme,
 }: UseConfirmModalCloseOptions) {
   const { confirm } = useConfirmation();
 
@@ -24,8 +27,9 @@ export function useConfirmModalClose({
       title,
       description,
       onConfirm: onClose,
+      dataTheme,
     });
-  }, [confirm, confirmKey, title, description, onClose]);
+  }, [confirm, confirmKey, title, description, onClose, dataTheme]);
 
   return { onClickOutside };
 }

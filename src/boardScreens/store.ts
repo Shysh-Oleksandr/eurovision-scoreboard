@@ -52,6 +52,8 @@ const readVote = () => {
     stage?.isOver,
     state.votingCountryIndex,
     state.votingPointsIndex,
+    // The televote revealed from the lowest points up can stay on one index.
+    state.televotingProgress,
     state.viewedStageId,
     state.restartCounter,
     state.startCounter,

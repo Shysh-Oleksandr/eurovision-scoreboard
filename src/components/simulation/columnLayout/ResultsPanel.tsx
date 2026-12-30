@@ -21,6 +21,7 @@ import dynamic from 'next/dynamic';
 
 import { useEventLabel } from '../hooks/useEventLabel';
 
+import ContinueButton from './ContinueButton';
 import { usePhaseResults } from './usePhaseResults';
 import { WindowFrame } from './VoterWindow';
 import { WINDOW_CLASS } from './VotingColumn';
@@ -34,6 +35,7 @@ import {
 } from '@/components/nextYear/useCanStartNextYear';
 import { useMakeItASeason } from '@/components/seasons/useMakeItASeason';
 import { useNationalFinalEnd } from '@/components/seasons/useNationalFinalEnd';
+import { useStageSetupItems } from '@/components/setup/hooks/useStageSetupItems';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { openHistory } from '@/history/navigation';
 import { historyPath } from '@/history/route';
@@ -151,8 +153,6 @@ const ResultsPanel = ({
   const tHistory = useTranslations('history');
   const winnerSong = useEntrySong(results.winner?.code);
   const tQuick = useTranslations('quickResult');
-  const tFirst = useTranslations('firstVisit');
-  const tCommon = useTranslations('common');
   const canWatchQuickResult = useCanWatchQuickResult();
   const tSeasonMake = useTranslations('seasons.make');
   const season = useMakeItASeason();
@@ -176,6 +176,7 @@ const ResultsPanel = ({
     handleContinue,
     openStageSetup,
   } = results;
+  const stageSetupItems = useStageSetupItems(nextPhase, openStageSetup);
 
   // The qualifiers and the board, one button for both ways
   // (docs/qualifiers-screen.md §3).
@@ -233,44 +234,16 @@ const ResultsPanel = ({
     />
   );
 
-  // Continue goes straight to the next stage; this opens its stage setup
-  // first (docs/first-visit.md §3). On phones the two share a row, so
-  // Continue leaves the stage's name out there.
-  const sharesRow = variant === 'sheet' && !!openStageSetup;
-  const stageSetupButton = canContinue && openStageSetup && (
-    <Button
-      variant="surface"
-      size={variant === 'stripe' ? 'md' : sharesRow ? 'xl' : 'lg'}
-      className={
-        sharesRow
-          ? 'dp-order-voters'
-          : variant === 'stripe'
-          ? ''
-          : 'w-full justify-center'
-      }
-      onClick={openStageSetup}
-    >
-      {tFirst('orderAndVoters')}
-    </Button>
-  );
+  // Continue goes straight to the next stage; its arrow opens that stage's
+  // setup first (docs/first-visit.md §3).
   const continueButton = canContinue && (
-    <Button
-      variant="cta"
-      size={variant === 'stripe' ? 'md' : 'xl'}
-      snowCap={variant === 'stripe' ? undefined : 'continue'}
-      className={`flex items-center justify-center gap-2 ${
-        sharesRow ? 'min-w-0 flex-1' : 'w-full'
-      }`}
-      onClick={handleContinue}
-      shortcut={onBackToScoreboard ? undefined : 'continue'}
-    >
-      <span className="flex items-center gap-2">
-        {sharesRow
-          ? tCommon('continue')
-          : t('phaseActions.continueTo', { nextPhase: nextPhase ?? '' })}
-        <ArrowRight className="size-[18px]" />
-      </span>
-    </Button>
+    <ContinueButton
+      variant={variant}
+      nextPhase={nextPhase ?? ''}
+      onContinue={handleContinue}
+      items={stageSetupItems}
+      hasShortcut={!onBackToScoreboard}
+    />
   );
 
   const viewScoreboardButton = onBackToScoreboard && (
@@ -591,7 +564,6 @@ const ResultsPanel = ({
             <div className="mt-auto flex flex-col gap-2 pt-1">
               {!continueButton && whatIfButton}
               {!continueButton && makeSeasonButton}
-              {stageSetupButton}
               {continueButton || nextYearButton || seasonButtons}
             </div>
           )}
@@ -667,8 +639,7 @@ const ResultsPanel = ({
         {statsButton}
         {shareButton}
         {qualifiersButton}
-        {stageSetupButton}
-        {continueButton && <div className="shrink-0">{continueButton}</div>}
+        {continueButton}
         {whatIfButton}
         {realResultsButton}
         {makeSeasonButton}
@@ -729,17 +700,7 @@ const ResultsPanel = ({
         </div>
       )}
       {watchButton}
-      {sharesRow && continueButton ? (
-        <div className="flex gap-2.5">
-          {stageSetupButton}
-          {continueButton}
-        </div>
-      ) : (
-        <>
-          {stageSetupButton}
-          {continueButton}
-        </>
-      )}
+      {continueButton}
       {viewScoreboardButton}
       {whatIfButton}
       {realResultsButton}

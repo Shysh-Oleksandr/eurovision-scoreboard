@@ -996,8 +996,14 @@
       "stage": "{stageName} qualifiers",
       "button": "Qualifiers"
     },
+    "contenders": {
+      "title": "Who can still win?",
+      "show": "Show who can still win",
+      "toLead": "to lead"
+    },
     "resultsSoFar": {
       "title": "Results so far",
+      "show": "Show results so far",
       "after": "Results after {voted} of {total} {kind, select, jurors {jurors} countries {countries} other {voters}}",
       "afterAll": "Results after all {kind, select, jurors {jurors} countries {juries} other {voters}}",
       "inTheLead": "In the lead",
@@ -2201,7 +2207,7 @@
       },
       "votingCountries": {
         "title": "Voting countries",
-        "content": "Press “Order and voters” beside Start or Continue to open these tabs. In each stage's 'Voters' tab, choose exactly which countries cast votes during that stage, in the order their spokespersons are called. Add countries from the 'Add voters' list (on phones, with the Add button) and remove them with ×, or replace the whole list from 'Set voters', for example with the year's real voters. Voter sets are configured per stage, so Semi-Finals and the Grand Final can have completely different voters, and 'Rest of the World' can be added as an extra voter."
+        "content": "To open these tabs, press the arrow on Start or Continue, then “Set up … first”. In each stage's 'Voters' tab, choose exactly which countries cast votes during that stage, in the order their spokespersons are called. Add countries from the 'Add voters' list (on phones, with the Add button) and remove them with ×, or replace the whole list from 'Set voters', for example with the year's real voters. Voter sets are configured per stage, so Semi-Finals and the Grand Final can have completely different voters, and 'Rest of the World' can be added as an extra voter."
       },
       "voterChannels": {
         "title": "Jury vs. televote voters",
@@ -2209,7 +2215,7 @@
       },
       "runningOrder": {
         "title": "Running order",
-        "content": "Press “Order and voters” beside Start or Continue to open these tabs. Before starting a stage, open the Running Order tab to drag and drop entries into your preferred performance order. The running order is also used as a tiebreaker: if two entries have identical total points and televote points, the one that performed earlier ranks higher."
+        "content": "To open these tabs, press the arrow on Start or Continue, then “Set up … first”. Before starting a stage, open the Running Order tab to drag and drop entries into your preferred performance order. The running order is also used as a tiebreaker: if two entries have identical total points and televote points, the one that performed earlier ranks higher."
       },
       "seasons": {
         "title": "Seasons: national finals and the main contest",
@@ -2373,6 +2379,7 @@
         "overrideFont": "Ignore each theme’s fonts (including uploaded ones) and always use the font you pick below, on both the interface and the scoreboard.",
         "winter": "Snow falls over the app and settles on its edges. Automatic: from 1 December until spring.",
         "confettiColors": "Rainbow is the classic mix. Theme uses your theme’s accent colours, Flag the colours of the winner’s flag.",
+        "contenders": "Near the end of a final's televote, when only four entries can still win, shows them on a screen of their own with the points each one needs to take the lead.<br></br>You can also show it yourself from the ⋯ menu, a little earlier too.",
         "finalReveal": "Reveal the final televote scores one country at a time with a dramatic animation.",
         "predictableReveal": "Reveal televote scores in a smooth, deterministic order with no random suspense.",
         "haptics": "Feel every vote: a tap for each points award, a heartbeat for 12 points, the board climbing, the final reveal and the winner.",
@@ -2523,7 +2530,7 @@
       "limitManualTelevotePoints": "Limit manual televote points",
       "limitManualTelevotePointsTooltip": "When enabled, limits the total televote points you can award (when manually entering points) and shows how many remain.",
       "juryPointsTooltip": "How a country's jury points come in, in presentations and when Random gives a whole vote.<br></br>Individual: one value at a time. Random's whole vote gives them all at once.<br></br>Grouped: the lower points together, then the 12.<br></br>List first: the lower points appear in a list of their own, as at Eurovision. Then they land on the scoreboard and the 12 follows.",
-      "resultsSoFarTooltip": "Shows the leaders on a screen of their own now and then during the jury vote, in presentations and with Random's whole vote. After the last jury it shows everyone and waits before the televote.<br></br>Only after all juries: just that last screen.<br></br>Off: neither, the televote starts right away.",
+      "resultsSoFarTooltip": "Shows the leaders on a screen of their own now and then during the jury vote, in presentations and with Random's whole vote. After the last jury it shows everyone and waits before the televote.<br></br>Only after all juries: just that last screen.<br></br>Off: neither, the televote starts right away.<br></br>During the jury vote you can also show the leaders yourself, from the ⋯ menu.",
       "flagParadeTooltip": "Before the first points of a final, a presentation shows every entry one by one: its number, name, artist and song.<br></br>A tap goes to the next one, Skip parade goes straight to the vote.<br></br>It needs at least 6 entries with different flags. You can also play it from the ⋯ menu before any stage's first points.",
       "voteIntroTooltip": "Shows who votes next on a title card for about two seconds, in presentations before each country's or juror's points.<br></br>In presentations and with Random: before Random's whole vote too.<br></br>A tap skips it. The style below can be the theme's own or the same for every theme.",
       "votePopupsTooltip": "Short popups in the voter's place, for about three seconds.<br></br>New leader: which country has just taken the lead, once the voter is done. Not for the first few voters.<br></br>New leader and 12 points: also who got each voter's 12 points.",
@@ -2537,8 +2544,8 @@
       "enablePresentationModeTooltip": "When enabled, displays the presentation panel, which allows you to run voting automatically, without requiring any clicks.",
       "autoStartPresentation": "Auto start presentation",
       "autoStartPresentationTooltip": "When enabled, the presentation will start automatically after the voting starts.",
-      "showStageSetup": "Show order and voters before each stage",
-      "showStageSetupTooltip": "Opens before every stage. When off, Start and Continue go straight to the scoreboard."
+      "showStageSetup": "Set up each stage before it starts",
+      "showStageSetupTooltip": "Running order, voters, odds and points open before every stage. When off, Start and Continue go straight to the scoreboard."
     },
     "ui": {
       "dragAndDropToUpload": "Drag and drop or click to upload",
@@ -2567,6 +2574,7 @@
       "winnerConfettiStop": "Stop",
       "winnerConfettiPreviewFlag": "Flag: {country}",
       "secondsValue": "{value} s",
+      "showContenders": "Show who can still win",
       "enableFinalReveal": "Enable final televote reveal",
       "finalRevealAnimationSpeed": "Reveal animation speed",
       "slow": "Slow",
@@ -2611,6 +2619,8 @@
       "enterContestName": "Enter contest name...",
       "enterContestYear": "Enter contest year...",
       "showHostingCountryFlag": "Show hosting country flag",
+      "showEditionLogos": "Show each edition's logo",
+      "showEditionLogosDesc": "The year's own logo for Eurovision and Junior Eurovision. Turn it off to see the host's heart flag instead.",
       "historicalNames": "Historical names",
       "historicalNamesDesc": "Each edition uses the names countries had then: F.Y.R. Macedonia until 2018, Czech Republic until 2022.",
       "yourNamesAndFlags": "Your names and flags",
@@ -2679,6 +2689,7 @@
         "continue": "Continue / view scoreboard",
         "setup": "Open setup",
         "stats": "Open stats",
+        "resultsSoFar": "Results so far / who can still win",
         "minimalView": "Minimal view",
         "share": "Share",
         "fullscreen": "Fullscreen",
@@ -3601,7 +3612,7 @@
   "contestLogo": {
     "title": "Logo",
     "upload": "Upload a logo",
-    "hint": "Shows on the scoreboard in place of the host's heart.",
+    "hint": "Shows on the scoreboard next to the stage's name.",
     "showName": "Show the contest name",
     "showNameOn": "Next to the stage. Turn it off if the logo already says it.",
     "showNameOnWide": "Next to the stage. Phones have no room for it beside a wide logo.",
@@ -5294,7 +5305,10 @@
     }
   },
   "firstVisit": {
-    "orderAndVoters": "Order and voters",
+    "setUpFirst": "Set up {stage} first",
+    "setUpFirstHint": "Running order, voters, odds and points",
+    "startOptions": "More options",
+    "nextYearHint": "A new contest that starts from this result",
     "setUpReal": "Set up like the real show",
     "yourVersion": "Your version",
     "backToReal": "Back to the real setup",
@@ -5307,7 +5321,6 @@
     "finalOnly": "Final only",
     "countries": "{count, plural, one {# country} other {# countries}}",
     "cityAndCountries": "{city}, {count, plural, one {# country} other {# countries}}",
-    "finalFacts": "{count, plural, one {# country} other {# countries}}, joined by {qualifiers, plural, one {# qualifier} other {# qualifiers}}",
     "runningOrder": "{stage} running order",
     "inTheShow": "{stage} countries",
     "watchReal": "Watch the real results",

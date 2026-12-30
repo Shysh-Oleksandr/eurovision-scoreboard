@@ -2786,56 +2786,87 @@ html .dp-toast-out {
     border-top: 1px solid var(--hair);
   }
 
-  /* Order and voters, beside Start and (on phones) Continue
-     (docs/first-visit.md §3). In the setup's footer `useFitStep` picks one
-     line, two lines or the icon; beside Continue it may always take two. */
-  .dp-order-voters {
-    flex: none;
-    justify-content: center;
-    max-width: 48%;
-    padding-inline: 14px !important;
-    font-size: 13.5px !important;
-    line-height: 1.15 !important;
-    text-align: center;
-    white-space: normal;
+  /* The setup's footer on a narrow phone (`FOOTER_STEPS`): Close and Start
+     give up padding, then Start its icon, then both some size. */
+  .dp-setup-foot:not([data-foot='full']) .dp-setup-foot-close {
+    padding-inline: 13px !important;
   }
 
-  .dp-order-voters-icon {
+  .dp-setup-foot:not([data-foot='full']) .dp-setup-foot-main {
+    padding-inline: 12px !important;
+  }
+
+  .dp-setup-foot[data-foot='bare'] .dp-setup-foot-icon,
+  .dp-setup-foot[data-foot='small'] .dp-setup-foot-icon {
     display: none;
   }
 
-  .dp-setup-foot[data-voters='line'] .dp-order-voters {
-    max-width: none;
+  .dp-setup-foot[data-foot='small'] .dp-setup-foot-close {
+    padding-inline: 10px !important;
+    font-size: 12px !important;
+  }
+
+  .dp-setup-foot[data-foot='small'] .dp-setup-foot-main {
+    padding-inline: 8px !important;
+    font-size: 13.5px !important;
+  }
+
+  .dp-setup-foot[data-fit-measuring] > *,
+  .dp-setup-foot[data-fit-measuring] .dp-setup-foot-main {
+    flex: none !important;
+  }
+
+  /* The filled button with an arrow (SplitButton.tsx): one shape, so its
+     parts brighten but never shrink apart. */
+  .dp-split-arrow {
+    border-left: 1px solid
+      color-mix(in oklch, var(--accent-ink) 26%, transparent);
+  }
+
+  .dp-split-arrow[aria-expanded='true'] {
+    filter: brightness(1.07);
+  }
+
+  .dp-split .dp-cta:focus-visible {
+    z-index: 1;
+  }
+
+  .dp-split .dp-cta:active:not(:disabled) {
+    transform: none;
+    filter: brightness(0.95);
+  }
+
+  /* Continue to the next stage (ContinueButton.tsx, `LABEL_STEPS`). */
+  .dp-continue-label {
     white-space: nowrap;
   }
 
-  .dp-setup-foot[data-voters='wrap'] .dp-order-voters {
-    width: min-content;
-    min-width: 92px;
-    max-width: none;
-    padding-inline: 10px !important;
-    font-size: 12.5px !important;
+  .dp-continue:not([data-label='full']) .dp-continue-main {
+    padding-inline: 12px !important;
+    letter-spacing: 0.02em;
   }
 
-  .dp-setup-foot[data-voters='icon'] .dp-order-voters {
-    width: 50px;
-    padding-inline: 0 !important;
+  .dp-continue:not([data-label='full']) .dp-split-arrow {
+    width: 40px;
   }
 
-  .dp-setup-foot[data-voters='icon'] .dp-order-voters-icon {
-    display: block;
+  .dp-continue[data-label='small'] .dp-continue-main,
+  .dp-continue[data-label='wrap'] .dp-continue-main {
+    font-size: 14px !important;
   }
 
-  .dp-setup-foot[data-voters='icon'] .dp-order-voters-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
+  .dp-continue[data-label='small'] .dp-continue-arrow,
+  .dp-continue[data-label='wrap'] .dp-continue-arrow {
+    display: none;
+  }
+
+  .dp-continue[data-label='wrap'] .dp-continue-label {
+    display: -webkit-box;
     overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .dp-setup-foot[data-fit-measuring] > button {
-    flex: none !important;
+    line-height: 1.2;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   /* --- The start screen (firstVisit/components/StartScreen.tsx) ---
@@ -3551,7 +3582,7 @@ html .dp-toast-out {
     transition: background 0.14s, color 0.14s;
   }
 
-  .dp-count-pill:hover:not(:disabled) {
+  button.dp-count-pill:hover:not(:disabled) {
     background: rgb(255 255 255 / 13%);
     color: #fff;
   }
@@ -3820,7 +3851,7 @@ html .dp-toast-out {
     transition: transform 0.13s, filter 0.13s, opacity 0.13s, box-shadow 0.13s;
   }
 
-  .dp-board-tile:hover {
+  .dp-board-tile:not(.dp-board-tile--still):hover {
     transform: translateY(-1px);
     filter: brightness(1.05);
     box-shadow: 0 6px 14px rgb(0 0 0 / 26%);

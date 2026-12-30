@@ -102,6 +102,7 @@ const ReportModal: React.FC = () => {
       overlayClassName="!z-[1110]"
       containerClassName="!w-[min(100%,480px)]"
       withBlur
+      dataTheme={shown?.dataTheme}
       bottomContent={
         user ? (
           <ModalBottomContent

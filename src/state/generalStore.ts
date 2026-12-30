@@ -143,6 +143,7 @@ const DEFAULT_SETTINGS: Settings = {
   enableFullscreen: false,
   showRankChangeIndicator: true,
   showHostingCountryLogo: true,
+  showEditionLogos: true,
   shouldShowHeartFlagIcon: true,
   shouldUse2026WhiteHeartFlags: false,
   syncThemeWithContest: true,
@@ -201,6 +202,7 @@ const DEFAULT_SETTINGS: Settings = {
   allowMultiplePointsToSameEntry: false,
   hideVotingHints: false,
   enableIconButtonTooltips: true,
+  showContenders: true,
   enableFinalReveal: true,
   finalRevealAnimationSpeed: 1.0,
   finalRevealLinearAnimation: false,
@@ -303,6 +305,11 @@ export interface Settings {
   /** Follow the contest year with the matching built-in theme (Event Setup sync chip). */
   syncThemeWithContest: boolean;
   showHostingCountryLogo: boolean;
+  /**
+   * Eurovision's and Junior's own logo of each year in place of the host's
+   * heart (docs/edition-logos.md).
+   */
+  showEditionLogos: boolean;
   hostingCountryCode: string;
   contestName: string; // 'Eurovision' | 'Junior Eurovision' | 'Eurovision Asia'
   contestDescription: string;
@@ -417,6 +424,8 @@ export interface Settings {
   enableIconButtonTooltips: boolean;
   splitPointsSystem: boolean;
   allowMultiplePointsToSameEntry: boolean;
+  /** "Who can still win?" near the end of a final's televote (docs/contenders.md). */
+  showContenders: boolean;
   enableFinalReveal: boolean;
   finalRevealAnimationSpeed: number; // 0.5–1.5, default 1.0; divides phaseADuration
   finalRevealLinearAnimation: boolean;

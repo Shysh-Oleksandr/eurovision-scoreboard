@@ -53,6 +53,7 @@ import { useSetupUiStore } from '@/components/setup/hub/state/setupUiStore';
 import ContestLogo from '@/contestLogo/ContestLogo';
 import { LOGO_LIMITS } from '@/contestLogo/model';
 import { useContestLogo } from '@/contestLogo/useContestLogo';
+import { useScoreboardLogo } from '@/editionLogos/useEditionLogo';
 import { useFirstVisitStore } from '@/firstVisit/store';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import type { EditionSeries } from '@/history/editionsData';
@@ -166,18 +167,17 @@ const ContestCard: React.FC<ContestCardProps> = ({
     returnFocusTo: () => moreRef.current?.querySelector('button'),
   });
 
-  // The contest's logo, or the heart, opens where it's changed: Edit details
+  // The logo (its own or its edition's), or the heart, opens where it's changed: Edit details
   // for a saved contest of the user's own, else a dialog that keeps it on
   // this device (docs/contest-logo.md §4).
-  const contestLogo = useContestLogo();
+  const ownLogo = useContestLogo();
+  const contestLogo = useScoreboardLogo();
   const isWide = useMediaQuery('(min-width: 576px)');
   const [logoDialog, setLogoDialog] = useState<{
     key: number;
     open: boolean;
   } | null>(null);
-  const logoLabel = contestLogo
-    ? t('contestLogo.change')
-    : t('contestLogo.add');
+  const logoLabel = ownLogo ? t('contestLogo.change') : t('contestLogo.add');
   const onLogoClick = () => {
     if (ownsOpenContest) openSaveDialog('details', { focusLogo: true });
     else setLogoDialog((prev) => ({ key: (prev?.key ?? 0) + 1, open: true }));

@@ -70,6 +70,8 @@ const ResultRow: React.FC<ResultRowProps> = ({
         <Waveform
           peaks={peaks}
           previewId={previewId}
+          source={choice.url}
+          label={choice.name}
           className="w-[72px] flex-none 2cols:w-[180px]"
         />
       )}

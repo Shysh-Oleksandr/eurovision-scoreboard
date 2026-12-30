@@ -88,6 +88,8 @@ const SoundEditModal: React.FC<SoundEditModalProps> = ({ sound, onClose }) => {
           <Waveform
             peaks={sound.peaks}
             previewId={previewId}
+            source={sound.url}
+            label={labelText(sound.label)}
             bars={72}
             className="flex-1"
           />

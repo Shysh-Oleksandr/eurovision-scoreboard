@@ -996,8 +996,14 @@
       "stage": "{stageName}: zakwalifikowani",
       "button": "Zakwalifikowani"
     },
+    "contenders": {
+      "title": "Kto jeszcze może wygrać?",
+      "show": "Pokaż, kto jeszcze może wygrać",
+      "toLead": "do prowadzenia"
+    },
     "resultsSoFar": {
       "title": "Dotychczasowe wyniki",
+      "show": "Pokaż dotychczasowe wyniki",
       "after": "Wyniki po głosach {voted} z {total} {kind, select, jurors {jurorów} countries {krajów} other {głosujących}}",
       "afterAll": "Wyniki po głosach wszystkich {kind, select, jurors {jurorów} countries {jury} other {głosujących}}",
       "inTheLead": "Na prowadzeniu",
@@ -2201,7 +2207,7 @@
       },
       "votingCountries": {
         "title": "Kraje głosujące",
-        "content": "Naciśnij „Kolejność i głosujący” obok Start lub Kontynuuj, aby otworzyć te karty. W zakładce « Głosujący » każdego etapu wybierz dokładnie, które kraje głosują na tym etapie, w kolejności, w jakiej wywoływani są ich rzecznicy. Dodawaj kraje z listy « Dodaj głosujących » (na telefonie przyciskiem Dodaj) i usuwaj je przyciskiem ×, albo zastąp całą listę w « Ustaw głosujących », na przykład prawdziwymi głosującymi z danego roku. Zestawy głosujących są konfigurowane osobno na etap, więc Półfinały i Finał mogą mieć zupełnie innych głosujących, a « Rest of the World » można dodać jako dodatkowego głosującego."
+        "content": "Aby otworzyć te karty, naciśnij strzałkę przy Start lub Kontynuuj, a potem „Najpierw ustaw: …”. W zakładce « Głosujący » każdego etapu wybierz dokładnie, które kraje głosują na tym etapie, w kolejności, w jakiej wywoływani są ich rzecznicy. Dodawaj kraje z listy « Dodaj głosujących » (na telefonie przyciskiem Dodaj) i usuwaj je przyciskiem ×, albo zastąp całą listę w « Ustaw głosujących », na przykład prawdziwymi głosującymi z danego roku. Zestawy głosujących są konfigurowane osobno na etap, więc Półfinały i Finał mogą mieć zupełnie innych głosujących, a « Rest of the World » można dodać jako dodatkowego głosującego."
       },
       "voterChannels": {
         "title": "Głosujący jury vs. televote",
@@ -2209,7 +2215,7 @@
       },
       "runningOrder": {
         "title": "Kolejność startowa",
-        "content": "Naciśnij „Kolejność i głosujący” obok Start lub Kontynuuj, aby otworzyć te karty. Przed rozpoczęciem etapu otwórz zakładkę Kolejność startowa, aby przeciągnąć uczestników w preferowanej kolejności występów. Kolejność startowa służy też jako kryterium remisu: jeśli dwóch uczestników ma identyczne punkty łączne i televote, wyżej jest ten, który wystąpił wcześniej."
+        "content": "Aby otworzyć te karty, naciśnij strzałkę przy Start lub Kontynuuj, a potem „Najpierw ustaw: …”. Przed rozpoczęciem etapu otwórz zakładkę Kolejność startowa, aby przeciągnąć uczestników w preferowanej kolejności występów. Kolejność startowa służy też jako kryterium remisu: jeśli dwóch uczestników ma identyczne punkty łączne i televote, wyżej jest ten, który wystąpił wcześniej."
       },
       "seasons": {
         "title": "Sezony: preselekcje i główny konkurs",
@@ -2373,6 +2379,7 @@
         "overrideFont": "Ignoruj czcionki każdego motywu (w tym przesłane) i zawsze używaj wybranej poniżej, zarówno w interfejsie, jak i na tablicy wyników.",
         "winter": "Śnieg pada w aplikacji i osiada na jej krawędziach. Automatycznie: od 1 grudnia do wiosny.",
         "confettiColors": "Tęcza to klasyczna mieszanka. Motyw używa kolorów akcentu twojego motywu, a Flaga – kolorów flagi zwycięzcy.",
+        "contenders": "Pod koniec televote w finale, gdy wygrać może już tylko czworo uczestników, pokazuje ich na osobnym ekranie z punktami, których każdemu brakuje do prowadzenia.<br></br>Ten ekran można też pokazać z menu ⋯, nawet trochę wcześniej.",
         "finalReveal": "Ujawniaj końcowe wyniki teległosowania po jednym kraju z dramatyczną animacją.",
         "predictableReveal": "Ujawniaj wyniki teległosowania w płynnej, deterministycznej kolejności bez losowej napięcia.",
         "haptics": "Poczuj każdy głos: stuknięcie przy każdym przyznaniu punktów, bicie serca przy 12 punktach, awans w tabeli, finałowe odsłonięcie i zwycięzcę.",
@@ -2523,7 +2530,7 @@
       "limitManualTelevotePoints": "Ogranicz ręczne punkty televote",
       "limitManualTelevotePointsTooltip": "Po włączeniu ogranicza całkowitą liczbę punktów televote, które możesz przyznać ręcznie, i pokazuje, ile pozostało.",
       "juryPointsTooltip": "Jak pojawiają się punkty jury danego kraju, w prezentacjach i gdy losowanie przyznaje całe głosowanie.<br></br>Indywidualnie: jedna wartość naraz. Losowe całe głosowanie przyznaje je wszystkie naraz.<br></br>W grupach: niższe punkty razem, a potem 12.<br></br>Najpierw lista: niższe punkty pojawiają się na osobnej liście, jak na Eurowizji. Potem trafiają na tablicę, a po nich 12.",
-      "resultsSoFarTooltip": "Co jakiś czas podczas głosowania jury pokazuje liderów na osobnym ekranie, w prezentacjach i gdy Losowo daje cały głos. Po ostatnim jury pokazuje wszystkich i czeka przed televote.<br></br>Tylko po wszystkich jury: tylko ten ostatni ekran.<br></br>Wyłączone: żaden z nich, televote zaczyna się od razu.",
+      "resultsSoFarTooltip": "Co jakiś czas podczas głosowania jury pokazuje liderów na osobnym ekranie, w prezentacjach i gdy Losowo daje cały głos. Po ostatnim jury pokazuje wszystkich i czeka przed televote.<br></br>Tylko po wszystkich jury: tylko ten ostatni ekran.<br></br>Wyłączone: żaden z nich, televote zaczyna się od razu.<br></br>Podczas głosowania jury liderów można też pokazać z menu ⋯.",
       "flagParadeTooltip": "Przed pierwszymi punktami finału prezentacja pokazuje po kolei wszystkich uczestników: numer, nazwę, wykonawcę i piosenkę.<br></br>Dotknięcie przechodzi do następnego, „Pomiń paradę” od razu do głosowania.<br></br>Potrzeba co najmniej 6 uczestników z różnymi flagami. Paradę można też odtworzyć z menu ⋯ przed pierwszymi punktami każdego etapu.",
       "voteIntroTooltip": "Przez około dwie sekundy pokazuje dużym napisem, kto głosuje następny, w prezentacjach przed punktami każdego kraju lub jurora.<br></br>W prezentacjach i przy Losowo: także przed całym głosem z Losowo.<br></br>Dotknięcie je pomija. Styl poniżej może być z motywu albo jeden dla wszystkich.",
       "votePopupsTooltip": "Krótkie popupy w miejscu głosującego, na około trzy sekundy.<br></br>Nowy lider: który kraj właśnie objął prowadzenie, gdy głosujący skończy. Nie przy pierwszych głosujących.<br></br>Nowy lider i 12 punktów: także kto dostał 12 punktów od każdego głosującego.",
@@ -2537,8 +2544,8 @@
       "enablePresentationModeTooltip": "Po włączeniu wyświetla panel prezentacji, który pozwala przeprowadzić głosowanie automatycznie, bez konieczności klikania.",
       "autoStartPresentation": "Automatyczne uruchomienie prezentacji",
       "autoStartPresentationTooltip": "Po włączeniu prezentacja rozpocznie się automatycznie po rozpoczęciu głosowania.",
-      "showStageSetup": "Pokazuj kolejność i głosujących przed każdym koncertem",
-      "showStageSetupTooltip": "Otwiera się przed każdym koncertem. Gdy wyłączone, Start i Kontynuuj prowadzą prosto do tablicy."
+      "showStageSetup": "Ustawiaj każdy koncert przed startem",
+      "showStageSetupTooltip": "Kolejność startowa, głosujący, szanse i punkty otwierają się przed każdym koncertem. Gdy wyłączone, Start i Kontynuuj prowadzą prosto do tablicy."
     },
     "ui": {
       "dragAndDropToUpload": "Przeciągnij i upuść lub kliknij, aby przesłać",
@@ -2567,6 +2574,7 @@
       "winnerConfettiStop": "Zatrzymaj",
       "winnerConfettiPreviewFlag": "Flaga: {country}",
       "secondsValue": "{value} s",
+      "showContenders": "Pokazuj, kto jeszcze może wygrać",
       "enableFinalReveal": "Włącz ujawnienie ostatniego głosowania",
       "finalRevealAnimationSpeed": "Szybkość animacji ujawnienia",
       "slow": "Wolno",
@@ -2611,6 +2619,8 @@
       "enterContestName": "Wpisz nazwę konkursu...",
       "enterContestYear": "Wpisz rok konkursu...",
       "showHostingCountryFlag": "Pokaż flagę kraju gospodarza",
+      "showEditionLogos": "Pokaż logo każdej edycji",
+      "showEditionLogosDesc": "Własne logo roku dla Eurowizji i Eurowizji Junior. Wyłącz, aby zamiast niego widzieć serce gospodarza.",
       "historicalNames": "Historyczne nazwy",
       "historicalNamesDesc": "Każda edycja używa nazw, które kraje miały wtedy: F.Y.R. Macedonia do 2018, Czech Republic do 2022.",
       "yourNamesAndFlags": "Twoje nazwy i flagi",
@@ -2679,6 +2689,7 @@
         "continue": "Dalej / zobacz tablicę",
         "setup": "Otwórz ustawienia konkursu",
         "stats": "Otwórz statystyki",
+        "resultsSoFar": "Dotychczasowe wyniki / kto może wygrać",
         "minimalView": "Widok minimalny",
         "share": "Udostępnij",
         "fullscreen": "Pełny ekran",
@@ -3601,7 +3612,7 @@
   "contestLogo": {
     "title": "Logo",
     "upload": "Prześlij logo",
-    "hint": "Pojawia się na tablicy wyników w miejscu serca gospodarza.",
+    "hint": "Pojawia się na tablicy wyników obok nazwy etapu.",
     "showName": "Pokaż nazwę konkursu",
     "showNameOn": "Obok etapu. Wyłącz, jeśli logo już ją zawiera.",
     "showNameOnWide": "Obok etapu. Na telefonach nie mieści się przy szerokim logo.",
@@ -5294,7 +5305,10 @@
     }
   },
   "firstVisit": {
-    "orderAndVoters": "Kolejność i głosujący",
+    "setUpFirst": "Najpierw ustaw: {stage}",
+    "setUpFirstHint": "Kolejność startowa, głosujący, szanse i punkty",
+    "startOptions": "Więcej opcji",
+    "nextYearHint": "Nowy konkurs oparty na tym wyniku",
     "setUpReal": "Ustawiony jak prawdziwy koncert",
     "yourVersion": "Twoja wersja",
     "backToReal": "Wróć do prawdziwych ustawień",
@@ -5307,7 +5321,6 @@
     "finalOnly": "Tylko finał",
     "countries": "{count, plural, one {# kraj} few {# kraje} many {# krajów} other {# kraju}}",
     "cityAndCountries": "{city}, {count, plural, one {# kraj} few {# kraje} many {# krajów} other {# kraju}}",
-    "finalFacts": "{count, plural, one {# kraj} few {# kraje} many {# krajów} other {# kraju}} i {qualifiers, plural, one {# z półfinałów} other {# z półfinałów}}",
     "runningOrder": "{stage}: kolejność występów",
     "inTheShow": "{stage}: kraje",
     "watchReal": "Zobacz prawdziwe wyniki",

@@ -111,6 +111,13 @@ export const CATEGORIES: Category[] = [
         ],
       },
       {
+        kind: 'switch',
+        id: 'showEditionLogos',
+        settingKey: 'showEditionLogos',
+        labelKey: 'settings.contest.showEditionLogos',
+        descKey: 'settings.contest.showEditionLogosDesc',
+      },
+      {
         kind: 'subhead',
         id: 'sh-countryNames',
         labelKey: 'settings.general2.subhead.countryNames',
@@ -676,6 +683,13 @@ export const CATEGORIES: Category[] = [
             labelKey: 'settings.ui.winterSnowCaps',
           },
         ],
+      },
+      {
+        kind: 'switch',
+        id: 'showContenders',
+        settingKey: 'showContenders',
+        labelKey: 'settings.ui.showContenders',
+        tipKey: 'settings.general2.tip.contenders',
       },
       {
         kind: 'switch',

@@ -1,7 +1,9 @@
+import { useCallback } from 'react';
 import { create } from 'zustand';
 
 import { playHaptic } from '@/native/haptics';
 import { useConfirmationStore } from '@/state/confirmationStore';
+import { useSurfaceTheme } from '@/theme/surfaceTheme';
 
 export interface ConfirmationOptions {
   key: string;
@@ -13,6 +15,11 @@ export interface ConfirmationOptions {
   confirmText?: string;
   /** A second way on, as a quieter button above the bar. */
   secondaryAction?: { text: string; onSelect: () => void };
+  /**
+   * The theme to draw in; defaults to the theme of the modal that asks. The
+   * dialog itself is mounted at the app's root (`ConfirmationProvider`).
+   */
+  dataTheme?: string;
 }
 
 interface ConfirmationState {
@@ -89,12 +96,18 @@ const useConfirmationStoreInternal = create<ConfirmationState>((set, get) => ({
 export const useConfirmation = () => {
   const {
     currentConfirmation,
-    confirm,
+    confirm: ask,
     closeModal,
     handleConfirm,
     handleCancel,
     handleSecondary,
   } = useConfirmationStoreInternal();
+  const dataTheme = useSurfaceTheme();
+  const confirm = useCallback(
+    (options: ConfirmationOptions) =>
+      ask({ ...options, dataTheme: options.dataTheme ?? dataTheme }),
+    [ask, dataTheme],
+  );
 
   return {
     currentConfirmation,
