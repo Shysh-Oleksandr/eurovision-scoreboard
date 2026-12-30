@@ -12,16 +12,16 @@ import BackgroundVideoField, {
 } from './BackgroundVideoField';
 import ColorOverridesSection from './ColorOverridesSection';
 import DouzeOptionsSection from './DouzeOptionsSection';
-import FontPickerField from './fonts/FontPickerField';
-import {
-  builtinSelection,
-  customSelection,
-  FontSelection,
-} from './fonts/fontPickerTypes';
+import FontPreview from './fonts/FontPreview';
+import FontScreenFooter from './fonts/FontScreenFooter';
+import FontsTab from './fonts/FontsTab';
+import { useFontScreens } from './fonts/useFontScreens';
+import { useThemeFonts } from './fonts/useThemeFonts';
 import InterfaceColorSliders, { type HsvaValue } from './InterfaceColorSliders';
 import PortraitBackgroundField, {
   PORTRAIT_BG_LINK_PROBLEM_KEYS,
 } from './PortraitBackgroundField';
+import type { ColorGroupId } from './previewBoardRows';
 import {
   emptySoundDelaySecTextState,
   emptySoundFileState,
@@ -33,8 +33,10 @@ import {
   soundDelaySecondsInputToMs,
 } from './sounds/customizeThemeSoundConstants';
 import CustomizeThemeSoundEffectsSection from './sounds/CustomizeThemeSoundEffectsSection';
-import ThemePreviewCountryItem from './ThemePreviewCountryItem';
+import ThemeEditorPreview from './ThemeEditorPreview';
+import type { ThemePreviewLook } from './ThemePreviewBoard';
 
+import { useRefreshFontsAfterThemeSave } from '@/api/fonts';
 import {
   useCreateThemeMutation,
   useReportThemeDuplicateMutation,
@@ -44,7 +46,6 @@ import {
   useUploadThemeBackgroundVideoMutation,
   useUploadThemeSoundMutation,
 } from '@/api/themes';
-import { ArrowIcon } from '@/assets/icons/ArrowIcon';
 import { CheckIcon } from '@/assets/icons/CheckIcon';
 import { UndoIcon } from '@/assets/icons/UndoIcon';
 import { UploadIcon } from '@/assets/icons/UploadIcon';
@@ -55,7 +56,6 @@ import { InputField } from '@/components/common/InputField';
 import FramedModal from '@/components/common/Modal/FramedModal';
 import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
 import { TextareaField } from '@/components/common/TextareaField';
-import { Tooltip } from '@/components/common/Tooltip';
 import { Input } from '@/components/Input';
 import {
   ASIA_THEME_OPTIONS,
@@ -70,6 +70,7 @@ import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useConfirmModalClose } from '@/hooks/useConfirmModalClose';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useImageUpload } from '@/hooks/useImageUpload';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useThrottledValue } from '@/hooks/useThrottledValue';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -117,7 +118,14 @@ const ALL_THEME_OPTIONS = [
 // every tweak doesn't allocate a fresh Date each time.
 const PREVIEW_TIMESTAMP = '1970-01-01T00:00:00.000Z';
 
-const TAB_ORDER = ['identity', 'look', 'visuals', 'colors', 'sound'] as const;
+const TAB_ORDER = [
+  'identity',
+  'look',
+  'fonts',
+  'visuals',
+  'colors',
+  'sound',
+] as const;
 
 type ThemeTab = (typeof TAB_ORDER)[number];
 
@@ -177,30 +185,14 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   const [videoLinkFailed, setVideoLinkFailed] = useState(false);
   const [videoObjectUrl, setVideoObjectUrl] = useState<string | null>(null);
   const [overrides, setOverrides] = useState<Record<string, string>>({});
-  // Fonts: the UI slot always carries a built-in alias as the fallback stack
-  // (also the value saved as `fontAlias` when a custom font is chosen).
-  const [uiFont, setUiFont] = useState<FontSelection>(builtinSelection());
-  const [uiFallbackAlias, setUiFallbackAlias] = useState('montserrat');
-  const [scoreboardMode, setScoreboardMode] = useState<'same' | 'custom'>(
-    'same',
-  );
-  const [scoreboardFont, setScoreboardFont] = useState<FontSelection>(
-    builtinSelection(),
-  );
-
-  const handleUiFontChange = useCallback((selection: FontSelection) => {
-    setUiFont(selection);
-    if (selection.kind === 'builtin') setUiFallbackAlias(selection.alias);
-  }, []);
-
-  const handleScoreboardModeChange = useCallback(
-    (same: boolean) => {
-      setScoreboardMode(same ? 'same' : 'custom');
-      // Start the scoreboard slot from the UI font so unchecking is a no-op visually.
-      if (!same) setScoreboardFont(uiFont);
-    },
-    [uiFont],
-  );
+  const fonts = useThemeFonts(baseThemeYear);
+  const fontScreens = useFontScreens();
+  const refreshFonts = useRefreshFontsAfterThemeSave();
+  const {
+    open: openFonts,
+    changeBase: changeBaseFonts,
+    fields: fontFields,
+  } = fonts;
 
   // Theme-specific UI options
   const [uppercaseEntryName, setUppercaseEntryName] = useState(true);
@@ -352,19 +344,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       setDouzePointsAnimationMode(specifics.douzePointsAnimationMode);
       setDouzeOptions(specifics.douzeOptions ?? null);
       setVoteIntroLook(specifics.voteIntroLook);
-      // Base-theme defaults reset both font slots (custom picks are re-applied
-      // by the init effect when editing an existing theme).
-      const alias = normalizeFontAlias(specifics.fontAlias);
-
-      setUiFont(builtinSelection(alias));
-      setUiFallbackAlias(alias);
-      if (specifics.scoreboardFontAlias) {
-        setScoreboardMode('custom');
-        setScoreboardFont(builtinSelection(specifics.scoreboardFontAlias));
-      } else {
-        setScoreboardMode('same');
-        setScoreboardFont(builtinSelection(alias));
-      }
     },
     [],
   );
@@ -376,10 +355,13 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
 
   const handleBaseThemeYearChange = useCallback(
     (year: string) => {
+      const specifics = resolveThemeSpecificsForBaseThemeYear(year);
+
       setBaseThemeYear(year);
-      applyThemeSpecificsFormState(resolveThemeSpecificsForBaseThemeYear(year));
+      applyThemeSpecificsFormState(specifics);
+      changeBaseFonts(specifics);
     },
-    [applyThemeSpecificsFormState],
+    [applyThemeSpecificsFormState, changeBaseFonts],
   );
 
   // Initialize form with theme to edit
@@ -414,26 +396,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       setOverrides(initialTheme.overrides || {});
       setUploadedFile(null);
       applyThemeSpecificsFormState(resolvedInitialThemeSpecifics);
-      // Custom fonts ride on the theme as snapshots; only trust one that
-      // matches the id the theme references (a deleted font degrades to the alias).
-      const uiSnapshot =
-        initialTheme.fontId &&
-        initialTheme.customFonts?.ui?._id === initialTheme.fontId
-          ? initialTheme.customFonts.ui
-          : undefined;
-
-      if (uiSnapshot) setUiFont(customSelection(uiSnapshot));
-      const scoreboardSnapshot =
-        initialTheme.scoreboardFontId &&
-        initialTheme.customFonts?.scoreboard?._id ===
-          initialTheme.scoreboardFontId
-          ? initialTheme.customFonts.scoreboard
-          : undefined;
-
-      if (scoreboardSnapshot) {
-        setScoreboardMode('custom');
-        setScoreboardFont(customSelection(scoreboardSnapshot));
-      }
+      openFonts(
+        initialTheme.baseThemeYear,
+        initialTheme,
+        resolvedInitialThemeSpecifics,
+      );
       setSoundUrls(() => {
         const next = emptySoundUrlState();
 
@@ -482,6 +449,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       applyThemeSpecificsFormState(
         resolveThemeSpecificsForBaseThemeYear(themeYear),
       );
+      openFonts(themeYear);
       setSoundUrls(emptySoundUrlState());
       setSoundFiles(emptySoundFileState());
       setSoundDelaySecText(emptySoundDelaySecTextState());
@@ -494,6 +462,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     themeYear,
     themeHue,
     applyThemeSpecificsFormState,
+    openFonts,
   ]);
 
   // Live preview effect
@@ -542,23 +511,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         Object.keys(previewThemeSounds).length > 0
           ? previewThemeSounds
           : undefined,
-      fontAlias: uiFont.kind === 'builtin' ? uiFont.alias : uiFallbackAlias,
-      fontId: uiFont.kind === 'custom' ? uiFont.font._id : undefined,
-      scoreboardFontAlias:
-        scoreboardMode === 'custom' && scoreboardFont.kind === 'builtin'
-          ? scoreboardFont.alias
-          : undefined,
-      scoreboardFontId:
-        scoreboardMode === 'custom' && scoreboardFont.kind === 'custom'
-          ? scoreboardFont.font._id
-          : undefined,
-      customFonts: {
-        ui: uiFont.kind === 'custom' ? uiFont.font : undefined,
-        scoreboard:
-          scoreboardMode === 'custom' && scoreboardFont.kind === 'custom'
-            ? scoreboardFont.font
-            : undefined,
-      },
+      ...fontFields,
     };
 
     applyCustomTheme(previewTheme, true);
@@ -581,10 +534,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     soundUrls,
     soundDelaySecText,
     isOpen,
-    uiFont,
-    uiFallbackAlias,
-    scoreboardMode,
-    scoreboardFont,
+    fontFields,
   ]);
 
   // Stop preview when closing. Parent often unmounts us via `{open && <Modal />}` so `isOpen`
@@ -755,20 +705,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       return;
     }
 
-    // Font fields as they will be saved (shared by the fingerprint and payload).
-    const payloadFontAlias =
-      uiFont.kind === 'builtin' ? uiFont.alias : uiFallbackAlias;
-    const payloadFontId =
-      uiFont.kind === 'custom' ? uiFont.font._id : undefined;
-    const payloadScoreboardFontAlias =
-      scoreboardMode === 'custom' && scoreboardFont.kind === 'builtin'
-        ? scoreboardFont.alias
-        : undefined;
-    const payloadScoreboardFontId =
-      scoreboardMode === 'custom' && scoreboardFont.kind === 'custom'
-        ? scoreboardFont.font._id
-        : undefined;
-
     // A "remix" is a brand-new theme created from someone else's theme.
     const isRemix =
       !!initialTheme &&
@@ -820,10 +756,10 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         douzeOptions: activeDouzeOptions,
         voteIntroLook,
         themeSounds: formSounds,
-        fontAlias: payloadFontAlias,
-        fontId: payloadFontId,
-        scoreboardFontAlias: payloadScoreboardFontAlias,
-        scoreboardFontId: payloadScoreboardFontId,
+        fontAlias: fontFields.fontAlias,
+        fontId: fontFields.fontId,
+        scoreboardFontAlias: fontFields.scoreboardFontAlias,
+        scoreboardFontId: fontFields.scoreboardFontId,
       });
       const sourceFingerprint = themeContentFingerprint({
         baseThemeYear: initialTheme.baseThemeYear,
@@ -872,7 +808,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         isPublic,
         backgroundImageUrl,
         overrides,
-        fontAlias: payloadFontAlias,
+        fontAlias: fontFields.fontAlias,
       };
 
       // Portrait image: like the video below, a picked file uploads after the
@@ -922,20 +858,20 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       // forked into this user's library server-side.
       if (isUpdate && initialTheme) {
         payload.fontId =
-          payloadFontId ?? (initialTheme.fontId ? null : undefined);
+          fontFields.fontId ?? (initialTheme.fontId ? null : undefined);
         payload.scoreboardFontAlias =
-          payloadScoreboardFontAlias ??
+          fontFields.scoreboardFontAlias ??
           (initialTheme.scoreboardFontAlias ? null : undefined);
         payload.scoreboardFontId =
-          payloadScoreboardFontId ??
+          fontFields.scoreboardFontId ??
           (initialTheme.scoreboardFontId ? null : undefined);
       } else {
-        if (payloadFontId) payload.fontId = payloadFontId;
-        if (payloadScoreboardFontAlias) {
-          payload.scoreboardFontAlias = payloadScoreboardFontAlias;
+        if (fontFields.fontId) payload.fontId = fontFields.fontId;
+        if (fontFields.scoreboardFontAlias) {
+          payload.scoreboardFontAlias = fontFields.scoreboardFontAlias;
         }
-        if (payloadScoreboardFontId) {
-          payload.scoreboardFontId = payloadScoreboardFontId;
+        if (fontFields.scoreboardFontId) {
+          payload.scoreboardFontId = fontFields.scoreboardFontId;
         }
       }
 
@@ -1369,8 +1305,16 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         toast.success(t('widgets.themes.themeCreatedSuccessfully'));
       }
 
+      refreshFonts();
       onClose();
     } catch (error: any) {
+      // The fonts are why: the line under their preview says what to do.
+      if (fonts.handleSaveError(error)) {
+        fontScreens.back();
+        changeTab('fonts');
+
+        return;
+      }
       toastAxiosError(error, 'Failed to save theme');
     }
   };
@@ -1474,10 +1418,16 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     : null;
 
   const [activeTab, setActiveTab] = useState<ThemeTab>('identity');
-  // The Colors tab's open group: on Leader or Voting country, the preview
-  // shows that row.
-  const [colorCategory, setColorCategory] = useState('jury');
-  const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(true);
+  // The Colors tab's open group: the preview shows the view that has it.
+  const [colorCategory, setColorCategory] = useState<ColorGroupId>('jury');
+  // The Fonts tab stays once visited: its list keeps its place and scroll.
+  const [wasOnFonts, setWasOnFonts] = useState(false);
+  const isWide = useMediaQuery('(min-width: 640px)');
+  const isFontScreenOpen =
+    activeTab === 'fonts' && fontScreens.screen.name !== 'list';
+
+  if (activeTab === 'fonts' && !wasOnFonts) setWasOnFonts(true);
+
   const activeTabIndex = TAB_ORDER.indexOf(activeTab);
 
   // Reset the tab to the start whenever the modal (re)opens.
@@ -1511,43 +1461,73 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     [activeTabIndex, t],
   );
 
-  const previewItem = (
-    <ThemePreviewCountryItem
-      backgroundImage={displayBg}
-      backgroundVideo={videoPreviewSrc}
-      onBackgroundVideoError={() => {
-        if (!videoFile) setVideoLinkFailed(true);
-      }}
-      // Debounced like the injected preview vars so the preview subtree (with
-      // its countup/gsap children) re-renders ~25x/s while dragging a swatch,
-      // not on every pointer-move. The swatch grid still uses live `overrides`.
-      overrides={debouncedOverrides}
-      baseThemeYear={baseThemeYear}
-      uppercaseEntryName={uppercaseEntryName}
-      juryActivePointsUnderline={juryActivePointsUnderline}
-      pointsContainerShape={pointsContainerShape}
-      lastPointsPosition={lastPointsPosition}
-      flagShape={flagShape}
-      isJuryPointsPanelRounded={isJuryPointsPanelRounded}
-      usePointsCountUpAnimation={usePointsCountUpAnimation}
-      roundedCountryContainer={roundedCountryContainer}
-      douzePointsAnimationMode={douzePointsAnimationMode}
-      douzeOptions={activeDouzeOptions}
-      replayDouzeKey={douzeReplay}
-      previewRow={
-        activeTab === 'colors' &&
-        (colorCategory === 'leader' || colorCategory === 'votingCountry')
-          ? colorCategory
-          : null
-      }
-    />
+  const previewLook = useMemo<ThemePreviewLook>(
+    () => ({
+      baseThemeYear,
+      // Throttled like the injected preview vars, so the preview's rows
+      // re-render ~10x/s while a swatch is dragged, not on every move.
+      overrides: debouncedOverrides,
+      fonts: fonts.fonts,
+      backgroundImage: displayBg,
+      backgroundVideo: videoPreviewSrc,
+      onBackgroundVideoError: () => setVideoLinkFailed(true),
+      uppercaseEntryName,
+      juryActivePointsUnderline,
+      pointsContainerShape,
+      lastPointsPosition,
+      flagShape,
+      isJuryPointsPanelRounded,
+      usePointsCountUpAnimation,
+      roundedCountryContainer,
+      douzePointsAnimationMode,
+      douzeOptions: activeDouzeOptions,
+    }),
+    [
+      baseThemeYear,
+      debouncedOverrides,
+      fonts.fonts,
+      displayBg,
+      videoPreviewSrc,
+      uppercaseEntryName,
+      juryActivePointsUnderline,
+      pointsContainerShape,
+      lastPointsPosition,
+      flagShape,
+      isJuryPointsPanelRounded,
+      usePointsCountUpAnimation,
+      roundedCountryContainer,
+      douzePointsAnimationMode,
+      activeDouzeOptions,
+    ],
   );
+
+  const preview =
+    activeTab === 'fonts' ? (
+      <FontPreview
+        look={previewLook}
+        slot={fonts.slot}
+        facts={fonts.facts}
+        compact={!isWide}
+      />
+    ) : (
+      <ThemeEditorPreview
+        look={previewLook}
+        compact={!isWide}
+        colorGroup={activeTab === 'colors' ? colorCategory : null}
+        showPointsOnPhone={
+          activeTab === 'visuals' ||
+          (activeTab === 'colors' && colorCategory === 'jurypanel')
+        }
+        replayDouzeKey={douzeReplay}
+      />
+    );
 
   return (
     <FramedModal
       dataTheme="custom-preview"
       isOpen={isOpen}
-      onClose={onClickOutside}
+      // Edit font and Upload font close first.
+      onClose={isFontScreenOpen ? fontScreens.back : onClickOutside}
       title={
         isEditMode
           ? t('widgets.themes.editTheme')
@@ -1561,13 +1541,17 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       }}
       bodyScrolls={false}
       footer={
-        <ModalBottomContent
-          className="dp-frame-foot"
-          onClose={onClose}
-          onSave={handleSave}
-          isSaving={isSaving}
-          saveButtonDisabled={offline}
-        />
+        isFontScreenOpen ? (
+          <FontScreenFooter screens={fontScreens} />
+        ) : (
+          <ModalBottomContent
+            className="dp-frame-foot"
+            onClose={onClose}
+            onSave={handleSave}
+            isSaving={isSaving}
+            saveButtonDisabled={offline}
+          />
+        )
       }
       overlayClassName="!z-[1002]"
       widthClassName="2cols:!w-[min(100%,1000px)] 2cols:!max-w-[1000px]"
@@ -1576,41 +1560,37 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 2cols:px-[22px] 2cols:pt-4">
         {/* Body */}
         <div className="flex flex-col sm:flex-row sm:gap-6 gap-2 flex-1 min-h-0">
-          {/* Mobile preview strip (collapsible) */}
-          <div className="sm:hidden flex-shrink-0">
-            <div className="bg-primary-800/80 border border-white/10 rounded-xl overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setIsMobilePreviewOpen((o) => !o)}
-                className="w-full px-3 py-2 flex items-center justify-between"
-              >
-                <span className="text-xs font-bold text-white/70 uppercase tracking-wider">
-                  {t('common.preview')}
-                </span>
-                <span
-                  className={`text-white/70 transition-transform duration-[400ms] text-xs ${
-                    isMobilePreviewOpen ? 'rotate-90' : ''
-                  }`}
-                >
-                  <ArrowIcon className="w-5 h-5" />
-                </span>
-              </button>
-              <div
-                className={`grid transition-all duration-[400ms] ${
-                  isMobilePreviewOpen
-                    ? 'grid-rows-[1fr] opacity-100'
-                    : 'grid-rows-[0fr] opacity-0'
-                }`}
-              >
-                <div className="overflow-hidden">
-                  <div className="px-3 pb-3">{previewItem}</div>
-                </div>
-              </div>
+          {/* Phones: the preview stays over the scrolling column. */}
+          {!isWide && !isFontScreenOpen && (
+            <div className="flex-none">{preview}</div>
+          )}
+
+          {wasOnFonts && (
+            <div
+              hidden={activeTab !== 'fonts'}
+              className={
+                activeTab === 'fonts'
+                  ? 'flex min-h-0 min-w-0 flex-1 flex-col'
+                  : 'hidden'
+              }
+            >
+              <FontsTab
+                fonts={fonts}
+                screens={fontScreens}
+                isShown={activeTab === 'fonts'}
+              />
             </div>
-          </div>
+          )}
 
           {/* Left Column - active tab content */}
-          <div className="space-y-2.5 overflow-y-auto narrow-scrollbar md:pr-2 sm:pb-4 flex-1 min-w-0 min-h-0">
+          <div
+            hidden={activeTab === 'fonts'}
+            className={
+              activeTab === 'fonts'
+                ? 'hidden'
+                : 'space-y-2.5 overflow-y-auto narrow-scrollbar md:pr-2 sm:pb-4 flex-1 min-w-0 min-h-0'
+            }
+          >
             {activeTab === 'identity' && (
               <div className="space-y-3">
                 <InputField
@@ -1685,44 +1665,9 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     dataTheme="custom-preview"
                   />
 
-                  <FontPickerField
-                    id="interface-font-select"
-                    label={t('widgets.themes.interfaceFont')}
-                    slot="ui"
-                    value={uiFont}
-                    onChange={handleUiFontChange}
-                    className="sm:w-[260px] w-full"
-                  />
                   <p className="text-white/50 text-xs basis-full mt-0.5">
                     {t('widgets.themes.baseThemeCascadeHint')}
                   </p>
-                </div>
-
-                <div className="space-y-2">
-                  <Checkbox
-                    id="scoreboard-font-same"
-                    label={t('widgets.themes.fonts.sameAsInterface')}
-                    labelClassName="w-full !px-0 !pt-1 !items-start"
-                    checked={scoreboardMode === 'same'}
-                    onChange={(e) =>
-                      handleScoreboardModeChange(e.target.checked)
-                    }
-                  />
-                  {scoreboardMode === 'custom' && (
-                    <div className="flex gap-3 items-end flex-wrap">
-                      <FontPickerField
-                        id="scoreboard-font-select"
-                        label={t('widgets.themes.fonts.scoreboardFont')}
-                        slot="scoreboard"
-                        value={scoreboardFont}
-                        onChange={setScoreboardFont}
-                        className="sm:w-[260px] w-full"
-                      />
-                      <p className="text-white/50 text-xs basis-full mt-0.5">
-                        {t('widgets.themes.fonts.scoreboardHint')}
-                      </p>
-                    </div>
-                  )}
                 </div>
 
                 <div>
@@ -2106,32 +2051,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
             )}
           </div>
 
-          {/* Right Column - Preview (desktop only) */}
-          <div className="hidden sm:flex sm:space-y-4 space-y-2 sm:h-full flex-col lg:basis-[38%] md:basis-[45%] sm:basis-[46%] sm:shrink-0 sm:grow-0 min-w-0">
-            <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold text-white">
-                {t('common.preview')}
-              </h3>
-
-              <Tooltip
-                dataTheme="custom-preview"
-                content={
-                  <div className="font-medium">
-                    <p>{t('widgets.themes.previewStatesTooltipIntro')}</p>
-                    {t.rich('widgets.themes.previewStatesTooltipStates', {
-                      list: (chunks) => (
-                        <ul className="list-disc list-inside">{chunks}</ul>
-                      ),
-                      item: (chunks) => <li>{chunks}</li>,
-                      strong: (chunks) => <strong>{chunks}</strong>,
-                    })}
-                  </div>
-                }
-                position="right"
-              />
+          {isWide && (
+            <div className="narrow-scrollbar min-h-0 min-w-0 flex-none basis-[46%] overflow-y-auto pb-4 md:basis-[42%] lg:basis-[38%]">
+              {preview}
             </div>
-            <div className="flex-1 sm:min-h-[400px]">{previewItem}</div>
-          </div>
+          )}
         </div>
       </div>
     </FramedModal>

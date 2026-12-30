@@ -181,13 +181,10 @@ export const queryKeys = {
       hasBackgroundVideo?: boolean;
     }) => ['public', 'themes', filters] as const,
     fonts: (filters: {
-      page?: number;
       limit?: number;
       search?: string;
       sortBy?: string;
       sortOrder?: string;
-      startDate?: string;
-      endDate?: string;
     }) => ['public', 'fonts', filters] as const,
     contests: (filters: {
       page?: number;

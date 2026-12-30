@@ -414,6 +414,29 @@ const OLD_WHATS_NEW = [
 
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
+    date: '2026-12-29',
+    features: [
+      {
+        title: 'Try fonts on the scoreboard',
+        text: 'The theme editor has a Fonts tab. Tap a font and the scoreboard beside the list changes right away. A Community font is only added to yours when you save the theme.',
+      },
+      {
+        title: 'Every font in one search',
+        text: 'Search your fonts, the built-in ones and the Community’s together. Fonts many fans shared are now one row, and the most added come first.',
+      },
+      {
+        title: 'More scoreboard in the theme preview',
+        text: 'The theme editor’s preview now shows five rows at once: the leader, who is voting, who just got points and who is still waiting.',
+      },
+    ],
+    also: [
+      {
+        text: 'The theme editor tells you which letters a font lacks, like Š or the Ukrainian ones',
+      },
+      { text: 'Bug fixes & small improvements' },
+    ],
+  },
+  {
     date: '2026-12-28',
     features: [
       {

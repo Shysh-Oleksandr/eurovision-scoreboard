@@ -288,9 +288,12 @@ Key points:
     - `baseThemeYear`, `hue`, `shadeValue`, `overrides`, `backgroundImageUrl`
     - `usePointsCountUpAnimation`, `boardAnimationMode`, `douzePointsAnimationMode`
   - Applied via `applyCustomTheme(previewTheme, true)` with `data-theme="custom-preview"`.
-- `ThemePreviewCountryItem` is given both:
-  - Raw colors/overrides and base theme year
-  - The current local state for all relevant `ThemeSpecifics` fields.
+  - Fonts aren't part of it: the preview sets them on itself (`previewFontStyle`), the editor keeps the app's font.
+- The preview is a small board (`ThemeEditorPreview` → `ThemePreviewBoard`), given one memoized `ThemePreviewLook` (base year, throttled overrides, fonts, background and the current `ThemeSpecifics`):
+  - Five rows in three views, as data in `previewBoardRows.ts` (tested): Jury (leader, points received, none, the voting country), Televote (finished, active, waiting), Unqualified. Phones get three rows, one of each kind; the jury's points replace the third while Visuals or the Jury points group is open.
+  - Colors: opening a group shows the view that has it (`PREVIEW_VIEW_OF_COLOR_GROUP`, typed, so a new group must name its view).
+  - The viewer's own row gets the points from the buttons (or a tap on the board) and plays the 12; the other rows are memoized. A change to "Customize animation" replays it in Jury.
+- The Fonts tab has a preview of its own (`FontPreview`, custom-fonts-and-font-library.md §6). Theme cards keep one row (`ThemePreviewCountryItemCompact`).
 
 #### 8.3. Create / update payload rules
 
@@ -318,7 +321,7 @@ Still in `CustomizeThemeModal.tsx`, `buildThemePayload(isUpdate)`:
 
 This keeps the DB representation minimal, while allowing themes to move back and forth between default and custom modes cleanly.
 
-**Fonts** follow a slightly different rule: `fontAlias` is always sent (it doubles as the fallback stack for a custom font), while `fontId`, `scoreboardFontAlias` and `scoreboardFontId` are sent when set on create and as `null` on update when the initial theme had them. Font files themselves are never part of the theme save — they live in the font library (see [custom-fonts-and-font-library.md](./custom-fonts-and-font-library.md)).
+**Fonts** follow a slightly different rule: `fontAlias` is always sent (it doubles as the fallback stack for a custom font), while `fontId`, `scoreboardFontAlias` and `scoreboardFontId` are sent when set on create and as `null` on update when the initial theme had them. Font files themselves are never part of the theme save — they live among the account's fonts (see [custom-fonts-and-font-library.md](./custom-fonts-and-font-library.md)).
 
 ---
 

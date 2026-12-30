@@ -5,6 +5,7 @@ import ColorEditorPanel from './ColorEditorPanel';
 import ColorOverridePicker, {
   ColorFieldDefinition,
 } from './ColorOverridePicker';
+import type { ColorGroupId } from './previewBoardRows';
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { OPTIONAL_COUNTRY_ITEM_TOKENS } from '@/theme/optionalTokens';
@@ -17,9 +18,9 @@ interface ColorOverridesSectionProps {
   overrides: Record<string, string>;
   onChange: (overrides: Record<string, string>) => void;
   /** The colour tab to open with: the one left open last time. */
-  initialCategory?: string;
+  initialCategory?: ColorGroupId;
   /** The open colour tab's id ('jury', 'leader', …), for the preview. */
-  onCategoryChange?: (id: string) => void;
+  onCategoryChange?: (id: ColorGroupId) => void;
 }
 
 type EditingColor = {
@@ -319,7 +320,7 @@ const ColorOverridesSection: React.FC<ColorOverridesSectionProps> = ({
   // One entry per color category. Pills switch between them; only the active
   // category's grid is rendered at a time.
   const categories: {
-    id: string;
+    id: ColorGroupId;
     label: string;
     colors: ColorField[];
     groupKey: keyof ThemeColors;

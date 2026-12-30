@@ -342,6 +342,7 @@ const BrandingStyle: React.FC<{ el: BrandingElement }> = ({ el }) => {
       <FontField
         slot={el.fontSlot ?? 'ui'}
         font={el.font}
+        text="DouzePoints.app"
         onChange={(fontSlot, font) => set({ fontSlot, font })}
       />
       <Toggle
@@ -374,6 +375,7 @@ const TextStyle: React.FC<{ el: TextElement }> = ({ el }) => {
       <FontField
         slot={el.fontSlot}
         font={el.font}
+        text={el.text}
         onChange={(fontSlot, font) => set({ fontSlot, font })}
       />
       <Row>
