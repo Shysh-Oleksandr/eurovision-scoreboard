@@ -4,7 +4,9 @@ import { getRealStage } from '@/realSetup/current';
 import { editionGroupOf } from '@/realSetup/stages';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { jurorAsVoter } from '@/state/jurors';
 import { applyWithdrawalsToVoters } from '@/state/scoreboard/withdrawal';
+import { isCustomEntryCode } from '@/theme/hosting';
 
 /** Most of the edition's entries are still in the contest. */
 const keepsMostEntries = (participants: readonly { code: string }[]) => {
@@ -44,8 +46,8 @@ const editionVoters = (participants: readonly { code: string }[]) => {
 /**
  * The stage's default voters as the real show had them (docs/first-visit.md
  * §1), while the contest is still that edition: in the real calling order,
- * with the Rest of the World and anyone else who voted from where the
- * edition puts them. Countries the fan added vote too, after them; the ones
+ * with the Rest of the World, the contest's jurors that voted (Junior's
+ * Kids Jury) and anyone else who voted from where the edition puts them. Countries the fan added vote too, after them; the ones
  * taken out or moved to another stage don't.
  */
 const inRealVoterOrder = (
@@ -58,6 +60,7 @@ const inRealVoterOrder = (
     configuredEventStages,
     eventAssignments,
     getAllCountries,
+    jurors,
   } = useCountriesStore.getState();
   const real = getRealStage(stageId)?.voters;
 
@@ -69,6 +72,10 @@ const inRealVoterOrder = (
     const voter = byCode.get(code);
 
     if (voter) return [voter];
+
+    const juror = jurors.find((j) => j.code === code);
+
+    if (juror) return [jurorAsVoter(juror)];
     if (code === RestOfWorld?.code) {
       const rest: VotingCountry =
         getAllCountries().find((c) => c.code === code) ?? RestOfWorld;
@@ -97,8 +104,19 @@ const inRealVoterOrder = (
       : [];
   });
   const placed = new Set(ordered.map((voter) => voter.code));
+  // A country's second song in 1956 didn't vote: its country did.
+  const secondSongs = new Set(
+    allCountriesForYear
+      .map((country) => country.code)
+      .filter((code) => isCustomEntryCode(code)),
+  );
 
-  return [...ordered, ...voters.filter((voter) => !placed.has(voter.code))];
+  return [
+    ...ordered,
+    ...voters.filter(
+      (voter) => !placed.has(voter.code) && !secondSongs.has(voter.code),
+    ),
+  ];
 };
 
 /**

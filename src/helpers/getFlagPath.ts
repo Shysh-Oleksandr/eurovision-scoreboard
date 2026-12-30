@@ -461,6 +461,9 @@ export const getFlagPath = (
   return getFlagPath(code, shape, enableMinimalisticFlags);
 };
 
+/** An own entry that comes with a lineup file: `custom-ce-1956-ch`. */
+const LINEUP_ENTRY = /^custom-ce-\d{4}-/;
+
 /**
  * The code whose flag files draw `country` (its shapes, hearts), or null
  * when its flag is an image of its own. A standard country whose contest
@@ -469,7 +472,11 @@ export const getFlagPath = (
  */
 export function flagSourceCode(country: BaseCountry): string | null {
   if (!country.flag) return country.code;
-  if (country.code.startsWith('custom')) return null;
+  // A country's second song in 1956 is an entry of its own, but the flag is
+  // the country's: it gets the same shapes and heart.
+  if (country.code.startsWith('custom') && !LINEUP_ENTRY.test(country.code)) {
+    return null;
+  }
 
   return countryFlagCode(country.flag);
 }

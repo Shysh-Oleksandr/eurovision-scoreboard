@@ -1,0 +1,198 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "runningOrder": [
+          "RU",
+          "LV",
+          "MD",
+          "AM",
+          "BG",
+          "LT",
+          "UA",
+          "MK",
+          "NL",
+          "BY",
+          "SE",
+          "GE",
+          "BE"
+        ],
+        "voters": [
+          "RU",
+          "LV",
+          "MD",
+          "AM",
+          "BG",
+          "LT",
+          "UA",
+          "MK",
+          "NL",
+          "BY",
+          "SE",
+          "GE",
+          "BE"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Armenia",
+      "code": "AM",
+      "artist": "Dalita",
+      "song": "Welcome to Armenia",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47.5,
+      "televoteOdds": 47.5,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Lidiya Zablotskaya",
+      "song": "Angely dobra",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48,
+      "televoteOdds": 48,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Femke",
+      "song": "Een kusje meer",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45.5,
+      "televoteOdds": 45.5,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Bulgaria",
+      "code": "BG",
+      "artist": "Ivan Ivanov",
+      "song": "Superhero",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45.5,
+      "televoteOdds": 45.5,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Georgia",
+      "code": "GE",
+      "artist": "Candy",
+      "song": "Candy Music",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48.5,
+      "televoteOdds": 48.5,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Latvia",
+      "code": "LV",
+      "artist": "Amanda Bašmakova",
+      "song": "Moondog",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 41.5,
+      "televoteOdds": 41.5,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Lithuania",
+      "code": "LT",
+      "artist": "Paulina Skrabytė",
+      "song": "Debesys",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44.5,
+      "televoteOdds": 44.5,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Moldova",
+      "code": "MD",
+      "artist": "Lerika",
+      "song": "No, No",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47,
+      "televoteOdds": 47,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Rachel",
+      "song": "Teenager",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48.5,
+      "televoteOdds": 48.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "North Macedonia",
+      "code": "MK",
+      "artist": "Dorijan Dlaka",
+      "song": "Žimi ovoj frak",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 41.5,
+      "televoteOdds": 41.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Katya Ryabova",
+      "song": "Romeo and Juliet",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48,
+      "televoteOdds": 48,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Erik Rapp",
+      "song": "Faller",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Ukraine",
+      "code": "UA",
+      "artist": "Kristall",
+      "song": "Europa",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 43,
+      "televoteOdds": 43,
+      "spokespersonOrder": 6
+    }
+  ]
+}

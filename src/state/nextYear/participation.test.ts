@@ -60,7 +60,10 @@ const fromData = () => {
     const raw = JSON.parse(readFileSync(path.join(dir, name), 'utf8'));
     const countries = Array.isArray(raw) ? raw : raw.countries;
 
-    countries.forEach((c: { code: string }) => add(match[0], c.code, year));
+    countries.forEach((c: { code: string }) => {
+      // A country's second song in 1956 isn't a country.
+      if (!c.code.startsWith('custom-')) add(match[0], c.code, year);
+    });
   });
 
   Object.values(years).forEach((byCode) =>

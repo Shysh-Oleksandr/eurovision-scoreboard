@@ -1,5 +1,5 @@
 import { isInRealOrder } from './order';
-import { allTelevote, buildEditionStages, editionGroupOf } from './stages';
+import { buildEditionStages, editionGroupOf, realChannels } from './stages';
 
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
 import { isDefaultPointsSystem } from '@/helpers/pointsSystem';
@@ -99,7 +99,12 @@ export const givesPoints = (
     : jury;
   const real = expected?.overrides?.pointsSystem;
 
-  if (system.allowMultiplePointsToSameEntry) return false;
+  if (
+    system.allowMultiplePointsToSameEntry !==
+    !!real?.allowMultiplePointsToSameEntry
+  ) {
+    return false;
+  }
   if (real) {
     return [jury, televote].every((points) =>
       sameList(
@@ -140,7 +145,7 @@ const followsRealStage = (
       )) &&
     channels(
       stage.voterChannels ??
-        (real?.televoteByBallot ? allTelevote(real.voters ?? []) : undefined),
+        (real?.televoteByBallot ? realChannels(real) : undefined),
     ) === channels(expected.voterChannels) &&
     givesPoints(stage, expected)
   );
@@ -150,18 +155,19 @@ const followsRealStage = (
  * Whether the open contest is set up like its edition's real show, worked
  * out from the setup each time (docs/first-visit.md §2). Null when there is
  * nothing to compare: a saved or season contest, another year's, one
- * started empty, or an edition without a real setup.
+ * started empty, or an edition without a real setup or with only part of it.
  *
  * Only countries, stages, voters, running order, voting system and points
  * count. The theme, odds, songs, names and flags never do.
  */
 export const getSetupKind = (): SetupKind | null => {
-  const { configuredEventStages, isFromScratch, lineupReal } =
+  const { configuredEventStages, isFromScratch, jurors, lineupReal } =
     useCountriesStore.getState();
   const { activeContest, settings, year } = useGeneralStore.getState();
 
   if (
     !lineupReal.setup ||
+    lineupReal.setup.partial ||
     lineupReal.year !== year ||
     settings.contestYear?.trim() !== year ||
     activeContest ||
@@ -184,6 +190,10 @@ export const getSetupKind = (): SetupKind | null => {
           expected[i],
           lineupReal.setup?.stages.find((real) => real.id === stage.id),
         ),
+    ) &&
+    // The edition's jurors vote while the contest has them.
+    (lineupReal.setup.jurors ?? []).every((real) =>
+      jurors.some((juror) => juror.code === real.code),
     ) &&
     hasEditionLineup(expected)
     ? 'real'

@@ -1,0 +1,201 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "voterChannels": {
+          "SE": "jury"
+        },
+        "runningOrder": [
+          "SE",
+          "RU",
+          "AM",
+          "RO",
+          "RS",
+          "GE",
+          "NL",
+          "CY",
+          "MT",
+          "UA",
+          "BE",
+          "BY",
+          "MK"
+        ],
+        "voters": [
+          "SE",
+          "RU",
+          "AM",
+          "RO",
+          "RS",
+          "GE",
+          "NL",
+          "CY",
+          "MT",
+          "UA",
+          "BE",
+          "BY",
+          "MK"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Armenia",
+      "code": "AM",
+      "artist": "Luara Hayrapetyan",
+      "song": "Barcelona",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 68.5,
+      "televoteOdds": 68.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Yury Demidovich",
+      "song": "Volshebnyy krolik",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45.5,
+      "televoteOdds": 45.5,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Laura Omloop",
+      "song": "Zo verliefd (Yodelo)",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 68,
+      "televoteOdds": 68,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Cyprus",
+      "code": "CY",
+      "artist": "Rafaella Costa",
+      "song": "Thalassa, helios, aeras, fotia",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 37.5,
+      "televoteOdds": 37.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Georgia",
+      "code": "GE",
+      "artist": "Group Princesses",
+      "song": "Lurji Prinveli",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 53.5,
+      "televoteOdds": 53.5,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Malta",
+      "code": "MT",
+      "artist": "Francesca & Mikaela",
+      "song": "Double Trouble",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48.5,
+      "televoteOdds": 48.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Ralf Mackenbach",
+      "song": "Click Clack",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 70,
+      "televoteOdds": 70,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "North Macedonia",
+      "code": "MK",
+      "artist": "Sara Markoska",
+      "song": "Za ljubovta",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 36.5,
+      "televoteOdds": 36.5,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Romania",
+      "code": "RO",
+      "artist": "Ioana Anuța",
+      "song": "Ai puterea în mâna ta",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 29,
+      "televoteOdds": 29,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Ekaterina Ryabova",
+      "song": "Malenkiy prints",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 68.5,
+      "televoteOdds": 68.5,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Serbia",
+      "code": "RS",
+      "artist": "Ništa Lično",
+      "song": "Onaj pravi",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 38.5,
+      "televoteOdds": 38.5,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Mimmi Sandén",
+      "song": "Du",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 53.5,
+      "televoteOdds": 53.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Ukraine",
+      "code": "UA",
+      "artist": "Andranik Alexanyan",
+      "song": "Try topoli, try surmy",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 60.5,
+      "televoteOdds": 60.5,
+      "spokespersonOrder": 9
+    }
+  ]
+}

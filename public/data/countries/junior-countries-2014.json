@@ -1,0 +1,251 @@
+{
+  "realSetup": {
+    "jurors": [
+      {
+        "code": "juror-1",
+        "name": "Kids Jury"
+      }
+    ],
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "voterChannels": {
+          "SM": "jury",
+          "SI": "jury"
+        },
+        "runningOrder": [
+          "BY",
+          "BG",
+          "SM",
+          "HR",
+          "CY",
+          "GE",
+          "SE",
+          "UA",
+          "SI",
+          "ME",
+          "IT",
+          "AM",
+          "RU",
+          "RS",
+          "MT",
+          "NL"
+        ],
+        "voters": [
+          "juror-1",
+          "BY",
+          "BG",
+          "SM",
+          "HR",
+          "CY",
+          "GE",
+          "SE",
+          "UA",
+          "SI",
+          "ME",
+          "IT",
+          "AM",
+          "RU",
+          "RS",
+          "MT",
+          "NL"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Armenia",
+      "code": "AM",
+      "artist": "Betty",
+      "song": "People of the Sun",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 90.5,
+      "televoteOdds": 90.5,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Nadezhda Misyakova",
+      "song": "Sokal",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 57.5,
+      "televoteOdds": 57.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Bulgaria",
+      "code": "BG",
+      "artist": "Krisia, Hasan & Ibrahim",
+      "song": "Planet of the Children",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 91,
+      "televoteOdds": 91,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Croatia",
+      "code": "HR",
+      "artist": "Josie",
+      "song": "Game Over",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 21,
+      "televoteOdds": 21,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Cyprus",
+      "code": "CY",
+      "artist": "Sophia Patsalides",
+      "song": "I pio omorfi mera",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 56.5,
+      "televoteOdds": 56.5,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Georgia",
+      "code": "GE",
+      "artist": "Lizi Pop",
+      "song": "Happy Day",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48.5,
+      "televoteOdds": 48.5,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Vincenzo Cantiello",
+      "song": "Tu primo grande amore",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 95.5,
+      "televoteOdds": 95.5,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Malta",
+      "code": "MT",
+      "artist": "Federica Falzon",
+      "song": "Diamonds",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 78,
+      "televoteOdds": 78,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Montenegro",
+      "code": "ME",
+      "artist": "Maša Vujadinović & Lejla Vulić",
+      "song": "Budi dijete na jedan dan",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 30,
+      "televoteOdds": 30,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Julia van Bergen",
+      "song": "Around",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 57,
+      "televoteOdds": 57,
+      "spokespersonOrder": 15
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Alisa Kozhikina",
+      "song": "Dreamer",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 69.5,
+      "televoteOdds": 69.5,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "San Marino",
+      "code": "SM",
+      "artist": "The Peppermints",
+      "song": "Breaking My Heart",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 27.5,
+      "televoteOdds": 27.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Serbia",
+      "code": "RS",
+      "artist": "Emilija Đonin",
+      "song": "Svet u mojim očima",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 52.5,
+      "televoteOdds": 52.5,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "Slovenia",
+      "code": "SI",
+      "artist": "Ula Ložar",
+      "song": "Nisi sam",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33.5,
+      "televoteOdds": 33.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Julia Kedhammar",
+      "song": "Du är inte ensam",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 32.5,
+      "televoteOdds": 32.5,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Ukraine",
+      "code": "UA",
+      "artist": "Sympho",
+      "song": "Nick",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 59,
+      "televoteOdds": 59,
+      "spokespersonOrder": 7
+    }
+  ]
+}

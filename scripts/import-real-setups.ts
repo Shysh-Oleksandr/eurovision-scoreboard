@@ -2,7 +2,8 @@
  * Writes each lineup file's `realSetup` (docs/first-visit.md §1): how the
  * real show was set up, stage by stage. Eurovision's comes from the results
  * in public/data/history, Junior's from public/data/editions. Lineups
- * without results keep what they have. The same bytes on every run.
+ * without results keep what they have, and so do the older editions
+ * (`yarn import:older-editions`). The same bytes on every run.
  *
  *   yarn import:real-setups
  *
@@ -18,6 +19,8 @@ import {
   realSetupFromHistory,
 } from '../src/realSetup/buildRealSetup';
 
+import { OLDER_EDITIONS_VOTING } from './olderEditionsVoting';
+
 const data = path.join(__dirname, '..', 'public', 'data');
 const lineups = path.join(data, 'countries');
 
@@ -27,6 +30,13 @@ for (const name of readdirSync(lineups).sort()) {
   if (!match) continue;
 
   const [, junior, year] = match;
+
+  const isOlder =
+    Number(year) in OLDER_EDITIONS_VOTING[junior ? 'jesc' : 'esc'] ||
+    year === '1956';
+
+  if (isOlder) continue;
+
   const results = junior
     ? path.join(data, 'editions', `jesc-${year}.json`)
     : path.join(data, 'history', `esc-${year}.json`);

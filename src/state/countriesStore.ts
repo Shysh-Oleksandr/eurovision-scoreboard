@@ -54,6 +54,7 @@ import {
   getStagePhaseChannel,
   VoteChannel,
 } from '@/state/scoreboard/voterChannels';
+import { isCustomEntryCode } from '@/theme/hosting';
 
 export type CountryOdds = Record<
   string,
@@ -298,7 +299,12 @@ export const useCountriesStore = create<CountriesState>()(
             semiFinalVotingMode: preset.semiFinalVotingMode,
             realSetup: preset.realSetup,
             voters: preset.voters,
-            countries,
+            // A country's second song (1956) is an entry of the contest's own.
+            countries: countries.map((country) =>
+              isCustomEntryCode(country.code)
+                ? { ...country, isImported: true }
+                : country,
+            ),
             songs,
           };
         };
@@ -399,8 +405,9 @@ export const useCountriesStore = create<CountriesState>()(
               settings: { contestType },
             } = useGeneralStore.getState();
 
+            // A country with two songs votes once.
             const allCountriesForYearCopy: BaseCountry[] = [
-              ...allCountriesForYear,
+              ...allCountriesForYear.filter((c) => !isCustomEntryCode(c.code)),
               ...lineupVoters.voters,
             ];
 
@@ -566,8 +573,20 @@ export const useCountriesStore = create<CountriesState>()(
               };
             });
 
+            // The last contest's own entries go, this edition's come
+            // (docs/adding-contest-editions.md, "Older editions").
+            const ownEntries = preset.countries.filter((c) =>
+              isCustomEntryCode(c.code),
+            );
+
+            useGeneralStore.getState().setImportedCustomEntries(ownEntries);
+
             set({
               allCountriesForYear: preset.countries,
+              customCountries: [
+                ...get().customCountries.filter((c) => !c.isImported),
+                ...ownEntries,
+              ],
               lineupSongs: { year, songs: preset.songs },
               lineupVoters: { year, voters: preset.voters ?? [] },
               lineupReal: { year, setup: preset.realSetup ?? null },
@@ -575,9 +594,10 @@ export const useCountriesStore = create<CountriesState>()(
               isFromScratch: false,
               // A new edition sings its own songs.
               contestSongs: {},
-              // ...and starts on the default jury size, with no jurors.
+              // ...and starts on the default jury size, with no jurors but
+              // the real show's (Junior's Kids Jury).
               jurySize: undefined,
-              jurors: [],
+              jurors: preset.realSetup?.jurors ?? [],
               semiFinalVotingMode:
                 preset.semiFinalVotingMode ?? StageVotingMode.TELEVOTE_ONLY,
               configuredEventStages: [],

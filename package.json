@@ -45,6 +45,7 @@
     "import:trivia": "node scripts/import-trivia.mjs",
     "import:editions": "node scripts/import-editions.mjs",
     "import:real-setups": "npx ts-node -P tsconfig.scripts.json scripts/import-real-setups.ts",
+    "import:older-editions": "npx ts-node -P tsconfig.scripts.json scripts/import-older-editions.ts",
     "gen:history-facts": "npx ts-node -P tsconfig.scripts.json scripts/gen-history-facts.ts",
     "history:logos": "npx ts-node -P tsconfig.scripts.json scripts/history-logos.ts",
     "gen:trivia-daily": "npx ts-node -P tsconfig.scripts.json scripts/gen-trivia-daily.ts",

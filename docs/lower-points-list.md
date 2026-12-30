@@ -25,8 +25,10 @@ from the same helper (`state/scoreboard/juryPointsGroup.ts`).
 - fewer than `MIN_LIST_ROWS` (3) values come before the special one;
 - the stage's jury announces all at once, or it isn't the jury's round.
 
-With no special value, the list is the whole vote. An entry that gets several
-points has a row for each, all with its final total.
+With no special value, the list is the whole vote. Several points for one
+entry add up to one row ("Points to the same entry more than once", the ten
+single points of 1957–1974): France 4, Denmark 3. The rows are counted after
+that, so ten points for two entries go straight to the board.
 
 `readList` (`store.ts`) adds what depends on the app: no list while picking
 qualifiers, while another stage is viewed, or without a screen to show it

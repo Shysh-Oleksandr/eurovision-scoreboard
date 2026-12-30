@@ -1,0 +1,169 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "severalToOne": true,
+        "runningOrder": [
+          "BE",
+          "LU",
+          "GB",
+          "IT",
+          "AT",
+          "NL",
+          "DE",
+          "FR",
+          "DK",
+          "CH"
+        ],
+        "voters": [
+          "CH",
+          "DK",
+          "FR",
+          "DE",
+          "NL",
+          "AT",
+          "IT",
+          "GB",
+          "LU",
+          "BE"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Austria",
+      "code": "AT",
+      "artist": "Bob Martin",
+      "song": "Wohin, kleines Pony?",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 30.5,
+      "televoteOdds": 30.5,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Bobbejaan Schoepen",
+      "song": "Straatdeuntje",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 34.5,
+      "televoteOdds": 34.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Denmark",
+      "code": "DK",
+      "artist": "Birthe Wilke & Gustav Winckler",
+      "song": "Skibet skal sejle i nat",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 43,
+      "televoteOdds": 43,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Paule Desjardins",
+      "song": "La Belle Amour",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 52,
+      "televoteOdds": 52,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Margot Hielscher",
+      "song": "Telefon, Telefon",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 40,
+      "televoteOdds": 40,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Nunzio Gallo",
+      "song": "Corde della mia chitarra",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 38.5,
+      "televoteOdds": 38.5,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Luxembourg",
+      "code": "LU",
+      "artist": "Danièle Dupré",
+      "song": "Tant de peine",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 40,
+      "televoteOdds": 40,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Corry Brokken",
+      "song": "Net als toen",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 66,
+      "televoteOdds": 66,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Lys Assia",
+      "song": "L'Enfant que j'étais",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 34.5,
+      "televoteOdds": 34.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "Patricia Bredin",
+      "song": "All",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 36.5,
+      "televoteOdds": 36.5,
+      "spokespersonOrder": 7
+    }
+  ]
+}

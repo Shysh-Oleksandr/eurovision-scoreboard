@@ -2186,7 +2186,7 @@
     "setup": {
       "yearData": {
         "title": "Jahresauswahl und offizielle Daten",
-        "content": "Nutze das Dropdown oben links, um eine ESC-Ausgabe (2004–2027), JESC-Ausgabe (2016–2026) oder ESC-Asia-Ausgabe (2026) zu wählen. Die Auswahl eines Jahres lädt automatisch die offizielle Lineup dieser Ausgabe. Dasselbe Dropdown ermöglicht auch das schnelle Laden eines deiner gespeicherten Wettbewerbe. Eine Ausgabe, die du nicht änderst, ist aufgebaut wie die echte Show: mit ihren Wählern, ihrer Startreihenfolge und ihrem Abstimmungssystem, aber jedes Mal neuen Stimmen. Änderst du etwas, wird es deine Version; „Zurück zum echten Aufbau“ auf der Contest-Karte macht das rückgängig."
+        "content": "Nutze das Dropdown oben links, um eine ESC-Ausgabe (1956–2027), JESC-Ausgabe (2003–2026) oder ESC-Asia-Ausgabe (2026) zu wählen. Die Auswahl eines Jahres lädt automatisch die offizielle Lineup dieser Ausgabe. Dasselbe Dropdown ermöglicht auch das schnelle Laden eines deiner gespeicherten Wettbewerbe. Eine Ausgabe, die du nicht änderst, ist aufgebaut wie die echte Show: mit ihren Wählern, ihrer Startreihenfolge und ihrem Abstimmungssystem, aber jedes Mal neuen Stimmen. Änderst du etwas, wird es deine Version; „Zurück zum echten Aufbau“ auf der Contest-Karte macht das rückgängig."
       },
       "countryAssignment": {
         "title": "Länderzuweisung",

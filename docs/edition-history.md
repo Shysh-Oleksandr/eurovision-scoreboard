@@ -6,7 +6,7 @@ Every official Eurovision edition the app has a lineup for, as it really ended: 
 
 `yarn import:history <dataset>/data` (`scripts/import-history.mjs`) reads the [Unofficial Eurovision Song Contest Dataset](https://github.com/EurovisionAPI/dataset), the same download as `yarn import:songs` (`docs/entry-songs.md` §1), and writes `public/data/history/esc-<year>.json` for every `public/data/countries/countries-<year>.json` the dataset has results for.
 
-- **Coverage on 2026-11-30:** ESC 2004–2019 and 2021–2026. 2020 was cancelled. 2027 hasn't taken place.
+- **Coverage on 2026-11-30:** ESC 2004–2019 and 2021–2026. 2020 was cancelled. 2027 hasn't taken place. The lineups before 2004 have no results file yet (docs/adding-contest-editions.md §4.5).
 - **Only results.** No people (spokespersons, juries, writers), lyrics or videos, for the reasons in `docs/entry-songs.md` §1.
 - **No Junior Eurovision.** The dataset has JESC totals and the jury/online split, but no ballots.
 - **Codes:** the dataset's `WLD` (Rest of the World) becomes the app's `WW`. `CS` (Serbia and Montenegro, 2004–2006) is the same in both.

@@ -1,0 +1,265 @@
+{
+  "realSetup": {
+    "jurors": [
+      {
+        "code": "juror-1",
+        "name": "Kids Jury"
+      }
+    ],
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "voterChannels": {
+          "AU": "jury",
+          "SM": "jury"
+        },
+        "runningOrder": [
+          "RS",
+          "GE",
+          "SI",
+          "IT",
+          "NL",
+          "AU",
+          "IE",
+          "RU",
+          "MK",
+          "BY",
+          "AM",
+          "UA",
+          "BG",
+          "SM",
+          "MT",
+          "AL",
+          "ME"
+        ],
+        "voters": [
+          "juror-1",
+          "RS",
+          "GE",
+          "SI",
+          "IT",
+          "NL",
+          "AU",
+          "IE",
+          "RU",
+          "MK",
+          "BY",
+          "AM",
+          "UA",
+          "BG",
+          "SM",
+          "MT",
+          "AL",
+          "ME"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Albania",
+      "code": "AL",
+      "artist": "Mishela Rapo",
+      "song": "Dambaje",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 52.5,
+      "televoteOdds": 52.5,
+      "spokespersonOrder": 15
+    },
+    {
+      "name": "Armenia",
+      "code": "AM",
+      "artist": "Mika",
+      "song": "Love",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 94.5,
+      "televoteOdds": 94.5,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Australia",
+      "code": "AU",
+      "artist": "Bella Paige",
+      "song": "My Girls",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 37.5,
+      "televoteOdds": 37.5,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Ruslan Aslanov",
+      "song": "Volshebstvo",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 58.5,
+      "televoteOdds": 58.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Bulgaria",
+      "code": "BG",
+      "artist": "Gabriela Yordanova & Ivan Stoyanov",
+      "song": "Colour of Hope",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 36.5,
+      "televoteOdds": 36.5,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Georgia",
+      "code": "GE",
+      "artist": "The Virus",
+      "song": "Gabede",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 30.5,
+      "televoteOdds": 30.5,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Ireland",
+      "code": "IE",
+      "artist": "Aimee Banks",
+      "song": "Réalta na Mara",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 23,
+      "televoteOdds": 23,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Chiara & Martina",
+      "song": "Viva",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 22,
+      "televoteOdds": 22,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Malta",
+      "code": "MT",
+      "artist": "Destiny Chukunyere",
+      "song": "Not My Soul",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 99,
+      "televoteOdds": 99,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Montenegro",
+      "code": "ME",
+      "artist": "Jana Mirković",
+      "song": "Oluja",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 23,
+      "televoteOdds": 23,
+      "spokespersonOrder": 16
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Shalisa",
+      "song": "Million Lights",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 22.5,
+      "televoteOdds": 22.5,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "North Macedonia",
+      "code": "MK",
+      "artist": "Ivana Petkovska & Magdalena Aleksovska",
+      "song": "Pletenka – Braid of Love",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 17.5,
+      "televoteOdds": 17.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Mikhail Smirnov",
+      "song": "Mechta",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46,
+      "televoteOdds": 46,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "San Marino",
+      "code": "SM",
+      "artist": "Kamilla Ismailova",
+      "song": "Mirror",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 23,
+      "televoteOdds": 23,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "Serbia",
+      "code": "RS",
+      "artist": "Lena Stamenković",
+      "song": "Lenina pesma",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45.5,
+      "televoteOdds": 45.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Slovenia",
+      "code": "SI",
+      "artist": "Lina Kuduzović",
+      "song": "Prva ljubezen",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 62,
+      "televoteOdds": 62,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Ukraine",
+      "code": "UA",
+      "artist": "Anna Trincher",
+      "song": "Pochny z sebe",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 24,
+      "televoteOdds": 24,
+      "spokespersonOrder": 11
+    }
+  ]
+}

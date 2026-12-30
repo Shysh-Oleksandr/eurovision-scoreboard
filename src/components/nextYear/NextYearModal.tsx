@@ -462,9 +462,10 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
             performers,
             ODDS_HISTORY[setup.contestType] ?? ODDS_HISTORY.esc,
             oddsSeed,
+            parseContestYear(followingYear(setup.contestYear)),
           )
         : null,
-    [newSongs, performers, setup.contestType, oddsSeed],
+    [newSongs, performers, setup.contestType, setup.contestYear, oddsSeed],
   );
   const favourites = useMemo(
     () => (newOdds ? pickFavourites(newOdds, performers) : []),

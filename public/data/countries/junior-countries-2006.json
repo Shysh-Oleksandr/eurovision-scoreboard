@@ -1,0 +1,227 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "televoteByBallot": true,
+        "runningOrder": [
+          "PT",
+          "CY",
+          "NL",
+          "RO",
+          "UA",
+          "ES",
+          "RS",
+          "MT",
+          "MK",
+          "SE",
+          "GR",
+          "BY",
+          "BE",
+          "HR",
+          "RU"
+        ],
+        "voters": [
+          "PT",
+          "CY",
+          "NL",
+          "RO",
+          "UA",
+          "ES",
+          "RS",
+          "MT",
+          "MK",
+          "SE",
+          "GR",
+          "BY",
+          "BE",
+          "HR",
+          "RU"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Andrey Kunets",
+      "song": "Noviy den",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 83,
+      "televoteOdds": 83,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Thor!",
+      "song": "Een tocht door het donker",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46.5,
+      "televoteOdds": 46.5,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Croatia",
+      "code": "HR",
+      "artist": "Mateo Đido",
+      "song": "Lea",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33,
+      "televoteOdds": 33,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "Cyprus",
+      "code": "CY",
+      "artist": "Louis Panagiotou & Christina Christofi",
+      "song": "Agoria koritsia",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 38,
+      "televoteOdds": 38,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Greece",
+      "code": "GR",
+      "artist": "Chloe Sofia Boleti",
+      "song": "Den peirazei",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 23.5,
+      "televoteOdds": 23.5,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Malta",
+      "code": "MT",
+      "artist": "Sophie Debattista",
+      "song": "Extra Cute",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 32,
+      "televoteOdds": 32,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Kimberly Nieuwenhuis",
+      "song": "Goed",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 29.5,
+      "televoteOdds": 29.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "North Macedonia",
+      "code": "MK",
+      "artist": "Zana Aliu",
+      "song": "Vljubena",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 10.5,
+      "televoteOdds": 10.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Portugal",
+      "code": "PT",
+      "artist": "Pedro Madeira",
+      "song": "Deixa",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 15.5,
+      "televoteOdds": 15.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Romania",
+      "code": "RO",
+      "artist": "New Star Music",
+      "song": "Povestea mea",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 52,
+      "televoteOdds": 52,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Tolmachevy Twins",
+      "song": "Vesenniy Jazz",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 99,
+      "televoteOdds": 99,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Serbia",
+      "code": "RS",
+      "artist": "Neustrašivi učitelji stranih jezika",
+      "song": "Učimo strane jezike",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 53,
+      "televoteOdds": 53,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Spain",
+      "code": "ES",
+      "artist": "Dani Fernández",
+      "song": "Te doy mi voz",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 58.5,
+      "televoteOdds": 58.5,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Molly Sandén",
+      "song": "Det finaste någon kan få",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 75,
+      "televoteOdds": 75,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Ukraine",
+      "code": "UA",
+      "artist": "Nazar Slyusarchuk",
+      "song": "Khlopchyk Rock 'n' Roll",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 38,
+      "televoteOdds": 38,
+      "spokespersonOrder": 4
+    }
+  ]
+}

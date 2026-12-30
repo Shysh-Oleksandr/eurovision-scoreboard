@@ -2186,7 +2186,7 @@
     "setup": {
       "yearData": {
         "title": "Selección de año y datos oficiales",
-        "content": "Usa el menú desplegable superior izquierdo para elegir una edición ESC (2004–2027), JESC (2016–2026) o ESC Asia (2026). Al seleccionar un año se carga automáticamente la alineación oficial de esa edición. El mismo menú también permite cargar rápidamente uno de tus concursos guardados. Una edición que no cambias se configura como la gala real: sus votantes, su orden de actuación y su sistema de votación, con votos nuevos cada vez. Si cambias algo, pasa a ser tu versión; «Volver a la configuración real» en la tarjeta del concurso lo deshace."
+        "content": "Usa el menú desplegable superior izquierdo para elegir una edición ESC (1956–2027), JESC (2003–2026) o ESC Asia (2026). Al seleccionar un año se carga automáticamente la alineación oficial de esa edición. El mismo menú también permite cargar rápidamente uno de tus concursos guardados. Una edición que no cambias se configura como la gala real: sus votantes, su orden de actuación y su sistema de votación, con votos nuevos cada vez. Si cambias algo, pasa a ser tu versión; «Volver a la configuración real» en la tarjeta del concurso lo deshace."
       },
       "countryAssignment": {
         "title": "Asignación de países",

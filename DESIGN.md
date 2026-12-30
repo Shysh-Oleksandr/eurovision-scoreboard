@@ -353,8 +353,10 @@ field isn't focused on open). Never a native select.
   all show in Latest gets no tab (ESC Asia while it has one edition). The
   picker opens on the tab holding the current pick. Too long for the row, the
   Quick select tab keeps only its pin.
-- **The grid**: four across, newest first, heart + year. The tab panel is as
-  tall as the tallest tab, so switching tabs moves nothing; search results
+- **The grid**: four across, newest first, heart + year. A long one
+  (Eurovision, since 1956) has a plain heading per decade that scrolls along,
+  and opens with the current pick in the middle. The tab panel is as
+  tall as the tallest tab, up to 360px, so switching tabs moves nothing; search results
   keep that height too.
 - **Built-in themes show their background**: the tile is a 2 kB thumbnail
   (`public/bgImages/thumbs/`, `scripts/theme-thumbnails.mjs`) darkened under

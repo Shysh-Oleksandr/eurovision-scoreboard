@@ -5,7 +5,7 @@ Experience the excitement of Eurovision with DouzePoints, the interactive scoreb
 ## Features
 
 - **Interactive scoreboard simulation** — simulate Eurovision voting in real time, manually or on auto-play (Presentation mode)
-- **Official year data** — ESC 2004–2026 and JESC 2016–2025 editions with countries, artists, songs, and flags
+- **Official year data** — every ESC (1956–2027) and JESC (2003–2026) edition with countries, artists, songs, and flags
 - **Flexible stage structure** — standard Semi-Finals + Grand Final, Grand Final only, or unlimited custom stages (Heats, Quarter-Finals, etc.)
 - **Multiple voting modes** — Jury + Televote, Televote only, Jury only, or Combined; configurable per stage
 - **Custom points system** — configure point values per position; optional separate jury/televote scales

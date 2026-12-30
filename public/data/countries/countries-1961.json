@@ -1,0 +1,253 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "severalToOne": true,
+        "runningOrder": [
+          "ES",
+          "MC",
+          "AT",
+          "FI",
+          "YU",
+          "NL",
+          "SE",
+          "DE",
+          "FR",
+          "CH",
+          "BE",
+          "NO",
+          "DK",
+          "LU",
+          "GB",
+          "IT"
+        ],
+        "voters": [
+          "IT",
+          "GB",
+          "LU",
+          "DK",
+          "NO",
+          "BE",
+          "CH",
+          "FR",
+          "DE",
+          "SE",
+          "NL",
+          "YU",
+          "FI",
+          "AT",
+          "MC",
+          "ES"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Austria",
+      "code": "AT",
+      "artist": "Jimmy Makulis",
+      "song": "Sehnsucht",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 35.5,
+      "televoteOdds": 35.5,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Bob Benny",
+      "song": "September, gouden roos",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 35.5,
+      "televoteOdds": 35.5,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Denmark",
+      "code": "DK",
+      "artist": "Dario Campeotto",
+      "song": "Angelique",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47.5,
+      "televoteOdds": 47.5,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Finland",
+      "code": "FI",
+      "artist": "Laila Kinnunen",
+      "song": "Valoa ikkunassa",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 42.5,
+      "televoteOdds": 42.5,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Jean-Paul Mauric",
+      "song": "Printemps, avril carillonne",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48.5,
+      "televoteOdds": 48.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Lale Andersen",
+      "song": "Einmal sehen wir uns wieder",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 38.5,
+      "televoteOdds": 38.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Betty Curtis",
+      "song": "Al di là",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47.5,
+      "televoteOdds": 47.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Luxembourg",
+      "code": "LU",
+      "artist": "Jean-Claude Pascal",
+      "song": "Nous les amoureux",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 57.5,
+      "televoteOdds": 57.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Monaco",
+      "code": "MC",
+      "artist": "Colette Deréal",
+      "song": "Allons, allons les enfants",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 42.5,
+      "televoteOdds": 42.5,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Greetje Kauffeld",
+      "song": "Wat een dag",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 42.5,
+      "televoteOdds": 42.5,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Norway",
+      "code": "NO",
+      "artist": "Nora Brockstedt",
+      "song": "Sommer i Palma",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46,
+      "televoteOdds": 46,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Spain",
+      "code": "ES",
+      "artist": "Conchita Bautista",
+      "song": "Estando contigo",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44.5,
+      "televoteOdds": 44.5,
+      "spokespersonOrder": 15
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Lill-Babs",
+      "song": "April, april",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 37,
+      "televoteOdds": 37,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Franca di Rienzo",
+      "song": "Nous aurons demain",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 50,
+      "televoteOdds": 50,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "The Allisons",
+      "song": "Are You Sure?",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 54.5,
+      "televoteOdds": 54.5,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Yugoslavia",
+      "code": "YU",
+      "artist": "Ljiljana Petrović",
+      "song": "Neke davne zvezde",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45,
+      "spokespersonOrder": 11
+    }
+  ]
+}

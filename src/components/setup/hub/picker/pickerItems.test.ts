@@ -5,6 +5,8 @@ import {
   getLatestEditions,
   getPickerTabs,
   getTabItems,
+  groupByDecade,
+  nextInGrid,
   PickerItem,
   searchPickerItems,
 } from './pickerItems';
@@ -172,5 +174,56 @@ describe('searchPickerItems', () => {
 
   it('returns nothing for an empty query', () => {
     expect(search('  ')).toEqual([]);
+  });
+});
+
+describe('groupByDecade', () => {
+  const esc = getTabItems('esc', [], range('esc', 1956, 2027));
+
+  it('splits a long grid into decades, newest first', () => {
+    const groups = groupByDecade(esc);
+
+    expect(groups.map((group) => [group.decade, group.items.length])).toEqual([
+      [2020, 8],
+      [2010, 10],
+      [2000, 10],
+      [1990, 10],
+      [1980, 10],
+      [1970, 10],
+      [1960, 10],
+      [1950, 4],
+    ]);
+    expect(groups.flatMap((group) => group.items)).toEqual(esc);
+  });
+
+  it('leaves Junior’s 24 years and the themes in one grid', () => {
+    const junior = getTabItems('jesc', [], range('jesc', 2003, 2026));
+
+    expect(groupByDecade(junior)).toEqual([{ items: junior }]);
+  });
+
+  it('moves with the arrows across the headings', () => {
+    const groups = groupByDecade(esc);
+    const yearOf = (index: number | undefined) =>
+      index === undefined ? undefined : esc[index].year;
+    const from = (year: number, key: string) =>
+      yearOf(
+        nextInGrid(
+          groups,
+          esc.findIndex((item) => item.year === year),
+          key,
+        ),
+      );
+
+    expect(from(2020, 'ArrowDown')).toBe(2016);
+    expect(from(2016, 'ArrowUp')).toBe(2020);
+    // 2011 and 2010 stand alone in their row.
+    expect(from(2012, 'ArrowDown')).toBe(2010);
+    expect(from(2010, 'ArrowDown')).toBe(2008);
+    expect(from(2010, 'ArrowRight')).toBe(2009);
+    expect(from(2027, 'ArrowUp')).toBeUndefined();
+    expect(from(1956, 'ArrowRight')).toBeUndefined();
+    expect(from(1974, 'Home')).toBe(2027);
+    expect(from(1974, 'End')).toBe(1956);
   });
 });
