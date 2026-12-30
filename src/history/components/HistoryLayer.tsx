@@ -15,17 +15,24 @@ import { usePathname, useRouter } from 'next/navigation';
 import { EditionSeries } from '../editionsData';
 import { countryNameNow } from '../names';
 import { closeHistoryLayer } from '../navigation';
-import { HistoryRoute, historyPath, parseHistoryPath } from '../route';
+import {
+  HistoryRoute,
+  historyPath,
+  parseHistoryPath,
+  yoursPath,
+} from '../route';
 import {
   countryPageSeries,
   historyRouteExists,
   historyShareUrl,
 } from '../routeExists';
 import { useEditionsIndex } from '../useHistoryData';
+import YoursPages from '../yours/components/YoursPages';
 
 import HistoryCountries from './HistoryCountries';
 import HistoryCountryPage from './HistoryCountryPage';
 import HistoryEdition from './HistoryEdition';
+import { FrameArrow, PageFrame, PageFrameContext } from './historyFrame';
 import HistoryFront from './HistoryFront';
 import HistoryLink from './HistoryLink';
 import { HistoryMode, HistoryModeContext } from './historyMode';
@@ -57,6 +64,16 @@ const pageKeyOf = (route: HistoryRoute | null) => {
   if (route.kind === 'country') return `country-${route.code}-${route.series}`;
   if (route.kind === 'pair') return `pair-${route.a}-${route.b}`;
   if (route.kind === 'countries') return 'countries';
+  if (route.kind === 'yours') {
+    // An open entry isn't another page.
+    return `yours-${route.page}-${
+      route.page === 'contest'
+        ? route.id
+        : route.page === 'country'
+        ? route.code
+        : ''
+    }`;
+  }
 
   return `${route.kind}-${route.series}`;
 };
@@ -109,6 +126,9 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [pageKey]);
 
+  // What the page adds to the top bar (Yours: names and neighbours).
+  const [frame, setFrame] = useState<PageFrame | null>(null);
+
   const seriesLabel = (series: EditionSeries) => t(`series.${series}`);
   const index = state.status === 'ready' ? state.index : null;
   const editions =
@@ -125,13 +145,34 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
     editionIndex >= 0 && editionIndex < editions.length - 1
       ? editions[editionIndex + 1]
       : null;
-  const notFound = !route || (!!index && !historyRouteExists(index, route));
+  const yours = route?.kind === 'yours' ? route : null;
+  const notFound =
+    !route || (!yours && !!index && !historyRouteExists(index, route));
 
   // The top bar: History › … › this page (the middle steps from 576 px).
   const crumbs: Crumb[] = [];
   let title = t('title');
 
-  if (route && route.kind !== 'front') {
+  if (route?.kind === 'yours') {
+    const front = yoursPath({ page: 'front' });
+
+    // Phones show the first step only: the one worth going back to.
+    if (route.page === 'contest') {
+      crumbs.push({ label: t('title'), to: front });
+      title = t('yours.tab');
+    } else if (route.page !== 'front') {
+      crumbs.push({ label: t('yours.tab'), to: front });
+      if (route.page === 'countries') title = t('countries.title');
+      if (route.page === 'records') title = t('records.title');
+      if (route.page === 'country') {
+        crumbs.push({
+          label: t('countries.title'),
+          to: yoursPath({ page: 'countries' }),
+        });
+        title = frame?.title ?? '';
+      }
+    }
+  } else if (route && route.kind !== 'front') {
     const front = historyPath({
       kind: 'front',
       series:
@@ -173,8 +214,16 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
     () => ({ setPageImage, openImage: setOpenedImage }),
     [],
   );
-  const canShare = !!index && !!route && !notFound;
-  const url = canShare ? historyShareUrl(route, index) : '';
+  // The fan's own pages open for nobody else: they share an image, or a
+  // public contest's own link.
+  const canShare = yours
+    ? !!pageImage || !!frame?.link
+    : !!index && !!route && !notFound;
+  const url = yours
+    ? frame?.link?.url ?? ''
+    : canShare && index && route
+    ? historyShareUrl(route, index)
+    : '';
   const onShare = async () => {
     if (pageImage) {
       setOpenedImage(pageImage);
@@ -184,7 +233,9 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
     try {
       const result = await shareLink(
         url,
-        route?.kind === 'edition'
+        yours
+          ? frame?.link?.title ?? title
+          : route?.kind === 'edition'
           ? t('editionTitle', { series: title, year: route.year })
           : title,
       );
@@ -195,6 +246,26 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
       console.error('Sharing a History page failed:', error);
       toast.error(tShare('linkCopyFailed'));
     }
+  };
+
+  const arrowTo = (
+    edition: typeof previous,
+    key: 'previous' | 'next',
+  ): FrameArrow | null =>
+    edition && route?.kind === 'edition'
+      ? {
+          to: historyPath({
+            kind: 'edition',
+            series: route.series,
+            year: edition.year,
+          }),
+          label: t(key, { year: edition.year }),
+          short: String(edition.year),
+        }
+      : null;
+  const arrows = {
+    previous: frame?.previous ?? arrowTo(previous, 'previous'),
+    next: frame?.next ?? arrowTo(next, 'next'),
   };
 
   let body: React.ReactNode = null;
@@ -211,6 +282,8 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
         </HistoryLink>
       </div>
     );
+  } else if (yours) {
+    body = <YoursPages route={yours} query={query} onQuery={setQuery} />;
   } else if (state.status === 'failed') {
     body = (
       <div className="py-10 text-[14px] font-semibold leading-[1.55] text-white/70">
@@ -253,7 +326,7 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
       );
     } else if (route.kind === 'countries') {
       body = <HistoryCountries index={index} />;
-    } else if (summary) {
+    } else if (summary && route.kind === 'edition') {
       body = <HistoryEdition summary={summary} entry={route.entry} />;
     }
   }
@@ -313,38 +386,34 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
               </h1>
             )}
             <span className="flex-1" />
-            {route?.kind === 'edition' && (previous || next) && (
+            {(arrows.previous || arrows.next) && (
               <div className="flex flex-none gap-2">
-                {previous && (
+                {arrows.previous && (
                   <HistoryLink
-                    to={historyPath({
-                      kind: 'edition',
-                      series: route.series,
-                      year: previous.year,
-                    })}
+                    to={arrows.previous.to}
                     className={surfaceButton}
-                    aria-label={t('previous', { year: previous.year })}
-                    title={t('previous', { year: previous.year })}
+                    aria-label={arrows.previous.label}
+                    title={arrows.previous.label}
                   >
                     <ChevronLeft
                       className="h-4 w-4 text-[var(--accent)]"
                       aria-hidden
                     />
-                    <span className="hidden 2cols:inline">{previous.year}</span>
+                    <span className="hidden 2cols:inline">
+                      {arrows.previous.short}
+                    </span>
                   </HistoryLink>
                 )}
-                {next && (
+                {arrows.next && (
                   <HistoryLink
-                    to={historyPath({
-                      kind: 'edition',
-                      series: route.series,
-                      year: next.year,
-                    })}
+                    to={arrows.next.to}
                     className={surfaceButton}
-                    aria-label={t('next', { year: next.year })}
-                    title={t('next', { year: next.year })}
+                    aria-label={arrows.next.label}
+                    title={arrows.next.label}
                   >
-                    <span className="hidden 2cols:inline">{next.year}</span>
+                    <span className="hidden 2cols:inline">
+                      {arrows.next.short}
+                    </span>
                     <ChevronRight
                       className="h-4 w-4 text-[var(--accent)]"
                       aria-hidden
@@ -371,17 +440,21 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
             className="narrow-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain"
           >
             <main className="mx-auto min-h-[60%] w-full max-w-[1320px] px-4 pb-8 pt-4 2cols:px-6 2cols:pt-5">
-              {body}
+              <PageFrameContext.Provider value={setFrame}>
+                {body}
+              </PageFrameContext.Provider>
             </main>
             <footer className="mx-auto w-full max-w-[1320px] border-t border-white/10 px-4 pb-[calc(24px+var(--safe-bottom,0px))] pt-5 text-[12px] font-semibold leading-[1.55] text-white/55 2cols:px-6">
-              {t('credit')} {tMeta('notAffiliated')}
+              {yours
+                ? t('yours.footer')
+                : `${t('credit')} ${tMeta('notAffiliated')}`}
             </footer>
           </div>
         </div>
-        {openedImage && canShare && (
+        {openedImage && (canShare || yours) && (
           <HistoryShareImage
             image={openedImage}
-            url={url}
+            url={yours ? undefined : url}
             onClose={() => setOpenedImage(null)}
           />
         )}

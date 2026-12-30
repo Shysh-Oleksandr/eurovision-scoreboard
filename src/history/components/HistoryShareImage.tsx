@@ -21,8 +21,8 @@ const EXPORT_OPTIONS = { scale: 2, format: 'jpeg' as const, quality: 0.9 };
  */
 const HistoryShareImage: React.FC<{
   image: HistoryImage;
-  /** The page's link. */
-  url: string;
+  /** The page's link; none for the fan's own pages, which nobody else can open. */
+  url?: string;
   onClose: () => void;
 }> = ({ image, url, onClose }) => {
   const t = useTranslations('history.share');

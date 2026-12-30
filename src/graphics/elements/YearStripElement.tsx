@@ -53,11 +53,135 @@ const Legend: React.FC<{
   </div>
 );
 
+/** More contests than this are too thin on one line for their colours to read. */
+const MAX_LINE_CONTESTS = 80;
+/** The decades' column at least; longer labels ("Δεκ. 2010") widen it. */
+const CONTEST_LABEL = 72;
+const CONTEST_GAP = 4;
+const MAX_CONTEST_CELL = 84;
+
+/** The number of cells a row holds that lets every row fit, cells as large as they get. */
+const fitContests = (
+  counts: number[],
+  /** For the cells, without the labels. */
+  width: number,
+  height: number,
+) => {
+  let best = { perRow: 10, size: 0 };
+
+  for (let perRow = 6; perRow <= 90; perRow += 1) {
+    const lines = counts.reduce((sum, n) => sum + Math.ceil(n / perRow), 0);
+    const size = Math.min(
+      MAX_CONTEST_CELL,
+      width / perRow - CONTEST_GAP,
+      // A little air between the decades.
+      (height - counts.length * 6) / lines - CONTEST_GAP,
+    );
+
+    if (size > best.size) best = { perRow, size };
+  }
+
+  return best;
+};
+
+/** A fan's contests, a wrapping row per decade (docs/history.md §13). */
+const ContestRows: React.FC<{
+  el: YearStripElementModel;
+  rows: NonNullable<YearStripElementModel['rows']>;
+  width: number;
+  height: number;
+  rounded: boolean;
+}> = ({ el, rows, width, height, rounded }) => {
+  const label = Math.max(
+    CONTEST_LABEL,
+    ...rows.map((row) => row.label.length * 10 + 12),
+  );
+  const { perRow, size } = fitContests(
+    rows.map((row) => row.count),
+    width - label,
+    height - LEGEND_SPACE,
+  );
+  const radius = rounded ? Math.min(7, size * 0.2) : Math.min(3, size * 0.1);
+  let from = 0;
+
+  return (
+    <div style={{ width, height }}>
+      {rows.map((row) => {
+        const cells = el.cells.slice(from, from + row.count);
+
+        from += row.count;
+
+        return (
+          <div key={row.label} className="flex" style={{ marginBottom: 6 }}>
+            <span
+              className="flex-none font-bold text-white/75"
+              style={{
+                width: label,
+                fontSize: 17,
+                lineHeight: `${Math.max(size, 20)}px`,
+              }}
+            >
+              {row.label}
+            </span>
+            <div
+              className="flex flex-wrap"
+              style={{ gap: CONTEST_GAP, width: perRow * (size + CONTEST_GAP) }}
+            >
+              {cells.map((cell, i) => (
+                <span
+                  // eslint-disable-next-line react/no-array-index-key -- contests can share a year; the list never changes
+                  key={i}
+                  className={`dp-scoreboard-font flex flex-none items-center justify-center font-extrabold tabular-nums ${
+                    CELL_LOOK[cell.kind]
+                  }`}
+                  style={{
+                    width: size,
+                    height: size,
+                    borderRadius: radius,
+                    fontSize: size * 0.42,
+                    lineHeight: 1,
+                  }}
+                >
+                  {cell.kind === 'nq' ? (
+                    <Dash size={size * 0.3} />
+                  ) : size >= 16 ? (
+                    cell.place ?? ''
+                  ) : (
+                    ''
+                  )}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      <div className="flex items-end" style={{ height: LEGEND_SPACE - 10 }}>
+        <Legend el={el} radius={radius} />
+      </div>
+    </div>
+  );
+};
+
 const YearStripElement: React.FC<{ el: YearStripElementModel }> = ({ el }) => {
   const look = useRowLook();
   const width = el.w ?? 1000;
   const height = el.h ?? 380;
   const { cells } = el;
+
+  if (
+    el.rows &&
+    (el.layout === 'decades' || cells.length > MAX_LINE_CONTESTS)
+  ) {
+    return (
+      <ContestRows
+        el={el}
+        rows={el.rows}
+        width={width}
+        height={height}
+        rounded={look.rounded}
+      />
+    );
+  }
 
   if (el.layout === 'line') {
     const radius = look.rounded ? 4 : 2;
@@ -65,16 +189,25 @@ const YearStripElement: React.FC<{ el: YearStripElementModel }> = ({ el }) => {
     const anyWin = cells.some((cell) => cell.kind === 'won');
     const cellWidth = (width - GAP * (cells.length - 1)) / cells.length;
     const yearFont = Math.min(cellWidth - 1, 16);
+    // The first year and each decade's; contests: where a decade starts.
+    const decadeOf = (i: number) => Math.floor((cells[i]?.year ?? 0) / 10);
+    const labelled = (i: number) =>
+      el.rows
+        ? cells[i].year > 0 &&
+          (i === 0 ||
+            (decadeOf(i) !== decadeOf(i - 1) && i * (cellWidth + GAP) > 60))
+        : i === 0 || (cells[i].year % 10 === 0 && i > 2);
 
     return (
       <div style={{ width, height }}>
         <div className="flex items-end" style={{ gap: GAP, height: bars }}>
-          {cells.map((cell) => {
+          {cells.map((cell, i) => {
             const won = cell.kind === 'won';
 
             return (
               <span
-                key={cell.year}
+                // eslint-disable-next-line react/no-array-index-key -- as above
+                key={i}
                 className={`dp-scoreboard-font flex justify-center font-extrabold ${
                   CELL_LOOK[cell.kind]
                 } ${won ? 'items-start' : 'items-center'}`}
@@ -94,19 +227,22 @@ const YearStripElement: React.FC<{ el: YearStripElementModel }> = ({ el }) => {
                       marginTop: 10,
                     }}
                   >
-                    {cell.year}
+                    {cell.year || ''}
                   </span>
                 )}
-                {cell.kind === 'nq' && <Dash size={cellWidth * 0.55} />}
+                {cell.kind === 'nq' && (
+                  <Dash size={Math.min(14, cellWidth * 0.55)} />
+                )}
               </span>
             );
           })}
         </div>
         <div className="relative" style={{ height: 28 }}>
           {cells.map((cell, i) =>
-            i === 0 || (cell.year % 10 === 0 && i > 2) ? (
+            labelled(i) ? (
               <span
-                key={cell.year}
+                // eslint-disable-next-line react/no-array-index-key -- as above
+                key={i}
                 className="absolute font-bold text-white/75"
                 style={{
                   left: i * (cellWidth + GAP),

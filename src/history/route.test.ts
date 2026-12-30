@@ -144,4 +144,41 @@ describe('History routes', () => {
     }
     expect(historyPath({ kind: 'front', series: 'esc' })).toBe('/history');
   });
+
+  it('reads and writes the fan’s own pages', () => {
+    const id = '6b33ac4a28304ddc6a518f34';
+
+    for (const path of [
+      '/history/yours',
+      '/history/yours/countries',
+      '/history/yours/records',
+      '/history/yours/country/gb-wls',
+      `/history/yours/contest/${id}`,
+      `/history/yours/contest/${id}/pt`,
+      // A custom entry's code keeps its case.
+      `/history/yours/contest/${id}/custom-Ab_9-x`,
+      '/history/yours/country/custom-Ab_9-x',
+    ]) {
+      const route = parseHistoryPath(path);
+
+      expect(route?.kind, path).toBe('yours');
+      expect(route && historyPath(route), path).toBe(path);
+    }
+    expect(parseHistoryPath('/history/yours/country/pt')).toEqual({
+      kind: 'yours',
+      page: 'country',
+      code: 'PT',
+    });
+    for (const path of [
+      '/history/yours/nope',
+      '/history/yours/country',
+      '/history/yours/country/portugal',
+      '/history/yours/contest',
+      '/history/yours/contest/123',
+      '/history/yours/records/pt',
+      `/history/yours/contest/${id}/pt/more`,
+    ]) {
+      expect(parseHistoryPath(path), path).toBeNull();
+    }
+  });
 });

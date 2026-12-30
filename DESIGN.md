@@ -169,7 +169,9 @@ re-derived for every theme.
 
 **The Theme-Only Rule.** Never hardcode a hex, a Tailwind palette colour or
 a fixed "tone" in interface code. If a colour isn't a token, it doesn't
-belong. (The old pink/gold/teal widget tones were removed for this.)
+belong. (The old pink/gold/teal widget tones were removed for this.) The one
+exception is a picture of a contest or a theme: its tile takes that contest's
+own theme (the theme cards, `ContestPicture` in History's Yours).
 
 **The One Accent Rule.** The accent marks what is active, selected or
 primary. It is never decoration, never a background wash behind a whole

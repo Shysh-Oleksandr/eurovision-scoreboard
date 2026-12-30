@@ -432,6 +432,16 @@ One real contest of a series in a year (Eurovision 2024, Junior Eurovision
 edition.
 _Avoid_: year page, show
 
+**Yours**:
+History's third place: the signed-in fan's own finished contests, with a page
+each, their countries and records. Private.
+_Avoid_: archive, my history, editions (those are the real contests)
+
+**Contest strip**:
+A country's page in Yours: a row of cells, one per contest, coloured like the
+year strip.
+_Avoid_: year strip (one per year)
+
 **Entry view**:
 One entry of an edition in History: the side panel on wide screens, the sheet
 on phones.

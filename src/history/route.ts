@@ -16,8 +16,23 @@ import type { EditionSeries } from './editionsData';
  *                                  orders; canonical: alphabetical)
  *   /history/records               Eurovision records
  *   /history/jesc/records          Junior records
+ *   /history/yours                 the signed-in fan's own contests (§13):
+ *                                  private, never indexed
+ *   /history/yours/contest/<id>[/<code>], /countries, /country/<code>,
+ *   /history/yours/records
  */
+/** Pages of the fan's own contests (docs/history.md §13). */
+export type YoursPage =
+  | { page: 'front' }
+  | { page: 'countries' }
+  | { page: 'records' }
+  /** A country's or custom entry's code. */
+  | { page: 'country'; code: string }
+  /** `entry`: the code of the entry that's open. */
+  | { page: 'contest'; id: string; entry?: string };
+
 export type HistoryRoute =
+  | ({ kind: 'yours' } & YoursPage)
   | { kind: 'front'; series: EditionSeries }
   | {
       kind: 'country';
@@ -42,6 +57,44 @@ const YEAR = /^\d{4}$/;
 const ENTRY = /^[a-z]{2}(?:-[a-z]{2,3})?(?:-\d)?$/;
 const COUNTRY = /^[a-z]{2}(?:-[a-z]{2,3})?$/;
 
+/** Mongo ids. */
+const CONTEST_ID = /^[a-f0-9]{24}$/;
+const CUSTOM_ENTRY = /^custom-[\w-]{1,80}$/;
+
+/** An entry of a fan's contest: a country's code in small letters, or a custom entry's as it is. */
+const yoursCodeOf = (segment: string | undefined): string | null => {
+  if (!segment) return null;
+  if (CUSTOM_ENTRY.test(segment)) return segment;
+
+  return COUNTRY.test(segment) ? segment.toUpperCase() : null;
+};
+
+const yoursSegmentOf = (code: string) =>
+  code.startsWith('custom-') ? code : code.toLowerCase();
+
+const parseYours = (segments: string[]): HistoryRoute | null => {
+  const [page, value, entry, ...rest] = segments;
+
+  if (rest.length) return null;
+  if (page === undefined) return { kind: 'yours', page: 'front' };
+  if (page === 'countries' || page === 'records') {
+    return value === undefined ? { kind: 'yours', page } : null;
+  }
+  if (page === 'country') {
+    const code = yoursCodeOf(value);
+
+    return code && entry === undefined ? { kind: 'yours', page, code } : null;
+  }
+  if (page === 'contest' && value && CONTEST_ID.test(value)) {
+    if (entry === undefined) return { kind: 'yours', page, id: value };
+    const code = yoursCodeOf(entry);
+
+    return code ? { kind: 'yours', page, id: value, entry: code } : null;
+  }
+
+  return null;
+};
+
 export const isHistoryPath = (pathname: string | null | undefined) =>
   !!pathname &&
   (pathname === HISTORY_PATH || pathname.startsWith(`${HISTORY_PATH}/`));
@@ -52,14 +105,17 @@ export const parseHistoryPath = (
 ): HistoryRoute | null => {
   if (!isHistoryPath(pathname)) return null;
 
-  const segments = (pathname as string)
+  const raw = (pathname as string)
     .slice(HISTORY_PATH.length)
     .split('/')
     .filter(Boolean)
-    .map((segment) => decodeURIComponent(segment).toLowerCase());
+    .map((segment) => decodeURIComponent(segment));
+  const segments = raw.map((segment) => segment.toLowerCase());
   const [series, year, entry, ...rest] = segments;
 
   if (!segments.length) return { kind: 'front', series: 'esc' };
+  // A custom entry's code keeps its case.
+  if (series === 'yours') return parseYours(raw.slice(1));
   if (series === 'countries') {
     return segments.length === 1 ? { kind: 'countries' } : null;
   }
@@ -101,6 +157,21 @@ export const parseHistoryPath = (
 
 /** The path for a route; the front page of Eurovision is plain `/history`. */
 export const historyPath = (route: HistoryRoute): string => {
+  if (route.kind === 'yours') {
+    const yours = `${HISTORY_PATH}/yours`;
+
+    if (route.page === 'front') return yours;
+    if (route.page === 'country') {
+      return `${yours}/country/${yoursSegmentOf(route.code)}`;
+    }
+    if (route.page === 'contest') {
+      return `${yours}/contest/${route.id}${
+        route.entry ? `/${yoursSegmentOf(route.entry)}` : ''
+      }`;
+    }
+
+    return `${yours}/${route.page}`;
+  }
   if (route.kind === 'front') {
     return route.series === 'esc' ? HISTORY_PATH : `${HISTORY_PATH}/jesc`;
   }
@@ -125,3 +196,7 @@ export const historyPath = (route: HistoryRoute): string => {
 /** A two countries' page with its codes in alphabetical order (the canonical URL). */
 export const canonicalPair = (a: string, b: string): HistoryRoute =>
   a <= b ? { kind: 'pair', a, b } : { kind: 'pair', a: b, b: a };
+
+/** A page of the fan's own contests. */
+export const yoursPath = (page: YoursPage): string =>
+  historyPath({ kind: 'yours', ...page });

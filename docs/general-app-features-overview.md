@@ -108,7 +108,7 @@ avatar, name and followers count; "Sign in" when signed out).
 
 #### Contests Widget
 - **Contests modal** (same frame) with three places:
-  - **Yours**: your saved contests, in groups, with the loaded contest on top, Save current contest and Your entry stats
+  - **Yours**: your saved contests, in groups, with the loaded contest on top, Save current contest and Your records (History → Yours)
   - **Saved**: other people's contests you saved
   - **Community**: everyone's public contests; Sort by and Created, and the Country leaderboard
 - **Create Contest modal**: Save current simulation setup + results as a contest with:
@@ -300,7 +300,7 @@ Three tabs: **General**, **Odds** and **Relations**, in the libraries' frame: th
 - Public contest browsing
 - Share by link (themes, contests, profiles)
 - Global country leaderboard (aggregated across all public contests)
-- Personal country leaderboard (from own contests)
+- Your own contests in History → Yours: a page per contest, countries, records
 
 ### 10. Internationalization
 - 8 languages supported via `next-intl`

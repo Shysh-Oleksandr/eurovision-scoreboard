@@ -74,9 +74,11 @@ const flag = (
   id: string,
   code: string,
   box: { x?: number; y?: number; w: number; h: number },
+  image?: string,
 ): DesignElement => ({
   ...base,
   ...box,
+  ...(image ? { flag: image } : {}),
   id,
   type: 'flag',
   countryCode: code,
@@ -124,12 +126,16 @@ const FOOT = 74;
 
 export interface HistoryCountryTemplate {
   code: string;
+  /** A custom entry's own flag image. */
+  flag?: string;
   name: string;
   /** "at Eurovision". */
   contest: string;
   /** "58 appearances", "7 wins", "the last in 1996": never broken inside. */
   numbers: string[];
   cells: YearStripElement['cells'];
+  /** A fan's own contests instead of years. */
+  rows?: YearStripElement['rows'];
   decadeLabels: string[];
   dqLabel: string;
   legend: YearStripElement['legend'];
@@ -167,7 +173,7 @@ export const buildCountryDesign = (
     const inset = wide && !anyWin ? 46 : 0;
 
     return [
-      flag('flag', input.code, { x: pad, y: 44, w: 108, h: 72 }),
+      flag('flag', input.code, { x: pad, y: 44, w: 108, h: 72 }, input.flag),
       text(
         'name',
         input.name,
@@ -204,6 +210,7 @@ export const buildCountryDesign = (
         w: width - pad * 2,
         h: height - FOOT - 14 - stripY - inset * 1.5,
         cells: input.cells,
+        ...(input.rows ? { rows: input.rows } : {}),
         decadeLabels: input.decadeLabels,
         dqLabel: input.dqLabel,
         legend: input.legend,

@@ -14,6 +14,8 @@ interface HistoryRowProps {
   code: string;
   /** The name to show (the one the country competed under). */
   name: string;
+  /** A flag of its own: a custom entry's, or one a contest picked. */
+  flag?: string;
   /** The points box: points, a place, NQ, DQ. */
   cap: React.ReactNode;
   /** The box's colours: the jury's, the douze points' (a winner), out. */
@@ -32,6 +34,7 @@ interface HistoryRowProps {
 export const HistoryRow: React.FC<HistoryRowProps> = ({
   code,
   name,
+  flag,
   cap,
   tone = 'jury',
   selected = false,
@@ -40,7 +43,10 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
 }) => {
   const ownLook = useBoardRowLook();
   const look = lookProp ?? ownLook;
-  const country = useMemo<BaseCountry>(() => ({ code, name }), [code, name]);
+  const country = useMemo<BaseCountry>(
+    () => ({ code, name, ...(flag ? { flag } : {}) }),
+    [code, name, flag],
+  );
 
   return (
     <div

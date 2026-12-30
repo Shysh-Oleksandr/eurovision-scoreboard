@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 
 import { FACT_ORDER } from './stats/facts';
 
-import { SUPPORTED_LOCALES } from '@/i18n/catalog';
+import { languageTag, SUPPORTED_LOCALES } from '@/i18n/catalog';
 
 /*
  * Every History string the components ask for exists, in every locale:
@@ -119,6 +120,49 @@ describe('History messages', () => {
 
     for (const era of eras) {
       expect(typeof get(en, `era.${era}`), era).toBe('string');
+    }
+  });
+
+  it('words Yours in every locale, whatever the numbers', () => {
+    const dir = path.join(root, 'src', 'history', 'yours', 'components');
+    const used = new Set<string>();
+
+    for (const name of fs.readdirSync(dir)) {
+      const text = fs.readFileSync(path.join(dir, name), 'utf8');
+
+      for (const match of text.matchAll(/\bt\(\s*'([a-zA-Z0-9.]+)'/g)) {
+        used.add(match[1]);
+      }
+    }
+    expect(used.size).toBeGreaterThan(60);
+
+    for (const locale of SUPPORTED_LOCALES) {
+      const messages = { history: read(locale) };
+      const t = createTranslator({
+        locale: languageTag(locale),
+        messages,
+        namespace: 'history.yours',
+        onError: (error) => {
+          throw error;
+        },
+      }) as unknown as (key: string, values: Record<string, unknown>) => string;
+
+      for (const key of used) {
+        const text = get(messages.history, `yours.${key}`);
+
+        expect(typeof text, `${locale} ${key}`).toBe('string');
+        for (const n of [0, 1, 2, 5, 22]) {
+          // Every argument any of them takes.
+          const values = Object.fromEntries(
+            [...(text as string).matchAll(/\{(\w+)/g)].map(([, name]) => [
+              name,
+              n,
+            ]),
+          );
+
+          expect(t(key, values), `${locale} ${key} ${n}`).toBeTruthy();
+        }
+      }
     }
   });
 });

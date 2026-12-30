@@ -454,6 +454,17 @@ export function getFontCssVarsForCustomTheme(
   return getFontCssVars(resolveThemeFonts(theme), { includeUi: false });
 }
 
+/** A custom theme's card background from its two colour settings alone. */
+export const getThemeColorsForCard = (hue: number, shade = 60): string => {
+  const sf = Math.max(shade, 1) / 60;
+
+  return `linear-gradient(150deg, hsl(${hue}, ${Math.round(
+    55 * sf,
+  )}%, ${Math.round(24 * sf)}%), hsl(${hue}, ${Math.round(
+    67 * sf,
+  )}%, ${Math.round(10 * sf)}%))`;
+};
+
 /**
  * Compute per-card CSS variables for custom theme cards.
  * Returns --t-a/--t-b (background surfaces), --t-bd (border), --t-acc/--t-acc-d (accent).

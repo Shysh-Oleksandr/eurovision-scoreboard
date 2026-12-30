@@ -2,8 +2,6 @@ import { ChartColumn, Layers, Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 
-import dynamic from 'next/dynamic';
-
 import {
   DEFAULT_SORT,
   contestServerSort,
@@ -39,6 +37,10 @@ import { QueryNotice } from '@/components/offline/OfflineNotice';
 import SeasonListItem from '@/components/seasons/SeasonListItem';
 import UserResourceGroupModal from '@/components/setup/UserResourceGroupModal';
 import { toast } from '@/helpers/toast';
+import { openHistory } from '@/history/navigation';
+import { yoursPath } from '@/history/route';
+import { groupFilter } from '@/history/yours/contests';
+import { useYoursStore } from '@/history/yours/yoursStore';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useQueryView } from '@/hooks/useQueryView';
 import { makeItASeason } from '@/seasons/seasonActions';
@@ -48,13 +50,6 @@ import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { Contest, ContestSeasonListing } from '@/types/contest';
-
-const MyLeaderboardModal = dynamic(() => import('./MyLeaderboardModal'), {
-  ssr: false,
-});
-const CountryStatsModal = dynamic(() => import('./CountryStatsModal'), {
-  ssr: false,
-});
 
 const PAGE_SIZE = 10;
 
@@ -74,7 +69,7 @@ interface UserContestsProps {
 /**
  * The Contests library's Yours and Saved places. Yours opens on the
  * contest in use (when the list isn't narrowed), then your contests, by
- * group, with your entry stats on the count line.
+ * group, with your records (History's Yours) on the count line.
  */
 const UserContests: React.FC<UserContestsProps> = ({
   place,
@@ -100,12 +95,6 @@ const UserContests: React.FC<UserContestsProps> = ({
     _id: string;
     name: string;
   } | null>(null);
-  const [myLeaderboardOpen, setMyLeaderboardOpen] = useState(false);
-  const [entryStatsOpen, setEntryStatsOpen] = useState(false);
-  const [entryStatsCode, setEntryStatsCode] = useState<string | null>(null);
-  const [entryStatsGroupId, setEntryStatsGroupId] = useState<string | null>(
-    null,
-  );
 
   const debouncedSearch = useDebounce(search, 400);
   const { sortBy, sortOrder } = contestServerSort(sortKey);
@@ -123,6 +112,12 @@ const UserContests: React.FC<UserContestsProps> = ({
   useEffect(() => {
     if (groupId && !groups.some((g) => g._id === groupId)) setGroupId(null);
   }, [groups, groupId]);
+
+  // History's Yours, on the group this list shows.
+  const openRecords = () => {
+    if (groupId) useYoursStore.getState().setFilter(groupFilter(groupId));
+    openHistory(yoursPath({ page: 'front' }));
+  };
 
   const listParams = {
     page,
@@ -390,8 +385,8 @@ const UserContests: React.FC<UserContestsProps> = ({
                   )}
                   <LibraryLink
                     icon={<ChartColumn className="size-4" aria-hidden="true" />}
-                    label={t('widgets.contests.entryStats.pickerTitle')}
-                    onClick={() => setMyLeaderboardOpen(true)}
+                    label={t('history.yours.waysIn.records')}
+                    onClick={openRecords}
                   />
                 </span>
               )
@@ -441,31 +436,6 @@ const UserContests: React.FC<UserContestsProps> = ({
           onCreate={(name) => createGroup({ name })}
           onUpdate={(id, name) => updateGroup({ id, name })}
           onDelete={(id) => deleteGroup(id)}
-        />
-      )}
-
-      {myLeaderboardOpen && (
-        <MyLeaderboardModal
-          isOpen={myLeaderboardOpen}
-          onClose={() => setMyLeaderboardOpen(false)}
-          onSelectEntry={(code, selectedGroupId) => {
-            setEntryStatsCode(code);
-            setEntryStatsGroupId(selectedGroupId);
-            setEntryStatsOpen(true);
-          }}
-        />
-      )}
-      {entryStatsOpen && entryStatsCode && (
-        <CountryStatsModal
-          isOpen={entryStatsOpen}
-          onClose={() => {
-            setEntryStatsOpen(false);
-            setEntryStatsCode(null);
-            setEntryStatsGroupId(null);
-          }}
-          onContestLoaded={() => setMyLeaderboardOpen(false)}
-          entryCode={entryStatsCode}
-          initialGroupId={entryStatsGroupId}
         />
       )}
     </>

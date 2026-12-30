@@ -21,6 +21,8 @@ import Modal from '@/components/common/Modal/Modal';
 import { useBlockActions } from '@/components/moderation/useBlockActions';
 import UserModerationMenu from '@/components/moderation/UserModerationMenu';
 import { useYourYearUiStore } from '@/components/yourYear/yourYearUiStore';
+import { openHistory } from '@/history/navigation';
+import { yoursPath } from '@/history/route';
 import { useAuthStore } from '@/state/useAuthStore';
 import type { Contest } from '@/types/contest';
 import type { ThemeCreator, CustomTheme } from '@/types/customTheme';
@@ -87,6 +89,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const isBlocked = !!user && blockedIds.has(user._id);
   const publicItems = usePublicItemsCount(user?._id ?? '', !isBlocked);
   const tYourYear = useTranslations('yourYear');
+  const tYours = useTranslations('history.yours');
   const openRecap = useYourYearUiStore((state) => state.openViewer);
   // The years this fan shows on their profile ("2026 recap").
   const { data: recapYears } = usePublicYourYearYearsQuery(
@@ -97,6 +100,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
   // Your own profile opened from a list: no Follow, no ⋯.
   const isMe = me?._id === user._id;
+  const leaderboardLabel = isMe ? tYours('waysIn.records') : t('buttonTitle');
 
   return (
     <>
@@ -149,11 +153,20 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   <Button
                     variant="surface"
                     size="lg"
-                    onClick={() => setLeaderboardOpen(true)}
-                    aria-label={t('buttonTitle')}
+                    onClick={() => {
+                      if (!isMe) {
+                        setLeaderboardOpen(true);
+
+                        return;
+                      }
+                      // Your own are in History, under this window.
+                      onClose();
+                      openHistory(yoursPath({ page: 'front' }));
+                    }}
+                    aria-label={leaderboardLabel}
                     Icon={<ChartColumn className="size-[18px] flex-none" />}
                   >
-                    <span className="dp-act-label">{t('buttonTitle')}</span>
+                    <span className="dp-act-label">{leaderboardLabel}</span>
                   </Button>
                   {(recapYears ?? []).map(({ year }) => (
                     <Button
