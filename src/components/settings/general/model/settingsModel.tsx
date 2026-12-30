@@ -480,6 +480,12 @@ export const CATEGORIES: Category[] = [
       },
       {
         kind: 'switch',
+        id: 'showBrandMark',
+        settingKey: 'showBrandMark',
+        labelKey: 'settings.ui.showBrandMark',
+      },
+      {
+        kind: 'switch',
         id: 'enableFullscreen',
         settingKey: 'enableFullscreen',
         labelKey: 'settings.ui.enableFullscreenMode',

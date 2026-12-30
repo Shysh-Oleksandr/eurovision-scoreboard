@@ -47,3 +47,7 @@ AuthKey_*
 
 # App Review contact and demo credentials (fastlane ios pull_metadata): never commit
 /fastlane/metadata/ios/review_information/
+
+# Fonts that stay out of this public repo; `yarn fetch:fonts` gets them
+# (docs/custom-fonts-and-font-library.md)
+/public/fonts/neulis-cursive-700.woff2

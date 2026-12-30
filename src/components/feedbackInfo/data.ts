@@ -414,6 +414,16 @@ const OLD_WHATS_NEW = [
 
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
+    date: '2026-12-29',
+    features: [
+      {
+        title: 'DouzePoints on the scoreboard',
+        text: 'Streaming or sharing your screen? A small DouzePoints logo is now in the scoreboard’s corner, painted as the show opens. On phones it’s in the minimal view.',
+        setting: { category: 'look', id: 'showBrandMark' },
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     features: [
       {

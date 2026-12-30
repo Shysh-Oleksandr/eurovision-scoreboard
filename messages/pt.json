@@ -2559,6 +2559,7 @@
       "showQualifiersPopup": "Mostrar os qualificados após cada etapa",
       "showQualifierTargetStages": "Mostrar etapas de destino dos qualificados",
       "showWinnerPopup": "Mostrar popup de vencedor",
+      "showBrandMark": "Mostrar o logo do DouzePoints",
       "winnerPopupStyle": "Estilo do popup de vencedor",
       "winnerPopupStyleFlag": "Bandeira erguida",
       "winnerPopupStyleRow": "Linha do placar",

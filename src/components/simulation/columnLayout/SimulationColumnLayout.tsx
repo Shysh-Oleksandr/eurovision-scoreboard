@@ -32,6 +32,7 @@ import {
 import VotingColumn from './VotingColumn';
 import VotingSheet from './VotingSheet';
 
+import { useHeaderBrandMark } from '@/brandMark/useHeaderBrandMark';
 import { SnowCap } from '@/components/effects/snow/SnowCap';
 import { usePresentationLoop } from '@/components/presentationPanel/usePresentationLoop';
 import { isFlagParadeUp } from '@/flagParade/store';
@@ -78,6 +79,10 @@ const useChromeZoom = (isDesktop: boolean) => {
 const FLOATING_GAP = 18;
 /** Compact (a phone on its side): breathing room under the board and column. */
 const COMPACT_BOTTOM_GAP = 10;
+/** The brand mark's height in the header; compact as the title's logo. */
+const MARK_HEIGHT = 36;
+const COMPACT_MARK_HEIGHT = 28;
+const MARK_BUTTONS_GAP = 24;
 /** After the final reveal, the controls come back this much later. */
 const REVEAL_RETURN_DELAY_MS = 1400;
 
@@ -263,6 +268,25 @@ const SimulationColumnLayout = ({
     return () => observer.disconnect();
   }, [isDesktop, usesStripe, compact]);
 
+  // The brand mark: left of the actions, or at the board's right edge in the
+  // minimal view, whose title stays centred (docs/brand-mark.md §4).
+  const headerRef = useRef<HTMLElement>(null);
+  const buttonsRef = useRef<HTMLDivElement>(null);
+  const headerRight = headerRef.current?.getBoundingClientRect().right ?? 0;
+  const brandMark = useHeaderBrandMark({
+    rowRef: headerRef,
+    buttonsRef,
+    enabled: isDesktop,
+    height: compact ? COMPACT_MARK_HEIGHT : MARK_HEIGHT,
+    centered: usesStripe,
+    inset:
+      usesStripe && boardBox?.right
+        ? Math.round((headerRight - boardBox.right) / chromeZoom)
+        : 0,
+    gap: 20,
+    buttonsGap: MARK_BUTTONS_GAP,
+  });
+
   // The standard sheet: also the scale countdown's results.
   const showsVotingSheet = !isQualifiers && (!isScale || isOver);
   const hasFloating = !controlsHidden && (showsStripe || !isDesktop);
@@ -305,7 +329,8 @@ const SimulationColumnLayout = ({
         {isDesktop ? (
           <>
             <header
-              className="col-start-1 row-start-1 flex min-w-0"
+              ref={headerRef}
+              className="relative col-start-1 row-start-1 flex min-w-0"
               style={{
                 zoom: chromeZoom === 1 ? undefined : chromeZoom,
                 paddingRight: actionsWidth ? actionsWidth + 12 : undefined,
@@ -316,6 +341,14 @@ const SimulationColumnLayout = ({
                 compact={compact}
                 centered={usesStripe}
               />
+              {usesStripe && brandMark.mark && (
+                <div
+                  className="absolute inset-y-0 flex items-center"
+                  style={{ right: brandMark.inset }}
+                >
+                  {brandMark.mark}
+                </div>
+              )}
             </header>
             {!usesStripe && (
               <div
@@ -331,13 +364,20 @@ const SimulationColumnLayout = ({
               >
                 <div
                   ref={actionsRef}
-                  style={chromeZoom === 1 ? undefined : { zoom: chromeZoom }}
+                  className="flex items-center"
+                  style={{
+                    gap: MARK_BUTTONS_GAP,
+                    zoom: chromeZoom === 1 ? undefined : chromeZoom,
+                  }}
                 >
-                  <SimHeaderActions
-                    isDesktop
-                    compact={compact}
-                    onShare={openShare}
-                  />
+                  {brandMark.mark}
+                  <div ref={buttonsRef} className="flex-none">
+                    <SimHeaderActions
+                      isDesktop
+                      compact={compact}
+                      onShare={openShare}
+                    />
+                  </div>
                 </div>
               </div>
             )}

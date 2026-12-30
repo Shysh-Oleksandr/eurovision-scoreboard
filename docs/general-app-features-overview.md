@@ -233,6 +233,7 @@ Three tabs: **General**, **Odds** and **Relations**, in the libraries' frame: th
 - Rank change indicator
 - Show qualifiers after each stage
 - Winner popup toggle and style (Raised flag / Scoreboard row, with a Preview)
+- Show the DouzePoints logo (the brand mark on the scoreboard, docs/brand-mark.md)
 - Winner confetti toggle, with amount, duration, fall speed, colours and a Preview button
 - Fullscreen mode
 - Jury voting progress bar

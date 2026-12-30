@@ -28,6 +28,8 @@ import { DRAG_THRESHOLD, useSheetDrag } from './useSheetDrag';
 import { SaveIcon } from '@/assets/icons/SaveIcon';
 import { SlidersIcon } from '@/assets/icons/SlidersIcon';
 import { useBoardScreensStore } from '@/boardScreens/store';
+import { useBrandMarkStore } from '@/brandMark/store';
+import { useHeaderBrandMark } from '@/brandMark/useHeaderBrandMark';
 import AnchoredMenu, {
   AnchoredMenuEntry,
 } from '@/components/common/AnchoredMenu';
@@ -314,6 +316,8 @@ export const SimHeaderTitle = React.memo(
     const contestName = useGeneralStore((state) => state.settings.contestName);
     const realShowLabel = useRealShowLabel(contestYear);
     const contestLogo = useContestLogo();
+    // Phones: the winner popup puts the brand mark in the title's place.
+    const isCovered = useBrandMarkStore((state) => state.popup === 'corner');
     const showsName =
       !contestLogo ||
       showsContestName(contestLogo.display, { phone: !isDesktop });
@@ -326,11 +330,12 @@ export const SimHeaderTitle = React.memo(
 
     return (
       <div
-        className={`flex min-w-0 items-center gap-2.5 ${
+        data-sim-title
+        className={`flex min-w-0 items-center gap-2.5 transition-opacity duration-300 ${
           centered ? 'mx-auto' : 'flex-1'
         } ${
           compact ? 'min-h-[40px]' : isDesktop ? 'min-h-[46px]' : 'min-h-[44px]'
-        }`}
+        } ${isCovered ? 'opacity-0' : ''}`}
       >
         <HostingLogo
           size={compact ? 28 : isDesktop ? 40 : 32}
@@ -641,18 +646,43 @@ export const SimHeaderActions = React.memo(
 
 SimHeaderActions.displayName = 'SimHeaderActions';
 
+/** Phones: the brand mark's height, in the minimal view. */
+const PHONE_MARK_HEIGHT = 22;
+
 /**
- * Phones: the title and the actions in one row. (Desktop places the two
- * parts itself, so the actions can stay on screen while a long board
- * scrolls.)
+ * Phones: the title and the actions in one row; in the minimal view the
+ * brand mark in the actions' place. (Desktop places the parts itself, so the
+ * actions can stay on screen while a long board scrolls.)
  */
-const SimHeader = ({ isDesktop, chromeHidden, onShare }: SimHeaderProps) => (
-  <header className="flex items-center gap-2.5">
-    <SimHeaderTitle isDesktop={isDesktop} centered={chromeHidden} />
-    {!chromeHidden && (
-      <SimHeaderActions isDesktop={isDesktop} onShare={onShare} />
-    )}
-  </header>
-);
+const SimHeader = ({ isDesktop, chromeHidden, onShare }: SimHeaderProps) => {
+  const rowRef = useRef<HTMLElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  // Also while the final reveal brings the actions back for a moment.
+  const minimalView = useSimViewStore((state) => state.minimalView);
+  const { mark } = useHeaderBrandMark({
+    rowRef,
+    buttonsRef: actionsRef,
+    enabled: minimalView,
+    height: PHONE_MARK_HEIGHT,
+    gap: 12,
+    buttonsGap: 10,
+    fadesIn: true,
+  });
+
+  return (
+    <header ref={rowRef} className="flex items-center gap-2.5">
+      <SimHeaderTitle
+        isDesktop={isDesktop}
+        centered={chromeHidden && mark === null}
+      />
+      {mark}
+      <div ref={actionsRef} className="flex-none empty:hidden">
+        {!chromeHidden && (
+          <SimHeaderActions isDesktop={isDesktop} onShare={onShare} />
+        )}
+      </div>
+    </header>
+  );
+};
 
 export default React.memo(SimHeader);

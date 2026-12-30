@@ -134,6 +134,7 @@ const DEFAULT_SETTINGS: Settings = {
   showQualifierTargetStages: true,
   showWinnerModal: true,
   winnerPopupStyle: 'flag',
+  showBrandMark: true,
   showWinnerConfetti: true,
   winnerConfettiAmount: 5,
   winnerConfettiDuration: 10,
@@ -279,6 +280,8 @@ export interface Settings {
   showWinnerModal: boolean;
   /** The winner popup: a raised flag, or the winner's board row (docs/winner-popup.md). */
   winnerPopupStyle: WinnerPopupStyle;
+  /** The app's heart and name on the scoreboard (docs/brand-mark.md). */
+  showBrandMark: boolean;
   showWinnerConfetti: boolean;
   /**
    * Winner confetti (`components/effects/confetti/confettiPlan.ts`): 1–10,

@@ -2253,6 +2253,54 @@ html .dp-toast-out {
     var(--safe-bottom) var(--safe-left);
 }
 
+/* The brand mark (docs/brand-mark.md §5): over the scrim, under the confetti. */
+.dp-winner-mark {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--offline-strip-h, 0px) + 18px);
+  left: calc(var(--safe-left) + 16px);
+  z-index: 155;
+  pointer-events: none;
+  transition: opacity 0.28s ease-out;
+}
+
+.dp-winner-mark[data-closing] {
+  opacity: 0;
+}
+
+/* The header's own, in its place: it lights up, and steps clear of the close
+   button in the minimal view. */
+.dp-winner-mark.is-lifted {
+  transform: translateX(var(--mark-shift));
+  animation: dp-winner-mark-lift 0.35s ease-out;
+  transition: opacity 0.28s ease-out, transform 0.28s ease-out;
+}
+
+.dp-winner-mark.is-lifted[data-closing] {
+  opacity: var(--mark-rest);
+  transform: none;
+}
+
+@keyframes dp-winner-mark-lift {
+  from {
+    opacity: var(--mark-rest);
+    transform: none;
+  }
+}
+
+.dp-brand-mark {
+  transition: opacity 0.7s ease-in-out;
+}
+
+.dp-brand-mark.is-fading-in {
+  animation: dp-winner-fade 0.4s ease-out;
+}
+
+/* As the header title's, over bright backgrounds. */
+.dp-brand-mark-shadow {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 35%))
+    drop-shadow(0 0 6px rgb(0 0 0 / 20%));
+}
+
 .dp-winner-pole {
   position: absolute;
   width: 8px;

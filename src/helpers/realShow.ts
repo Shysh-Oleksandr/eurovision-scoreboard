@@ -1,3 +1,4 @@
+import { noteShowStart } from '@/brandMark/store';
 import { Year } from '@/config';
 import { CONTEST_TYPE_NAMES } from '@/data/contestTypes';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
@@ -54,6 +55,7 @@ export async function startRealShow({ year, whatIf }: RealShow) {
     whatIf,
   });
 
+  noteShowStart();
   await applyContestSnapshotToStores(snapshot, contest, false, {
     generalInfo: true,
     theme: false,
