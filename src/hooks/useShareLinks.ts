@@ -7,6 +7,7 @@ import { fetchDesignById } from '@/api/designs';
 import { fetchProfileById } from '@/api/profiles';
 import { useCalendarStore } from '@/calendar/calendarStore';
 import { useSeasonUiStore } from '@/components/seasons/seasonUiStore';
+import { useFirstVisitStore } from '@/firstVisit/store';
 import { parseDesign } from '@/graphics/model/design';
 import { useGraphicsStudioStore } from '@/graphics/state/graphicsStudioStore';
 import {
@@ -115,6 +116,8 @@ export function openShareLink(url: URL): boolean {
 
   if (!param) return false;
 
+  // The link has its own place to go: the start screen waits.
+  useFirstVisitStore.setState({ startOpen: false });
   useCountriesStore.getState().setEventSetupModalOpen(true);
   void showSharedItem(param.key, param.value);
 

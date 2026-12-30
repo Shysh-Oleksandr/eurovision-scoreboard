@@ -19,6 +19,7 @@ import { PhaseActions } from './PhaseActions';
 import { SimulationHeader } from './SimulationHeader';
 import SimulationShortcuts from './SimulationShortcuts';
 
+import { useNoteFirstPoints } from '@/firstVisit/useFirstShow';
 import {
   importJuryScaleRevealSimulation,
   importPickQualifiersSimulation,
@@ -273,6 +274,7 @@ const Simulation = () => {
 
   useSimulationHaptics(celebrationOpen);
   useReviewShowCounter(celebrationOpen);
+  useNoteFirstPoints();
 
   if (eventStages.length === 0) {
     return null;

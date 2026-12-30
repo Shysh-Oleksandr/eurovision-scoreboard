@@ -807,7 +807,7 @@
       "roRealHint": "How this show ran in {year}",
       "roRealNone": "No running order for this show",
       "roDoneReal": "The real running order of {year}.",
-      "roDoneRealExtra": "The real running order of {year}. {count, plural, one {# country that wasn't in that show is} other {# countries that weren't in that show are}} last.",
+      "roDoneRealExtra": "The real running order of {year}. {count, plural, one {# country that wasn't in that show takes a free place} other {# countries that weren't in that show take the free places}}.",
       "roHint": "Drag a row to move it.",
       "roHintHalves": "Sorting keeps each country in its half. Drag a row across, or use its arrow, to move it to the other half.",
       "votersCount": "{count, plural, one {# voter} other {# voters}}",
@@ -2187,7 +2187,7 @@
     "setup": {
       "yearData": {
         "title": "Year Selection & Official Data",
-        "content": "Use the top-left dropdown to pick an ESC edition (2004–2027), a JESC edition (2016–2026) or an ESC Asia edition (2026). Selecting a year automatically loads the official lineup for that edition. The same dropdown also lets you quickly load one of your saved contests."
+        "content": "Use the top-left dropdown to pick an ESC edition (2004–2027), a JESC edition (2016–2026) or an ESC Asia edition (2026). Selecting a year automatically loads the official lineup for that edition. The same dropdown also lets you quickly load one of your saved contests. An edition you don't change is set up like the real show: its voters, running order and voting system, with new votes every time. Change something and it becomes your version; “Back to the real setup” on the contest card undoes that."
       },
       "countryAssignment": {
         "title": "Country Assignment",
@@ -2211,7 +2211,7 @@
       },
       "votingCountries": {
         "title": "Voting countries",
-        "content": "In each stage's 'Voters' tab, choose exactly which countries cast votes during that stage, in the order their spokespersons are called. Add countries from the 'Add voters' list (on phones, with the Add button) and remove them with ×, or replace the whole list from 'Set voters', for example with the year's real voters. Voter sets are configured per stage, so Semi-Finals and the Grand Final can have completely different voters, and 'Rest of the World' can be added as an extra voter."
+        "content": "Press “Order and voters” beside Start or Continue to open these tabs. In each stage's 'Voters' tab, choose exactly which countries cast votes during that stage, in the order their spokespersons are called. Add countries from the 'Add voters' list (on phones, with the Add button) and remove them with ×, or replace the whole list from 'Set voters', for example with the year's real voters. Voter sets are configured per stage, so Semi-Finals and the Grand Final can have completely different voters, and 'Rest of the World' can be added as an extra voter."
       },
       "voterChannels": {
         "title": "Jury vs. televote voters",
@@ -2219,7 +2219,7 @@
       },
       "runningOrder": {
         "title": "Running order",
-        "content": "Before starting a stage, open the Running Order tab to drag and drop entries into your preferred performance order. The running order is also used as a tiebreaker: if two entries have identical total points and televote points, the one that performed earlier ranks higher."
+        "content": "Press “Order and voters” beside Start or Continue to open these tabs. Before starting a stage, open the Running Order tab to drag and drop entries into your preferred performance order. The running order is also used as a tiebreaker: if two entries have identical total points and televote points, the one that performed earlier ranks higher."
       },
       "seasons": {
         "title": "Seasons: national finals and the main contest",
@@ -2546,7 +2546,9 @@
       "enablePresentationMode": "Enable presentation mode",
       "enablePresentationModeTooltip": "When enabled, displays the presentation panel, which allows you to run voting automatically, without requiring any clicks.",
       "autoStartPresentation": "Auto start presentation",
-      "autoStartPresentationTooltip": "When enabled, the presentation will start automatically after the voting starts."
+      "autoStartPresentationTooltip": "When enabled, the presentation will start automatically after the voting starts.",
+      "showStageSetup": "Show order and voters before each stage",
+      "showStageSetupTooltip": "Opens before every stage. When off, Start and Continue go straight to the scoreboard."
     },
     "ui": {
       "dragAndDropToUpload": "Drag and drop or click to upload",
@@ -4314,13 +4316,13 @@
   "quickResult": {
     "button": "Quick result",
     "thisStage": "This stage",
-    "thisStageHint": "The vote engine gives every vote, then {next}'s setup opens",
     "wholeContest": "The whole contest",
     "wholeContestHint": "Every stage left at once, straight to the winner",
     "getStageResult": "Get this stage's result",
     "keepsVotesHint": "Keeps the votes already given and fills in the rest",
     "freshHint": "The vote engine gives every vote",
-    "watchItAnyway": "Watch it anyway"
+    "watchItAnyway": "Watch it anyway",
+    "getContestResult": "Get the whole contest's result"
   },
   "seasons": {
     "caption": "Season",
@@ -5182,5 +5184,36 @@
         "why": "{contests, plural, one {# contest, and you saw it through.} other {# contests, steady all year.}}"
       }
     }
+  },
+  "firstVisit": {
+    "orderAndVoters": "Order and voters",
+    "setUpReal": "Set up like the real show",
+    "yourVersion": "Your version",
+    "backToReal": "Back to the real setup",
+    "backDone": "The real setup is back.",
+    "playReal": "Play a real contest",
+    "makeOwn": "Make your own",
+    "otherYears": "Other years",
+    "whatToPlay": "What to play",
+    "wholeContest": "Whole contest",
+    "finalOnly": "Final only",
+    "countries": "{count, plural, one {# country} other {# countries}}",
+    "cityAndCountries": "{city}, {count, plural, one {# country} other {# countries}}",
+    "finalFacts": "{count, plural, one {# country} other {# countries}}, joined by {qualifiers, plural, one {# qualifier} other {# qualifiers}}",
+    "runningOrder": "{stage} running order",
+    "inTheShow": "{stage} countries",
+    "watchReal": "Watch the real results",
+    "editReal": "Edit a real contest",
+    "startEmpty": "Start empty",
+    "nameYours": "Name your contest",
+    "chooseCountries": "Choose the countries",
+    "emptyNote": "You start with one final and no countries.",
+    "accountNote": "To add made-up countries and songs, <link>sign in</link>.",
+    "newContest": "New contest",
+    "changeLineup": "Change the lineup",
+    "hintTap": "Tap a country to give it {points, plural, one {# point} other {# points}}, or press {present} to watch.",
+    "hintClick": "Click a country to give it {points, plural, one {# point} other {# points}}, or press {present} to watch.",
+    "back": "Back",
+    "undoDone": "Your version is back."
   }
 }

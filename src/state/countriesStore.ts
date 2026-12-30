@@ -11,6 +11,7 @@ import {
   EventStage,
   Juror,
   LineupVoter,
+  RealSetup,
   StageId,
   StageVotingMode,
   VotingCountry,
@@ -119,6 +120,22 @@ interface CountriesState {
    * year's (`getDefaultStageVoters`). Not persisted, like `lineupSongs`.
    */
   lineupVoters: { year: string; voters: LineupVoter[] };
+  /**
+   * How the lineup file's edition was really set up, and its year
+   * (docs/first-visit.md §1). Not persisted, like `lineupSongs`.
+   */
+  lineupReal: { year: string; setup: RealSetup | null };
+  /**
+   * The contest starts from the edition's real setup: what the fan hasn't
+   * set (voters, the final's running order) follows it. Saved with the
+   * contest as `setup.realSetup`; Next year drops it.
+   */
+  usesRealSetup: boolean;
+  /**
+   * Started empty, from no edition (`firstVisit/startFromScratch.ts`): it
+   * is saved without a base year, so it counts for none.
+   */
+  isFromScratch: boolean;
   /**
    * The contest's own artists and songs (`ContestSongs`: only what differs
    * from the lineup's). Saved with the contest, reset by a new edition.
@@ -279,6 +296,7 @@ export const useCountriesStore = create<CountriesState>()(
 
           return {
             semiFinalVotingMode: preset.semiFinalVotingMode,
+            realSetup: preset.realSetup,
             voters: preset.voters,
             countries,
             songs,
@@ -321,6 +339,7 @@ export const useCountriesStore = create<CountriesState>()(
                 ...parseCountriesJson(await escRes.json()),
                 songs: {},
                 voters: [],
+                realSetup: undefined,
               };
             }
           }
@@ -345,6 +364,9 @@ export const useCountriesStore = create<CountriesState>()(
           entryOverrides: {},
           lineupSongs: NO_LINEUP_SONGS,
           lineupVoters: { year: '', voters: [] },
+          lineupReal: { year: '', setup: null },
+          usesRealSetup: false,
+          isFromScratch: false,
           contestSongs: {},
           jurySize: undefined,
           jurors: [],
@@ -548,6 +570,9 @@ export const useCountriesStore = create<CountriesState>()(
               allCountriesForYear: preset.countries,
               lineupSongs: { year, songs: preset.songs },
               lineupVoters: { year, voters: preset.voters ?? [] },
+              lineupReal: { year, setup: preset.realSetup ?? null },
+              usesRealSetup: !!preset.realSetup,
+              isFromScratch: false,
               // A new edition sings its own songs.
               contestSongs: {},
               // ...and starts on the default jury size, with no jurors.
@@ -620,6 +645,13 @@ export const useCountriesStore = create<CountriesState>()(
               allCountriesForYear: preset.countries,
               lineupSongs: { year, songs: preset.songs },
               lineupVoters: { year, voters: preset.voters ?? [] },
+              lineupReal: { year, setup: preset.realSetup ?? null },
+              // A setup that has no stages yet is a new edition's; one that
+              // was there before keeps what it started from.
+              usesRealSetup:
+                get().configuredEventStages.length === 0
+                  ? !!preset.realSetup
+                  : get().usesRealSetup,
               semiFinalVotingMode:
                 preset.semiFinalVotingMode ?? StageVotingMode.TELEVOTE_ONLY,
               countryOdds: initialOdds,
@@ -734,6 +766,8 @@ export const useCountriesStore = create<CountriesState>()(
           contestSongs: state.contestSongs,
           jurySize: state.jurySize,
           jurors: state.jurors,
+          usesRealSetup: state.usesRealSetup,
+          isFromScratch: state.isFromScratch,
         }),
         merge: (persistedState, currentState) => {
           const m = deepMerge(currentState, persistedState);

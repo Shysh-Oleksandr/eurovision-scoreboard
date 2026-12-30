@@ -21,6 +21,7 @@ import {
   Juror,
   VotingCountry,
 } from '@/models';
+import { placeInRealOrder } from '@/realSetup/order';
 import {
   createOfficialRules,
   DrawRules,
@@ -478,7 +479,7 @@ export function buildContestSnapshotFromStores() {
   // Get default odds for the current year to optimize storage
   const { allCountriesForYear } = countriesStore;
   const yearOddsMap = new Map(
-    allCountriesForYear.map((c) => [
+    (countriesStore.isFromScratch ? [] : allCountriesForYear).map((c) => [
       c.code,
       {
         juryOdds: c.juryOdds ?? DEFAULT_ODDS.juryOdds,
@@ -709,7 +710,9 @@ export function buildContestSnapshotFromStores() {
   const snapshot: any = {
     schemaVersion: 1,
     setup: {
-      baseYear: general.year,
+      ...(countriesStore.isFromScratch
+        ? { fromScratch: true }
+        : { baseYear: general.year }),
       ...(general.settings.contestType !== 'esc'
         ? { contestType: general.settings.contestType }
         : {}),
@@ -718,6 +721,7 @@ export function buildContestSnapshotFromStores() {
       ...(scoreboard.realShow !== null || scoreboard.holdsRealShowVotes
         ? { realShow: true }
         : {}),
+      ...(countriesStore.usesRealSetup ? { realSetup: true } : {}),
       ...(general.settings.randomnessLevel !== DEFAULT_RANDOMNESS_LEVEL
         ? { randomnessLevel: general.settings.randomnessLevel }
         : {}),
@@ -1234,15 +1238,44 @@ export async function applyContestSnapshotToStores(
           )
         : null;
 
-    const configuredStages: EventStage[] = snapshot.setup.stages.map((s) => {
+    const usesRealSetup = snapshot.setup.realSetup === true;
+    const realStages = usesRealSetup
+      ? useCountriesStore.getState().lineupReal.setup?.stages
+      : undefined;
+    const simOrders = snapshot.setup.stages.map(
+      (s) => (simStagesById?.get(s.id)?.participants ?? []) as string[],
+    );
+
+    /**
+     * The real show's order for a stage whose show followed it: its own list
+     * (this show's qualifiers in the places of the real ones they knocked
+     * out) would look like the fan's at the next Start.
+     */
+    const followedRealOrder = (id: string, index: number) => {
+      const real = realStages?.find((stage) => stage.id === id)?.runningOrder;
+      const order = simOrders[index];
+
+      return real &&
+        order.length > 0 &&
+        isDeepEqual(
+          order,
+          placeInRealOrder(real, order, simOrders.slice(0, index).flat()),
+        )
+        ? real
+        : null;
+    };
+
+    const configuredStages: EventStage[] = snapshot.setup.stages.map((s, i) => {
       const simStage: any | undefined = simStagesById?.get(s.id);
 
       // Prefer simulation participants order when available (e.g. GF with qualifiers),
       // otherwise fall back to setup participants.
       const runningOrder =
+        followedRealOrder(s.id, i) ??
         (simStage?.participants && simStage.participants.length > 0
           ? simStage.participants
-          : s.participants) || [];
+          : s.participants) ??
+        [];
 
       const stageOverrides = buildStageOverridesFromSnapshot(s.overrides);
 
@@ -1269,6 +1302,8 @@ export async function applyContestSnapshotToStores(
     useCountriesStore.setState({
       configuredEventStages: configuredStages,
       eventAssignments: assignments,
+      usesRealSetup,
+      isFromScratch: snapshot.setup.fromScratch === true,
     });
 
     // Allocation draw: a loaded contest never has countries waiting; it keeps

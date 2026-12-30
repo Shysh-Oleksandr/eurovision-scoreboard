@@ -807,7 +807,7 @@
       "roRealHint": "Jak przebiegało to show w {year}",
       "roRealNone": "Brak kolejności występów dla tego show",
       "roDoneReal": "Prawdziwa kolejność występów z {year}.",
-      "roDoneRealExtra": "Prawdziwa kolejność występów z {year}. {count, plural, one {# kraj, którego nie było w tym show, jest} few {# kraje, których nie było w tym show, są} many {# krajów, których nie było w tym show, jest} other {# kraju, którego nie było w tym show, jest}} na końcu.",
+      "roDoneRealExtra": "Prawdziwa kolejność występów z {year}. {count, plural, one {# kraj, którego nie było w tym show, zajmuje wolne miejsce} few {# kraje, których nie było w tym show, zajmują wolne miejsca} many {# krajów, których nie było w tym show, zajmuje wolne miejsca} other {# kraju, którego nie było w tym show, zajmuje wolne miejsca}}.",
       "roHint": "Przeciągnij wiersz, aby go przenieść.",
       "roHintHalves": "Sortowanie zostawia każdy kraj w jego połowie. Przeciągnij wiersz na drugą stronę albo użyj jego strzałki, aby przenieść go do drugiej połowy.",
       "votersCount": "{count, plural, one {# głosujący} few {# głosujących} many {# głosujących} other {# głosującego}}",
@@ -2187,7 +2187,7 @@
     "setup": {
       "yearData": {
         "title": "Wybór roku i dane oficjalne",
-        "content": "Użyj menu rozwijanego w lewym górnym rogu, aby wybrać edycję ESC (2004–2027), JESC (2016–2026) lub ESC Asia (2026). Wybór roku automatycznie ładuje oficjalną lineup tej edycji. To samo menu pozwala też szybko załadować jeden z zapisanych konkursów."
+        "content": "Użyj menu rozwijanego w lewym górnym rogu, aby wybrać edycję ESC (2004–2027), JESC (2016–2026) lub ESC Asia (2026). Wybór roku automatycznie ładuje oficjalną lineup tej edycji. To samo menu pozwala też szybko załadować jeden z zapisanych konkursów. Edycja, której nie zmienisz, jest ustawiona jak prawdziwy koncert: ma swoich głosujących, kolejność występów i system głosowania, a głosy są za każdym razem nowe. Gdy coś zmienisz, staje się twoją wersją; „Wróć do prawdziwych ustawień” na karcie konkursu to cofa."
       },
       "countryAssignment": {
         "title": "Przypisanie krajów",
@@ -2211,7 +2211,7 @@
       },
       "votingCountries": {
         "title": "Kraje głosujące",
-        "content": "W zakładce « Głosujący » każdego etapu wybierz dokładnie, które kraje głosują na tym etapie, w kolejności, w jakiej wywoływani są ich rzecznicy. Dodawaj kraje z listy « Dodaj głosujących » (na telefonie przyciskiem Dodaj) i usuwaj je przyciskiem ×, albo zastąp całą listę w « Ustaw głosujących », na przykład prawdziwymi głosującymi z danego roku. Zestawy głosujących są konfigurowane osobno na etap, więc Półfinały i Finał mogą mieć zupełnie innych głosujących, a « Rest of the World » można dodać jako dodatkowego głosującego."
+        "content": "Naciśnij „Kolejność i głosujący” obok Start lub Kontynuuj, aby otworzyć te karty. W zakładce « Głosujący » każdego etapu wybierz dokładnie, które kraje głosują na tym etapie, w kolejności, w jakiej wywoływani są ich rzecznicy. Dodawaj kraje z listy « Dodaj głosujących » (na telefonie przyciskiem Dodaj) i usuwaj je przyciskiem ×, albo zastąp całą listę w « Ustaw głosujących », na przykład prawdziwymi głosującymi z danego roku. Zestawy głosujących są konfigurowane osobno na etap, więc Półfinały i Finał mogą mieć zupełnie innych głosujących, a « Rest of the World » można dodać jako dodatkowego głosującego."
       },
       "voterChannels": {
         "title": "Głosujący jury vs. televote",
@@ -2219,7 +2219,7 @@
       },
       "runningOrder": {
         "title": "Kolejność startowa",
-        "content": "Przed rozpoczęciem etapu otwórz zakładkę Kolejność startowa, aby przeciągnąć uczestników w preferowanej kolejności występów. Kolejność startowa służy też jako kryterium remisu: jeśli dwóch uczestników ma identyczne punkty łączne i televote, wyżej jest ten, który wystąpił wcześniej."
+        "content": "Naciśnij „Kolejność i głosujący” obok Start lub Kontynuuj, aby otworzyć te karty. Przed rozpoczęciem etapu otwórz zakładkę Kolejność startowa, aby przeciągnąć uczestników w preferowanej kolejności występów. Kolejność startowa służy też jako kryterium remisu: jeśli dwóch uczestników ma identyczne punkty łączne i televote, wyżej jest ten, który wystąpił wcześniej."
       },
       "seasons": {
         "title": "Sezony: preselekcje i główny konkurs",
@@ -2546,7 +2546,9 @@
       "enablePresentationMode": "Włącz tryb prezentacji",
       "enablePresentationModeTooltip": "Po włączeniu wyświetla panel prezentacji, który pozwala przeprowadzić głosowanie automatycznie, bez konieczności klikania.",
       "autoStartPresentation": "Automatyczne uruchomienie prezentacji",
-      "autoStartPresentationTooltip": "Po włączeniu prezentacja rozpocznie się automatycznie po rozpoczęciu głosowania."
+      "autoStartPresentationTooltip": "Po włączeniu prezentacja rozpocznie się automatycznie po rozpoczęciu głosowania.",
+      "showStageSetup": "Pokazuj kolejność i głosujących przed każdym koncertem",
+      "showStageSetupTooltip": "Otwiera się przed każdym koncertem. Gdy wyłączone, Start i Kontynuuj prowadzą prosto do tablicy."
     },
     "ui": {
       "dragAndDropToUpload": "Przeciągnij i upuść lub kliknij, aby przesłać",
@@ -4314,13 +4316,13 @@
   "quickResult": {
     "button": "Szybki wynik",
     "thisStage": "Ten koncert",
-    "thisStageHint": "Silnik głosowania przyzna wszystkie głosy, potem otworzy się konfiguracja: {next}",
     "wholeContest": "Cały konkurs",
     "wholeContestHint": "Wszystkie pozostałe koncerty naraz, prosto do zwycięzcy",
     "getStageResult": "Wynik tego koncertu",
     "keepsVotesHint": "Zachowuje oddane już głosy i uzupełnia resztę",
     "freshHint": "Silnik głosowania przyzna wszystkie głosy",
-    "watchItAnyway": "Obejrzyj mimo to"
+    "watchItAnyway": "Obejrzyj mimo to",
+    "getContestResult": "Wynik całego konkursu"
   },
   "seasons": {
     "caption": "Sezon",
@@ -5182,5 +5184,36 @@
         "why": "{contests, plural, one {# konkurs, doprowadzony do końca.} few {# konkursy, równo przez cały rok.} many {# konkursów, równo przez cały rok.} other {# konkursu, równo przez cały rok.}}"
       }
     }
+  },
+  "firstVisit": {
+    "orderAndVoters": "Kolejność i głosujący",
+    "setUpReal": "Ustawiony jak prawdziwy koncert",
+    "yourVersion": "Twoja wersja",
+    "backToReal": "Wróć do prawdziwych ustawień",
+    "backDone": "Prawdziwe ustawienia wróciły.",
+    "playReal": "Zagraj prawdziwy konkurs",
+    "makeOwn": "Stwórz własny",
+    "otherYears": "Inne lata",
+    "whatToPlay": "Co zagrać",
+    "wholeContest": "Cały konkurs",
+    "finalOnly": "Tylko finał",
+    "countries": "{count, plural, one {# kraj} few {# kraje} many {# krajów} other {# kraju}}",
+    "cityAndCountries": "{city}, {count, plural, one {# kraj} few {# kraje} many {# krajów} other {# kraju}}",
+    "finalFacts": "{count, plural, one {# kraj} few {# kraje} many {# krajów} other {# kraju}} i {qualifiers, plural, one {# z półfinałów} other {# z półfinałów}}",
+    "runningOrder": "{stage}: kolejność występów",
+    "inTheShow": "{stage}: kraje",
+    "watchReal": "Zobacz prawdziwe wyniki",
+    "editReal": "Edytuj prawdziwy konkurs",
+    "startEmpty": "Zacznij od zera",
+    "nameYours": "Nazwij swój konkurs",
+    "chooseCountries": "Wybierz kraje",
+    "emptyNote": "Zaczynasz z jednym finałem i bez krajów.",
+    "accountNote": "Aby dodać zmyślone kraje i piosenki, <link>zaloguj się</link>.",
+    "newContest": "Nowy konkurs",
+    "changeLineup": "Zmień uczestników",
+    "hintTap": "Dotknij kraju, aby dać mu {points, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}, albo naciśnij {present}, aby oglądać.",
+    "hintClick": "Kliknij kraj, aby dać mu {points, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}, albo naciśnij {present}, aby oglądać.",
+    "back": "Wstecz",
+    "undoDone": "Twoja wersja wróciła."
   }
 }

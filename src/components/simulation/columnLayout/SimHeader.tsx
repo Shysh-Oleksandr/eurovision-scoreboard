@@ -3,6 +3,7 @@ import {
   Ban,
   CalendarPlus,
   Expand,
+  FastForward,
   Flag,
   LogOut,
   Maximize2,
@@ -415,6 +416,7 @@ export const SimHeaderActions = React.memo(
 
       return started ? 'started' : 'fresh';
     });
+    const hasNextStage = useScoreboardStore((state) => !!state.getNextStage());
     // Withdraw or disqualify (docs/withdrawals.md): while a stage that
     // hasn't started has entries to take out.
     const canWithdraw = useScoreboardStore((state) =>
@@ -488,6 +490,19 @@ export const SimHeaderActions = React.memo(
                   ({ runQuickResult }) => runQuickResult('stage'),
                 ),
             },
+            ...(hasNextStage
+              ? [
+                  {
+                    label: tQuick('getContestResult'),
+                    description: tQuick('wholeContestHint'),
+                    icon: <FastForward className={iconClass} />,
+                    onClick: () =>
+                      void import('../quickResult/runQuickResult').then(
+                        ({ runQuickResult }) => runQuickResult('contest'),
+                      ),
+                  },
+                ]
+              : []),
           ]
         : []),
       ...(inSeason

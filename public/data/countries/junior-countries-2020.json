@@ -1,146 +1,183 @@
-[
-  {
-    "name": "France",
-    "code": "FR",
-    "artist": "Valentina",
-    "song": "J'imagine",
-    "category": "All-Time Participants",
-    "juryOdds": 99,
-    "televoteOdds": 99,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 11
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "runningOrder": [
+          "DE",
+          "KZ",
+          "NL",
+          "RS",
+          "BY",
+          "PL",
+          "GE",
+          "MT",
+          "RU",
+          "ES",
+          "UA",
+          "FR"
+        ],
+        "voters": [
+          "DE",
+          "KZ",
+          "NL",
+          "RS",
+          "BY",
+          "PL",
+          "GE",
+          "MT",
+          "RU",
+          "ES",
+          "UA",
+          "FR"
+        ]
+      }
+    ]
   },
-  {
-    "name": "Kazakhstan",
-    "code": "KZ",
-    "artist": "Karakat Bashanova",
-    "song": "Forever",
-    "category": "Asia",
-    "juryOdds": 91.5,
-    "televoteOdds": 43.5,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 1
-  },
-  {
-    "name": "Spain",
-    "code": "ES",
-    "artist": "Soleá",
-    "song": "Palante",
-    "category": "All-Time Participants",
-    "juryOdds": 56,
-    "televoteOdds": 49,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 9
-  },
-  {
-    "name": "Netherlands",
-    "code": "NL",
-    "artist": "Unity",
-    "song": "Best Friends",
-    "category": "All-Time Participants",
-    "juryOdds": 68,
-    "televoteOdds": 37,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 2
-  },
-  {
-    "name": "Belarus",
-    "code": "BY",
-    "artist": "Arina Pehtereva",
-    "song": "Aliens",
-    "category": "All-Time Participants",
-    "juryOdds": 76,
-    "televoteOdds": 28,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 4
-  },
-  {
-    "name": "Georgia",
-    "code": "GE",
-    "artist": "Sandra Gadelia",
-    "song": "You Are Not Alone",
-    "category": "All-Time Participants",
-    "juryOdds": 69.5,
-    "televoteOdds": 9,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 6
-  },
-  {
-    "name": "Ukraine",
-    "code": "UA",
-    "artist": "Oleksandr Balabanov",
-    "song": "Vidkryvai",
-    "category": "All-Time Participants",
-    "juryOdds": 43.5,
-    "televoteOdds": 24.5,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 10
-  },
-  {
-    "name": "Malta",
-    "code": "MT",
-    "artist": "Chanel Monseigneur",
-    "song": "Chasing Sunsets",
-    "category": "All-Time Participants",
-    "juryOdds": 42,
-    "televoteOdds": 18,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 7
-  },
-  {
-    "name": "Poland",
-    "code": "PL",
-    "artist": "Ala Tracz",
-    "song": "I'll Be Standing",
-    "category": "All-Time Participants",
-    "juryOdds": 34.5,
-    "televoteOdds": 11.5,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 5
-  },
-  {
-    "name": "Russia",
-    "code": "RU",
-    "artist": "Sofia Feskova",
-    "song": "My New Day",
-    "category": "All-Time Participants",
-    "juryOdds": 31,
-    "televoteOdds": 11.5,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 8
-  },
-  {
-    "name": "Serbia",
-    "code": "RS",
-    "artist": "Petar Aničić",
-    "song": "Heartbeat",
-    "category": "All-Time Participants",
-    "juryOdds": 17.5,
-    "televoteOdds": 19,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 3
-  },
-  {
-    "name": "Germany",
-    "code": "DE",
-    "artist": "Susan",
-    "song": "Stronger With You",
-    "category": "All-Time Participants",
-    "juryOdds": 5,
-    "televoteOdds": 5,
-    "isQualified": true,
-    "isAutoQualified": true,
-    "spokespersonOrder": 0
-  }
-]
+  "countries": [
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Valentina",
+      "song": "J'imagine",
+      "category": "All-Time Participants",
+      "juryOdds": 99,
+      "televoteOdds": 99,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Kazakhstan",
+      "code": "KZ",
+      "artist": "Karakat Bashanova",
+      "song": "Forever",
+      "category": "Asia",
+      "juryOdds": 91.5,
+      "televoteOdds": 43.5,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Spain",
+      "code": "ES",
+      "artist": "Soleá",
+      "song": "Palante",
+      "category": "All-Time Participants",
+      "juryOdds": 56,
+      "televoteOdds": 49,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Unity",
+      "song": "Best Friends",
+      "category": "All-Time Participants",
+      "juryOdds": 68,
+      "televoteOdds": 37,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Arina Pehtereva",
+      "song": "Aliens",
+      "category": "All-Time Participants",
+      "juryOdds": 76,
+      "televoteOdds": 28,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Georgia",
+      "code": "GE",
+      "artist": "Sandra Gadelia",
+      "song": "You Are Not Alone",
+      "category": "All-Time Participants",
+      "juryOdds": 69.5,
+      "televoteOdds": 9,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Ukraine",
+      "code": "UA",
+      "artist": "Oleksandr Balabanov",
+      "song": "Vidkryvai",
+      "category": "All-Time Participants",
+      "juryOdds": 43.5,
+      "televoteOdds": 24.5,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Malta",
+      "code": "MT",
+      "artist": "Chanel Monseigneur",
+      "song": "Chasing Sunsets",
+      "category": "All-Time Participants",
+      "juryOdds": 42,
+      "televoteOdds": 18,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Poland",
+      "code": "PL",
+      "artist": "Ala Tracz",
+      "song": "I'll Be Standing",
+      "category": "All-Time Participants",
+      "juryOdds": 34.5,
+      "televoteOdds": 11.5,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Sofia Feskova",
+      "song": "My New Day",
+      "category": "All-Time Participants",
+      "juryOdds": 31,
+      "televoteOdds": 11.5,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Serbia",
+      "code": "RS",
+      "artist": "Petar Aničić",
+      "song": "Heartbeat",
+      "category": "All-Time Participants",
+      "juryOdds": 17.5,
+      "televoteOdds": 19,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Susan",
+      "song": "Stronger With You",
+      "category": "All-Time Participants",
+      "juryOdds": 5,
+      "televoteOdds": 5,
+      "isQualified": true,
+      "isAutoQualified": true,
+      "spokespersonOrder": 0
+    }
+  ]
+}

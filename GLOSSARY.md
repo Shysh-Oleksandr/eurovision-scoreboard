@@ -308,6 +308,26 @@ One of a fan's contests, public or private, offered as the real lineup of a
 real country's show, for the admin to make official.
 _Avoid_: submission, candidate, nomination
 
+**Real setup**:
+How an edition's real show was set up: its countries, stages, voters and
+their order, running order, voting system and points. An unchanged edition
+starts with it; the votes are always new.
+_Avoid_: official setup (official is the admin's label), preset
+
+**Your version**:
+An edition whose real setup the fan changed. Odds, songs, names, flags and
+the theme don't count.
+_Avoid_: custom contest (that's any contest of the fan's own), modified
+
+**Order and voters**:
+The button to a stage's setup (running order, voters, odds, general) before
+it starts. Start and Continue go straight to the show.
+_Avoid_: stage setup (in the interface), advanced
+
+**Start screen**:
+What a new fan sees first: a real contest ready to start, or their own.
+_Avoid_: onboarding, welcome screen, home
+
 **Official lineup**:
 The admin's copy of a suggested lineup (entries, stages and voters, never
 votes) that fans start their own contests from, credited to the fan who

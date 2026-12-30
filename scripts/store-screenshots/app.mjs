@@ -76,6 +76,15 @@ const initPage = ({ insets, bottomBar, locale }) => {
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
   localStorage.setItem('app-locale', locale);
+  // Not a new fan's device: no start screen, the full setup
+  // (docs/first-visit.md §4).
+  localStorage.setItem(
+    'first-visit-storage',
+    JSON.stringify({
+      state: { isNew: false, startDone: true, realSetupAdopted: true },
+      version: 0,
+    }),
+  );
 
   // The seasonal "Your year" card stays off the setup, whatever the date.
   const year = new Date().getFullYear();

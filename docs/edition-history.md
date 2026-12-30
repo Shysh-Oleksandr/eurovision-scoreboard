@@ -68,7 +68,7 @@ Notes:
 - In 2008 and 2009 a jury picked each semi-final's 10th qualifier. That pick isn't on the ballots.
 - An edition outside these eras stops the script until its row is added.
 
-The app's lineups model every final as `JURY_AND_TELEVOTE`, so a replay has to take the mode from here.
+The lineup files carry these modes too, as their `realSetup` (`yarn import:real-setups`, docs/first-visit.md §1): an unchanged edition is simulated in its real format. `roundRules.ts` holds what the replay and that block share.
 
 ## 4. The checks (`src/data/history/editionHistory.test.ts`)
 
@@ -90,7 +90,8 @@ Once the dataset has the new edition:
 1. `yarn import:history <dataset>/data`, then bump `HISTORY_DATA_VERSION`.
 2. Add the year to `HISTORY_YEARS`. Its contest card then offers Replay the real show.
 3. Run `npx vitest run src/data/history src/helpers/realShow.test.ts`.
-4. Rerun `yarn import:trivia` too: Trivia reads the same results (`docs/trivia.md` §5).
+4. Run `yarn import:real-setups` and bump `COUNTRIES_DATA_VERSION`, so the edition starts like the real show (docs/first-visit.md §1).
+5. Rerun `yarn import:trivia` too: Trivia reads the same results (`docs/trivia.md` §5).
 
 A failing lineup check means the lineup file is wrong, or the dataset is: compare both with a second source before changing either. A failing ranking check on a round with tied entries means the rules changed. Read the year's tie-break rule before changing `tiebreak.ts`.
 

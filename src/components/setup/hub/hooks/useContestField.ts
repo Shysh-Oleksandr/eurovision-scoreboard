@@ -113,7 +113,12 @@ export const useContestField = () => {
   const customCountries = useCountriesStore((state) => state.customCountries);
 
   const handleYearChange = useCallback(
-    async (newValue: string, shouldToggleGfOnly = false) => {
+    async (
+      newValue: string,
+      shouldToggleGfOnly = false,
+      /** Once an edition is in (not when the fan keeps their show). */
+      onApplied?: () => void,
+    ) => {
       if (activeContest && newValue === activeContest._id) return;
 
       // A season from the quick select: back where it was left.
@@ -191,6 +196,7 @@ export const useContestField = () => {
       afterConfirm(() => {
         apply();
         if (hasEventStages) setEventStages([]);
+        onApplied?.();
       });
     },
     [

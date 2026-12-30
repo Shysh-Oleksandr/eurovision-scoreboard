@@ -236,6 +236,8 @@ Tailwind arbitrary `max-[…]:` variants are **not** generated in this project
 
 ## 2. Lineup data flow
 
+A new fan on an unchanged real contest sees `CalmLineup` instead of all this, and the start screen before it (docs/first-visit.md §4).
+
 ```
 useCountryAssignments()  ──►  useLineupModel()  ──►  <LineupProvider>
  (eventAssignments map)        stable code[] per       model + stable actions

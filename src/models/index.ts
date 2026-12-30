@@ -86,8 +86,33 @@ export type LineupVoter = Pick<
   'code' | 'name' | 'aqSemiFinalGroup' | 'spokespersonOrder'
 >;
 
+/**
+ * One stage of an edition as the real show had it (docs/first-visit.md §1).
+ * Whatever is missing isn't known and stays the app's default.
+ */
+export interface RealSetupStage {
+  id: string;
+  votingMode?: StageVotingMode;
+  /** Combined stages with points added; missing means ranks added. */
+  combineBy?: 'points';
+  /** A televote read out country by country (the 2004–2008 finals). */
+  televoteByBallot?: true;
+  /** One ballot's points, best first; only when it isn't 12, 10, 8 … 1. */
+  points?: number[];
+  /** Entry codes in the order they sang. */
+  runningOrder?: string[];
+  /** Voter codes in calling order. */
+  voters?: string[];
+}
+
+/** How an edition's real show was set up. Written by `yarn import:real-setups`. */
+export interface RealSetup {
+  stages: RealSetupStage[];
+}
+
 export interface CountriesPreset {
   semiFinalVotingMode?: StageVotingMode;
+  realSetup?: RealSetup;
   voters?: LineupVoter[];
   countries: BaseCountry[];
 }

@@ -307,6 +307,11 @@ const VotingSheet = ({
             <VotingHint
               voter={voter}
               className="!text-[13px] -mb-1 text-white/80"
+              onPresent={
+                presentationModeEnabled
+                  ? () => setPresentationSettings({ isPresenting: true })
+                  : undefined
+              }
             />
             <ThemePointsStrip />
           </>

@@ -69,7 +69,9 @@ export const PhaseActions = ({ onBackToScoreboard }: PhaseActionsProps) => {
     }
   }, [isSFAndGFEventOver, getCurrentStage, setViewedStageId, viewedStageId]);
 
-  const { handleContinue } = useContinueToNextPhase();
+  const { handleContinue, openStageSetup } = useContinueToNextPhase();
+  const isRealShow = useScoreboardStore((state) => state.realShow !== null);
+  const tFirst = useTranslations('firstVisit');
 
   useShortcut('stats', () => setShowFinalStatsModal(true), !!isVotingOver);
   useShortcut(
@@ -144,6 +146,11 @@ export const PhaseActions = ({ onBackToScoreboard }: PhaseActionsProps) => {
           >
             <span className="flex-1">{viewedStage?.name ?? ''}</span>
           </Select>
+        )}
+        {isVotingOver && !isLastStage && !isRealShow && (
+          <Button variant="tertiary" onClick={openStageSetup}>
+            {tFirst('orderAndVoters')}
+          </Button>
         )}
         {isVotingOver && !isLastStage && (
           <Button

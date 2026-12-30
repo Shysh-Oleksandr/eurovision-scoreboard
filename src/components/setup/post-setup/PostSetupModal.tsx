@@ -1,4 +1,5 @@
 'use client';
+import isDeepEqual from 'fast-deep-equal';
 import { useTranslations } from 'next-intl';
 import React, {
   useCallback,
@@ -10,6 +11,7 @@ import React, {
 } from 'react';
 
 import Modal from '../../common/Modal/Modal';
+import { resolveStageOrder } from '../utils/readyStage';
 
 import { votersToKeepInSetup } from './defaultStageVoters';
 import {
@@ -55,7 +57,6 @@ import {
   filterVotersByChannel,
   normalizeVoterChannels,
 } from '@/state/scoreboard/voterChannels';
-import { applyWithdrawalsToOrder } from '@/state/scoreboard/withdrawal';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { getWithdrawableStagesOnBoard } from '@/state/withdrawEntryOnBoard';
 import { openWithdraw } from '@/state/withdrawStore';
@@ -160,12 +161,13 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
     [configuredEventStages, stage.id],
   );
 
-  // Entries withdrawn from this stage (docs/withdrawals.md): the saved order
-  // shows their replacements in their slots.
+  // The order the stage would start in, untouched: the setup's, or the real
+  // show's (docs/first-visit.md §1), with the entries withdrawn from this
+  // stage (docs/withdrawals.md) replaced in their slots.
   const { withdrawals } = stage;
   const savedRunningOrder = useMemo(
-    () => applyWithdrawalsToOrder(configuredStage?.runningOrder, withdrawals),
-    [configuredStage?.runningOrder, withdrawals],
+    () => resolveStageOrder(stage, configuredStage?.runningOrder),
+    [stage, configuredStage?.runningOrder],
   );
   const replacements = useMemo(
     () =>
@@ -426,7 +428,11 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
                   data.votingCountries,
                 ),
                 voterChannels: data.voterChannels,
-                runningOrder,
+                // An untouched order stays what it was: a final's would be
+                // this show's qualifiers.
+                runningOrder: isDeepEqual(runningOrder, ro.initialOrderedCodes)
+                  ? s.runningOrder
+                  : runningOrder,
                 firstHalfSize: halves?.firstHalfSize,
                 votingMode: localVotingMode,
                 combineBy,
@@ -484,6 +490,7 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
       channelError,
       onClose,
       orderedCodes,
+      ro.initialOrderedCodes,
       firstHalfSize,
       getOverride,
       getOddsOverride,

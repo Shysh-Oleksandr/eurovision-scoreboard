@@ -1,6 +1,6 @@
 import { pickAllQualifiersRandomly } from '../columnLayout/useQualifiers';
 
-import { getDefaultStageVoters } from '@/components/setup/post-setup/defaultStageVoters';
+import { readyStage } from '@/components/setup/utils/readyStage';
 import { EventStage, StageVotingMode } from '@/models';
 import { useGeneralStore } from '@/state/generalStore';
 import {
@@ -84,11 +84,8 @@ const runTheRestInTheEngine = () => {
   const result = simulateStages(eventStages, votes, {
     fromStageId: next.id,
     votesFor: (stage) => drawStageVotes(stage),
-    // The voters its stage setup would open with.
-    prepareStage: (stage) => ({
-      ...stage,
-      votingCountries: getDefaultStageVoters(stage),
-    }),
+    // The voters and running order it would start with after Continue.
+    prepareStage: readyStage,
   });
   const last = result.stages[result.stages.length - 1];
   const countryPoints = { ...store().countryPoints };

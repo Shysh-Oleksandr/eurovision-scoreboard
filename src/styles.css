@@ -2717,6 +2717,199 @@ html .dp-toast-out {
     border-top: 1px solid var(--hair);
   }
 
+  /* Order and voters, beside Start and (on phones) Continue
+     (docs/first-visit.md §3). In the setup's footer `useFitStep` picks one
+     line, two lines or the icon; beside Continue it may always take two. */
+  .dp-order-voters {
+    flex: none;
+    justify-content: center;
+    max-width: 48%;
+    padding-inline: 14px !important;
+    font-size: 13.5px !important;
+    line-height: 1.15 !important;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .dp-order-voters-icon {
+    display: none;
+  }
+
+  .dp-setup-foot[data-voters='line'] .dp-order-voters {
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .dp-setup-foot[data-voters='wrap'] .dp-order-voters {
+    width: min-content;
+    min-width: 92px;
+    max-width: none;
+    padding-inline: 10px !important;
+    font-size: 12.5px !important;
+  }
+
+  .dp-setup-foot[data-voters='icon'] .dp-order-voters {
+    width: 50px;
+    padding-inline: 0 !important;
+  }
+
+  .dp-setup-foot[data-voters='icon'] .dp-order-voters-icon {
+    display: block;
+  }
+
+  .dp-setup-foot[data-voters='icon'] .dp-order-voters-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .dp-setup-foot[data-fit-measuring] > button {
+    flex: none !important;
+  }
+
+  /* --- The start screen (firstVisit/components/StartScreen.tsx) ---
+     Phones: one column as tall as the screen, the running order taking what
+     the buttons leave. From 2cols: the choices on the left, the running
+     order beside them, no taller than they are. */
+  .dp-start {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    height: 100%;
+  }
+
+  .dp-start-top {
+    margin-bottom: 7px;
+  }
+
+  .dp-start-title {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.024em;
+    text-wrap: balance;
+  }
+
+  .dp-start-trigger {
+    display: flex;
+    width: 100%;
+    height: 64px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 13px 0 11px;
+    border-radius: 14px;
+    color: #fff;
+  }
+
+  .dp-start-trigger img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .dp-start-rows {
+    display: flex;
+    min-height: 130px;
+    flex: 1 1 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .dp-start-list {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 5px;
+    overflow: hidden;
+    mask-image: linear-gradient(#000 calc(100% - 64px), transparent);
+  }
+
+  .dp-start-list > li {
+    flex: none;
+  }
+
+  .dp-start-watch {
+    align-self: center;
+  }
+
+  .dp-start-own {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 5px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-start-own-btn {
+    display: flex;
+    width: 100%;
+    min-height: 50px;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  .dp-start-own-btn > svg {
+    flex: none;
+  }
+
+  @media (width >= 576px) {
+    .dp-start {
+      display: grid;
+      height: auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+      grid-template-rows: auto auto auto auto auto auto 1fr;
+      gap: 11px 34px;
+    }
+
+    .dp-start > * {
+      grid-column: 1;
+    }
+
+    .dp-start-top {
+      grid-column: 1 / -1;
+    }
+
+    .dp-start-title {
+      font-size: 26px;
+    }
+
+    .dp-start-rows {
+      position: relative;
+      grid-row: 2 / -1;
+      grid-column: 2;
+      min-height: 0;
+    }
+
+    /* Out of the flow, so the choices alone decide the height. */
+    .dp-start-list {
+      position: absolute;
+      inset: 28px 0 0;
+    }
+
+    .dp-start-watch {
+      justify-self: start;
+      margin-left: -12px;
+    }
+
+    .dp-start-own {
+      align-self: end;
+    }
+  }
+
+  .dp-start-pick[data-years='arrow'] .dp-start-years {
+    display: none;
+  }
+
   /* --- Primary CTA (Button `variant="cta"`): one flat fill of the accent at
      85% chroma, the first stop of getCtaStops() in src/theme/oklch.ts (which
      picks the ink). No glow, gloss, inset highlight or text shadow: the
@@ -3719,6 +3912,24 @@ html .dp-toast-out {
     width: 38px;
     padding: 0;
     justify-content: center;
+  }
+
+  .dp-cc-layout[data-tools='compact'] .dp-cc-calm-icon {
+    display: none;
+  }
+
+  /* The last step: Change the lineup gets a row of its own. */
+  .dp-cc-layout[data-draw='menu'] .dp-cc-tools:has(.dp-cc-calm) {
+    flex-wrap: wrap;
+  }
+
+  .dp-cc-layout[data-draw='menu'] .dp-cc-calm {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+
+  .dp-cc-layout[data-layout='stack'] .dp-cc-calm {
+    margin-right: auto;
   }
 
   /* Decorations that may poke out (the winter snow, SnowCap) don't count. */

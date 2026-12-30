@@ -15,6 +15,7 @@ import en from '../../../messages/en.json';
 import { useYourYearCardStore } from './yourYearCardStore';
 import YourYearHubCard from './YourYearHubCard';
 
+import { useFirstVisitStore } from '@/firstVisit/store';
 import { useConfirmation } from '@/hooks/useConfirmation';
 
 const confirmed = vi.hoisted(() => ({
@@ -54,6 +55,8 @@ const renderCard = () =>
 
 describe('YourYearHubCard', () => {
   it('hides for the year after a confirmation that points to Profile', () => {
+    // A clean test profile is a new fan's, whose cards wait.
+    useFirstVisitStore.setState({ isNew: false });
     useYourYearCardStore.setState({ hiddenYears: [] });
     renderCard();
     expect(screen.getByText('Your 2026 in DouzePoints')).toBeTruthy();

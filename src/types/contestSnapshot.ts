@@ -34,7 +34,7 @@ export interface ContestSnapshot {
   contestId: string;
   schemaVersion: number;
   setup: {
-    baseYear: number;
+    baseYear?: number;
     /** Only saved when not ESC. */
     contestType?: ContestType;
     /** Legacy (pre-`contestType`) snapshots; read via `resolveContestType`. */
@@ -45,6 +45,10 @@ export interface ContestSnapshot {
      * saved when true; older saves can't be told apart.
      */
     realShow?: true;
+    /** The contest starts from its edition's real setup (docs/first-visit.md §1). */
+    realSetup?: true;
+    /** Started empty: no `baseYear`, so no edition counts it. */
+    fromScratch?: true;
     randomnessLevel?: number;
     pointsSpread?: number;
     pointsSystem?: Array<{

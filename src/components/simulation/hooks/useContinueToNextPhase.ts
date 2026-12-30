@@ -1,5 +1,9 @@
 import { useMemo } from 'react';
 
+import {
+  needsStageSetup,
+  readyStage,
+} from '@/components/setup/utils/readyStage';
 import { dropDueQualifiers } from '@/qualifiersScreen/store';
 import { useCountriesStore } from '@/state/countriesStore';
 import { StageVotes } from '@/state/scoreboard/types';
@@ -39,7 +43,12 @@ export const useContinueToNextPhase = () => {
     return eventStages[currentIndex + 1];
   }, [eventStages, getCurrentStage]);
 
-  const handleContinue = () => {
+  /**
+   * Goes on to the next stage: straight onto the board, or through its
+   * stage setup when it's asked for (Order and voters) or can't be skipped
+   * (`needsStageSetup`, docs/first-visit.md §3).
+   */
+  const goOn = (openSetup: boolean) => {
     dropDueQualifiers();
     setCurrentSetupStageType('next');
 
@@ -54,7 +63,20 @@ export const useContinueToNextPhase = () => {
       return;
     }
 
-    setPostSetupModalOpen(true);
+    const { eventStages: stages, setEventStages } =
+      useScoreboardStore.getState();
+    const next = stages.find((stage) => stage.id === nextSetupStage?.id);
+
+    if (openSetup || !next || needsStageSetup(next)) {
+      setPostSetupModalOpen(true);
+
+      return;
+    }
+
+    setEventStages(
+      stages.map((stage) => (stage.id === next.id ? readyStage(stage) : stage)),
+    );
+    void continueToNextPhase();
   };
 
   const onSaveContinue = (votes: Partial<StageVotes>) => {
@@ -66,7 +88,9 @@ export const useContinueToNextPhase = () => {
   };
 
   return {
-    handleContinue,
+    handleContinue: () => goOn(false),
+    /** Order and voters: the next stage's setup, before it starts. */
+    openStageSetup: () => goOn(true),
     nextSetupStage,
     onSaveContinue,
   };

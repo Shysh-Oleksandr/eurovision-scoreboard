@@ -92,6 +92,7 @@ export const SYNCED_SETTINGS_KEYS = [
   'enableJuryScaleReveal',
   'keepJuryScaleRevealAwards',
   'enablePredefinedVotes',
+  'showStageSetup',
   'autoStartPresentation',
   'presentationModeEnabled',
   // country names and flags new contests start with

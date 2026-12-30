@@ -9,6 +9,7 @@ import { useYourYearCardStore } from './yourYearCardStore';
 import { useYourYearUiStore } from './yourYearUiStore';
 
 import { useYourYearQuery } from '@/api/yourYear';
+import { promotionsWait, useFirstVisitStore } from '@/firstVisit/store';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
@@ -53,9 +54,10 @@ const YourYearHubCard: React.FC = () => {
     (state) => year !== null && state.hiddenYears.includes(year),
   );
   const hide = useYourYearCardStore((state) => state.hide);
+  const waits = useFirstVisitStore(promotionsWait);
   const { confirm } = useConfirmation();
 
-  if (year === null || hidden) return null;
+  if (year === null || hidden || waits) return null;
   // Once the recap is known, its champion's flag leads the card.
   const champion = user ? data?.facts.champion?.code : undefined;
 
