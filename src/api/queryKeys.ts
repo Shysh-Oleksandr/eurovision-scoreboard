@@ -222,6 +222,8 @@ export const queryKeys = {
     officialLineup: (id: string) => ['public', 'lineups', 'one', id] as const,
     officialEntries: (year: number) =>
       ['public', 'lineups', 'entries', year] as const,
+    /** The sound library: its sounds and sets in one answer. */
+    soundLibrary: () => ['public', 'sound-library'] as const,
     leaderboard: (year: number | 'global') =>
       ['public', 'leaderboard', year] as const,
     /** Fans' numbers for an edition's entries (History's Fans vs reality). */
@@ -260,6 +262,17 @@ export const queryKeys = {
     officialList: () => ['moderation', 'lineup-official'] as const,
     lineupQueue: (kind: 'lineup' | 'entry') =>
       ['moderation', 'lineup-queue', kind] as const,
+    /** Prefix for the sound library's admin page. */
+    sounds: () => ['moderation', 'sounds'] as const,
+    soundCandidatesAll: () => ['moderation', 'sounds', 'candidates'] as const,
+    soundCandidates: (filter: Record<string, unknown>) =>
+      ['moderation', 'sounds', 'candidates', filter] as const,
+    soundLibrary: () => ['moderation', 'sounds', 'library'] as const,
+    soundThemes: (page: number) =>
+      ['moderation', 'sounds', 'themes', page] as const,
+    soundOfficialList: () => ['moderation', 'sounds', 'official'] as const,
+    soundOfficialDraft: (themeId: string) =>
+      ['moderation', 'sounds', 'official', themeId] as const,
   },
 
   // Errors queries (admin only)

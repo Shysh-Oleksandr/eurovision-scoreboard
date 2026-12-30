@@ -1,11 +1,7 @@
 import { useTranslations } from 'next-intl';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { useQueryClient } from '@tanstack/react-query';
 
 import BackgroundVideoField, {
   BACKGROUND_VIDEO_LINK_PROBLEM_KEYS,
@@ -22,21 +18,21 @@ import PortraitBackgroundField, {
   PORTRAIT_BG_LINK_PROBLEM_KEYS,
 } from './PortraitBackgroundField';
 import type { ColorGroupId } from './previewBoardRows';
+import { SOUND_MAX_MB } from './sounds/soundFiles';
 import {
-  emptySoundDelaySecTextState,
-  emptySoundFileState,
-  emptySoundUrlState,
-  isValidHttpsSoundUrl,
-  SOUND_ACCEPT_MIMES,
-  SOUND_MAX_BYTES,
-  soundDelayMsToSecondsInputValue,
-  soundDelaySecondsInputToMs,
-} from './sounds/customizeThemeSoundConstants';
-import CustomizeThemeSoundEffectsSection from './sounds/CustomizeThemeSoundEffectsSection';
+  picksGoneFromLibrary,
+  slotsFromTheme,
+  type SoundSlots,
+  themeSoundsOfSlots,
+  themeSoundsPatch,
+  uploadedDelaysPatch,
+} from './sounds/soundSlots';
+import SoundTab from './sounds/SoundTab';
 import ThemeEditorPreview from './ThemeEditorPreview';
 import type { ThemePreviewLook } from './ThemePreviewBoard';
 
 import { useRefreshFontsAfterThemeSave } from '@/api/fonts';
+import { refetchSoundLibrary, soundErrorCode } from '@/api/soundLibrary';
 import {
   useCreateThemeMutation,
   useReportThemeDuplicateMutation,
@@ -80,10 +76,7 @@ import { normalizeFontAlias } from '@/theme/fontAliases';
 import { checkPortraitBgLink } from '@/theme/portraitBackground';
 import { themeContentFingerprint } from '@/theme/themeFingerprint';
 import { getThemeForYear } from '@/theme/themes';
-import {
-  THEME_SOUND_EVENTS,
-  type ThemeSoundEventId,
-} from '@/theme/themeSoundEvents';
+import { THEME_SOUND_EVENTS } from '@/theme/themeSoundEvents';
 import {
   canShowLastPointsOverFlag,
   DOUZE_POINTS_ANIMATION_MODES,
@@ -117,6 +110,17 @@ const ALL_THEME_OPTIONS = [
 // content is applied. Use a fixed value so rebuilding the preview object on
 // every tweak doesn't allocate a fresh Date each time.
 const PREVIEW_TIMESTAMP = '1970-01-01T00:00:00.000Z';
+
+/** The server's reasons for refusing a sound, as `soundLibrary.own` texts. */
+const SOUND_ERROR_KEYS = new Map<
+  string | undefined,
+  'blocked' | 'pageLink' | 'tooLarge' | 'unsupported'
+>([
+  ['sound_blocked', 'blocked'],
+  ['sound_page_link', 'pageLink'],
+  ['sound_too_large', 'tooLarge'],
+  ['sound_unsupported', 'unsupported'],
+]);
 
 const TAB_ORDER = [
   'identity',
@@ -226,38 +230,14 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     [douzeOptions, douzePointsAnimationMode],
   );
   const [roundedCountryContainer, setRoundedCountryContainer] = useState(false);
-  const [soundUrls, setSoundUrls] =
-    useState<Record<ThemeSoundEventId, string>>(emptySoundUrlState);
-  const [soundFiles, setSoundFiles] =
-    useState<Record<ThemeSoundEventId, File | null>>(emptySoundFileState);
-  const [soundDelaySecText, setSoundDelaySecText] = useState<
-    Record<ThemeSoundEventId, string>
-  >(emptySoundDelaySecTextState);
-  const [soundDragOver, setSoundDragOver] = useState<ThemeSoundEventId | null>(
-    null,
+  const [soundSlots, setSoundSlots] = useState<SoundSlots>({});
+  /** Links the last save found gone from the sound library. */
+  const [removedSoundUrls, setRemovedSoundUrls] = useState<ReadonlySet<string>>(
+    new Set(),
   );
-  const [soundPreviewState, setSoundPreviewState] = useState<{
-    event: ThemeSoundEventId;
-    paused: boolean;
-  } | null>(null);
+  const [isCheckingSounds, setIsCheckingSounds] = useState(false);
+  const queryClient = useQueryClient();
   const [themeGroupId, setThemeGroupId] = useState('');
-  const soundPreviewAudioRef = useRef<HTMLAudioElement | null>(null);
-  const soundPreviewObjectUrlRef = useRef<string | null>(null);
-  const stopSoundPreview = useCallback(() => {
-    const a = soundPreviewAudioRef.current;
-
-    if (a) {
-      a.pause();
-      a.src = '';
-    }
-    if (soundPreviewObjectUrlRef.current) {
-      URL.revokeObjectURL(soundPreviewObjectUrlRef.current);
-      soundPreviewObjectUrlRef.current = null;
-    }
-    soundPreviewAudioRef.current = null;
-    setSoundPreviewState(null);
-  }, []);
-
   const { mutateAsync: createTheme, isPending: isCreating } =
     useCreateThemeMutation();
   // Themes save to the account (the strip says why it's off).
@@ -401,35 +381,8 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         initialTheme,
         resolvedInitialThemeSpecifics,
       );
-      setSoundUrls(() => {
-        const next = emptySoundUrlState();
-
-        if (initialTheme.themeSounds) {
-          for (const e of THEME_SOUND_EVENTS) {
-            const u = initialTheme.themeSounds?.[e]?.url;
-
-            if (u) next[e] = u;
-          }
-        }
-
-        return next;
-      });
-      setSoundFiles(emptySoundFileState());
-      setSoundDelaySecText(() => {
-        const next = emptySoundDelaySecTextState();
-
-        if (initialTheme.themeSounds) {
-          for (const e of THEME_SOUND_EVENTS) {
-            const d = initialTheme.themeSounds?.[e]?.delayMs;
-
-            if (typeof d === 'number' && Number.isFinite(d) && d > 0) {
-              next[e] = soundDelayMsToSecondsInputValue(d);
-            }
-          }
-        }
-
-        return next;
-      });
+      setSoundSlots(slotsFromTheme(initialTheme.themeSounds));
+      setRemovedSoundUrls(new Set());
     } else {
       setName('');
       setDescription('');
@@ -450,9 +403,8 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         resolveThemeSpecificsForBaseThemeYear(themeYear),
       );
       openFonts(themeYear);
-      setSoundUrls(emptySoundUrlState());
-      setSoundFiles(emptySoundFileState());
-      setSoundDelaySecText(emptySoundDelaySecTextState());
+      setSoundSlots({});
+      setRemovedSoundUrls(new Set());
       setThemeGroupId('');
     }
   }, [
@@ -469,20 +421,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
-    const previewThemeSounds: Partial<
-      Record<ThemeSoundEventId, { url: string; delayMs?: number }>
-    > = {};
-
-    for (const e of THEME_SOUND_EVENTS) {
-      const u = soundUrls[e].trim();
-
-      if (u) {
-        const d = soundDelaySecondsInputToMs(soundDelaySecText[e]);
-
-        previewThemeSounds[e] = d > 0 ? { url: u, delayMs: d } : { url: u };
-      }
-    }
-
+    const previewThemeSounds = themeSoundsOfSlots(soundSlots);
     const previewTheme: CustomTheme = {
       _id: 'preview',
       name: 'Preview',
@@ -531,129 +470,31 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     roundedCountryContainer,
     boardAnimationMode,
     douzePointsAnimationMode,
-    soundUrls,
-    soundDelaySecText,
+    soundSlots,
     isOpen,
     fontFields,
   ]);
 
-  // Stop preview when closing. Parent often unmounts us via `{open && <Modal />}` so `isOpen`
-  // may never transition to false in a render — rely on cleanup on unmount as well.
-  useEffect(() => {
-    if (!isOpen) {
-      stopSoundPreview();
+  /**
+   * Sounds picked from the library can have left it since the editor opened.
+   * True when some have: the Sound tab says which, and nothing is saved.
+   */
+  const hasRemovedSounds = async () => {
+    try {
+      const library = await refetchSoundLibrary(queryClient);
+      const gone = picksGoneFromLibrary(soundSlots, library);
+
+      if (gone.length === 0) return false;
+
+      setRemovedSoundUrls(new Set(gone.map((e) => soundSlots[e]!.url)));
+      changeTab('sound');
+      toast.error(t('soundLibrary.problems.removedSinceOpened'));
+
+      return true;
+    } catch {
+      // The library didn't answer: the save itself will tell.
+      return false;
     }
-
-    return () => {
-      stopSoundPreview();
-    };
-  }, [isOpen, stopSoundPreview]);
-
-  const handleSoundDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const handleSoundRowDragEnter =
-    (event: ThemeSoundEventId) => (e: React.DragEvent) => {
-      handleSoundDrag(e);
-      if (e.dataTransfer?.types?.includes('Files')) {
-        setSoundDragOver(event);
-      }
-    };
-
-  const handleSoundRowDragLeave =
-    (event: ThemeSoundEventId) => (e: React.DragEvent) => {
-      handleSoundDrag(e);
-      const related = e.relatedTarget as Node | null;
-
-      if (!related || !e.currentTarget.contains(related)) {
-        setSoundDragOver((cur) => (cur === event ? null : cur));
-      }
-    };
-
-  const handleSoundRowDrop =
-    (event: ThemeSoundEventId) => (e: React.DragEvent) => {
-      handleSoundDrag(e);
-      setSoundDragOver(null);
-      const f = e.dataTransfer.files?.[0];
-
-      if (f) handleSoundFilePick(event, f);
-      e.dataTransfer.clearData();
-    };
-
-  const handleSoundFilePick = (event: ThemeSoundEventId, file: File | null) => {
-    if (!file) return;
-    if (file.size > SOUND_MAX_BYTES) {
-      toast.error(t('widgets.themes.soundFileTooLarge'));
-
-      return;
-    }
-    if (!SOUND_ACCEPT_MIMES.has(file.type)) {
-      toast.error(t('widgets.themes.invalidSoundFile'));
-
-      return;
-    }
-    if (soundPreviewState?.event === event) stopSoundPreview();
-    setSoundFiles((p) => ({ ...p, [event]: file }));
-    setSoundUrls((p) => ({ ...p, [event]: '' }));
-  };
-
-  const toggleSoundPreview = (event: ThemeSoundEventId) => {
-    const file = soundFiles[event];
-    const url = soundUrls[event].trim();
-
-    if (!file && !isValidHttpsSoundUrl(url)) return;
-
-    if (soundPreviewState?.event === event) {
-      if (soundPreviewAudioRef.current) {
-        const a = soundPreviewAudioRef.current;
-
-        if (!soundPreviewState.paused) {
-          a.pause();
-          setSoundPreviewState({ event, paused: true });
-
-          return;
-        }
-        void a
-          .play()
-          .then(() => setSoundPreviewState({ event, paused: false }))
-          .catch(() => {
-            toast.error(t('widgets.themes.previewSoundFailed'));
-            stopSoundPreview();
-          });
-
-        return;
-      }
-    }
-
-    stopSoundPreview();
-
-    let src: string;
-
-    if (file) {
-      const ou = URL.createObjectURL(file);
-
-      soundPreviewObjectUrlRef.current = ou;
-      src = ou;
-    } else {
-      src = url;
-    }
-
-    const audio = new Audio(src);
-
-    soundPreviewAudioRef.current = audio;
-    audio.addEventListener('ended', () => {
-      stopSoundPreview();
-    });
-    setSoundPreviewState({ event, paused: false });
-    void audio
-      .play()
-      .then(() => setSoundPreviewState({ event, paused: false }))
-      .catch(() => {
-        toast.error(t('widgets.themes.previewSoundFailed'));
-        stopSoundPreview();
-      });
   };
 
   const handleSave = async () => {
@@ -665,16 +506,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       );
 
       return;
-    }
-
-    for (const event of THEME_SOUND_EVENTS) {
-      const u = soundUrls[event].trim();
-
-      if (!soundFiles[event] && u && !u.startsWith('https://')) {
-        toast.error(t('widgets.themes.soundUrlHttpsOnly'));
-
-        return;
-      }
     }
 
     const portraitLinkProblem = portraitFile
@@ -715,23 +546,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     // Block publishing a remix that wasn't actually changed — it just clutters
     // the public gallery with duplicates. Saving privately is still allowed.
     if (isRemix && isPublic) {
-      const formSounds: Record<string, { url: string; delayMs?: number }> = {};
-
-      for (const event of THEME_SOUND_EVENTS) {
-        if (soundFiles[event]) {
-          // A freshly picked file is always a change.
-          formSounds[event] = { url: '__file__' };
-          continue;
-        }
-        const u = soundUrls[event].trim();
-
-        if (u) {
-          const d = soundDelaySecondsInputToMs(soundDelaySecText[event]);
-
-          formSounds[event] = d > 0 ? { url: u, delayMs: d } : { url: u };
-        }
-      }
-
       const srcSpecifics = resolveThemeSpecificsForCustomTheme(initialTheme);
       const formFingerprint = themeContentFingerprint({
         baseThemeYear,
@@ -755,7 +569,8 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         douzePointsAnimationMode,
         douzeOptions: activeDouzeOptions,
         voteIntroLook,
-        themeSounds: formSounds,
+        // A freshly picked file is always a change.
+        themeSounds: themeSoundsOfSlots(soundSlots, '__file__'),
         fontAlias: fontFields.fontAlias,
         fontId: fontFields.fontId,
         scoreboardFontAlias: fontFields.scoreboardFontAlias,
@@ -1121,33 +936,27 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         }
       }
 
-      const themeSoundsPatch: Record<
-        string,
-        { url: string; delayMs?: number } | null
-      > = {};
+      const soundsPatch = themeSoundsPatch(
+        soundSlots,
+        initialTheme?.themeSounds,
+        isUpdate,
+      );
 
-      for (const event of THEME_SOUND_EVENTS) {
-        if (soundFiles[event]) continue;
-        const trimmed = soundUrls[event].trim();
-        const hadInitial = !!initialTheme?.themeSounds?.[event]?.url;
-
-        if (!trimmed) {
-          if (isUpdate && initialTheme && hadInitial) {
-            themeSoundsPatch[event] = null;
-          }
-          continue;
-        }
-        const d = soundDelaySecondsInputToMs(soundDelaySecText[event]);
-
-        themeSoundsPatch[event] =
-          d > 0 ? { url: trimmed, delayMs: d } : { url: trimmed };
-      }
-      if (Object.keys(themeSoundsPatch).length > 0) {
-        payload.themeSounds = themeSoundsPatch;
+      if (Object.keys(soundsPatch).length > 0) {
+        payload.themeSounds = soundsPatch;
       }
 
       return payload;
     };
+
+    if (Object.values(soundSlots).some((slot) => slot.isPick)) {
+      setIsCheckingSounds(true);
+      try {
+        if (await hasRemovedSounds()) return;
+      } finally {
+        setIsCheckingSounds(false);
+      }
+    }
 
     try {
       if (isEditMode && initialTheme) {
@@ -1186,7 +995,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         }
 
         for (const event of THEME_SOUND_EVENTS) {
-          const f = soundFiles[event];
+          const f = soundSlots[event]?.file;
 
           if (f) {
             updated = await uploadThemeSound({
@@ -1197,20 +1006,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           }
         }
 
-        const uploadedSoundDelayPatch: Record<
-          string,
-          { url: string; delayMs?: number }
-        > = {};
+        const uploadedSoundDelayPatch = uploadedDelaysPatch(
+          soundSlots,
+          updated.themeSounds,
+        );
 
-        for (const event of THEME_SOUND_EVENTS) {
-          if (!soundFiles[event]) continue;
-          const u = updated.themeSounds?.[event]?.url?.trim();
-
-          if (!u) continue;
-          const d = soundDelaySecondsInputToMs(soundDelaySecText[event]);
-
-          if (d > 0) uploadedSoundDelayPatch[event] = { url: u, delayMs: d };
-        }
         if (Object.keys(uploadedSoundDelayPatch).length > 0) {
           updated = await updateTheme({
             id: updated._id,
@@ -1260,7 +1060,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         }
 
         for (const event of THEME_SOUND_EVENTS) {
-          const f = soundFiles[event];
+          const f = soundSlots[event]?.file;
 
           if (f) {
             created = await uploadThemeSound({
@@ -1271,20 +1071,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           }
         }
 
-        const createdSoundDelayPatch: Record<
-          string,
-          { url: string; delayMs?: number }
-        > = {};
+        const createdSoundDelayPatch = uploadedDelaysPatch(
+          soundSlots,
+          created.themeSounds,
+        );
 
-        for (const event of THEME_SOUND_EVENTS) {
-          if (!soundFiles[event]) continue;
-          const u = created.themeSounds?.[event]?.url?.trim();
-
-          if (!u) continue;
-          const d = soundDelaySecondsInputToMs(soundDelaySecText[event]);
-
-          if (d > 0) createdSoundDelayPatch[event] = { url: u, delayMs: d };
-        }
         if (Object.keys(createdSoundDelayPatch).length > 0) {
           await updateTheme({
             id: created._id,
@@ -1315,7 +1106,17 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
 
         return;
       }
-      toastAxiosError(error, 'Failed to save theme');
+
+      const soundErrorKey = SOUND_ERROR_KEYS.get(soundErrorCode(error));
+
+      if (!soundErrorKey) {
+        toastAxiosError(error, 'Failed to save theme');
+      } else {
+        changeTab('sound');
+        toast.error(
+          t(`soundLibrary.own.${soundErrorKey}`, { size: SOUND_MAX_MB }),
+        );
+      }
     }
   };
 
@@ -1408,6 +1209,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     isUpdating ||
     isUploadingBg ||
     isUploadingSounds ||
+    isCheckingSounds ||
     isUploadingVideo;
 
   const displayBg = uploadedFile ? imageUpload.base64 : backgroundImageUrl;
@@ -1437,9 +1239,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
 
   const changeTab = (value: ThemeTab) => {
     if (value === activeTab) return;
-    // Stop any in-flight sound preview when leaving the Sound tab (its controls
-    // unmount, so the audio would otherwise keep playing with no way to pause).
-    if (activeTab === 'sound') stopSoundPreview();
     setActiveTab(value);
   };
 
@@ -1518,6 +1317,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           activeTab === 'visuals' ||
           (activeTab === 'colors' && colorCategory === 'jurypanel')
         }
+        isFoldedAtFirst={activeTab === 'sound'}
         replayDouzeKey={douzeReplay}
       />
     );
@@ -2031,22 +1831,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
               />
             )}
             {activeTab === 'sound' && (
-              <CustomizeThemeSoundEffectsSection
-                soundUrls={soundUrls}
-                setSoundUrls={setSoundUrls}
-                soundFiles={soundFiles}
-                setSoundFiles={setSoundFiles}
-                soundDelaySecText={soundDelaySecText}
-                setSoundDelaySecText={setSoundDelaySecText}
-                soundDragOver={soundDragOver}
-                handleSoundDrag={handleSoundDrag}
-                handleSoundRowDragEnter={handleSoundRowDragEnter}
-                handleSoundRowDragLeave={handleSoundRowDragLeave}
-                handleSoundRowDrop={handleSoundRowDrop}
-                soundPreviewState={soundPreviewState}
-                stopSoundPreview={stopSoundPreview}
-                toggleSoundPreview={toggleSoundPreview}
-                handleSoundFilePick={handleSoundFilePick}
+              <SoundTab
+                slots={soundSlots}
+                onChange={setSoundSlots}
+                baseThemeYear={baseThemeYear}
+                removedUrls={removedSoundUrls}
               />
             )}
           </div>

@@ -9,6 +9,7 @@ import {
   ThemeSpecifics,
 } from '@/theme/types';
 import type { ThemeFontSnapshot } from '@/types/font';
+import type { SoundLabel } from '@/types/soundLibrary';
 import type { VoteIntroLook } from '@/voteIntro/looks';
 
 export type { BoardAnimationMode, DouzePointsAnimationMode };
@@ -52,9 +53,7 @@ export interface CustomTheme {
    */
   backgroundVideoUrl?: string;
   backgroundVideoKey?: string;
-  themeSounds?: Partial<
-    Record<ThemeSoundEventId, { url: string; key?: string; delayMs?: number }>
-  >;
+  themeSounds?: Partial<Record<ThemeSoundEventId, ThemeSoundSlot>>;
   hasCustomAudio?: boolean;
   pointsContainerShape?: PointsContainerShape;
   lastPointsPosition?: LastPointsPosition;
@@ -83,6 +82,15 @@ export interface CustomTheme {
   createdAt: string;
   updatedAt: string;
   creator?: ThemeCreator;
+}
+
+export interface ThemeSoundSlot {
+  url: string;
+  key?: string;
+  delayMs?: number;
+  /** The library's sound at this URL, or one identical to it (docs/sound-library.md). */
+  librarySoundId?: string;
+  label?: SoundLabel;
 }
 
 export interface ThemeListResponse {

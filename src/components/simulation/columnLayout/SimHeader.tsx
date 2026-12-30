@@ -24,6 +24,7 @@ import { useFullscreenToggle } from '../hooks/useFullscreenToggle';
 import { useSimulationActions } from '../hooks/useSimulationActions';
 
 import { useSimViewStore } from './simViewStore';
+import SoundButton from './SoundButton';
 import { DRAG_THRESHOLD, useSheetDrag } from './useSheetDrag';
 
 import { SaveIcon } from '@/assets/icons/SaveIcon';
@@ -601,17 +602,20 @@ export const SimHeaderActions = React.memo(
             shortcut="minimalView"
           />
         )}
+        <SoundButton size={buttonSize} />
         <Button
           variant="surfaceStrong"
           size={buttonSize}
           title={isDesktop ? undefined : t('header.setup')}
           aria-label={t('header.setup')}
           className={
-            compact
-              ? '!px-3.5'
-              : isDesktop
-              ? '!px-[18px] !text-[14.5px]'
-              : '!w-[60px]'
+            compact ? '!px-3.5' : isDesktop ? '!px-[18px] !text-[14.5px]' : ''
+          }
+          // Narrow phones: the stage's name needs the room more.
+          style={
+            isDesktop
+              ? undefined
+              : { width: 'clamp(46px, calc(100vw - 320px), 60px)' }
           }
           Icon={<SlidersIcon className={compact ? 'size-5' : 'size-6'} />}
           onClick={openSetup}

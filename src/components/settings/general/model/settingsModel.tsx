@@ -754,24 +754,21 @@ export const CATEGORIES: Category[] = [
     blurbKey: 'settings.general2.blurb.audio',
     icon: Volume2,
     items: [
-      {
-        kind: 'note',
-        id: 'audio-note',
-        labelKey: 'settings.ui.audioPreferencesHint',
-      },
+      // An older key: sound in custom themes is "not disabled".
       {
         kind: 'switch',
         id: 'disableAllThemeAudio',
         settingKey: 'disableAllThemeAudio',
-        labelKey: 'settings.ui.disableAllThemeAudio',
-        tipKey: 'settings.ui.disableAllThemeAudioHint',
+        values: { on: false, off: true },
+        labelKey: 'settings.ui.soundInCustomThemes',
       },
       {
         kind: 'switch',
-        id: 'hideThemeSoundVolumeHud',
-        settingKey: 'hideThemeSoundVolumeHud',
-        labelKey: 'settings.ui.hideThemeSoundVolumeHud',
-        tipKey: 'settings.ui.hideThemeSoundVolumeHudHint',
+        id: 'officialThemeSound',
+        settingKey: 'officialThemeSound',
+        values: { on: 'on', off: 'off' },
+        labelKey: 'settings.ui.soundInOfficialThemes',
+        tipKey: 'settings.ui.soundInOfficialThemesHint',
       },
       {
         kind: 'slider',
@@ -796,7 +793,7 @@ export const CATEGORIES: Category[] = [
         labelKey: 'settings.ui.themeAmbienceVolume',
         minLabel: '0%',
         maxLabel: '100%',
-        when: (env) => env.hasSimBg,
+        when: (env) => env.hasThemeMusic,
       },
     ],
   },

@@ -225,6 +225,21 @@ _Avoid_: animated background, video wallpaper, live background
 The looping audio a custom theme can play while the simulation runs.
 _Avoid_: background sound, simulation background
 
+**Sound moment** (`ThemeSoundEventId`):
+A point in a show where the theme can play a sound: 12 points, the flag
+parade, the winner. There are 14, background music among them.
+_Avoid_: sound event, sound slot (in UI copy)
+
+**Library sound**:
+A clip in the sound library, chosen by the admin and stored as the library's
+own copy, for any theme to use. Its label is its moment and year ("12 points
+2025"), not a title.
+_Avoid_: official sound, preset sound
+
+**Sound set**:
+Library sounds for several moments that belong together, used in one go.
+_Avoid_: sound pack, sound theme
+
 ## Calendar
 
 **Calendar event**:

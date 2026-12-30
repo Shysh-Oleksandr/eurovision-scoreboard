@@ -11,7 +11,6 @@ import { useSetAppLocale } from './AppIntlProvider';
 import { setNetworkErrorMessage } from '@/api/client';
 import { takePendingWebLink, webLinkToast } from '@/api/signInMethods';
 import { markLatestUpdateAnnounced } from '@/components/feedbackInfo/announcedUpdate';
-import ThemeSoundVolumeHud from '@/components/floating/ThemeSoundVolumeHud';
 import OfflineStrip from '@/components/offline/OfflineStrip';
 import { toast } from '@/helpers/toast';
 import { useActiveContestSync } from '@/hooks/useActiveContestSync';
@@ -297,7 +296,6 @@ export default function AppBootstrap() {
   return (
     <>
       <OfflineStrip />
-      <ThemeSoundVolumeHud />
       {LiveUpdateNotices && <LiveUpdateNotices />}
       {WhatsNewToast && <WhatsNewToast />}
       {PaletteDevPanel && <PaletteDevPanel />}

@@ -163,5 +163,6 @@ device-only. Details: [seasons.md](seasons.md) §3.
 
 Queuing writes made offline, browsing public content offline, loading a
 saved contest whose snapshot was never fetched, and caching remote images,
-fonts and audio (custom flags, theme backgrounds, uploaded fonts) beyond the
-WebView's HTTP cache.
+fonts and background music (custom flags, theme backgrounds, uploaded fonts)
+beyond the WebView's HTTP cache. Themes' sound effects are kept, in the apps
+(docs/sound-library.md §6).

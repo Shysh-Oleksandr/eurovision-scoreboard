@@ -37,6 +37,8 @@ interface ThemeEditorPreviewProps {
   colorGroup?: ColorGroupId | null;
   /** Phones have room for the jury's points only while they matter. */
   showPointsOnPhone?: boolean;
+  /** Phones, the Sound tab: nothing here changes, so it's folded until opened. */
+  isFoldedAtFirst?: boolean;
   /** Gives the row a 12 whenever it changes: the animation was changed. */
   replayDouzeKey: number;
 }
@@ -52,6 +54,7 @@ const ThemeEditorPreview: React.FC<ThemeEditorPreviewProps> = ({
   compact = false,
   colorGroup = null,
   showPointsOnPhone = false,
+  isFoldedAtFirst = false,
   replayDouzeKey,
 }) => {
   const t = useTranslations('widgets.themes');
@@ -59,7 +62,12 @@ const ThemeEditorPreview: React.FC<ThemeEditorPreviewProps> = ({
   const [view, setView] = useState<PreviewView>('jury');
   const [given, setGiven] = useState<Given | null>(null);
   const [showDouzePoints, setShowDouzePoints] = useState(false);
-  const [isOpen, setIsOpen] = useState(true);
+  // Two of them, so folding it on the Sound tab leaves the other tabs alone.
+  const [isOpenElsewhere, setIsOpenElsewhere] = useState(true);
+  const [isOpenOnSound, setIsOpenOnSound] = useState(false);
+  const [isOpen, setIsOpen] = isFoldedAtFirst
+    ? [isOpenOnSound, setIsOpenOnSound]
+    : [isOpenElsewhere, setIsOpenElsewhere];
   const douzeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const viewsRef = useRef<HTMLDivElement>(null);

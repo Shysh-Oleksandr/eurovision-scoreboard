@@ -20,6 +20,9 @@ const IGNORE_DO_NOT_SHOW_AGAIN_KEYS = [
   'moderation-remove',
   'moderation-delete-user',
   'lineup-remove-official',
+  'official-sounds-remove',
+  'sound-remove-everywhere',
+  'sound-set-delete',
   'save-over-finished-year',
 ];
 
