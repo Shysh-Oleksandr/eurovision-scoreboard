@@ -1,0 +1,211 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "severalToOne": true,
+        "runningOrder": [
+          "GB",
+          "SE",
+          "LU",
+          "DK",
+          "BE",
+          "NO",
+          "AT",
+          "MC",
+          "CH",
+          "NL",
+          "DE",
+          "IT",
+          "FR"
+        ],
+        "voters": [
+          "FR",
+          "IT",
+          "DE",
+          "NL",
+          "CH",
+          "MC",
+          "AT",
+          "NO",
+          "BE",
+          "DK",
+          "LU",
+          "SE",
+          "GB"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Austria",
+      "code": "AT",
+      "artist": "Harry Winter",
+      "song": "Du hast mich so fasziniert",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 40.5,
+      "televoteOdds": 40.5,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Fud Leclerc",
+      "song": "Mon amour pour toi",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Denmark",
+      "code": "DK",
+      "artist": "Katy Bødtger",
+      "song": "Det var en yndig tid",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 37.5,
+      "televoteOdds": 37.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Jacqueline Boyer",
+      "song": "Tom Pillibi",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 66,
+      "televoteOdds": 66,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Wyn Hoop",
+      "song": "Bonne nuit ma chérie",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47.5,
+      "televoteOdds": 47.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Renato Rascel",
+      "song": "Romantica",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 39,
+      "televoteOdds": 39,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Luxembourg",
+      "code": "LU",
+      "artist": "Camillo Felgen",
+      "song": "So laang we's du do bast",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 30.5,
+      "televoteOdds": 30.5,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Monaco",
+      "code": "MC",
+      "artist": "François Deguelt",
+      "song": "Ce soir-là",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 52,
+      "televoteOdds": 52,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Rudi Carrell",
+      "song": "Wat een geluk",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33,
+      "televoteOdds": 33,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Norway",
+      "code": "NO",
+      "artist": "Nora Brockstedt",
+      "song": "Voi-voi",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47.5,
+      "televoteOdds": 47.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Siw Malmkvist",
+      "song": "Alla andra får varann",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 37.5,
+      "televoteOdds": 37.5,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Anita Traversi",
+      "song": "Cielo e terra",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 39,
+      "televoteOdds": 39,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "Bryan Johnson",
+      "song": "Looking High, High, High",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 61,
+      "televoteOdds": 61,
+      "spokespersonOrder": 12
+    }
+  ]
+}

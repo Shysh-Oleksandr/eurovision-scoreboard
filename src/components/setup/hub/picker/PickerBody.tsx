@@ -8,7 +8,15 @@ import React, {
   useState,
 } from 'react';
 
-import { getTabItems, PickerItem, PickerTab } from './pickerItems';
+import {
+  getTabItems,
+  groupByDecade,
+  nextInGrid,
+  PICKER_COLUMNS,
+  PickerGroup,
+  PickerItem,
+  PickerTab,
+} from './pickerItems';
 import PickerMark from './PickerMark';
 
 import { PinIcon } from '@/assets/icons/PinIcon';
@@ -19,11 +27,13 @@ import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 
 export type PickerForm = 'panel' | 'sheet';
 
-const COLUMNS = 4;
 const TILE_GAP = 6;
+/** A decade's heading with the space under it, and the space over it. */
+const DECADE_HEADING = 23;
+const DECADE_GAP = 16;
 const ROW_HEIGHT = 44;
 const ROW_GAP = 2;
-/** A longer tab scrolls inside instead (a big quick select). */
+/** A longer tab scrolls inside instead (Eurovision, a big quick select). */
 const MAX_TAB_PANEL = 360;
 const TILE_HEIGHT: Record<PickerForm, number> = { panel: 40, sheet: 44 };
 /** Padding inside the scrolling areas, so the chosen tile's ring isn't clipped. */
@@ -34,15 +44,26 @@ const TAB_STEPS = [{ quick: 'label' }, { quick: 'icon' }] as const;
 
 /** The tab panel is as tall as the tallest tab, so switching moves nothing. */
 const tabPanelHeight = (
-  counts: { tab: PickerTab; count: number }[],
+  contents: { tab: PickerTab; items: PickerItem[] }[],
   form: PickerForm,
 ) => {
-  const heights = counts.map(({ tab, count }) => {
-    if (tab === 'pinned') return count * ROW_HEIGHT + (count - 1) * ROW_GAP;
+  const heights = contents.map(({ tab, items }) => {
+    if (tab === 'pinned') {
+      return items.length * ROW_HEIGHT + (items.length - 1) * ROW_GAP;
+    }
 
-    const rows = Math.ceil(count / COLUMNS);
+    const groups = groupByDecade(items);
 
-    return rows * TILE_HEIGHT[form] + (rows - 1) * TILE_GAP;
+    return groups.reduce((sum, group) => {
+      const rows = Math.ceil(group.items.length / PICKER_COLUMNS);
+
+      return (
+        sum +
+        rows * TILE_HEIGHT[form] +
+        (rows - 1) * TILE_GAP +
+        (group.decade === undefined ? 0 : DECADE_HEADING)
+      );
+    }, (groups.length - 1) * DECADE_GAP);
   });
 
   return Math.min(Math.max(0, ...heights), MAX_TAB_PANEL);
@@ -72,6 +93,27 @@ const moveFocus = (e: React.KeyboardEvent<HTMLElement>, columns: number) => {
 
   e.preventDefault();
   if (next >= 0 && next <= last) options[next].focus();
+};
+
+/** The same in the grid of years, whose rows break at each decade. */
+const moveInGrid = (
+  e: React.KeyboardEvent<HTMLElement>,
+  groups: readonly PickerGroup[],
+) => {
+  const options = Array.from(
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="option"]'),
+  );
+  const index = options.indexOf(document.activeElement as HTMLElement);
+
+  if (index < 0 || !(e.key in ARROW_STEPS || /^(Home|End)$/.test(e.key))) {
+    return;
+  }
+
+  e.preventDefault();
+
+  const next = nextInGrid(groups, index, e.key);
+
+  if (next !== undefined) options[next].focus();
 };
 
 /** The tabbable option of a listbox: the current pick, else the first. */
@@ -104,7 +146,8 @@ type PickerBodyProps = {
 /**
  * The picker's content, the same in the desktop panel and the phone sheet:
  * Latest, then the tabs (Quick select and the series) over a grid of
- * years, newest first. While searching, one list of matches with full
+ * years, newest first, by decade when there are many; it opens with the
+ * current pick in the middle. While searching, one list of matches with full
  * names takes their place at the same height.
  */
 const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
@@ -132,6 +175,7 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
     const latestId = `${idPrefix}latest`;
     const mainRef = useRef<HTMLDivElement>(null);
     const tabsRef = useRef<HTMLDivElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
     const [mainHeight, setMainHeight] = useState<number>();
     const searching = query.trim() !== '';
     const step = useFitStep(tabsRef, TAB_STEPS, {
@@ -144,6 +188,21 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
 
       if (!searching && height && height !== mainHeight) setMainHeight(height);
     }, [searching, mainHeight, tab, tabs.length, latest.length]);
+
+    // The current pick in the middle of a tab that scrolls.
+    useLayoutEffect(() => {
+      const panel = panelRef.current;
+      const picked = panel?.querySelector<HTMLElement>(
+        '[role="option"][aria-selected="true"]',
+      );
+
+      if (!panel || !picked) return;
+
+      panel.scrollTop +=
+        picked.getBoundingClientRect().top -
+        panel.getBoundingClientRect().top -
+        (panel.clientHeight - picked.offsetHeight) / 2;
+    }, [tab, searching]);
 
     const tabId = (id: PickerTab) => `${idPrefix}tab-${id}`;
     const panelId = (id: PickerTab) => `${idPrefix}panel-${id}`;
@@ -230,13 +289,47 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
     const latestEntry = entryValue(latest, value);
     const tabItems = tab ? getTabItems(tab, pinned, editions) : [];
     const tabEntry = entryValue(tabItems, value);
+    const groups = groupByDecade(tabItems);
     const height = tabPanelHeight(
       tabs.map((id) => ({
         tab: id,
-        count: getTabItems(id, pinned, editions).length,
+        items: getTabItems(id, pinned, editions),
       })),
       form,
     );
+    const yearTile = (item: PickerItem) => {
+      const on = item.value === value;
+
+      return item.thumbnailUrl ? (
+        <button
+          key={item.value}
+          {...option(item, tabEntry)}
+          aria-label={fullName(item)}
+          className={`dp-pick-thumb rounded-[9px] text-[14.5px] font-extrabold tracking-[-.01em] ${
+            on ? 'is-on' : ''
+          }`}
+          style={{
+            height: tileHeight,
+            backgroundImage: `url(${item.thumbnailUrl})`,
+          }}
+        >
+          {item.year}
+        </button>
+      ) : (
+        <button
+          key={item.value}
+          {...option(item, tabEntry)}
+          aria-label={fullName(item)}
+          className={`dp-pick-tile flex items-center justify-center gap-[7px] rounded-[9px] px-1.5 text-[14.5px] font-extrabold tracking-[-.01em] ${
+            on ? 'is-on' : ''
+          }`}
+          style={{ height: tileHeight }}
+        >
+          <PickerMark item={item} size="tile" />
+          {item.year}
+        </button>
+      );
+    };
 
     return (
       <div ref={ref}>
@@ -342,6 +435,7 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
 
           {tab && (
             <div
+              ref={panelRef}
               role="tabpanel"
               id={panelId(tab)}
               aria-labelledby={tabs.length > 1 ? tabId(tab) : labelledBy}
@@ -363,40 +457,35 @@ const PickerBody = forwardRef<HTMLDivElement, PickerBodyProps>(
                 <div
                   role="listbox"
                   aria-labelledby={tabs.length > 1 ? tabId(tab) : labelledBy}
-                  onKeyDown={(e) => moveFocus(e, COLUMNS)}
-                  className="dp-pick-options grid grid-cols-4 gap-1.5"
+                  onKeyDown={(e) => moveInGrid(e, groups)}
+                  className="dp-pick-options flex flex-col gap-4"
                 >
-                  {tabItems.map((item) => {
-                    const on = item.value === value;
+                  {groups.map(({ decade, items }) => {
+                    const headingId = `${idPrefix}decade-${decade}`;
+                    const tiles = (
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {items.map(yearTile)}
+                      </div>
+                    );
 
-                    return item.thumbnailUrl ? (
-                      <button
-                        key={item.value}
-                        {...option(item, tabEntry)}
-                        aria-label={fullName(item)}
-                        className={`dp-pick-thumb rounded-[9px] text-[14.5px] font-extrabold tracking-[-.01em] ${
-                          on ? 'is-on' : ''
-                        }`}
-                        style={{
-                          height: tileHeight,
-                          backgroundImage: `url(${item.thumbnailUrl})`,
-                        }}
-                      >
-                        {item.year}
-                      </button>
+                    return decade === undefined ? (
+                      <React.Fragment key="all">{tiles}</React.Fragment>
                     ) : (
-                      <button
-                        key={item.value}
-                        {...option(item, tabEntry)}
-                        aria-label={fullName(item)}
-                        className={`dp-pick-tile flex items-center justify-center gap-[7px] rounded-[9px] px-1.5 text-[14.5px] font-extrabold tracking-[-.01em] ${
-                          on ? 'is-on' : ''
-                        }`}
-                        style={{ height: tileHeight }}
+                      <div
+                        key={decade}
+                        role="group"
+                        aria-labelledby={headingId}
                       >
-                        <PickerMark item={item} size="tile" />
-                        {item.year}
-                      </button>
+                        <h5
+                          id={headingId}
+                          className="mb-2 px-0.5 text-[12.5px] font-bold leading-[15px] text-white/70"
+                        >
+                          {t('history.front.decade', {
+                            decade: String(decade),
+                          })}
+                        </h5>
+                        {tiles}
+                      </div>
                     );
                   })}
                 </div>

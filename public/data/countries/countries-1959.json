@@ -1,0 +1,183 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "severalToOne": true,
+        "runningOrder": [
+          "FR",
+          "DK",
+          "IT",
+          "MC",
+          "NL",
+          "DE",
+          "SE",
+          "CH",
+          "AT",
+          "GB",
+          "BE"
+        ],
+        "voters": [
+          "BE",
+          "GB",
+          "AT",
+          "CH",
+          "SE",
+          "DE",
+          "NL",
+          "MC",
+          "IT",
+          "DK",
+          "FR"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Austria",
+      "code": "AT",
+      "artist": "Ferry Graf",
+      "song": "Der K. und K. Kalypso aus Wien",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 43,
+      "televoteOdds": 43,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Bob Benny",
+      "song": "Hou toch van mij",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46.5,
+      "televoteOdds": 46.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Denmark",
+      "code": "DK",
+      "artist": "Birthe Wilke",
+      "song": "Uh, jeg ville ønske jeg var dig",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48,
+      "televoteOdds": 48,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Jean Philippe",
+      "song": "Oui, oui, oui, oui",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 49,
+      "televoteOdds": 49,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Alice and Ellen Kessler",
+      "song": "Heut' woll'n wir tanzen geh'n",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44,
+      "televoteOdds": 44,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Domenico Modugno",
+      "song": "Piove",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46.5,
+      "televoteOdds": 46.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Monaco",
+      "code": "MC",
+      "artist": "Jacques Pills",
+      "song": "Mon ami Pierrot",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 40,
+      "televoteOdds": 40,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Teddy Scholten",
+      "song": "Een beetje",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 51,
+      "televoteOdds": 51,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Brita Borg",
+      "song": "Augustin",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 43,
+      "televoteOdds": 43,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Christa Williams",
+      "song": "Irgendwoher",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48.5,
+      "televoteOdds": 48.5,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "Pearl Carr & Teddy Johnson",
+      "song": "Sing Little Birdie",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 49.5,
+      "televoteOdds": 49.5,
+      "spokespersonOrder": 1
+    }
+  ]
+}

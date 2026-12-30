@@ -1,0 +1,191 @@
+{
+  "realSetup": {
+    "jurors": [
+      {
+        "code": "juror-1",
+        "name": "Kids Jury"
+      }
+    ],
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "runningOrder": [
+          "SE",
+          "AZ",
+          "AM",
+          "SM",
+          "MK",
+          "UA",
+          "BY",
+          "MD",
+          "GE",
+          "NL",
+          "MT",
+          "RU"
+        ],
+        "voters": [
+          "juror-1",
+          "SE",
+          "AZ",
+          "AM",
+          "SM",
+          "MK",
+          "UA",
+          "BY",
+          "MD",
+          "GE",
+          "NL",
+          "MT",
+          "RU"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Armenia",
+      "code": "AM",
+      "artist": "Monica Avanesyan",
+      "song": "Choco Factory",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 54.5,
+      "televoteOdds": 54.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Azerbaijan",
+      "code": "AZ",
+      "artist": "Rustam Karimov",
+      "song": "Me and My Guitar",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 52,
+      "televoteOdds": 52,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Ilya Volkov",
+      "song": "Poy so mnoy",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 83,
+      "televoteOdds": 83,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Georgia",
+      "code": "GE",
+      "artist": "Smile Shop",
+      "song": "Give Me Your Smile",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 70.5,
+      "televoteOdds": 70.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Malta",
+      "code": "MT",
+      "artist": "Gaia Cauchi",
+      "song": "The Start",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 99,
+      "televoteOdds": 99,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Moldova",
+      "code": "MD",
+      "artist": "Rafael Bobeica",
+      "song": "Cum să fim",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33,
+      "televoteOdds": 33,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Mylène & Rosanne",
+      "song": "Double Me",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47,
+      "televoteOdds": 47,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "North Macedonia",
+      "code": "MK",
+      "artist": "Barbara Popović",
+      "song": "Ohrid i muzika",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 16,
+      "televoteOdds": 16,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Dayana Kirillova",
+      "song": "Dream On",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 81.5,
+      "televoteOdds": 81.5,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "San Marino",
+      "code": "SM",
+      "artist": "Michele Perniola",
+      "song": "O",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 34,
+      "televoteOdds": 34,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Eliias",
+      "song": "Det är dit vi ska",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 37,
+      "televoteOdds": 37,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Ukraine",
+      "code": "UA",
+      "artist": "Sofia Tarasova",
+      "song": "We Are One",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 92.5,
+      "televoteOdds": 92.5,
+      "spokespersonOrder": 5
+    }
+  ]
+}

@@ -115,7 +115,7 @@ History opens over whatever was open and Close returns there.
 - **With the next store build** (`.scratch/history/issues/41-history-app-links.md`): `/history/*` links open the app.
 - **hreflang:** one URL serves every language and the server text is English. Look at Search Console about three months after release (`.scratch/history/spec-v3.md` §9).
 - A page's own link preview (`og:image`), an edition share image, the stories' spares (`.scratch/history/stories-review.md`).
-- A separate project: replays and lineups for 1956–2003. Maybe: licensed lyrics, credits.
+- A separate project: replays for 1957–2003 (the lineups are in since 2026-12-29). Maybe: licensed lyrics, credits.
 
 ## 11. Across years (v2)
 

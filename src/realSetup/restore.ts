@@ -30,8 +30,13 @@ const withStandardPoints = (stage: EventStage): EventStage => {
  * its undo; null when there's no real setup to go back to.
  */
 export const restoreRealSetup = (): (() => void) | null => {
-  const { configuredEventStages, eventAssignments, lineupReal, usesRealSetup } =
-    useCountriesStore.getState();
+  const {
+    configuredEventStages,
+    eventAssignments,
+    jurors,
+    lineupReal,
+    usesRealSetup,
+  } = useCountriesStore.getState();
 
   if (!lineupReal.setup) return null;
 
@@ -55,8 +60,13 @@ export const restoreRealSetup = (): (() => void) | null => {
       : withStandardPoints(restored);
   });
 
+  const missing = (lineupReal.setup.jurors ?? []).filter(
+    (real) => !jurors.some((juror) => juror.code === real.code),
+  );
+
   useAllocationDrawStore.getState().reset();
   useCountriesStore.setState({
+    jurors: [...missing, ...jurors],
     configuredEventStages: stages,
     eventAssignments: editionAssignments(stages),
     usesRealSetup: true,
@@ -67,6 +77,7 @@ export const restoreRealSetup = (): (() => void) | null => {
     useCountriesStore.setState({
       configuredEventStages,
       eventAssignments,
+      jurors,
       usesRealSetup,
     });
   };

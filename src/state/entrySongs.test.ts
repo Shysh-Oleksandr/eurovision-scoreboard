@@ -91,7 +91,7 @@ describe('lineup songs in the countries store', () => {
   it("doesn't take Eurovision's songs when its lineup stands in for Junior", async () => {
     await useCountriesStore
       .getState()
-      .setInitialCountriesForYear('2015' as Year, {
+      .setInitialCountriesForYear('2027' as Year, {
         force: true,
         contestType: 'jesc',
       });

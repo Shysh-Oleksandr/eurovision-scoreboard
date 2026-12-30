@@ -18,7 +18,7 @@ The audience is 13 and older, enthusiastic, very online and opinionated. Many di
 
 ## Product Purpose
 
-DouzePoints simulates a song contest's vote from setup to winner. You pick an edition's official lineup (Eurovision 2004–2026, Junior Eurovision 2016–2025 and other series) or build your own, run the semi-finals and the final, reveal jury and televote points one by one, then save, share and compare the results. The contests are simulations: there is no real voting, no prizes and no money involved.
+DouzePoints simulates a song contest's vote from setup to winner. You pick an edition's official lineup (Eurovision 1956–2027, Junior Eurovision 2003–2026 and other series) or build your own, run the semi-finals and the final, reveal jury and televote points one by one, then save, share and compare the results. The contests are simulations: there is no real voting, no prizes and no money involved.
 
 ## Positioning
 

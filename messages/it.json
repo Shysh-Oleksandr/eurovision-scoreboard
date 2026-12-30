@@ -2187,7 +2187,7 @@
     "setup": {
       "yearData": {
         "title": "Selezione anno e dati ufficiali",
-        "content": "Usa il menu a tendina in alto a sinistra per scegliere un'edizione ESC (2004–2027), JESC (2016–2026) o ESC Asia (2026). Selezionando un anno si carica automaticamente la lineup ufficiale di quell'edizione. Lo stesso menu permette anche di caricare rapidamente uno dei tuoi concorsi salvati. Un'edizione che non cambi è impostata come lo show reale: con i suoi votanti, l'ordine di esibizione e il sistema di voto, ma con voti nuovi ogni volta. Se cambi qualcosa diventa la tua versione; “Torna all'impostazione reale” sulla scheda del concorso annulla tutto."
+        "content": "Usa il menu a tendina in alto a sinistra per scegliere un'edizione ESC (1956–2027), JESC (2003–2026) o ESC Asia (2026). Selezionando un anno si carica automaticamente la lineup ufficiale di quell'edizione. Lo stesso menu permette anche di caricare rapidamente uno dei tuoi concorsi salvati. Un'edizione che non cambi è impostata come lo show reale: con i suoi votanti, l'ordine di esibizione e il sistema di voto, ma con voti nuovi ogni volta. Se cambi qualcosa diventa la tua versione; “Torna all'impostazione reale” sulla scheda del concorso annulla tutto."
       },
       "countryAssignment": {
         "title": "Assegnazione paesi",

@@ -1,0 +1,191 @@
+{
+  "realSetup": {
+    "jurors": [
+      {
+        "code": "juror-1",
+        "name": "Kids Jury"
+      }
+    ],
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "runningOrder": [
+          "BY",
+          "SE",
+          "AZ",
+          "BE",
+          "RU",
+          "IL",
+          "AL",
+          "AM",
+          "UA",
+          "GE",
+          "MD",
+          "NL"
+        ],
+        "voters": [
+          "juror-1",
+          "BY",
+          "SE",
+          "AZ",
+          "BE",
+          "RU",
+          "IL",
+          "AL",
+          "AM",
+          "UA",
+          "MD",
+          "NL",
+          "GE"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Albania",
+      "code": "AL",
+      "artist": "Igzidora Gjeta",
+      "song": "Kam një këngë vetëm për ju",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 23,
+      "televoteOdds": 23,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Armenia",
+      "code": "AM",
+      "artist": "Compass Band",
+      "song": "Sweetie Baby",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 63,
+      "televoteOdds": 63,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Azerbaijan",
+      "code": "AZ",
+      "artist": "Omar & Suada",
+      "song": "Girls and Boys",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 32,
+      "televoteOdds": 32,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Egor Zheshko",
+      "song": "A more",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 36.5,
+      "televoteOdds": 36.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Fabian",
+      "song": "Abracadabra",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46.5,
+      "televoteOdds": 46.5,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Georgia",
+      "code": "GE",
+      "artist": "The Funkids",
+      "song": "Funky Lemonade",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 66.5,
+      "televoteOdds": 66.5,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Israel",
+      "code": "IL",
+      "artist": "Kids.il",
+      "song": "Let the Music Win",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44,
+      "televoteOdds": 44,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Moldova",
+      "code": "MD",
+      "artist": "Denis Midone",
+      "song": "Toate vor fi",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33.5,
+      "televoteOdds": 33.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Femke",
+      "song": "Tik Tak Tik",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44.5,
+      "televoteOdds": 44.5,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Lerika",
+      "song": "Sensation",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 56.5,
+      "televoteOdds": 56.5,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Lova Sönnerbo",
+      "song": "Mitt mod",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Ukraine",
+      "code": "UA",
+      "artist": "Anastasiya Petryk",
+      "song": "Nebo",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 88.5,
+      "televoteOdds": 88.5,
+      "spokespersonOrder": 8
+    }
+  ]
+}

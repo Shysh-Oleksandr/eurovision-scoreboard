@@ -1,0 +1,241 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "televoteByBallot": true,
+        "runningOrder": [
+          "GR",
+          "HR",
+          "CY",
+          "BY",
+          "LV",
+          "MK",
+          "PL",
+          "NO",
+          "ES",
+          "RO",
+          "BE",
+          "GB",
+          "DK",
+          "SE",
+          "MT",
+          "NL"
+        ],
+        "voters": [
+          "GR",
+          "HR",
+          "CY",
+          "BY",
+          "LV",
+          "MK",
+          "PL",
+          "NO",
+          "ES",
+          "RO",
+          "BE",
+          "GB",
+          "DK",
+          "SE",
+          "MT",
+          "NL"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Volha Satsiuk",
+      "song": "Tantsuy",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 78.5,
+      "televoteOdds": 78.5,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "X!NK",
+      "song": "De vriendschapsband",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 69.5,
+      "televoteOdds": 69.5,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Croatia",
+      "code": "HR",
+      "artist": "Dino Jelusić",
+      "song": "Ti si moja prva ljubav",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 91.5,
+      "televoteOdds": 91.5,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Cyprus",
+      "code": "CY",
+      "artist": "Theodora Rafti",
+      "song": "Mia efhi",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 32.5,
+      "televoteOdds": 32.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Denmark",
+      "code": "DK",
+      "artist": "Anne Gadegaard",
+      "song": "Arabiens drøm",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 74,
+      "televoteOdds": 74,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Greece",
+      "code": "GR",
+      "artist": "Nicolas Ganopoulos",
+      "song": "Fili gia panta",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 54.5,
+      "televoteOdds": 54.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Latvia",
+      "code": "LV",
+      "artist": "Dzintars Čīča",
+      "song": "Tu esi vasarā",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45.5,
+      "televoteOdds": 45.5,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Malta",
+      "code": "MT",
+      "artist": "Sarah Harrison",
+      "song": "Like a Star",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 56,
+      "televoteOdds": 56,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Roel Felius",
+      "song": "Mijn ogen zeggen alles",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 37,
+      "televoteOdds": 37,
+      "spokespersonOrder": 15
+    },
+    {
+      "name": "North Macedonia",
+      "code": "MK",
+      "artist": "Marija & Viktorija",
+      "song": "Ti ne me poznavaš",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 34.5,
+      "televoteOdds": 34.5,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Norway",
+      "code": "NO",
+      "artist": "2U",
+      "song": "Sinnsykt gal forelsket",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33.5,
+      "televoteOdds": 33.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Poland",
+      "code": "PL",
+      "artist": "Katarzyna Żurawik",
+      "song": "Coś mnie nosi",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 22,
+      "televoteOdds": 22,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Romania",
+      "code": "RO",
+      "artist": "Bubu",
+      "song": "Tobele sunt viața mea",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44.5,
+      "televoteOdds": 44.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Spain",
+      "code": "ES",
+      "artist": "Sergio",
+      "song": "Desde el cielo",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 87.5,
+      "televoteOdds": 87.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "The Honeypies",
+      "song": "Stoppa mig",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 29.5,
+      "televoteOdds": 29.5,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "Tom Morley",
+      "song": "My Song for the World",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 85,
+      "televoteOdds": 85,
+      "spokespersonOrder": 11
+    }
+  ]
+}

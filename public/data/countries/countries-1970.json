@@ -1,0 +1,197 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "severalToOne": true,
+        "runningOrder": [
+          "NL",
+          "CH",
+          "IT",
+          "YU",
+          "BE",
+          "FR",
+          "GB",
+          "LU",
+          "ES",
+          "MC",
+          "DE",
+          "IE"
+        ],
+        "voters": [
+          "NL",
+          "CH",
+          "IT",
+          "YU",
+          "BE",
+          "FR",
+          "GB",
+          "LU",
+          "ES",
+          "MC",
+          "DE",
+          "IE"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Jean Vallée",
+      "song": "Viens l'oublier",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 41,
+      "televoteOdds": 41,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Guy Bonnet",
+      "song": "Marie-Blanche",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46,
+      "televoteOdds": 46,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Katja Ebstein",
+      "song": "Wunder gibt es immer wieder",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 51.5,
+      "televoteOdds": 51.5,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Ireland",
+      "code": "IE",
+      "artist": "Dana",
+      "song": "All Kinds of Everything",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 71,
+      "televoteOdds": 71,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Gianni Morandi",
+      "song": "Occhi di ragazza",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 41,
+      "televoteOdds": 41,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Luxembourg",
+      "code": "LU",
+      "artist": "David-Alexandre Winter",
+      "song": "Je suis tombé du ciel",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 28.5,
+      "televoteOdds": 28.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Monaco",
+      "code": "MC",
+      "artist": "Dominique Dussault",
+      "song": "Marlène",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 41,
+      "televoteOdds": 41,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Patricia & Hearts of Soul",
+      "song": "Waterman",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44.5,
+      "televoteOdds": 44.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Spain",
+      "code": "ES",
+      "artist": "Julio Iglesias",
+      "song": "Gwendolyne",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46,
+      "televoteOdds": 46,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Henri Dès",
+      "song": "Retour",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46,
+      "televoteOdds": 46,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "Mary Hopkin",
+      "song": "Knock, Knock (Who's There?)",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 66.5,
+      "televoteOdds": 66.5,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Yugoslavia",
+      "code": "YU",
+      "artist": "Eva Sršen",
+      "song": "Pridi, dala ti bom cvet",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 39,
+      "televoteOdds": 39,
+      "spokespersonOrder": 3
+    }
+  ]
+}

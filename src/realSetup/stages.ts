@@ -16,17 +16,35 @@ import {
  * (docs/first-visit.md §1).
  */
 
-const pointsItems = (points: readonly number[]): PointsItem[] =>
+const pointsItems = (
+  points: readonly number[],
+  animateTop = false,
+): PointsItem[] => {
+  const special = animateTop ? Math.max(...points) : 12;
+
   // Stored best first; the app lists the lowest first.
-  [...points].reverse().map((value, id) => ({
+  return [...points].reverse().map((value, id) => ({
     value,
-    showDouzePoints: value === 12,
+    showDouzePoints: value === special,
     id,
   }));
+};
 
 /** A televote read out country by country: every voter on the televote. */
 export const allTelevote = (codes: readonly string[]): VoterChannels =>
   Object.fromEntries(codes.map((code) => [code, 'televote' as const]));
+
+/** Who gave which vote in the real show, where it isn't the app's default. */
+export const realChannels = (
+  real: RealSetupStage | undefined,
+  codes: readonly string[] = real?.voters ?? [],
+): VoterChannels | undefined =>
+  real?.televoteByBallot || real?.voterChannels
+    ? {
+        ...(real.televoteByBallot ? allTelevote(codes) : {}),
+        ...real.voterChannels,
+      }
+    : undefined;
 
 /** What the real show sets on a stage; the points as the stage's own. */
 export const realStageFields = (
@@ -34,15 +52,14 @@ export const realStageFields = (
 ): Partial<EventStage> => {
   if (!real) return {};
 
-  const system = real.points ? pointsItems(real.points) : null;
+  const system = real.points ? pointsItems(real.points, real.animateTop) : null;
+  const voterChannels = real.voters ? realChannels(real) : undefined;
 
   return {
     ...(real.votingMode ? { votingMode: real.votingMode } : {}),
     ...(real.combineBy ? { combineBy: real.combineBy } : {}),
     ...(real.runningOrder ? { runningOrder: real.runningOrder } : {}),
-    ...(real.televoteByBallot && real.voters
-      ? { voterChannels: allTelevote(real.voters) }
-      : {}),
+    ...(voterChannels ? { voterChannels } : {}),
     ...(system
       ? {
           overrides: {
@@ -50,7 +67,7 @@ export const realStageFields = (
               pointsSystem: system,
               televotePointsSystem: system,
               splitPointsSystem: false,
-              allowMultiplePointsToSameEntry: false,
+              allowMultiplePointsToSameEntry: !!real.severalToOne,
             },
           },
         }

@@ -1,0 +1,169 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "severalToOne": true,
+        "runningOrder": [
+          "IT",
+          "NL",
+          "FR",
+          "LU",
+          "SE",
+          "DK",
+          "BE",
+          "DE",
+          "AT",
+          "CH"
+        ],
+        "voters": [
+          "CH",
+          "AT",
+          "DE",
+          "BE",
+          "DK",
+          "SE",
+          "LU",
+          "FR",
+          "NL",
+          "IT"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Austria",
+      "code": "AT",
+      "artist": "Liane Augustin",
+      "song": "Die ganze Welt braucht Liebe",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Fud Leclerc",
+      "song": "Ma petite chatte",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Denmark",
+      "code": "DK",
+      "artist": "Raquel Rastenni",
+      "song": "Jeg rev et blad ud af min dagbog",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 39,
+      "televoteOdds": 39,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "André Claveau",
+      "song": "Dors mon amour",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 57,
+      "televoteOdds": 57,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Margot Hielscher",
+      "song": "Für zwei Groschen Musik",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 42,
+      "televoteOdds": 42,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Domenico Modugno",
+      "song": "Nel blu, dipinto di blu",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 49.5,
+      "televoteOdds": 49.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Luxembourg",
+      "code": "LU",
+      "artist": "Solange Berry",
+      "song": "Un grand amour",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 35.5,
+      "televoteOdds": 35.5,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Corry Brokken",
+      "song": "Heel de wereld",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 35.5,
+      "televoteOdds": 35.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Alice Babs",
+      "song": "Lilla stjärna",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47,
+      "televoteOdds": 47,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Lys Assia",
+      "song": "Giorgio",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 55.5,
+      "televoteOdds": 55.5,
+      "spokespersonOrder": 0
+    }
+  ]
+}

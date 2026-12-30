@@ -276,6 +276,11 @@ for (const name of readdirSync(lineupDir).sort()) {
 
   if (!match) continue;
   const year = Number(match[1]);
+
+  // The lineups before 2004 have no results file yet: their replays need
+  // rules of their own (.scratch/older-editions/spec.md §1, "Later").
+  if (year < 2004) continue;
+
   const yearDir = path.join(datasetDir, 'senior', String(year));
   const roundFiles = ROUNDS.map(([round, stageId]) => [
     path.join(yearDir, 'rounds', `${round}.json`),

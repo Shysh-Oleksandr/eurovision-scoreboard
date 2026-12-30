@@ -507,6 +507,11 @@ seed (`makeUpNextYearSongs`); without it, each keeps the song it has
 (`keepEntrySongs`). Either way they become the contest's own songs, since the
 edition's stop showing once the year moves on (`docs/entry-songs.md` §6).
 
+Only the 20 editions of the series closest to next year's year count
+(`ERA_EDITIONS`): with every edition since 1956 in the data, Ireland's 1990s
+would otherwise make it a favourite in 2027, and a 1974 contest would get
+today's form. A year far ahead, or none, uses the newest 20.
+
 **Changes in who takes part** (`state/nextYear/participation.ts`, tested;
 asked for 2026-12-24): its own "Who takes part" section with one check,
 "Withdrawals, returns and debuts", off by default and remembered

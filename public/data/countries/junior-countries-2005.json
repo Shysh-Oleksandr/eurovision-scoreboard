@@ -1,0 +1,249 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "televoteByBallot": true,
+        "runningOrder": [
+          "GR",
+          "DK",
+          "HR",
+          "RO",
+          "GB",
+          "SE",
+          "RU",
+          "MK",
+          "NL",
+          "CS",
+          "LV",
+          "BE",
+          "MT",
+          "NO",
+          "ES",
+          "BY"
+        ],
+        "voters": [
+          "CY",
+          "GR",
+          "DK",
+          "HR",
+          "RO",
+          "GB",
+          "SE",
+          "RU",
+          "MK",
+          "NL",
+          "CS",
+          "LV",
+          "BE",
+          "MT",
+          "NO",
+          "ES",
+          "BY"
+        ]
+      }
+    ]
+  },
+  "voters": [
+    {
+      "name": "Cyprus",
+      "code": "CY",
+      "spokespersonOrder": 0
+    }
+  ],
+  "countries": [
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Ksenia Sitnik",
+      "song": "My vmeste",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 76.5,
+      "televoteOdds": 76.5,
+      "spokespersonOrder": 16
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Lindsay",
+      "song": "Mes rêves",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 49,
+      "televoteOdds": 49,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Croatia",
+      "code": "HR",
+      "artist": "Lorena Jelusić",
+      "song": "Rock Baby",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 37,
+      "televoteOdds": 37,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Denmark",
+      "code": "DK",
+      "artist": "Nicolai",
+      "song": "Shake Shake Shake",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 68.5,
+      "televoteOdds": 68.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Greece",
+      "code": "GR",
+      "artist": "Alexandros & Kalli",
+      "song": "Tora einai i seira mas",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 58.5,
+      "televoteOdds": 58.5,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Latvia",
+      "code": "LV",
+      "artist": "Kids4Rock",
+      "song": "Es esmu maza jauka meitene",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44,
+      "televoteOdds": 44,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Malta",
+      "code": "MT",
+      "artist": "Thea and Friends",
+      "song": "Make It Right!",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 26.5,
+      "televoteOdds": 26.5,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Tess",
+      "song": "Stupid",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 56.5,
+      "televoteOdds": 56.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "North Macedonia",
+      "code": "MK",
+      "artist": "Denis Dimoski",
+      "song": "Rodendeski baknež",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 51,
+      "televoteOdds": 51,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Norway",
+      "code": "NO",
+      "artist": "Malin",
+      "song": "Sommer og skolefri",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 69,
+      "televoteOdds": 69,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Romania",
+      "code": "RO",
+      "artist": "Alina Eremia",
+      "song": "Țurai!",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 58.5,
+      "televoteOdds": 58.5,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Vladislav Krutskikh",
+      "song": "Doroga k solntsu",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 50.5,
+      "televoteOdds": 50.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Serbia & Montenegro",
+      "code": "CS",
+      "artist": "Filip Vučić",
+      "song": "Ljubav pa fudbal",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33.5,
+      "televoteOdds": 33.5,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Spain",
+      "code": "ES",
+      "artist": "Antonio José",
+      "song": "Te traigo flores",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 75.5,
+      "televoteOdds": 75.5,
+      "spokespersonOrder": 15
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "M+",
+      "song": "Gränslös kärlek",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 29,
+      "televoteOdds": 29,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "Joni Fuller",
+      "song": "How Does It Feel?",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33,
+      "televoteOdds": 33,
+      "spokespersonOrder": 5
+    }
+  ]
+}

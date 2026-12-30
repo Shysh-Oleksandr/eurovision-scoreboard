@@ -1,0 +1,253 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "severalToOne": true,
+        "runningOrder": [
+          "YU",
+          "LU",
+          "ES",
+          "MC",
+          "IE",
+          "IT",
+          "GB",
+          "NL",
+          "SE",
+          "BE",
+          "CH",
+          "NO",
+          "DE",
+          "FR",
+          "PT",
+          "FI"
+        ],
+        "voters": [
+          "YU",
+          "LU",
+          "ES",
+          "MC",
+          "IE",
+          "IT",
+          "GB",
+          "NL",
+          "SE",
+          "BE",
+          "CH",
+          "NO",
+          "DE",
+          "FR",
+          "PT",
+          "FI"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Louis Neefs",
+      "song": "Jennifer Jennings",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47.5,
+      "televoteOdds": 47.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Finland",
+      "code": "FI",
+      "artist": "Jarkko & Laura",
+      "song": "Kuin silloin ennen",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45.5,
+      "televoteOdds": 45.5,
+      "spokespersonOrder": 15
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Frida Boccara",
+      "song": "Un jour, un enfant",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 50.5,
+      "televoteOdds": 50.5,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Siw Malmkvist",
+      "song": "Primaballerina",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46.5,
+      "televoteOdds": 46.5,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Ireland",
+      "code": "IE",
+      "artist": "Muriel Day and the Lindsays",
+      "song": "The Wages of Love",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47.5,
+      "televoteOdds": 47.5,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Iva Zanicchi",
+      "song": "Due grosse lacrime bianche",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44.5,
+      "televoteOdds": 44.5,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Luxembourg",
+      "code": "LU",
+      "artist": "Romuald",
+      "song": "Catherine",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46,
+      "televoteOdds": 46,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Monaco",
+      "code": "MC",
+      "artist": "Jean-Jacques",
+      "song": "Maman, Maman",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48,
+      "televoteOdds": 48,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Lenny Kuhr",
+      "song": "De troubadour",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 50.5,
+      "televoteOdds": 50.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Norway",
+      "code": "NO",
+      "artist": "Kirsti Sparboe",
+      "song": "Oj, oj, oj, så glad jeg skal bli",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 40,
+      "televoteOdds": 40,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Portugal",
+      "code": "PT",
+      "artist": "Simone de Oliveira",
+      "song": "Desfolhada portuguesa",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 43.5,
+      "televoteOdds": 43.5,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Spain",
+      "code": "ES",
+      "artist": "Salomé",
+      "song": "Vivo cantando",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 50.5,
+      "televoteOdds": 50.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Tommy Körberg",
+      "song": "Judy, min vän",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 46.5,
+      "televoteOdds": 46.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Paola del Medico",
+      "song": "Bonjour, Bonjour",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 49,
+      "televoteOdds": 49,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "Lulu",
+      "song": "Boom Bang-a-Bang",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 50.5,
+      "televoteOdds": 50.5,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Yugoslavia",
+      "code": "YU",
+      "artist": "Ivan & M's",
+      "song": "Pozdrav svijetu",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44.5,
+      "televoteOdds": 44.5,
+      "spokespersonOrder": 0
+    }
+  ]
+}

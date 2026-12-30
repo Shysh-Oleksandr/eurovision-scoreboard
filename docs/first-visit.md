@@ -13,6 +13,12 @@ Each lineup file (`public/data/countries/*.json`) may have a `realSetup` block (
 - `yarn import:real-setups` writes it from the results: `public/data/history/` for Eurovision, `public/data/editions/` for Junior (running order and spokespersons only: Junior has no ballots). Run it after either import, then bump `COUNTRIES_DATA_VERSION`. `realSetupData.test.ts` holds the files to the results.
 - **No year rules in the code.** Whatever an edition needs goes into its block. A missing field is the app's default, and a missing block means today's defaults (2020, 2027, Junior 2026, Asia 2026).
 - `points` is one ballot's points, best first, only when it isn't 12, 10, 8 … 1. They become the stage's own (`overrides.pointsSystem`), so they never reach Settings or the next contest.
+- **The older editions** (Eurovision 1956–2003, Junior 2003–2015) have blocks of their own, written by `yarn import:older-editions` (docs/adding-contest-editions.md, "Older editions"); `yarn import:real-setups` skips them. They use more fields:
+  - `severalToOne`: one entry may get several of a voter's `points` (ten single points, 1957–1974). The stage's `allowMultiplePointsToSameEntry`.
+  - `animateTop`: the highest of `points` plays the 12 points animation (3-2-1, 5-3-1).
+  - `voterChannels`: who differs from the rest of the stage, on top of `televoteByBallot` (1998's three juries).
+  - `jurors` (on `realSetup`): the contest's jurors (docs/jurors.md), named in `voters` by code: Junior's Kids Jury. They're the contest's from the start, and vote while it has them. Next year keeps them in the contest but no longer calls them by itself, since default voters are the entries.
+  - `partial` (on `realSetup`): not all of it is known (1956), so the contest card says neither line.
 - `televoteByBallot` (the 2004–2008 finals): COMBINED with every voter on the televote, as in Replay the real show. Both share `src/data/history/roundRules.ts`.
 
 ### How a contest follows it

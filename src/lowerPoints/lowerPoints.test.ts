@@ -81,17 +81,34 @@ describe('buildLowerPointsList', () => {
     expect(list.nextIndex).toBe(3);
   });
 
-  it('gives an entry with several points a row each, all with its total', () => {
-    const points = system([1, 2, 3, 12]);
+  it('adds up the points one entry gets from the voter', () => {
+    const points = system([1, 2, 3, 4, 12]);
     const list = build(points, {
-      ballot: ballotOf(points, ['C1', 'C1', 'C2', 'C3']),
+      ballot: ballotOf(points, ['C1', 'C1', 'C2', 'C3', 'C4']),
     })!;
 
     expect(list.rows.map((r) => [r.code, r.points, r.total])).toEqual([
+      ['C3', 4, 34],
+      ['C1', 3, 13],
       ['C2', 3, 23],
-      ['C1', 2, 13],
-      ['C1', 1, 13],
     ]);
+  });
+
+  it('adds up ten single points, as in 1957–1974', () => {
+    const points = system(Array(10).fill(1));
+    const given = ['C1', 'C2', 'C1', 'C3', 'C1', 'C2', 'C1', 'C4', 'C2', 'C3'];
+    const list = build(points, { ballot: ballotOf(points, given) })!;
+
+    expect(list.rows.map((r) => [r.code, r.points])).toEqual([
+      ['C1', 4],
+      ['C2', 3],
+      ['C3', 2],
+      ['C4', 1],
+    ]);
+    // Too few entries for a list: straight to the board.
+    expect(
+      build(points, { ballot: ballotOf(points, Array(10).fill('C1')) }),
+    ).toBeNull();
   });
 
   it('has nothing to show in the other cases', () => {

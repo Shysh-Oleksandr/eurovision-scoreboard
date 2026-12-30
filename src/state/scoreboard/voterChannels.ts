@@ -1,11 +1,12 @@
+// Relative: `yarn import:older-editions` runs the vote engine in Node.
 import {
   EventStage,
   StageVotingMode,
   VoterChannelMode,
   VoterChannels,
   VotingCountry,
-} from '@/models';
-import { isJurorCode } from '@/state/jurors';
+} from '../../models';
+import { isJurorCode } from '../jurors';
 
 /** A concrete vote channel a stage phase reads ballots from. */
 export type VoteChannel = 'jury' | 'televote' | 'combined';

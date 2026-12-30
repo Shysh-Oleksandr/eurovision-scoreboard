@@ -414,6 +414,27 @@ const OLD_WHATS_NEW = [
 
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
+    date: '2026-12-29',
+    features: [
+      {
+        title: 'Every Eurovision since 1956',
+        text: 'Start any contest, with its real songs, running order and voters. The points are as they were too, like the ten single points of 1957. Pick a year in the setup.',
+      },
+      {
+        title: 'Every Junior Eurovision',
+        text: 'All contests since 2003 are there, with the Kids Jury from 2012 to 2015.',
+      },
+    ],
+    also: [
+      {
+        text: 'When a country gives one song several points, the list of lower points adds them up',
+      },
+      {
+        text: 'New songs in "Next year" follow each country’s form around that year',
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     features: [
       {
