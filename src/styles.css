@@ -6664,7 +6664,6 @@ html .dp-toast-out {
 
   .dp-te-preview {
     padding: 16px 18px 18px 0;
-    overflow-y: auto;
   }
 
   @media (width < 640px), (height < 521px) {
@@ -6701,6 +6700,112 @@ html .dp-toast-out {
       order: -1;
       padding: 0 12px 10px;
       border-bottom: 1px solid var(--hair);
+    }
+  }
+
+  /* The preview: the view switch, and the scene in the room that's left. */
+  .dp-te-stage {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .dp-te-stage > .dp-preview-views {
+    flex: none;
+  }
+
+  .dp-te-scene {
+    flex: 1;
+    min-height: 200px;
+    padding: 24px 24px 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dp-te-scene-title {
+    margin-bottom: 18px;
+    color: #fff;
+  }
+
+  .dp-te-scene-title > * {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-te-scene-title > strong {
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 28px;
+    letter-spacing: -0.02em;
+  }
+
+  .dp-te-scene-title > span {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: rgb(255 255 255 / 85%);
+  }
+
+  /* The board. Rows stand by their place, so nothing remounts when one
+     climbs. They only glide while points are being given: starting over puts
+     them back at once, under the fade. */
+  .dp-te-rows {
+    position: relative;
+    transition: opacity 0.22s;
+  }
+
+  .dp-te-rows[data-fading] {
+    opacity: 0;
+    transition-duration: 0.18s;
+  }
+
+  .dp-te-row {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+  }
+
+  .dp-te-rows[data-live] > .dp-te-row {
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Yours, over the others: its animation reaches past the row. */
+  .dp-te-row[data-mine] {
+    z-index: 45;
+  }
+
+  /* A fading board's climb: out, then in again at the new place. */
+  .dp-te-rows[data-live] > .dp-te-row[data-climb='out'] {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .dp-te-rows[data-live] > .dp-te-row[data-climb='jump'] {
+    opacity: 0;
+    transition: none;
+  }
+
+  .dp-te-rows[data-live] > .dp-te-row[data-climb='in'] {
+    transition: opacity 0.4s ease-out;
+  }
+
+  @media (width < 640px) {
+    .dp-te-scene {
+      flex: none;
+      min-height: 0;
+      padding: 11px 11px 10px;
+      border-radius: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-te-rows,
+    .dp-te-rows[data-live] > .dp-te-row {
+      transition: none !important;
     }
   }
 

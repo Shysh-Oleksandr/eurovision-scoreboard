@@ -2008,9 +2008,6 @@
       "previewState": "Κατάσταση προεπισκόπησης",
       "previousState": "Προηγούμενη κατάσταση",
       "nextState": "Επόμενη κατάσταση",
-      "hidePreview": "Απόκρυψη προεπισκόπησης",
-      "showPreview": "Εμφάνιση προεπισκόπησης",
-      "startAgain": "Από την αρχή",
       "editor": {
         "sections": {
           "look": "Εμφάνιση",
@@ -2019,6 +2016,10 @@
           "sound": "Ήχος",
           "rows": "Γραμμές",
           "animations": "Κινήσεις"
+        },
+        "preview": {
+          "stage": "Μεγάλος Τελικός",
+          "give": "Δώσε {count, plural, one {# βαθμό} other {# βαθμούς}}"
         }
       }
     },

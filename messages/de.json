@@ -2008,9 +2008,6 @@
       "previewState": "Vorschau-Zustand",
       "previousState": "Vorheriger Zustand",
       "nextState": "Nächster Zustand",
-      "hidePreview": "Vorschau ausblenden",
-      "showPreview": "Vorschau einblenden",
-      "startAgain": "Von vorn",
       "editor": {
         "sections": {
           "look": "Aussehen",
@@ -2019,6 +2016,10 @@
           "sound": "Ton",
           "rows": "Zeilen",
           "animations": "Animationen"
+        },
+        "preview": {
+          "stage": "Finale",
+          "give": "{count, plural, one {# Punkt} other {# Punkte}} vergeben"
         }
       }
     },

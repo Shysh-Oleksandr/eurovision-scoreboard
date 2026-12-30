@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react';
 import { activeDouzeOptions } from '../draft/model';
 import { useThemeDraft, useThemeDraftStore } from '../draft/ThemeDraftProvider';
 import { themeFontsOf } from '../fonts/themeFonts';
-import type { ThemePreviewLook } from '../ThemePreviewBoard';
+import type { ThemePreviewLook } from '../preview/PreviewScene';
 
 import { useDebounce } from '@/hooks/useDebounce';
 import { useThrottledValue } from '@/hooks/useThrottledValue';
@@ -40,8 +40,11 @@ export const useLiveOverrides = () =>
     LIVE_COLOR_MS,
   );
 
-/** Dresses `data-theme="custom-preview"` (the editor) in the draft's colours. */
-export function useLiveThemeColors() {
+/**
+ * Dresses `data-theme="custom-preview"` (the editor) in the draft's colours.
+ * A component that draws nothing, so its ticks render only itself.
+ */
+export function LiveThemeColors(): null {
   const baseThemeYear = useThemeDraft((d) => d.baseThemeYear);
   const hue = useThrottledValue(
     useThemeDraft((d) => d.hue),
@@ -59,6 +62,8 @@ export function useLiveThemeColors() {
       true,
     );
   }, [baseThemeYear, hue, shadeValue, overrides]);
+
+  return null;
 }
 
 /** What the preview's board is drawn from; the same object until it changes. */

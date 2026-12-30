@@ -15,10 +15,14 @@ import FontsTab from '../fonts/FontsTab';
 import { useFontScreens } from '../fonts/useFontScreens';
 import { useThemeFonts } from '../fonts/useThemeFonts';
 import { PORTRAIT_BG_LINK_PROBLEM_KEYS } from '../PortraitBackgroundField';
-import type { ColorGroupId } from '../previewBoardRows';
+import EditorPreview, { type PlayRequest } from '../preview/EditorPreview';
+import {
+  type ColorGroupId,
+  PREVIEW_VIEW_OF_COLOR_GROUP,
+  type PreviewView,
+} from '../preview/previewBoardRows';
 import { SOUND_MAX_MB } from '../sounds/soundFiles';
 import SoundTab from '../sounds/SoundTab';
-import ThemeEditorPreview from '../ThemeEditorPreview';
 
 import AnimationsSection from './AnimationsSection';
 import EditorSectionPanel from './EditorSectionPanel';
@@ -26,7 +30,7 @@ import LookSection from './LookSection';
 import RowsSection from './RowsSection';
 import { EDITOR_SECTIONS, type EditorSection } from './sections';
 import { useDraftEdits } from './useDraftEdits';
-import { useLiveThemeColors, usePreviewLook } from './usePreviewLook';
+import { LiveThemeColors, usePreviewLook } from './usePreviewLook';
 import { useSaveTheme } from './useSaveTheme';
 
 import { soundErrorCode } from '@/api/soundLibrary';
@@ -70,7 +74,8 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
   const offline = useIsOffline();
   const store = useThemeDraftStore();
   const { set, edit } = useDraftEdits();
-  const [section, setSection] = useState<EditorSection>('look');
+  const [section, setOpenSection] = useState<EditorSection>('look');
+  const [view, setView] = useState<PreviewView>('jury');
   const [colorGroup, setColorGroup] = useState<ColorGroupId>('jury');
   const [nameError, setNameError] = useState<string | null>(null);
   /** The linked video that wouldn't play. */
@@ -78,8 +83,8 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
   const [removedSoundUrls, setRemovedSoundUrls] = useState<ReadonlySet<string>>(
     new Set(),
   );
-  /** Bumped by every change to the 12 points animation: it plays again. */
-  const [douzeReplay, setDouzeReplay] = useState(0);
+  /** What the preview is asked to play. */
+  const [play, setPlay] = useState<PlayRequest | null>(null);
   const fonts = useThemeFonts();
   const fontScreens = useFontScreens();
   const { save, isSaving, videoPercent, remixOf } = useSaveTheme(source, mode);
@@ -90,7 +95,6 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
   const overrides = useThemeDraft((d) => d.overrides);
   const videoUrl = useThemeDraft((d) => d.backgrounds.video.url.trim());
 
-  useLiveThemeColors();
   const look = usePreviewLook(setFailedVideoUrl);
 
   const { onClickOutside } = useConfirmModalClose({
@@ -100,6 +104,13 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
     description: t('widgets.themes.confirmCloseCustomizeThemeDescription'),
     dataTheme: 'custom-preview',
   });
+
+  const setSection = (next: EditorSection) => {
+    setOpenSection(next);
+    setView(
+      next === 'colors' ? PREVIEW_VIEW_OF_COLOR_GROUP[colorGroup] : 'jury',
+    );
+  };
 
   const isFontScreenOpen =
     section === 'fonts' && fontScreens.screen.name !== 'list';
@@ -193,7 +204,11 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
       })),
     [t],
   );
-  const replayDouze = useCallback(() => setDouzeReplay((n) => n + 1), []);
+  // Every change to the animation plays it again, once the changes settle.
+  const replayDouze = useCallback(() => {
+    setView('jury');
+    setPlay((last) => ({ id: (last?.id ?? 0) + 1, points: 12, delayMs: 350 }));
+  }, []);
 
   const preview =
     section === 'fonts' ? (
@@ -204,15 +219,18 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
         compact={!isWide}
       />
     ) : (
-      <ThemeEditorPreview
+      <EditorPreview
         look={look}
-        compact={!isWide}
-        colorGroup={section === 'colors' ? colorGroup : null}
-        showPointsOnPhone={
+        isPhone={!isWide}
+        view={view}
+        onViewChange={setView}
+        givesPoints={section !== 'colors'}
+        hasStripOnPhone={
           section === 'rows' ||
           (section === 'colors' && colorGroup === 'jurypanel')
         }
-        replayDouzeKey={douzeReplay}
+        sectionKey={section}
+        play={play}
       />
     );
   // Phones: the font's own screens and the list of sounds take the room.
@@ -278,6 +296,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
       widthClassName="dp-te-box"
       heightClassName="dp-te-content"
     >
+      <LiveThemeColors />
       <div className="dp-te-body">
         <div className="dp-te-controls">
           <EditorSectionPanel isOpen={section === 'look'}>
@@ -296,7 +315,10 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
               overrides={overrides}
               onChange={(next) => set('overrides', next)}
               initialCategory={colorGroup}
-              onCategoryChange={setColorGroup}
+              onCategoryChange={(group) => {
+                setColorGroup(group);
+                setView(PREVIEW_VIEW_OF_COLOR_GROUP[group]);
+              }}
             />
           </EditorSectionPanel>
           <EditorSectionPanel isOpen={section === 'fonts'} isBare>

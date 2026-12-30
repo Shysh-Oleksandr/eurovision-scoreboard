@@ -2008,9 +2008,6 @@
       "previewState": "Estado de la vista previa",
       "previousState": "Estado anterior",
       "nextState": "Estado siguiente",
-      "hidePreview": "Ocultar la vista previa",
-      "showPreview": "Mostrar la vista previa",
-      "startAgain": "Volver a empezar",
       "editor": {
         "sections": {
           "look": "Apariencia",
@@ -2019,6 +2016,10 @@
           "sound": "Sonido",
           "rows": "Filas",
           "animations": "Animaciones"
+        },
+        "preview": {
+          "stage": "Gran final",
+          "give": "Dar {count, plural, one {# punto} other {# puntos}}"
         }
       }
     },

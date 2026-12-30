@@ -2008,9 +2008,6 @@
       "previewState": "Stato dell’anteprima",
       "previousState": "Stato precedente",
       "nextState": "Stato successivo",
-      "hidePreview": "Nascondi l’anteprima",
-      "showPreview": "Mostra l’anteprima",
-      "startAgain": "Ricomincia",
       "editor": {
         "sections": {
           "look": "Aspetto",
@@ -2019,6 +2016,10 @@
           "sound": "Audio",
           "rows": "Righe",
           "animations": "Animazioni"
+        },
+        "preview": {
+          "stage": "Finale",
+          "give": "Assegna {count, plural, one {# punto} other {# punti}}"
         }
       }
     },

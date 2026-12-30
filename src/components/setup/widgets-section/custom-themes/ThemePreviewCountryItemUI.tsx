@@ -76,6 +76,8 @@ type ThemePreviewCountryItemUIProps = {
   isLeader?: boolean;
   /** A jury row as the country giving its points (its own colours). */
   isVotingCountry?: boolean;
+  /** The 12 moves the row (`DouzeRowOverlay`). */
+  rowMoves?: boolean;
 };
 
 const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
@@ -97,6 +99,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
   douzeOptions,
   isLeader = false,
   isVotingCountry = false,
+  rowMoves = false,
 }) => {
   const { user } = useAuthStore();
   const enableMinimalisticFlags = useGeneralStore(
@@ -444,6 +447,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
                 mode={douzePointsAnimationMode}
                 options={douzeOptions}
                 pointsAmount={lastPoints ?? 12}
+                rowMoves={rowMoves}
                 isThemePreview
               />
             )

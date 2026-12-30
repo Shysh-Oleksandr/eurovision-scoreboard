@@ -2008,9 +2008,6 @@
       "previewState": "Preview state",
       "previousState": "Previous state",
       "nextState": "Next state",
-      "hidePreview": "Hide the preview",
-      "showPreview": "Show the preview",
-      "startAgain": "Start again",
       "editor": {
         "sections": {
           "look": "Look",
@@ -2019,6 +2016,10 @@
           "sound": "Sound",
           "rows": "Rows",
           "animations": "Animations"
+        },
+        "preview": {
+          "stage": "Grand Final",
+          "give": "Give {count, plural, one {# point} other {# points}}"
         }
       }
     },

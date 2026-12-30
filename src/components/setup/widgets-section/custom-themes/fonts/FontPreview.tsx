@@ -1,10 +1,11 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
-import ThemePreviewBoard, {
+import {
   previewFontStyle,
   type ThemePreviewLook,
-} from '../ThemePreviewBoard';
+} from '../preview/PreviewScene';
+import ThemePreviewBoard from '../preview/ThemePreviewBoard';
 
 import type { FontFact } from './fontFacts';
 import type { FontSlot } from './themeFonts';
@@ -35,7 +36,6 @@ const FontPreview: React.FC<FontPreviewProps> = ({
   const board = (
     <ThemePreviewBoard
       look={look}
-      view="jury"
       count={compact ? 2 : 5}
       withPoints={!compact}
       className={compact ? '!px-2.5 !py-2.5' : ''}

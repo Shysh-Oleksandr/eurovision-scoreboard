@@ -5,7 +5,7 @@ import ColorEditorPanel from './ColorEditorPanel';
 import ColorOverridePicker, {
   ColorFieldDefinition,
 } from './ColorOverridePicker';
-import type { ColorGroupId } from './previewBoardRows';
+import type { ColorGroupId } from './preview/previewBoardRows';
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { OPTIONAL_COUNTRY_ITEM_TOKENS } from '@/theme/optionalTokens';

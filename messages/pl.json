@@ -2008,9 +2008,6 @@
       "previewState": "Stan podglądu",
       "previousState": "Poprzedni stan",
       "nextState": "Następny stan",
-      "hidePreview": "Ukryj podgląd",
-      "showPreview": "Pokaż podgląd",
-      "startAgain": "Od nowa",
       "editor": {
         "sections": {
           "look": "Wygląd",
@@ -2019,6 +2016,10 @@
           "sound": "Dźwięk",
           "rows": "Wiersze",
           "animations": "Animacje"
+        },
+        "preview": {
+          "stage": "Wielki finał",
+          "give": "Przyznaj {count, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}"
         }
       }
     },

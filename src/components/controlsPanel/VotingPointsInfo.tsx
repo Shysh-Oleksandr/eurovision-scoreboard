@@ -17,6 +17,10 @@ type VotingPointsInfoProps = {
   themeYear?: string; // base theme year for preview (falls back to store)
   juryActivePointsUnderline?: boolean;
   isRounded?: boolean;
+  /** Makes the values buttons (the theme editor's preview gives them). */
+  onPick?: (points: number) => void;
+  /** With `onPick`: what a value's button says ("Give 8 points"). */
+  pickLabel?: (points: number) => string;
 };
 
 const VotingPointsInfo: React.FC<VotingPointsInfoProps> = ({
@@ -26,6 +30,8 @@ const VotingPointsInfo: React.FC<VotingPointsInfoProps> = ({
   themeYear: propThemeYear,
   juryActivePointsUnderline = true,
   isRounded = false,
+  onPick,
+  pickLabel,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const underlinesRef = useRef<Record<number, HTMLDivElement | null>>({});
@@ -126,6 +132,17 @@ const VotingPointsInfo: React.FC<VotingPointsInfoProps> = ({
             >
               {pointsItem.value}
             </h6>
+            {onPick && (
+              <button
+                type="button"
+                aria-label={pickLabel?.(pointsItem.value)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPick(pointsItem.value);
+                }}
+                className="absolute inset-0 z-30 rounded-[inherit] transition-colors hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+              />
+            )}
             {juryActivePointsUnderline && (
               <div
                 ref={(el) => {

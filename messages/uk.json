@@ -2008,9 +2008,6 @@
       "previewState": "Стан у перегляді",
       "previousState": "Попередній стан",
       "nextState": "Наступний стан",
-      "hidePreview": "Сховати перегляд",
-      "showPreview": "Показати перегляд",
-      "startAgain": "Спочатку",
       "editor": {
         "sections": {
           "look": "Вигляд",
@@ -2019,6 +2016,10 @@
           "sound": "Звук",
           "rows": "Рядки",
           "animations": "Анімації"
+        },
+        "preview": {
+          "stage": "Гранд-фінал",
+          "give": "Дати {count, plural, one {# бал} few {# бали} many {# балів} other {# бала}}"
         }
       }
     },
