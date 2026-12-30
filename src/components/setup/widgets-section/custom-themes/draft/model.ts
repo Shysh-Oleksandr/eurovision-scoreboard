@@ -206,21 +206,19 @@ export const changeBase = (draft: ThemeDraft, year: string): ThemeDraft => {
  * details stay.
  */
 export const resetToBase = (draft: ThemeDraft): ThemeDraft => {
-  const { name, description, groupId, isPublic } = draft;
-
-  return {
-    ...draftFromTheme(null, 'new', draft.baseThemeYear),
+  const { name, description, groupId, isPublic, baseThemeYear } = draft;
+  const fresh = draftFromTheme(null, 'new', baseThemeYear);
+  const reset: ThemeDraft = {
+    ...fresh,
     name,
     description,
     groupId,
     isPublic,
-    fonts: {
-      ...openThemeFonts(
-        resolveThemeSpecificsForBaseThemeYear(draft.baseThemeYear),
-      ),
-      initial: draft.fonts.initial,
-    },
+    fonts: { ...fresh.fonts, initial: draft.fonts.initial },
   };
+
+  // Already there: no step for Undo.
+  return isDirty(draft, reset) ? reset : draft;
 };
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>

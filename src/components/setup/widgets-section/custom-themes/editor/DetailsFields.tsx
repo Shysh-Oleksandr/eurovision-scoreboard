@@ -45,7 +45,7 @@ const DetailsFields: React.FC<{ nameError: string | null }> = ({
         inputProps={{
           value: name,
           onChange: (e) => {
-            set('name', e.target.value);
+            set('name', e.target.value, { gesture: 'name' });
           },
         }}
         placeholder="Eurovision 2026"
@@ -72,7 +72,10 @@ const DetailsFields: React.FC<{ nameError: string | null }> = ({
         placeholder={t('common.optionalDescription')}
         textareaProps={{
           value: description,
-          onChange: (e) => set('description', e.target.value),
+          onChange: (e) =>
+            set('description', e.target.value, {
+              gesture: 'description',
+            }),
         }}
       />
 

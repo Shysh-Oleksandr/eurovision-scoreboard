@@ -2020,7 +2020,11 @@
         "preview": {
           "stage": "Μεγάλος Τελικός",
           "give": "Δώσε {count, plural, one {# βαθμό} other {# βαθμούς}}"
-        }
+        },
+        "undo": "Αναίρεση",
+        "redo": "Επανάληψη",
+        "backToBase": "Επιστροφή στο {base}",
+        "backToBaseHint": "Σβήνει τις αλλαγές σου. Μπορείς να το αναιρέσεις."
       }
     },
     "sortBadges": {

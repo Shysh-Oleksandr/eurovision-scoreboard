@@ -2020,7 +2020,11 @@
         "preview": {
           "stage": "Finale",
           "give": "Assegna {count, plural, one {# punto} other {# punti}}"
-        }
+        },
+        "undo": "Annulla",
+        "redo": "Ripeti",
+        "backToBase": "Torna a {base}",
+        "backToBaseHint": "Cancella le tue modifiche. Puoi annullare."
       }
     },
     "sortBadges": {

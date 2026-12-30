@@ -195,7 +195,11 @@ const LookSection: React.FC<LookSectionProps> = ({
               type="text"
               value={uploadedFile ? '' : backgroundImageUrl}
               onChange={(e) => {
-                setBackground('image', { url: e.target.value });
+                setBackground(
+                  'image',
+                  { url: e.target.value },
+                  { gesture: 'image' },
+                );
               }}
               placeholder={t('common.pasteImageUrl')}
               disabled={!!uploadedFile}
@@ -206,7 +210,9 @@ const LookSection: React.FC<LookSectionProps> = ({
               previewSrc={portraitPreviewSrc}
               mainSrc={displayBg || null}
               onPickFile={(file) => void pickImage('portrait', file)}
-              onUrlChange={(url) => setBackground('portrait', { url })}
+              onUrlChange={(url) =>
+                setBackground('portrait', { url }, { gesture: 'portrait' })
+              }
               onRemove={() => setBackground('portrait')}
             />
           </div>
@@ -221,7 +227,9 @@ const LookSection: React.FC<LookSectionProps> = ({
             setBackground('video', { file });
             void handleFileChange(firstFrame);
           }}
-          onUrlChange={(url) => setBackground('video', { url })}
+          onUrlChange={(url) =>
+            setBackground('video', { url }, { gesture: 'video' })
+          }
           onRemove={() => setBackground('video')}
         />
       </div>

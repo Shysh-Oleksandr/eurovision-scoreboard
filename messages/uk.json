@@ -2020,7 +2020,11 @@
         "preview": {
           "stage": "Гранд-фінал",
           "give": "Дати {count, plural, one {# бал} few {# бали} many {# балів} other {# бала}}"
-        }
+        },
+        "undo": "Скасувати",
+        "redo": "Повторити",
+        "backToBase": "Повернутися до {base}",
+        "backToBaseHint": "Прибирає твої зміни. Це можна скасувати."
       }
     },
     "sortBadges": {

@@ -2020,7 +2020,11 @@
         "preview": {
           "stage": "Finale",
           "give": "{count, plural, one {# Punkt} other {# Punkte}} vergeben"
-        }
+        },
+        "undo": "Rückgängig",
+        "redo": "Wiederholen",
+        "backToBase": "Zurück zu {base}",
+        "backToBaseHint": "Entfernt deine Änderungen. Du kannst es rückgängig machen."
       }
     },
     "sortBadges": {

@@ -1,6 +1,6 @@
 'use client';
 
-import { MoreHorizontal, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useMemo, useState } from 'react';
 
@@ -9,7 +9,11 @@ import ColorOverridesSection from '../ColorOverridesSection';
 import type { ThemeDraftMode } from '../draft/model';
 import { isUnchangedRemix } from '../draft/payload';
 import type { SaveStepError } from '../draft/saveSteps';
-import { useThemeDraft, useThemeDraftStore } from '../draft/ThemeDraftProvider';
+import {
+  useThemeDraft,
+  useThemeDraftActions,
+  useThemeDraftStore,
+} from '../draft/ThemeDraftProvider';
 import FontPreview from '../fonts/FontPreview';
 import FontsTab from '../fonts/FontsTab';
 import { useFontScreens } from '../fonts/useFontScreens';
@@ -26,10 +30,12 @@ import SoundTab from '../sounds/SoundTab';
 
 import AnimationsSection from './AnimationsSection';
 import EditorSectionPanel from './EditorSectionPanel';
+import HeaderActions from './HeaderActions';
 import LookSection from './LookSection';
 import RowsSection from './RowsSection';
 import { EDITOR_SECTIONS, type EditorSection } from './sections';
 import { useDraftEdits } from './useDraftEdits';
+import { useEditorKeys } from './useEditorKeys';
 import { LiveThemeColors, usePreviewLook } from './usePreviewLook';
 import { useSaveTheme } from './useSaveTheme';
 
@@ -73,7 +79,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
   const isWide = useMediaQuery(WIDE);
   const offline = useIsOffline();
   const store = useThemeDraftStore();
-  const { set, edit } = useDraftEdits();
+  const { set, edit, endGesture } = useDraftEdits();
   const [section, setOpenSection] = useState<EditorSection>('look');
   const [view, setView] = useState<PreviewView>('jury');
   const [colorGroup, setColorGroup] = useState<ColorGroupId>('jury');
@@ -196,6 +202,16 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
     }
   };
 
+  const { undo, redo } = useThemeDraftActions();
+
+  useEditorKeys('.dp-te-box', {
+    onUndo: undo,
+    onRedo: redo,
+    onSave: () => {
+      if (!offline && !isSaving && !isFontScreenOpen) void handleSave();
+    },
+  });
+
   const tabItems = useMemo(
     () =>
       EDITOR_SECTIONS.map((item) => ({
@@ -255,14 +271,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
         placement: 'dock',
       }}
       headerEnd={
-        <button
-          type="button"
-          aria-label={t('common.more')}
-          title={t('common.more')}
-          className="dp-te-icon"
-        >
-          <MoreHorizontal className="size-[18px]" aria-hidden />
-        </button>
+        isFontScreenOpen ? undefined : <HeaderActions isPhone={!isWide} />
       }
       headerAction={
         isFontScreenOpen ? (
@@ -297,7 +306,13 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
       heightClassName="dp-te-content"
     >
       <LiveThemeColors />
-      <div className="dp-te-body">
+      {/* A drag or a field's typing is one undo step: a new press, or
+          leaving the field, starts the next. */}
+      <div
+        className="dp-te-body"
+        onPointerDownCapture={endGesture}
+        onBlurCapture={endGesture}
+      >
         <div className="dp-te-controls">
           <EditorSectionPanel isOpen={section === 'look'}>
             <LookSection

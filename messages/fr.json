@@ -2020,7 +2020,11 @@
         "preview": {
           "stage": "Grande finale",
           "give": "Donner {count, plural, one {# point} other {# points}}"
-        }
+        },
+        "undo": "Annuler",
+        "redo": "Rétablir",
+        "backToBase": "Revenir à {base}",
+        "backToBaseHint": "Efface vos modifications. Vous pouvez l’annuler."
       }
     },
     "sortBadges": {

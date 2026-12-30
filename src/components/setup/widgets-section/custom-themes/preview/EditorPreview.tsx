@@ -8,6 +8,8 @@ import React, {
   useState,
 } from 'react';
 
+import { editionName } from '../editor/editionName';
+
 import {
   PREVIEW_ROW_COUNT,
   PREVIEW_VIEWS,
@@ -23,7 +25,6 @@ import { PREVIEW_POINTS, usePreviewVote } from './usePreviewVote';
 import SegmentedTabs from '@/components/common/SegmentedTabs';
 import VotingPointsInfo from '@/components/controlsPanel/VotingPointsInfo';
 import { useReducedMotion } from '@/components/yourYear/useReducedMotion';
-import { CONTEST_TYPE_NAMES, parseContestKey } from '@/data/contestTypes';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { useAuthStore } from '@/state/useAuthStore';
 
@@ -197,8 +198,6 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
     return () => clearTimeout(timer);
   }, [play, give, reset]);
 
-  const { year, contestType } = parseContestKey(look.baseThemeYear);
-
   return (
     <div className="dp-te-stage">
       {!isPhone && (
@@ -233,7 +232,7 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
         {!isPhone && (
           <div className="dp-te-scene-title">
             <strong>{t('editor.preview.stage')}</strong>
-            <span>{`${CONTEST_TYPE_NAMES[contestType]} ${year}`}</span>
+            <span>{editionName(look.baseThemeYear)}</span>
           </div>
         )}
         <div ref={boardRef}>

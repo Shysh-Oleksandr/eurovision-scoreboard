@@ -268,6 +268,51 @@ describe('undo', () => {
     expect(store.temporal.getState().futureStates).toHaveLength(1);
   });
 
+  it('takes twenty mixed changes back and forward to the same bodies', () => {
+    const { store, history, edit, undo, redo } = open();
+    const body = () => sent(themePayload(store.getState().draft, null));
+    const picture = new File(['x'], 'a.png', { type: 'image/png' });
+    const changes: ((draft: ThemeDraft) => ThemeDraft)[] = [
+      (d) => withOption(d, { flagShape: 'square' }),
+      hue(200),
+      (d) => ({ ...d, overrides: { 'countryItem.juryBg': '1 2% 3%' } }),
+      (d) => changeBase(d, '2016'),
+      (d) => ({ ...d, sounds: { winner: { url: 'https://a/b.mp3' } } }),
+      (d) => ({
+        ...d,
+        backgrounds: { ...d.backgrounds, image: { url: '', file: picture } },
+      }),
+      (d) => ({
+        ...d,
+        fonts: pickFont(d.fonts, 'ui', builtinSelection('geist')),
+      }),
+      (d) => ({ ...d, name: 'Night' }),
+      (d) => ({ ...d, douzeOptions: { speed: 1.5 } }),
+      resetToBase,
+    ];
+    const bodies = [body()];
+
+    for (let i = 0; i < 20; i += 1) {
+      edit(changes[(i * 7) % 10]);
+      bodies.push(body());
+    }
+    const steps = history().pastStates.length;
+
+    for (let i = 0; i < steps; i += 1) undo();
+    expect(body()).toEqual(bodies[0]);
+    expect(history().pastStates).toHaveLength(0);
+    for (let i = 0; i < steps; i += 1) redo();
+    expect(body()).toEqual(bodies[bodies.length - 1]);
+  });
+
+  it('has no step for a reset with nothing to clear', () => {
+    const { history, edit } = open();
+
+    edit(resetToBase);
+
+    expect(history().pastStates).toHaveLength(0);
+  });
+
   it('forgets the oldest steps', () => {
     const { history, edit } = open();
 

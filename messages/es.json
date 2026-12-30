@@ -2020,7 +2020,11 @@
         "preview": {
           "stage": "Gran final",
           "give": "Dar {count, plural, one {# punto} other {# puntos}}"
-        }
+        },
+        "undo": "Deshacer",
+        "redo": "Rehacer",
+        "backToBase": "Volver a {base}",
+        "backToBaseHint": "Borra tus cambios. Puedes deshacerlo."
       }
     },
     "sortBadges": {

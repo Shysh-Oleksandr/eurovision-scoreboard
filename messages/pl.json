@@ -2020,7 +2020,11 @@
         "preview": {
           "stage": "Wielki finał",
           "give": "Przyznaj {count, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}"
-        }
+        },
+        "undo": "Cofnij",
+        "redo": "Ponów",
+        "backToBase": "Wróć do {base}",
+        "backToBaseHint": "Usuwa twoje zmiany. Możesz to cofnąć."
       }
     },
     "sortBadges": {
