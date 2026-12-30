@@ -10,6 +10,7 @@ import { useSnowCapsShown, useSnowfallShown } from './useWinterEffects';
 
 import { useGraphicsStudioStore } from '@/graphics/state/graphicsStudioStore';
 import { useIsClient } from '@/hooks/useIsClient';
+import { nativePlatform } from '@/native/platform';
 import { useGeneralStore } from '@/state/generalStore';
 
 /**
@@ -20,6 +21,12 @@ import { useGeneralStore } from '@/state/generalStore';
  */
 const BACK_Z = 99;
 const NEAR_Z = 1250;
+
+/**
+ * Every frame of snow makes Android's WebView put the whole screen together
+ * again, about two CPU cores at 60 fps on a mid-range phone.
+ */
+const ANDROID_APP_FPS = 30;
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
@@ -75,6 +82,7 @@ const SnowfallAnimation: React.FC<SnowfallAnimationProps> = ({
         backRef.current,
         nearRef.current,
         intensityRef.current,
+        nativePlatform() === 'android' ? ANDROID_APP_FPS : undefined,
       );
       setSnowSweepHandler((from, to) => controllerRef.current?.sweep(from, to));
     });

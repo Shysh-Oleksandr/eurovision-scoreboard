@@ -303,6 +303,8 @@ const lastBoardCrumb = (doc) =>
   [...crumbs(doc)]
     .reverse()
     .find(([, label]) => /^(board|douze):/.test(label))?.[1]
+    // Merged repeats (`… ×12 in 48s`) count as the same crumb.
+    .replace(/ ×\d+ in \d+s$/, '')
     .split(' ')[0] ?? 'none';
 
 console.log('\n# Crumbs to watch (sessions)');

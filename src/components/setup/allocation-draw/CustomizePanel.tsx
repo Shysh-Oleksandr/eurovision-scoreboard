@@ -156,8 +156,8 @@ const CustomizePanel: React.FC<CustomizePanelProps> = ({
                     // Pots have no identity of their own; their index is their name.
                     // eslint-disable-next-line react/no-array-index-key
                     key={i}
-                    className={`dp-dw-lane ${
-                      dropPot === i ? 'is-hl' : ''
+                    className={`dp-dw-cust-pot ${
+                      dropPot === i ? 'is-over' : ''
                     } rounded-[10px] px-2 py-[7px]`}
                     onDragOver={(e) => {
                       if (!dragCode) return;
@@ -523,15 +523,17 @@ const CustomizePanel: React.FC<CustomizePanelProps> = ({
                     className={`mt-2.5 ${set.disabled ? 'opacity-50' : ''}`}
                   >
                     {group.sets.length > 1 && (
-                      <h5 className="m-0 mb-[5px] flex items-center gap-2 text-[11px] font-extrabold tracking-[.07em] uppercase text-white/70">
+                      <h5 className="m-0 mb-[5px] flex items-center gap-2 text-[13px] font-bold text-white/80">
                         {set.label}
                         {changed && (
-                          <span className="dp-dw-changed">{t('changed')}</span>
+                          <span className="dp-accent-ink text-[12.5px] font-bold">
+                            {t('changed')}
+                          </span>
                         )}
                       </h5>
                     )}
                     {group.sets.length === 1 && changed && (
-                      <span className="dp-dw-changed mb-1.5 inline-flex">
+                      <span className="dp-accent-ink block mb-1.5 text-[12.5px] font-bold">
                         {t('changed')}
                       </span>
                     )}
@@ -568,7 +570,7 @@ const CustomizePanel: React.FC<CustomizePanelProps> = ({
                               )}
                             </span>
                             {OFFICIAL_RULES[set.key] === opt.value && (
-                              <span className="flex-none text-[10.5px] font-extrabold px-[7px] py-0.5 rounded-md border border-hair-2 text-white/70">
+                              <span className="flex-none text-[12px] font-semibold text-white/75">
                                 {t('official')}
                               </span>
                             )}
@@ -582,10 +584,7 @@ const CustomizePanel: React.FC<CustomizePanelProps> = ({
               })}
             </section>
           ))}
-          <p className="flex gap-2 items-start mt-3.5 mb-0 text-[12.5px] font-semibold text-white/70 text-pretty">
-            <span className="dp-accent-ink mt-px flex-none">
-              <Check className="size-3.5" />
-            </span>
+          <p className="mt-3.5 mb-0 text-[12.5px] font-semibold text-white/75 text-pretty">
             {t('cuNote')}
           </p>
         </div>
@@ -593,7 +592,7 @@ const CustomizePanel: React.FC<CustomizePanelProps> = ({
           <Button
             variant="cta"
             size="lg"
-            className="!normal-case !tracking-normal px-[22px]"
+            className="!uppercase px-[22px]"
             onClick={onClose}
           >
             {t('done')}

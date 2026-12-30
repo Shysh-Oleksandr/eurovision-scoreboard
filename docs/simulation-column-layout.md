@@ -340,17 +340,26 @@ Each phase is a layout effect that sets state, so passes that keep restarting
 each other never let the frame end, and React stops at 50 nested updates
 (error #185, the error page). One such crash came from an iPhone with a
 393 × 267 window on 2026-11-15, cause unknown. `fitLoopGuard.ts` caps the
-passes at 16 per animation frame (a normal fit needs at most six): past that,
+passes at 16 per animation frame for one line-up (a normal fit needs at most
+six): past that,
 the fit settles (`settleAfterStop`) on the last finished layout if it was for
 the same stage and rows, else on the step it was trying at the natural row
 size, and runs again 400 ms later, up to twice for the same line-up and space
-(the key's last part counts the retries). Since seasons shipped (2026-12-25)
-it fires at nearly every stage switch of a multi-heat national final, and the
-old fallback gave the new stage the previous one's row sizes: a Second Chance
+(the key's last part counts the retries). Until 2026-12-30 the count was for
+all line-ups together, so a Quick result in Pick qualifiers mode, which runs
+every stage left on the board within one frame, set it off without any loop.
+All line-ups together now stop at 40, still under React's 50, and that isn't
+reported. The old fallback gave the new stage the previous one's row sizes: a Second Chance
 of ten drawn with a heat of six's row height (ticket 13). The page posts
 `Board fit loop stopped (phone)` to `/errors` once, with the key, the fit
 state, the board's top, the visual viewport and the last 20 passes
-(`passes`: phase, step and key, newest last), which show what cycles.
+(`passes`: ms before the stop, phase, step and key, newest last), the space
+kept under the board and whether the page was visible, which show what cycles.
+
+The sheet's peek must keep its height through a vote, since it is the board's
+space: `VotingHint` keeps its line while the list of lower points or the
+results so far are up (`keepsLine`). It used to leave, and the board was
+fitted again at every list's start and end.
 
 Overflow is measured from the name's text range, not `scrollWidth` (which
 rounds, and a 0.3px overflow already draws an ellipsis): `measureName` in

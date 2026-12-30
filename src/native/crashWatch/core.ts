@@ -224,22 +224,60 @@ export const FLIP_CRASH_WINDOW_MS = 30 * 60 * 1000;
 export type FlipBoardCrash = { startedAt: number; at: number };
 
 /**
- * Whether the previous page died showing a flip board, with the same iOS
- * evidence as `stageEntryCrash`. Records from before 2026-12-24 have no
+ * Whether the previous session's record stops with a flip board on screen.
+ * That alone doesn't say it crashed: see `diedOnFlipBoard` (iOS) and
+ * `isSecondFlipBoardCrash` (Android). Records from before 2026-12-24 have no
  * `boardMode` and never count.
+ */
+export function endedOnFlipBoard(
+  previous: SessionRecord | null,
+  bundle: string,
+): previous is SessionRecord {
+  return (
+    !!previous &&
+    previous.state === 'visible' &&
+    previous.bundle === bundle &&
+    !!previous.ctx?.stage &&
+    previous.ctx.load?.settings?.boardMode === 'flip'
+  );
+}
+
+/**
+ * Whether the previous page died showing a flip board, with the same iOS
+ * evidence as `stageEntryCrash`.
  */
 export function diedOnFlipBoard(
   previous: SessionRecord | null,
   sameWebView: boolean,
   bundle: string,
 ): boolean {
+  return sameWebView && endedOnFlipBoard(previous, bundle);
+}
+
+/** A session as the list of crashes keeps it. */
+export const flipBoardCrash = (previous: SessionRecord): FlipBoardCrash => ({
+  startedAt: previous.startedAt,
+  at: previous.updatedAt,
+});
+
+/**
+ * Android's version of the second-crash check. A process death takes the
+ * WebView's sessionStorage with it, and the native side's answer (was the app
+ * on screen?) comes too late to hold the board back, so the crash just before
+ * this launch goes by the record alone. The one before it must have been
+ * confirmed natively (`crashWatch/index.ts` saves it then), so swiping the
+ * app away right after leaving it, which can look like a crash (the record
+ * reaches the disk late), never makes a launch lite by itself. Added
+ * 2026-12-30: a Fire tablet died four times on the same board (ticket 10).
+ */
+export function isSecondFlipBoardCrash(
+  confirmed: FlipBoardCrash[],
+  previous: SessionRecord | null,
+  bundle: string,
+): boolean {
   return (
-    !!previous &&
-    previous.state === 'visible' &&
-    sameWebView &&
-    previous.bundle === bundle &&
-    !!previous.ctx?.stage &&
-    previous.ctx.load?.settings?.boardMode === 'flip'
+    endedOnFlipBoard(previous, bundle) &&
+    nextFlipBoardCrashes(confirmed, flipBoardCrash(previous)).length >= 2
   );
 }
 
@@ -558,6 +596,13 @@ export function parseLastExit(result: unknown): LastExit {
 // ---------------------------------------------------------------- session
 
 /**
+ * `douze:start year2023 flip ×12 in 48s`: a crumb that came 12 times in a
+ * row, the first 48 s before the last. `in 0s` is a burst.
+ */
+export const mergedLabel = (label: string, count: number, seconds: number) =>
+  `${label} ×${count} in ${seconds}s`;
+
+/**
  * This launch's record. Every change is written at once: a crash gives no
  * warning, so the record on disk must always be the latest.
  */
@@ -573,6 +618,8 @@ export function createSessionTracker({
   now?: () => number;
 }) {
   let record: SessionRecord | null = null;
+  /** The newest crumb's label, how often it came in a row, and since when. */
+  let run = { label: '', count: 0, since: 0 };
 
   const save = () => {
     if (!record) return;
@@ -580,12 +627,29 @@ export function createSessionTracker({
     writeJson(storage, SESSION_KEY, record);
   };
 
-  const addCrumb = (label: string) => {
+  /**
+   * The same crumb again joins the one before it (`mergedLabel`), at its
+   * newest time: a fast show's 12s used to fill all 30 places and push out
+   * how the session got there.
+   */
+  const addCrumb = (rawLabel: string) => {
     if (!record) return;
-    record.crumbs.push([
-      Math.round((now() - record.startedAt) / 1000),
-      label.slice(0, MAX_LABEL),
-    ]);
+
+    const label = rawLabel.slice(0, MAX_LABEL);
+    const at = Math.round((now() - record.startedAt) / 1000);
+
+    if (run.count > 0 && run.label === label) {
+      run.count += 1;
+      record.crumbs[record.crumbs.length - 1] = [
+        at,
+        mergedLabel(label, run.count, at - run.since),
+      ];
+
+      return;
+    }
+
+    run = { label, count: 1, since: at };
+    record.crumbs.push([at, label]);
     if (record.crumbs.length > MAX_CRUMBS) {
       record.crumbs.splice(0, record.crumbs.length - MAX_CRUMBS);
     }
@@ -620,6 +684,7 @@ export function createSessionTracker({
       const previous = readSessionRecord(storage);
       const at = now();
 
+      run = { label: '', count: 0, since: 0 };
       record = {
         v: 1,
         startedAt: at,

@@ -9,6 +9,8 @@ import {
   deviceKey,
   diedDuringExport,
   diedOnFlipBoard,
+  endedOnFlipBoard,
+  isSecondFlipBoardCrash,
   FLIP_CRASHES_KEY,
   nextFlipBoardCrashes,
   readFlipBoardCrashes,
@@ -386,6 +388,35 @@ describe('createSessionTracker', () => {
     expect(saved.peakDomNodes).toBe(1039);
   });
 
+  it('merges a crumb that repeats, so a fast show keeps its history', () => {
+    const { storage } = memoryStorage();
+    let now = 1_000_000;
+    const tracker = createSessionTracker({
+      storage,
+      readContext: () => context(),
+      bundle: 'built-in',
+      now: () => now,
+    });
+
+    tracker.start('visible');
+    tracker.note('board:entered');
+
+    for (let index = 0; index < 40; index += 1) {
+      tracker.note('douze:start year2023 flip');
+      now += 1000;
+    }
+    tracker.note('board:entered');
+    tracker.note('douze:start year2023 flip');
+
+    expect(readSessionRecord(storage)!.crumbs).toEqual([
+      [0, 'start:visible'],
+      [0, 'board:entered'],
+      [39, 'douze:start year2023 flip ×40 in 39s'],
+      [40, 'board:entered'],
+      [40, 'douze:start year2023 flip'],
+    ]);
+  });
+
   it('keeps the highest heap reading', () => {
     const { storage, data } = memoryStorage();
     const load = (heapMB: number | null) => ({
@@ -744,6 +775,47 @@ describe('crashes on a flip board', () => {
     expect(
       diedOnFlipBoard({ ...crashed, state: 'hidden' }, true, 'built-in'),
     ).toBe(false);
+  });
+
+  it("takes Android's record only after a confirmed crash", () => {
+    const minute = 60_000;
+    // The 2026-12-28 Fire tablet: 33 s, on the board it was relaunched into.
+    const second = {
+      ...crashed,
+      startedAt: 5 * minute,
+      updatedAt: 5 * minute + 33_000,
+    };
+    const first = { startedAt: 0, at: 4 * minute };
+
+    // No sessionStorage evidence there, just the record.
+    expect(endedOnFlipBoard(second, 'built-in')).toBe(true);
+    expect(isSecondFlipBoardCrash([], second, 'built-in')).toBe(false);
+    expect(isSecondFlipBoardCrash([first], second, 'built-in')).toBe(true);
+    // The same session, confirmed before a reload: still one crash.
+    expect(
+      isSecondFlipBoardCrash(
+        [{ startedAt: second.startedAt, at: second.updatedAt }],
+        second,
+        'built-in',
+      ),
+    ).toBe(false);
+    // Long ago, a clean end, or another bundle.
+    expect(
+      isSecondFlipBoardCrash(
+        [first],
+        { ...second, updatedAt: 40 * minute },
+        'built-in',
+      ),
+    ).toBe(false);
+    expect(
+      isSecondFlipBoardCrash(
+        [first],
+        { ...second, state: 'hidden' },
+        'built-in',
+      ),
+    ).toBe(false);
+    expect(isSecondFlipBoardCrash([first], second, '20261230.1')).toBe(false);
+    expect(isSecondFlipBoardCrash([first], null, 'built-in')).toBe(false);
   });
 
   it('keeps the crashes of the last 30 minutes, each once', () => {

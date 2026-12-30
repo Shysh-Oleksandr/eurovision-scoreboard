@@ -1,5 +1,5 @@
 'use client';
-import { ChevronRight, Dices, TriangleAlert } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
@@ -83,9 +83,6 @@ const DrawModeDialogs: React.FC = () => {
   const content =
     dialog === 'enter' ? (
       <>
-        <span className="dp-dice-badge w-[46px] h-[46px] rounded-[13px] grid place-items-center mb-3.5">
-          <Dices className="size-6" />
-        </span>
         <h3 className="m-0 text-[19px] font-extrabold tracking-[-.02em] leading-[1.25] text-pretty">
           {t('enterTitle', { count: semiFinalists })}
         </h3>
@@ -120,9 +117,6 @@ const DrawModeDialogs: React.FC = () => {
       </>
     ) : (
       <>
-        <span className="dp-warn-badge w-[46px] h-[46px] rounded-[13px] grid place-items-center mb-3.5">
-          <TriangleAlert className="size-6" />
-        </span>
         <h3 className="m-0 text-[19px] font-extrabold tracking-[-.02em] leading-[1.25] text-pretty">
           {t('leaveTitle', { count: waiting })}
         </h3>

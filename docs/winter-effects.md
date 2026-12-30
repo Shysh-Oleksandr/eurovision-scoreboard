@@ -110,6 +110,12 @@ they chose. Counts follow the screen area, with at least 6 near flakes on a
 phone. Hard flakes are batched into one fill per alpha step; near flakes are
 one soft sprite. Canvas resolution is capped at 2× DPR.
 
+**30 fps in the Android app** (`ANDROID_APP_FPS`, `startSnowfall`'s `maxFps`):
+Android's WebView puts the whole screen together again for every frame, however
+small the change. On a Realme 10 the snow took 28% fewer CPU cycles at 30 fps
+than at 60. The loop sleeps on a timer between frames: asking for a frame and
+skipping it still wakes the WebView. The flakes fall as fast as ever.
+
 **A new leader pushes through the snow.** When a country that just received
 points takes first place (`getClimbHapticCue(...).lead`, only while the
 current stage is voted on, `isBoardMoveHapticAllowed`), `useBoardAnimations`

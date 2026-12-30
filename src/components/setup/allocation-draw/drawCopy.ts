@@ -165,68 +165,53 @@ export const liveText = (
 export const introLines = (
   ctx: DrawCopyContext,
   input: DrawInput,
-): Array<{ icon: 'pots' | 'order' | 'vote' | 'pin'; text: string }> => {
+): string[] => {
   const { rules } = input;
   const { t } = ctx;
-  const lines: Array<{
-    icon: 'pots' | 'order' | 'vote' | 'pin';
-    text: string;
-  }> = [];
+  const lines: string[] = [];
 
-  lines.push({
-    icon: 'pots',
-    text:
-      rules.pots === 'none'
-        ? t('introNoPots')
-        : rules.split === 'even'
-        ? t('introEven')
-        : t('introRandomPots'),
-  });
-  lines.push({
-    icon: 'order',
-    text:
-      rules.order === 'halves'
-        ? t('introHalves')
-        : rules.order === 'positions'
-        ? t('introPositions')
-        : t('introNoOrder'),
-  });
+  lines.push(
+    rules.pots === 'none'
+      ? t('introNoPots')
+      : rules.split === 'even'
+      ? t('introEven')
+      : t('introRandomPots'),
+  );
+  lines.push(
+    rules.order === 'halves'
+      ? t('introHalves')
+      : rules.order === 'positions'
+      ? t('introPositions')
+      : t('introNoOrder'),
+  );
 
   const m = input.preq.length;
 
   if (m > 0) {
-    lines.push({
-      icon: 'vote',
-      text:
-        rules.preq === 'drawn'
-          ? t('introPreqDrawn', { count: m })
-          : rules.preq === 'all'
-          ? t('introPreqAll', { count: m })
-          : t('introPreqNone'),
-    });
+    lines.push(
+      rules.preq === 'drawn'
+        ? t('introPreqDrawn', { count: m })
+        : rules.preq === 'all'
+        ? t('introPreqAll', { count: m })
+        : t('introPreqNone'),
+    );
   }
 
   const fixed = input.entrants.filter((e) => e.fixed);
 
   if (fixed.length === 1) {
-    lines.push({
-      icon: 'pin',
-      text: t(
-        rules.order === 'none' ? 'introFixedOneNoOrder' : 'introFixedOne',
-        {
-          name: ctx.nameOf(fixed[0].code),
-          stage: ctx.stageName(fixed[0].fixed!),
-        },
-      ),
-    });
+    lines.push(
+      t(rules.order === 'none' ? 'introFixedOneNoOrder' : 'introFixedOne', {
+        name: ctx.nameOf(fixed[0].code),
+        stage: ctx.stageName(fixed[0].fixed!),
+      }),
+    );
   } else if (fixed.length > 1) {
-    lines.push({
-      icon: 'pin',
-      text: t(
-        rules.order === 'none' ? 'introFixedManyNoOrder' : 'introFixedMany',
-        { count: fixed.length },
-      ),
-    });
+    lines.push(
+      t(rules.order === 'none' ? 'introFixedManyNoOrder' : 'introFixedMany', {
+        count: fixed.length,
+      }),
+    );
   }
 
   return lines;

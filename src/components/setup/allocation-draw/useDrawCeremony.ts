@@ -151,6 +151,52 @@ const TRANSPARENT_PIXEL =
 
 export const SLOT_GHOST_SRC = TRANSPARENT_PIXEL;
 
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Where an `object-contain` picture really is inside its box: boxes of
+ * different shapes hold the same flag with different margins, so a flight
+ * between them has to go from picture to picture, not from box to box.
+ */
+export const containedRect = (box: Rect, ratio: number): Rect => {
+  const w = Math.min(box.w, box.h * ratio);
+  const h = w / ratio;
+
+  return { x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h };
+};
+
+/** The transform (origin at the top left) that puts `box`'s picture on `to`'s. */
+export const flightBetween = (box: Rect, to: Rect, ratio: number) => {
+  const a = containedRect(box, ratio);
+  const b = containedRect(to, ratio);
+  const scale = b.w / a.w;
+
+  return {
+    x: b.x - box.x - (a.x - box.x) * scale,
+    y: b.y - box.y - (a.y - box.y) * scale,
+    scale,
+  };
+};
+
+/** Puts back what a reveal cut short leaves on nodes React doesn't re-render. */
+const clearReveal = (root: HTMLElement | null) => {
+  if (!root) return;
+
+  root.querySelectorAll('.is-hl').forEach((el) => el.classList.remove('is-hl'));
+  root
+    .querySelectorAll<HTMLElement>('[data-vl-pending]')
+    .forEach((el) => (el.style.display = 'none'));
+
+  const rows = root.querySelectorAll('[data-slot-row]');
+
+  if (rows.length) gsap.set(rows, { clearProps: 'clipPath' });
+};
+
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -272,6 +318,7 @@ export const useDrawCeremony = ({
       .fly()
       ?.querySelectorAll('[data-flyer]')
       .forEach((f) => f.remove());
+    clearReveal(dom.root());
   }, [dom]);
 
   /** Solve for a code (a new random one, or the current one when rules change). */
@@ -328,13 +375,13 @@ export const useDrawCeremony = ({
       const inp = inputRef.current;
       const plan = stateRef.current.plan!;
       const groupEl = q('[data-spot="group"]');
-      const groupPill = q('[data-spot="group-pill"]');
+      const stageEl = q('[data-spot="stage"]');
+      const groupName = q('[data-spot="group-name"]');
       const groupTextEl = q('[data-spot="group-text"]');
       const flagEl = q<HTMLImageElement>('[data-spot="flag"]');
       const nameEl = q('[data-spot="name"]');
       const capEl = q('[data-spot="cap"]');
       const semiChip = q('[data-spot="cap-semi"]');
-      const semiChipText = q('[data-spot="cap-semi-text"]');
       const halfChip = q('[data-spot="cap-half"]');
       const reduced = prefersReducedMotion();
 
@@ -355,8 +402,8 @@ export const useDrawCeremony = ({
           duration: 0.15,
         });
         tl.call(() => {
-          if (groupPill)
-            groupPill.textContent = groupLabel(ctx, step, inp.rules);
+          if (groupName)
+            groupName.textContent = groupLabel(ctx, step, inp.rules);
           if (groupTextEl) groupTextEl.textContent = groupText(ctx, step, inp);
         });
         if (groupEl) {
@@ -367,22 +414,23 @@ export const useDrawCeremony = ({
           );
         }
 
+        // Phones scroll the pots sideways: bring this one into view, so its
+        // flags take off from the screen.
+        const pots = q('[data-pots]');
         const pg = q(`[data-pg="${step.key}"]`);
 
-        if (pg && !reduced) {
-          tl.fromTo(
-            pg,
-            { scale: 1 },
-            {
-              scale: 1.03,
-              duration: 0.18,
-              yoyo: true,
-              repeat: 1,
-              ease: 'power1.inOut',
-            },
-            0.15,
-          );
+        if (pots && pg && pots.scrollWidth > pots.clientWidth) {
+          const left =
+            pg.getBoundingClientRect().left -
+            pots.getBoundingClientRect().left +
+            pots.scrollLeft;
+
+          pots.scrollTo({
+            left: left - (pots.clientWidth - pg.offsetWidth) / 2,
+            behavior: reduced ? 'auto' : 'smooth',
+          });
         }
+
         tl.to({}, { duration: 0.45 });
         feel(tl, 0.15, () => ({ id: 'drawPot' }));
 
@@ -402,6 +450,8 @@ export const useDrawCeremony = ({
       let lane: HTMLElement | null = null;
       let target: HTMLElement | null = null;
       let targetFlag: HTMLElement | null = null;
+      const targetRow = () =>
+        target?.querySelector<HTMLElement>('[data-slot-row]') ?? null;
 
       if (step.t === 'preq') {
         lane = q(`[data-vl="${step.stageId}"]`);
@@ -446,10 +496,7 @@ export const useDrawCeremony = ({
         const label = target.querySelector<HTMLElement>('[data-slot-name]');
         const pin = target.querySelector<HTMLElement>('[data-slot-pin]');
 
-        if (img) {
-          img.src = src;
-          img.classList.remove('dp-dw-ghost');
-        }
+        if (img) img.src = src;
         if (label) label.textContent = name;
         if (pin) pin.style.display = step.fixed ? '' : 'none';
       };
@@ -457,10 +504,9 @@ export const useDrawCeremony = ({
         if (flagEl) {
           flagEl.src = src;
           flagEl.style.opacity = '1';
-          flagEl.classList.remove('is-settled');
         }
         if (nameEl) nameEl.textContent = name;
-        if (semiChipText) semiChipText.textContent = capSemi;
+        if (semiChip) semiChip.textContent = capSemi;
         if (halfChip) {
           halfChip.textContent = capHalf;
           halfChip.style.display = capHalf ? '' : 'none';
@@ -474,6 +520,14 @@ export const useDrawCeremony = ({
           on && step.t === 'entrant' && !!capHalf,
         );
       };
+
+      // The last country fades out as a copy: its own nodes already show the
+      // next one, which the measuring below needs.
+      const leaving =
+        !reduced && stageEl && flagEl && Number(flagEl.style.opacity) > 0
+          ? (stageEl.cloneNode(true) as HTMLElement)
+          : null;
+      const leavingRect = leaving ? stageEl!.getBoundingClientRect() : null;
 
       setSpot();
 
@@ -494,10 +548,7 @@ export const useDrawCeremony = ({
           tl.fromTo(target, { opacity: 0 }, { opacity: 1, duration: 0.2 });
         }
         tl.to({}, { duration: 0.5 });
-        tl.call(() => {
-          highlight(false);
-          flagEl?.classList.add('is-settled');
-        });
+        tl.call(() => highlight(false));
         feel(tl, 0, () => ({ id: 'drawChip' }));
 
         return tl;
@@ -507,7 +558,8 @@ export const useDrawCeremony = ({
       const fly = dom.fly();
       const relRect = (el: HTMLElement) => {
         const r = el.getBoundingClientRect();
-        const R = root!.getBoundingClientRect();
+        // The layer the flyers are in, not the window: that has a border.
+        const R = fly!.getBoundingClientRect();
 
         return {
           x: r.left - R.left,
@@ -516,33 +568,6 @@ export const useDrawCeremony = ({
           h: r.height,
         };
       };
-      const makeFlyer = (rect: {
-        x: number;
-        y: number;
-        w: number;
-        h: number;
-      }) => {
-        const img = document.createElement('img');
-
-        img.src = src;
-        img.alt = '';
-        img.setAttribute('data-flyer', '');
-        img.className =
-          'absolute object-contain pointer-events-none will-change-transform';
-        Object.assign(img.style, {
-          left: `${rect.x}px`,
-          top: `${rect.y}px`,
-          width: `${rect.w}px`,
-          height: `${rect.h}px`,
-        });
-        fly?.appendChild(img);
-
-        return img;
-      };
-      const flyTo = (
-        from: { x: number; y: number; w: number },
-        to: { x: number; y: number; w: number },
-      ) => ({ x: to.x - from.x, y: to.y - from.y, scale: to.w / from.w });
 
       if (!root || !fly || !flagEl) {
         tl.call(() => {
@@ -554,27 +579,69 @@ export const useDrawCeremony = ({
         return tl;
       }
 
+      if (leaving && leavingRect) {
+        const R = fly.getBoundingClientRect();
+
+        leaving.setAttribute('data-flyer', '');
+        [leaving, ...leaving.querySelectorAll('[data-spot]')].forEach((el) =>
+          el.removeAttribute('data-spot'),
+        );
+        Object.assign(leaving.style, {
+          position: 'absolute',
+          left: `${leavingRect.left - R.left}px`,
+          top: `${leavingRect.top - R.top}px`,
+          width: `${leavingRect.width}px`,
+        });
+        fly.appendChild(leaving);
+        tl.to(leaving, { opacity: 0, duration: 0.18 }, 0);
+        tl.call(() => leaving.remove(), undefined, 0.18);
+      }
+
+      // One picture all the way, always drawn at the spotlight's size and
+      // scaled *down* where it's small: a flag scaled up from the pot is a
+      // blurred one, and swapping pictures mid-way shows as a jump.
+      gsap.set(flagEl, { x: 0, y: 0, scale: 1, transformOrigin: '0 0' });
+
       const spotRect = relRect(flagEl);
+      const pictureOf = sourceFlag as HTMLImageElement | null;
+      const ratio =
+        pictureOf?.naturalWidth && pictureOf.naturalHeight
+          ? pictureOf.naturalWidth / pictureOf.naturalHeight
+          : spotRect.w / spotRect.h;
       const fromRect = sourceFlag ? relRect(sourceFlag) : spotRect;
       const toRect = targetFlag ? relRect(targetFlag) : spotRect;
-      const flyer1 = makeFlyer(fromRect);
-      const flyer2 = makeFlyer(spotRect);
-      const flyAt = step.t === 'preq' ? 1.78 : 2.08;
+      const flyer = document.createElement('img');
 
-      gsap.set([flyer1, flyer2], { opacity: 0, transformOrigin: '0 0' });
-      gsap.set([flagEl, nameEl].filter(Boolean), { opacity: 0 });
+      flyer.src = src;
+      flyer.alt = '';
+      flyer.decoding = 'sync';
+      flyer.setAttribute('data-flyer', '');
+      flyer.className =
+        'absolute object-contain pointer-events-none will-change-transform';
+      Object.assign(flyer.style, {
+        left: `${spotRect.x}px`,
+        top: `${spotRect.y}px`,
+        width: `${spotRect.w}px`,
+        height: `${spotRect.h}px`,
+      });
+      fly.appendChild(flyer);
+
+      const flyAt = step.t === 'preq' ? 1.78 : 2.08;
+      const landAt = flyAt + 0.6;
+
+      gsap.set(flyer, { opacity: 0, transformOrigin: '0 0' });
+      if (nameEl) gsap.set(nameEl, { opacity: 0 });
       if (capEl) gsap.set(capEl, { opacity: 1 });
       gsap.set([semiChip, halfChip].filter(Boolean), { opacity: 0 });
 
-      tl.call(() => sourceEl?.classList.add('is-taken'), undefined, 0.05);
-      tl.set(flyer1, { opacity: 1 }, 0);
-      tl.to(
-        flyer1,
-        { ...flyTo(fromRect, spotRect), duration: 0.55, ease: 'power3.out' },
+      // The flag leaves its pot: the pot's own copy goes the moment it does.
+      tl.call(() => sourceEl?.classList.add('is-taken'), undefined, 0);
+      tl.fromTo(
+        flagEl,
+        flightBetween(spotRect, fromRect, ratio),
+        { x: 0, y: 0, scale: 1, duration: 0.55, ease: 'power3.out' },
         0,
       );
-      tl.set(flagEl, { opacity: 1 }, 0.55);
-      tl.set(flyer1, { opacity: 0 }, 0.55);
       if (nameEl) {
         tl.fromTo(
           nameEl,
@@ -586,18 +653,18 @@ export const useDrawCeremony = ({
             ease: 'power2.out',
             immediateRender: false,
           },
-          0.43,
+          0.32,
         );
       }
       if (semiChip) {
         tl.fromTo(
           semiChip,
-          { opacity: 0, x: -12 },
+          { opacity: 0, x: -10 },
           {
             opacity: 1,
             x: 0,
             duration: 0.3,
-            ease: 'back.out(1.7)',
+            ease: 'power3.out',
             immediateRender: false,
           },
           0.88,
@@ -633,36 +700,39 @@ export const useDrawCeremony = ({
           1.33,
         );
       }
-      tl.set(flyer2, { opacity: 1 }, flyAt);
-      tl.to(flagEl, { opacity: 0.28, duration: 0.2 }, flyAt);
+      tl.set(flyer, { opacity: 1 }, flyAt);
       tl.to(
-        flyer2,
-        { ...flyTo(spotRect, toRect), duration: 0.6, ease: 'power2.inOut' },
+        flyer,
+        {
+          ...flightBetween(spotRect, toRect, ratio),
+          duration: 0.6,
+          ease: 'power2.inOut',
+        },
         flyAt,
       );
-      tl.call(
-        () => {
-          fill();
-          flyer1.remove();
-          flyer2.remove();
-        },
-        undefined,
-        flyAt + 0.6,
-      );
-      if (target) {
+      // The slot's own flag is under it, on the same pixels.
+      tl.call(fill, undefined, landAt);
+      tl.to(flyer, { opacity: 0, duration: 0.12 }, landAt + 0.02);
+      tl.call(() => flyer.remove(), undefined, landAt + 0.14);
+
+      const row = targetRow();
+
+      if (row) {
+        // The board row opens from the flag to the right.
         tl.fromTo(
-          target,
-          { scale: 1.12 },
+          row,
+          { clipPath: 'inset(0% 100% 0% 0%)' },
           {
-            scale: 1,
-            duration: 0.22,
-            ease: 'back.out(2)',
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 0.34,
+            ease: 'power3.out',
             immediateRender: false,
           },
-          flyAt + 0.6,
+          landAt,
         );
+        tl.set(row, { clearProps: 'clipPath' });
       }
-      tl.call(() => highlight(false), undefined, flyAt + 0.82);
+      tl.call(() => highlight(false), undefined, landAt + 0.22);
 
       // Out of the pot into the spotlight (0.55 s), the semi-final chip, the
       // half chip, then the flight to the slot (0.6 s) and its landing.

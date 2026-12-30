@@ -13,7 +13,9 @@ import FinalReveal from '../FinalReveal';
 
 import {
   createFramePassBudget,
+  describePasses,
   FIT_RETRY_MS,
+  FitPass,
   MAX_FIT_RETRIES,
   passLabel,
   reportFitLoop,
@@ -301,7 +303,7 @@ const usePhoneColumnFit = (
   // that layout instead of crashing the app.
   const lastDone = useRef<typeof fit | null>(null);
   const [passBudget] = useState(() => createFramePassBudget());
-  const passes = useRef<string[]>([]);
+  const passes = useRef<FitPass[]>([]);
 
   // A stop's retry, a moment later, once the switch that looped is over.
   useEffect(() => {
@@ -321,18 +323,27 @@ const usePhoneColumnFit = (
     if (fit.phase === 'done') lastDone.current = fit;
     if (!enabled || !el || fit.phase === 'done' || fit.key !== key) return;
 
-    passes.current = [...passes.current.slice(-19), passLabel(fit, key)];
+    passes.current = [
+      ...passes.current.slice(-19),
+      { at: performance.now(), label: passLabel(fit, key) },
+    ];
 
-    if (!passBudget.spend()) {
-      reportFitLoop({
-        key,
-        fit,
-        lastDone: lastDone.current,
-        boardTop: Math.round(el.getBoundingClientRect().top),
-        // The passes before the stop, newest last (ticket 13).
-        passes: passes.current,
-        retry,
-      });
+    const verdict = passBudget.spend(lineupKey);
+
+    if (verdict !== 'run') {
+      // Many stages in one frame (a Quick result) is no loop to report.
+      if (verdict === 'loop') {
+        reportFitLoop({
+          key,
+          fit,
+          lastDone: lastDone.current,
+          boardTop: Math.round(el.getBoundingClientRect().top),
+          bottomReserve: Math.round(bottomReserve),
+          // The passes before the stop, newest last (ticket 13).
+          passes: describePasses(passes.current, performance.now()),
+          retry,
+        });
+      }
       if (retries.current.base !== baseKey) {
         retries.current = { base: baseKey, left: MAX_FIT_RETRIES };
       }
@@ -404,6 +415,7 @@ const usePhoneColumnFit = (
     key,
     baseKey,
     lineupKey,
+    bottomReserve,
     retry,
     lastStep,
     order,

@@ -130,6 +130,29 @@ Key consumers:
 
 ---
 
+#### 4.3. A layer per row in the Android app
+
+`Board` sets `data-row-layers` in the Android app, and `styles.css` gives each
+row `will-change: transform`. `react-flip-toolkit` writes 2D transforms from JS,
+so without a layer every frame of a move redraws the board's tiles, and the GPU
+is what a mid-range phone runs out of (not JS). On a Realme 10 with 25 rows of
+the 2026 theme, one voter's ten points went from 31 to 55 fps, and frames over
+33 ms from 49% to 5%, with less graphics memory (131 MB against 230 MB: no
+layers made and dropped at each move).
+
+- **Stacking.** A layer is a stacking context, so a 12's effects would go under
+  the rows below. `CountryItem` marks its row with `data-douze-playing`, which
+  lifts it to the overlay's level (45), but only while the row has no
+  `transform` of its own: a moving row was always a stacking context and passes
+  under the rows after it. A spec's `raise` (2021) is inline and still wins.
+- **Not on iOS**: iPhones die at a stage's start for a reason not found yet
+  (`.scratch/production-errors`, ticket 11), so its board stays as it is.
+- Tried on the phone without a gain: flags as bitmaps instead of SVGs (once the
+  rows have layers), layers for the list of lower points' rows, a 2× canvas for
+  the vote intro.
+- An endless animation, however small, keeps the whole screen redrawing in
+  Android's WebView. Let it end, or stop it when it's not needed.
+
 ### 5. Douze Points animations
 
 Three variants, controlled by `ThemeSpecifics.douzePointsAnimationMode`:

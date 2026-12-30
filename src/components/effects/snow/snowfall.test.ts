@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { backBands, flakeCount, nearBands, sweepPushes } from './snowfall';
+import {
+  backBands,
+  flakeCount,
+  nearBands,
+  startSnowfall,
+  sweepPushes,
+} from './snowfall';
 
 const DESKTOP = 1440 * 900;
 const PHONE = 390 * 844;
@@ -87,5 +93,58 @@ describe('sweepPushes', () => {
     expect(pushOf(900, 300)).toBeNull();
     expect(pushOf(250, 800)).toBeNull();
     expect(sweepPushes(from, from)).toBeNull();
+  });
+});
+
+describe('startSnowfall', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: [
+        'setTimeout',
+        'clearTimeout',
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+        'performance',
+      ],
+    });
+    // jsdom has no canvas; the loop runs without one.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  const framesInASecond = (maxFps?: number) => {
+    const frames = vi.spyOn(window, 'requestAnimationFrame');
+    const snow = startSnowfall(
+      document.createElement('canvas'),
+      document.createElement('canvas'),
+      5,
+      maxFps,
+    );
+
+    vi.advanceTimersByTime(1000);
+    snow.destroy();
+
+    const count = frames.mock.calls.length;
+
+    vi.advanceTimersByTime(1000);
+    // Nothing is left running, a sleeping frame included.
+    expect(frames.mock.calls.length).toBe(count);
+
+    return count;
+  };
+
+  it('draws on every frame by default', () => {
+    expect(framesInASecond()).toBeGreaterThan(55);
+  });
+
+  it('asks for no more frames than its cap (the Android app)', () => {
+    const count = framesInASecond(30);
+
+    expect(count).toBeGreaterThan(20);
+    expect(count).toBeLessThanOrEqual(31);
   });
 });

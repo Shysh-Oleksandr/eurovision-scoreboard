@@ -34,9 +34,16 @@ import useThemeSpecifics from '@/theme/useThemeSpecifics';
 export const VotingHint = ({
   voter,
   className = '',
+  keepsLine = false,
 }: {
   voter: VoterInfo;
   className?: string;
+  /**
+   * Phones: a screen in the board's place hides the words but keeps their
+   * line. The sheet's height is the board's space, so a sheet that shrank
+   * with every list had the board fitted again twice per vote.
+   */
+  keepsLine?: boolean;
 }) => {
   const t = useTranslations('simulation');
   const hideVotingHints = useGeneralStore(
@@ -47,11 +54,12 @@ export const VotingHint = ({
   const isListOpen = useLowerPointsListStore((state) => state.list !== null);
   const isResultsOpen = useResultsStore((state) => state.open !== null);
 
+  const isAway = isListOpen || isResultsOpen;
+
   if (
     hideVotingHints ||
     boardTapped ||
-    isListOpen ||
-    isResultsOpen ||
+    (isAway && !keepsLine) ||
     voter.phase === 'televote'
   ) {
     return null;
@@ -59,7 +67,10 @@ export const VotingHint = ({
 
   return (
     <p
-      className={`text-[15px] font-semibold leading-snug text-white ${className}`}
+      // `invisible` also takes it from screen readers.
+      className={`text-[15px] font-semibold leading-snug text-white ${className} ${
+        isAway ? 'invisible' : ''
+      }`}
     >
       {t('chooseCountryToGivePoints', { count: voter.points })}
     </p>

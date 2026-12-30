@@ -20,16 +20,21 @@ import {
   createSessionTracker,
   deviceKey,
   diedDuringExport,
+  endedOnFlipBoard,
+  flipBoardCrash,
+  nextFlipBoardCrashes,
   NO_LAST_EXIT,
   noteReportSent,
   PAGE_SESSION_KEY,
   parseLastExit,
   queueReport,
+  readFlipBoardCrashes,
   readPendingReports,
   readSessionRecord,
   removePendingReport,
   stampReport,
   withSentAt,
+  writeFlipBoardCrashes,
   type KeyValueStorage,
   type LastExit,
   type LiveUpdateRollback,
@@ -43,7 +48,7 @@ import { noteCrumb, setCrumbSink } from './crumbs';
 import { raiseExportCapLevel } from '@/graphics/export/exportSize';
 import { openOverlayCount } from '@/hooks/useBackHandler';
 import { LIVE_BUNDLE_VERSION, liveUpdateBoot } from '@/native/liveUpdate';
-import { IS_NATIVE_APP } from '@/native/platform';
+import { IS_NATIVE_APP, nativePlatform } from '@/native/platform';
 import { noteReviewSetback } from '@/native/review';
 import { useSafeLaunchStore } from '@/native/safeLaunch';
 import { isOffline, onReconnect } from '@/state/connectivityStore';
@@ -336,6 +341,20 @@ async function reportPreviousSession(
         Date.now(),
       ),
     });
+    // Android: only now is it sure that a flip board's session crashed. Kept
+    // for the next launch's safe-launch decision (iOS saved its own there).
+    if (
+      nativePlatform() === 'android' &&
+      endedOnFlipBoard(previous, LIVE_BUNDLE_VERSION || 'built-in')
+    ) {
+      writeFlipBoardCrashes(
+        storage,
+        nextFlipBoardCrashes(
+          readFlipBoardCrashes(storage),
+          flipBoardCrash(previous),
+        ),
+      );
+    }
     // A crash: the apps won't ask for a store rating this session.
     noteReviewSetback();
     // It died in an image export: this device's exports go a size smaller.

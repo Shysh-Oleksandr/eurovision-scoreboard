@@ -10,12 +10,13 @@ import { installTranslationResilience } from 'translation-resilience';
  * Two layers, installed before hydration (`src/instrumentation-client.ts`):
  * - `translation-resilience` puts displaced text back for Chrome's, Edge's
  *   and Firefox's translators, so translated text keeps updating.
- * - The Yandex guard below catches what that package doesn't recognize:
- *   Yandex wraps text in `<ya-tr-span>`, not `<font>`.
+ * - The guard below catches what that package doesn't recognize: Yandex's
+ *   `<ya-tr-span>`, and whatever else moves React's nodes (an extension
+ *   wrapping an image, Chrome's translator on iOS).
  */
-export function installDomResilience(onEvent: (message: string) => void) {
+export function installDomResilience(onEvent: DomEventListener) {
   const uninstallPackage = installTranslationResilience({ onEvent });
-  const uninstallGuard = installYandexTranslationGuard(onEvent);
+  const uninstallGuard = installMovedNodeGuard(onEvent);
 
   return () => {
     uninstallGuard();
@@ -23,26 +24,72 @@ export function installDomResilience(onEvent: (message: string) => void) {
   };
 }
 
+/** What a repair found, to tell who moved the node. Never any page text. */
+export type MovedNode = {
+  /** The node React meant: `img.absolute.inset-0`, `#text`. */
+  node: string;
+  /** Where React left it, and where it is now (null: out of the page). */
+  expectedParent: string;
+  actualParent: string | null;
+  /** `<html>`'s classes and language: translators mark it. */
+  html: string;
+};
+
+type DomEventListener = (message: string, moved?: MovedNode) => void;
+
 const YANDEX_WRAPPER = 'ya-tr-span';
 
 const isNotFoundError = (error: unknown) =>
   error instanceof DOMException && error.name === 'NotFoundError';
 
+const describeNode = (node: Node) =>
+  node instanceof Element
+    ? [node.localName, ...Array.from(node.classList).slice(0, 5)].join('.')
+    : node.nodeName;
+
+const describeMove = (expected: Node, node: Node): MovedNode => {
+  const { className, lang } = document.documentElement;
+
+  return {
+    node: describeNode(node),
+    expectedParent: describeNode(expected),
+    actualParent: node.parentNode && describeNode(node.parentNode),
+    html: `${className} lang=${lang}`.slice(0, 200),
+  };
+};
+
+/** The child of `parent` that holds `node`, when something wrapped it there. */
+const wrapperIn = (parent: Node, node: Node): Node | null => {
+  let current: Node | null = node;
+
+  while (current && current.parentNode !== parent) current = current.parentNode;
+
+  return current;
+};
+
+const isEmptied = (wrapper: Node) =>
+  !wrapper.textContent &&
+  !(wrapper as Element).querySelector?.('img, svg, video, canvas, input');
+
 /**
- * On a page that shows Yandex's translation wrappers, a removal or insert
- * that would throw NotFoundError does the closest safe thing instead (remove
- * from the actual parent, append). Without the wrappers the error is thrown
- * as before, so a genuine renderer bug still reaches the error page.
+ * A removal or insert that would throw NotFoundError does the closest safe
+ * thing instead (remove from the actual parent, insert before the wrapper or
+ * append) and says so through `onEvent`. Until 2026-12-30 it did so only next
+ * to Yandex's wrappers and let the rest crash, so as not to hide a renderer
+ * bug of ours. None of the crashes that got through led to one
+ * (production-errors ticket 14), and each was the crash page mid-show. A bug
+ * of ours still shows: as a `DOM repaired: moved node` report naming the
+ * nodes.
  */
-export function installYandexTranslationGuard(
-  onEvent: (message: string) => void,
-) {
+export function installMovedNodeGuard(onEvent: DomEventListener) {
   if (typeof Node !== 'function') return () => undefined;
 
   const proto = Node.prototype;
   const { removeChild, insertBefore } = proto;
-  const yandexTranslated = (node: Node) =>
-    !!(node.ownerDocument ?? document).querySelector(YANDEX_WRAPPER);
+  const source = (node: Node) =>
+    (node.ownerDocument ?? document).querySelector(YANDEX_WRAPPER)
+      ? 'Yandex'
+      : 'moved node';
 
   proto.removeChild = function guardedRemoveChild<T extends Node>(
     this: Node,
@@ -51,9 +98,20 @@ export function installYandexTranslationGuard(
     try {
       return removeChild.call(this, child) as T;
     } catch (error) {
-      if (!isNotFoundError(error) || !yandexTranslated(this)) throw error;
-      onEvent('Yandex: removeChild of a displaced node');
+      if (!isNotFoundError(error)) throw error;
+      onEvent(
+        `${source(this)}: removeChild of a displaced node`,
+        describeMove(this, child),
+      );
+
+      const wrapper = wrapperIn(this, child);
+
       child.parentNode?.removeChild(child);
+      // Not React's: a wrapper someone put around the node goes with it,
+      // unless it holds something else too.
+      if (wrapper && isEmptied(wrapper)) {
+        removeChild.call(this, wrapper);
+      }
 
       return child;
     }
@@ -67,11 +125,14 @@ export function installYandexTranslationGuard(
     try {
       return insertBefore.call(this, node, child) as T;
     } catch (error) {
-      if (!isNotFoundError(error) || !yandexTranslated(this)) throw error;
-      onEvent('Yandex: insertBefore a displaced node, appended instead');
-      this.appendChild(node);
+      if (!isNotFoundError(error) || !child) throw error;
+      onEvent(
+        `${source(this)}: insertBefore a displaced node`,
+        describeMove(this, child),
+      );
 
-      return node;
+      // Null (it left this parent for good) appends.
+      return insertBefore.call(this, node, wrapperIn(this, child)) as T;
     }
   };
 
@@ -92,8 +153,12 @@ const COLLECT_MS = 5000;
  * common on Chrome with auto-translate even under `translate="no"`, and
  * harmless on their own.
  */
-const REPAIR_EVENT = /^(removeChild|insertBefore|Yandex|internal error)/;
+const REPAIR_EVENT =
+  /^(removeChild|insertBefore|Yandex|moved node|internal error)/;
 
+/** The first few moved nodes of the page load, for the report. */
+const MAX_MOVED = 5;
+const movedNodes: MovedNode[] = [];
 const events = new Map<string, number>();
 let reportScheduled = false;
 
@@ -103,7 +168,8 @@ let reportScheduled = false;
  * context; at most once a day per browser. The message starts with
  * `DOM repaired:`, which keeps these apart from crash reports.
  */
-export function reportDomRepair(message: string) {
+export function reportDomRepair(message: string, moved?: MovedNode) {
+  if (moved && movedNodes.length < MAX_MOVED) movedNodes.push(moved);
   events.set(message, (events.get(message) ?? 0) + 1);
 
   if (reportScheduled || !REPAIR_EVENT.test(message) || reportedRecently()) {
@@ -144,7 +210,10 @@ function sendDomRepairReport(firstRepair: string) {
           userAgent: navigator.userAgent,
           language: navigator.language,
         },
-        generalInfo: { domRepairs: domRepairs.slice(0, 20) },
+        generalInfo: {
+          domRepairs: domRepairs.slice(0, 20),
+          ...(movedNodes.length > 0 && { movedNodes }),
+        },
       }),
     )
     .catch(() => {});

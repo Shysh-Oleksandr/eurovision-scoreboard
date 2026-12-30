@@ -1114,6 +1114,27 @@ html .dp-toast-out {
 }
 
 /*
+ * The Android app: a layer per row (`Board`). The FLIP moves write 2D
+ * transforms from JS, so without one every frame of a move redraws the
+ * board's tiles, about 30 fps on a mid-range phone (docs/
+ * theme-animations-and-specifics.md §4.3). Not on iOS, where the board's
+ * memory at a stage's start is already in question.
+ */
+.container-wrapping-flipper[data-row-layers] > div > .dp-scoreboard-font {
+  will-change: transform;
+}
+
+/* A layer is a stacking context: a 12's effects reach over the rows below
+   only when their own row stands over them, at the overlay's own level. Not
+   while the row moves: its transform makes it one on every platform, and it
+   passes under the rows after it. */
+.container-wrapping-flipper[data-row-layers]
+  > div
+  > .dp-scoreboard-font[data-douze-playing]:not([style*='transform: ']) {
+  z-index: 45;
+}
+
+/*
  * Column simulation layout (src/components/simulation/columnLayout): the host
  * picks the column count (`BoardLayoutContext`), so it wins over the
  * viewport rules above, and rows fill their track instead of the fluid
@@ -3477,26 +3498,6 @@ html .dp-toast-out {
     border-style: solid;
   }
 
-  .dp-dice-badge {
-    color: #fff;
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--accent) 88%, white 6%),
-      color-mix(in oklch, var(--accent) 66%, black 18%)
-    );
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
-  }
-
-  .dp-warn-badge {
-    color: #2a1a00;
-    background: linear-gradient(
-      180deg,
-      oklch(76% 0.15 75deg),
-      oklch(60% 0.14 65deg)
-    );
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
-  }
-
   .dp-accent-ink {
     color: color-mix(in oklch, var(--accent) 70%, white);
   }
@@ -4142,107 +4143,156 @@ html .dp-toast-out {
   }
 
   .dp-choice:hover {
-    transform: translateY(-1px);
     filter: brightness(1.1);
   }
 
   .dp-choice:active {
-    transform: translateY(1px);
+    transform: scale(0.985);
   }
 
   .dp-choice--primary {
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--accent) 26%, var(--p-750)),
-      color-mix(in oklch, var(--accent) 14%, var(--p-800))
-    );
+    background: color-mix(in oklch, var(--accent) 16%, transparent);
     border-color: color-mix(in oklch, var(--accent) 60%, transparent);
   }
 
   /* ---------- Allocation draw: the draw window ---------- */
-  .dp-dw-surface {
-    background: radial-gradient(
-        55% 45% at 50% 40%,
-        color-mix(in oklch, var(--accent) 13%, transparent),
-        transparent 70%
-      ),
-      linear-gradient(168deg, var(--p-900), var(--p-950));
-    border: 1px solid var(--hair-2);
-    box-shadow: 0 30px 80px rgb(0 0 0 / 60%);
-  }
-
+  /* The frame is the shared one (.dp-frame-surface). The pots stand side by
+     side on one tray; the one being drawn is lit, the rest wait. */
   .dp-dw-foot {
-    background: linear-gradient(180deg, var(--p-900), var(--p-950));
+    background: var(--p-950);
     border-top: 1px solid var(--hair);
   }
 
-  .dp-dw-rules-chip {
-    background: rgb(255 255 255 / 7%);
-    border: 1px solid var(--hair-2);
-    color: var(--ink);
-    transition: background 0.14s;
-  }
-
-  .dp-dw-rules-chip:hover:not(:disabled) {
-    background: rgb(255 255 255 / 13%);
-  }
-
-  .dp-dw-rules-chip.is-custom {
-    border-color: color-mix(in oklch, var(--accent) 60%, transparent);
-    background: color-mix(in oklch, var(--accent) 16%, transparent);
+  .dp-dw-pots {
+    background: var(--p-900);
+    border: 1px solid var(--hair);
   }
 
   .dp-dw-pg {
-    background: rgb(255 255 255 / 4%);
-    border: 1px solid var(--hair);
-    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s,
-      opacity 0.2s;
+    transition: background 0.2s;
   }
 
-  .dp-dw-pg--preq {
-    background: color-mix(in oklch, var(--gold) 9%, transparent);
+  .dp-dw-pg + .dp-dw-pg {
+    border-left: 1px solid var(--hair);
+  }
+
+  .dp-dw-pg-name {
+    color: var(--ink);
+    transition: color 0.2s;
   }
 
   .dp-dw-pg.is-active {
-    border-color: var(--accent);
-    background: color-mix(in oklch, var(--accent) 13%, transparent);
-    box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 28%, transparent);
+    background: var(--p-750);
   }
 
-  .dp-dw-pg.is-done {
-    opacity: 0.7;
+  .dp-dw-pg.is-active .dp-dw-pg-name {
+    color: color-mix(in oklch, var(--accent) 70%, white);
   }
 
   .dp-dw-pg.is-err {
-    border-color: var(--badge-red-bd);
     background: var(--badge-red-bg);
   }
 
-  .dp-dw-pc {
+  /* A drawn country's flag has left the pot (it's the one that flies), so
+     only its name stays, dimmed. Phones show flags alone: there it dims. */
+  .dp-dw-pc-name {
     transition: opacity 0.25s;
   }
 
-  .dp-dw-pc.is-taken {
-    opacity: 0.25;
+  .dp-dw-pc.is-taken .dp-dw-pc-name {
+    opacity: 0.4;
   }
 
-  .dp-dw-pc.is-taken img {
-    filter: grayscale(1);
+  .dp-dw-pc.is-taken .dp-dw-pc-flag {
+    opacity: 0.16;
   }
 
-  .dp-dw-group-pill {
-    background: color-mix(in oklch, var(--accent) 26%, transparent);
-    border: 1px solid color-mix(in oklch, var(--accent) 50%, transparent);
+  @media (width >= 576px) {
+    .dp-dw-pc.is-taken .dp-dw-pc-flag {
+      opacity: 0;
+    }
   }
 
-  .dp-dw-chip-semi {
-    background: color-mix(in oklch, var(--accent-2) 30%, var(--p-800));
-    border: 1px solid color-mix(in oklch, var(--accent-2) 65%, transparent);
+  /* Kept on its own layer, drawn at this size: the ceremony scales it down
+     to the pot, never up from it, so it's sharp from the first frame. */
+  .dp-dw-spot-flag {
+    width: 84px;
+    height: 76px;
+    will-change: transform;
   }
 
-  .dp-dw-chip-half {
-    background: rgb(255 255 255 / 9%);
-    border: 1px solid var(--hair-2);
+  .dp-dw-spot-name {
+    font-size: 25px;
+  }
+
+  .dp-dw-spotlight {
+    padding-block: 4px;
+  }
+
+  /* `<=`: two `<` in one query compile to an invalid `not … and not …`. */
+  @media (width <= 575px) and (height <= 739px) {
+    .dp-dw-spot-flag {
+      width: 62px;
+      height: 57px;
+    }
+  }
+
+  /* The window's height decides how big the drawn country is: on a short
+     one the semis have to stay in view, they're where the flags land. */
+  @media (width >= 576px) {
+    .dp-dw-spot-name {
+      font-size: 30px;
+    }
+  }
+
+  @media (width >= 576px) and (height >= 780px) {
+    .dp-dw-spotlight:not([data-compact]) {
+      padding-block: 12px;
+    }
+
+    .dp-dw-spotlight:not([data-compact]) .dp-dw-spot-flag {
+      width: 116px;
+      height: 106px;
+    }
+
+    .dp-dw-spotlight:not([data-compact]) .dp-dw-spot-name {
+      font-size: 36px;
+    }
+  }
+
+  @media (width >= 576px) and (height >= 860px) {
+    .dp-dw-spotlight:not([data-compact]) .dp-dw-spot-flag {
+      width: 148px;
+      height: 135px;
+    }
+  }
+
+  .dp-dw-pg-list {
+    gap: 6px;
+  }
+
+  .dp-dw-slots {
+    gap: 4px;
+  }
+
+  @media (width >= 576px) {
+    .dp-dw-pg-list {
+      gap: 1px;
+    }
+
+    .dp-dw-slots {
+      gap: 3px 6px;
+    }
+  }
+
+  /* The half, after a hairline: the semi-final first, then its half. */
+  .dp-dw-cap-half::before {
+    content: '';
+    display: inline-block;
+    width: 1px;
+    height: 0.8em;
+    margin: 0 12px;
+    background: var(--ink-40);
   }
 
   .dp-dw-err {
@@ -4255,63 +4305,64 @@ html .dp-toast-out {
     border: 1px solid var(--badge-amber-bd);
   }
 
-  .dp-dw-done-ic {
-    color: #fff;
-    background: linear-gradient(
-      180deg,
-      oklch(70% 0.15 155deg),
-      oklch(54% 0.13 155deg)
-    );
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
-  }
-
   .dp-dw-sp {
-    background: linear-gradient(
-      150deg,
-      color-mix(in oklab, var(--accent-2) 13%, var(--p-800)),
-      var(--p-900) 80%
-    );
-    border: 1px solid var(--hair-2);
+    background: var(--p-900);
+    border: 1px solid var(--hair);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
 
   .dp-dw-sp.is-hl {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 34%, transparent),
-      0 0 28px color-mix(in oklch, var(--accent) 22%, transparent);
+    box-shadow: 0 0 0 1px var(--accent);
   }
 
   .dp-dw-sp.is-err {
     border-color: var(--badge-red-bd);
   }
 
-  .dp-dw-lane {
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid transparent;
-    transition: border-color 0.2s, background 0.2s;
+  .dp-dw-lane-name {
+    color: rgb(255 255 255 / 75%);
+    transition: color 0.2s;
   }
 
-  .dp-dw-lane.is-hl {
-    border-color: color-mix(in oklch, var(--accent) 60%, transparent);
-    background: color-mix(in oklch, var(--accent) 10%, transparent);
+  .dp-dw-lane.is-hl .dp-dw-lane-name {
+    color: color-mix(in oklch, var(--accent) 70%, white);
   }
 
+  /* A free place: a board row's shape with nothing on it yet. The half being
+     drawn into lights up its own. */
   .dp-dw-slot {
-    border: 1px dashed var(--hair-2);
+    container-type: inline-size;
+    height: 30px;
+    background: rgb(255 255 255 / 6%);
+    transition: background 0.2s;
   }
 
-  .dp-dw-slot.is-on {
-    border-style: solid;
-    border-color: var(--hair);
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--p-750) 92%, transparent),
-      var(--p-800)
-    );
+  @media (width <= 575px) and (height <= 739px) {
+    .dp-dw-slot {
+      height: 26px;
+    }
   }
 
-  .dp-dw-ghost {
-    background: rgb(255 255 255 / 9%);
+  /* A running order's eight rows. */
+  @media (width >= 576px) {
+    .dp-dw-slot--low {
+      height: 24px;
+    }
+  }
+
+  .dp-dw-lane.is-hl .dp-dw-slot:not(.is-on) {
+    background: color-mix(in oklch, var(--accent) 24%, transparent);
+  }
+
+  /* Eight columns of capitals across the window: a narrow row sets its name a
+     little smaller before it cuts it ("SWITZERLAND" at 1100px). */
+  .dp-dw-row-name {
+    font-size: clamp(9.5px, 8.6cqi, 11.5px);
+  }
+
+  .dp-dw-slot:not(.is-on) > .dp-dw-row {
+    visibility: hidden;
   }
 
   /* Exact positions read like a scoreboard: 1…⌈n/2⌉ down the first column,
@@ -4335,6 +4386,22 @@ html .dp-toast-out {
     }
   }
 
+  /* A voter or a fixed country in a semi: its flag and name, no box. */
+  .dp-dw-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .dp-dw-name.is-bad {
+    color: var(--badge-red-ink);
+  }
+
+  /* Customize: a country in a pot, a button that moves it. */
   .dp-dw-vf {
     display: inline-flex;
     align-items: center;
@@ -4350,38 +4417,14 @@ html .dp-toast-out {
     color: var(--ink);
   }
 
-  .dp-dw-vf.is-fx {
-    border-color: color-mix(in oklch, var(--accent) 50%, transparent);
+  .dp-dw-cust-pot {
+    background: rgb(255 255 255 / 5%);
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
   }
 
-  .dp-dw-vf.is-bad {
-    border-color: var(--badge-red-bd);
-    background: var(--badge-red-bg);
-  }
-
-  /* Semi panels on phones: voters as bare flags (the Customize editor keeps the pill). */
-  @media (width < 576px) {
-    .dp-dw-vf--compact {
-      height: auto;
-      padding: 0;
-      background: none;
-      border: none;
-    }
-  }
-
-  .dp-dw-seg {
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid var(--hair);
-  }
-
-  .dp-dw-seg button:hover {
-    color: var(--ink);
-  }
-
-  .dp-dw-seg button.is-on {
-    background: linear-gradient(180deg, var(--p-700), var(--p-750));
-    color: var(--ink);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 1px 4px rgb(0 0 0 / 20%);
+  .dp-dw-cust-pot.is-over {
+    border-color: var(--accent);
   }
 
   @keyframes dp-dw-slide-in {
@@ -4391,7 +4434,7 @@ html .dp-toast-out {
   }
 
   .dp-dw-cust {
-    background: linear-gradient(180deg, var(--p-800), var(--p-900));
+    background: var(--p-900);
     border-left: 1px solid var(--hair-2);
     box-shadow: -20px 0 50px rgb(0 0 0 / 45%);
   }
@@ -4421,30 +4464,7 @@ html .dp-toast-out {
   .dp-dw-radio.is-on {
     border-color: var(--accent);
     background: var(--accent);
-    box-shadow: inset 0 0 0 3.5px var(--p-800);
-  }
-
-  .dp-dw-changed {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    text-transform: none;
-    padding: 2px 8px;
-    border-radius: 999px;
-    color: var(--ink);
-    background: color-mix(in oklch, var(--accent) 22%, transparent);
-    border: 1px solid color-mix(in oklch, var(--accent) 50%, transparent);
-  }
-
-  .dp-dw-changed::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--accent);
+    box-shadow: inset 0 0 0 3.5px var(--p-900);
   }
 
   .dp-check.is-on {

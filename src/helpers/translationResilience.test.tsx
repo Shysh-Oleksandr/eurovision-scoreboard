@@ -73,14 +73,113 @@ describe('page translated by Yandex Browser', () => {
     expect(container.querySelector('p')).not.toBeNull();
     expect(onEvent).toHaveBeenCalledWith(
       'Yandex: removeChild of a displaced node',
+      expect.objectContaining({ node: '#text' }),
+    );
+  });
+});
+
+/** Ticket 14: an extension wraps the voter's flag, and the next voter comes. */
+describe('nodes moved by something else', () => {
+  function Flag({ code, isUp = true }: { code: string; isUp?: boolean }) {
+    return (
+      <div className="window">
+        {isUp && <img key={code} src={`${code}.svg`} alt="" className="flag" />}
+        <b>caption</b>
+      </div>
+    );
+  }
+
+  const wrapImage = (container: Element) => {
+    const img = container.querySelector('img')!;
+    const wrapper = document.createElement('span');
+
+    wrapper.className = 'extension-box';
+    img.parentNode!.replaceChild(wrapper, img);
+    wrapper.appendChild(img);
+  };
+
+  it('crashes React without the guard', () => {
+    const { rerender, container } = render(<Flag code="no" />);
+
+    wrapImage(container);
+
+    expect(() => act(() => rerender(<Flag code="se" isUp={false} />))).toThrow(
+      /not a child|NotFound/i,
     );
   });
 
-  it('still throws a genuine NotFoundError on an untranslated page', () => {
+  it('takes a wrapped image away, its empty wrapper too, and says who moved it', () => {
+    const onEvent = vi.fn();
+
+    uninstall = installDomResilience(onEvent);
+    const { rerender, container } = render(<Flag code="no" />);
+
+    wrapImage(container);
+    act(() => rerender(<Flag code="se" />));
+
+    expect(
+      Array.from(container.querySelectorAll('img'), (img) =>
+        img.getAttribute('src'),
+      ),
+    ).toEqual(['se.svg']);
+    expect(container.querySelector('.extension-box')).toBeNull();
+    expect(onEvent).toHaveBeenCalledWith(
+      'moved node: removeChild of a displaced node',
+      expect.objectContaining({
+        node: 'img.flag',
+        expectedParent: 'div.window',
+        actualParent: 'span.extension-box',
+      }),
+    );
+  });
+
+  it('keeps a wrapper that holds something else', () => {
+    uninstall = installDomResilience(() => {});
+    const { rerender, container } = render(<Flag code="no" />);
+
+    wrapImage(container);
+    container.querySelector('.extension-box')!.append('Save image');
+    act(() => rerender(<Flag code="no" isUp={false} />));
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('.extension-box')).not.toBeNull();
+  });
+
+  it('inserts before the wrapper, or appends once the node is gone', () => {
+    const onEvent = vi.fn();
+
+    uninstall = installDomResilience(onEvent);
+    const parent = document.createElement('div');
+    const wrapper = document.createElement('span');
+    const wrapped = document.createElement('img');
+    const last = document.createElement('b');
+
+    wrapper.append(wrapped);
+    parent.append(wrapper, last);
+
+    const first = document.createElement('i');
+    const appended = document.createElement('u');
+
+    parent.insertBefore(first, wrapped);
+    parent.insertBefore(appended, document.createElement('img'));
+
+    expect(Array.from(parent.children, (el) => el.localName)).toEqual([
+      'i',
+      'span',
+      'b',
+      'u',
+    ]);
+    expect(onEvent).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves other DOM errors alone', () => {
     uninstall = installDomResilience(() => {});
     const parent = document.createElement('div');
 
-    expect(() => parent.removeChild(document.createTextNode('x'))).toThrow();
+    document.body.append(parent);
+    // A node can't go inside itself.
+    expect(() => parent.insertBefore(parent, null)).toThrow();
+    parent.remove();
   });
 });
 
@@ -150,6 +249,28 @@ describe('reportDomRepair', () => {
     report(REPAIR);
     await vi.advanceTimersByTimeAsync(10_000);
     expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it('names the moved nodes in the report', async () => {
+    vi.useFakeTimers();
+    const report = await loadReporter();
+    const moved = {
+      node: 'img.flag',
+      expectedParent: 'div.window',
+      actualParent: 'span.extension-box',
+      html: ' lang=en',
+    };
+
+    report('moved node: removeChild of a displaced node', moved);
+    await vi.advanceTimersByTimeAsync(5_000);
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+
+    expect(post).toHaveBeenCalledWith(
+      '/errors',
+      expect.objectContaining({
+        generalInfo: expect.objectContaining({ movedNodes: [moved] }),
+      }),
+    );
   });
 
   it('reports at most once a day per browser', async () => {

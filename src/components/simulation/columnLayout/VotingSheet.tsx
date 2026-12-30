@@ -306,6 +306,7 @@ const VotingSheet = ({
           <>
             <VotingHint
               voter={voter}
+              keepsLine
               className="!text-[13px] -mb-1 text-white/80"
             />
             <ThemePointsStrip />

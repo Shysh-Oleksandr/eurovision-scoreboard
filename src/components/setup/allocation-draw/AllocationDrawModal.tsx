@@ -2,7 +2,6 @@
 import {
   Check,
   Dices,
-  Keyboard,
   Pause,
   Play,
   RotateCcw,
@@ -49,6 +48,12 @@ import { toast } from '@/helpers/toast';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
 import {
+  SHORTCUT_HINT_CLASS,
+  ShortcutHintText,
+  SPACE_GLYPH,
+  useShortcutHintsVisible,
+} from '@/shortcuts/hints';
+import {
   getDefaultDrawSemis,
   getDrawableSemis,
 } from '@/state/allocationDraw/drawInput';
@@ -83,7 +88,6 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
   const draw = useAllocationDrawContext();
   const stages = useCountriesStore((s) => s.configuredEventStages);
   const allCountriesForYear = useCountriesStore((s) => s.allCountriesForYear);
-  const contestName = useGeneralStore((s) => s.settings.contestName);
   const contestYear = useGeneralStore((s) => s.settings.contestYear);
   const shouldShowHeartFlagIcon = useGeneralStore(
     (s) => s.settings.shouldShowHeartFlagIcon,
@@ -143,6 +147,7 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
     dom,
   });
   const { state } = ceremony;
+  const showSpaceHint = useShortcutHintsVisible();
   const { phase, plan } = state;
 
   const close = useCallback(() => {
@@ -401,81 +406,59 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
     toast.success(t('toastApplied'));
   }, [ceremony, input, onClose, plan, t]);
 
-  const subLine = `${t('windowSub', {
-    contest: `${contestName} ${contestYear}`.trim(),
-    count: input.entrants.length,
-  })}${
-    input.preq.length
-      ? ` · ${t('windowSubPreq', { count: input.preq.length })}`
-      : ''
-  }`;
+  const rulesText = changes
+    ? t('changesFromOfficial', { count: changes })
+    : t('officialRules');
 
   const header = (
-    <header className="flex flex-wrap md:flex-nowrap items-center gap-2.5 md:gap-3 px-3.5 py-3 2cols:px-[18px] 2cols:py-3.5 border-b border-hair text-white">
-      <span className="dp-dice-badge w-10 h-10 rounded-xl grid place-items-center flex-none">
-        <Dices className="size-5" />
+    <header className="dp-frame-head flex-none flex items-center gap-2 pl-4 pr-1.5 2cols:gap-3 2cols:pl-[22px] 2cols:pr-3 min-h-[56px] text-white">
+      <h2 className="m-0 min-w-0 flex-1 text-[19px] 2cols:text-[20px] font-extrabold tracking-[-.024em] leading-[1.2] text-balance">
+        {t('title')}
+      </h2>
+      <span className="hidden sm:block flex-none text-[13px] font-semibold text-white/75">
+        {rulesText}
       </span>
-      <div className="min-w-0 flex-1 md:flex-none">
-        <h2 className="m-0 text-lg font-extrabold tracking-[-.02em]">
-          {t('title')}
-        </h2>
-        <p className="m-0 mt-px text-xs font-bold text-white/70 truncate">
-          {subLine}
-        </p>
-      </div>
-      <button
-        type="button"
-        data-dw="cust"
+      <Button
+        variant="surface"
+        size="md"
         disabled={phase === 'drawing'}
-        aria-expanded={customizeOpen}
+        title={rulesText}
+        aria-label={`${t('customize')}, ${rulesText}`}
+        aria-pressed={customizeOpen}
+        className={`!h-[38px] flex-none whitespace-nowrap ${
+          changes ? 'is-on' : ''
+        }`}
+        Icon={<SlidersHorizontal className="size-4" />}
         onClick={() =>
           customizeOpen ? setCustomizeOpen(false) : openCustomize()
         }
-        className={`dp-dw-rules-chip ${
-          changes ? 'is-custom' : ''
-        } order-3 md:order-none basis-full md:basis-auto justify-center md:ml-auto flex items-center gap-2 h-9 2cols:h-[38px] px-3.5 rounded-full text-[12.5px] font-extrabold whitespace-nowrap disabled:opacity-50 disabled:pointer-events-none`}
       >
-        {changes ? (
-          <SlidersHorizontal className="size-3.5" />
-        ) : (
-          <Check className="size-3.5" />
-        )}
-        <span>
-          {changes ? t('customRules', { count: changes }) : t('officialRules')}
-        </span>
-        <span className="dp-accent-ink underline underline-offset-[3px]">
-          {t('customize')}
-        </span>
-      </button>
+        {t('customize')}
+      </Button>
       <button
         type="button"
         onClick={close}
         aria-label={t('closeDraw')}
-        className="dp-icon-btn w-10 h-10 rounded-xl grid place-items-center flex-none ml-auto md:ml-0"
+        className="grid size-11 flex-none place-items-center rounded-xl text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <X className="size-[18px]" />
+        <X className="size-[22px]" aria-hidden="true" />
       </button>
     </header>
   );
 
   const footer = (
     <>
-      <footer className="dp-dw-foot flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 md:gap-3 px-3 pt-2.5 pb-[calc(14px+var(--modal-safe-bottom,0px))] 2cols:px-[18px] 2cols:py-3 text-white">
+      <footer className="dp-dw-foot flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 md:gap-3 px-3 pt-2.5 pb-[calc(14px+var(--modal-safe-bottom,0px))] 2cols:px-[22px] 2cols:py-3 text-white">
         {(phase === 'ready' || phase === 'error') && (
           <>
-            <div className="hidden md:flex items-center gap-[7px] text-[12.5px] font-bold text-white/70 min-w-0">
-              {phase === 'ready' && (
-                <>
-                  <Keyboard className="size-4" />
-                  {t('spaceHint')}
-                </>
-              )}
+            <div className="hidden md:block text-[13px] font-semibold text-white/75 min-w-0">
+              {phase === 'ready' && t('spaceHint')}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="cta"
                 size="lg"
-                className="order-first basis-full md:basis-auto md:order-last justify-center !normal-case !tracking-normal h-[50px] md:!h-[42px]"
+                className="order-first basis-full md:basis-auto md:order-last justify-center !uppercase h-[50px] md:!h-[42px]"
                 disabled={phase === 'error'}
                 Icon={<Play className="size-4" />}
                 onClick={() => ceremony.start(true)}
@@ -499,16 +482,9 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
           <>
             <div className="flex items-center justify-between md:justify-start gap-2">
               <span
-                className="text-[13px] font-extrabold tabular-nums md:min-w-[118px]"
+                className="text-[14px] font-bold tabular-nums md:min-w-[64px]"
                 aria-hidden="true"
               >
-                {state.group
-                  ? `${
-                      state.group.kind === 'preq'
-                        ? t('preQualified')
-                        : t('pot', { number: (state.group.potIndex ?? 0) + 1 })
-                    } · `
-                  : ''}
                 {t('progress', {
                   done: ceremony.progress.done,
                   total: ceremony.progress.total,
@@ -517,7 +493,7 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
               <div
                 role="group"
                 aria-label={t('speed')}
-                className="dp-dw-seg flex gap-[3px] p-[3px] rounded-[10px]"
+                className="dp-sim-seg flex gap-0.5 p-[3px] rounded-xl"
               >
                 {DRAW_SPEEDS.map((speed, i) => (
                   <button
@@ -525,8 +501,10 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
                     type="button"
                     aria-pressed={state.speedIndex === i}
                     className={`${
-                      state.speedIndex === i ? 'is-on' : ''
-                    } px-2.5 py-1.5 rounded-[7px] text-[12.5px] font-extrabold text-white/70`}
+                      state.speedIndex === i
+                        ? 'is-on'
+                        : 'text-white/70 hover:text-white'
+                    } h-9 2cols:h-8 px-2.5 rounded-[9px] text-[13px] font-bold tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
                     onClick={() => ceremony.setSpeedIndex(i)}
                   >
                     {DRAW_SPEED_LABELS[i]}
@@ -538,14 +516,21 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
               <Button
                 variant="cta"
                 size="lg"
-                className="order-first basis-full md:basis-auto md:order-last justify-center !normal-case !tracking-normal h-[50px] md:!h-[42px]"
+                className={`order-first basis-full md:basis-auto md:order-last justify-center !uppercase h-[50px] md:!h-[42px] ${
+                  showSpaceHint ? '!pr-[26px]' : ''
+                }`}
                 Icon={<Dices className="size-4" />}
                 onClick={ceremony.next}
               >
                 {t('drawNext')}
-                <kbd className="hidden md:inline text-[10.5px] font-extrabold tracking-[.04em] px-1.5 py-0.5 rounded-[5px] bg-black/25 ml-0.5">
-                  Space
-                </kbd>
+                {showSpaceHint && (
+                  <span
+                    aria-hidden="true"
+                    className={SHORTCUT_HINT_CLASS.corner}
+                  >
+                    <ShortcutHintText hint={SPACE_GLYPH} />
+                  </span>
+                )}
               </Button>
               <Button
                 variant="surface"
@@ -593,7 +578,7 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
               <Button
                 variant="cta"
                 size="lg"
-                className="order-first basis-full md:basis-auto md:order-last justify-center !normal-case !tracking-normal h-[50px] md:!h-[42px]"
+                className="order-first basis-full md:basis-auto md:order-last justify-center !uppercase h-[50px] md:!h-[42px]"
                 Icon={<Check className="size-4" />}
                 onClick={apply}
               >
@@ -661,8 +646,8 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
       onClose={close}
       ref={rootRef}
       overlayClassName="!z-[1001]"
-      containerClassName="dp-hub dp-dw-surface 2cols:!w-[calc(100%-2.5rem)] !max-w-[1240px] !mx-0 !rounded-2xl"
-      contentClassName="!px-3 !py-3 2cols:!px-[18px] 2cols:!py-3.5 flex flex-col gap-2.5 narrow-scrollbar 2cols:!h-[calc(100dvh-180px)] 2cols:!min-h-[380px] 2cols:!max-h-[760px]"
+      containerClassName="dp-hub dp-flat dp-frame-surface 2cols:!w-[calc(100%-2.5rem)] !max-w-[1240px] !mx-0 !rounded-2xl"
+      contentClassName="!px-3 !py-3 2cols:!px-[22px] 2cols:!py-4 flex flex-col gap-2 narrow-scrollbar 2cols:!h-[calc(100dvh-180px)] 2cols:!min-h-[380px] 2cols:!max-h-[760px]"
       unstyledSurface
       fullScreenOnPhone
       withBlur

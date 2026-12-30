@@ -396,10 +396,15 @@ export interface SnowfallController {
 /** Fewest near flakes on any screen, so a phone still sees snow. */
 const MIN_NEAR_FLAKES = 6;
 
+/** Wakes this long before a capped frame is due, to catch its refresh (ms). */
+const WAKE_EARLY_MS = 4;
+
 export function startSnowfall(
   backCanvas: HTMLCanvasElement,
   nearCanvas: HTMLCanvasElement,
   intensity: number,
+  /** Draws at most this often; the flakes fall as fast as ever. */
+  maxFps?: number,
 ): SnowfallController {
   const back = new SnowField(backCanvas, backBands(intensity), 0);
   const near = new SnowField(nearCanvas, nearBands(intensity), MIN_NEAR_FLAKES);
@@ -407,6 +412,19 @@ export function startSnowfall(
   let frame = 0;
   let last = performance.now();
   let resizeTimer: number | undefined;
+  let wakeTimer: number | undefined;
+
+  // Asleep between capped frames: a frame asked for and skipped still costs.
+  const scheduleNext = () => {
+    if (!maxFps) {
+      frame = requestAnimationFrame(tick);
+
+      return;
+    }
+    wakeTimer = window.setTimeout(() => {
+      frame = requestAnimationFrame(tick);
+    }, 1000 / maxFps - WAKE_EARLY_MS);
+  };
 
   const tick = (now: number) => {
     // Long gaps (a hidden tab) don't fling the flakes.
@@ -417,7 +435,7 @@ export function startSnowfall(
       field.step(frames);
       field.draw();
     }
-    frame = requestAnimationFrame(tick);
+    scheduleNext();
   };
 
   const onResize = () => {
@@ -440,6 +458,7 @@ export function startSnowfall(
     },
     destroy: () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(wakeTimer);
       window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
     },
