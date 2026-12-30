@@ -367,7 +367,7 @@ export const yearStripElementSchema = z.object({
   ...elementBase,
   type: z.literal('yearStrip'),
   layout: z.enum(['line', 'decades']),
-  /** A cell per year, oldest first, no year left out. */
+  /** A cell per year, oldest first, no year left out (see `rows`). */
   cells: z.array(
     z.object({
       year: z.number().int(),
@@ -375,6 +375,13 @@ export const yearStripElementSchema = z.object({
       place: z.number().int().optional(),
     }),
   ),
+  /**
+   * Cells that are contests, not years (a fan's own: a year can have none or
+   * several): how many each row's label covers, oldest first.
+   */
+  rows: z
+    .array(z.object({ label: z.string(), count: z.number().int().min(1) }))
+    .optional(),
   /** `decades`: each row's label ("1950s"). */
   decadeLabels: z.array(z.string()).default([]),
   /** The disqualified cell's text ("DQ"). */
@@ -412,6 +419,8 @@ export const recordListElementSchema = z.object({
     z.object({
       code: z.string().min(2),
       name: z.string(),
+      /** A custom entry's own flag image. */
+      flag: z.string().optional(),
       rank: z.number().int().optional(),
       value: z.string(),
       tone: z.enum(['jury', 'douze', 'out']),

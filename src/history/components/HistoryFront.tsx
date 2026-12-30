@@ -1,7 +1,7 @@
 'use client';
-import { Flag, Play, Search, Trophy, X } from 'lucide-react';
+import { Flag, Play, Trophy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useMemo } from 'react';
 
 import {
   EditionSeries,
@@ -11,7 +11,6 @@ import {
   entrySegmentOf,
 } from '../editionsData';
 import { countryNameIn } from '../names';
-import { pushHistoryPath } from '../navigation';
 import { historyPath } from '../route';
 import { prepareSearch, searchHistory } from '../search';
 import { useEdition, useFormatDate } from '../useHistoryData';
@@ -19,15 +18,18 @@ import { useEdition, useFormatDate } from '../useHistoryData';
 import EditionLogo from './EditionLogo';
 import HistoryLink from './HistoryLink';
 import { HistoryRow } from './HistoryRow';
+import HistorySearchField from './HistorySearchField';
 import HistorySearchResults from './HistorySearchResults';
 import OnThisDay from './OnThisDay';
+import SeriesTabs from './SeriesTabs';
 import { useHistoryReplay } from './useHistoryReplay';
 
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
-const browseLink =
-  'inline-flex h-[38px] min-w-0 items-center gap-2 whitespace-nowrap rounded-xl border border-white/10 bg-white/[0.06] px-2.5 text-[13px] font-bold transition-colors hover:bg-white/[0.11] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent 2cols:px-3.5';
+/** Countries, Records: share a line on phones. */
+export const browseLink =
+  'inline-flex h-[38px] min-w-0 flex-auto items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/10 bg-white/[0.06] px-2.5 text-[13px] font-bold transition-colors hover:bg-white/[0.11] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent 2cols:flex-none 2cols:px-3.5';
 
 interface HistoryFrontProps {
   series: EditionSeries;
@@ -53,64 +55,18 @@ const HistoryFront: React.FC<HistoryFrontProps> = ({
     () => searchHistory(prepared, query),
     [prepared, query],
   );
-  const inputRef = useRef<HTMLInputElement>(null);
   const wide = useMediaQuery('(min-width: 576px)');
   const placeholder = t(
     wide ? 'front.searchPlaceholder' : 'front.searchPlaceholderShort',
   );
 
-  // "/" puts the cursor in the search field (not while typing elsewhere).
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
-        return;
-      }
-      const target = event.target as HTMLElement | null;
-
-      if (
-        target &&
-        (target.isContentEditable ||
-          ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
-      ) {
-        return;
-      }
-      event.preventDefault();
-      inputRef.current?.focus();
-    };
-
-    window.addEventListener('keydown', onKey);
-
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
   return (
     <>
-      <div className="flex items-center gap-2">
-        <div
-          role="tablist"
-          aria-label={t('front.seriesSwitch')}
-          className="dp-sim-seg inline-flex flex-none gap-0.5 rounded-xl p-[3px]"
-        >
-          {(['esc', 'jesc'] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="tab"
-              aria-selected={s === series}
-              onClick={() =>
-                pushHistoryPath(historyPath({ kind: 'front', series: s }))
-              }
-              className={`${
-                s === series ? 'is-on' : 'text-white/70 hover:text-white'
-              } h-[34px] whitespace-nowrap rounded-[9px] px-3.5 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-            >
-              {t(`seriesTab.${s}`)}
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <SeriesTabs value={series} />
         <nav
           aria-label={t('front.browse')}
-          className="ml-auto flex min-w-0 gap-1.5 2cols:gap-2"
+          className="flex w-full min-w-0 gap-1.5 2cols:ml-auto 2cols:w-auto 2cols:gap-2"
         >
           <HistoryLink
             to={historyPath({ kind: 'countries' })}
@@ -135,42 +91,11 @@ const HistoryFront: React.FC<HistoryFrontProps> = ({
         </nav>
       </div>
 
-      <div className="dp-lib-search mt-3 flex h-[50px] min-w-0 items-center rounded-xl 2cols:h-[60px] 2cols:rounded-[14px]">
-        <Search
-          className="ml-3.5 size-5 flex-none text-[var(--accent)] 2cols:ml-[18px] 2cols:size-[22px]"
-          aria-hidden="true"
-        />
-        <input
-          ref={inputRef}
-          type="text"
-          role="searchbox"
-          enterKeyHint="search"
-          autoComplete="off"
-          spellCheck={false}
-          value={query}
-          onChange={(event) => onQuery(event.target.value)}
-          placeholder={placeholder}
-          aria-label={placeholder}
-          className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] font-semibold text-white outline-none placeholder:text-white/55 2cols:text-[17px]"
-        />
-        {query ? (
-          <button
-            type="button"
-            onClick={() => {
-              onQuery('');
-              inputRef.current?.focus();
-            }}
-            aria-label={t('front.clearSearch')}
-            className="mr-1.5 grid size-9 flex-none place-items-center rounded-lg text-white/60 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <X className="size-[18px]" aria-hidden="true" />
-          </button>
-        ) : (
-          <kbd className="mr-4 hidden rounded-[7px] border border-white/15 px-[7px] py-[3px] font-[inherit] text-[12px] font-bold text-white/55 md:block">
-            /
-          </kbd>
-        )}
-      </div>
+      <HistorySearchField
+        query={query}
+        onQuery={onQuery}
+        placeholder={placeholder}
+      />
 
       {result ? (
         <HistorySearchResults result={result} query={query} />

@@ -3,16 +3,10 @@
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useState } from 'react';
 
-import WidgetResourceGroupBadges from '../WidgetResourceGroupBadges';
-
 import EntryResultsChart from './EntryResultsChart';
 
 import { api } from '@/api/client';
-import {
-  useContestGroupsQuery,
-  useMyEntryStatsQuery,
-  useUserEntryStatsQuery,
-} from '@/api/contests';
+import { useUserEntryStatsQuery } from '@/api/contests';
 import { TrophyIcon } from '@/assets/icons/TrophyIcon';
 import Button from '@/components/common/Button';
 import FramedModal from '@/components/common/Modal/FramedModal';
@@ -42,31 +36,28 @@ interface CountryStatsModalProps {
   /** Called after a contest is loaded from this modal; use to close the picker too. */
   onContestLoaded?: () => void;
   entryCode: string | null;
-  initialGroupId?: string | null;
-  /** When set, shows public completed contests for that user instead of the current user's. */
-  userId?: string;
+  /** The fan whose public completed contests it shows. */
+  userId: string;
   /** Override the overlay z-index when opened above a higher-stacked modal. */
   overlayClassName?: string;
 }
 
+/**
+ * An entry's results in another fan's public contests, from their profile.
+ * Your own are History's Yours (docs/history.md §13).
+ */
 const CountryStatsModal: React.FC<CountryStatsModalProps> = ({
   isOpen,
   onClose,
   onContestLoaded,
   entryCode,
-  initialGroupId = null,
   userId,
   overlayClassName = '!z-[1003]',
 }) => {
-  const isUserScope = !!userId;
   const t = useTranslations('widgets.contests.entryStats');
   const tContests = useTranslations('widgets.contests');
-  const tGroups = useTranslations('widgets.contests.groups');
   const tLb = useTranslations('widgets.contests.leaderboard');
 
-  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(
-    isUserScope ? null : initialGroupId,
-  );
   const [listTab, setListTab] = useState<ContestListTab>('all');
 
   const setContestToLoad = useGeneralStore((s) => s.setContestToLoad);
@@ -81,39 +72,16 @@ const CountryStatsModal: React.FC<CountryStatsModalProps> = ({
     (s) => s.getCanonicalCountries,
   );
 
-  const { data: contestGroups = [] } = useContestGroupsQuery(
-    isOpen && !isUserScope,
-  );
-  const myEntryStatsQuery = useMyEntryStatsQuery(entryCode, {
-    enabled: isOpen && !!entryCode && !isUserScope,
-    groupId: selectedGroupId,
-  });
-  const userEntryStatsQuery = useUserEntryStatsQuery(
-    userId ?? null,
+  const { data, isLoading, isError, error } = useUserEntryStatsQuery(
+    userId,
     entryCode,
-    {
-      enabled: isOpen && !!entryCode && isUserScope,
-    },
+    { enabled: isOpen && !!entryCode },
   );
-  const { data, isLoading, isError, error } = isUserScope
-    ? userEntryStatsQuery
-    : myEntryStatsQuery;
   const offline = useIsOffline();
 
   useEffect(() => {
-    if (!isOpen) return;
-    setSelectedGroupId(isUserScope ? null : initialGroupId);
-    setListTab('all');
-  }, [isOpen, entryCode, initialGroupId, isUserScope]);
-
-  useEffect(() => {
-    if (
-      selectedGroupId &&
-      !contestGroups.some((g) => g._id === selectedGroupId)
-    ) {
-      setSelectedGroupId(null);
-    }
-  }, [contestGroups, selectedGroupId]);
+    if (isOpen) setListTab('all');
+  }, [isOpen, entryCode]);
 
   const customEntryFallback = t('customEntryName');
 
@@ -272,17 +240,6 @@ const CountryStatsModal: React.FC<CountryStatsModalProps> = ({
       heightClassName="2cols:!h-[calc(100dvh-170px)] 2cols:!max-h-[740px] 2cols:!min-h-[440px]"
     >
       <div className="flex flex-col gap-4">
-        {!isUserScope && contestGroups.length > 0 && (
-          <WidgetResourceGroupBadges
-            groups={contestGroups}
-            selectedGroupId={selectedGroupId}
-            onSelectAll={() => setSelectedGroupId(null)}
-            onSelectGroup={setSelectedGroupId}
-            allLabel={tGroups('all')}
-            readOnly
-          />
-        )}
-
         {offline && !data && <OfflineNotice className="py-8" />}
 
         {isLoading && !offline && (

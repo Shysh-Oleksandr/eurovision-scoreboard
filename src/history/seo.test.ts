@@ -174,4 +174,20 @@ describe('History SEO', () => {
     );
     expect(historyPaths(index).some((p) => pairs.includes(p))).toBe(false);
   });
+
+  it('keeps the fan’s own pages out of search engines', () => {
+    // Private pages: never listed, and nothing to say about them.
+    expect(historyPaths(index, votes).some((p) => p.includes('yours'))).toBe(
+      false,
+    );
+    expect(
+      historyMeta({ route: { kind: 'yours', page: 'front' }, index }),
+    ).toBeNull();
+    expect(
+      historyJsonLd(
+        { route: { kind: 'yours', page: 'records' }, index },
+        'https://douzepoints.app',
+      ),
+    ).toBeNull();
+  });
 });

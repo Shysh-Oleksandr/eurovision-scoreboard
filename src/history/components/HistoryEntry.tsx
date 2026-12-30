@@ -1,7 +1,7 @@
 'use client';
 import { ExternalLink, Globe, Play, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 
 import {
   BallotChannel,
@@ -16,9 +16,11 @@ import { factsOfEntry } from '../stats/facts';
 import { storyOfEntry } from '../stories';
 import { useHistoryFacts, useHistoryStories } from '../useHistoryData';
 
+import { EntryPanelFrame, EntrySheetFrame } from './EntryFrames';
 import HistoryFacts from './HistoryFacts';
 import { FansLine } from './HistoryFans';
 import HistoryLink from './HistoryLink';
+import PointsByVoter, { VOTER_CHIP, VOTER_CHIP_LINK } from './PointsByVoter';
 import { useHistoryReplay } from './useHistoryReplay';
 import { useStageLabel } from './useStageLabel';
 
@@ -259,9 +261,6 @@ const EntryDetails: React.FC<
 
 const CHANNEL_ORDER: BallotChannel[] = ['total', 'jury', 'televote'];
 
-const chip =
-  'inline-flex h-6 items-center gap-[5px] rounded-full bg-white/[0.06] pl-1 pr-2 text-[12px] font-bold';
-
 /** The ballots an entry got in one round, grouped 12, 10, 8 … */
 const ReceivedPoints: React.FC<{
   edition: EditionFile;
@@ -300,98 +299,51 @@ const ReceivedPoints: React.FC<{
       }));
   }, [active, round, entry.code, edition.year]);
 
-  return (
-    <section aria-label={t('entry.received')}>
-      <h4 className="text-[15px] font-extrabold tracking-[-0.01em]">
-        {t('entry.received')}{' '}
-        <span className="text-[13px] font-semibold text-white/55">
-          {stageName}
+  const chipOf = (voter: string) => {
+    const name = countryNameIn(voter, edition.year);
+
+    if (voter === 'WW') {
+      return (
+        <span className={VOTER_CHIP}>
+          <Globe className="size-3.5" aria-hidden />
+          {name}
         </span>
-      </h4>
-      {channels.length > 1 && (
-        <div
-          role="tablist"
-          aria-label={t('entry.received')}
-          className="dp-sim-seg mt-2.5 inline-flex gap-0.5 rounded-xl p-[3px]"
-        >
-          {channels.map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="tab"
-              aria-selected={c === active}
-              onClick={() => setChannel(c)}
-              className={`${
-                c === active ? 'is-on' : 'text-white/70 hover:text-white'
-              } h-[32px] whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-            >
-              {t(`edition.channels.${c === 'total' ? 'jury' : c}`)}
-            </button>
-          ))}
-        </div>
-      )}
-      {!channels.length ? (
-        <p className="mt-2 text-[12.5px] font-semibold text-white/55">
-          {t('entry.noBallots')}
-        </p>
-      ) : !groups.length ? (
-        <p className="mt-2 text-[12.5px] font-semibold text-white/55">
-          {t('entry.nulPoints')}
-        </p>
-      ) : (
-        <ul className="mt-3 flex flex-col gap-2">
-          {groups.map(({ points, voters }) => (
-            <li
-              key={points}
-              className="grid grid-cols-[34px_minmax(0,1fr)] items-start gap-2.5"
-            >
-              <span
-                className={`dp-scoreboard-font grid size-[30px] place-items-center rounded-full text-[13px] font-extrabold tabular-nums ${
-                  points === 12
-                    ? 'bg-countryItem-douzePointsBg text-countryItem-douzePointsText'
-                    : 'bg-countryItem-juryPointsBg text-countryItem-juryPointsText'
-                }`}
-                aria-label={t('entry.points', { points })}
-              >
-                {points}
-              </span>
-              <span className="flex flex-wrap gap-[5px] pt-[3px]">
-                {voters.map((voter) =>
-                  voter === 'WW' ? (
-                    <span key={voter} className={chip}>
-                      <Globe className="size-3.5" aria-hidden />
-                      {countryNameIn(voter, edition.year)}
-                    </span>
-                  ) : (
-                    // The two countries' votes over the years.
-                    <HistoryLink
-                      key={voter}
-                      to={historyPath({
-                        kind: 'pair',
-                        a: entry.code,
-                        b: voter,
-                      })}
-                      title={t('pair.title', {
-                        a: countryNameNow(entry.code),
-                        b: countryNameNow(voter),
-                      })}
-                      className={`${chip} transition-colors hover:bg-white/[0.11] hover:shadow-[inset_0_0_0_1px_var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-                    >
-                      <img
-                        src={getFlagPath(voter)}
-                        alt=""
-                        className="h-3 w-[18px] flex-none rounded-[2px] object-cover"
-                      />
-                      {countryNameIn(voter, edition.year)}
-                    </HistoryLink>
-                  ),
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+      );
+    }
+
+    return (
+      // The two countries' votes over the years.
+      <HistoryLink
+        to={historyPath({ kind: 'pair', a: entry.code, b: voter })}
+        title={t('pair.title', {
+          a: countryNameNow(entry.code),
+          b: countryNameNow(voter),
+        })}
+        className={`${VOTER_CHIP} ${VOTER_CHIP_LINK}`}
+      >
+        <img
+          src={getFlagPath(voter)}
+          alt=""
+          className="h-3 w-[18px] flex-none rounded-[2px] object-cover"
+        />
+        {name}
+      </HistoryLink>
+    );
+  };
+
+  return (
+    <PointsByVoter
+      stageName={stageName}
+      channels={channels.map((c) => ({
+        value: c,
+        label: t(`edition.channels.${c === 'total' ? 'jury' : c}`),
+      }))}
+      channel={active}
+      onChannel={(c) => setChannel(c as BallotChannel)}
+      groups={groups}
+      chipOf={chipOf}
+      empty={t('entry.noBallots')}
+    />
   );
 };
 
@@ -400,87 +352,23 @@ export const EntryPanel: React.FC<EntryProps> = (props) => {
   const headingId = `history-entry-${props.entry.id}`;
 
   return (
-    <aside
-      aria-labelledby={headingId}
-      className="narrow-scrollbar sticky top-4 max-h-[calc(100dvh-var(--safe-top,0px)-var(--offline-strip-h,0px)-96px)] self-start overflow-y-auto overscroll-contain rounded-[14px] border border-white/10 bg-[var(--p-900)]"
-    >
+    <EntryPanelFrame headingId={headingId}>
       <EntryDetails {...props} headingId={headingId} />
-    </aside>
+    </EntryPanelFrame>
   );
 };
 
-/** How far the sheet is dragged down before letting go closes it. */
-const CLOSE_DRAG_PX = 90;
-
 /** Phones: the entry as a full-height sheet over the edition. */
 export const EntrySheet: React.FC<EntryProps> = (props) => {
-  const t = useTranslations('history');
   const headingId = `history-entry-sheet-${props.entry.id}`;
-  const sheetRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ start: number; y: number } | null>(null);
-  const [offset, setOffset] = useState(0);
-
-  useEffect(() => {
-    sheetRef.current?.focus({ preventScroll: true });
-  }, [props.entry.id]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') props.onClose();
-    };
-
-    window.addEventListener('keydown', onKey);
-
-    return () => window.removeEventListener('keydown', onKey);
-  }, [props]);
-
-  const onPointerDown = (event: React.PointerEvent) => {
-    // Only from the top of the sheet, so the list still scrolls.
-    if ((sheetRef.current?.scrollTop ?? 0) > 0) return;
-    drag.current = { start: event.clientY, y: 0 };
-  };
-  const onPointerMove = (event: React.PointerEvent) => {
-    if (!drag.current) return;
-    drag.current.y = Math.max(0, event.clientY - drag.current.start);
-    setOffset(drag.current.y);
-  };
-  const onPointerUp = () => {
-    if (!drag.current) return;
-    const { y } = drag.current;
-
-    drag.current = null;
-    setOffset(0);
-    if (y > CLOSE_DRAG_PX) props.onClose();
-  };
 
   return (
-    <div className="fixed inset-0 z-10" role="presentation">
-      <button
-        type="button"
-        aria-label={t('entry.close')}
-        tabIndex={-1}
-        className="absolute inset-0 cursor-default bg-black/50"
-        onClick={props.onClose}
-      />
-      <div
-        ref={sheetRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={headingId}
-        tabIndex={-1}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        style={offset ? { transform: `translateY(${offset}px)` } : undefined}
-        className="absolute inset-x-0 bottom-0 top-[calc(var(--safe-top,0px)+var(--offline-strip-h,0px)+52px)] overflow-y-auto overscroll-contain rounded-t-[22px] bg-[var(--p-900)] pb-[var(--safe-bottom,0px)] shadow-[0_-6px_24px_rgb(0_0_0/35%)] outline-none"
-      >
-        <div
-          className="mx-auto mt-2 h-[5px] w-10 rounded-full bg-white/[0.16]"
-          aria-hidden
-        />
-        <EntryDetails {...props} headingId={headingId} sheet />
-      </div>
-    </div>
+    <EntrySheetFrame
+      headingId={headingId}
+      openKey={props.entry.id}
+      onClose={props.onClose}
+    >
+      <EntryDetails {...props} headingId={headingId} sheet />
+    </EntrySheetFrame>
   );
 };

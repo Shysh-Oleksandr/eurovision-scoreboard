@@ -96,7 +96,10 @@ const RecordListElement: React.FC<{ el: RecordListElementModel }> = ({
             style={{ width: cell, height: pitch }}
           >
             <img
-              src={getFlagPathForImageGeneration(row.code, 'big-rectangle')}
+              src={getFlagPathForImageGeneration(
+                row.flag ? row : row.code,
+                'big-rectangle',
+              )}
               onError={(e) =>
                 handleFlagError(e.currentTarget, row.code, 'big-rectangle')
               }

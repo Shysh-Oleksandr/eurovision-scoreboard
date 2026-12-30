@@ -56,6 +56,11 @@ export const queryKeys = {
       ['user', 'themes-state', { ids: [...ids].sort() }] as const,
     /** Prefix for invalidating all current-user contest list queries */
     contests: () => ['user', 'contests'] as const,
+    /**
+     * Every result of my finished contests (History's Yours). Under
+     * `contests()`, so whatever changes a contest refreshes it.
+     */
+    myResults: () => ['user', 'contests', 'results'] as const,
     contestGroups: () => ['user', 'contest-groups'] as const,
     contestsMeList: (filters: {
       page?: number;
@@ -90,10 +95,6 @@ export const queryKeys = {
     }) => ['user', 'saved-contests', filters] as const,
     contestsState: (ids: string[]) =>
       ['user', 'contests-state', { ids: [...ids].sort() }] as const,
-    entryStats: (entryCode: string, groupId?: string | null) =>
-      ['user', 'entry-stats', entryCode, { groupId: groupId ?? null }] as const,
-    myLeaderboard: (groupId?: string | null) =>
-      ['user', 'my-leaderboard', { groupId: groupId ?? null }] as const,
     /** Prefix for invalidating the current user's cloud design lists */
     designs: () => ['user', 'designs'] as const,
     designsMeList: (filters: Record<string, unknown>) =>
@@ -318,8 +319,6 @@ export const getUserQueryKeyPrefixes = () => [
   queryKeys.user.signInMethods(),
   ['user', 'your-year'] as const,
   queryKeys.user.yourYearYears(),
-  ['user', 'entry-stats'] as const,
-  queryKeys.user.myLeaderboard(),
   queryKeys.follows.followingFeed({}),
   queryKeys.legacy.meProfile(),
   queryKeys.legacy.me(),

@@ -2,6 +2,8 @@
 
 > **Storage (2026):** Leaderboard and entry-stats no longer read heavy fields from `contestsnapshots` after migration — they use denormalized `participantCodes` / `gfResults` / `customEntries` on `contests`. See [contest-snapshot-compression-and-stats-denormalization.md](./contest-snapshot-compression-and-stats-denormalization.md). Metric definitions below are unchanged.
 
+> **Your own contests (2026-12-29):** the personal leaderboard and entry stats moved to History's Yours, which works them out on the device from `GET /contests/me/results` with the definitions below ([history.md](./history.md) §13; `parity.test.ts` holds the two together). `MyLeaderboardModal` and `CountryStatsModal` show other fans' public contests only. `GET /contests/me/leaderboard` and `/contests/me/entry-stats/:code` stay for older app versions.
+
 This document describes how **platform-wide country leaderboard** and **per-user entry statistics** are computed, stored, and surfaced in the UI. Use it when refactoring, extending metrics, or aligning new features with the same rules.
 
 ---

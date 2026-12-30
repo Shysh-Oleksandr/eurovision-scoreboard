@@ -1,15 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 
-import WidgetResourceGroupBadges from '../WidgetResourceGroupBadges';
-
-import {
-  useContestGroupsQuery,
-  useMyLeaderboardQuery,
-  useUserLeaderboardQuery,
-} from '@/api/contests';
+import { useUserLeaderboardQuery } from '@/api/contests';
 import { Checkbox } from '@/components/common/Checkbox';
 import FramedModal from '@/components/common/Modal/FramedModal';
 import { Input } from '@/components/Input';
@@ -59,15 +53,19 @@ const qualRateOf = (row: MyLeaderboardRow): number | null =>
 interface MyLeaderboardModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelectEntry: (entryCode: string, groupId: string | null) => void;
-  /** When set, shows public completed contests for that user instead of the current user's. */
-  userId?: string;
-  /** Display name for user-specific title (when `userId` is set). */
+  onSelectEntry: (entryCode: string) => void;
+  /** The fan whose public completed contests it shows. */
+  userId: string;
+  /** Their name for the title. */
   userName?: string;
   /** Override the overlay z-index when opened above a higher-stacked modal. */
   overlayClassName?: string;
 }
 
+/**
+ * Another fan's entry leaderboard, from their profile. Your own is
+ * History's Yours (docs/history.md §13).
+ */
 export const MyLeaderboardModal: React.FC<MyLeaderboardModalProps> = ({
   isOpen,
   onClose,
@@ -76,50 +74,18 @@ export const MyLeaderboardModal: React.FC<MyLeaderboardModalProps> = ({
   userName,
   overlayClassName = '!z-[1002]',
 }) => {
-  const isUserScope = !!userId;
-  const t = useTranslations(
-    isUserScope
-      ? 'widgets.userProfile.entryLeaderboard'
-      : 'widgets.contests.myLeaderboard',
-  );
+  const t = useTranslations('widgets.userProfile.entryLeaderboard');
   const tLb = useTranslations('widgets.contests.leaderboard');
-  const tGroups = useTranslations('widgets.contests.groups');
 
   const [sortKey, setSortKey] = useState<SortKey>('wins');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [search, setSearch] = useState('');
   const [onlyEurovisionCountries, setOnlyEurovisionCountries] = useState(false);
-  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 
-  const { data: contestGroups = [] } = useContestGroupsQuery(
-    isOpen && !isUserScope,
-  );
-  const myLeaderboardQuery = useMyLeaderboardQuery({
-    enabled: isOpen && !isUserScope,
-    groupId: selectedGroupId,
+  const { data, isLoading, isError, error } = useUserLeaderboardQuery(userId, {
+    enabled: isOpen,
   });
-  const userLeaderboardQuery = useUserLeaderboardQuery(userId ?? null, {
-    enabled: isOpen && isUserScope,
-  });
-  const { data, isLoading, isError, error } = isUserScope
-    ? userLeaderboardQuery
-    : myLeaderboardQuery;
   const offline = useIsOffline();
-
-  useEffect(() => {
-    if (!isOpen) {
-      setSelectedGroupId(null);
-
-      return;
-    }
-
-    if (
-      selectedGroupId &&
-      !contestGroups.some((g) => g._id === selectedGroupId)
-    ) {
-      setSelectedGroupId(null);
-    }
-  }, [isOpen, contestGroups, selectedGroupId]);
 
   // Built-in names: the leaderboard spans contests.
   const getCanonicalCountries = useCountriesStore(
@@ -262,9 +228,7 @@ export const MyLeaderboardModal: React.FC<MyLeaderboardModalProps> = ({
     <FramedModal
       isOpen={isOpen}
       onClose={onClose}
-      title={
-        isUserScope ? t('title', { name: userName || 'User' }) : t('title')
-      }
+      title={t('title', { name: userName || 'User' })}
       overlayClassName={overlayClassName}
       withBlur
       widthClassName="2cols:!w-[min(100%,1000px)] 2cols:!max-w-[1000px]"
@@ -274,17 +238,6 @@ export const MyLeaderboardModal: React.FC<MyLeaderboardModalProps> = ({
         <p className="text-[13px] font-semibold text-white/70">
           {t('subtitle')}
         </p>
-
-        {!isUserScope && contestGroups.length > 0 && (
-          <WidgetResourceGroupBadges
-            groups={contestGroups}
-            selectedGroupId={selectedGroupId}
-            onSelectAll={() => setSelectedGroupId(null)}
-            onSelectGroup={setSelectedGroupId}
-            allLabel={tGroups('all')}
-            readOnly
-          />
-        )}
 
         <div className="relative">
           <Input
@@ -401,9 +354,7 @@ export const MyLeaderboardModal: React.FC<MyLeaderboardModalProps> = ({
                         <tr
                           key={row.code}
                           className="border-b border-primary-800/60 align-middle cursor-pointer hover:bg-primary-800/40 transition-colors duration-150"
-                          onClick={() =>
-                            onSelectEntry(row.code, selectedGroupId)
-                          }
+                          onClick={() => onSelectEntry(row.code)}
                         >
                           <td className="py-2 px-2 tabular-nums text-center">
                             {index + 1}

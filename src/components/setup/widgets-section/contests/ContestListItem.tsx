@@ -1,5 +1,6 @@
 import {
   CalendarPlus,
+  ChartColumn,
   CopyPlus,
   Flag,
   Link2,
@@ -41,6 +42,8 @@ import { POINTS_ARRAY } from '@/data/data';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { buildShareUrl } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
+import { openHistory } from '@/history/navigation';
+import { yoursPath } from '@/history/route';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useFormatItemTime } from '@/hooks/useFormatItemTime';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -188,6 +191,17 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
       label: t('simulation.header.share'),
       onClick: () => handleShare('contest', contest._id, contest.name),
     },
+    // Its page in History's Yours.
+    ...(isMyContest && user && contest.winner
+      ? [
+          {
+            icon: <ChartColumn className="size-4" />,
+            label: t('history.yours.waysIn.results'),
+            onClick: () =>
+              openHistory(yoursPath({ page: 'contest', id: contest._id })),
+          },
+        ]
+      : []),
     // Take some parts (the name, the theme, the line-up) into the open
     // contest instead of opening this one.
     ...(!isActive && !offline

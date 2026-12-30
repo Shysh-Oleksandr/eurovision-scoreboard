@@ -16,6 +16,8 @@ const PERSISTED_PREFIXES: readonly (readonly string[])[] = [
   ['user', 'saved-themes'],
   ['user', 'theme-groups'],
   ['user', 'contests', 'me'],
+  // History's Yours works on these alone (docs/history.md §13).
+  ['user', 'contests', 'results'],
   ['user', 'saved-contests'],
   ['user', 'contest-groups'],
   ['user', 'fonts', 'me'],

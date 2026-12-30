@@ -2,6 +2,8 @@
 
 Every Eurovision (1956 on) and Junior Eurovision (2003 on) edition to look up: who won, who sang what, how each stage ended, who gave whom 12 points; and across years (v2): each country's record, who votes for whom, the records, On this day, and how fans' own contests compare with the real result. A reference built on the EurovisionAPI dataset, linked to the features that already use it (Replay the real show, What if…, Trivia, lineups). Spec and decisions: `.scratch/history/` (v1: spec, grilling log, issues 01–13; v2: `spec-v2.md`, `decisions-v2.md`, issues 14–28). Mocks: `.impeccable/mocks/history.html`, `history-v2.html`.
 
+Beside them is **Yours**, the signed-in fan's own finished contests with the same pages (§13): private, never indexed.
+
 "History", not "Library": the Themes / Contests libraries and the national final library already use that word (`GLOSSARY.md`).
 
 ## 1. What it may show
@@ -55,6 +57,7 @@ Loader: `src/history/editionsData.ts` (`loadEditionsIndex`, `loadEdition`, types
 | `/history/jesc/country/<code>` | Its Junior page |
 | `/history/country/<a>/<b>` | Two countries' votes, `<a>` on the left; canonical = alphabetical (`canonicalPair`) |
 | `/history/records`, `/history/jesc/records` | Records |
+| `/history/yours…` | The fan's own contests (§13) |
 
 `src/history/route.ts` (`parseHistoryPath`, `historyPath`); `routeExists.ts` says whether a page exists (`historyRouteExists`: a country that took part in that series, two Eurovision countries) for the layer and the website's 404s, and which series a country page shows (`countryPageSeries`). The top bar's crumbs: History › Countries › Ireland (the middle steps from 576 px). A History entry can carry the stage an edition opens on (`pushHistoryPath(path, over, stage)`, `HistoryLink stage`, read by `stageAskedFor`).
 
@@ -69,7 +72,7 @@ Intercepting routes were the alternative; static export doesn't support them.
 
 ## 5. The pages
 
-- **Front page** (`HistoryFront`): the Eurovision / Junior switch with **Countries** and **Records** beside it (icon and word; the word alone on phones), search (`/` focuses it; a short placeholder on phones), **On this day** (§11), the latest edition as a spread (logo, facts, "<winner> won with N points", Open, Replay the real show, the top five as board rows), the decade shelves (`EditionTile`: logo, year, city, winner; several winners as flags; on phones a sideways shelf per decade).
+- **Front page** (`HistoryFront`): the Eurovision / Junior / Yours switch (`SeriesTabs`; on phones it fills the first line, the links the second) with **Countries** and **Records** beside it (icon and word; the word alone on phones), search (`/` focuses it; a short placeholder on phones), **On this day** (§11), the latest edition as a spread (logo, facts, "<winner> won with N points", Open, Replay the real show, the top five as board rows), the decade shelves (`EditionTile`: logo, year, city, winner; several winners as flags; on phones a sideways shelf per decade).
 - **Search** (`src/history/search.ts`, `HistorySearchResults`): both series, accents and case ignored; a query naming two Eurovision countries (`pairInQuery`: names, their start from 3 letters if only one country matches, codes, a few aliases like "uk" and "holland", joiners like "and" / "vs" ignored) puts "Their votes" with their page first and both under Countries; then Countries first (any of their names), then entries (artist, song, country, year prefix; same-year ones by place) as board rows with the match marked, first 8 then All N, then editions (year or host city). The query stays while History is open.
 - **Country page** (`HistoryCountryPage`, §11).
 - **Edition page** (`HistoryEdition`): the facts (venue, city, the host country as a link to its page, the chosen stage's date, slogan, "Hosted on behalf of …"), how that year's votes worked (`src/history/votingEras.ts`, 23 eras, checked against the ballots in `votingEras.test.ts`), the actions (§6), stage tabs in show order opening on the Final, then Results (default), Grid (§7) or, on the final of an edition the app has a lineup for, **Fans** (§11). Results: place badge, the theme's board row with the total, artist and song, the channels as columns from 768 px; semi non-qualifiers out-coloured; disqualified entries under the ranked rows with DQ; 1956 the winner only; 2020 the chosen songs.
@@ -98,11 +101,13 @@ Eurovision stages with ballots, only where the whole grid fits; each voter colum
 - `historyMeta` canonicals go through `canonicalRoute`: two countries in alphabetical order, a Junior-only country's page without `/jesc`.
 - `historyJsonLd`: an `Event` per edition (cancelled for 2020), plus a `MusicRecording` per entry page, a `Country` per country page.
 - `sitemap.ts` lists every History URL (`historyPaths(index, votes)`): editions, entries, every country page (and the Junior page of countries in both series), Countries, both Records pages, and the two countries' pages that met at least `PAIR_SITEMAP_MIN_MEETINGS` (12) times: 1,012 pairs, 3,403 History URLs on 2026-12-24.
+- `/history/yours…` is `noindex`, has no canonical, no server text and isn't in the sitemap (§13).
 - One URL for all languages for now (hreflang later).
 
 ## 9. Ways in
 
 - The setup hub: `HistoryCard` in the Calendar row, after Trivia's card.
+- Contests → Yours: "Your records" and a finished contest's ⋯ "See results"; your own profile opened from a list (§13).
 - The contest card ⋯: "See in History" for an edition History has (`hasHistoryEdition`).
 - The results panel after a real show: "See the real results" (not on the minimal stripe).
 - Trivia: "See in History" on a finished Years board (the edition) and a finished Road puzzle (the entry).
@@ -173,3 +178,44 @@ What happened that the numbers can't say: 41 of them (Eurovision 1956–2025, Ju
 - **Records:** an image button beside each list's heading (`openImage`).
 - **The window** (`HistoryShareImage`, z-index 1005, loaded when it opens) is the app's `ShareImageModal` with Format as its one option and the page's link with Copy link. There is no "Open in the graphics editor".
 - **The images** (`src/graphics/templates/history.ts`, docs/graphics-studio.md §3): `buildCountryDesign` (the year strip: one line in Wide with the winning years written down their bars, a row per decade with places in Square and Tall; appearances, wins, then the last win or, without one, the best place), `buildPairDesign` (both averages and the last 10 meetings, in the page's channel), `buildRecordDesign` (a whole list with its ties, or every nul points final as a grid of flags). Pages build the words and numbers; the templates only place them.
+
+## 13. Yours: the fan's own contests
+
+Spec `.scratch/history/spec-yours.md`, grilling log and production counts `decisions-yours.md`, issues 42–54, mock `.impeccable/mocks/history-yours.html`. It replaced "My entry leaderboard" and the entry stats window for your own contests; other fans' profiles still open those (`MyLeaderboardModal`, `CountryStatsModal`).
+
+### What it's built on
+
+- **One request:** `GET /contests/me/results` (backend `my-results.ts`, `MyResultsService`): every finished contest of the account, public and private, from the stats stored on the contests (`gfResults`, `semiResults`), with each custom entry once (its newest name and flag) and a custom theme's `hue` / `shadeValue`. The same contests as the old leaderboard: a winner, no national finals. No snapshot is read; about 2.5 kB of JSON per contest, gzipped by Cloudflare.
+- **`useMyResultsQuery`**, key `['user', 'contests', 'results']`: under `queryKeys.user.contests()`, so everything that changes a contest refreshes it. Kept offline (`PERSISTED_PREFIXES`).
+- **Everything else is worked out on the device** (`src/history/yours/`, pure): `contests.ts` (titles, order, the filter, decades), `stats.ts` (each entry's participations, its numbers, the table), `records.ts`, `search.ts`, `contestDetail.ts`. `buildEntries` walks the contests once; pages read from it.
+- **The numbers are the backend's.** `parity.test.ts` holds `stats.ts` to what `aggregateEntryStats` and `LeaderboardService` answered for the same 24 made-up contests (`__fixtures__/parity.json`). Change a definition in both places and make the fixture again.
+
+### Rules
+
+- **The unit is the contest, not the year:** most active fans have two contests of one year, so History's own functions (keyed by year) can't take them. Order: year, creation, name; no year goes last (`newestFirst`).
+- **Title:** name and year, unless the name already has it (`contestTitle`).
+- **The filter** (`YoursFilter`, `yoursStore`): all contests, the groups with finished contests, then the series when there are two or more. One choice for every page, remembered on the device; one that's gone means all (`activeFilter`).
+- **Names and flags:** pages across contests use the standard ones (`useYours().entryOf`); a contest's own page uses its own (`detail.entryOf`: overrides, custom entries).
+- **Fair scores:** score and margin records are ranked by the share of all points given in that final, because winning scores run from about 100 to over 1,000. The box shows the points, the line the share. Finals without points, or whose board has another winner than `Contest.winner`, are left out of them.
+- **"Qualified in a row"** counts semi-finals only: counting finals would list whoever goes straight there.
+- Records from `RECORDS_FROM` (3) finished contests.
+- Texts go through `useYoursText` / `useYoursFormat`: grouped numbers carry no-break spaces the 2026 theme's font draws 25em wide.
+
+### Pages (`src/history/yours/components/`)
+
+- `YoursPages`: the states (signed out, nothing finished yet, loading, offline without a copy) and the pages, over `YoursContext`.
+- `YoursFront`: the newest contest, decade shelves (`content-visibility`: accounts reach 1,000 contests), search. Artists and songs aren't searched: they're only in the snapshots.
+- `ContestPicture`: the contest's logo or banner, else the host's heart on the contest's own theme (built-in thumbnail, or a custom theme's colours). Never the real edition's logo.
+- `YoursContest` / `YoursEntry`: results at once from the stored stats; the snapshot adds songs, the contest's names, the running order and the ballots (`useContestDetail`, not kept offline). Votes are decoded by `decodeSnapshotVotes`, the function a load uses, and shown only when they add up to the board (`boardBallots`): a televote typed in by hand has none. Handles combined stages, jury or televote only, jurors, own points systems (`douze` is the contest's top mark). "In the real contest": only while the contest's year is the edition it was built from.
+- `YoursCountry` + `ContestStrip` (one line from 24 px a cell, else a row per decade), `YoursCountries` (cards or the table), `YoursRecords`.
+- Shared with History: `SeriesTabs`, `HistorySearchField`, `RecordBlock`, `VotesGrid`, `PointsByVoter`, `EntryFrames`, `HistoryRow`.
+- **The top bar** learns from `usePageFrame` what a URL doesn't say: an entry's name, the neighbouring contests, a public contest's link.
+
+### Sharing and search engines
+
+- Country pages and records share v3's images without a page link (nobody else can open the page); `yearStrip` takes `rows` when its cells are contests. A public contest shares its normal `?contest=` link; a private one has no Share.
+- The website answers `/history/yours…` with `noindex, nofollow`, no canonical and nothing on the server (`[...path]/page.web.tsx`). It isn't in `robots.txt`: a blocked page's `noindex` can't be read.
+
+### Later
+
+Votes across contests (who votes for whom, two countries, most 12s), other fans' public contests, "Worth knowing" for your contests, a season's national finals on its main contest's page. Merging duplicate entries is its own project (R39).

@@ -1,5 +1,4 @@
 'use client';
-import { ChevronRight, Image as ImageIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState } from 'react';
 
@@ -19,17 +18,11 @@ import {
   RECORD_ERAS,
   seriesRecords,
 } from '../stats/records';
-import { competitionRanks } from '../stats/votesView';
 import { useEditionsVotes } from '../useHistoryData';
 
 import HistoryLink from './HistoryLink';
-import { HistoryRow, HistoryRowTone } from './HistoryRow';
-import { useHistoryShare } from './historyShare';
-
-import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
-import { buildRecordDesign } from '@/graphics/templates/history';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import type { ShareImageAspectRatio } from '@/state/generalStore';
+import { HistoryRowTone } from './HistoryRow';
+import RecordBlock, { RecordRow } from './RecordBlock';
 
 /**
  * Records (.scratch/history/spec-v2.md §6, mock state 4): counts all-time,
@@ -50,161 +43,6 @@ const segButton = (on: boolean) =>
   `${
     on ? 'is-on' : 'text-white/70 hover:text-white'
   } inline-flex h-[32px] items-center whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`;
-
-type Row = {
-  key: string;
-  code: string;
-  name: string;
-  value: number;
-  tone: HistoryRowTone;
-  to: string;
-  line: string;
-  /** The part of `line` to stress (the artist). */
-  strong?: string;
-  /** The share image's grid (nul points): the year under the flag. */
-  year?: number;
-};
-
-/** `line` with its stressed part. */
-const Line: React.FC<{ row: Row }> = ({ row }) => {
-  const at = row.strong ? row.line.indexOf(row.strong) : -1;
-
-  if (!row.strong || at < 0) return <>{row.line}</>;
-
-  return (
-    <>
-      {row.line.slice(0, at)}
-      <b className="font-bold text-white">{row.strong}</b>
-      {row.line.slice(at + row.strong.length)}
-    </>
-  );
-};
-
-const RecordBlock: React.FC<{
-  title: string;
-  why?: string;
-  rows: Row[];
-  /** Rows shown before "All N" on phones. */
-  first?: number;
-  ranked?: boolean;
-  columns?: boolean;
-  count?: boolean;
-  /** The share image's second line: the series and its years, or the era. */
-  span: string;
-  /** The share image as a grid of flags, under its own title. */
-  grid?: { title: string; subtitle: string };
-}> = ({
-  title,
-  why,
-  rows,
-  first = 5,
-  ranked = true,
-  columns,
-  count,
-  span,
-  grid,
-}) => {
-  const t = useTranslations('history');
-  const look = useBoardRowLook();
-  const wide = useMediaQuery('(min-width: 576px)');
-  const [all, setAll] = useState(false);
-  const { openImage } = useHistoryShare();
-  const ranks = competitionRanks(rows, (r) => r.value);
-  const shown = wide || all ? rows : rows.slice(0, first);
-
-  const share = () => {
-    const input = {
-      title: grid?.title ?? title,
-      subtitle: grid?.subtitle ?? span,
-      grid: !!grid,
-      rows: rows.map((row, i) => ({
-        code: row.code,
-        name: row.name,
-        value: String(row.value),
-        tone: row.tone,
-        line: grid ? String(row.year ?? '') : row.line,
-        ...(ranked ? { rank: ranks[i] } : {}),
-      })),
-    };
-
-    openImage({
-      name: input.title,
-      design: (aspectRatio: ShareImageAspectRatio) =>
-        buildRecordDesign(aspectRatio, input),
-    });
-  };
-
-  return (
-    <div className="min-w-0">
-      <div className="mb-1 mt-3 flex items-center gap-2">
-        <h4 className="min-w-0 flex-1 text-[15px] font-extrabold tracking-[-0.01em]">
-          {title}
-          {count && (
-            <span className="ml-1.5 text-[12.5px] font-semibold text-white/55">
-              {rows.length}
-            </span>
-          )}
-        </h4>
-        {rows.length > 0 && (
-          <button
-            type="button"
-            onClick={share}
-            aria-label={t('share.record', { list: title })}
-            title={t('share.record', { list: title })}
-            className="grid size-8 flex-none place-items-center rounded-[10px] text-white/55 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            <ImageIcon className="size-4" aria-hidden />
-          </button>
-        )}
-      </div>
-      {why && (
-        <p className="mb-2 text-[12px] font-semibold leading-[1.45] text-white/55">
-          {why}
-        </p>
-      )}
-      <ol className={columns ? 'lg:columns-2 lg:gap-6' : ''}>
-        {shown.map((row, i) => (
-          <li key={row.key} className="break-inside-avoid">
-            <HistoryLink
-              to={row.to}
-              className="group grid grid-cols-[26px_minmax(0,1fr)] items-center gap-x-2 rounded-xl py-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <span className="text-right text-[13px] font-extrabold tabular-nums text-white/55">
-                {ranked ? ranks[i] : ''}
-              </span>
-              <HistoryRow
-                code={row.code}
-                name={row.name}
-                cap={row.value}
-                tone={row.tone}
-                look={look}
-                className="transition-[box-shadow,transform] group-hover:-translate-y-px group-hover:shadow-[0_2px_8px_rgb(0_0_0/25%)]"
-              />
-              <span className="col-start-2 min-w-0 truncate pb-1 pl-3.5 pt-0.5 text-[12px] font-semibold text-white/70">
-                <Line row={row} />
-              </span>
-            </HistoryLink>
-          </li>
-        ))}
-      </ol>
-      {!wide && rows.length > first && (
-        <button
-          type="button"
-          onClick={() => setAll((v) => !v)}
-          className="ml-[34px] mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          {all
-            ? t('country.votes.showFewer')
-            : t('records.showAll', { count: rows.length })}
-          <ChevronRight
-            className={`size-[15px] ${all ? '-rotate-90' : ''}`}
-            aria-hidden
-          />
-        </button>
-      )}
-    </div>
-  );
-};
 
 const HistoryRecords: React.FC<{
   series: EditionSeries;
@@ -247,7 +85,7 @@ const HistoryRecords: React.FC<{
     list: CountryRecord[],
     line: (r: CountryRecord) => string,
     tone: HistoryRowTone = 'jury',
-  ): Row[] =>
+  ): RecordRow[] =>
     list.map((r) => ({
       key: r.code,
       code: r.code,
@@ -265,7 +103,7 @@ const HistoryRecords: React.FC<{
     list: T[],
     line: (r: T) => string,
     tone: HistoryRowTone = 'jury',
-  ): Row[] =>
+  ): RecordRow[] =>
     list.map((r) => ({
       key: `${r.entry.id}-${r.stage}-${'channel' in r ? r.channel : ''}`,
       code: r.entry.code,
