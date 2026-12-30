@@ -1668,15 +1668,7 @@
       "searchFields": "Cerca campi...",
       "noFieldsFound": "Nessun campo trovato",
       "editingColor": "Modifica colore",
-      "baseTheme": "Tema Base",
-      "interfaceColor": "Colore Interfaccia",
-      "backgroundImage": "Immagine di sfondo",
       "portraitBackground": {
-        "open": "Immagine diversa sui telefoni",
-        "title": "Sui telefoni",
-        "hint": "Mostrata sugli schermi più alti che larghi. Lascia vuoto per usare l’immagine sopra.",
-        "upload": "Carica un’immagine per i telefoni",
-        "remove": "Rimuovi l’immagine per i telefoni",
         "errorHttps": "Usa un link che inizia con https://",
         "errorInvalid": "Questo link non può essere usato come immagine"
       },
@@ -1997,13 +1989,8 @@
       "customCount": "{count} personalizzati",
       "savedCount": "{count} salvati",
       "backgroundVideo": {
-        "title": "Video di sfondo",
         "badge": "Video",
-        "hint": "Va in loop senza audio dietro la simulazione; finché non parte si vede l’immagine di sfondo. MP4 o WebM, fino a {maxSize} MB, {maxSeconds} secondi e 1080p. Per un video caricato, il primo fotogramma diventa l’immagine di sfondo.",
-        "pasteUrl": "Oppure incolla un link a un file .mp4 o .webm",
-        "remove": "Rimuovi video",
         "reading": "Controllo del video…",
-        "pickedFile": "{name} (caricato al salvataggio)",
         "uploading": "Caricamento del video… {percent}%",
         "errorType": "Usa un video MP4 o WebM. I video da iPhone (.mov) vanno prima convertiti in MP4.",
         "errorSize": "Il video supera {maxSize} MB.",
@@ -2067,6 +2054,39 @@
         "close": {
           "discard": "Scarta",
           "stay": "Continua"
+        },
+        "backToBaseColor": "Torna a {base}",
+        "look": {
+          "baseTheme": "Tema base",
+          "baseThemeHint": "Da qui viene tutto ciò che non hai cambiato: colori, font, forme e animazioni.",
+          "background": "Sfondo",
+          "image": "Immagine",
+          "phones": "Telefoni",
+          "video": "Video",
+          "from": "Da {base}",
+          "yours": "Tua",
+          "fromLink": "Da un link",
+          "same": "Uguale",
+          "none": "Nessuno",
+          "noVideo": "Nessuno. MP4 o WebM, fino a {maxSeconds} secondi",
+          "uploadsOnSave": "I tuoi file si caricano al salvataggio.",
+          "uploadImage": "Carica un’immagine",
+          "uploadVideo": "Carica un video",
+          "imageLimits": "PNG, JPG o WebP, fino a {maxSize} MB",
+          "videoLimits": "MP4 o WebM, fino a {maxSize} MB, {maxSeconds} secondi e 1080p",
+          "useLink": "Usa un link",
+          "remove": "Rimuovi",
+          "closeLink": "Chiudi",
+          "linkTo": {
+            "image": "Link all’immagine",
+            "portrait": "Link all’immagine per i telefoni",
+            "video": "Link al file video"
+          },
+          "imageType": "Usa un’immagine PNG, JPG o WebP.",
+          "interfaceColor": "Colore dell’interfaccia",
+          "interfaceColorHint": "La configurazione, i menu e i pulsanti. Lo mostra questa finestra.",
+          "hue": "Colore",
+          "shade": "Luminosità"
         }
       }
     },

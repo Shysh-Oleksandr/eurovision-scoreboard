@@ -9,6 +9,7 @@ import React, {
 import { createPortal } from 'react-dom';
 
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { useSurfaceTheme } from '@/theme/surfaceTheme';
 
 const GAP = 6;
 const VIEWPORT_MARGIN = 8;
@@ -48,6 +49,7 @@ const PickerPanel = ({
   children,
 }: PickerPanelProps) => {
   const ref = useRef<HTMLDivElement>(null);
+  const dataTheme = useSurfaceTheme();
   const [style, setStyle] = useState<React.CSSProperties>({
     visibility: 'hidden',
   });
@@ -135,6 +137,7 @@ const PickerPanel = ({
     <div
       ref={ref}
       id={id}
+      data-theme={dataTheme}
       role="dialog"
       aria-label={label}
       onKeyDown={onKeyDown}

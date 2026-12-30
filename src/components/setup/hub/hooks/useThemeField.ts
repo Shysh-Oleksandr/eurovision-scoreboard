@@ -2,20 +2,10 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 
 import { PickerItem } from '../picker/pickerItems';
+import { THEME_EDITIONS } from '../picker/themeEditions';
 
 import { useQuickSelectThemesQuery } from '@/api/quickSelect';
-import { Option } from '@/components/common/customSelect/CustomSelect';
 import { useApplyCustomTheme } from '@/components/setup/widgets-section/custom-themes/hooks/useApplyCustomTheme';
-import {
-  CONTEST_TYPE_NAMES,
-  ContestType,
-  parseContestKey,
-} from '@/data/contestTypes';
-import {
-  ASIA_THEME_OPTIONS,
-  JESC_THEME_OPTIONS,
-  THEME_OPTIONS,
-} from '@/data/data';
 import { toast } from '@/helpers/toast';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -23,32 +13,7 @@ import {
   applyThemeForContestYear,
   getExpectedThemeKey,
 } from '@/theme/syncThemeToContest';
-import { themes } from '@/theme/themes';
-import { getThemeThumbnail } from '@/theme/themeThumbnails';
 import { buildPrimaryFromHsva } from '@/theme/themeUtils';
-
-const SERIES_THEMES: [ContestType, Option[]][] = [
-  ['esc', THEME_OPTIONS],
-  ['jesc', JESC_THEME_OPTIONS],
-  ['asia', ASIA_THEME_OPTIONS],
-];
-
-/** Every built-in theme as a picker item: swatch and background thumbnail. */
-const THEME_EDITIONS: PickerItem[] = SERIES_THEMES.flatMap(
-  ([series, options]) =>
-    options.map((option) => {
-      const { year } = parseContestKey(option.value);
-
-      return {
-        value: option.value,
-        series,
-        year: Number(year),
-        name: `${CONTEST_TYPE_NAMES[series]} ${year}`,
-        color: themes[option.value as keyof typeof themes]?.colors.primary[700],
-        thumbnailUrl: getThemeThumbnail(option.value),
-      };
-    }),
-);
 
 const swatchFor = (hue: number, shadeValue?: number) =>
   `hsl(${buildPrimaryFromHsva({ h: hue, s: 80, v: shadeValue ?? 60 })['700']})`;

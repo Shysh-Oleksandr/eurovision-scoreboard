@@ -1668,15 +1668,7 @@
       "searchFields": "Felder suchen...",
       "noFieldsFound": "Keine Felder gefunden",
       "editingColor": "Farbe bearbeiten",
-      "baseTheme": "Basis-Theme",
-      "interfaceColor": "Interface-Farbe",
-      "backgroundImage": "Hintergrundbild",
       "portraitBackground": {
-        "open": "Anderes Bild auf Handys",
-        "title": "Auf Handys",
-        "hint": "Wird auf Bildschirmen gezeigt, die höher als breit sind. Leer lassen, um das Bild oben zu verwenden.",
-        "upload": "Bild für Handys hochladen",
-        "remove": "Bild für Handys entfernen",
         "errorHttps": "Verwende einen Link, der mit https:// beginnt",
         "errorInvalid": "Dieser Link kann nicht als Bild verwendet werden"
       },
@@ -1997,13 +1989,8 @@
       "customCount": "{count} benutzerdefiniert",
       "savedCount": "{count} gespeichert",
       "backgroundVideo": {
-        "title": "Hintergrundvideo",
         "badge": "Video",
-        "hint": "Läuft stumm in einer Schleife hinter der Simulation; bis es startet, ist das Hintergrundbild zu sehen. MP4 oder WebM, bis {maxSize} MB, {maxSeconds} Sekunden und 1080p. Bei einem hochgeladenen Video wird sein erstes Bild zum Hintergrundbild.",
-        "pasteUrl": "Oder Link zu einer .mp4- oder .webm-Datei einfügen",
-        "remove": "Video entfernen",
         "reading": "Video wird geprüft…",
-        "pickedFile": "{name} (wird beim Speichern hochgeladen)",
         "uploading": "Video wird hochgeladen… {percent} %",
         "errorType": "Verwende ein MP4- oder WebM-Video. iPhone-Videos (.mov) müssen zuerst in MP4 umgewandelt werden.",
         "errorSize": "Das Video ist größer als {maxSize} MB.",
@@ -2067,6 +2054,39 @@
         "close": {
           "discard": "Verwerfen",
           "stay": "Weiter bearbeiten"
+        },
+        "backToBaseColor": "Zurück zu {base}",
+        "look": {
+          "baseTheme": "Basis-Theme",
+          "baseThemeHint": "Von hier kommt alles, was du nicht geändert hast: Farben, Schriften, Formen und Animationen.",
+          "background": "Hintergrund",
+          "image": "Bild",
+          "phones": "Handys",
+          "video": "Video",
+          "from": "Aus {base}",
+          "yours": "Eigenes",
+          "fromLink": "Von einem Link",
+          "same": "Gleich",
+          "none": "Keins",
+          "noVideo": "Keins. MP4 oder WebM, bis {maxSeconds} Sekunden",
+          "uploadsOnSave": "Deine Dateien werden beim Speichern hochgeladen.",
+          "uploadImage": "Bild hochladen",
+          "uploadVideo": "Video hochladen",
+          "imageLimits": "PNG, JPG oder WebP, bis {maxSize} MB",
+          "videoLimits": "MP4 oder WebM, bis {maxSize} MB, {maxSeconds} Sekunden und 1080p",
+          "useLink": "Link verwenden",
+          "remove": "Entfernen",
+          "closeLink": "Schließen",
+          "linkTo": {
+            "image": "Link zum Bild",
+            "portrait": "Link zum Bild für Handys",
+            "video": "Link zur Videodatei"
+          },
+          "imageType": "Verwende ein PNG-, JPG- oder WebP-Bild.",
+          "interfaceColor": "Interface-Farbe",
+          "interfaceColorHint": "Setup, Menüs und Buttons. Dieses Fenster zeigt sie.",
+          "hue": "Farbe",
+          "shade": "Helligkeit"
         }
       }
     },

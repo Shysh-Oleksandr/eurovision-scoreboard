@@ -77,8 +77,9 @@ export function usePreviewLook(
   const fontsDraft = useThemeDraft((d) => d.fonts);
   const { image, video } = useThemeDraft((d) => d.backgrounds);
   const overrides = useLiveOverrides();
-  // A link plays once typing pauses, not one request per keystroke.
+  // Links load once typing pauses, not one request per keystroke.
   const videoLink = useDebounce(video.url.trim(), 500);
+  const imageLink = useDebounce(image.url.trim(), 300);
 
   const fonts = useMemo(() => themeFontsOf(fontsDraft), [fontsDraft]);
   const douzeOptions = useMemo(
@@ -87,7 +88,7 @@ export function usePreviewLook(
   );
   const backgroundImage = image.file
     ? fileUrls.urlOf(image.file)
-    : image.url || null;
+    : (image.url.trim() && imageLink) || null;
   const backgroundVideo = video.file
     ? fileUrls.urlOf(video.file)
     : videoLink && !checkBackgroundVideoLink(videoLink)

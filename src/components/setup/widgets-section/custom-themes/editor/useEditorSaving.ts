@@ -1,7 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
-import { BACKGROUND_VIDEO_LINK_PROBLEM_KEYS } from '../BackgroundVideoField';
 import type { ThemeDraft, ThemeDraftMode } from '../draft/model';
 import { type SaveStep, type SaveStepError } from '../draft/saveSteps';
 import {
@@ -11,9 +10,9 @@ import {
 } from '../draft/ThemeDraftProvider';
 import type { ThemeFonts } from '../fonts/useThemeFonts';
 import { useApplyCustomTheme } from '../hooks/useApplyCustomTheme';
-import { PORTRAIT_BG_LINK_PROBLEM_KEYS } from '../PortraitBackgroundField';
 import { SOUND_MAX_MB } from '../sounds/soundFiles';
 
+import { linkProblemKey } from './backgroundFiles';
 import type { ThemeDetails } from './DetailsDialog';
 import type { EditorSection } from './sections';
 import { useSaveTheme } from './useSaveTheme';
@@ -21,8 +20,6 @@ import { useSaveTheme } from './useSaveTheme';
 import { soundErrorCode } from '@/api/soundLibrary';
 import { toastAxiosError } from '@/helpers/parseAxiosError';
 import { toast } from '@/helpers/toast';
-import { checkBackgroundVideoLink } from '@/theme/backgroundVideo/backgroundVideoRules';
-import { checkPortraitBgLink } from '@/theme/portraitBackground';
 import type { CustomTheme } from '@/types/customTheme';
 
 /** The server's reasons for refusing a sound, as `soundLibrary.own` texts. */
@@ -90,32 +87,15 @@ export function useEditorSaving({
     openSection(section);
   };
 
-  /** A link that can't be saved: its field says why too. */
+  /** A link that can't be saved: Look shows its field, and why. */
   const hasLinkProblem = ({ backgrounds }: ThemeDraft) => {
-    const { portrait, video } = backgrounds;
-    const portraitProblem = portrait.file
-      ? null
-      : checkPortraitBgLink(portrait.url);
-    const videoProblem = video.file
-      ? null
-      : checkBackgroundVideoLink(video.url);
-
-    if (!portraitProblem && !videoProblem) return false;
-
-    show('look');
-    toast.error(
-      portraitProblem
-        ? t(
-            `widgets.themes.portraitBackground.${PORTRAIT_BG_LINK_PROBLEM_KEYS[portraitProblem]}`,
-          )
-        : t(
-            `widgets.themes.backgroundVideo.${
-              BACKGROUND_VIDEO_LINK_PROBLEM_KEYS[videoProblem!]
-            }`,
-          ),
+    const isWrong = (['portrait', 'video'] as const).some((slot) =>
+      linkProblemKey(slot, backgrounds[slot]),
     );
 
-    return true;
+    if (isWrong) show('look');
+
+    return isWrong;
   };
 
   const handleFailure = ({ step, progress, reason }: SaveStepError) => {

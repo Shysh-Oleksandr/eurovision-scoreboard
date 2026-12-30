@@ -6703,6 +6703,221 @@ html .dp-toast-out {
     }
   }
 
+  /* A section's parts. */
+  .dp-te-group + .dp-te-group {
+    margin-top: 28px;
+  }
+
+  .dp-te-group-head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 24px;
+    margin-bottom: 9px;
+  }
+
+  .dp-te-group-head > h3 {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .dp-te-hint {
+    max-width: 64ch;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink-70);
+    text-wrap: pretty;
+  }
+
+  .dp-te-group-head + .dp-te-hint {
+    margin: -6px 0 10px;
+  }
+
+  .dp-te-error {
+    max-width: 64ch;
+    margin-top: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--badge-red-ink);
+    text-wrap: pretty;
+  }
+
+  /* Look: the base theme, a combo with its picture. */
+  .dp-te-base {
+    max-width: 340px;
+  }
+
+  .dp-te-base-field {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    width: 100%;
+    height: 60px;
+    padding: 6px 14px 6px 7px;
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid var(--hair);
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 800;
+    transition: background 0.14s;
+  }
+
+  .dp-te-base-field:hover {
+    background: rgb(255 255 255 / 10%);
+  }
+
+  .dp-te-base-field:is(:focus-visible, :focus-within) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* While the picker is open it's the search field. */
+  .dp-te-base-field:has(input) {
+    padding-left: 18px;
+  }
+
+  .dp-te-base-field > b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-te-base-pic {
+    flex: none;
+    width: 74px;
+    height: 46px;
+    background: center / cover;
+    border-radius: 8px;
+  }
+
+  /* Look: the background's three pictures. */
+  .dp-te-medias {
+    display: grid;
+    grid-template-columns: minmax(0, 246fr) minmax(0, 80fr) minmax(0, 246fr);
+    gap: 10px;
+    max-width: 592px;
+  }
+
+  .dp-te-media {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  .dp-te-media:focus-visible {
+    outline: none;
+  }
+
+  .dp-te-media-pic {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 138px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 6%) center / cover;
+    border: 1px solid var(--hair-2);
+    border-radius: 12px;
+    transition: border-color 0.14s;
+  }
+
+  .dp-te-media:is(:hover, [aria-expanded='true']) .dp-te-media-pic {
+    border-color: rgb(255 255 255 / 55%);
+  }
+
+  .dp-te-media:focus-visible .dp-te-media-pic {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-te-media.is-empty .dp-te-media-pic {
+    background: none;
+    border: 1.5px dashed rgb(255 255 255 / 28%);
+  }
+
+  .dp-te-media.is-over .dp-te-media-pic {
+    border: 2px solid var(--accent);
+  }
+
+  .dp-te-media.is-dimmed .dp-te-media-pic::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 50%);
+  }
+
+  .dp-te-media-pic > svg {
+    position: relative;
+    color: rgb(255 255 255 / 86%);
+  }
+
+  .dp-te-media-pic > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .dp-te-media > b {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 17px;
+  }
+
+  .dp-te-media > small {
+    display: block;
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 17px;
+    color: var(--ink-70);
+    overflow-wrap: anywhere;
+  }
+
+  .dp-te-linkfield {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    max-width: 592px;
+    margin-top: 12px;
+  }
+
+  @media (width < 640px) {
+    .dp-te-base {
+      max-width: none;
+    }
+
+    .dp-te-medias {
+      grid-template-columns: minmax(0, 46fr) minmax(56px, 16fr) minmax(0, 33fr);
+      gap: 8px;
+      max-width: none;
+    }
+
+    .dp-te-media-pic {
+      height: 98px;
+    }
+
+    .dp-te-media > b {
+      font-size: 12.5px;
+    }
+
+    .dp-te-media > small {
+      font-size: 12px;
+    }
+  }
+
   /* One line over the open section: a draft, or a file that didn't go up. */
   .dp-te-notice {
     display: flex;
@@ -7091,10 +7306,20 @@ html .dp-toast-out {
     }
   }
 
-  /* No room for the pencil beside the name. */
+  /* The name needs the room more than the pencil and the air do. */
   @media (width < 360px) {
     .dp-te-name > svg {
       display: none;
+    }
+
+    .dp-te-icon,
+    .dp-frame-row[data-mode='dock'] .dp-frame-close {
+      width: 36px;
+    }
+
+    .dp-te-save.dp-te-save {
+      padding-inline: 11px;
+      font-size: 12px;
     }
   }
 

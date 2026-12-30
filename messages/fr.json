@@ -1668,15 +1668,7 @@
       "searchFields": "Rechercher des champs...",
       "noFieldsFound": "Aucun champ trouvé",
       "editingColor": "Modification de la couleur",
-      "baseTheme": "Thème de base",
-      "interfaceColor": "Couleur de l’interface",
-      "backgroundImage": "Image d’arrière-plan",
       "portraitBackground": {
-        "open": "Autre image sur téléphone",
-        "title": "Sur téléphone",
-        "hint": "Affichée sur les écrans plus hauts que larges. Laissez vide pour utiliser l’image ci-dessus.",
-        "upload": "Importer une image pour téléphone",
-        "remove": "Retirer l’image pour téléphone",
         "errorHttps": "Utilisez un lien qui commence par https://",
         "errorInvalid": "Ce lien ne peut pas servir d’image"
       },
@@ -1997,13 +1989,8 @@
       "customCount": "{count} personnalisés",
       "savedCount": "{count} enregistrés",
       "backgroundVideo": {
-        "title": "Vidéo d’arrière-plan",
         "badge": "Vidéo",
-        "hint": "Lue en boucle et sans son derrière la simulation ; l’image d’arrière-plan s’affiche jusqu’à son démarrage. MP4 ou WebM, jusqu’à {maxSize} Mo, {maxSeconds} secondes et 1080p. Pour une vidéo téléversée, sa première image devient l’image d’arrière-plan.",
-        "pasteUrl": "Ou collez un lien vers un fichier .mp4 ou .webm",
-        "remove": "Retirer la vidéo",
         "reading": "Vérification de la vidéo…",
-        "pickedFile": "{name} (téléversée à l’enregistrement)",
         "uploading": "Téléversement de la vidéo… {percent} %",
         "errorType": "Utilisez une vidéo MP4 ou WebM. Les vidéos d’iPhone (.mov) doivent d’abord être converties en MP4.",
         "errorSize": "La vidéo dépasse {maxSize} Mo.",
@@ -2067,6 +2054,39 @@
         "close": {
           "discard": "Abandonner",
           "stay": "Continuer"
+        },
+        "backToBaseColor": "Revenir à {base}",
+        "look": {
+          "baseTheme": "Thème de base",
+          "baseThemeHint": "Tout ce que vous n’avez pas changé vient de lui : couleurs, polices, formes et animations.",
+          "background": "Arrière-plan",
+          "image": "Image",
+          "phones": "Mobiles",
+          "video": "Vidéo",
+          "from": "De {base}",
+          "yours": "À vous",
+          "fromLink": "D’un lien",
+          "same": "Pareil",
+          "none": "Aucune",
+          "noVideo": "Aucune. MP4 ou WebM, {maxSeconds} secondes maximum",
+          "uploadsOnSave": "Vos fichiers sont envoyés à l’enregistrement.",
+          "uploadImage": "Importer une image",
+          "uploadVideo": "Importer une vidéo",
+          "imageLimits": "PNG, JPG ou WebP, {maxSize} Mo maximum",
+          "videoLimits": "MP4 ou WebM, {maxSize} Mo, {maxSeconds} secondes et 1080p maximum",
+          "useLink": "Utiliser un lien",
+          "remove": "Retirer",
+          "closeLink": "Fermer",
+          "linkTo": {
+            "image": "Lien vers l’image",
+            "portrait": "Lien vers l’image pour mobiles",
+            "video": "Lien vers le fichier vidéo"
+          },
+          "imageType": "Utilisez une image PNG, JPG ou WebP.",
+          "interfaceColor": "Couleur de l’interface",
+          "interfaceColorHint": "La configuration, les menus et les boutons. Cette fenêtre la montre.",
+          "hue": "Couleur",
+          "shade": "Nuance"
         }
       }
     },

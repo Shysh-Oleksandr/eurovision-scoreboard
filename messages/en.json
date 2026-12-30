@@ -1668,15 +1668,7 @@
       "searchFields": "Search fields...",
       "noFieldsFound": "No fields found",
       "editingColor": "Editing color",
-      "baseTheme": "Base Theme",
-      "interfaceColor": "Interface Color",
-      "backgroundImage": "Background Image",
       "portraitBackground": {
-        "open": "Different image on phones",
-        "title": "On phones",
-        "hint": "Shown on screens taller than they are wide. Leave it empty to use the image above.",
-        "upload": "Upload an image for phones",
-        "remove": "Remove the image for phones",
         "errorHttps": "Use a link that starts with https://",
         "errorInvalid": "This link can’t be used as an image"
       },
@@ -1997,13 +1989,8 @@
       "customCount": "{count} custom",
       "savedCount": "{count} saved",
       "backgroundVideo": {
-        "title": "Background video",
         "badge": "Video",
-        "hint": "Plays silently on a loop behind the simulation, with the background image showing until it starts. MP4 or WebM, up to {maxSize} MB, {maxSeconds} seconds and 1080p. An uploaded video makes its first frame the background image.",
-        "pasteUrl": "Or paste a link to an .mp4 or .webm file",
-        "remove": "Remove video",
         "reading": "Checking the video…",
-        "pickedFile": "{name} (uploads when you save)",
         "uploading": "Uploading video… {percent}%",
         "errorType": "Use an MP4 or WebM video. Videos from an iPhone (.mov) need converting to MP4 first.",
         "errorSize": "The video is over {maxSize} MB.",
@@ -2067,6 +2054,39 @@
         "close": {
           "discard": "Discard",
           "stay": "Keep editing"
+        },
+        "backToBaseColor": "Back to {base}’s",
+        "look": {
+          "baseTheme": "Base theme",
+          "baseThemeHint": "What you haven’t changed comes from it: colors, fonts, shapes and animations.",
+          "background": "Background",
+          "image": "Image",
+          "phones": "Phones",
+          "video": "Video",
+          "from": "From {base}",
+          "yours": "Yours",
+          "fromLink": "From a link",
+          "same": "Same",
+          "none": "None",
+          "noVideo": "None. MP4 or WebM, up to {maxSeconds} seconds",
+          "uploadsOnSave": "Your files upload when you save.",
+          "uploadImage": "Upload an image",
+          "uploadVideo": "Upload a video",
+          "imageLimits": "PNG, JPG or WebP, up to {maxSize} MB",
+          "videoLimits": "MP4 or WebM, up to {maxSize} MB, {maxSeconds} seconds and 1080p",
+          "useLink": "Use a link",
+          "remove": "Remove",
+          "closeLink": "Close",
+          "linkTo": {
+            "image": "Link to the image",
+            "portrait": "Link to the image for phones",
+            "video": "Link to the video file"
+          },
+          "imageType": "Use a PNG, JPG or WebP image.",
+          "interfaceColor": "Interface color",
+          "interfaceColorHint": "The setup, menus and buttons. This window shows it.",
+          "hue": "Color",
+          "shade": "Shade"
         }
       }
     },

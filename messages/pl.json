@@ -1668,15 +1668,7 @@
       "searchFields": "Szukaj pól...",
       "noFieldsFound": "Nie znaleziono pól",
       "editingColor": "Edycja koloru",
-      "baseTheme": "Motyw bazowy",
-      "interfaceColor": "Kolor interfejsu",
-      "backgroundImage": "Obraz tła",
       "portraitBackground": {
-        "open": "Inny obraz na telefonach",
-        "title": "Na telefonach",
-        "hint": "Wyświetlany na ekranach wyższych niż szerokie. Zostaw puste, aby użyć obrazu powyżej.",
-        "upload": "Prześlij obraz na telefony",
-        "remove": "Usuń obraz na telefony",
         "errorHttps": "Użyj linku zaczynającego się od https://",
         "errorInvalid": "Tego linku nie można użyć jako obrazu"
       },
@@ -1997,13 +1989,8 @@
       "customCount": "Własne: {count}",
       "savedCount": "Zapisane: {count}",
       "backgroundVideo": {
-        "title": "Wideo w tle",
         "badge": "Wideo",
-        "hint": "Odtwarza się bez dźwięku w pętli za symulacją; do startu widać obraz tła. MP4 lub WebM, do {maxSize} MB, {maxSeconds} sekund i 1080p. Przy przesłanym wideo jego pierwsza klatka staje się obrazem tła.",
-        "pasteUrl": "Albo wklej link do pliku .mp4 lub .webm",
-        "remove": "Usuń wideo",
         "reading": "Sprawdzanie wideo…",
-        "pickedFile": "{name} (zostanie przesłany przy zapisie)",
         "uploading": "Przesyłanie wideo… {percent}%",
         "errorType": "Użyj wideo MP4 lub WebM. Filmy z iPhone’a (.mov) trzeba najpierw przekonwertować do MP4.",
         "errorSize": "Wideo ma ponad {maxSize} MB.",
@@ -2067,6 +2054,39 @@
         "close": {
           "discard": "Odrzuć",
           "stay": "Edytuj dalej"
+        },
+        "backToBaseColor": "Wróć do {base}",
+        "look": {
+          "baseTheme": "Motyw bazowy",
+          "baseThemeHint": "Z niego pochodzi wszystko, czego nie zmienisz: kolory, czcionki, kształty i animacje.",
+          "background": "Tło",
+          "image": "Obraz",
+          "phones": "Telefony",
+          "video": "Wideo",
+          "from": "Z {base}",
+          "yours": "Twój",
+          "fromLink": "Z linku",
+          "same": "Ten sam",
+          "none": "Brak",
+          "noVideo": "Brak. MP4 lub WebM, do {maxSeconds} sekund",
+          "uploadsOnSave": "Twoje pliki prześlą się przy zapisie.",
+          "uploadImage": "Prześlij obraz",
+          "uploadVideo": "Prześlij wideo",
+          "imageLimits": "PNG, JPG lub WebP, do {maxSize} MB",
+          "videoLimits": "MP4 lub WebM, do {maxSize} MB, {maxSeconds} sekund i 1080p",
+          "useLink": "Użyj linku",
+          "remove": "Usuń",
+          "closeLink": "Zamknij",
+          "linkTo": {
+            "image": "Link do obrazu",
+            "portrait": "Link do obrazu na telefony",
+            "video": "Link do pliku wideo"
+          },
+          "imageType": "Użyj obrazu PNG, JPG lub WebP.",
+          "interfaceColor": "Kolor interfejsu",
+          "interfaceColorHint": "Konfiguracja, menu i przyciski. To okno go pokazuje.",
+          "hue": "Kolor",
+          "shade": "Odcień"
         }
       }
     },

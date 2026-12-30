@@ -1,6 +1,4 @@
 'use client';
-import './colorPicker.css';
-
 import { Pipette } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, {

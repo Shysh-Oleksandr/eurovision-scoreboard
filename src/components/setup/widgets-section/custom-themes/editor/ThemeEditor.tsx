@@ -261,8 +261,8 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
           )}
           <EditorSectionPanel isOpen={section === 'look'}>
             <LookSection
-              videoLinkFailed={!!videoUrl && videoUrl === failedVideoUrl}
-              videoUploadPercent={saving.videoPercent}
+              hasVideoFailed={!!videoUrl && videoUrl === failedVideoUrl}
+              videoPercent={saving.videoPercent}
             />
           </EditorSectionPanel>
           <EditorSectionPanel isOpen={section === 'rows'}>
