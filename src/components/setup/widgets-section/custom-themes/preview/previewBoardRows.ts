@@ -113,18 +113,3 @@ export const previewOrder = (
 
   return [...rows].sort((a, b) => total(b) - total(a)).map((row) => row.code);
 };
-
-/** The Colors section's groups and the view that shows each. */
-export const PREVIEW_VIEW_OF_COLOR_GROUP = {
-  jury: 'jury',
-  votingCountry: 'jury',
-  leader: 'jury',
-  jurypanel: 'jury',
-  televote: 'televote',
-  tvactive: 'televote',
-  finished: 'televote',
-  unqual: 'unqualified',
-} as const satisfies Record<string, PreviewView>;
-
-/** `ColorOverridesSection` types its groups with it, so none is forgotten. */
-export type ColorGroupId = keyof typeof PREVIEW_VIEW_OF_COLOR_GROUP;

@@ -67,7 +67,7 @@ export function LiveThemeColors(): null {
 }
 
 /** What the preview's board is drawn from; the same object until it changes. */
-export function usePreviewLook(
+export function useDraftLook(
   onBackgroundVideoError: (url: string) => void,
 ): ThemePreviewLook {
   const { fileUrls } = useThemeDraftStore();

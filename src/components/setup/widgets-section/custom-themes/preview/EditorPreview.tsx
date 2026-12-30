@@ -8,7 +8,11 @@ import React, {
   useState,
 } from 'react';
 
+import type { ColorTarget } from '../colors/boardColors';
+import { findPart, targetAt } from '../colors/pickOnBoard';
+import { isColorSet } from '../colors/themeColors';
 import { editionName } from '../editor/editionName';
+import { usePreviewLook } from '../editor/PreviewLook';
 
 import {
   PREVIEW_ROW_COUNT,
@@ -19,7 +23,7 @@ import {
   shownCodes,
 } from './previewBoardRows';
 import PreviewRow from './PreviewRow';
-import PreviewScene, { type ThemePreviewLook } from './PreviewScene';
+import PreviewScene from './PreviewScene';
 import { PREVIEW_POINTS, usePreviewVote } from './usePreviewVote';
 
 import SegmentedTabs from '@/components/common/SegmentedTabs';
@@ -67,20 +71,76 @@ export interface PlayRequest {
   delayMs: number;
 }
 
+/** Around the picked part, over the board. */
+interface Ring {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  borderRadius: string;
+}
+
+const RING_GAP = 3;
+/** Rounded rows: a part comes out from under the one before it. */
+const TUCKED = 4;
+
 interface EditorPreviewProps {
-  look: ThemePreviewLook;
   /** Three rows and no view switch. */
   isPhone: boolean;
   view: PreviewView;
   onViewChange: (view: PreviewView) => void;
   /** Taps give points: the board a 12, the strip its values. */
   givesPoints: boolean;
+  /** The Colors section: a tap picks a part of the board, which is ringed. */
+  picking?: {
+    target: ColorTarget | null;
+    onPick: (target: ColorTarget) => void;
+  };
   /** Phones: the strip takes the third row's place. */
   hasStripOnPhone: boolean;
   /** Another section: the board starts over. */
   sectionKey: string;
   play: PlayRequest | null;
 }
+
+/** Jury, Televote, Unqualified. On its own: it measures at every render. */
+const PreviewViews = React.memo(
+  ({
+    view,
+    onViewChange,
+  }: Pick<EditorPreviewProps, 'view' | 'onViewChange'>) => {
+    const t = useTranslations('widgets.themes');
+    const titleId = useId();
+    const ref = useRef<HTMLDivElement>(null);
+    const step = useFitStep(ref, VIEWS_STEPS, WELL);
+
+    return (
+      <>
+        <span id={titleId} className="sr-only">
+          {t('previewState')}
+        </span>
+        <div
+          ref={ref}
+          className="dp-preview-views"
+          {...fitStepAttributes(VIEWS_STEPS[step])}
+        >
+          <SegmentedTabs
+            className="flex"
+            tabs={PREVIEW_VIEWS.map((value) => ({
+              value,
+              label: t(`previewCountryItemStates.${VIEW_LABEL_KEY[value]}`),
+            }))}
+            value={view}
+            onChange={onViewChange}
+            ariaLabelledBy={titleId}
+          />
+        </div>
+      </>
+    );
+  },
+);
+
+PreviewViews.displayName = 'PreviewViews';
 
 /** The largest number of rows, and their scale, for the room there is. */
 const fitBoard = (
@@ -111,23 +171,21 @@ const fitBoard = (
  * the way the theme moves its rows; after a while the board starts over.
  */
 const EditorPreview: React.FC<EditorPreviewProps> = ({
-  look,
   isPhone,
   view,
   onViewChange,
   givesPoints,
+  picking,
   hasStripOnPhone,
   sectionKey,
   play,
 }) => {
   const t = useTranslations('widgets.themes');
-  const titleId = useId();
+  const look = usePreviewLook();
   const country = useAuthStore((s) => s.user?.country) || 'WW';
   const isStill = useReducedMotion();
   const sceneRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
-  const viewsRef = useRef<HTMLDivElement>(null);
-  const viewsStep = useFitStep(viewsRef, VIEWS_STEPS, WELL);
   const [room, setRoom] = useState({ width: ROW_WIDTH, height: 700 });
 
   useLayoutEffect(() => {
@@ -183,6 +241,71 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
     hasStrip,
   ]);
 
+  const scaledRef = useRef<HTMLDivElement>(null);
+  const [ring, setRing] = useState<Ring | null>(null);
+  const target = picking?.target ?? null;
+  const [firstCode] = places;
+  const hasFirstColors = isColorSet(look, 'countryItem.leaderPlaceContainerBg');
+
+  // After every change that can move the part: another look, view or size.
+  useLayoutEffect(() => {
+    const board = scaledRef.current;
+    const part =
+      board &&
+      target &&
+      findPart(board, target, rows, firstCode, hasFirstColors, vote.next);
+
+    if (!part) {
+      setRing(null);
+
+      return;
+    }
+
+    const box = part.element.getBoundingClientRect();
+    const origin = board.getBoundingClientRect();
+    const left = part.after
+      ? part.after.getBoundingClientRect().right - TUCKED
+      : box.left;
+
+    setRing({
+      left: (left - origin.left) / zoom - RING_GAP,
+      top: (box.top - origin.top) / zoom - RING_GAP,
+      width: (box.right - left) / zoom + RING_GAP * 2,
+      height: box.height / zoom + RING_GAP * 2,
+      borderRadius: part.after
+        ? '99px'
+        : getComputedStyle(part.element).borderRadius,
+    });
+  }, [
+    target,
+    rows,
+    firstCode,
+    hasFirstColors,
+    vote.next,
+    zoom,
+    count,
+    hasStrip,
+    room,
+    look,
+  ]);
+
+  const pickPart = (e: React.MouseEvent) => {
+    if (!picking || !(e.target instanceof Element)) return;
+
+    const code = e.target.closest<HTMLElement>('[data-code]')?.dataset.code;
+    const row = rows.find((other) => other.code === code);
+
+    if (!row) return;
+    picking.onPick(
+      targetAt(
+        e.target,
+        row,
+        code === firstCode && row.state !== 'televoteActive' && hasFirstColors,
+      ),
+    );
+  };
+  const nextPoints = PREVIEW_POINTS[vote.next];
+
   const playedRef = useRef(play?.id);
 
   useEffect(() => {
@@ -200,29 +323,7 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
 
   return (
     <div className="dp-te-stage">
-      {!isPhone && (
-        <>
-          <span id={titleId} className="sr-only">
-            {t('previewState')}
-          </span>
-          <div
-            ref={viewsRef}
-            className="dp-preview-views"
-            {...fitStepAttributes(VIEWS_STEPS[viewsStep])}
-          >
-            <SegmentedTabs
-              className="flex"
-              tabs={PREVIEW_VIEWS.map((value) => ({
-                value,
-                label: t(`previewCountryItemStates.${VIEW_LABEL_KEY[value]}`),
-              }))}
-              value={view}
-              onChange={onViewChange}
-              ariaLabelledBy={titleId}
-            />
-          </div>
-        </>
-      )}
+      {!isPhone && <PreviewViews view={view} onViewChange={onViewChange} />}
       <PreviewScene
         ref={sceneRef}
         look={look}
@@ -236,9 +337,10 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
           </div>
         )}
         <div ref={boardRef}>
-          <div style={{ zoom }}>
+          <div ref={scaledRef} className="relative" style={{ zoom }}>
             <div
-              className="dp-te-rows"
+              className={`dp-te-rows ${picking ? 'is-picking' : ''}`}
+              onClick={picking && pickPart}
               data-live={vote.given ? '' : undefined}
               data-fading={vote.isFading ? '' : undefined}
               style={{ height: slots.length * ROW_STEP - ROW_GAP }}
@@ -252,6 +354,7 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
                   <div
                     key={`${view}-${row.code}${isMine ? `-${vote.run}` : ''}`}
                     className="dp-te-row"
+                    data-code={row.code}
                     data-mine={isMine && vote.given ? '' : undefined}
                     data-climb={isMine ? vote.climb ?? undefined : undefined}
                     style={{
@@ -273,19 +376,42 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
               })}
             </div>
             {hasStrip && (
-              <VotingPointsInfo
-                customVotingPointsIndex={PREVIEW_POINTS.length - 1}
-                activeIndex={vote.next}
-                overrides={look.overrides}
-                themeYear={look.baseThemeYear}
-                juryActivePointsUnderline={look.juryActivePointsUnderline}
-                isRounded={look.isJuryPointsPanelRounded}
-                onPick={canGive ? give : undefined}
-                pickLabel={(points) =>
-                  t('editor.preview.give', { count: points })
-                }
-              />
+              <div data-strip="">
+                <VotingPointsInfo
+                  customVotingPointsIndex={PREVIEW_POINTS.length - 1}
+                  activeIndex={vote.next}
+                  overrides={look.overrides}
+                  themeYear={look.baseThemeYear}
+                  juryActivePointsUnderline={look.juryActivePointsUnderline}
+                  isRounded={look.isJuryPointsPanelRounded}
+                  onPick={
+                    picking
+                      ? (points) =>
+                          picking.onPick({
+                            kind: 'extra',
+                            id:
+                              points === nextPoints
+                                ? 'stripNext'
+                                : 'stripOthers',
+                            channel: 0,
+                          })
+                      : canGive
+                      ? give
+                      : undefined
+                  }
+                  pickLabel={(points) =>
+                    picking
+                      ? t(
+                          `editor.colors.extras.${
+                            points === nextPoints ? 'stripNext' : 'stripOthers'
+                          }`,
+                        )
+                      : t('editor.preview.give', { count: points })
+                  }
+                />
+              </div>
             )}
+            {ring && <div aria-hidden className="dp-te-ring" style={ring} />}
           </div>
         </div>
       </PreviewScene>

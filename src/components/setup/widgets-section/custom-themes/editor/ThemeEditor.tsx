@@ -4,7 +4,8 @@ import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useMemo, useState } from 'react';
 
-import ColorOverridesSection from '../ColorOverridesSection';
+import { type ColorTarget, pairOf, viewOf } from '../colors/boardColors';
+import ColorsSection from '../colors/ColorsSection';
 import { isDirty, type ThemeDraftMode } from '../draft/model';
 import { isUnchangedRemix } from '../draft/payload';
 import {
@@ -17,11 +18,7 @@ import FontsTab from '../fonts/FontsTab';
 import { useFontScreens } from '../fonts/useFontScreens';
 import { useThemeFonts } from '../fonts/useThemeFonts';
 import EditorPreview, { type PlayRequest } from '../preview/EditorPreview';
-import {
-  type ColorGroupId,
-  PREVIEW_VIEW_OF_COLOR_GROUP,
-  type PreviewView,
-} from '../preview/previewBoardRows';
+import type { PreviewView } from '../preview/previewBoardRows';
 import SoundTab from '../sounds/SoundTab';
 
 import AnimationsSection from './AnimationsSection';
@@ -31,19 +28,20 @@ import EditorNotice from './EditorNotice';
 import EditorSectionPanel from './EditorSectionPanel';
 import HeaderActions from './HeaderActions';
 import LookSection from './LookSection';
+import { PreviewLookProvider } from './PreviewLook';
 import RowsSection from './RowsSection';
 import { EDITOR_SECTIONS, type EditorSection } from './sections';
 import { useDraftEdits } from './useDraftEdits';
+import { LiveThemeColors } from './useDraftLook';
 import { useEditorKeys } from './useEditorKeys';
 import { useEditorSaving } from './useEditorSaving';
-import { LiveThemeColors, usePreviewLook } from './usePreviewLook';
 
 import Button from '@/components/common/Button';
 import FramedModal from '@/components/common/Modal/FramedModal';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { playHaptic } from '@/native/haptics';
 import { useSoundTexts } from '@/soundLibrary/useSoundTexts';
 import { useIsOffline } from '@/state/connectivityStore';
-import { getThemeForYear } from '@/theme/themes';
 import type { CustomTheme } from '@/types/customTheme';
 
 /** Below it the editor is a phone's: full screen, the sections in a dock. */
@@ -62,10 +60,11 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
   const isWide = useMediaQuery(WIDE);
   const offline = useIsOffline();
   const store = useThemeDraftStore();
-  const { set, edit, endGesture } = useDraftEdits();
+  const { edit, endGesture } = useDraftEdits();
   const [section, setOpenSection] = useState<EditorSection>('look');
   const [view, setView] = useState<PreviewView>('jury');
-  const [colorGroup, setColorGroup] = useState<ColorGroupId>('jury');
+  /** The part being coloured in Colors. */
+  const [colorTarget, setColorTarget] = useState<ColorTarget | null>(null);
   /** The linked video that wouldn't play. */
   const [failedVideoUrl, setFailedVideoUrl] = useState<string | null>(null);
   /** What the preview is asked to play. */
@@ -76,17 +75,35 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
   const name = useThemeDraft((d) => d.name);
   const sounds = useThemeDraft((d) => d.sounds);
   const baseThemeYear = useThemeDraft((d) => d.baseThemeYear);
-  const overrides = useThemeDraft((d) => d.overrides);
   const videoUrl = useThemeDraft((d) => d.backgrounds.video.url.trim());
 
-  const look = usePreviewLook(setFailedVideoUrl);
-
+  const openColor = useCallback((target: ColorTarget | null) => {
+    setColorTarget(target);
+    if (target) setView((current) => viewOf(target) ?? current);
+  }, []);
   const setSection = (next: EditorSection) => {
     setOpenSection(next);
     setView(
-      next === 'colors' ? PREVIEW_VIEW_OF_COLOR_GROUP[colorGroup] : 'jury',
+      (next === 'colors' && colorTarget && viewOf(colorTarget)) || 'jury',
     );
   };
+  // Another part keeps what's being changed: its background, or its text.
+  const pickColorOnBoard = useCallback((target: ColorTarget) => {
+    playHaptic({ id: 'selection' });
+    setColorTarget((current) => {
+      const channel =
+        current && current.kind !== 'palette' ? current.channel : 0;
+
+      return target.kind !== 'palette' && pairOf(target)?.[channel]
+        ? { ...target, channel }
+        : target;
+    });
+    setView((current) => viewOf(target) ?? current);
+  }, []);
+  const picking = useMemo(
+    () => ({ target: colorTarget, onPick: pickColorOnBoard }),
+    [colorTarget, pickColorOnBoard],
+  );
 
   const isFontScreenOpen =
     section === 'fonts' && fontScreens.screen.name !== 'list';
@@ -146,22 +163,19 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
 
   const preview =
     section === 'fonts' ? (
-      <FontPreview
-        look={look}
-        slot={fonts.slot}
-        facts={fonts.facts}
-        compact={!isWide}
-      />
+      <FontPreview slot={fonts.slot} facts={fonts.facts} compact={!isWide} />
     ) : (
       <EditorPreview
-        look={look}
         isPhone={!isWide}
         view={view}
         onViewChange={setView}
         givesPoints={section !== 'colors'}
+        picking={section === 'colors' ? picking : undefined}
         hasStripOnPhone={
           section === 'rows' ||
-          (section === 'colors' && colorGroup === 'jurypanel')
+          (section === 'colors' &&
+            colorTarget?.kind === 'extra' &&
+            colorTarget.id.startsWith('strip'))
         }
         sectionKey={section}
         play={play}
@@ -236,76 +250,73 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
       heightClassName="dp-te-content"
     >
       <LiveThemeColors />
-      {/* A drag or a field's typing is one undo step: a new press, or
+      <PreviewLookProvider onBackgroundVideoError={setFailedVideoUrl}>
+        {/* A drag or a field's typing is one undo step: a new press, or
           leaving the field, starts the next. */}
-      <div
-        className="dp-te-body"
-        onPointerDownCapture={endGesture}
-        onBlurCapture={endGesture}
-      >
-        <div className="dp-te-controls">
-          {failed && (
-            <EditorNotice
-              isProblem
-              text={
-                failed.kind === 'sound'
-                  ? t('widgets.themes.editor.failed.sound', {
-                      sound: momentName(failed.moment),
-                    })
-                  : t(`widgets.themes.editor.failed.${failed.kind}`)
-              }
-              action={t('widgets.themes.editor.failed.retry')}
-              onAction={saving.save}
-              disabled={isSaving || offline}
-            />
-          )}
-          <EditorSectionPanel isOpen={section === 'look'}>
-            <LookSection
-              hasVideoFailed={!!videoUrl && videoUrl === failedVideoUrl}
-              videoPercent={saving.videoPercent}
-            />
-          </EditorSectionPanel>
-          <EditorSectionPanel isOpen={section === 'rows'}>
-            <RowsSection look={look} />
-          </EditorSectionPanel>
-          <EditorSectionPanel isOpen={section === 'colors'}>
-            <ColorOverridesSection
-              defaultColors={getThemeForYear(baseThemeYear).colors}
-              overrides={overrides}
-              onChange={(next) => set('overrides', next)}
-              initialCategory={colorGroup}
-              onCategoryChange={(group) => {
-                setColorGroup(group);
-                setView(PREVIEW_VIEW_OF_COLOR_GROUP[group]);
-              }}
-            />
-          </EditorSectionPanel>
-          <EditorSectionPanel isOpen={section === 'fonts'} isBare>
-            <FontsTab
-              fonts={fonts}
-              screens={fontScreens}
-              isShown={section === 'fonts'}
-            />
-          </EditorSectionPanel>
-          <EditorSectionPanel isOpen={section === 'animations'}>
-            <AnimationsSection onDouzeChange={replayDouze} />
-          </EditorSectionPanel>
-          <EditorSectionPanel isOpen={section === 'sound'}>
-            <SoundTab
-              slots={sounds}
-              onChange={(next) =>
-                edit((d) => ({
-                  ...d,
-                  sounds: typeof next === 'function' ? next(d.sounds) : next,
-                }))
-              }
-              baseThemeYear={baseThemeYear}
-              removedUrls={saving.removedSoundUrls}
-            />
-          </EditorSectionPanel>
+        <div
+          className="dp-te-body"
+          onPointerDownCapture={endGesture}
+          onBlurCapture={endGesture}
+        >
+          <div className="dp-te-controls">
+            {failed && (
+              <EditorNotice
+                isProblem
+                text={
+                  failed.kind === 'sound'
+                    ? t('widgets.themes.editor.failed.sound', {
+                        sound: momentName(failed.moment),
+                      })
+                    : t(`widgets.themes.editor.failed.${failed.kind}`)
+                }
+                action={t('widgets.themes.editor.failed.retry')}
+                onAction={saving.save}
+                disabled={isSaving || offline}
+              />
+            )}
+            <EditorSectionPanel isOpen={section === 'look'}>
+              <LookSection
+                hasVideoFailed={!!videoUrl && videoUrl === failedVideoUrl}
+                videoPercent={saving.videoPercent}
+              />
+            </EditorSectionPanel>
+            <EditorSectionPanel isOpen={section === 'rows'}>
+              <RowsSection />
+            </EditorSectionPanel>
+            <EditorSectionPanel isOpen={section === 'colors'}>
+              <ColorsSection
+                target={colorTarget}
+                onTarget={openColor}
+                isPhone={!isWide}
+              />
+            </EditorSectionPanel>
+            <EditorSectionPanel isOpen={section === 'fonts'} isBare>
+              <FontsTab
+                fonts={fonts}
+                screens={fontScreens}
+                isShown={section === 'fonts'}
+              />
+            </EditorSectionPanel>
+            <EditorSectionPanel isOpen={section === 'animations'}>
+              <AnimationsSection onDouzeChange={replayDouze} />
+            </EditorSectionPanel>
+            <EditorSectionPanel isOpen={section === 'sound'}>
+              <SoundTab
+                slots={sounds}
+                onChange={(next) =>
+                  edit((d) => ({
+                    ...d,
+                    sounds: typeof next === 'function' ? next(d.sounds) : next,
+                  }))
+                }
+                baseThemeYear={baseThemeYear}
+                removedUrls={saving.removedSoundUrls}
+              />
+            </EditorSectionPanel>
+          </div>
+          {hasPreview && <div className="dp-te-preview">{preview}</div>}
         </div>
-        {hasPreview && <div className="dp-te-preview">{preview}</div>}
-      </div>
+      </PreviewLookProvider>
       {dialog && (
         <DetailsDialog
           key={dialog.kind}

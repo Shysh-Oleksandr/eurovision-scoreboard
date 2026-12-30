@@ -1,5 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 
+import { usePreviewCountry } from './preview/usePreviewCountry';
+
 import CountryItemBase from '@/components/countryItem/CountryItemBase';
 import CountryPlaceNumber from '@/components/countryItem/CountryPlaceNumber';
 import DouzePointsAnimation from '@/components/countryItem/DouzePointsAnimation';
@@ -18,7 +20,6 @@ import {
   splitRoundedCountryItemSurfaceClasses,
 } from '@/components/countryItem/utils/roundedCountryItemGlow';
 import { resolveVotingCountryColors } from '@/components/countryItem/utils/votingCountryColors';
-import { ALL_COUNTRIES } from '@/data/countries/common-countries';
 import DouzeRowOverlay from '@/douze/DouzeRowOverlay';
 import type { DouzeOptions } from '@/douze/options';
 import { getDouzeSpec } from '@/douze/registry';
@@ -30,7 +31,6 @@ import useAnimatePoints, {
 } from '@/hooks/useAnimatePoints';
 import { Country } from '@/models';
 import { useGeneralStore } from '@/state/generalStore';
-import { useAuthStore } from '@/state/useAuthStore';
 import { getThemeForYear } from '@/theme/themes';
 import { resolveLastPointsPosition } from '@/theme/themeSpecifics';
 import {
@@ -101,23 +101,10 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
   isVotingCountry = false,
   rowMoves = false,
 }) => {
-  const { user } = useAuthStore();
   const enableMinimalisticFlags = useGeneralStore(
     (s) => s.settings.enableMinimalisticFlags,
   );
-  const previewCountry = useMemo(() => {
-    // Fall back to the "Rest of the World" (WW) entry when there's no explicit
-    // preview country and no signed-in user (e.g. a logged-out visitor remixing
-    // a public theme). The previous fallback was a flag PATH, not a country
-    // code, so `.find` returned undefined and the `!` crashed on `.code`.
-    const target = (previewCountryCode || user?.country || 'WW').toLowerCase();
-
-    return (
-      ALL_COUNTRIES.find((country) => country.code.toLowerCase() === target) ??
-      ALL_COUNTRIES.find((country) => country.code === 'WW') ??
-      ALL_COUNTRIES[0]
-    );
-  }, [user, previewCountryCode]);
+  const previewCountry = usePreviewCountry(previewCountryCode);
 
   // Refs for douze points animation
   const douzePointsContainerRef = useRef<HTMLDivElement>(null);

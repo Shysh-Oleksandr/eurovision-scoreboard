@@ -1,5 +1,7 @@
 import React, { Activity, useState } from 'react';
 
+import { SectionLook } from './PreviewLook';
+
 import { useScrollMemory } from '@/hooks/useScrollMemory';
 
 interface EditorSectionPanelProps {
@@ -35,7 +37,7 @@ const EditorSectionPanel: React.FC<EditorSectionPanelProps> = ({
             : 'dp-te-section narrow-scrollbar overflow-y-auto overscroll-contain'
         }
       >
-        {children}
+        <SectionLook isOpen={isOpen}>{children}</SectionLook>
       </div>
     </Activity>
   );

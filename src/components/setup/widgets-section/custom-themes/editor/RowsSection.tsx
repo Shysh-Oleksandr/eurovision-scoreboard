@@ -1,10 +1,9 @@
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import type { ThemePreviewLook } from '../preview/PreviewScene';
-
 import ChoiceTiles from './ChoiceTiles';
 import EditorToggle from './EditorToggle';
+import { usePreviewLook } from './PreviewLook';
 import RowPicture from './RowPicture';
 import SectionGroup from './SectionGroup';
 import { useDraftEdits } from './useDraftEdits';
@@ -29,7 +28,8 @@ const BESIDE = { lastPointsPosition: 'total' } as const;
 const NO_FLAG = { ...BESIDE, flagShape: 'none' } as const;
 
 /** How a row is drawn: its shape, the flag, the points, the names. */
-const RowsSection: React.FC<{ look: ThemePreviewLook }> = ({ look }) => {
+const RowsSection: React.FC = () => {
+  const look = usePreviewLook();
   const t = useTranslations('widgets.themes.editor.rows');
   const { setOption } = useDraftEdits();
   const {
