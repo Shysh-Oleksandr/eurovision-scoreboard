@@ -11,6 +11,9 @@ Backend: `douze-points-backend/src/fonts/`. Frontend: `src/theme/fontResolution.
 `src/theme/customFonts.ts`, `src/api/fonts.ts`, and
 `src/components/setup/widgets-section/custom-themes/fonts/`.
 
+In the app the library has three places, as the other libraries do: **Yours**,
+**Built-in** and **Community** (never "library" or "public fonts" in the UI).
+
 ---
 
 ### 1. Data model
@@ -24,7 +27,12 @@ Backend: `douze-points-backend/src/fonts/`. Frontend: `src/theme/fontResolution.
   `remixedFrom*`).
 - `files[]`: one entry per uploaded face — `weight` (400/500/600/700 slot),
   `sha256`, `key`, `url`, `format` (`woff2` | `woff`), `bytes`, `isVariable`,
-  `wghtMin?`/`wghtMax?`, `sourceFilename?`, `originalFormat?`, `glyphCount?`.
+  `wghtMin?`/`wghtMax?`, `sourceFilename?`, `originalFormat?`, `glyphCount?`,
+  `missingLetters?` (§4a).
+- `contentKey`: which fonts are **the same font**: one file → its sha256;
+  several → sorted `sha256:weight` pairs (`font-content-key.ts`). A single
+  file counts as the same whatever weight it's set to: it's used for all of
+  them. Set in a schema hook on every save, so no write path can forget it.
 
 **Theme fields** (`Theme` schema + `CustomTheme` type):
 
@@ -60,26 +68,36 @@ built-in year theme can also define a scoreboard-only font (none do today).
   italic faces (the app never renders italics) and unparsable files are rejected
   with a message naming the file. A batch is all-or-nothing.
 
-### 3. Ownership: "Add to my library"
+### 3. Ownership: a copy when the theme is saved
 
 A theme may only reference fonts its owner owns.
 
-- Using another user's public font = `POST /fonts/:id/fork`, which creates a new
-  `Font` for the caller pointing at the same blobs (no R2 traffic), records
-  provenance and increments `forksCount` on the source. Idempotent per
-  `(userId, forkedFrom)`.
-- `ThemesService.create/update` run `FontsService.resolveFontRefsForOwner`: an id
-  that belongs to someone else is forked automatically (allowed when the font is
-  public **or** is carried by a public theme — fonts travel with the themes that
-  use them). This is what makes remixing a public theme with custom fonts work.
-- Deleting a font therefore never affects other users. Deleting one used by the
+- **Trying is free, saving copies.** The theme editor puts someone else's
+  font in the draft under its own id. `ThemesService.create/update` run
+  `FontsService.resolveFontRefsForOwner`, which copies it for the owner
+  (allowed when the font is public **or** is carried by a public theme: fonts
+  travel with the themes that use them, which is what makes remixes work).
+- A copy (`fork`) is a new `Font` pointing at the same blobs (no R2 traffic),
+  private, with provenance; it increments `forksCount` on the source.
+- **Never a second copy:** when the owner already has a font with the same
+  files, uploaded or copied, that one is used, before the quota check and
+  without raising `forksCount`. The public list names it (`mineId`), so the
+  app picks it straight away.
+- **A save can fail on a font:** `FONT_QUOTA_EXCEEDED` (50 fonts) or
+  `FONT_NOT_AVAILABLE` (private or deleted since), both with `fontId`. The
+  editor opens the Fonts tab on that slot and says what to do
+  (`useThemeFonts().handleSaveError`).
+- The graphics studio copies on the tap (`POST /fonts/:id/fork`): a design
+  refers to the files by address, and the copy keeps them from being
+  garbage-collected when the fan who shared the font deletes it.
+- Deleting a font never affects other users. Deleting one used by the
   owner's own themes returns `409 { usedByThemesCount }`; with `?force=true`
   the refs are unset (those themes fall back to their built-in alias) and
   `hasCustomFonts` is recomputed.
-- Uploads are **public by default** (the upload tab states the licence
-  responsibility and sends `licenseAccepted: true`); flipping a private font to
-  public later requires the same acknowledgement, collected via a confirmation
-  dialog. Forks ("Add to my library") are private copies.
+- Uploads are **shared by default**: the switch and the line about rights are
+  on the upload screen, and it sends `licenseAccepted: true`. Files dropped
+  on the list upload at once and **private**, since nobody has read that line
+  yet. Sharing later asks for confirmation (the consent).
 
 Limits (`fonts.constants.ts`, mirrored in `src/api/fonts.ts`): 4 MB per raw
 file, 4 files per request (one per weight), 50 fonts per user (the first
@@ -111,6 +129,23 @@ The ranges are exposed as `faces[].weightRange` and emitted verbatim as
 as covered and never synthesises a faux bold. Custom-font scopes additionally set
 `font-synthesis: none`. Both functions are pure and unit-tested (Jest).
 
+### 4a. Missing letters (`font-letters.ts`)
+
+At upload each file is checked against three lists: letters beyond A–Z in the
+app's Latin-script languages and the lineups' names, the Ukrainian alphabet
+and the Greek one. The missing ones are stored per file; a font lacks a letter
+when any of its files does. Reads return
+`missing: { latin (at most 3, best known first), ukrainian, greek }`, an
+alphabet counting as missing from six letters. No `missing` means a file
+hasn't been checked: the app says nothing then.
+
+- Older files: `npm run backfill:font-letters` (dry run; `-- --apply`), one
+  download per different file from the CDN.
+- Built-in fonts: `src/theme/builtinFontLetters.ts`, generated by
+  `npm run gen:builtin-font-letters` in the backend.
+- A letter added to a list isn't known to files checked before: unset their
+  `missingLetters` and run both again.
+
 ### 5. Runtime pipeline (frontend)
 
 1. **Resolution** — `resolveActiveFonts()` (`src/theme/fontResolution.ts`) turns
@@ -134,11 +169,15 @@ as covered and never synthesises a faux bold. Custom-font scopes additionally se
    editor) renders in the scoreboard font. Everything around the rows — board
    headers, the voting controls, reveal and winner modals, settings — keeps the
    interface font.
-4. **Scoped previews** — `applyCustomTheme(theme, preview=true)` writes all four
-   font variables into the `[data-theme="custom-preview"]` block (never relying
-   on inheritance from `<html>`, which would show the *active* theme's font), and
-   theme cards spread `getFontCssVarsForCustomTheme(theme)` into their inline vars.
-   `useCustomFontFaces()` injects faces for anything that previews a font.
+4. **Scoped previews** — the theme editor's preview sets the edited fonts on
+   itself (`previewFontStyle` in `ThemePreviewBoard.tsx`: all four variables,
+   never relying on inheritance from `<html>`, which would show the *active*
+   theme's font). `applyCustomTheme(theme, preview=true)` writes colours only:
+   the editor's own text keeps the app's font, so trying a wide font doesn't
+   reshape the list it's picked from. Theme cards spread
+   `getFontCssVarsForCustomTheme(theme)` into their inline vars.
+   `useCustomFontFaces()` injects faces for anything that previews a font;
+   list rows call it once they've been near the screen (`FontRow`).
 5. **FOUC** — the inline script in `src/app/layout.tsx` reads
    `general-storage.customTheme.customFonts`, injects the same `<style>` blocks
    and sets the same inline variables before first paint. Its face-CSS builder
@@ -154,20 +193,35 @@ as covered and never synthesises a faux bold. Custom-font scopes additionally se
 
 ### 6. UI
 
-- Theme editor → Look tab: **Interface font** (`FontPickerField`) and a
-  "Use the interface font on the scoreboard too" checkbox that reveals a
-  **Scoreboard font** picker when unchecked.
-- `FontPickerModal` tabs: **Built-in** (14 aliases rendered in themselves),
-  **My fonts** (search, select, Manage → `FontEditorCard`, delete with the
-  409 → force flow), **Public fonts** (search/sort/date, creator, "Add to my
-  library & use"), **Upload** (multi-file dropzone → immediate upload (public by
-  default) with an XHR progress bar → `FontEditorCard`).
-- `FontEditorCard`: rename, publish toggle (consent via the
-  confirmation dialog), four weight slots showing *Uploaded* / *Uses N* /
-  variable coverage, per-file slot reassignment, add/remove weight, preview at
-  all four weights, "Use this font".
-- Theme cards show a **Font** badge (`hasCustomFonts`) and render their preview
-  in the theme's scoreboard font; Themes → Community can be narrowed with Includes → Custom fonts.
+**Theme editor → Fonts** (`FontsTab`, state in `useThemeFonts`, pure rules and
+tests in `themeFonts.ts`):
+
+- Two slots: **Interface** and **Scoreboard rows** (null = "Same as
+  interface"). A pick changes the draft and the preview at once; Undo goes
+  back to what the slot held when the editor opened. A slot still on the base
+  theme's font follows a new base; one picked by hand stays.
+- `FontPreview`: five board rows (`ThemePreviewBoard`) and a piece of the
+  interface; phones show the open slot's piece only. Under it the lines from
+  `fontFacts.ts`: a single weight, missing letters, where a Community font
+  will be kept, Yours being full, a font that's gone.
+
+**Shared with the graphics studio:**
+
+- `FontBrowser`: the list. Yours is loaded whole (the quota is one page) and
+  searched on the device; Community comes 30 at a time (`useInfiniteQuery`);
+  one search over all three. `mode="try"` is a radio group whose arrow keys
+  move the pick; `mode="choose"` is a list of buttons, each drawn with
+  `sample`.
+- `FontLibrary`: the list with **Edit font** (`FontDetails`) and **Upload
+  font** (`FontUpload`) opening in its place. The list stays mounted, so its
+  search and scroll survive. Which one is open (`useFontScreens`) lives in the
+  window: its footer becomes Done (`FontScreenFooter`: a font is saved as it's
+  changed), and × goes back to the list first.
+- `FontWindow`: the studio's small window ("Font") around `FontLibrary`.
+
+Theme cards show **Custom fonts** (`hasCustomFonts`) and render their preview
+in the theme's scoreboard font; Themes → Community can be narrowed with
+Includes → Custom fonts.
 
 Editor payload rules: `fontAlias` is always sent (the built-in fallback);
 `fontId`, `scoreboardFontAlias`, `scoreboardFontId` are sent when set on
@@ -179,12 +233,12 @@ create, and `null` on update when the theme previously had them. See
 | method | route | notes |
 |---|---|---|
 | GET | `/fonts/me` | paginated, `search`, `sortBy=createdAt\|name`; adds `usedByThemesCount` |
-| GET | `/fonts/public` | paginated, `search`, dates, `sortBy=createdAt\|forksCount`; adds `creator`, `forkedByMe` |
+| GET | `/fonts/public` | paginated, `search`, dates, `sortBy=createdAt\|forksCount`; one item per `contentKey`: the most added listing (with `search`, among those whose name matches) with `forksCount` summed, the first upload's `createdAt`, `sharedByCount`, `mineId`; adds `creator`, `forkedByMe` |
 | GET | `/fonts/:id` | owner, public, or carried by a public theme |
-| POST | `/fonts` | multipart `files[]` (≤4), `name?`, `isPublic?`, `licenseAccepted?` → `{ font, warnings[] }` |
+| POST | `/fonts` | multipart `files[]` (≤4), `name?`, `isPublic?`, `licenseAccepted?` → `{ font, warnings[], warningCodes[] }`: the codes are translated in the app, the sentences are for older ones |
 | PATCH | `/fonts/:id` | `name`, `isPublic` (+`licenseAccepted`), `weights: [{ sha256, weight }]` |
 | DELETE | `/fonts/:id?force=` | 409 `{ usedByThemesCount }` without `force` when used by own themes |
-| POST | `/fonts/:id/fork` | "Add to my library" (idempotent) |
+| POST | `/fonts/:id/fork` | a copy for the caller, or the font they already have with the same files |
 | POST | `/fonts/:id/files` | add one face (`file`) |
 | DELETE | `/fonts/:id/files/:weight` | remove a face (keeps ≥ 1) |
 
@@ -202,6 +256,10 @@ Theme routes accept `fontId`, `scoreboardFontAlias`, `scoreboardFontId` and the
 - Bundled fonts under `/fonts/*` are now cached immutably (`public/_headers`);
   rename a file if its bytes ever change.
 
+- **`npm run backfill:font-keys`** (dry run; `-- --apply`) fills `contentKey`
+  on older fonts. Until it has run, each of those is a Community row of its
+  own; nothing else depends on it.
+
 ### 9. Extending (e.g. an audio library)
 
 Reuse by shape, not by abstraction: content-addressed blobs +
@@ -215,7 +273,7 @@ a `soundId`.
 ### 10. Adding a built-in font
 
 Built-in fonts ship with the app (`public/fonts/`, so they work offline in the
-native apps) and are picked by alias. A new one touches four places that must
+native apps) and are picked by alias. A new one touches five places that must
 stay in sync:
 
 1. `src/theme/fontAliases.ts`: `FONT_ALIAS_ALLOWLIST`, `FONT_OPTION_LABELS`
@@ -229,6 +287,8 @@ stay in sync:
    **Deploy the backend first:** a theme editor that offers the alias before the
    API accepts it fails to save with a 400.
 4. A built-in theme that uses it sets `themeSpecifics.fontAlias`.
+5. `BUILTIN_WEIGHTS` in `fonts/fontSelection.ts` when it has fewer than four
+   weights, and `npm run gen:builtin-font-letters` in the backend.
 
 Put a fallback that has the missing scripts second in the stack when the font
 lacks Cyrillic or Greek (the app ships Ukrainian and Greek): Neulis Cursive

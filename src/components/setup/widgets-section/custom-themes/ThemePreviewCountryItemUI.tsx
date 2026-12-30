@@ -61,6 +61,8 @@ type ThemePreviewCountryItemUIProps = {
   points: number;
   lastPoints: number | null;
   showDouzePointsAnimation: boolean;
+  /** Its place, from 0. */
+  index?: number;
   previewCountryCode?: string;
   uppercaseEntryName?: boolean;
   pointsContainerShape?: PointsContainerShape;
@@ -83,6 +85,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
   points,
   lastPoints,
   showDouzePointsAnimation,
+  index: placeIndex = 0,
   previewCountryCode,
   uppercaseEntryName = true,
   pointsContainerShape = 'triangle',
@@ -378,7 +381,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
   return (
     <CountryItemBase
       country={mockCountry}
-      index={0}
+      index={placeIndex}
       className="flex items-center"
       containerClassName={`relative flex justify-between shadow-md w-full overflow-hidden rounded-sm ${
         roundedCountryContainer

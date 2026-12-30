@@ -342,7 +342,6 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
             points={points}
             lastPoints={lastPoints}
             showDouzePointsAnimation={showDouzePointsAnimation}
-            isListItem
             onClick={() => handleAwardPoints(12)}
             previewCountryCode={theme.creator?.country}
             uppercaseEntryName={themeSpecifics.uppercaseEntryName}
@@ -355,7 +354,6 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
             roundedCountryContainer={themeSpecifics.roundedCountryContainer}
             douzePointsAnimationMode={themeSpecifics.douzePointsAnimationMode}
             douzeOptions={themeSpecifics.douzeOptions}
-            stateMenu
           />
         </div>
 

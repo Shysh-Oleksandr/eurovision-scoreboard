@@ -518,11 +518,11 @@ the title (with a flag or a Beta pill beside it when the modal has one),
 the tabs as the simulation's segmented well beside it, × to close. No Close
 bar, no in-content title, no old pill tabs. Phones get the whole screen.
 Each tab mounts on its first visit, scrolls on its own and keeps its scroll.
-Used by Graphics, the Guide, Feedback, the font picker, the theme editor,
-country stats and both leaderboards.
+Used by Graphics, the Guide, Feedback, the theme editor, the graphics
+studio's font window, country stats and both leaderboards.
 
 - **Places go to the bottom** (`placement: 'bar'`: Graphics' Yours / Saved /
-  Community, Feedback, the font picker): beside the title when they fit,
+  Community, Feedback): beside the title when they fit,
   else in a bar at the bottom, always on phones. Never truncated.
 - **Sections stack** (`placement: 'stack'`: the theme editor with its
   Cancel / Save footer, the Guide's five tabs): beside the title, else on a
@@ -543,6 +543,32 @@ country stats and both leaderboards.
   outlined, filled with the accent once given (a short pop right after the
   tap). The button around it shows state with the accent border and ring,
   never a fill.
+
+### Theme editor: Fonts and the preview (`custom-themes/`, `.dp-font*`)
+
+**Try it on the board.** A pick changes the draft and the preview beside the
+list at once; nothing closes, and nothing is kept until Save theme. The
+editor's own text stays in the app's font.
+
+- **Slots:** Interface and Scoreboard rows, the name of each font in itself,
+  the open one with the accent outline. Undo sits in a slot once it changed.
+- **The list** is quiet, so the preview can be loud: 56px rows on hairlines,
+  the font's name (19px, 700) in itself over one line of plain facts (12.5px),
+  and the jury's points, 1 to 12, in the font (not on phones). The pick has
+  the accent outline and a check. No cards, chips, avatars or Follow. The
+  toolbar (search, Upload font, the places with their counts, the sort)
+  scrolls away with it; the slots stay.
+- **Edit font and Upload font** open in the list's place with "‹ Fonts" back.
+  The weights are one table, each line drawn in its own weight, a missing one
+  dimmed with what stands in for it: the table is the preview. The footer
+  becomes Done, since a font is saved as it's changed.
+- **Facts under the preview** are sentences (13px): a single weight, missing
+  letters, where the font will be kept. A problem that stops the save is in
+  the same place, bold with a red dot.
+- **The preview** on the other tabs is the same five board rows in three views
+  (Jury, Televote, Unqualified) in a segmented well, never a row of states:
+  the row states a real board has side by side. Three rows on phones, where it
+  folds away.
 
 ### What's new and Upcoming (`feedbackInfo/UpdateList.tsx`, `.dp-up-*`)
 

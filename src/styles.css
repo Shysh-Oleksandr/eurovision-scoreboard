@@ -5585,6 +5585,12 @@ html .dp-toast-out {
     padding: 0 7px;
   }
 
+  /* The theme editor's six tabs on a 390px phone, in English. */
+  .dp-frame-row[data-tabs='tight'] .dp-frame-tabs > [role='tab'] {
+    padding: 0 5px;
+    font-size: 13px;
+  }
+
   .dp-frame-row[data-tabs='tight'] .dp-frame-tabs > [role='tab'] {
     flex: 1 1 auto;
   }
@@ -6182,6 +6188,637 @@ html .dp-toast-out {
   .dp-preview-label:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+  }
+
+  /* ---------- Fonts (custom-themes/fonts/) ----------
+     The theme editor's Fonts tab and the graphics studio's font window: two
+     slots, then one list for every font there is. */
+  .dp-fonts {
+    container: dp-fonts / inline-size;
+  }
+
+  /* The app's own font inside the list, whatever is being tried. */
+  .dp-font-icon {
+    color: var(--ink-70);
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-font-icon:disabled {
+    opacity: 0.4;
+  }
+
+  .dp-font-icon:focus-visible,
+  .dp-fonts-sort:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .dp-font-icon:hover:not(:disabled) {
+    background: rgb(255 255 255 / 8%);
+    color: #fff;
+  }
+
+  .dp-font-slot {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    background: var(--p-900);
+    border: 1px solid var(--hair-2);
+    border-radius: 12px;
+    transition: background 0.14s;
+  }
+
+  .dp-font-slot:hover {
+    background: var(--p-800);
+  }
+
+  .dp-font-slot.is-on {
+    background: var(--p-750);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .dp-font-slot > [role='tab'] {
+    flex: 1;
+    min-width: 0;
+    height: 58px;
+    padding: 0 13px;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  .dp-font-slot > [role='tab']:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-font-slot small {
+    display: block;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--ink-70);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Uploaded fonts have any metrics: fixed line boxes keep the rows even. */
+  .dp-font-slot b {
+    display: block;
+    overflow: hidden;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 25px;
+    color: #fff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-slot b.is-same {
+    font-size: 15px;
+    color: var(--ink-70);
+  }
+
+  .dp-fonts-places {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .dp-fonts-count {
+    margin-left: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-55);
+  }
+
+  .dp-fonts-places:not([data-places='counts']) .dp-fonts-count {
+    display: none;
+  }
+
+  .dp-fonts-places [role='tab'] {
+    flex: none;
+  }
+
+  .dp-fonts-places[data-places='names'] [role='tab'] {
+    padding: 0 9px;
+  }
+
+  .dp-fonts-places:is(
+      [data-places='stack'],
+      [data-places='small'],
+      [data-places='scroll']
+    ) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dp-fonts-places:is(
+      [data-places='stack'],
+      [data-places='small'],
+      [data-places='scroll']
+    )
+    [role='tab'] {
+    flex: 1 0 auto;
+    padding: 0 8px;
+  }
+
+  .dp-fonts-places:is([data-places='small'], [data-places='scroll'])
+    [role='tab'] {
+    padding: 0 5px;
+    font-size: 12.5px;
+  }
+
+  /* Never stubs: past the smallest step the names scroll sideways. */
+  .dp-fonts-places[data-places='scroll'] [role='tablist'],
+  .dp-preview-views[data-views='scroll'] [role='tablist'] {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dp-fonts-sort {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    margin-left: auto;
+    padding: 0 6px 0 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-70);
+    white-space: nowrap;
+  }
+
+  .dp-fonts-sort:hover {
+    background: rgb(255 255 255 / 8%);
+    color: #fff;
+  }
+
+  /* The search needs the width more than the button needs its name. */
+  @container dp-fonts (width < 460px) {
+    .dp-fonts-upload-label {
+      display: none;
+    }
+  }
+
+  .dp-font-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    border-radius: 12px;
+    transition: background 0.14s;
+  }
+
+  .dp-font-row--sample {
+    height: 72px;
+  }
+
+  .dp-font-row + .dp-font-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 12px;
+    left: 12px;
+    height: 1px;
+    background: var(--hair);
+  }
+
+  .dp-font-row:hover {
+    background: rgb(255 255 255 / 6%);
+  }
+
+  .dp-font-row.is-on {
+    background: var(--p-750);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+
+  .dp-font-row.is-on::before,
+  .dp-font-row.is-on + .dp-font-row::before {
+    opacity: 0;
+  }
+
+  .dp-font-pick {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    height: 100%;
+    padding-left: 13px;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  /* The ring goes round the row, its ⋯ included. */
+  .dp-font-pick:focus-visible {
+    outline: none;
+  }
+
+  .dp-font-row:has(.dp-font-pick:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-font-pick b {
+    display: block;
+    overflow: hidden;
+    margin: -2px 0 -3px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 30px;
+    color: #fff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-pick b.is-same {
+    font-size: 15px;
+  }
+
+  .dp-font-pick small {
+    display: block;
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 17px;
+    color: var(--ink-70);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-ladder {
+    display: none;
+    flex: none;
+    max-width: 210px;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 26px;
+    color: var(--ink-70);
+    white-space: nowrap;
+    word-spacing: 0.18em;
+  }
+
+  .is-on .dp-font-ladder {
+    color: #fff;
+  }
+
+  @container dp-fonts (width >= 460px) {
+    .dp-font-ladder {
+      display: block;
+    }
+  }
+
+  /* A piece of the interface in the font being tried. */
+  .dp-font-piece {
+    padding: 14px 15px 15px;
+    background: var(--p-900);
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+  }
+
+  .dp-font-piece strong {
+    display: block;
+    overflow: hidden;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 26px;
+    color: #fff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-piece span {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 21px;
+    color: var(--ink-70);
+  }
+
+  .dp-font-piece div {
+    display: flex;
+    gap: 8px;
+    margin-top: 11px;
+  }
+
+  .dp-font-piece-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    max-width: 60%;
+    height: 38px;
+    padding: 0 15px;
+    overflow: hidden;
+    background: var(--p-750);
+    border: 1px solid var(--hair-2);
+    border-radius: 11px;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .dp-font-piece-btn.is-cta {
+    background: var(--accent);
+    border-color: transparent;
+    color: var(--accent-ink);
+    text-transform: uppercase;
+  }
+
+  .dp-font-problem {
+    padding-bottom: 4px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .dp-font-problem::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    border-radius: 999px;
+    background: #ff5d70;
+  }
+
+  /* Edit font: a line per weight, drawn in it. */
+  .dp-font-name {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    background: rgb(0 0 0 / 28%);
+    border: 1px solid var(--hair-2);
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .dp-font-name:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .dp-font-weights {
+    padding: 0 6px 0 14px;
+    background: var(--p-900);
+    border: 1px solid var(--hair-2);
+    border-radius: 14px;
+  }
+
+  .dp-font-weight {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: center;
+    min-height: 60px;
+  }
+
+  .dp-font-weight + .dp-font-weight {
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-font-weight > b {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #fff;
+  }
+
+  .dp-font-sample {
+    display: block;
+    overflow: hidden;
+    font-size: 18px;
+    line-height: 28px;
+    color: #fff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-sample-short {
+    display: none;
+  }
+
+  @container dp-fonts (width < 460px) {
+    .dp-font-sample-long {
+      display: none;
+    }
+
+    .dp-font-sample-short {
+      display: inline;
+    }
+  }
+
+  .is-missing .dp-font-sample {
+    color: var(--ink-55);
+  }
+
+  .dp-font-weight small {
+    display: block;
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 17px;
+    color: var(--ink-70);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-warning {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: color-mix(in srgb, #e6b23c 10%, transparent);
+    border: 1px solid color-mix(in srgb, #e6b23c 45%, transparent);
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #fff;
+  }
+
+  .dp-font-error {
+    padding-top: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--badge-red-ink);
+  }
+
+  .dp-font-switch {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    width: 100%;
+    margin-top: 18px;
+    border-radius: 8px;
+    text-align: left;
+  }
+
+  .dp-font-switch b {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #fff;
+  }
+
+  .dp-font-switch small {
+    display: block;
+    max-width: 60ch;
+    margin-top: 3px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--ink-70);
+  }
+
+  .dp-font-knob {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    background: rgb(255 255 255 / 16%);
+    border-radius: 13px;
+    transition: background 0.16s;
+  }
+
+  .dp-font-knob::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.16s, background 0.16s;
+  }
+
+  .dp-font-switch[aria-checked='true'] .dp-font-knob {
+    background: var(--accent);
+  }
+
+  .dp-font-switch[aria-checked='true'] .dp-font-knob::after {
+    background: var(--accent-ink);
+    transform: translateX(18px);
+  }
+
+  .dp-font-switch:disabled {
+    opacity: 0.5;
+  }
+
+  .dp-font-switch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  /* Upload font, and the list while files are dragged over it. */
+  .dp-font-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 210px;
+    padding: 24px 20px;
+    background: var(--p-900);
+    border: 2px dashed rgb(255 255 255 / 30%);
+    border-radius: 14px;
+    text-align: center;
+    transition: border-color 0.14s, background 0.14s;
+  }
+
+  .dp-font-drop:hover:not(:disabled),
+  .dp-font-drop.is-over {
+    background: var(--p-800);
+    border-color: var(--accent);
+  }
+
+  .dp-font-drop:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-font-drop b {
+    padding-top: 5px;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #fff;
+  }
+
+  .dp-font-drop span {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ink-70);
+  }
+
+  .dp-font-drop .dp-font-choose {
+    margin-top: 10px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .dp-font-progress {
+    display: block;
+    width: min(100%, 260px);
+    height: 4px;
+    margin-top: 10px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 14%);
+    border-radius: 2px;
+  }
+
+  .dp-font-progress-bar {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.15s;
+  }
+
+  /* The preview's three views share the well by their names' length; long
+     ones (Greek, Ukrainian) get smaller before they scroll. */
+  .dp-preview-views {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dp-preview-views [role='tablist'] {
+    min-width: 0;
+  }
+
+  .dp-preview-views [role='tab'] {
+    flex: 1 0 auto;
+    padding: 0 8px;
+  }
+
+  .dp-preview-views:is([data-views='small'], [data-views='scroll'])
+    [role='tab'] {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+
+  .dp-font-row--sample .dp-font-pick b {
+    font-size: 23px;
+    line-height: 38px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-font-knob,
+    .dp-font-knob::after,
+    .dp-font-progress-bar {
+      transition: none;
+    }
   }
 
   /* A ticked box in the Includes menu. */

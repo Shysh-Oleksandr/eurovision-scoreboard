@@ -9,7 +9,7 @@ import { getThemeForYear, getThemeBackground } from './themes';
 import { ThemeColors } from './types';
 
 import { toFixedIfDecimal } from '@/helpers/toFixedIfDecimal';
-import { ensureFontsReady, getFontCssVars } from '@/theme/customFonts';
+import { getFontCssVars } from '@/theme/customFonts';
 import { resolveThemeFonts } from '@/theme/fontResolution';
 import { CustomTheme } from '@/types/customTheme';
 
@@ -281,30 +281,18 @@ export function applyCustomTheme(theme: CustomTheme, preview = false): void {
     document.head.appendChild(style);
   }
 
-  // Document-level font variables are owned by `applyDocumentFonts` (inline on
-  // <html>). The preview block must carry its own so the editor renders the
-  // theme being edited, not the active one.
-  let fontVarLines: string[] = [];
-
-  if (preview) {
-    const fonts = resolveThemeFonts(theme);
-
-    ensureFontsReady(fonts);
-    fontVarLines = Object.entries(getFontCssVars(fonts)).map(
-      ([k, v]) => `  ${k}: ${v};`,
-    );
-  }
-
+  // Fonts aren't part of it: the document's are owned by `applyDocumentFonts`,
+  // and the theme editor's preview sets the edited ones on itself, so the
+  // editor's own text keeps the app's font.
   const interfaceVars = getCustomThemeInterfaceVars(theme);
 
   // The preview block carries its own interface tokens so the theme editor's
   // surfaces follow the theme being edited, not the active one.
-  const cssText = fontVarLines
-    .concat(
-      preview
-        ? Object.entries(interfaceVars).map(([k, v]) => `  ${k}: ${v};`)
-        : [],
-    )
+  const cssText = (
+    preview
+      ? Object.entries(interfaceVars).map(([k, v]) => `  ${k}: ${v};`)
+      : []
+  )
     .concat(Object.entries(vars).map(([k, v]) => `  ${k}: ${v};`))
     .join('\n');
 

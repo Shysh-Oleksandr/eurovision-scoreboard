@@ -35,6 +35,23 @@ export interface Font {
   usedByThemesCount?: number;
   /** Public listing only, for a signed-in viewer. */
   forkedByMe?: boolean;
+  /**
+   * Public listing only: how many fans share this font. Identical files are
+   * one item there, with `forksCount` added up over all their listings.
+   */
+  sharedByCount?: number;
+  /** Public listing only: the viewer's own font with the same files. */
+  mineId?: string;
+  /** Letters the font lacks; undefined when it hasn't been checked. */
+  missing?: FontMissingLetters;
+}
+
+export interface FontMissingLetters {
+  /** Up to three missing letters beyond basic Latin (Š, Ł, Ğ …). */
+  latin: string[];
+  /** More than a few letters of the alphabet are missing. */
+  ukrainian: boolean;
+  greek: boolean;
 }
 
 /** Minimal shape attached to themes (`customTheme.customFonts`); persisted to localStorage for the FOUC script. */
@@ -57,7 +74,14 @@ export interface FontListResponse {
   totalPages: number;
 }
 
+/** What the server had to decide about an uploaded file's weight. */
+export type FontUploadWarning =
+  | { code: 'clamped'; file: string; from: number; to: number }
+  | { code: 'moved'; file: string; wanted: number; to: number };
+
 export interface FontUploadResponse {
   font: Font;
+  /** English sentences, for older servers' answers without codes. */
   warnings: string[];
+  warningCodes?: FontUploadWarning[];
 }

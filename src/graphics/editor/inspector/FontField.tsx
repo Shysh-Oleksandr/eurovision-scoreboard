@@ -10,15 +10,12 @@ import { designFontLabel, useElementFont } from '../../render/useElementFont';
 import { useEditorStore } from '../editorStore';
 import { Field, Hint, Seg } from '../ui/controls';
 
-import { FontSelection } from '@/components/setup/widgets-section/custom-themes/fonts/fontPickerTypes';
 import { cn } from '@/helpers/utils';
 import { DEFAULT_FONT_ALIAS, FONT_OPTION_LABELS } from '@/theme/fontAliases';
 
-const FontPickerModal = dynamic(
+const FontWindow = dynamic(
   () =>
-    import(
-      '@/components/setup/widgets-section/custom-themes/fonts/FontPickerModal'
-    ),
+    import('@/components/setup/widgets-section/custom-themes/fonts/FontWindow'),
   { ssr: false },
 );
 
@@ -96,15 +93,17 @@ const FontTrigger: React.FC<{ font: DesignFont; onClick: () => void }> = ({
 interface Props {
   slot: FontSlot;
   font?: DesignFont;
+  /** The element's own words, which the fonts to choose from are drawn with. */
+  text: string;
   onChange: (slot: FontSlot, font?: DesignFont) => void;
 }
 
 /**
  * "Font": the design theme's UI or scoreboard font, or a font of the
- * element's own picked from the font library (bundled, mine, public,
+ * element's own picked in the font window (yours, built-in, Community, or an
  * upload). Fonts already used elsewhere in the design are one click away.
  */
-const FontField: React.FC<Props> = ({ slot, font, onChange }) => {
+const FontField: React.FC<Props> = ({ slot, font, text, onChange }) => {
   const t = useTranslations('graphics.inspector.text');
   const [pickerOpen, setPickerOpen] = useState(false);
   const pushModal = useEditorStore((s) => s.pushModal);
@@ -172,15 +171,14 @@ const FontField: React.FC<Props> = ({ slot, font, onChange }) => {
         </>
       )}
       {pickerOpen && (
-        <FontPickerModal
-          isOpen
-          slot="element"
-          value={current as FontSelection}
+        <FontWindow
+          value={current}
+          sample={text.replace(/\s+/g, ' ').trim() || t('fontSample')}
           overlayClassName="!z-[1012]"
-          onSelect={(selection) => {
-            onChange('custom', selection as DesignFont);
-            setPickerOpen(false);
-          }}
+          onChange={(selection) => onChange('custom', selection)}
+          onDeleted={() =>
+            onChange('custom', { kind: 'builtin', alias: DEFAULT_FONT_ALIAS })
+          }
           onClose={() => setPickerOpen(false)}
         />
       )}
