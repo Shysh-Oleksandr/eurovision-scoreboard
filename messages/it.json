@@ -1655,7 +1655,6 @@
         "sound": "Audio"
       },
       "editingColor": "Modifica colore",
-      "baseThemeCascadeHint": "La modifica del tema base reimposta le opzioni Visivi.",
       "makeThemePublic": "Rendi il tema pubblico",
       "main": "Principale",
       "baseTheme": "Tema Base",

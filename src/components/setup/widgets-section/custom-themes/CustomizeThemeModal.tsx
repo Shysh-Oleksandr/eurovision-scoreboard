@@ -8,6 +8,24 @@ import BackgroundVideoField, {
 } from './BackgroundVideoField';
 import ColorOverridesSection from './ColorOverridesSection';
 import DouzeOptionsSection from './DouzeOptionsSection';
+import {
+  activeDouzeOptions,
+  type BackgroundSlot,
+  changeBase,
+  draftFromTheme,
+  type DraftMedia,
+  type ThemeDraft,
+  type ThemeOptionKey,
+  type ThemeOptions,
+} from './draft/model';
+import { isUnchangedRemix, themePayload } from './draft/payload';
+import { createThemeDraftStore } from './draft/store';
+import {
+  ThemeDraftProvider,
+  useThemeDraft,
+  useThemeDraftActions,
+  useThemeDraftStore,
+} from './draft/ThemeDraftProvider';
 import FontPreview from './fonts/FontPreview';
 import FontScreenFooter from './fonts/FontScreenFooter';
 import FontsTab from './fonts/FontsTab';
@@ -19,14 +37,7 @@ import PortraitBackgroundField, {
 } from './PortraitBackgroundField';
 import type { ColorGroupId } from './previewBoardRows';
 import { SOUND_MAX_MB } from './sounds/soundFiles';
-import {
-  picksGoneFromLibrary,
-  slotsFromTheme,
-  type SoundSlots,
-  themeSoundsOfSlots,
-  themeSoundsPatch,
-  uploadedDelaysPatch,
-} from './sounds/soundSlots';
+import { picksGoneFromLibrary, uploadedDelaysPatch } from './sounds/soundSlots';
 import SoundTab from './sounds/SoundTab';
 import ThemeEditorPreview from './ThemeEditorPreview';
 import type { ThemePreviewLook } from './ThemePreviewBoard';
@@ -58,8 +69,6 @@ import {
   JESC_THEME_OPTIONS,
   THEME_OPTIONS,
 } from '@/data/data';
-import { type DouzeOptions, restrictDouzeOptions } from '@/douze/options';
-import { getDouzeOptionsSupport } from '@/douze/registry';
 import { toastAxiosError } from '@/helpers/parseAxiosError';
 import { toast } from '@/helpers/toast';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
@@ -72,26 +81,16 @@ import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { checkBackgroundVideoLink } from '@/theme/backgroundVideo/backgroundVideoRules';
-import { normalizeFontAlias } from '@/theme/fontAliases';
 import { checkPortraitBgLink } from '@/theme/portraitBackground';
-import { themeContentFingerprint } from '@/theme/themeFingerprint';
 import { getThemeForYear } from '@/theme/themes';
 import { THEME_SOUND_EVENTS } from '@/theme/themeSoundEvents';
 import {
   canShowLastPointsOverFlag,
   DOUZE_POINTS_ANIMATION_MODES,
   LAST_POINTS_POSITIONS,
-  resolveThemeSpecificsForBaseThemeYear,
-  resolveThemeSpecificsForCustomTheme,
 } from '@/theme/themeSpecifics';
 import { applyCustomTheme, getDefaultThemeColors } from '@/theme/themeUtils';
-import {
-  FlagShape,
-  LastPointsPosition,
-  PointsContainerShape,
-  ThemeSpecifics,
-} from '@/theme/types';
-import { useThemeColor } from '@/theme/useThemeColor';
+import { FlagShape, LastPointsPosition } from '@/theme/types';
 import {
   BoardAnimationMode,
   CustomTheme,
@@ -106,10 +105,20 @@ const ALL_THEME_OPTIONS = [
   ...ASIA_THEME_OPTIONS,
 ];
 
-// The live-preview theme's timestamps are never rendered — only the visual
-// content is applied. Use a fixed value so rebuilding the preview object on
-// every tweak doesn't allocate a fresh Date each time.
-const PREVIEW_TIMESTAMP = '1970-01-01T00:00:00.000Z';
+/** The preview's theme: only its colours are ever read. */
+const PREVIEW_THEME: CustomTheme = {
+  _id: 'preview',
+  name: 'Preview',
+  userId: 'preview',
+  isPublic: false,
+  likes: 0,
+  saves: 0,
+  baseThemeYear: '',
+  hue: 0,
+  overrides: {},
+  createdAt: '',
+  updatedAt: '',
+};
 
 /** The server's reasons for refusing a sound, as `soundLibrary.own` texts. */
 const SOUND_ERROR_KEYS = new Map<
@@ -134,14 +143,12 @@ const TAB_ORDER = [
 type ThemeTab = (typeof TAB_ORDER)[number];
 
 interface CustomizeThemeModalProps {
-  isOpen: boolean;
   onClose: () => void;
   initialTheme?: CustomTheme;
   isEditMode?: boolean;
 }
 
-const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
-  isOpen,
+const ThemeEditor: React.FC<CustomizeThemeModalProps> = ({
   onClose,
   initialTheme,
   isEditMode = false,
@@ -156,89 +163,79 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     dataTheme: 'custom-preview',
   });
 
-  const themeYear = useGeneralStore((state) => state.themeYear);
   const applyCustomThemeToStore = useGeneralStore((s) => s.applyCustomTheme);
   const currentCustomTheme = useGeneralStore((s) => s.customTheme);
-  const primaryColor = useThemeColor('primary.800' as any);
-  const hueRegex = /^hsl\(\s*([\d.]+)\s*,/i;
-  const match = primaryColor.match(hueRegex);
-  const themeHue = match ? parseFloat(match[1]) : 270;
-
-  // Form state
-  const [name, setName] = useState('');
+  const draftStore = useThemeDraftStore();
+  const draft = useThemeDraft((d) => d);
+  const { edit } = useThemeDraftActions();
+  const set = <K extends keyof ThemeDraft>(key: K, value: ThemeDraft[K]) =>
+    edit((d) => ({ ...d, [key]: value }));
+  const setOption = <K extends ThemeOptionKey>(
+    key: K,
+    value: ThemeOptions[K],
+  ) => edit((d) => ({ ...d, options: { ...d.options, [key]: value } }));
+  const setMedia = useCallback(
+    (slot: BackgroundSlot, media: Partial<DraftMedia>) =>
+      edit((d) => ({
+        ...d,
+        backgrounds: {
+          ...d.backgrounds,
+          [slot]: { url: '', file: null, ...media },
+        },
+      })),
+    [edit],
+  );
+  const {
+    name,
+    description,
+    baseThemeYear,
+    hue,
+    shadeValue,
+    isPublic,
+    groupId: themeGroupId,
+    overrides,
+    douzeOptions,
+    sounds: soundSlots,
+  } = draft;
+  const {
+    uppercaseEntryName,
+    pointsContainerShape,
+    lastPointsPosition,
+    flagShape,
+    juryActivePointsUnderline,
+    isJuryPointsPanelRounded,
+    usePointsCountUpAnimation,
+    boardAnimationMode,
+    douzePointsAnimationMode,
+    voteIntroLook,
+    roundedCountryContainer,
+  } = draft.options;
+  const { url: backgroundImageUrl, file: uploadedFile } =
+    draft.backgrounds.image;
+  const { url: backgroundPortraitUrl, file: portraitFile } =
+    draft.backgrounds.portrait;
+  const { url: backgroundVideoUrl, file: videoFile } = draft.backgrounds.video;
   // Shown under the Name field (Identity tab) after a save without one.
   const [nameError, setNameError] = useState<string | null>(null);
-  const [description, setDescription] = useState('');
-  const [baseThemeYear, setBaseThemeYear] = useState(themeYear);
-  const [hue, setHue] = useState(themeHue);
-  const [hsva, setHsva] = useState({ h: themeHue, s: 80, v: 60, a: 1 });
-
-  const [isPublic, setIsPublic] = useState(true);
-  const [backgroundImageUrl, setBackgroundImageUrl] = useState('');
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
-  // Optional image for portrait screens: a picked file (uploaded on save) or
-  // an https link.
-  const [backgroundPortraitUrl, setBackgroundPortraitUrl] = useState('');
-  const [portraitFile, setPortraitFile] = useState<File | null>(null);
-  // Background video: a picked file (uploaded on save) or an https link.
-  const [backgroundVideoUrl, setBackgroundVideoUrl] = useState('');
-  const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoUploadPercent, setVideoUploadPercent] = useState<number | null>(
     null,
   );
   const [videoLinkFailed, setVideoLinkFailed] = useState(false);
-  const [videoObjectUrl, setVideoObjectUrl] = useState<string | null>(null);
-  const [overrides, setOverrides] = useState<Record<string, string>>({});
-  const fonts = useThemeFonts(baseThemeYear);
+  const fonts = useThemeFonts();
   const fontScreens = useFontScreens();
   const refreshFonts = useRefreshFontsAfterThemeSave();
-  const {
-    open: openFonts,
-    changeBase: changeBaseFonts,
-    fields: fontFields,
-  } = fonts;
-
-  // Theme-specific UI options
-  const [uppercaseEntryName, setUppercaseEntryName] = useState(true);
-  const [pointsContainerShape, setPointsContainerShape] =
-    useState<PointsContainerShape>('triangle');
-  const [lastPointsPosition, setLastPointsPosition] =
-    useState<LastPointsPosition>('total');
-  const [flagShape, setFlagShape] = useState<FlagShape>('big-rectangle');
-  const [juryActivePointsUnderline, setJuryActivePointsUnderline] =
-    useState(true);
-  const [isJuryPointsPanelRounded, setIsJuryPointsPanelRounded] =
-    useState(false);
-  const [usePointsCountUpAnimation, setUsePointsCountUpAnimation] =
-    useState(true);
-  const [boardAnimationMode, setBoardAnimationMode] =
-    useState<BoardAnimationMode>('flip');
-  const [douzePointsAnimationMode, setDouzePointsAnimationMode] =
-    useState<DouzePointsAnimationMode>('heartsGrid');
-  const [douzeOptions, setDouzeOptions] = useState<DouzeOptions | null>(null);
-  const [voteIntroLook, setVoteIntroLook] = useState<VoteIntroLook>('bands');
   /** Bumped by every change to the options: the preview plays the 12 again. */
   const [douzeReplay, setDouzeReplay] = useState(0);
   // What is saved and played: only what the chosen animation offers (the
-  // state keeps the rest, so switching back restores it).
-  const activeDouzeOptions = useMemo(
-    () =>
-      restrictDouzeOptions(
-        douzeOptions,
-        getDouzeOptionsSupport(douzePointsAnimationMode),
-      ),
-    [douzeOptions, douzePointsAnimationMode],
-  );
-  const [roundedCountryContainer, setRoundedCountryContainer] = useState(false);
-  const [soundSlots, setSoundSlots] = useState<SoundSlots>({});
+  // draft keeps the rest, so switching back restores it).
+  const playedDouzeOptions = useMemo(() => activeDouzeOptions(draft), [draft]);
   /** Links the last save found gone from the sound library. */
   const [removedSoundUrls, setRemovedSoundUrls] = useState<ReadonlySet<string>>(
     new Set(),
   );
   const [isCheckingSounds, setIsCheckingSounds] = useState(false);
   const queryClient = useQueryClient();
-  const [themeGroupId, setThemeGroupId] = useState('');
   const { mutateAsync: createTheme, isPending: isCreating } =
     useCreateThemeMutation();
   // Themes save to the account (the strip says why it's off).
@@ -252,30 +249,18 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   const { mutateAsync: uploadBackgroundVideo, isPending: isUploadingVideo } =
     useUploadThemeBackgroundVideoMutation();
 
-  // The preview plays a picked file from an object URL, and a link once
-  // typing pauses (not one request per keystroke).
-  useEffect(() => {
-    if (!videoFile) {
-      setVideoObjectUrl(null);
-
-      return undefined;
-    }
-    const objectUrl = URL.createObjectURL(videoFile);
-
-    setVideoObjectUrl(objectUrl);
-
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [videoFile]);
+  // The preview plays a link once typing pauses (not one request per
+  // keystroke).
   const debouncedVideoUrl = useDebounce(backgroundVideoUrl.trim(), 500);
   const videoPreviewSrc = videoFile
-    ? videoObjectUrl
+    ? draftStore.fileUrls.urlOf(videoFile)
     : debouncedVideoUrl && !checkBackgroundVideoLink(debouncedVideoUrl)
     ? debouncedVideoUrl
     : null;
   const { mutateAsync: reportDuplicate } = useReportThemeDuplicateMutation();
   const user = useAuthStore((s) => s.user);
 
-  const { data: themeGroups = [] } = useThemeGroupsQuery(!!user && isOpen);
+  const { data: themeGroups = [] } = useThemeGroupsQuery(!!user);
 
   const themeGroupOptions = useMemo(
     () => [
@@ -298,11 +283,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   // controls themselves render their live value locally, so they stay at
   // pointer-move fidelity regardless of this interval.
   const debouncedHue = useThrottledValue(hue, 100);
-  const debouncedShade = useThrottledValue(hsva.v, 100);
+  const debouncedShade = useThrottledValue(shadeValue, 100);
   const debouncedOverrides = useThrottledValue(overrides, 100);
   const debouncedHsva = useMemo(
-    () => ({ ...hsva, h: debouncedHue, v: debouncedShade }),
-    [hsva, debouncedHue, debouncedShade],
+    () => ({ h: debouncedHue, s: 80, v: debouncedShade, a: 1 }),
+    [debouncedHue, debouncedShade],
   );
 
   // Get default colors for the current base theme and selected HSVA (shade-aware)
@@ -311,170 +296,36 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     [baseThemeYear, debouncedHsva],
   );
 
-  const applyThemeSpecificsFormState = useCallback(
-    (specifics: ThemeSpecifics) => {
-      setPointsContainerShape(specifics.pointsContainerShape);
-      setLastPointsPosition(specifics.lastPointsPosition);
-      setUppercaseEntryName(specifics.uppercaseEntryName);
-      setJuryActivePointsUnderline(specifics.juryActivePointsUnderline);
-      setIsJuryPointsPanelRounded(specifics.isJuryPointsPanelRounded);
-      setFlagShape(specifics.flagShape);
-      setUsePointsCountUpAnimation(specifics.usePointsCountUpAnimation);
-      setRoundedCountryContainer(specifics.roundedCountryContainer);
-      setBoardAnimationMode(specifics.boardAnimationMode);
-      setDouzePointsAnimationMode(specifics.douzePointsAnimationMode);
-      setDouzeOptions(specifics.douzeOptions ?? null);
-      setVoteIntroLook(specifics.voteIntroLook);
-    },
-    [],
+  const hsva = useMemo(
+    () => ({ h: hue, s: 80, v: shadeValue, a: 1 }),
+    [hue, shadeValue],
+  );
+  const handleInterfaceColorChange = useCallback(
+    (next: HsvaValue) =>
+      edit(
+        (d) => ({
+          ...d,
+          hue: toFixedIfDecimalFloat(next.h),
+          shadeValue: next.v,
+        }),
+        { gesture: 'interfaceColor' },
+      ),
+    [edit],
   );
 
-  const handleInterfaceColorChange = useCallback((next: HsvaValue) => {
-    setHue(toFixedIfDecimalFloat(next.h));
-    setHsva(next);
-  }, []);
-
-  const handleBaseThemeYearChange = useCallback(
-    (year: string) => {
-      const specifics = resolveThemeSpecificsForBaseThemeYear(year);
-
-      setBaseThemeYear(year);
-      applyThemeSpecificsFormState(specifics);
-      changeBaseFonts(specifics);
-    },
-    [applyThemeSpecificsFormState, changeBaseFonts],
-  );
-
-  // Initialize form with theme to edit
+  // Live preview: the colours, as variables on the editor's own data-theme.
   useEffect(() => {
-    setNameError(null);
-
-    if (initialTheme) {
-      const resolvedInitialThemeSpecifics =
-        resolveThemeSpecificsForCustomTheme(initialTheme);
-
-      setName(initialTheme.name);
-      setDescription(initialTheme.description || '');
-      setBaseThemeYear(initialTheme.baseThemeYear);
-      setHue(initialTheme.hue);
-      setHsva({
-        h: initialTheme.hue,
-        s: 80,
-        v: initialTheme.shadeValue ?? 60,
-        a: 1,
-      });
-      // Remixing someone's theme starts as a private draft — discourages using
-      // "Remix" as a public re-save. Editing keeps the theme's own visibility.
-      setIsPublic(isEditMode ? initialTheme.isPublic : false);
-      setThemeGroupId(initialTheme.groupId || '');
-      setBackgroundImageUrl(initialTheme.backgroundImageUrl || '');
-      setBackgroundPortraitUrl(initialTheme.backgroundImagePortraitUrl || '');
-      setPortraitFile(null);
-      setBackgroundVideoUrl(initialTheme.backgroundVideoUrl || '');
-      setVideoFile(null);
-      setVideoUploadPercent(null);
-      setVideoLinkFailed(false);
-      setOverrides(initialTheme.overrides || {});
-      setUploadedFile(null);
-      applyThemeSpecificsFormState(resolvedInitialThemeSpecifics);
-      openFonts(
-        initialTheme.baseThemeYear,
-        initialTheme,
-        resolvedInitialThemeSpecifics,
-      );
-      setSoundSlots(slotsFromTheme(initialTheme.themeSounds));
-      setRemovedSoundUrls(new Set());
-    } else {
-      setName('');
-      setDescription('');
-      setBaseThemeYear(themeYear);
-      setHue(themeHue);
-      setHsva({ h: themeHue, s: 80, v: 60, a: 1 });
-      setIsPublic(true);
-      setBackgroundImageUrl('');
-      setBackgroundPortraitUrl('');
-      setPortraitFile(null);
-      setBackgroundVideoUrl('');
-      setVideoFile(null);
-      setVideoUploadPercent(null);
-      setVideoLinkFailed(false);
-      setOverrides({});
-      setUploadedFile(null);
-      applyThemeSpecificsFormState(
-        resolveThemeSpecificsForBaseThemeYear(themeYear),
-      );
-      openFonts(themeYear);
-      setSoundSlots({});
-      setRemovedSoundUrls(new Set());
-      setThemeGroupId('');
-    }
-  }, [
-    initialTheme,
-    isEditMode,
-    isOpen,
-    themeYear,
-    themeHue,
-    applyThemeSpecificsFormState,
-    openFonts,
-  ]);
-
-  // Live preview effect
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const previewThemeSounds = themeSoundsOfSlots(soundSlots);
-    const previewTheme: CustomTheme = {
-      _id: 'preview',
-      name: 'Preview',
-      userId: 'preview',
-      isPublic: false,
-      likes: 0,
-      saves: 0,
-      baseThemeYear,
-      hue: debouncedHue,
-      shadeValue: debouncedShade,
-      overrides: debouncedOverrides,
-      backgroundImageUrl,
-      createdAt: PREVIEW_TIMESTAMP,
-      updatedAt: PREVIEW_TIMESTAMP,
-      pointsContainerShape,
-      lastPointsPosition,
-      uppercaseEntryName,
-      juryActivePointsUnderline,
-      isJuryPointsPanelRounded,
-      flagShape,
-      usePointsCountUpAnimation,
-      roundedCountryContainer,
-      boardAnimationMode,
-      douzePointsAnimationMode,
-      themeSounds:
-        Object.keys(previewThemeSounds).length > 0
-          ? previewThemeSounds
-          : undefined,
-      ...fontFields,
-    };
-
-    applyCustomTheme(previewTheme, true);
-  }, [
-    debouncedHue,
-    debouncedShade,
-    baseThemeYear,
-    backgroundImageUrl,
-    debouncedOverrides,
-    pointsContainerShape,
-    lastPointsPosition,
-    uppercaseEntryName,
-    juryActivePointsUnderline,
-    isJuryPointsPanelRounded,
-    flagShape,
-    usePointsCountUpAnimation,
-    roundedCountryContainer,
-    boardAnimationMode,
-    douzePointsAnimationMode,
-    soundSlots,
-    isOpen,
-    fontFields,
-  ]);
+    applyCustomTheme(
+      {
+        ...PREVIEW_THEME,
+        baseThemeYear,
+        hue: debouncedHue,
+        shadeValue: debouncedShade,
+        overrides: debouncedOverrides,
+      },
+      true,
+    );
+  }, [debouncedHue, debouncedShade, baseThemeYear, debouncedOverrides]);
 
   /**
    * Sounds picked from the library can have left it since the editor opened.
@@ -547,408 +398,12 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     // Block publishing a remix that wasn't actually changed — it just clutters
     // the public gallery with duplicates. Saving privately is still allowed.
     if (isRemix && isPublic) {
-      const srcSpecifics = resolveThemeSpecificsForCustomTheme(initialTheme);
-      const formFingerprint = themeContentFingerprint({
-        baseThemeYear,
-        hue,
-        shadeValue: hsva.v,
-        overrides,
-        background: uploadedFile ? '__file__' : backgroundImageUrl,
-        backgroundPortrait: portraitFile
-          ? '__file__'
-          : backgroundPortraitUrl.trim(),
-        backgroundVideo: videoFile ? '__file__' : backgroundVideoUrl.trim(),
-        pointsContainerShape,
-        lastPointsPosition,
-        uppercaseEntryName,
-        juryActivePointsUnderline,
-        isJuryPointsPanelRounded,
-        flagShape,
-        usePointsCountUpAnimation,
-        roundedCountryContainer,
-        boardAnimationMode,
-        douzePointsAnimationMode,
-        douzeOptions: activeDouzeOptions,
-        voteIntroLook,
-        // A freshly picked file is always a change.
-        themeSounds: themeSoundsOfSlots(soundSlots, '__file__'),
-        fontAlias: fontFields.fontAlias,
-        fontId: fontFields.fontId,
-        scoreboardFontAlias: fontFields.scoreboardFontAlias,
-        scoreboardFontId: fontFields.scoreboardFontId,
-      });
-      const sourceFingerprint = themeContentFingerprint({
-        baseThemeYear: initialTheme.baseThemeYear,
-        hue: initialTheme.hue,
-        shadeValue: initialTheme.shadeValue ?? 60,
-        overrides: initialTheme.overrides,
-        background: initialTheme.backgroundImageUrl || '',
-        backgroundPortrait: initialTheme.backgroundImagePortraitUrl || '',
-        backgroundVideo: initialTheme.backgroundVideoUrl || '',
-        pointsContainerShape: srcSpecifics.pointsContainerShape,
-        lastPointsPosition: srcSpecifics.lastPointsPosition,
-        uppercaseEntryName: srcSpecifics.uppercaseEntryName,
-        juryActivePointsUnderline: srcSpecifics.juryActivePointsUnderline,
-        isJuryPointsPanelRounded: srcSpecifics.isJuryPointsPanelRounded,
-        flagShape: srcSpecifics.flagShape,
-        usePointsCountUpAnimation: srcSpecifics.usePointsCountUpAnimation,
-        roundedCountryContainer: srcSpecifics.roundedCountryContainer,
-        boardAnimationMode: srcSpecifics.boardAnimationMode,
-        douzePointsAnimationMode: srcSpecifics.douzePointsAnimationMode,
-        douzeOptions: srcSpecifics.douzeOptions,
-        voteIntroLook: srcSpecifics.voteIntroLook,
-        themeSounds: initialTheme.themeSounds,
-        fontAlias: normalizeFontAlias(srcSpecifics.fontAlias),
-        fontId: initialTheme.fontId,
-        scoreboardFontAlias: initialTheme.scoreboardFontAlias,
-        scoreboardFontId: initialTheme.scoreboardFontId,
-      });
-
-      if (formFingerprint === sourceFingerprint) {
+      if (isUnchangedRemix(draft, initialTheme)) {
         toast.error(t('widgets.themes.remixNeedsChange'));
 
         return;
       }
     }
-
-    // Build payload with only non-default values for theme-specific options
-    const buildThemePayload = (isUpdate = false) => {
-      const defaultThemeSpecifics =
-        resolveThemeSpecificsForBaseThemeYear(baseThemeYear);
-      const payload: any = {
-        name,
-        description,
-        baseThemeYear,
-        hue,
-        shadeValue: hsva.v,
-        isPublic,
-        backgroundImageUrl,
-        overrides,
-        fontAlias: fontFields.fontAlias,
-      };
-
-      // Portrait image: like the video below, a picked file uploads after the
-      // save; otherwise the link goes only when it changed, '' removing it.
-      if (!portraitFile) {
-        const nextPortraitUrl = backgroundPortraitUrl.trim();
-
-        if (isUpdate && initialTheme) {
-          if (
-            nextPortraitUrl !== (initialTheme.backgroundImagePortraitUrl || '')
-          ) {
-            payload.backgroundImagePortraitUrl = nextPortraitUrl;
-          }
-        } else if (nextPortraitUrl) {
-          payload.backgroundImagePortraitUrl = nextPortraitUrl;
-        }
-      }
-
-      // Background video: a picked file is uploaded after the save (and
-      // replaces whatever was there); otherwise send the link only when it
-      // changed, '' removing it. Sending back an uploaded video's own URL
-      // would keep it too, but there's no need to.
-      if (!videoFile) {
-        const nextVideoUrl = backgroundVideoUrl.trim();
-
-        if (isUpdate && initialTheme) {
-          if (nextVideoUrl !== (initialTheme.backgroundVideoUrl || '')) {
-            payload.backgroundVideoUrl = nextVideoUrl;
-          }
-        } else if (nextVideoUrl) {
-          payload.backgroundVideoUrl = nextVideoUrl;
-        }
-      }
-
-      if (isUpdate && initialTheme) {
-        if (themeGroupId) {
-          payload.groupId = themeGroupId;
-        } else if (initialTheme.groupId) {
-          payload.groupId = null;
-        }
-      } else if (themeGroupId) {
-        payload.groupId = themeGroupId;
-      }
-
-      // Custom font refs: on update, `null` clears a slot the theme had before;
-      // on create only set values are sent. Another user's font id (remix) is
-      // forked into this user's library server-side.
-      if (isUpdate && initialTheme) {
-        payload.fontId =
-          fontFields.fontId ?? (initialTheme.fontId ? null : undefined);
-        payload.scoreboardFontAlias =
-          fontFields.scoreboardFontAlias ??
-          (initialTheme.scoreboardFontAlias ? null : undefined);
-        payload.scoreboardFontId =
-          fontFields.scoreboardFontId ??
-          (initialTheme.scoreboardFontId ? null : undefined);
-      } else {
-        if (fontFields.fontId) payload.fontId = fontFields.fontId;
-        if (fontFields.scoreboardFontAlias) {
-          payload.scoreboardFontAlias = fontFields.scoreboardFontAlias;
-        }
-        if (fontFields.scoreboardFontId) {
-          payload.scoreboardFontId = fontFields.scoreboardFontId;
-        }
-      }
-
-      // For updates, we need to explicitly handle reverting to defaults
-      if (isUpdate && initialTheme) {
-        const hasCustomPointsContainerShape =
-          (initialTheme.pointsContainerShape !== undefined &&
-            initialTheme.pointsContainerShape !== null) ||
-          (initialTheme.themeSpecifics?.pointsContainerShape !== undefined &&
-            initialTheme.themeSpecifics?.pointsContainerShape !== null);
-        const hasCustomLastPointsPosition =
-          (initialTheme.lastPointsPosition !== undefined &&
-            initialTheme.lastPointsPosition !== null) ||
-          (initialTheme.themeSpecifics?.lastPointsPosition !== undefined &&
-            initialTheme.themeSpecifics?.lastPointsPosition !== null);
-        const hasCustomUppercaseEntryName =
-          (initialTheme.uppercaseEntryName !== undefined &&
-            initialTheme.uppercaseEntryName !== null) ||
-          (initialTheme.themeSpecifics?.uppercaseEntryName !== undefined &&
-            initialTheme.themeSpecifics?.uppercaseEntryName !== null);
-        const hasCustomJuryActivePointsUnderline =
-          (initialTheme.juryActivePointsUnderline !== undefined &&
-            initialTheme.juryActivePointsUnderline !== null) ||
-          (initialTheme.themeSpecifics?.juryActivePointsUnderline !==
-            undefined &&
-            initialTheme.themeSpecifics?.juryActivePointsUnderline !== null);
-        const hasCustomIsJuryPointsPanelRounded =
-          (initialTheme.isJuryPointsPanelRounded !== undefined &&
-            initialTheme.isJuryPointsPanelRounded !== null) ||
-          (initialTheme.themeSpecifics?.isJuryPointsPanelRounded !==
-            undefined &&
-            initialTheme.themeSpecifics?.isJuryPointsPanelRounded !== null);
-        const hasCustomFlagShape =
-          (initialTheme.flagShape !== undefined &&
-            initialTheme.flagShape !== null) ||
-          (initialTheme.themeSpecifics?.flagShape !== undefined &&
-            initialTheme.themeSpecifics?.flagShape !== null);
-        const hasCustomUsePointsCountUpAnimation =
-          (initialTheme.usePointsCountUpAnimation !== undefined &&
-            initialTheme.usePointsCountUpAnimation !== null) ||
-          (initialTheme.themeSpecifics?.usePointsCountUpAnimation !==
-            undefined &&
-            initialTheme.themeSpecifics?.usePointsCountUpAnimation !== null);
-        const hasCustomRoundedCountryContainer =
-          (initialTheme.roundedCountryContainer !== undefined &&
-            initialTheme.roundedCountryContainer !== null) ||
-          (initialTheme.themeSpecifics?.roundedCountryContainer !== undefined &&
-            initialTheme.themeSpecifics?.roundedCountryContainer !== null);
-        const hasCustomBoardAnimationMode =
-          (initialTheme.boardAnimationMode !== undefined &&
-            initialTheme.boardAnimationMode !== null) ||
-          (initialTheme.themeSpecifics?.boardAnimationMode !== undefined &&
-            initialTheme.themeSpecifics?.boardAnimationMode !== null);
-        const hasCustomDouzePointsAnimationMode =
-          (initialTheme.douzePointsAnimationMode !== undefined &&
-            initialTheme.douzePointsAnimationMode !== null) ||
-          (initialTheme.themeSpecifics?.douzePointsAnimationMode !==
-            undefined &&
-            initialTheme.themeSpecifics?.douzePointsAnimationMode !== null);
-        const hasCustomVoteIntroLook =
-          !!initialTheme.voteIntroLook ||
-          !!initialTheme.themeSpecifics?.voteIntroLook;
-
-        // If previously had a non-default value but now is default, set to null to delete
-        if (
-          hasCustomPointsContainerShape &&
-          pointsContainerShape === defaultThemeSpecifics.pointsContainerShape
-        ) {
-          payload.pointsContainerShape = null;
-        } else if (
-          pointsContainerShape !== defaultThemeSpecifics.pointsContainerShape
-        ) {
-          payload.pointsContainerShape = pointsContainerShape;
-        }
-
-        if (
-          hasCustomLastPointsPosition &&
-          lastPointsPosition === defaultThemeSpecifics.lastPointsPosition
-        ) {
-          payload.lastPointsPosition = null;
-        } else if (
-          lastPointsPosition !== defaultThemeSpecifics.lastPointsPosition
-        ) {
-          payload.lastPointsPosition = lastPointsPosition;
-        }
-
-        if (
-          hasCustomUppercaseEntryName &&
-          uppercaseEntryName === defaultThemeSpecifics.uppercaseEntryName
-        ) {
-          payload.uppercaseEntryName = null;
-        } else if (
-          uppercaseEntryName !== defaultThemeSpecifics.uppercaseEntryName
-        ) {
-          payload.uppercaseEntryName = uppercaseEntryName;
-        }
-        if (
-          hasCustomJuryActivePointsUnderline &&
-          juryActivePointsUnderline ===
-            defaultThemeSpecifics.juryActivePointsUnderline
-        ) {
-          payload.juryActivePointsUnderline = null;
-        } else if (
-          juryActivePointsUnderline !==
-          defaultThemeSpecifics.juryActivePointsUnderline
-        ) {
-          payload.juryActivePointsUnderline = juryActivePointsUnderline;
-        }
-
-        if (
-          hasCustomIsJuryPointsPanelRounded &&
-          isJuryPointsPanelRounded ===
-            defaultThemeSpecifics.isJuryPointsPanelRounded
-        ) {
-          payload.isJuryPointsPanelRounded = null;
-        } else if (
-          isJuryPointsPanelRounded !==
-          defaultThemeSpecifics.isJuryPointsPanelRounded
-        ) {
-          payload.isJuryPointsPanelRounded = isJuryPointsPanelRounded;
-        }
-
-        if (
-          hasCustomFlagShape &&
-          flagShape === defaultThemeSpecifics.flagShape
-        ) {
-          payload.flagShape = null;
-        } else if (flagShape !== defaultThemeSpecifics.flagShape) {
-          payload.flagShape = flagShape;
-        }
-
-        if (
-          hasCustomUsePointsCountUpAnimation &&
-          usePointsCountUpAnimation ===
-            defaultThemeSpecifics.usePointsCountUpAnimation
-        ) {
-          payload.usePointsCountUpAnimation = null;
-        } else if (
-          usePointsCountUpAnimation !==
-          defaultThemeSpecifics.usePointsCountUpAnimation
-        ) {
-          payload.usePointsCountUpAnimation = usePointsCountUpAnimation;
-        }
-
-        if (
-          hasCustomRoundedCountryContainer &&
-          roundedCountryContainer ===
-            defaultThemeSpecifics.roundedCountryContainer
-        ) {
-          payload.roundedCountryContainer = null;
-        } else if (
-          roundedCountryContainer !==
-          defaultThemeSpecifics.roundedCountryContainer
-        ) {
-          payload.roundedCountryContainer = roundedCountryContainer;
-        }
-
-        if (
-          hasCustomBoardAnimationMode &&
-          boardAnimationMode === defaultThemeSpecifics.boardAnimationMode
-        ) {
-          payload.boardAnimationMode = null;
-        } else if (
-          boardAnimationMode !== defaultThemeSpecifics.boardAnimationMode
-        ) {
-          payload.boardAnimationMode = boardAnimationMode;
-        }
-
-        if (
-          hasCustomDouzePointsAnimationMode &&
-          douzePointsAnimationMode ===
-            defaultThemeSpecifics.douzePointsAnimationMode
-        ) {
-          payload.douzePointsAnimationMode = null;
-        } else if (
-          douzePointsAnimationMode !==
-          defaultThemeSpecifics.douzePointsAnimationMode
-        ) {
-          payload.douzePointsAnimationMode = douzePointsAnimationMode;
-        }
-
-        if (voteIntroLook !== defaultThemeSpecifics.voteIntroLook) {
-          payload.voteIntroLook = voteIntroLook;
-        } else if (hasCustomVoteIntroLook) {
-          payload.voteIntroLook = null;
-        }
-
-        if (activeDouzeOptions) {
-          payload.douzeOptions = activeDouzeOptions;
-        } else if (initialTheme.douzeOptions) {
-          payload.douzeOptions = null;
-        }
-      } else {
-        // For creates, only include if different from defaults
-        if (
-          pointsContainerShape !== defaultThemeSpecifics.pointsContainerShape
-        ) {
-          payload.pointsContainerShape = pointsContainerShape;
-        }
-        if (lastPointsPosition !== defaultThemeSpecifics.lastPointsPosition) {
-          payload.lastPointsPosition = lastPointsPosition;
-        }
-        if (uppercaseEntryName !== defaultThemeSpecifics.uppercaseEntryName) {
-          payload.uppercaseEntryName = uppercaseEntryName;
-        }
-        if (
-          juryActivePointsUnderline !==
-          defaultThemeSpecifics.juryActivePointsUnderline
-        ) {
-          payload.juryActivePointsUnderline = juryActivePointsUnderline;
-        }
-        if (
-          isJuryPointsPanelRounded !==
-          defaultThemeSpecifics.isJuryPointsPanelRounded
-        ) {
-          payload.isJuryPointsPanelRounded = isJuryPointsPanelRounded;
-        }
-        if (flagShape !== defaultThemeSpecifics.flagShape) {
-          payload.flagShape = flagShape;
-        }
-        if (
-          usePointsCountUpAnimation !==
-          defaultThemeSpecifics.usePointsCountUpAnimation
-        ) {
-          payload.usePointsCountUpAnimation = usePointsCountUpAnimation;
-        }
-        if (
-          roundedCountryContainer !==
-          defaultThemeSpecifics.roundedCountryContainer
-        ) {
-          payload.roundedCountryContainer = roundedCountryContainer;
-        }
-        if (boardAnimationMode !== defaultThemeSpecifics.boardAnimationMode) {
-          payload.boardAnimationMode = boardAnimationMode;
-        }
-        if (
-          douzePointsAnimationMode !==
-          defaultThemeSpecifics.douzePointsAnimationMode
-        ) {
-          payload.douzePointsAnimationMode = douzePointsAnimationMode;
-        }
-        if (voteIntroLook !== defaultThemeSpecifics.voteIntroLook) {
-          payload.voteIntroLook = voteIntroLook;
-        }
-        if (activeDouzeOptions) {
-          payload.douzeOptions = activeDouzeOptions;
-        }
-      }
-
-      const soundsPatch = themeSoundsPatch(
-        soundSlots,
-        initialTheme?.themeSounds,
-        isUpdate,
-      );
-
-      if (Object.keys(soundsPatch).length > 0) {
-        payload.themeSounds = soundsPatch;
-      }
-
-      return payload;
-    };
 
     if (Object.values(soundSlots).some((slot) => slot.isPick)) {
       setIsCheckingSounds(true);
@@ -964,7 +419,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         // Update existing theme
         let updated = await updateTheme({
           id: initialTheme._id,
-          ...buildThemePayload(true),
+          ...themePayload(draft, initialTheme),
         });
 
         // Upload background if provided
@@ -1028,7 +483,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       } else {
         // Create new theme — record remix provenance when copying another's theme.
         let created = await createTheme({
-          ...buildThemePayload(),
+          ...themePayload(draft, null),
           ...(isRemix ? { remixedFrom: initialTheme!._id } : {}),
         });
 
@@ -1127,8 +582,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     const { isValid, error } = await imageUpload.validateAndSetFile(file);
 
     if (isValid) {
-      setUploadedFile(file);
-      setBackgroundImageUrl('');
+      setMedia('image', { file });
     } else if (error) {
       toast.error(error);
     }
@@ -1138,43 +592,35 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     const { isValid, error } = await portraitUpload.validateAndSetFile(file);
 
     if (isValid) {
-      setPortraitFile(file);
-      setBackgroundPortraitUrl('');
+      setMedia('portrait', { file });
     } else if (error) {
       toast.error(error);
     }
   };
 
   const handlePortraitUrlChange = (url: string) => {
-    setBackgroundPortraitUrl(url);
-    setPortraitFile(null);
-    portraitUpload.clear();
+    setMedia('portrait', { url });
   };
 
   const handleRemovePortrait = () => {
-    setBackgroundPortraitUrl('');
-    setPortraitFile(null);
-    portraitUpload.clear();
+    setMedia('portrait', {});
   };
 
   // An uploaded video sets the background image to its first frame; another
   // image can still be picked afterwards.
   const handlePickVideo = (file: File, firstFrame: File) => {
-    setVideoFile(file);
-    setBackgroundVideoUrl('');
+    setMedia('video', { file });
     setVideoLinkFailed(false);
     void handleFileChange(firstFrame);
   };
 
   const handleVideoUrlChange = (url: string) => {
-    setBackgroundVideoUrl(url);
-    setVideoFile(null);
+    setMedia('video', { url });
     setVideoLinkFailed(false);
   };
 
   const handleRemoveVideo = () => {
-    setVideoFile(null);
-    setBackgroundVideoUrl('');
+    setMedia('video', {});
     setVideoLinkFailed(false);
   };
 
@@ -1213,9 +659,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     isCheckingSounds ||
     isUploadingVideo;
 
-  const displayBg = uploadedFile ? imageUpload.base64 : backgroundImageUrl;
+  const displayBg = uploadedFile
+    ? draftStore.fileUrls.urlOf(uploadedFile)
+    : backgroundImageUrl;
   const portraitPreviewSrc = portraitFile
-    ? portraitUpload.base64
+    ? draftStore.fileUrls.urlOf(portraitFile)
     : !checkPortraitBgLink(backgroundPortraitUrl)
     ? backgroundPortraitUrl.trim() || null
     : null;
@@ -1232,11 +680,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   if (activeTab === 'fonts' && !wasOnFonts) setWasOnFonts(true);
 
   const activeTabIndex = TAB_ORDER.indexOf(activeTab);
-
-  // Reset the tab to the start whenever the modal (re)opens.
-  useEffect(() => {
-    if (isOpen) setActiveTab('identity');
-  }, [isOpen]);
 
   const changeTab = (value: ThemeTab) => {
     if (value === activeTab) return;
@@ -1280,7 +723,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       usePointsCountUpAnimation,
       roundedCountryContainer,
       douzePointsAnimationMode,
-      douzeOptions: activeDouzeOptions,
+      douzeOptions: playedDouzeOptions,
     }),
     [
       baseThemeYear,
@@ -1297,7 +740,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       usePointsCountUpAnimation,
       roundedCountryContainer,
       douzePointsAnimationMode,
-      activeDouzeOptions,
+      playedDouzeOptions,
     ],
   );
 
@@ -1326,7 +769,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   return (
     <FramedModal
       dataTheme="custom-preview"
-      isOpen={isOpen}
+      isOpen
       // Edit font and Upload font close first.
       onClose={isFontScreenOpen ? fontScreens.back : onClickOutside}
       title={
@@ -1405,7 +848,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                   inputProps={{
                     value: name,
                     onChange: (e) => {
-                      setName(e.target.value);
+                      set('name', e.target.value);
                       setNameError(null);
                     },
                   }}
@@ -1417,7 +860,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     <CustomSelect
                       options={themeGroupOptions}
                       value={themeGroupId}
-                      onChange={setThemeGroupId}
+                      onChange={(value) => set('groupId', value)}
                       label={t('widgets.themes.groups.groupLabel')}
                       id="theme-group-select"
                       withIndicator={false}
@@ -1433,7 +876,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                   placeholder={t('common.optionalDescription')}
                   textareaProps={{
                     value: description,
-                    onChange: (e) => setDescription(e.target.value),
+                    onChange: (e) => set('description', e.target.value),
                   }}
                 />
 
@@ -1442,7 +885,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                   label={t('widgets.themes.makeThemePublic')}
                   labelClassName="w-full !px-0 !pt-1 !items-start"
                   checked={isPublic}
-                  onChange={(e) => setIsPublic(e.target.checked)}
+                  onChange={(e) => set('isPublic', e.target.checked)}
                 />
               </div>
             )}
@@ -1458,15 +901,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     ]}
                     value={baseThemeYear}
                     labelClassName="!text-base !font-medium mb-1"
-                    onChange={handleBaseThemeYearChange}
+                    onChange={(year) => edit((d) => changeBase(d, year))}
                     id="baseTheme-select-box"
                     label={t('widgets.themes.baseTheme')}
                     className="sm:w-[130px] w-[110px]"
                   />
-
-                  <p className="text-white/50 text-xs basis-full mt-0.5">
-                    {t('widgets.themes.baseThemeCascadeHint')}
-                  </p>
                 </div>
 
                 <div>
@@ -1490,9 +929,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                         className="w-fit pointer-events-auto text-sm !py-1.5 !px-4"
                         Icon={<UndoIcon className="w-4 h-4" />}
                         onClick={() => {
-                          setBackgroundImageUrl('');
-                          setUploadedFile(null);
-                          imageUpload.clear();
+                          setMedia('image', {});
                         }}
                       ></Button>
                     )}
@@ -1535,9 +972,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                       type="text"
                       value={uploadedFile ? '' : backgroundImageUrl}
                       onChange={(e) => {
-                        setBackgroundImageUrl(e.target.value);
-                        setUploadedFile(null);
-                        imageUpload.clear();
+                        setMedia('image', { url: e.target.value });
                       }}
                       placeholder={t('common.pasteImageUrl')}
                       disabled={!!uploadedFile}
@@ -1572,7 +1007,9 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                   label={t('widgets.themes.visualDetails.uppercaseEntryName')}
                   labelClassName="w-full !px-0 !pt-1 !items-start"
                   checked={uppercaseEntryName}
-                  onChange={(e) => setUppercaseEntryName(e.target.checked)}
+                  onChange={(e) =>
+                    setOption('uppercaseEntryName', e.target.checked)
+                  }
                 />
                 <Checkbox
                   id="jury-active-points-underline"
@@ -1582,7 +1019,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                   labelClassName="w-full !px-0 !pt-1 !items-start"
                   checked={juryActivePointsUnderline}
                   onChange={(e) =>
-                    setJuryActivePointsUnderline(e.target.checked)
+                    setOption('juryActivePointsUnderline', e.target.checked)
                   }
                 />
                 <Checkbox
@@ -1593,7 +1030,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                   labelClassName="w-full !px-0 !pt-1 !items-start"
                   checked={isJuryPointsPanelRounded}
                   onChange={(e) =>
-                    setIsJuryPointsPanelRounded(e.target.checked)
+                    setOption('isJuryPointsPanelRounded', e.target.checked)
                   }
                 />
                 <Checkbox
@@ -1604,7 +1041,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                   labelClassName="w-full !px-0 !pt-1 !items-start"
                   checked={usePointsCountUpAnimation}
                   onChange={(e) =>
-                    setUsePointsCountUpAnimation(e.target.checked)
+                    setOption('usePointsCountUpAnimation', e.target.checked)
                   }
                 />
                 <Checkbox
@@ -1614,7 +1051,9 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                   )}
                   labelClassName="w-full !px-0 !pt-1 !items-start"
                   checked={roundedCountryContainer}
-                  onChange={(e) => setRoundedCountryContainer(e.target.checked)}
+                  onChange={(e) =>
+                    setOption('roundedCountryContainer', e.target.checked)
+                  }
                 />
 
                 <div className="grid xs:grid-cols-2 grid-cols-1 items-center xs:gap-3 gap-2">
@@ -1636,7 +1075,10 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     value={boardAnimationMode}
                     labelClassName="!text-base !font-medium mb-1"
                     onChange={(value) =>
-                      setBoardAnimationMode(value as BoardAnimationMode)
+                      setOption(
+                        'boardAnimationMode',
+                        value as BoardAnimationMode,
+                      )
                     }
                     id="board-animation-mode-select"
                     label={t('widgets.themes.visualDetails.boardAnimation')}
@@ -1652,7 +1094,8 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     value={douzePointsAnimationMode}
                     labelClassName="!text-base !font-medium mb-1"
                     onChange={(value) =>
-                      setDouzePointsAnimationMode(
+                      setOption(
+                        'douzePointsAnimationMode',
                         value as DouzePointsAnimationMode,
                       )
                     }
@@ -1686,7 +1129,8 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     value={pointsContainerShape}
                     labelClassName="!text-base !font-medium mb-1"
                     onChange={(value) =>
-                      setPointsContainerShape(
+                      setOption(
+                        'pointsContainerShape',
                         value as 'triangle' | 'square' | 'transparent',
                       )
                     }
@@ -1737,7 +1181,9 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     ]}
                     value={flagShape}
                     labelClassName="!text-base !font-medium mb-1"
-                    onChange={(value) => setFlagShape(value as FlagShape)}
+                    onChange={(value) =>
+                      setOption('flagShape', value as FlagShape)
+                    }
                     id="flag-shape-select"
                     label={t('widgets.themes.visualDetails.flagShapes.title')}
                     withIndicator={false}
@@ -1757,7 +1203,10 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                       value={lastPointsPosition}
                       labelClassName="!text-base !font-medium mb-1"
                       onChange={(value) =>
-                        setLastPointsPosition(value as LastPointsPosition)
+                        setOption(
+                          'lastPointsPosition',
+                          value as LastPointsPosition,
+                        )
                       }
                       id="last-points-position-select"
                       label={t(
@@ -1777,7 +1226,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     value={voteIntroLook}
                     labelClassName="!text-base !font-medium mb-1"
                     onChange={(value) =>
-                      setVoteIntroLook(value as VoteIntroLook)
+                      setOption('voteIntroLook', value as VoteIntroLook)
                     }
                     id="vote-intro-look-select"
                     label={t('simulation.voteIntro.title')}
@@ -1802,13 +1251,13 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                   mode={douzePointsAnimationMode}
                   options={douzeOptions}
                   onChange={(next) => {
-                    setDouzeOptions(next);
+                    set('douzeOptions', next);
                     setDouzeReplay((n) => n + 1);
                   }}
                   overrides={overrides}
                   defaultColors={defaultColors}
                   onOverridesChange={(next) => {
-                    setOverrides(next);
+                    set('overrides', next);
                     setDouzeReplay((n) => n + 1);
                   }}
                 />
@@ -1818,7 +1267,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
               <ColorOverridesSection
                 defaultColors={defaultColors}
                 overrides={overrides}
-                onChange={setOverrides}
+                onChange={(next) => set('overrides', next)}
                 initialCategory={colorCategory}
                 onCategoryChange={setColorCategory}
               />
@@ -1826,7 +1275,12 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
             {activeTab === 'sound' && (
               <SoundTab
                 slots={soundSlots}
-                onChange={setSoundSlots}
+                onChange={(next) =>
+                  edit((d) => ({
+                    ...d,
+                    sounds: typeof next === 'function' ? next(d.sounds) : next,
+                  }))
+                }
                 baseThemeYear={baseThemeYear}
                 removedUrls={removedSoundUrls}
               />
@@ -1841,6 +1295,29 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         </div>
       </div>
     </FramedModal>
+  );
+};
+
+/** Mounted while it's open: one draft per visit. */
+const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = (props) => {
+  const { initialTheme, isEditMode } = props;
+  const themeYear = useGeneralStore((state) => state.themeYear);
+  const [store] = useState(() =>
+    createThemeDraftStore(
+      draftFromTheme(
+        initialTheme,
+        isEditMode ? 'edit' : initialTheme ? 'remix' : 'new',
+        themeYear,
+      ),
+    ),
+  );
+
+  useEffect(() => () => store.fileUrls.revokeAll(), [store]);
+
+  return (
+    <ThemeDraftProvider store={store}>
+      <ThemeEditor {...props} />
+    </ThemeDraftProvider>
   );
 };
 

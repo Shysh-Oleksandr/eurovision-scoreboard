@@ -1655,7 +1655,6 @@
         "sound": "Ton"
       },
       "editingColor": "Farbe bearbeiten",
-      "baseThemeCascadeHint": "Das Ändern des Basis-Themes setzt die Optionen unter „Visuelles“ zurück.",
       "makeThemePublic": "Theme öffentlich machen",
       "main": "Haupt",
       "baseTheme": "Basis-Theme",

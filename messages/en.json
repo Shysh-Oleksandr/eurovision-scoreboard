@@ -1655,7 +1655,6 @@
         "sound": "Sound"
       },
       "editingColor": "Editing color",
-      "baseThemeCascadeHint": "Changing the base theme resets the Visuals options.",
       "makeThemePublic": "Make theme public",
       "main": "Main",
       "baseTheme": "Base Theme",

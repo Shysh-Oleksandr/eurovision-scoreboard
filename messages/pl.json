@@ -1655,7 +1655,6 @@
         "sound": "Dźwięk"
       },
       "editingColor": "Edycja koloru",
-      "baseThemeCascadeHint": "Zmiana motywu bazowego resetuje opcje w zakładce Elementy wizualne.",
       "makeThemePublic": "Udostępnij motyw publicznie",
       "main": "Główny",
       "baseTheme": "Motyw bazowy",

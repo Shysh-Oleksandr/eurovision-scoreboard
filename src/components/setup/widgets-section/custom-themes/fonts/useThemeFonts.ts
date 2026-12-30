@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import {
+  useThemeDraft,
+  useThemeDraftActions,
+} from '../draft/ThemeDraftProvider';
+
 import { fontFacts } from './fontFacts';
 import type { FontSelection } from './fontSelection';
 import {
-  changeBaseFonts,
   dropFont,
   type FontSlot,
-  openThemeFonts,
   pickFont,
   refreshFont,
-  themeFontFields,
   themeFontsOf,
+  type ThemeFontsDraft,
   undoFont,
 } from './themeFonts';
 
@@ -19,18 +22,15 @@ import { useAuthStore } from '@/state/useAuthStore';
 import { BUILTIN_FONT_LETTERS } from '@/theme/builtinFontLetters';
 import { ensureFontsReady } from '@/theme/customFonts';
 import type { FontAlias } from '@/theme/fontAliases';
-import { resolveThemeSpecificsForBaseThemeYear } from '@/theme/themeSpecifics';
-import type { ThemeSpecifics } from '@/theme/types';
-import type { CustomTheme } from '@/types/customTheme';
 import type { FontMissingLetters, ThemeFontSnapshot } from '@/types/font';
 
-type BaseFonts = Pick<ThemeSpecifics, 'fontAlias' | 'scoreboardFontAlias'>;
-
 /**
- * The theme editor's fonts: the draft of both slots (`themeFonts.ts`), the
- * open slot, and what there is to say about its font.
+ * The theme editor's fonts: both slots of the theme's draft
+ * (`themeFonts.ts`), the open slot, and what there is to say about its font.
  */
-export function useThemeFonts(baseThemeYear: string) {
+export function useThemeFonts() {
+  const draft = useThemeDraft((d) => d.fonts);
+  const { edit, amend } = useThemeDraftActions();
   const user = useAuthStore((s) => s.user);
   const mine = useMyFontsQuery({ enabled: !!user }).data;
   const [slot, setSlot] = useState<FontSlot>('ui');
@@ -39,55 +39,40 @@ export function useThemeFonts(baseThemeYear: string) {
   const [letters, setLetters] = useState<
     Record<string, FontMissingLetters | undefined>
   >({});
-  const [draft, setDraft] = useState(() =>
-    openThemeFonts(resolveThemeSpecificsForBaseThemeYear(baseThemeYear)),
-  );
-
-  const open = useCallback(
-    (year: string, theme?: CustomTheme, specifics?: BaseFonts) => {
-      setDraft(
-        openThemeFonts(
-          resolveThemeSpecificsForBaseThemeYear(year),
-          theme,
-          specifics,
-        ),
-      );
+  const change = useCallback(
+    (next: (fonts: ThemeFontsDraft) => ThemeFontsDraft) => {
+      edit((d) => ({ ...d, fonts: next(d.fonts) }));
       setGoneId(null);
     },
-    [],
-  );
-
-  const changeBase = useCallback(
-    (specifics: BaseFonts) => setDraft((d) => changeBaseFonts(d, specifics)),
-    [],
+    [edit],
   );
 
   const pick = useCallback(
     (selection: FontSelection | null, missing?: FontMissingLetters) => {
-      setDraft((d) => pickFont(d, slot, selection));
-      setGoneId(null);
+      change((d) => pickFont(d, slot, selection));
       if (selection?.kind === 'custom' && missing) {
         setLetters((l) => ({ ...l, [selection.font._id]: missing }));
       }
     },
-    [slot],
+    [slot, change],
   );
 
-  const undo = useCallback((s: FontSlot) => {
-    setDraft((d) => undoFont(d, s));
-    setGoneId(null);
-  }, []);
+  const undo = useCallback(
+    (s: FontSlot) => change((d) => undoFont(d, s)),
+    [change],
+  );
 
+  // A font is saved as it's edited or deleted: nothing to undo here.
   const refresh = useCallback(
-    (font: ThemeFontSnapshot) => setDraft((d) => refreshFont(d, font)),
-    [],
+    (font: ThemeFontSnapshot) =>
+      amend((d) => ({ ...d, fonts: refreshFont(d.fonts, font) })),
+    [amend],
   );
   const drop = useCallback(
-    (id: string) => setDraft((d) => dropFont(d, id)),
-    [],
+    (id: string) => amend((d) => ({ ...d, fonts: dropFont(d.fonts, id) })),
+    [amend],
   );
 
-  const fields = useMemo(() => themeFontFields(draft), [draft]);
   const fonts = useMemo(() => themeFontsOf(draft), [draft]);
 
   useEffect(() => ensureFontsReady(fonts), [fonts]);
@@ -142,14 +127,10 @@ export function useThemeFonts(baseThemeYear: string) {
     draft,
     slot,
     setSlot,
-    open,
-    changeBase,
     pick,
     undo,
     refresh,
     drop,
-    /** The theme's font fields, as they're saved. */
-    fields,
     /** What the preview draws with. */
     fonts,
     facts,

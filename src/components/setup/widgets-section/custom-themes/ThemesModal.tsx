@@ -115,7 +115,7 @@ const ThemesModal: React.FC<ThemesModalProps> = ({
 
       {isCustomizeModalOpen && (
         <CustomizeThemeModal
-          isOpen={isCustomizeModalOpen}
+          key={initialTheme?._id ?? 'new'}
           onClose={handleCloseCustomize}
           initialTheme={initialTheme}
           isEditMode={isEditMode}
