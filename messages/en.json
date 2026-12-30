@@ -1668,7 +1668,6 @@
       "searchFields": "Search fields...",
       "noFieldsFound": "No fields found",
       "editingColor": "Editing color",
-      "makeThemePublic": "Make theme public",
       "baseTheme": "Base Theme",
       "interfaceColor": "Interface Color",
       "backgroundImage": "Background Image",
@@ -1684,11 +1683,7 @@
       "audioFilterLabel": "Audio",
       "audioFilterWithAudio": "With audio",
       "countryItemColors": "Country Item Colors",
-      "themeNameIsRequired": "Theme name is required",
-      "themeUpdatedSuccessfully": "Theme updated successfully!",
-      "themeCreatedSuccessfully": "Theme created successfully!",
       "remixedFrom": "Remixed from <span>{name}</span>",
-      "remixNeedsChange": "Make a change to share your remix, or uncheck \"Make theme public\" to save it privately.",
       "points": "{count, plural, =1 {point} other {points}}",
       "themeAppliedSuccessfully": "Theme \"{name}\" applied successfully!",
       "themeLikedSuccessfully": "Theme liked successfully!",
@@ -2046,7 +2041,33 @@
         "undo": "Undo",
         "redo": "Redo",
         "backToBase": "Back to {base}",
-        "backToBaseHint": "Clears your changes. You can undo it."
+        "backToBaseHint": "Clears your changes. You can undo it.",
+        "saveAsNew": "Save as a new theme",
+        "save": {
+          "title": "Save theme",
+          "detailsTitle": "Name and details",
+          "namePlaceholder": "Eurovision 2027",
+          "nameMissing": "Give the theme a name.",
+          "optional": "Optional",
+          "public": "Public",
+          "publicHint": "Everyone can find it in Community, use it and remix it.",
+          "unchangedCopy": "Change something first: a copy that looks the same can only be private.",
+          "apply": "Use it on the scoreboard",
+          "saved": "Saved “{name}”",
+          "savedAndApplied": "Saved “{name}”. It’s on the scoreboard now.",
+          "failed": "The theme didn’t save. Try again."
+        },
+        "failed": {
+          "image": "The theme is saved, but the background image didn’t upload.",
+          "portrait": "The theme is saved, but the image for phones didn’t upload.",
+          "video": "The theme is saved, but the background video didn’t upload.",
+          "sound": "The theme is saved, but a sound didn’t upload: {sound}.",
+          "retry": "Try again"
+        },
+        "close": {
+          "discard": "Discard",
+          "stay": "Keep editing"
+        }
       }
     },
     "sortBadges": {

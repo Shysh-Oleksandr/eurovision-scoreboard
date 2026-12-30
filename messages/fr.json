@@ -1668,7 +1668,6 @@
       "searchFields": "Rechercher des champs...",
       "noFieldsFound": "Aucun champ trouvé",
       "editingColor": "Modification de la couleur",
-      "makeThemePublic": "Rendre le thème public",
       "baseTheme": "Thème de base",
       "interfaceColor": "Couleur de l’interface",
       "backgroundImage": "Image d’arrière-plan",
@@ -1684,11 +1683,7 @@
       "audioFilterLabel": "Son",
       "audioFilterWithAudio": "Avec son",
       "countryItemColors": "Couleurs des éléments pays",
-      "themeNameIsRequired": "Le nom du thème est requis",
-      "themeUpdatedSuccessfully": "Thème mis à jour avec succès !",
-      "themeCreatedSuccessfully": "Thème créé avec succès !",
       "remixedFrom": "Remixé à partir de <span>{name}</span>",
-      "remixNeedsChange": "Apportez une modification pour partager votre remix, ou décochez « Rendre le thème public » pour l'enregistrer en privé.",
       "points": "{count, plural, =1 {point} other {points}}",
       "themeAppliedSuccessfully": "Thème « {name} » appliqué avec succès !",
       "themeLikedSuccessfully": "Thème aimé avec succès !",
@@ -2046,7 +2041,33 @@
         "undo": "Annuler",
         "redo": "Rétablir",
         "backToBase": "Revenir à {base}",
-        "backToBaseHint": "Efface vos modifications. Vous pouvez l’annuler."
+        "backToBaseHint": "Efface vos modifications. Vous pouvez l’annuler.",
+        "saveAsNew": "Enregistrer comme nouveau thème",
+        "save": {
+          "title": "Enregistrer le thème",
+          "detailsTitle": "Nom et détails",
+          "namePlaceholder": "Eurovision 2027",
+          "nameMissing": "Donnez un nom au thème.",
+          "optional": "Facultatif",
+          "public": "Public",
+          "publicHint": "Tout le monde peut le trouver dans la communauté, l’utiliser et le remixer.",
+          "unchangedCopy": "Changez d’abord quelque chose : une copie identique ne peut être que privée.",
+          "apply": "L’utiliser sur le tableau des scores",
+          "saved": "« {name} » enregistré",
+          "savedAndApplied": "« {name} » enregistré et appliqué au tableau des scores.",
+          "failed": "Le thème n’a pas été enregistré. Réessayez."
+        },
+        "failed": {
+          "image": "Le thème est enregistré, mais l’image de fond n’a pas été envoyée.",
+          "portrait": "Le thème est enregistré, mais l’image pour téléphones n’a pas été envoyée.",
+          "video": "Le thème est enregistré, mais la vidéo de fond n’a pas été envoyée.",
+          "sound": "Le thème est enregistré, mais un son n’a pas été envoyé : {sound}.",
+          "retry": "Réessayer"
+        },
+        "close": {
+          "discard": "Abandonner",
+          "stay": "Continuer"
+        }
       }
     },
     "sortBadges": {

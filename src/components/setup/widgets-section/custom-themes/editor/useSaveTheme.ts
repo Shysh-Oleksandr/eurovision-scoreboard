@@ -27,7 +27,7 @@ import { useAuthStore } from '@/state/useAuthStore';
 import type { CustomTheme } from '@/types/customTheme';
 
 export type SaveResult =
-  | { kind: 'saved'; theme: CustomTheme; isNew: boolean }
+  | { kind: 'saved'; theme: CustomTheme }
   /** Links picked from the sound library that it no longer has. */
   | { kind: 'soundsGone'; urls: ReadonlySet<string> }
   | { kind: 'failed'; error: SaveStepError };
@@ -47,6 +47,8 @@ export function useSaveTheme(
   const progressRef = useRef<SaveProgress>(
     startSave(mode === 'edit' && source ? source : null),
   );
+  /** There's a theme on the server that Save goes on with. */
+  const [isExisting, setIsExisting] = useState(mode === 'edit');
   const refreshFonts = useRefreshFontsAfterThemeSave();
   const { mutateAsync: create } = useCreateThemeMutation();
   const { mutateAsync: update } = useUpdateThemeMutation();
@@ -112,14 +114,18 @@ export function useSaveTheme(
     }
   };
 
-  const save = async (draft: ThemeDraft): Promise<SaveResult> => {
+  /** `asNew`: as another theme, whatever this one is. */
+  const save = async (
+    draft: ThemeDraft,
+    { asNew = false }: { asNew?: boolean } = {},
+  ): Promise<SaveResult> => {
     setIsSaving(true);
+    if (asNew) progressRef.current = startSave(null);
     try {
       const gone = await soundsGone(draft.sounds);
 
       if (gone.length > 0) return { kind: 'soundsGone', urls: new Set(gone) };
 
-      const isNew = !progressRef.current.theme;
       const done = await saveDraft(
         draft,
         progressRef.current,
@@ -135,7 +141,7 @@ export function useSaveTheme(
 
       if (customTheme?._id === done.theme._id) applyCustomTheme(done.theme);
 
-      return { kind: 'saved', theme: done.theme, isNew };
+      return { kind: 'saved', theme: done.theme };
     } catch (error) {
       if (!(error instanceof SaveStepError)) throw error;
       progressRef.current = error.progress;
@@ -143,8 +149,9 @@ export function useSaveTheme(
       return { kind: 'failed', error };
     } finally {
       setIsSaving(false);
+      setIsExisting(!!progressRef.current.theme);
     }
   };
 
-  return { save, isSaving, videoPercent, remixOf };
+  return { save, isSaving, isExisting, videoPercent, remixOf };
 }

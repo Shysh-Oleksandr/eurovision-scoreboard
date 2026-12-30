@@ -3,6 +3,7 @@ import { createStore } from 'zustand';
 
 import { createFileUrls } from './fileUrls';
 import type { ThemeDraft } from './model';
+import { savedPart, type SaveProgress } from './saveSteps';
 
 /** Steps Undo goes back at most. */
 export const UNDO_LIMIT = 100;
@@ -31,6 +32,8 @@ export interface ThemeDraftState {
    * theme was saved): made in every step of the history too.
    */
   amend: (change: DraftChange) => void;
+  /** The server has the draft now, but for files that didn't go up. */
+  markSaved: (progress: SaveProgress) => void;
 }
 
 type Tracked = Pick<ThemeDraftState, 'draft'>;
@@ -96,6 +99,9 @@ export const createThemeDraftStore = (
             futureStates: amended(history.futureStates),
           });
         },
+
+        markSaved: (progress) =>
+          set({ start: savedPart(get().draft, progress) }),
       }),
       {
         partialize: (state): Tracked => ({ draft: state.draft }),

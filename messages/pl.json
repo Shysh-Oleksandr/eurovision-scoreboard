@@ -1668,7 +1668,6 @@
       "searchFields": "Szukaj pól...",
       "noFieldsFound": "Nie znaleziono pól",
       "editingColor": "Edycja koloru",
-      "makeThemePublic": "Udostępnij motyw publicznie",
       "baseTheme": "Motyw bazowy",
       "interfaceColor": "Kolor interfejsu",
       "backgroundImage": "Obraz tła",
@@ -1684,11 +1683,7 @@
       "audioFilterLabel": "Dźwięk",
       "audioFilterWithAudio": "Z dźwiękiem",
       "countryItemColors": "Kolory elementów krajów",
-      "themeNameIsRequired": "Nazwa motywu jest wymagana",
-      "themeUpdatedSuccessfully": "Motyw zaktualizowany pomyślnie!",
-      "themeCreatedSuccessfully": "Motyw utworzony pomyślnie!",
       "remixedFrom": "Remiks na podstawie <span>{name}</span>",
-      "remixNeedsChange": "Wprowadź zmianę, aby udostępnić remiks, lub odznacz \"Udostępnij motyw publicznie\", aby zapisać go prywatnie.",
       "points": "{count, plural, =1 {punkt} other {punkty}}",
       "themeAppliedSuccessfully": "Motyw \"{name}\" zastosowany pomyślnie!",
       "themeLikedSuccessfully": "Motyw polubiony pomyślnie!",
@@ -2046,7 +2041,33 @@
         "undo": "Cofnij",
         "redo": "Ponów",
         "backToBase": "Wróć do {base}",
-        "backToBaseHint": "Usuwa twoje zmiany. Możesz to cofnąć."
+        "backToBaseHint": "Usuwa twoje zmiany. Możesz to cofnąć.",
+        "saveAsNew": "Zapisz jako nowy motyw",
+        "save": {
+          "title": "Zapisz motyw",
+          "detailsTitle": "Nazwa i szczegóły",
+          "namePlaceholder": "Eurovision 2027",
+          "nameMissing": "Nadaj motywowi nazwę.",
+          "optional": "Opcjonalnie",
+          "public": "Publiczny",
+          "publicHint": "Każdy może go znaleźć w Społeczności, użyć i zremiksować.",
+          "unchangedCopy": "Najpierw coś zmień: kopia, która wygląda tak samo, może być tylko prywatna.",
+          "apply": "Użyj go na tablicy wyników",
+          "saved": "Zapisano „{name}”",
+          "savedAndApplied": "Zapisano „{name}”. Jest już na tablicy wyników.",
+          "failed": "Motyw się nie zapisał. Spróbuj ponownie."
+        },
+        "failed": {
+          "image": "Motyw jest zapisany, ale obraz tła się nie przesłał.",
+          "portrait": "Motyw jest zapisany, ale obraz na telefony się nie przesłał.",
+          "video": "Motyw jest zapisany, ale wideo w tle się nie przesłało.",
+          "sound": "Motyw jest zapisany, ale jeden dźwięk się nie przesłał: {sound}.",
+          "retry": "Spróbuj ponownie"
+        },
+        "close": {
+          "discard": "Odrzuć",
+          "stay": "Edytuj dalej"
+        }
       }
     },
     "sortBadges": {

@@ -4,11 +4,9 @@ import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useMemo, useState } from 'react';
 
-import { BACKGROUND_VIDEO_LINK_PROBLEM_KEYS } from '../BackgroundVideoField';
 import ColorOverridesSection from '../ColorOverridesSection';
-import type { ThemeDraftMode } from '../draft/model';
+import { isDirty, type ThemeDraftMode } from '../draft/model';
 import { isUnchangedRemix } from '../draft/payload';
-import type { SaveStepError } from '../draft/saveSteps';
 import {
   useThemeDraft,
   useThemeDraftActions,
@@ -18,17 +16,18 @@ import FontPreview from '../fonts/FontPreview';
 import FontsTab from '../fonts/FontsTab';
 import { useFontScreens } from '../fonts/useFontScreens';
 import { useThemeFonts } from '../fonts/useThemeFonts';
-import { PORTRAIT_BG_LINK_PROBLEM_KEYS } from '../PortraitBackgroundField';
 import EditorPreview, { type PlayRequest } from '../preview/EditorPreview';
 import {
   type ColorGroupId,
   PREVIEW_VIEW_OF_COLOR_GROUP,
   type PreviewView,
 } from '../preview/previewBoardRows';
-import { SOUND_MAX_MB } from '../sounds/soundFiles';
 import SoundTab from '../sounds/SoundTab';
 
 import AnimationsSection from './AnimationsSection';
+import CloseDialog from './CloseDialog';
+import DetailsDialog from './DetailsDialog';
+import EditorNotice from './EditorNotice';
 import EditorSectionPanel from './EditorSectionPanel';
 import HeaderActions from './HeaderActions';
 import LookSection from './LookSection';
@@ -36,32 +35,16 @@ import RowsSection from './RowsSection';
 import { EDITOR_SECTIONS, type EditorSection } from './sections';
 import { useDraftEdits } from './useDraftEdits';
 import { useEditorKeys } from './useEditorKeys';
+import { useEditorSaving } from './useEditorSaving';
 import { LiveThemeColors, usePreviewLook } from './usePreviewLook';
-import { useSaveTheme } from './useSaveTheme';
 
-import { soundErrorCode } from '@/api/soundLibrary';
 import Button from '@/components/common/Button';
 import FramedModal from '@/components/common/Modal/FramedModal';
-import { toastAxiosError } from '@/helpers/parseAxiosError';
-import { toast } from '@/helpers/toast';
-import { useConfirmModalClose } from '@/hooks/useConfirmModalClose';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useSoundTexts } from '@/soundLibrary/useSoundTexts';
 import { useIsOffline } from '@/state/connectivityStore';
-import { checkBackgroundVideoLink } from '@/theme/backgroundVideo/backgroundVideoRules';
-import { checkPortraitBgLink } from '@/theme/portraitBackground';
 import { getThemeForYear } from '@/theme/themes';
 import type { CustomTheme } from '@/types/customTheme';
-
-/** The server's reasons for refusing a sound, as `soundLibrary.own` texts. */
-const SOUND_ERROR_KEYS = new Map<
-  string | undefined,
-  'blocked' | 'pageLink' | 'tooLarge' | 'unsupported'
->([
-  ['sound_blocked', 'blocked'],
-  ['sound_page_link', 'pageLink'],
-  ['sound_too_large', 'tooLarge'],
-  ['sound_unsupported', 'unsupported'],
-]);
 
 /** Below it the editor is a phone's: full screen, the sections in a dock. */
 const WIDE = '(min-width: 640px)';
@@ -83,17 +66,12 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
   const [section, setOpenSection] = useState<EditorSection>('look');
   const [view, setView] = useState<PreviewView>('jury');
   const [colorGroup, setColorGroup] = useState<ColorGroupId>('jury');
-  const [nameError, setNameError] = useState<string | null>(null);
   /** The linked video that wouldn't play. */
   const [failedVideoUrl, setFailedVideoUrl] = useState<string | null>(null);
-  const [removedSoundUrls, setRemovedSoundUrls] = useState<ReadonlySet<string>>(
-    new Set(),
-  );
   /** What the preview is asked to play. */
   const [play, setPlay] = useState<PlayRequest | null>(null);
   const fonts = useThemeFonts();
   const fontScreens = useFontScreens();
-  const { save, isSaving, videoPercent, remixOf } = useSaveTheme(source, mode);
 
   const name = useThemeDraft((d) => d.name);
   const sounds = useThemeDraft((d) => d.sounds);
@@ -102,14 +80,6 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
   const videoUrl = useThemeDraft((d) => d.backgrounds.video.url.trim());
 
   const look = usePreviewLook(setFailedVideoUrl);
-
-  const { onClickOutside } = useConfirmModalClose({
-    onClose,
-    confirmKey: 'close-customize-theme',
-    title: t('widgets.themes.confirmCloseCustomizeThemeTitle'),
-    description: t('widgets.themes.confirmCloseCustomizeThemeDescription'),
-    dataTheme: 'custom-preview',
-  });
 
   const setSection = (next: EditorSection) => {
     setOpenSection(next);
@@ -121,85 +91,33 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
   const isFontScreenOpen =
     section === 'fonts' && fontScreens.screen.name !== 'list';
 
-  const showSaveError = ({ step, reason }: SaveStepError) => {
-    // The fonts are why: the line under their preview says what to do.
-    if (step.kind === 'theme' && fonts.handleSaveError(reason)) {
+  const saving = useEditorSaving({
+    source,
+    mode,
+    fonts,
+    openSection: (next) => {
       fontScreens.back();
-      setSection('fonts');
+      setSection(next);
+    },
+    onSaved: onClose,
+  });
+  const { isSaving, dialog, failed } = saving;
+  const isUnchangedCopy = useThemeDraft(
+    (d) =>
+      dialog?.kind === 'save' &&
+      !dialog.asNew &&
+      !!saving.remixOf &&
+      isUnchangedRemix(d, saving.remixOf),
+  );
+  const { momentName } = useSoundTexts();
+  const [isClosing, setIsClosing] = useState(false);
 
-      return;
-    }
+  const close = () => {
+    const { draft, start } = store.getState();
 
-    const soundErrorKey = SOUND_ERROR_KEYS.get(soundErrorCode(reason));
-
-    if (!soundErrorKey) {
-      toastAxiosError(reason, 'Failed to save theme');
-
-      return;
-    }
-    setSection('sound');
-    toast.error(t(`soundLibrary.own.${soundErrorKey}`, { size: SOUND_MAX_MB }));
-  };
-
-  const handleSave = async () => {
-    const { draft } = store.getState();
-    const { portrait, video } = draft.backgrounds;
-
-    if (!draft.name.trim()) {
-      setNameError(t('widgets.themes.themeNameIsRequired'));
-      setSection('look');
-
-      return;
-    }
-
-    const portraitProblem = portrait.file
-      ? null
-      : checkPortraitBgLink(portrait.url);
-    const videoProblem = video.file
-      ? null
-      : checkBackgroundVideoLink(video.url);
-
-    if (portraitProblem || videoProblem) {
-      setSection('look');
-      toast.error(
-        portraitProblem
-          ? t(
-              `widgets.themes.portraitBackground.${PORTRAIT_BG_LINK_PROBLEM_KEYS[portraitProblem]}`,
-            )
-          : t(
-              `widgets.themes.backgroundVideo.${
-                BACKGROUND_VIDEO_LINK_PROBLEM_KEYS[videoProblem!]
-              }`,
-            ),
-      );
-
-      return;
-    }
-
-    if (remixOf && draft.isPublic && isUnchangedRemix(draft, remixOf)) {
-      toast.error(t('widgets.themes.remixNeedsChange'));
-
-      return;
-    }
-
-    const result = await save(draft);
-
-    if (result.kind === 'soundsGone') {
-      setRemovedSoundUrls(result.urls);
-      setSection('sound');
-      toast.error(t('soundLibrary.problems.removedSinceOpened'));
-    } else if (result.kind === 'failed') {
-      showSaveError(result.error);
-    } else {
-      toast.success(
-        t(
-          mode === 'edit'
-            ? 'widgets.themes.themeUpdatedSuccessfully'
-            : 'widgets.themes.themeCreatedSuccessfully',
-        ),
-      );
-      onClose();
-    }
+    if (isSaving) return;
+    if (isDirty(draft, start)) setIsClosing(true);
+    else onClose();
   };
 
   const { undo, redo } = useThemeDraftActions();
@@ -208,7 +126,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
     onUndo: undo,
     onRedo: redo,
     onSave: () => {
-      if (!offline && !isSaving && !isFontScreenOpen) void handleSave();
+      if (!offline && !isFontScreenOpen) saving.save();
     },
   });
 
@@ -257,9 +175,14 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
       isOpen
       dataTheme="custom-preview"
       // Edit font and Upload font close first.
-      onClose={isFontScreenOpen ? fontScreens.back : onClickOutside}
+      onClose={isFontScreenOpen ? fontScreens.back : close}
       title={
-        <button type="button" className="dp-te-name">
+        <button
+          type="button"
+          className="dp-te-name"
+          title={t('widgets.themes.editor.save.detailsTitle')}
+          onClick={saving.openDetails}
+        >
           <span>{name.trim() || t('widgets.themes.newTheme')}</span>
           <Pencil className="size-[15px]" aria-hidden />
         </button>
@@ -271,7 +194,14 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
         placement: 'dock',
       }}
       headerEnd={
-        isFontScreenOpen ? undefined : <HeaderActions isPhone={!isWide} />
+        isFontScreenOpen ? undefined : (
+          <HeaderActions
+            isPhone={!isWide}
+            onSaveAsNew={
+              saving.isExisting && !offline ? saving.openSaveAsNew : undefined
+            }
+          />
+        )
       }
       headerAction={
         isFontScreenOpen ? (
@@ -292,7 +222,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
             variant="cta"
             className="dp-te-save !uppercase"
             size="md"
-            onClick={() => void handleSave()}
+            onClick={saving.save}
             isLoading={isSaving}
             disabled={offline}
           >
@@ -314,11 +244,25 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
         onBlurCapture={endGesture}
       >
         <div className="dp-te-controls">
+          {failed && (
+            <EditorNotice
+              isProblem
+              text={
+                failed.kind === 'sound'
+                  ? t('widgets.themes.editor.failed.sound', {
+                      sound: momentName(failed.moment),
+                    })
+                  : t(`widgets.themes.editor.failed.${failed.kind}`)
+              }
+              action={t('widgets.themes.editor.failed.retry')}
+              onAction={saving.save}
+              disabled={isSaving || offline}
+            />
+          )}
           <EditorSectionPanel isOpen={section === 'look'}>
             <LookSection
-              nameError={nameError}
               videoLinkFailed={!!videoUrl && videoUrl === failedVideoUrl}
-              videoUploadPercent={videoPercent}
+              videoUploadPercent={saving.videoPercent}
             />
           </EditorSectionPanel>
           <EditorSectionPanel isOpen={section === 'rows'}>
@@ -356,12 +300,33 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
                 }))
               }
               baseThemeYear={baseThemeYear}
-              removedUrls={removedSoundUrls}
+              removedUrls={saving.removedSoundUrls}
             />
           </EditorSectionPanel>
         </div>
         {hasPreview && <div className="dp-te-preview">{preview}</div>}
       </div>
+      {dialog && (
+        <DetailsDialog
+          key={dialog.kind}
+          purpose={dialog.kind}
+          details={
+            dialog.kind === 'save' && dialog.asNew
+              ? // A copy starts private, as from "Duplicate".
+                { ...store.getState().draft, isPublic: false }
+              : store.getState().draft
+          }
+          isNameMissing={dialog.kind === 'details' && dialog.isNameMissing}
+          isUnchangedCopy={isUnchangedCopy}
+          isSaving={isSaving}
+          isOffline={offline}
+          onClose={() => !isSaving && saving.closeDialog()}
+          onSubmit={saving.submitDialog}
+        />
+      )}
+      {isClosing && (
+        <CloseDialog onStay={() => setIsClosing(false)} onDiscard={onClose} />
+      )}
     </FramedModal>
   );
 };

@@ -6703,6 +6703,205 @@ html .dp-toast-out {
     }
   }
 
+  /* One line over the open section: a draft, or a file that didn't go up. */
+  .dp-te-notice {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    align-items: baseline;
+    padding: 14px 22px 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: rgb(255 255 255 / 86%);
+  }
+
+  .dp-te-notice::before {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .dp-te-notice.is-problem::before {
+    background: #ff5d70;
+  }
+
+  .dp-te-notice > button,
+  .dp-te-link {
+    flex: none;
+    height: 28px;
+    margin: -6px;
+    padding: 0 6px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .dp-te-notice > button {
+    margin-left: 4px;
+  }
+
+  .dp-te-notice > button:hover,
+  .dp-te-link:hover {
+    background: rgb(255 255 255 / 7%);
+  }
+
+  .dp-te-notice > button:focus-visible,
+  .dp-te-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .dp-te-notice > button:disabled {
+    opacity: 0.45;
+  }
+
+  /* The editor's dialogs: Save theme, Name and details, × after a change. */
+  .dp-te-dialog.dp-te-dialog {
+    width: min(calc(100% - 32px), 480px);
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    padding: 22px 22px 18px;
+    overflow-y: auto;
+    background: var(--p-950);
+    border: 1px solid var(--hair-2);
+    border-radius: 16px;
+  }
+
+  .dp-te-dialog > div:not(.dp-te-dialog-foot) {
+    display: grid;
+    gap: 12px;
+  }
+
+  .dp-te-dialog h2 {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .dp-te-dialog h2 + p {
+    margin: -6px 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 80%);
+    text-wrap: pretty;
+  }
+
+  .dp-te-dialog-foot {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+
+  .dp-te-dialog-foot > button {
+    min-width: 0;
+    height: 44px;
+    padding-inline: 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .dp-te-switch {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    width: 100%;
+    padding: 3px 0;
+    border-radius: 8px;
+    text-align: left;
+  }
+
+  .dp-te-switch > span {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+
+  .dp-te-switch small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink-70);
+    text-wrap: pretty;
+  }
+
+  .dp-te-switch > i {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: rgb(255 255 255 / 20%);
+    transition: background 0.16s;
+  }
+
+  .dp-te-switch > i::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.16s;
+  }
+
+  .dp-te-switch[aria-checked='true'] > i {
+    background: var(--accent);
+  }
+
+  .dp-te-switch[aria-checked='true'] > i::after {
+    background: var(--accent-ink);
+    transform: translateX(18px);
+  }
+
+  .dp-te-switch:disabled > i {
+    opacity: 0.45;
+  }
+
+  .dp-te-switch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  @media (width < 640px) {
+    .dp-te-notice {
+      padding: 12px 16px 0;
+    }
+
+    /* A sheet, within reach of the thumb. */
+    .dp-te-dialog-overlay.dp-te-dialog-overlay {
+      align-items: flex-end;
+    }
+
+    .dp-te-dialog.dp-te-dialog {
+      width: 100%;
+      max-height: calc(100dvh - var(--safe-top) - 24px);
+      padding: 20px 16px calc(16px + var(--safe-bottom-bar, 0px));
+      border-width: 1px 0 0;
+      border-radius: 22px 22px 0 0;
+    }
+
+    .dp-te-dialog-foot > button {
+      flex: 1;
+    }
+  }
+
   /* The preview: the view switch, and the scene in the room that's left. */
   .dp-te-stage {
     display: flex;

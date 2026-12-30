@@ -9,7 +9,6 @@ import InterfaceColorSliders, {
 } from '../InterfaceColorSliders';
 import PortraitBackgroundField from '../PortraitBackgroundField';
 
-import DetailsFields from './DetailsFields';
 import { useDraftEdits } from './useDraftEdits';
 
 import { UndoIcon } from '@/assets/icons/UndoIcon';
@@ -34,14 +33,12 @@ const ALL_THEME_OPTIONS = [
 ];
 
 interface LookSectionProps {
-  nameError: string | null;
   /** The linked video couldn't play. */
   videoLinkFailed: boolean;
   videoUploadPercent: number | null;
 }
 
 const LookSection: React.FC<LookSectionProps> = ({
-  nameError,
   videoLinkFailed,
   videoUploadPercent,
 }) => {
@@ -114,7 +111,6 @@ const LookSection: React.FC<LookSectionProps> = ({
 
   return (
     <>
-      <DetailsFields nameError={nameError} />
       <div className="space-y-4">
         <div className="flex gap-3 items-end flex-wrap">
           <CustomSelect

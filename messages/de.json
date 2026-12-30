@@ -1668,7 +1668,6 @@
       "searchFields": "Felder suchen...",
       "noFieldsFound": "Keine Felder gefunden",
       "editingColor": "Farbe bearbeiten",
-      "makeThemePublic": "Theme öffentlich machen",
       "baseTheme": "Basis-Theme",
       "interfaceColor": "Interface-Farbe",
       "backgroundImage": "Hintergrundbild",
@@ -1684,11 +1683,7 @@
       "audioFilterLabel": "Audio",
       "audioFilterWithAudio": "Mit Audio",
       "countryItemColors": "Farben der Länderelemente",
-      "themeNameIsRequired": "Theme-Name ist erforderlich",
-      "themeUpdatedSuccessfully": "Theme erfolgreich aktualisiert!",
-      "themeCreatedSuccessfully": "Theme erfolgreich erstellt!",
       "remixedFrom": "Remix von <span>{name}</span>",
-      "remixNeedsChange": "Nimm eine Änderung vor, um deinen Remix zu teilen, oder deaktiviere \"Theme öffentlich machen\", um ihn privat zu speichern.",
       "points": "{count, plural, =1 {Punkt} other {Punkte}}",
       "themeAppliedSuccessfully": "Theme „{name}“ erfolgreich angewendet!",
       "themeLikedSuccessfully": "Theme erfolgreich geliked!",
@@ -2046,7 +2041,33 @@
         "undo": "Rückgängig",
         "redo": "Wiederholen",
         "backToBase": "Zurück zu {base}",
-        "backToBaseHint": "Entfernt deine Änderungen. Du kannst es rückgängig machen."
+        "backToBaseHint": "Entfernt deine Änderungen. Du kannst es rückgängig machen.",
+        "saveAsNew": "Als neues Theme speichern",
+        "save": {
+          "title": "Theme speichern",
+          "detailsTitle": "Name und Details",
+          "namePlaceholder": "Eurovision 2027",
+          "nameMissing": "Gib dem Theme einen Namen.",
+          "optional": "Optional",
+          "public": "Öffentlich",
+          "publicHint": "Alle finden es in der Community, können es nutzen und remixen.",
+          "unchangedCopy": "Ändere erst etwas: Eine Kopie, die gleich aussieht, kann nur privat sein.",
+          "apply": "Für das Scoreboard verwenden",
+          "saved": "„{name}“ gespeichert",
+          "savedAndApplied": "„{name}“ gespeichert und auf dem Scoreboard aktiv.",
+          "failed": "Das Theme wurde nicht gespeichert. Versuch es noch einmal."
+        },
+        "failed": {
+          "image": "Das Theme ist gespeichert, aber das Hintergrundbild wurde nicht hochgeladen.",
+          "portrait": "Das Theme ist gespeichert, aber das Bild für Handys wurde nicht hochgeladen.",
+          "video": "Das Theme ist gespeichert, aber das Hintergrundvideo wurde nicht hochgeladen.",
+          "sound": "Das Theme ist gespeichert, aber ein Ton wurde nicht hochgeladen: {sound}.",
+          "retry": "Erneut versuchen"
+        },
+        "close": {
+          "discard": "Verwerfen",
+          "stay": "Weiter bearbeiten"
+        }
       }
     },
     "sortBadges": {

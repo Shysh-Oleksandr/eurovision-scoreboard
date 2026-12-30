@@ -1668,7 +1668,6 @@
       "searchFields": "Buscar campos...",
       "noFieldsFound": "No se han encontrado campos",
       "editingColor": "Editando color",
-      "makeThemePublic": "Hacer público el tema",
       "baseTheme": "Tema base",
       "interfaceColor": "Color de la interfaz",
       "backgroundImage": "Imagen de fondo",
@@ -1684,11 +1683,7 @@
       "audioFilterLabel": "Sonido",
       "audioFilterWithAudio": "Con audio",
       "countryItemColors": "Colores de los países",
-      "themeNameIsRequired": "El nombre del tema es obligatorio",
-      "themeUpdatedSuccessfully": "¡Tema actualizado!",
-      "themeCreatedSuccessfully": "¡Tema creado!",
       "remixedFrom": "Remix de <span>{name}</span>",
-      "remixNeedsChange": "Haz un cambio para compartir tu remix, o desmarca \"Hacer público el tema\" para guardarlo de forma privada.",
       "points": "{count, plural, =1 {punto} other {puntos}}",
       "themeAppliedSuccessfully": "¡Tema \"{name}\" aplicado!",
       "themeLikedSuccessfully": "¡Tema marcado con me gusta!",
@@ -2046,7 +2041,33 @@
         "undo": "Deshacer",
         "redo": "Rehacer",
         "backToBase": "Volver a {base}",
-        "backToBaseHint": "Borra tus cambios. Puedes deshacerlo."
+        "backToBaseHint": "Borra tus cambios. Puedes deshacerlo.",
+        "saveAsNew": "Guardar como tema nuevo",
+        "save": {
+          "title": "Guardar tema",
+          "detailsTitle": "Nombre y detalles",
+          "namePlaceholder": "Eurovision 2027",
+          "nameMissing": "Ponle un nombre al tema.",
+          "optional": "Opcional",
+          "public": "Público",
+          "publicHint": "Cualquiera puede encontrarlo en la Comunidad, usarlo y remezclarlo.",
+          "unchangedCopy": "Cambia algo antes: una copia que se ve igual solo puede ser privada.",
+          "apply": "Usarlo en el marcador",
+          "saved": "«{name}» guardado",
+          "savedAndApplied": "«{name}» guardado y puesto en el marcador.",
+          "failed": "El tema no se guardó. Inténtalo de nuevo."
+        },
+        "failed": {
+          "image": "El tema está guardado, pero la imagen de fondo no se subió.",
+          "portrait": "El tema está guardado, pero la imagen para móviles no se subió.",
+          "video": "El tema está guardado, pero el vídeo de fondo no se subió.",
+          "sound": "El tema está guardado, pero un sonido no se subió: {sound}.",
+          "retry": "Reintentar"
+        },
+        "close": {
+          "discard": "Descartar",
+          "stay": "Seguir editando"
+        }
       }
     },
     "sortBadges": {

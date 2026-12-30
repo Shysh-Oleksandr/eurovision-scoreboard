@@ -1,4 +1,10 @@
-import { MoreHorizontal, Redo2, RotateCcw, Undo2 } from 'lucide-react';
+import {
+  CopyPlus,
+  MoreHorizontal,
+  Redo2,
+  RotateCcw,
+  Undo2,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 
@@ -43,8 +49,17 @@ const IconButton: React.FC<IconButtonProps> = ({
   </button>
 );
 
+interface HeaderActionsProps {
+  isPhone: boolean;
+  /** Only for a theme that's saved already: a new one's Save does it. */
+  onSaveAsNew?: () => void;
+}
+
 /** Undo, Redo and ⋯. On phones Redo is in the menu. */
-const HeaderActions: React.FC<{ isPhone: boolean }> = ({ isPhone }) => {
+const HeaderActions: React.FC<HeaderActionsProps> = ({
+  isPhone,
+  onSaveAsNew,
+}) => {
   const t = useTranslations('widgets.themes.editor');
   const tc = useTranslations('common');
   const { edit, undo, redo } = useThemeDraftActions();
@@ -86,6 +101,15 @@ const HeaderActions: React.FC<{ isPhone: boolean }> = ({ isPhone }) => {
                   onClick: redo,
                 },
                 'hr' as const,
+              ]
+            : []),
+          ...(onSaveAsNew
+            ? [
+                {
+                  label: t('saveAsNew'),
+                  icon: <CopyPlus className="size-[17px]" aria-hidden />,
+                  onClick: onSaveAsNew,
+                },
               ]
             : []),
           {
