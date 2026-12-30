@@ -2850,7 +2850,13 @@ html .dp-toast-out {
   }
 
   .dp-start-top {
+    min-height: 44px;
     margin-bottom: 7px;
+  }
+
+  .dp-start-brand > svg {
+    width: auto;
+    height: 32px;
   }
 
   .dp-start-title {
@@ -2946,6 +2952,10 @@ html .dp-toast-out {
 
     .dp-start-top {
       grid-column: 1 / -1;
+    }
+
+    .dp-start-brand > svg {
+      height: 42px;
     }
 
     .dp-start-title {

@@ -11,6 +11,7 @@ import { useFirstVisitStore } from '../store';
 import StartRunningOrder from './StartRunningOrder';
 
 import { PlayIcon } from '@/assets/icons/PlayIcon';
+import BrandMark from '@/brandMark/BrandMark';
 import Button from '@/components/common/Button';
 import Modal from '@/components/common/Modal/Modal';
 import SegmentedTabs from '@/components/common/SegmentedTabs';
@@ -111,6 +112,8 @@ const StartScreen: React.FC<StartScreenProps> = ({
   const pickRef = useRef<HTMLDivElement>(null);
   const pickStep = useFitStep(pickRef, PICK_STEPS, PICK_TARGETS);
   const [naming, setNaming] = useState(false);
+  // Back from naming a contest: the brand mark has had its animation.
+  const [cameBack, setCameBack] = useState(false);
   const [name, setName] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileLoaded, setProfileLoaded] = useState(false);
@@ -119,8 +122,13 @@ const StartScreen: React.FC<StartScreenProps> = ({
   useEffect(() => {
     if (isOpen) return;
     setNaming(false);
+    setCameBack(false);
     setName('');
   }, [isOpen]);
+
+  useEffect(() => {
+    if (naming) setCameBack(true);
+  }, [naming]);
 
   const waitingCount = waiting.length;
   const contestName = contest.current?.name ?? '';
@@ -268,14 +276,14 @@ const StartScreen: React.FC<StartScreenProps> = ({
         ) : (
           <div className="dp-start">
             <div className="dp-start-top flex items-center gap-[9px]">
-              <img
-                src="/img/brand/icon-192.png"
-                alt=""
-                className="size-[30px] rounded-lg"
-              />
-              <span className="min-w-0 flex-1 text-[16px] font-extrabold tracking-[-.02em]">
-                DouzePoints
-              </span>
+              <div className="dp-start-brand min-w-0 flex-1">
+                <BrandMark
+                  text="name"
+                  height={32}
+                  entrance={cameBack ? 'none' : 'play'}
+                  delayMs={250}
+                />
+              </div>
               {signIn}
               {close}
             </div>
