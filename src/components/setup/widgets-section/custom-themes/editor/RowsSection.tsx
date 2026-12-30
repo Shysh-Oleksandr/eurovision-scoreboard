@@ -1,160 +1,188 @@
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { useThemeDraft } from '../draft/ThemeDraftProvider';
+import type { ThemePreviewLook } from '../preview/PreviewScene';
 
+import ChoiceTiles from './ChoiceTiles';
+import EditorToggle from './EditorToggle';
+import RowPicture from './RowPicture';
+import SectionGroup from './SectionGroup';
 import { useDraftEdits } from './useDraftEdits';
 
-import { Checkbox } from '@/components/common/Checkbox';
-import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import {
   canShowLastPointsOverFlag,
-  LAST_POINTS_POSITIONS,
+  resolveLastPointsPosition,
 } from '@/theme/themeSpecifics';
-import type { FlagShape, LastPointsPosition } from '@/theme/types';
+import type { FlagShape } from '@/theme/types';
 
-const RowsSection: React.FC = () => {
-  const t = useTranslations();
+const FLAG_SHAPES: FlagShape[] = [
+  'big-rectangle',
+  'small-rectangle',
+  'square',
+  'round',
+  'round-border',
+  'none',
+];
+
+/** Each picture changes one option and leaves the last points out of it. */
+const BESIDE = { lastPointsPosition: 'total' } as const;
+const NO_FLAG = { ...BESIDE, flagShape: 'none' } as const;
+
+/** How a row is drawn: its shape, the flag, the points, the names. */
+const RowsSection: React.FC<{ look: ThemePreviewLook }> = ({ look }) => {
+  const t = useTranslations('widgets.themes.editor.rows');
   const { setOption } = useDraftEdits();
   const {
-    uppercaseEntryName,
-    pointsContainerShape,
-    lastPointsPosition,
+    roundedCountryContainer: isRounded,
     flagShape,
-    juryActivePointsUnderline,
-    isJuryPointsPanelRounded,
-    roundedCountryContainer,
-  } = useThemeDraft((d) => d.options);
+    pointsContainerShape,
+  } = look;
+  const canCoverFlag = canShowLastPointsOverFlag(flagShape, isRounded);
+  /** "Over the flag" is drawn with a row that can do it. */
+  const covered = canCoverFlag
+    ? {}
+    : ({
+        roundedCountryContainer: false,
+        flagShape: 'big-rectangle',
+      } as const);
 
   return (
-    <div className="space-y-3">
-      <Checkbox
-        id="rounded-country-container"
-        label={t('widgets.themes.visualDetails.roundedCountryContainer')}
-        labelClassName="w-full !px-0 !pt-1 !items-start"
-        checked={roundedCountryContainer}
-        onChange={(e) => setOption('roundedCountryContainer', e.target.checked)}
-      />
-      <Checkbox
-        id="uppercase-entry-name"
-        label={t('widgets.themes.visualDetails.uppercaseEntryName')}
-        labelClassName="w-full !px-0 !pt-1 !items-start"
-        checked={uppercaseEntryName}
-        onChange={(e) => setOption('uppercaseEntryName', e.target.checked)}
-      />
-      <Checkbox
-        id="jury-active-points-underline"
-        label={t('widgets.themes.visualDetails.juryActivePointsUnderline')}
-        labelClassName="w-full !px-0 !pt-1 !items-start"
-        checked={juryActivePointsUnderline}
-        onChange={(e) =>
-          setOption('juryActivePointsUnderline', e.target.checked)
-        }
-      />
-      <Checkbox
-        id="jury-points-panel-rounded"
-        label={t('widgets.themes.visualDetails.juryPointsPanelRounded')}
-        labelClassName="w-full !px-0 !pt-1 !items-start"
-        checked={isJuryPointsPanelRounded}
-        onChange={(e) =>
-          setOption('isJuryPointsPanelRounded', e.target.checked)
-        }
-      />
-      <div className="grid xs:grid-cols-2 grid-cols-1 items-center xs:gap-3 gap-2">
-        <CustomSelect
-          options={[
-            {
-              label: t(
-                'widgets.themes.visualDetails.pointsContainerShapes.curvedEdge',
-              ),
-              value: 'triangle',
-            },
-            {
-              label: t(
-                'widgets.themes.visualDetails.pointsContainerShapes.square',
-              ),
-              value: 'square',
-            },
-            {
-              label: t(
-                'widgets.themes.visualDetails.pointsContainerShapes.transparent',
-              ),
-              value: 'transparent',
-            },
-          ]}
-          value={pointsContainerShape}
-          labelClassName="!text-base !font-medium mb-1"
+    <>
+      <SectionGroup title={t('shape')}>
+        <ChoiceTiles
+          ariaLabel={t('shape')}
+          columns={[2, 2]}
+          value={isRounded ? 'rounded' : 'straight'}
           onChange={(value) =>
-            setOption(
-              'pointsContainerShape',
-              value as 'triangle' | 'square' | 'transparent',
-            )
+            setOption('roundedCountryContainer', value === 'rounded')
           }
-          id="points-container-shape-select"
-          label={t('widgets.themes.visualDetails.pointsContainerShapes.title')}
-          withIndicator={false}
+          choices={(['straight', 'rounded'] as const).map((value) => ({
+            value,
+            label: t(value),
+            picture: (
+              <RowPicture
+                look={look}
+                change={{
+                  ...BESIDE,
+                  roundedCountryContainer: value === 'rounded',
+                }}
+                width={330}
+                show="whole"
+              />
+            ),
+          }))}
         />
-        <CustomSelect
-          options={[
-            {
-              label: t(
-                'widgets.themes.visualDetails.flagShapes.largeRectangle',
-              ),
-              value: 'big-rectangle',
-            },
-            {
-              label: t(
-                'widgets.themes.visualDetails.flagShapes.smallRectangle',
-              ),
-              value: 'small-rectangle',
-            },
-            {
-              label: t('widgets.themes.visualDetails.flagShapes.square'),
-              value: 'square',
-            },
-            {
-              label: t('widgets.themes.visualDetails.flagShapes.circle'),
-              value: 'round',
-            },
-            {
-              label: t(
-                'widgets.themes.visualDetails.flagShapes.circleWithBorder',
-              ),
-              value: 'round-border',
-            },
-            {
-              label: t('widgets.themes.visualDetails.flagShapes.none'),
-              value: 'none',
-            },
-          ]}
+      </SectionGroup>
+
+      <SectionGroup title={t('flag')}>
+        <ChoiceTiles
+          ariaLabel={t('flag')}
+          columns={[3, 6]}
           value={flagShape}
-          labelClassName="!text-base !font-medium mb-1"
-          onChange={(value) => setOption('flagShape', value as FlagShape)}
-          id="flag-shape-select"
-          label={t('widgets.themes.visualDetails.flagShapes.title')}
-          withIndicator={false}
+          onChange={(value) => setOption('flagShape', value)}
+          choices={FLAG_SHAPES.map((value) => ({
+            value,
+            label: t(`flags.${value}`),
+            picture: (
+              <RowPicture
+                look={look}
+                change={{ ...BESIDE, flagShape: value }}
+                width={300}
+                show="start"
+                zoom={0.86}
+                lastPoints={null}
+              />
+            ),
+          }))}
         />
-        {/* Over the flag needs a flag and square rows. */}
-        {canShowLastPointsOverFlag(flagShape, roundedCountryContainer) && (
-          <CustomSelect
-            options={LAST_POINTS_POSITIONS.map((position) => ({
-              label: t(
-                `widgets.themes.visualDetails.lastPointsPositions.${position}`,
+      </SectionGroup>
+
+      <SectionGroup
+        title={t('points')}
+        hint={isRounded ? t('noCurvedEdge') : undefined}
+      >
+        <ChoiceTiles
+          ariaLabel={t('points')}
+          columns={[3, 3]}
+          // A curved edge looks square on rounded rows; the theme keeps it.
+          value={
+            isRounded && pointsContainerShape === 'triangle'
+              ? 'square'
+              : pointsContainerShape
+          }
+          onChange={(value) => setOption('pointsContainerShape', value)}
+          choices={(['triangle', 'square', 'transparent'] as const).map(
+            (value) => ({
+              value,
+              label: t(`boxes.${value}`),
+              disabled: isRounded && value === 'triangle',
+              picture: (
+                <RowPicture
+                  look={look}
+                  change={{ ...NO_FLAG, pointsContainerShape: value }}
+                  width={460}
+                  show="end"
+                />
               ),
-              value: position,
-            }))}
-            value={lastPointsPosition}
-            labelClassName="!text-base !font-medium mb-1"
-            onChange={(value) =>
-              setOption('lastPointsPosition', value as LastPointsPosition)
-            }
-            id="last-points-position-select"
-            label={t('widgets.themes.visualDetails.lastPointsPositions.title')}
-            withIndicator={false}
+            }),
+          )}
+        />
+      </SectionGroup>
+
+      <SectionGroup
+        title={t('last')}
+        hint={canCoverFlag ? undefined : t('noCover')}
+      >
+        <ChoiceTiles
+          ariaLabel={t('last')}
+          columns={[3, 3]}
+          value={resolveLastPointsPosition(look)}
+          onChange={(value) => setOption('lastPointsPosition', value)}
+          choices={(['total', 'flag', 'flagFlip'] as const).map((value) => ({
+            value,
+            label: t(`positions.${value}`),
+            disabled: value !== 'total' && !canCoverFlag,
+            picture:
+              value === 'total' ? (
+                <RowPicture
+                  look={look}
+                  change={NO_FLAG}
+                  width={460}
+                  show="end"
+                />
+              ) : (
+                <RowPicture
+                  look={look}
+                  change={{ ...covered, lastPointsPosition: 'flag' }}
+                  width={300}
+                  show="start"
+                  isHalfway={value === 'flagFlip'}
+                />
+              ),
+          }))}
+        />
+      </SectionGroup>
+
+      <SectionGroup title={t('namesAndStrip')}>
+        <div className="dp-te-toggles">
+          <EditorToggle
+            label={t('capitals')}
+            pressed={look.uppercaseEntryName}
+            onChange={(on) => setOption('uppercaseEntryName', on)}
           />
-        )}
-      </div>
-    </div>
+          <EditorToggle
+            label={t('roundStrip')}
+            pressed={look.isJuryPointsPanelRounded}
+            onChange={(on) => setOption('isJuryPointsPanelRounded', on)}
+          />
+          <EditorToggle
+            label={t('stripLine')}
+            pressed={look.juryActivePointsUnderline}
+            onChange={(on) => setOption('juryActivePointsUnderline', on)}
+          />
+        </div>
+      </SectionGroup>
+    </>
   );
 };
 

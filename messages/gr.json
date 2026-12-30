@@ -1799,12 +1799,7 @@
         "unqualified": "Μη Προκριθέν"
       },
       "visualDetails": {
-        "title": "Γραφικά Λεπτομέρειες",
-        "uppercaseEntryName": "Μεγάλα Επίθετα Χώρων",
-        "juryActivePointsUnderline": "Υπογράμμιση Ενεργών Βαθμών Κριτικής",
-        "juryPointsPanelRounded": "Κυκλικό Πλαίσιο Βαθμών Κριτικής",
         "usePointsCountUpAnimation": "Χρήση κινήσεων υπολογισμού βαθμών",
-        "roundedCountryContainer": "Κυκλικό Διάταξη Χώρων",
         "boardAnimation": "Κίνηση Πίνακα",
         "douzePointsAnimation": "Κίνηση Douze Points",
         "boardAnimations": {
@@ -1872,27 +1867,6 @@
           "glow": "Ένταση λάμψης",
           "wash": "Ένταση πέπλου",
           "veilColor": "Χρώμα πέπλου"
-        },
-        "pointsContainerShapes": {
-          "title": "Μορφή Κάδου Βαθμών",
-          "curvedEdge": "Καμπύλη Άκρη",
-          "square": "Τετράγωνο",
-          "transparent": "Διαφανές"
-        },
-        "lastPointsPositions": {
-          "title": "Θέση τελευταίων βαθμών",
-          "total": "Δίπλα στο σύνολο",
-          "flag": "Πάνω στη σημαία",
-          "flagFlip": "Πάνω στη σημαία, μετά γυρίζει πίσω"
-        },
-        "flagShapes": {
-          "title": "Μορφή Ταμπλό",
-          "largeRectangle": "Μεγάλο Ορθογώνιο",
-          "smallRectangle": "Μικρό Ορθογώνιο",
-          "square": "Τετράγωνο",
-          "circle": "Κύκλος",
-          "circleWithBorder": "Κύκλος με Περίγραμμα",
-          "none": "Καμία"
         }
       },
       "fonts": {
@@ -2087,6 +2061,38 @@
           "interfaceColorHint": "Οι ρυθμίσεις, τα μενού και τα κουμπιά. Αυτό το παράθυρο το δείχνει.",
           "hue": "Χρώμα",
           "shade": "Απόχρωση"
+        },
+        "rows": {
+          "shape": "Σχήμα γραμμής",
+          "straight": "Ίσιο",
+          "rounded": "Στρογγυλεμένο",
+          "flag": "Σχήμα σημαίας",
+          "flags": {
+            "big-rectangle": "Μεγάλη",
+            "small-rectangle": "Μικρή",
+            "square": "Τετράγωνη",
+            "round": "Κύκλος",
+            "round-border": "Με πλαίσιο",
+            "none": "Καμία"
+          },
+          "points": "Πλαίσιο βαθμών",
+          "boxes": {
+            "triangle": "Καμπύλη άκρη",
+            "square": "Τετράγωνο",
+            "transparent": "Διαφανές"
+          },
+          "noCurvedEdge": "Οι στρογγυλεμένες γραμμές δεν έχουν καμπύλη άκρη.",
+          "last": "Τελευταίοι βαθμοί",
+          "positions": {
+            "total": "Δίπλα στο σύνολο",
+            "flag": "Πάνω στη σημαία",
+            "flagFlip": "Πάνω στη σημαία, που μετά επιστρέφει"
+          },
+          "noCover": "Εδώ πάντα δίπλα στο σύνολο: πάνω στη σημαία θέλει ίσιες γραμμές και σημαία.",
+          "namesAndStrip": "Ονόματα και μπάρα βαθμών",
+          "capitals": "Ονόματα με κεφαλαία",
+          "roundStrip": "Στρογγυλή μπάρα βαθμών",
+          "stripLine": "Γραμμή κάτω από την επόμενη τιμή"
         }
       }
     },

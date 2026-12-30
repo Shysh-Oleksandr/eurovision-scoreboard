@@ -1799,12 +1799,7 @@
         "unqualified": "Non qualificato"
       },
       "visualDetails": {
-        "title": "Dettagli Visivi",
-        "uppercaseEntryName": "Nomi Paesi in Maiuscolo",
-        "juryActivePointsUnderline": "Sottolineatura Punti Attivi Giuria",
-        "juryPointsPanelRounded": "Pannello Punti Giuria Arrotondato",
         "usePointsCountUpAnimation": "Usa animazione punti contando",
-        "roundedCountryContainer": "Design Paesi Arrotondati",
         "boardAnimation": "Animazione Tabella",
         "douzePointsAnimation": "Animazione Punti Douze",
         "boardAnimations": {
@@ -1872,27 +1867,6 @@
           "glow": "Intensità del bagliore",
           "wash": "Intensità del velo",
           "veilColor": "Colore del velo"
-        },
-        "pointsContainerShapes": {
-          "title": "Forma Contenitore Punti",
-          "curvedEdge": "Bordo Curvo",
-          "square": "Quadrato",
-          "transparent": "Trasparente"
-        },
-        "lastPointsPositions": {
-          "title": "Posizione degli ultimi punti",
-          "total": "Accanto al totale",
-          "flag": "Sopra la bandiera",
-          "flagFlip": "Sopra la bandiera, poi si gira"
-        },
-        "flagShapes": {
-          "title": "Forma Bandiera",
-          "largeRectangle": "Rettangolo Grande",
-          "smallRectangle": "Rettangolo Piccolo",
-          "square": "Quadrato",
-          "circle": "Cerchio",
-          "circleWithBorder": "Cerchio con Bordo",
-          "none": "Nessuno"
         }
       },
       "fonts": {
@@ -2087,6 +2061,38 @@
           "interfaceColorHint": "La configurazione, i menu e i pulsanti. Lo mostra questa finestra.",
           "hue": "Colore",
           "shade": "Luminosità"
+        },
+        "rows": {
+          "shape": "Forma delle righe",
+          "straight": "Dritta",
+          "rounded": "Arrotondata",
+          "flag": "Forma della bandiera",
+          "flags": {
+            "big-rectangle": "Grande",
+            "small-rectangle": "Piccola",
+            "square": "Quadrata",
+            "round": "Cerchio",
+            "round-border": "Con bordo",
+            "none": "Nessuna"
+          },
+          "points": "Riquadro dei punti",
+          "boxes": {
+            "triangle": "Bordo curvo",
+            "square": "Squadrato",
+            "transparent": "Trasparente"
+          },
+          "noCurvedEdge": "Le righe arrotondate non hanno il bordo curvo.",
+          "last": "Ultimi punti",
+          "positions": {
+            "total": "Accanto al totale",
+            "flag": "Sopra la bandiera",
+            "flagFlip": "Sopra la bandiera, che poi ritorna"
+          },
+          "noCover": "Qui sempre accanto al totale: sopra la bandiera servono righe dritte e una bandiera.",
+          "namesAndStrip": "Nomi e striscia dei punti",
+          "capitals": "Nomi in maiuscolo",
+          "roundStrip": "Striscia dei punti rotonda",
+          "stripLine": "Linea sotto il prossimo valore"
         }
       }
     },

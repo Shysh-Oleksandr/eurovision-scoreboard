@@ -1799,12 +1799,7 @@
         "unqualified": "Некваліфікована"
       },
       "visualDetails": {
-        "title": "Візуальні деталі",
-        "uppercaseEntryName": "Назви країн великими літерами",
-        "juryActivePointsUnderline": "Підкреслення активних балів журі",
-        "juryPointsPanelRounded": "Заокруглений панель балів журі",
         "usePointsCountUpAnimation": "Використовувати анімацію лічби балів",
-        "roundedCountryContainer": "Заокруглений дизайн країни",
         "boardAnimation": "Анімація таблиці",
         "douzePointsAnimation": "Анімація Douze Points",
         "boardAnimations": {
@@ -1872,27 +1867,6 @@
           "glow": "Сила сяйва",
           "wash": "Сила вуалі",
           "veilColor": "Колір вуалі"
-        },
-        "pointsContainerShapes": {
-          "title": "Форма контейнера балів",
-          "curvedEdge": "Зігнута крайка",
-          "square": "Квадрат",
-          "transparent": "Прозорий"
-        },
-        "lastPointsPositions": {
-          "title": "Розташування останніх балів",
-          "total": "Поруч із сумою",
-          "flag": "Поверх прапора",
-          "flagFlip": "Поверх прапора, потім перевертається"
-        },
-        "flagShapes": {
-          "title": "Форма прапора",
-          "largeRectangle": "Великий прямокутник",
-          "smallRectangle": "Малий прямокутник",
-          "square": "Квадрат",
-          "circle": "Круг",
-          "circleWithBorder": "Круг з рамкою",
-          "none": "Немає"
         }
       },
       "fonts": {
@@ -2087,6 +2061,38 @@
           "interfaceColorHint": "Налаштування, меню й кнопки. Його видно в цьому вікні.",
           "hue": "Колір",
           "shade": "Відтінок"
+        },
+        "rows": {
+          "shape": "Форма рядка",
+          "straight": "Прямий",
+          "rounded": "Заокруглений",
+          "flag": "Форма прапора",
+          "flags": {
+            "big-rectangle": "Великий",
+            "small-rectangle": "Малий",
+            "square": "Квадрат",
+            "round": "Коло",
+            "round-border": "З рамкою",
+            "none": "Без прапора"
+          },
+          "points": "Поле балів",
+          "boxes": {
+            "triangle": "Вигнутий край",
+            "square": "Прямокутне",
+            "transparent": "Прозоре"
+          },
+          "noCurvedEdge": "У заокруглених рядків немає вигнутого краю.",
+          "last": "Останні бали",
+          "positions": {
+            "total": "Поруч із сумою",
+            "flag": "На прапорі",
+            "flagFlip": "На прапорі, який потім повертається"
+          },
+          "noCover": "Тут завжди поруч із сумою: на прапорі можна лише з прямими рядками й прапором.",
+          "namesAndStrip": "Назви та смуга балів",
+          "capitals": "Назви великими літерами",
+          "roundStrip": "Кругла смуга балів",
+          "stripLine": "Лінія під наступним значенням"
         }
       }
     },

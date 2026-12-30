@@ -1799,12 +1799,7 @@
         "unqualified": "Non qualifié"
       },
       "visualDetails": {
-        "title": "Détails visuels",
-        "uppercaseEntryName": "Noms de pays en majuscules",
-        "juryActivePointsUnderline": "Soulignement des points actifs du jury",
-        "juryPointsPanelRounded": "Panel des points du jury arrondi",
         "usePointsCountUpAnimation": "Utiliser l’animation de points comptant",
-        "roundedCountryContainer": "Design de pays arrondis",
         "boardAnimation": "Animation du tableau",
         "douzePointsAnimation": "Animation des points Douze",
         "boardAnimations": {
@@ -1872,27 +1867,6 @@
           "glow": "Intensité de la lueur",
           "wash": "Intensité du voile",
           "veilColor": "Couleur du voile"
-        },
-        "pointsContainerShapes": {
-          "title": "Forme du conteneur de points",
-          "curvedEdge": "Bord curvé",
-          "square": "Carré",
-          "transparent": "Transparent"
-        },
-        "lastPointsPositions": {
-          "title": "Position des derniers points",
-          "total": "À côté du total",
-          "flag": "Sur le drapeau",
-          "flagFlip": "Sur le drapeau, puis se retourne"
-        },
-        "flagShapes": {
-          "title": "Forme du drapeau",
-          "largeRectangle": "Rectangle grand",
-          "smallRectangle": "Rectangle petit",
-          "square": "Carré",
-          "circle": "Cercle",
-          "circleWithBorder": "Cercle avec bord",
-          "none": "Aucun"
         }
       },
       "fonts": {
@@ -2087,6 +2061,38 @@
           "interfaceColorHint": "La configuration, les menus et les boutons. Cette fenêtre la montre.",
           "hue": "Couleur",
           "shade": "Nuance"
+        },
+        "rows": {
+          "shape": "Forme des lignes",
+          "straight": "Droite",
+          "rounded": "Arrondie",
+          "flag": "Forme du drapeau",
+          "flags": {
+            "big-rectangle": "Grand",
+            "small-rectangle": "Petit",
+            "square": "Carré",
+            "round": "Rond",
+            "round-border": "Avec contour",
+            "none": "Aucun"
+          },
+          "points": "Case des points",
+          "boxes": {
+            "triangle": "Bord courbé",
+            "square": "Carrée",
+            "transparent": "Transparente"
+          },
+          "noCurvedEdge": "Les lignes arrondies n’ont pas de bord courbé.",
+          "last": "Derniers points",
+          "positions": {
+            "total": "À côté du total",
+            "flag": "Sur le drapeau",
+            "flagFlip": "Sur le drapeau, qui revient ensuite"
+          },
+          "noCover": "Ici, toujours à côté du total : sur le drapeau, il faut des lignes droites et un drapeau.",
+          "namesAndStrip": "Noms et bande des points",
+          "capitals": "Noms en majuscules",
+          "roundStrip": "Bande des points ronde",
+          "stripLine": "Trait sous la valeur suivante"
         }
       }
     },

@@ -1799,12 +1799,7 @@
         "unqualified": "Nicht qualifiziert"
       },
       "visualDetails": {
-        "title": "Visuelle Details",
-        "uppercaseEntryName": "Großbuchstaben Einträge",
-        "juryActivePointsUnderline": "Jury-Aktive-Punkte-Unterstreichung",
-        "juryPointsPanelRounded": "Jury-Punktepanel-Rund",
         "usePointsCountUpAnimation": "Punkte-Zähl-Animation verwenden",
-        "roundedCountryContainer": "Rundes Länderelementdesign",
         "boardAnimation": "Board-Animation",
         "douzePointsAnimation": "Douze-Punkte-Animation",
         "boardAnimations": {
@@ -1872,27 +1867,6 @@
           "glow": "Leuchtstärke",
           "wash": "Schleierstärke",
           "veilColor": "Schleierfarbe"
-        },
-        "pointsContainerShapes": {
-          "title": "Punktecontainer-Form",
-          "curvedEdge": "Gekrümmte Kante",
-          "square": "Quadrat",
-          "transparent": "Transparent"
-        },
-        "lastPointsPositions": {
-          "title": "Position der letzten Punkte",
-          "total": "Neben der Gesamtzahl",
-          "flag": "Über der Flagge",
-          "flagFlip": "Über der Flagge, dann zurückklappen"
-        },
-        "flagShapes": {
-          "title": "Flaggenform",
-          "largeRectangle": "Großes Rechteck",
-          "smallRectangle": "Kleines Rechteck",
-          "square": "Quadrat",
-          "circle": "Kreis",
-          "circleWithBorder": "Kreis mit Rand",
-          "none": "Keine"
         }
       },
       "fonts": {
@@ -2087,6 +2061,38 @@
           "interfaceColorHint": "Setup, Menüs und Buttons. Dieses Fenster zeigt sie.",
           "hue": "Farbe",
           "shade": "Helligkeit"
+        },
+        "rows": {
+          "shape": "Zeilenform",
+          "straight": "Gerade",
+          "rounded": "Abgerundet",
+          "flag": "Flaggenform",
+          "flags": {
+            "big-rectangle": "Groß",
+            "small-rectangle": "Klein",
+            "square": "Quadrat",
+            "round": "Kreis",
+            "round-border": "Mit Rand",
+            "none": "Keine"
+          },
+          "points": "Punktefeld",
+          "boxes": {
+            "triangle": "Geschwungen",
+            "square": "Eckig",
+            "transparent": "Durchsichtig"
+          },
+          "noCurvedEdge": "Abgerundete Zeilen haben keinen geschwungenen Rand.",
+          "last": "Letzte Punkte",
+          "positions": {
+            "total": "Neben der Summe",
+            "flag": "Über der Flagge",
+            "flagFlip": "Über der Flagge, dann kommt sie zurück"
+          },
+          "noCover": "Hier immer neben der Summe: Über der Flagge geht nur mit geraden Zeilen und einer Flagge.",
+          "namesAndStrip": "Namen und Punkteleiste",
+          "capitals": "Namen in Großbuchstaben",
+          "roundStrip": "Runde Punkteleiste",
+          "stripLine": "Linie unter dem nächsten Wert"
         }
       }
     },

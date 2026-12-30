@@ -266,7 +266,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
             />
           </EditorSectionPanel>
           <EditorSectionPanel isOpen={section === 'rows'}>
-            <RowsSection />
+            <RowsSection look={look} />
           </EditorSectionPanel>
           <EditorSectionPanel isOpen={section === 'colors'}>
             <ColorOverridesSection

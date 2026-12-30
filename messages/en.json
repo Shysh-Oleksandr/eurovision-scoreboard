@@ -1799,12 +1799,7 @@
         "unqualified": "Unqualified"
       },
       "visualDetails": {
-        "title": "Visual Details",
-        "uppercaseEntryName": "Uppercase entry names",
-        "juryActivePointsUnderline": "Jury active points underline",
-        "juryPointsPanelRounded": "Rounded jury points panel",
         "usePointsCountUpAnimation": "Use points count-up animation",
-        "roundedCountryContainer": "Rounded country design",
         "boardAnimation": "Board animation",
         "douzePointsAnimation": "Douze points animation",
         "boardAnimations": {
@@ -1872,27 +1867,6 @@
           "glow": "Glow strength",
           "wash": "Veil strength",
           "veilColor": "Veil color"
-        },
-        "pointsContainerShapes": {
-          "title": "Points container shape",
-          "curvedEdge": "Curved edge",
-          "square": "Square",
-          "transparent": "Transparent"
-        },
-        "lastPointsPositions": {
-          "title": "Last points position",
-          "total": "Next to the total",
-          "flag": "Over the flag",
-          "flagFlip": "Over the flag, then flip back"
-        },
-        "flagShapes": {
-          "title": "Flag shape",
-          "largeRectangle": "Large rectangle",
-          "smallRectangle": "Small rectangle",
-          "square": "Square",
-          "circle": "Circle",
-          "circleWithBorder": "Circle with border",
-          "none": "None"
         }
       },
       "fonts": {
@@ -2087,6 +2061,38 @@
           "interfaceColorHint": "The setup, menus and buttons. This window shows it.",
           "hue": "Color",
           "shade": "Shade"
+        },
+        "rows": {
+          "shape": "Row shape",
+          "straight": "Straight",
+          "rounded": "Rounded",
+          "flag": "Flag shape",
+          "flags": {
+            "big-rectangle": "Large",
+            "small-rectangle": "Small",
+            "square": "Square",
+            "round": "Circle",
+            "round-border": "With border",
+            "none": "None"
+          },
+          "points": "Points box",
+          "boxes": {
+            "triangle": "Curved edge",
+            "square": "Square",
+            "transparent": "See-through"
+          },
+          "noCurvedEdge": "Rounded rows have no curved edge.",
+          "last": "Last points",
+          "positions": {
+            "total": "Beside the total",
+            "flag": "Over the flag",
+            "flagFlip": "Over the flag, then the flag comes back"
+          },
+          "noCover": "Always beside the total here: over the flag needs straight rows and a flag.",
+          "namesAndStrip": "Names and the points strip",
+          "capitals": "Names in capitals",
+          "roundStrip": "Round points strip",
+          "stripLine": "Line under the next value"
         }
       }
     },

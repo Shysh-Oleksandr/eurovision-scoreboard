@@ -1799,12 +1799,7 @@
         "unqualified": "Niezakwalifikowane"
       },
       "visualDetails": {
-        "title": "Szczegóły wizualne",
-        "uppercaseEntryName": "Nazwy krajów wielkimi literami",
-        "juryActivePointsUnderline": "Podkreślenie aktywnych punktów jury",
-        "juryPointsPanelRounded": "Zaokrąglony panel punktów jury",
         "usePointsCountUpAnimation": "Użyj animacji liczenia punktów",
-        "roundedCountryContainer": "Zaokrąglony design krajów",
         "boardAnimation": "Animacja tablicy",
         "douzePointsAnimation": "Animacja Douze Points",
         "boardAnimations": {
@@ -1872,27 +1867,6 @@
           "glow": "Siła poświaty",
           "wash": "Siła welonu",
           "veilColor": "Kolor welonu"
-        },
-        "pointsContainerShapes": {
-          "title": "Forma kontenera punktów",
-          "curvedEdge": "Zakrzywiona krawędź",
-          "square": "Kwadrat",
-          "transparent": "Przezroczyste"
-        },
-        "lastPointsPositions": {
-          "title": "Położenie ostatnich punktów",
-          "total": "Obok sumy",
-          "flag": "Na fladze",
-          "flagFlip": "Na fladze, potem się odwraca"
-        },
-        "flagShapes": {
-          "title": "Forma flagi",
-          "largeRectangle": "Duży prostokąt",
-          "smallRectangle": "Mały prostokąt",
-          "square": "Kwadrat",
-          "circle": "Koło",
-          "circleWithBorder": "Koło z ramką",
-          "none": "Brak"
         }
       },
       "fonts": {
@@ -2087,6 +2061,38 @@
           "interfaceColorHint": "Konfiguracja, menu i przyciski. To okno go pokazuje.",
           "hue": "Kolor",
           "shade": "Odcień"
+        },
+        "rows": {
+          "shape": "Kształt wiersza",
+          "straight": "Prosty",
+          "rounded": "Zaokrąglony",
+          "flag": "Kształt flagi",
+          "flags": {
+            "big-rectangle": "Duża",
+            "small-rectangle": "Mała",
+            "square": "Kwadrat",
+            "round": "Koło",
+            "round-border": "Z ramką",
+            "none": "Brak"
+          },
+          "points": "Pole punktów",
+          "boxes": {
+            "triangle": "Zakrzywiona krawędź",
+            "square": "Kwadratowe",
+            "transparent": "Przezroczyste"
+          },
+          "noCurvedEdge": "Zaokrąglone wiersze nie mają zakrzywionej krawędzi.",
+          "last": "Ostatnie punkty",
+          "positions": {
+            "total": "Obok sumy",
+            "flag": "Na fladze",
+            "flagFlip": "Na fladze, która potem wraca"
+          },
+          "noCover": "Tutaj zawsze obok sumy: na fladze wymaga prostych wierszy i flagi.",
+          "namesAndStrip": "Nazwy i pasek punktów",
+          "capitals": "Nazwy wielkimi literami",
+          "roundStrip": "Okrągły pasek punktów",
+          "stripLine": "Linia pod następną wartością"
         }
       }
     },
