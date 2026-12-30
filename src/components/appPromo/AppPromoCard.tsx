@@ -18,6 +18,7 @@ import {
 import { useHubAppCard } from './useAppPromo';
 
 import { APP_STORES_LIVE } from '@/config/appStores';
+import { promotionsWait, useFirstVisitStore } from '@/firstVisit/store';
 import { getLandingShareParam } from '@/helpers/shareUrl';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 
@@ -160,7 +161,9 @@ const AppPromoCardBody: React.FC<{
 const AppPromoCard = () => {
   const { variant, platform, dismiss } = useHubAppCard();
 
-  if (!APP_STORES_LIVE || !variant) return null;
+  const waits = useFirstVisitStore(promotionsWait);
+
+  if (!APP_STORES_LIVE || !variant || waits) return null;
 
   return (
     <AppPromoCardBody

@@ -5,6 +5,13 @@ import {
   historyRunningOrder,
   historyStageVotes,
 } from './editionHistory';
+import {
+  isTelevoteByBallot,
+  replayCombineBy,
+  replayVoters,
+  replayVotingMode,
+  roundVoters,
+} from './roundRules';
 
 import { CONTEST_TYPE_NAMES } from '@/data/contestTypes';
 import type { EntryOverrides } from '@/data/countries/entryOverrides';
@@ -61,14 +68,6 @@ export const isWhatIf = (whatIf: WhatIf | undefined): whatIf is WhatIf =>
 const finalRound = (history: EditionHistory) =>
   history.rounds.find((round) => round.stage === StageId.GF)!;
 
-/** Everyone with a ballot in the round. */
-const roundVoters = (round: HistoryRound) =>
-  new Set(
-    Object.values(round.ballots).flatMap((byVoter) =>
-      Object.keys(byVoter ?? {}),
-    ),
-  );
-
 /** The switches an edition's final can take. */
 export const whatIfOptions = (history: EditionHistory) => {
   const final = finalRound(history);
@@ -84,18 +83,6 @@ export const whatIfOptions = (history: EditionHistory) => {
     finalists: final.entries.length,
   };
 };
-
-/**
- * How the replay shows a round. The 2004–2008 finals had no juries, but each
- * country still read out one 12-point ballot, which the app shows as
- * COMBINED with every voter on the televote: one ballot per country,
- * spokesperson by spokesperson, all televote (`isTelevoteByBallot`).
- */
-export const replayVotingMode = (round: HistoryRound): StageVotingMode =>
-  round.stage === StageId.GF &&
-  round.votingMode === StageVotingMode.TELEVOTE_ONLY
-    ? StageVotingMode.COMBINED
-    : round.votingMode;
 
 /**
  * How a what-if shows the final: with one channel, as that channel alone
@@ -147,39 +134,6 @@ export const qualifiersByRanking = (round: HistoryRound) => {
 
   return qualifiers.filter((entry) => entry.place <= qualifiers.length).length;
 };
-
-/**
- * The round's voters in the app's order: the final's by the lineup's
- * spokesperson order, a semi-final's in lineup order, the Rest of the World
- * last (`getInitialVotingCountries`).
- */
-export const replayVoters = (
-  round: HistoryRound,
-  lineup: readonly LineupVoter[],
-) => {
-  const voters = roundVoters(round);
-  const ordered =
-    round.stage === StageId.GF
-      ? [...lineup].sort(
-          (a, b) => (a.spokespersonOrder ?? 0) - (b.spokespersonOrder ?? 0),
-        )
-      : lineup;
-  const codes = ordered
-    .map((country) => country.code)
-    .filter((code) => voters.has(code));
-  const others = [...voters].filter((code) => !codes.includes(code)).sort();
-
-  return [...codes, ...others];
-};
-
-/**
- * A final shown as COMBINED that only had a televote (2004–2008): each
- * country's televote is its whole ballot (docs/combined-voting.md).
- */
-const isTelevoteByBallot = (round: HistoryRound, votingMode: StageVotingMode) =>
-  votingMode === StageVotingMode.COMBINED &&
-  !!round.ballots.televote &&
-  !round.ballots.jury;
 
 /**
  * Who votes in which channel, when the round has both. So far only the Rest
@@ -249,22 +203,6 @@ const replayBallots = (
 
   return compact;
 };
-
-/**
- * How a real combined round joined each country's jury and televote: points
- * added up to 2012, ranks added from 2013 (docs/combined-voting.md). Only
- * points added is stored; a missing `combineBy` means ranks added.
- */
-export const replayCombineBy = (
-  year: number,
-  round: HistoryRound,
-  votingMode: StageVotingMode,
-): { combineBy?: 'points' } =>
-  votingMode === StageVotingMode.COMBINED &&
-  round.votingMode === StageVotingMode.COMBINED &&
-  year <= 2012
-    ? { combineBy: 'points' }
-    : {};
 
 /** One round as a snapshot stage, with how it's voted and its ballots. */
 const replayStage = (

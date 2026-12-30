@@ -804,7 +804,7 @@
       "roRealHint": "Comme ce show s’est déroulé en {year}",
       "roRealNone": "Pas d’ordre de passage pour ce show",
       "roDoneReal": "Le vrai ordre de passage de {year}.",
-      "roDoneRealExtra": "Le vrai ordre de passage de {year}. {count, plural, one {# pays absent de ce show passe} other {# pays absents de ce show passent}} en dernier.",
+      "roDoneRealExtra": "Le vrai ordre de passage de {year}. {count, plural, one {# pays absent de ce show prend une place libre} other {# pays absents de ce show prennent les places libres}}.",
       "roHint": "Faites glisser une ligne pour la déplacer.",
       "roHintHalves": "Les tris gardent chaque pays dans sa moitié. Faites glisser une ligne de l’autre côté, ou utilisez sa flèche, pour la changer de moitié.",
       "votersCount": "{count, plural, one {# votant} other {# votants}}",
@@ -2197,7 +2197,7 @@
     "setup": {
       "yearData": {
         "title": "Sélection de l’année et données officielles",
-        "content": "Utilisez le menu déroulant en haut à gauche pour choisir une édition ESC (2004–2027), JESC (2016–2026) ou ESC Asia (2026). La sélection d’une année charge automatiquement la lineup officielle de cette édition. Le même menu permet aussi de charger rapidement l’un de vos concours enregistrés."
+        "content": "Utilisez le menu déroulant en haut à gauche pour choisir une édition ESC (2004–2027), JESC (2016–2026) ou ESC Asia (2026). La sélection d’une année charge automatiquement la lineup officielle de cette édition. Le même menu permet aussi de charger rapidement l’un de vos concours enregistrés. Une édition que tu ne modifies pas est configurée comme le vrai concours : ses votants, son ordre de passage et son système de vote, avec de nouveaux votes à chaque fois. Si tu changes quelque chose, elle devient ta version ; « Revenir à la vraie configuration » sur la carte du concours annule tout."
       },
       "countryAssignment": {
         "title": "Attribution des pays",
@@ -2221,7 +2221,7 @@
       },
       "votingCountries": {
         "title": "Pays votants",
-        "content": "Dans l’onglet « Votants » de chaque étape, choisissez exactement quels pays votent pendant cette étape, dans l’ordre où leurs porte-parole sont appelés. Ajoutez des pays depuis la liste « Ajouter des votants » (sur téléphone, avec le bouton Ajouter) et retirez-les avec ×, ou remplacez toute la liste depuis « Définir les votants », par exemple par les vrais votants de l’année. Les ensembles de votants sont configurés par étape, donc les Demi-finales et la Grande Finale peuvent avoir des votants complètement différents, et « Rest of the World » peut être ajouté comme votant supplémentaire."
+        "content": "Appuie sur « Ordre et votants » à côté de Commencer ou Continuer pour ouvrir ces onglets. Dans l’onglet « Votants » de chaque étape, choisissez exactement quels pays votent pendant cette étape, dans l’ordre où leurs porte-parole sont appelés. Ajoutez des pays depuis la liste « Ajouter des votants » (sur téléphone, avec le bouton Ajouter) et retirez-les avec ×, ou remplacez toute la liste depuis « Définir les votants », par exemple par les vrais votants de l’année. Les ensembles de votants sont configurés par étape, donc les Demi-finales et la Grande Finale peuvent avoir des votants complètement différents, et « Rest of the World » peut être ajouté comme votant supplémentaire."
       },
       "voterChannels": {
         "title": "Votants jury vs. télévote",
@@ -2229,7 +2229,7 @@
       },
       "runningOrder": {
         "title": "Ordre de départ",
-        "content": "Avant de démarrer une étape, ouvrez l’onglet Ordre de départ pour glisser-déposer les entrées dans l’ordre de passage souhaité. L’ordre de départ sert aussi de critère de départage : si deux entrées ont le même total de points et les mêmes points de télévote, celle qui est passée plus tôt est mieux classée."
+        "content": "Appuie sur « Ordre et votants » à côté de Commencer ou Continuer pour ouvrir ces onglets. Avant de démarrer une étape, ouvrez l’onglet Ordre de départ pour glisser-déposer les entrées dans l’ordre de passage souhaité. L’ordre de départ sert aussi de critère de départage : si deux entrées ont le même total de points et les mêmes points de télévote, celle qui est passée plus tôt est mieux classée."
       },
       "seasons": {
         "title": "Saisons : sélections nationales et concours principal",
@@ -2556,7 +2556,9 @@
       "enablePresentationMode": "Activer le mode présentation",
       "enablePresentationModeTooltip": "Quand activé, affiche un panneau permettant de dérouler le vote automatiquement.",
       "autoStartPresentation": "Démarrage auto de la présentation",
-      "autoStartPresentationTooltip": "Quand activé, la présentation démarre automatiquement après le début du vote."
+      "autoStartPresentationTooltip": "Quand activé, la présentation démarre automatiquement après le début du vote.",
+      "showStageSetup": "Afficher l'ordre et les votants avant chaque émission",
+      "showStageSetupTooltip": "S'ouvre avant chaque émission. Désactivé, Commencer et Continuer mènent directement au tableau."
     },
     "ui": {
       "dragAndDropToUpload": "Glissez-déposez ou cliquez pour téléverser",
@@ -4325,13 +4327,13 @@
   "quickResult": {
     "button": "Résultat rapide",
     "thisStage": "Cette émission",
-    "thisStageHint": "Le moteur de vote donne tous les votes, puis la configuration de {next} s'ouvre",
     "wholeContest": "Tout le concours",
     "wholeContestHint": "Toutes les émissions restantes d'un coup, jusqu'au gagnant",
     "getStageResult": "Obtenir le résultat de cette émission",
     "keepsVotesHint": "Garde les votes déjà donnés et complète le reste",
     "freshHint": "Le moteur de vote donne tous les votes",
-    "watchItAnyway": "Le regarder quand même"
+    "watchItAnyway": "Le regarder quand même",
+    "getContestResult": "Obtenir le résultat de tout le concours"
   },
   "seasons": {
     "caption": "Saison",
@@ -5193,5 +5195,36 @@
         "why": "{contests, plural, one {# concours, mené jusqu’au bout.} other {# concours, avec régularité toute l’année.}}"
       }
     }
+  },
+  "firstVisit": {
+    "orderAndVoters": "Ordre et votants",
+    "setUpReal": "Configuré comme le vrai concours",
+    "yourVersion": "Ta version",
+    "backToReal": "Revenir à la vraie configuration",
+    "backDone": "La vraie configuration est de retour.",
+    "playReal": "Joue un vrai concours",
+    "makeOwn": "Crée le tien",
+    "otherYears": "Autres années",
+    "whatToPlay": "Que jouer",
+    "wholeContest": "Concours entier",
+    "finalOnly": "Finale seule",
+    "countries": "{count, plural, one {# pays} other {# pays}}",
+    "cityAndCountries": "{city}, {count, plural, one {# pays} other {# pays}}",
+    "finalFacts": "{count, plural, one {# pays} other {# pays}}, plus {qualifiers, plural, one {# qualifié} other {# qualifiés}}",
+    "runningOrder": "{stage} : ordre de passage",
+    "inTheShow": "{stage} : pays",
+    "watchReal": "Voir les vrais résultats",
+    "editReal": "Modifier un vrai concours",
+    "startEmpty": "Partir de zéro",
+    "nameYours": "Donne un nom à ton concours",
+    "chooseCountries": "Choisir les pays",
+    "emptyNote": "Tu commences avec une finale et aucun pays.",
+    "accountNote": "Pour ajouter des pays et chansons inventés, <link>connecte-toi</link>.",
+    "newContest": "Nouveau concours",
+    "changeLineup": "Changer les participants",
+    "hintTap": "Touche un pays pour lui donner {points, plural, one {# point} other {# points}}, ou {present} pour regarder.",
+    "hintClick": "Clique sur un pays pour lui donner {points, plural, one {# point} other {# points}}, ou sur {present} pour regarder.",
+    "back": "Retour",
+    "undoDone": "Ta version est de retour."
   }
 }

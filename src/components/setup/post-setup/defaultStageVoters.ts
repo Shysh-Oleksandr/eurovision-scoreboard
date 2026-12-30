@@ -1,7 +1,21 @@
+import { RestOfWorld } from '@/data/countries';
 import { EventStage, StageId, VotingCountry } from '@/models';
+import { getRealStage } from '@/realSetup/current';
+import { editionGroupOf } from '@/realSetup/stages';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { applyWithdrawalsToVoters } from '@/state/scoreboard/withdrawal';
+
+/** Most of the edition's entries are still in the contest. */
+const keepsMostEntries = (participants: readonly { code: string }[]) => {
+  const { allCountriesForYear } = useCountriesStore.getState();
+  const taking = new Set(participants.map((c) => c.code));
+
+  return (
+    allCountriesForYear.filter((c) => taking.has(c.code)).length * 2 >
+    allCountriesForYear.length
+  );
+};
 
 /**
  * The countries that voted in the edition without an entry (the lineup
@@ -10,7 +24,7 @@ import { applyWithdrawalsToVoters } from '@/state/scoreboard/withdrawal';
  * of the user's own picks doesn't get them.
  */
 const editionVoters = (participants: readonly { code: string }[]) => {
-  const { allCountriesForYear, lineupVoters } = useCountriesStore.getState();
+  const { lineupVoters } = useCountriesStore.getState();
   const { contestYear } = useGeneralStore.getState().settings;
 
   if (
@@ -21,11 +35,70 @@ const editionVoters = (participants: readonly { code: string }[]) => {
   }
 
   const taking = new Set(participants.map((c) => c.code));
-  const kept = allCountriesForYear.filter((c) => taking.has(c.code));
 
-  return kept.length * 2 > allCountriesForYear.length
+  return keepsMostEntries(participants)
     ? lineupVoters.voters.filter((c) => !taking.has(c.code))
     : [];
+};
+
+/**
+ * The stage's default voters as the real show had them (docs/first-visit.md
+ * §1), while the contest is still that edition: in the real calling order,
+ * with the Rest of the World and anyone else who voted from where the
+ * edition puts them. Countries the fan added vote too, after them; the ones
+ * taken out or moved to another stage don't.
+ */
+const inRealVoterOrder = (
+  stageId: string,
+  voters: VotingCountry[],
+  participants: readonly { code: string }[],
+): VotingCountry[] => {
+  const {
+    allCountriesForYear,
+    configuredEventStages,
+    eventAssignments,
+    getAllCountries,
+  } = useCountriesStore.getState();
+  const real = getRealStage(stageId)?.voters;
+
+  if (!real || !keepsMostEntries(participants)) return voters;
+
+  const { isGfOnly } = useGeneralStore.getState();
+  const byCode = new Map(voters.map((voter) => [voter.code, voter]));
+  const ordered = real.flatMap((code) => {
+    const voter = byCode.get(code);
+
+    if (voter) return [voter];
+    if (code === RestOfWorld?.code) {
+      const rest: VotingCountry =
+        getAllCountries().find((c) => c.code === code) ?? RestOfWorld;
+
+      return [
+        { code, name: rest.name, ...(rest.flag ? { flag: rest.flag } : {}) },
+      ];
+    }
+
+    // It voted here without singing here or being sent here by the lineup
+    // (Australia in 2015's second semi-final): while it's where it was.
+    const country = getAllCountries().find((c) => c.code === code);
+    const edition = allCountriesForYear.find((c) => c.code === code);
+
+    return country &&
+      edition &&
+      eventAssignments[code] ===
+        editionGroupOf(edition, configuredEventStages, isGfOnly)
+      ? [
+          {
+            code,
+            name: country.name,
+            ...(country.flag ? { flag: country.flag } : {}),
+          },
+        ]
+      : [];
+  });
+  const placed = new Set(ordered.map((voter) => voter.code));
+
+  return [...ordered, ...voters.filter((voter) => !placed.has(voter.code))];
 };
 
 /**
@@ -72,16 +145,22 @@ export const getDefaultStageVoters = (stage: VoterStage): VotingCountry[] => {
 
   if (stage.id?.toUpperCase() === StageId.GF.toUpperCase()) {
     if (extraVoters.length === 0) {
-      return withWithdrawals(participants.map(toVoter));
+      return withWithdrawals(
+        inRealVoterOrder(stage.id, participants.map(toVoter), participants),
+      );
     }
 
     // In their place among the participants, not after them.
     const codes = new Set([...participants, ...extraVoters].map((c) => c.code));
 
     return withWithdrawals(
-      getAllCountries()
-        .filter((c) => codes.has(c.code))
-        .map(toVoter),
+      inRealVoterOrder(
+        stage.id,
+        getAllCountries()
+          .filter((c) => codes.has(c.code))
+          .map(toVoter),
+        participants,
+      ),
     );
   }
 
@@ -109,7 +188,11 @@ export const getDefaultStageVoters = (stage: VoterStage): VotingCountry[] => {
   );
 
   return withWithdrawals(
-    [...(stage.countries || []), ...aqVoters, ...extraHere].map(toVoter),
+    inRealVoterOrder(
+      stage.id,
+      [...(stage.countries || []), ...aqVoters, ...extraHere].map(toVoter),
+      participants,
+    ),
   );
 };
 

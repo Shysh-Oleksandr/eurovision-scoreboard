@@ -368,6 +368,25 @@ Actions follow the fit steps above. The ⋯ menu is there at every step: it
 always holds Artists and songs, then, for a past Eurovision, Replay the real
 show and What if… (docs/edition-history.md §6–7).
 
+For an unsaved edition the line says "Set up like the real show" (check
+icon) or "Your version" with a text button, "Back to the real setup".
+
+### Start screen and calmer setup (`src/firstVisit/`, `.dp-start*`)
+
+A new fan's first screen, in the setup's place (docs/first-visit.md §4). One
+loud thing: the picked contest with Start. The first show's running order is
+the picture, in the theme's board rows, as many as fit, fading at the end.
+"Make your own" sits under a hairline with two quiet buttons. Desktop: the
+choices on the left decide the height, the rows fill it on the right.
+
+The calmer setup folds each stage to its name and a line of facts, and shows
+one tool, Change the lineup.
+
+### Setup footer (`SetupFooter`, `.dp-setup-foot`)
+
+Order and voters is a surface button beside Start: one line, two lines, then
+its icon when Continue and Next year are there too. Start keeps its label.
+
 ### Stage cards and board rows (`StageCard`, `CountryTile`)
 
 Flat `--p-900` card, place-badge number in the board's colours, collapsible

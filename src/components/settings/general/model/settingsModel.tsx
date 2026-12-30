@@ -320,6 +320,13 @@ export const CATEGORIES: Category[] = [
       },
       {
         kind: 'switch',
+        id: 'showStageSetup',
+        settingKey: 'showStageSetup',
+        labelKey: 'settings.voting.showStageSetup',
+        tipKey: 'settings.voting.showStageSetupTooltip',
+      },
+      {
+        kind: 'switch',
         id: 'enablePredefinedVotes',
         settingKey: 'enablePredefinedVotes',
         labelKey: 'settings.voting.enablePredefinedVoting',

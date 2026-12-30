@@ -27,9 +27,9 @@ Key model:
 
 Notes:
 
-- Default list ordering (when there is no saved running order yet) is **by country name (A–Z)**, not by code.
+- Default list ordering (when there is no saved running order yet) is the real show's while the contest follows its edition's real setup (docs/first-visit.md §1), else **by country name (A–Z)**, not by code.
 - Quick-sort actions `A–Z` / `Z–A` also sort **by country name**.
-- **The year's real running order** (first in the Order menu) puts the stage in the real show's order, from the edition's history file (`realRunningOrder.ts`: `useRealRunningOrder` matches the stage by id, SF1 / SF2 / GF; docs/edition-history.md). Countries that weren't in that show, like a simulated finalist that didn't really qualify, go last in the order they had. It drops drawn halves, since the real order is the whole order. It is disabled ("No running order for this show") outside Eurovision, for editions without results (2020, 2027, Next year), for stages the real show didn't have, and when fewer than two of the stage's countries sang in it.
+- **The year's real running order** (first in the Order menu) puts the stage in the real show's order, from the lineup file's `realSetup` (`realRunningOrder.ts`: `useRealRunningOrder` matches the stage by id, SF1 / SF2 / GF). Countries that weren't in that show, like a simulated finalist that didn't really qualify, take the places of those missing (`placeInRealOrder`). It drops drawn halves, since the real order is the whole order. It is disabled ("No running order for this show") for editions without results (2020, 2027, Junior 2026, Asia 2026, Next year), for stages the real show didn't have, and when fewer than two of the stage's countries sang in it.
 
 ---
 
@@ -198,8 +198,10 @@ Now:
 
 - `usePostSetupStageForm` pre-fills `votingCountries` on modal open:
   - If stage already has voters → use them
+  - Else, while the contest follows its edition's real setup → the real voters in calling order (docs/first-visit.md §1)
   - Else if Grand Final → default to all contest participants
   - Else → default to stage participants
+- A stage that starts without its stage setup gets the same (`readyStage`, docs/first-visit.md §3).
 - The Voters tab (`voters/VotersTab.tsx`) reads and writes the form store directly; it never re-seeds the voters on mount.
 
 Files:

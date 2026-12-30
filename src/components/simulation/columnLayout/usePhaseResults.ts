@@ -42,7 +42,8 @@ export const usePhaseResults = () => {
   });
 
   const { nextPhase } = useNextEventName();
-  const { handleContinue } = useContinueToNextPhase();
+  const { handleContinue, openStageSetup } = useContinueToNextPhase();
+  const isRealShow = useScoreboardStore((state) => state.realShow !== null);
 
   const isVotingOver = !!currentStage?.isOver;
   const isLastStage = !!currentStage?.isLastStage;
@@ -99,5 +100,7 @@ export const usePhaseResults = () => {
     canContinue: isVotingOver && !isLastStage,
     nextPhase,
     handleContinue,
+    /** Order and voters; a real show has nothing to set up. */
+    openStageSetup: isRealShow ? undefined : openStageSetup,
   };
 };

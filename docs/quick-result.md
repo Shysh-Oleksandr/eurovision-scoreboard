@@ -7,7 +7,8 @@ will use to settle national finals that aren't open.
 
 ## 1. Where it is
 
-- **Stage setup** (`PostSetupModal`, `StageSetupFooter`): a surface
+- **Stage setup** (`PostSetupModal`, `StageSetupFooter`; behind Order and
+  voters since 2026-12-29, docs/first-visit.md §3): a surface
   "Quick result" button between Cancel and Start. With a stage after this
   one it opens a menu: **This stage** (the stage ends, then the next stage's
   setup opens as usual) and **The whole contest** (every stage left, straight
@@ -15,7 +16,8 @@ will use to settle national finals that aren't open.
   only. Both save the setup's drafts first, exactly as Start does
   (`commitAndThen`), then `EventSetupModal.onPostSetupQuickResult` starts the
   stage (`closeAndStartEvent` or `continueToNextPhase`) and runs it.
-- **The simulation's ⋯** (`SimHeader`): **Get this stage's result**, under
+- **The simulation's ⋯** (`SimHeader`): **Get this stage's result**, and
+  **Get the whole contest's result** while another stage follows, under
   Start over, while a stage runs and the final reveal isn't on screen. Its
   hint says whether votes were already given ("Keeps the votes already given
   and fills in the rest").

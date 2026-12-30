@@ -145,7 +145,8 @@ const DEFAULT_SETTINGS: Settings = {
   shouldShowHeartFlagIcon: true,
   shouldUse2026WhiteHeartFlags: false,
   syncThemeWithContest: true,
-  hostingCountryCode: DEFAULT_HOSTING_COUNTRY_CODE,
+  // The first launch opens INITIAL_YEAR without picking it (`setYear`).
+  hostingCountryCode: getHostingCountryByYear(INITIAL_YEAR, 'esc').code,
   contestName: 'Eurovision',
   contestDescription: '',
   contestType: 'esc',
@@ -175,6 +176,7 @@ const DEFAULT_SETTINGS: Settings = {
   keepJuryScaleRevealAwards: true,
   autoStartPresentation: false,
   enablePredefinedVotes: false,
+  showStageSetup: false,
   winterEffects: 'auto',
   winterSnowfall: true,
   winterSnowCaps: true,
@@ -355,6 +357,8 @@ export interface Settings {
   keepJuryScaleRevealAwards: boolean;
   autoStartPresentation: boolean;
   enablePredefinedVotes: boolean;
+  /** The stage setup opens before every stage (docs/first-visit.md §3). */
+  showStageSetup: boolean;
   /**
    * Snow on the edges and falling over the app (docs/winter-effects.md):
    * `auto` from 1 December until spring, or always on or off.

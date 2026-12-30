@@ -35,10 +35,13 @@ The file is either a plain array of countries or an object:
 ```jsonc
 {
   "semiFinalVotingMode": "JURY_AND_TELEVOTE", // optional; StageVotingMode for the semi-finals
+  "realSetup": { "stages": [ /* optional; written by yarn import:real-setups */ ] },
   "voters": [ /* optional; countries that voted without an entry */ ],
   "countries": [ /* BaseCountry[] */ ]
 }
 ```
+
+`realSetup` says how the real show was set up, stage by stage (docs/first-visit.md §1): voting mode, points when they aren't 12, 10, 8 … 1, running order, voters in calling order. An unchanged edition runs with it. Leave it out until the results are in; then `yarn import:real-setups` writes it (after `yarn import:history` / `yarn import:editions`). Never add a rule for a year to the code instead.
 
 With a plain array, `semiFinalVotingMode` defaults to `TELEVOTE_ONLY`, which is correct for ESC 2004–2009 and 2023–2025. Use the object form when the semi-finals have a jury, as in ESC 2010–2022 and 2026–2027.
 
@@ -60,7 +63,7 @@ Country entry (`BaseCountry` in `src/models/index.ts`; only the preset fields ar
 | `juryOdds`, `televoteOdds` | optional | 1–99 strength, derived from **real results** (see §5). **Leave them out before the contest takes place.** Missing values default to 50/50 (`resolveYearOddsFor` in `countriesStore.ts`). |
 | `spokespersonOrder` | optional | 0-based order in which the juries are called in the final. Grand Final voters are sorted by it, and missing values count as `0`, so a stable sort keeps the file order. Leave it out until the order is announced. |
 
-Order the array by the **official running order** when it is known, otherwise alphabetically by name. Note: the app does **not** read the running order from this file. The Running Order tab always starts A–Z (see `docs/running-order-and-tiebreaking.md`). The file order only affects the voter order when there is no spokesperson order.
+Order the array by the **official running order** when it is known, otherwise alphabetically by name. Note: the app does **not** read the running order from the order of this file. It comes from `realSetup` below; without it the Running Order tab starts A–Z (see `docs/running-order-and-tiebreaking.md`). The file order only affects the voter order when there is no spokesperson order.
 
 Every `code` used in the file needs:
 

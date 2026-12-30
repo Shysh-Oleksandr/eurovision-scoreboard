@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 import { isWinterSeason, winterSeasonKey } from './season';
 
 import { toastWithAction } from '@/components/common/ToastBody';
+import { promotionsWait, useFirstVisitStore } from '@/firstVisit/store';
+import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 
 /** After the first screen settles and account preferences have loaded. */
@@ -23,8 +25,16 @@ const SHOW_AFTER_MS = 4000;
  */
 const WinterSeasonToast = () => {
   const t = useTranslations('settings.winterToast');
+  // A new fan hears about it after their first winner (firstVisit/store.ts),
+  // back in the setup: not over the winner itself.
+  const isNew = useFirstVisitStore((state) => state.isNew);
+  const isFirstShowDue = useFirstVisitStore(promotionsWait);
+  const isSetupOpen = useCountriesStore((state) => state.eventSetupModalOpen);
+  const waits = isFirstShowDue || (isNew && !isSetupOpen);
 
   useEffect(() => {
+    if (waits) return undefined;
+
     const now = new Date();
 
     if (!isWinterSeason(now)) return undefined;
@@ -71,7 +81,7 @@ const WinterSeasonToast = () => {
     }, SHOW_AFTER_MS);
 
     return () => window.clearTimeout(timer);
-  }, [t]);
+  }, [t, waits]);
 
   return null;
 };

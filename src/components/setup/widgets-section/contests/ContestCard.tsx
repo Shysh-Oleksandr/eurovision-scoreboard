@@ -36,6 +36,7 @@ import AnchoredMenu, {
   AnchoredMenuEntry,
 } from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
+import { toastWithAction } from '@/components/common/ToastBody';
 import { Tooltip } from '@/components/common/Tooltip';
 import LineupStatusText from '@/components/lineupLibrary/LineupStatusText';
 import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
@@ -52,6 +53,7 @@ import { useSetupUiStore } from '@/components/setup/hub/state/setupUiStore';
 import ContestLogo from '@/contestLogo/ContestLogo';
 import { LOGO_LIMITS } from '@/contestLogo/model';
 import { useContestLogo } from '@/contestLogo/useContestLogo';
+import { useFirstVisitStore } from '@/firstVisit/store';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import type { EditionSeries } from '@/history/editionsData';
 import { hasHistoryEdition } from '@/history/editionYears.generated';
@@ -61,6 +63,8 @@ import { useConfirmation } from '@/hooks/useConfirmation';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { languageTag } from '@/i18n/catalog';
+import { useSetupKind } from '@/realSetup/compare';
+import { restoreRealSetup } from '@/realSetup/restore';
 import { saveOpenSeasonContest } from '@/seasons/seasonActions';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
@@ -98,13 +102,17 @@ interface ContestCardProps {
   onAddStageClick: () => void;
   /** Setup diverged from the loaded contest snapshot. */
   hasUnsavedChanges: boolean;
+  /** The calmer setup: the lineup's tools wait behind Change the lineup. */
+  calm?: boolean;
 }
 
 const ContestCard: React.FC<ContestCardProps> = ({
   onReorderClick,
   onAddStageClick,
   hasUnsavedChanges,
+  calm = false,
 }) => {
+  const kind = useSetupKind();
   const t = useTranslations();
   const locale = useLocale();
   const drawToggle = useDrawToggle();
@@ -187,6 +195,19 @@ const ContestCard: React.FC<ContestCardProps> = ({
   const seasonSavedAt = useSeasonStore((state) => state.lastSavedAt);
   const inSeason = seasonName !== null;
   const { make: onMakeItASeason, making: makingSeason } = useMakeItASeason();
+
+  const onBackToReal = () => {
+    const undo = restoreRealSetup();
+
+    if (!undo) return;
+    toastWithAction({
+      type: 'info',
+      message: t('firstVisit.backDone'),
+      action: t('simulation.header.undo'),
+      doneLabel: t('firstVisit.undoDone'),
+      onAction: undo,
+    });
+  };
 
   const onResetClick = () => {
     if (!activeContest) return;
@@ -434,8 +455,8 @@ const ContestCard: React.FC<ContestCardProps> = ({
     ...saveItems,
     ...(saveItems.length ? ['hr' as const] : []),
     ...contestItems,
-    ...(toolItems.length ? ['hr' as const] : []),
-    ...toolItems,
+    ...(toolItems.length && !calm ? ['hr' as const] : []),
+    ...(calm ? [] : toolItems),
     ...makeSeasonItems,
   ];
 
@@ -511,11 +532,32 @@ const ContestCard: React.FC<ContestCardProps> = ({
               </div>
               <p className="dp-cc-meta flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[12.5px] 2cols:text-[13px] font-semibold text-white/80">
                 {/* A season's saved line says where it lives. */}
-                {!inSeason && (
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    {where.icon}
-                    {where.label}
+                {kind === 'real' ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Check
+                      className="size-[15px] flex-none"
+                      aria-hidden="true"
+                    />
+                    {t('firstVisit.setUpReal')}
                   </span>
+                ) : kind === 'own' ? (
+                  <>
+                    <span>{t('firstVisit.yourVersion')}</span>
+                    <button
+                      type="button"
+                      onClick={onBackToReal}
+                      className="text-left font-extrabold text-white underline decoration-white/45 underline-offset-[3px] hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      {t('firstVisit.backToReal')}
+                    </button>
+                  </>
+                ) : (
+                  !inSeason && (
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                      {where.icon}
+                      {where.label}
+                    </span>
+                  )
                 )}
                 {seasonSavedLine ? (
                   <span
@@ -559,59 +601,76 @@ const ContestCard: React.FC<ContestCardProps> = ({
           </div>
 
           <div className="dp-cc-tools">
-            <Button
-              onClick={() => setSelectionMode(!selectionMode)}
-              variant="surface"
-              size="md"
-              title={t('setup.eventSetupModal.select')}
-              aria-label={t('setup.eventSetupModal.select')}
-              aria-pressed={selectionMode}
-              Icon={<CopyCheck className="size-[17px]" />}
-              className={`dp-cc-select ${TOOL_CLASS} ${
-                selectionMode ? 'is-on' : ''
-              }`}
-            >
-              <span className="dp-cc-select-label">
-                {selectionMode
-                  ? t('setup.eventSetupModal.selecting')
-                  : t('setup.eventSetupModal.select')}
-              </span>
-            </Button>
-            {activeContest && (
+            {calm && (
               <Button
-                onClick={onResetClick}
+                onClick={() => useFirstVisitStore.getState().openLineup()}
                 variant="surface"
                 size="md"
-                title={t('common.reset')}
-                aria-label={t('common.reset')}
-                Icon={<RestartIcon className="size-[17px]" />}
-                className={`dp-cc-secondary ${ICON_TOOL_CLASS}`}
-              />
+                Icon={<PencilLine className="dp-cc-calm-icon size-4" />}
+                className={`dp-cc-calm ${TOOL_CLASS}`}
+              >
+                {t('firstVisit.changeLineup')}
+              </Button>
             )}
-            <Button
-              onClick={onReorderClick}
-              variant="surface"
-              size="md"
-              title={t('setup.eventSetupModal.reorderStages')}
-              aria-label={t('setup.eventSetupModal.reorderStages')}
-              Icon={<ArrowDownAndUpIcon className="size-[17px]" />}
-              className={`dp-cc-secondary ${ICON_TOOL_CLASS}`}
-            />
-            <Button
-              onClick={onAddStageClick}
-              variant="surface"
-              size="md"
-              title={t('setup.eventStageModal.addStage')}
-              aria-label={t('setup.eventStageModal.addStage')}
-              Icon={<ListPlusIcon className="size-[17px]" />}
-              className={`dp-cc-secondary ${ICON_TOOL_CLASS}`}
-            />
-            <span
-              aria-hidden="true"
-              className="dp-cc-divider w-px h-6 bg-[var(--hair-2)] mx-[3px]"
-            />
+            {!calm && (
+              <>
+                <Button
+                  onClick={() => setSelectionMode(!selectionMode)}
+                  variant="surface"
+                  size="md"
+                  title={t('setup.eventSetupModal.select')}
+                  aria-label={t('setup.eventSetupModal.select')}
+                  aria-pressed={selectionMode}
+                  Icon={<CopyCheck className="size-[17px]" />}
+                  className={`dp-cc-select ${TOOL_CLASS} ${
+                    selectionMode ? 'is-on' : ''
+                  }`}
+                >
+                  <span className="dp-cc-select-label">
+                    {selectionMode
+                      ? t('setup.eventSetupModal.selecting')
+                      : t('setup.eventSetupModal.select')}
+                  </span>
+                </Button>
+                {activeContest && (
+                  <Button
+                    onClick={onResetClick}
+                    variant="surface"
+                    size="md"
+                    title={t('common.reset')}
+                    aria-label={t('common.reset')}
+                    Icon={<RestartIcon className="size-[17px]" />}
+                    className={`dp-cc-secondary ${ICON_TOOL_CLASS}`}
+                  />
+                )}
+                <Button
+                  onClick={onReorderClick}
+                  variant="surface"
+                  size="md"
+                  title={t('setup.eventSetupModal.reorderStages')}
+                  aria-label={t('setup.eventSetupModal.reorderStages')}
+                  Icon={<ArrowDownAndUpIcon className="size-[17px]" />}
+                  className={`dp-cc-secondary ${ICON_TOOL_CLASS}`}
+                />
+                <Button
+                  onClick={onAddStageClick}
+                  variant="surface"
+                  size="md"
+                  title={t('setup.eventStageModal.addStage')}
+                  aria-label={t('setup.eventStageModal.addStage')}
+                  Icon={<ListPlusIcon className="size-[17px]" />}
+                  className={`dp-cc-secondary ${ICON_TOOL_CLASS}`}
+                />
+                <span
+                  aria-hidden="true"
+                  className="dp-cc-divider w-px h-6 bg-[var(--hair-2)] mx-[3px]"
+                />
+              </>
+            )}
             <span className="dp-cc-end">
-              <DrawToggleButton className={`dp-cc-draw ${TOOL_CLASS}`} />
+              {!calm && (
+                <DrawToggleButton className={`dp-cc-draw ${TOOL_CLASS}`} />
+              )}
               {!inSeason && (
                 <Button
                   onClick={onSaveClick}

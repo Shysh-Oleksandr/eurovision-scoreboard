@@ -804,7 +804,7 @@
       "roRealHint": "Wie diese Show {year} lief",
       "roRealNone": "Keine Startreihenfolge für diese Show",
       "roDoneReal": "Die echte Startreihenfolge von {year}.",
-      "roDoneRealExtra": "Die echte Startreihenfolge von {year}. {count, plural, one {# Land, das nicht in dieser Show war, steht} other {# Länder, die nicht in dieser Show waren, stehen}} am Ende.",
+      "roDoneRealExtra": "Die echte Startreihenfolge von {year}. {count, plural, one {# Land, das nicht in dieser Show war, bekommt einen freien Platz} other {# Länder, die nicht in dieser Show waren, bekommen die freien Plätze}}.",
       "roHint": "Ziehe eine Zeile, um sie zu verschieben.",
       "roHintHalves": "Beim Sortieren bleibt jedes Land in seiner Hälfte. Ziehe eine Zeile hinüber oder nutze ihren Pfeil, um sie in die andere Hälfte zu verschieben.",
       "votersCount": "{count, plural, one {# Wähler} other {# Wähler}}",
@@ -2197,7 +2197,7 @@
     "setup": {
       "yearData": {
         "title": "Jahresauswahl und offizielle Daten",
-        "content": "Nutze das Dropdown oben links, um eine ESC-Ausgabe (2004–2027), JESC-Ausgabe (2016–2026) oder ESC-Asia-Ausgabe (2026) zu wählen. Die Auswahl eines Jahres lädt automatisch die offizielle Lineup dieser Ausgabe. Dasselbe Dropdown ermöglicht auch das schnelle Laden eines deiner gespeicherten Wettbewerbe."
+        "content": "Nutze das Dropdown oben links, um eine ESC-Ausgabe (2004–2027), JESC-Ausgabe (2016–2026) oder ESC-Asia-Ausgabe (2026) zu wählen. Die Auswahl eines Jahres lädt automatisch die offizielle Lineup dieser Ausgabe. Dasselbe Dropdown ermöglicht auch das schnelle Laden eines deiner gespeicherten Wettbewerbe. Eine Ausgabe, die du nicht änderst, ist aufgebaut wie die echte Show: mit ihren Wählern, ihrer Startreihenfolge und ihrem Abstimmungssystem, aber jedes Mal neuen Stimmen. Änderst du etwas, wird es deine Version; „Zurück zum echten Aufbau“ auf der Contest-Karte macht das rückgängig."
       },
       "countryAssignment": {
         "title": "Länderzuweisung",
@@ -2221,7 +2221,7 @@
       },
       "votingCountries": {
         "title": "Abstimmende Länder",
-        "content": "Im Tab „Wähler“ jeder Show wählst du genau aus, welche Länder in dieser Show abstimmen, in der Reihenfolge, in der ihre Sprecher aufgerufen werden. Füge Länder aus der Liste „Wähler hinzufügen“ hinzu (auf dem Handy über „Hinzufügen“) und entferne sie mit ×, oder ersetze die ganze Liste über „Wähler festlegen“, zum Beispiel durch die echten Wähler des Jahres. Wählersets werden pro Show konfiguriert, sodass Halbfinals und Grand Final völlig unterschiedliche Wähler haben können, und „Rest of the World“ kann als zusätzlicher Wähler dazukommen."
+        "content": "Drücke „Reihenfolge und Wähler“ neben Start oder Weiter, um diese Tabs zu öffnen. Im Tab „Wähler“ jeder Show wählst du genau aus, welche Länder in dieser Show abstimmen, in der Reihenfolge, in der ihre Sprecher aufgerufen werden. Füge Länder aus der Liste „Wähler hinzufügen“ hinzu (auf dem Handy über „Hinzufügen“) und entferne sie mit ×, oder ersetze die ganze Liste über „Wähler festlegen“, zum Beispiel durch die echten Wähler des Jahres. Wählersets werden pro Show konfiguriert, sodass Halbfinals und Grand Final völlig unterschiedliche Wähler haben können, und „Rest of the World“ kann als zusätzlicher Wähler dazukommen."
       },
       "voterChannels": {
         "title": "Jury- vs. Televote-Wähler",
@@ -2229,7 +2229,7 @@
       },
       "runningOrder": {
         "title": "Startreihenfolge",
-        "content": "Bevor du eine Show startest, öffne den Tab Startreihenfolge, um Beiträge per Drag-and-Drop in deine gewünschte Performance-Reihenfolge zu bringen. Die Startreihenfolge dient auch als Tiebreaker: haben zwei Beiträge identische Gesamtpunkte und Televote-Punkte, rangiert der früher aufgetretene höher."
+        "content": "Drücke „Reihenfolge und Wähler“ neben Start oder Weiter, um diese Tabs zu öffnen. Bevor du eine Show startest, öffne den Tab Startreihenfolge, um Beiträge per Drag-and-Drop in deine gewünschte Performance-Reihenfolge zu bringen. Die Startreihenfolge dient auch als Tiebreaker: haben zwei Beiträge identische Gesamtpunkte und Televote-Punkte, rangiert der früher aufgetretene höher."
       },
       "seasons": {
         "title": "Saisons: Vorentscheide und Hauptwettbewerb",
@@ -2556,7 +2556,9 @@
       "enablePresentationMode": "Präsentationsmodus aktivieren",
       "enablePresentationModeTooltip": "Zeigt ein Präsentationspanel, das das automatische Abspielen des Votings ermöglicht.",
       "autoStartPresentation": "Präsentation automatisch starten",
-      "autoStartPresentationTooltip": "Startet automatisch die Präsentation nach Beginn des Votings."
+      "autoStartPresentationTooltip": "Startet automatisch die Präsentation nach Beginn des Votings.",
+      "showStageSetup": "Reihenfolge und Wähler vor jeder Show zeigen",
+      "showStageSetupTooltip": "Öffnet sich vor jeder Show. Ausgeschaltet führen Start und Weiter direkt zur Anzeigetafel."
     },
     "ui": {
       "dragAndDropToUpload": "Zum Hochladen ziehen oder klicken",
@@ -4325,13 +4327,13 @@
   "quickResult": {
     "button": "Schnellergebnis",
     "thisStage": "Diese Show",
-    "thisStageHint": "Die Abstimmung läuft automatisch durch, danach öffnet sich die Einrichtung von {next}",
     "wholeContest": "Der ganze Wettbewerb",
     "wholeContestHint": "Alle übrigen Shows auf einmal, direkt zum Sieger",
     "getStageResult": "Ergebnis dieser Show",
     "keepsVotesHint": "Behält die bereits vergebenen Punkte und vergibt den Rest",
     "freshHint": "Die Abstimmung läuft automatisch durch",
-    "watchItAnyway": "Trotzdem ansehen"
+    "watchItAnyway": "Trotzdem ansehen",
+    "getContestResult": "Ergebnis des ganzen Wettbewerbs"
   },
   "seasons": {
     "caption": "Saison",
@@ -5193,5 +5195,36 @@
         "why": "{contests, plural, one {# Wettbewerb, und du hast ihn zu Ende gebracht.} other {# Wettbewerbe, gleichmäßig übers Jahr.}}"
       }
     }
+  },
+  "firstVisit": {
+    "orderAndVoters": "Reihenfolge und Wähler",
+    "setUpReal": "Aufgebaut wie die echte Show",
+    "yourVersion": "Deine Version",
+    "backToReal": "Zurück zum echten Aufbau",
+    "backDone": "Der echte Aufbau ist wieder da.",
+    "playReal": "Spiel einen echten Contest",
+    "makeOwn": "Mach deinen eigenen",
+    "otherYears": "Andere Jahre",
+    "whatToPlay": "Was gespielt wird",
+    "wholeContest": "Ganzer Contest",
+    "finalOnly": "Nur das Finale",
+    "countries": "{count, plural, one {# Land} other {# Länder}}",
+    "cityAndCountries": "{city}, {count, plural, one {# Land} other {# Länder}}",
+    "finalFacts": "{count, plural, one {# Land} other {# Länder}}, dazu {qualifiers, plural, one {# Qualifikant} other {# Qualifikanten}}",
+    "runningOrder": "{stage}: Startreihenfolge",
+    "inTheShow": "{stage}: Länder",
+    "watchReal": "Die echten Ergebnisse ansehen",
+    "editReal": "Echten Contest bearbeiten",
+    "startEmpty": "Leer anfangen",
+    "nameYours": "Gib deinem Contest einen Namen",
+    "chooseCountries": "Länder auswählen",
+    "emptyNote": "Du beginnst mit einem Finale und ohne Länder.",
+    "accountNote": "Für erfundene Länder und Songs <link>melde dich an</link>.",
+    "newContest": "Neuer Contest",
+    "changeLineup": "Teilnehmer ändern",
+    "hintTap": "Tippe auf ein Land für {points, plural, one {# Punkt} other {# Punkte}} oder sieh mit {present} zu.",
+    "hintClick": "Klicke auf ein Land für {points, plural, one {# Punkt} other {# Punkte}} oder sieh mit {present} zu.",
+    "back": "Zurück",
+    "undoDone": "Deine Version ist wieder da."
   }
 }

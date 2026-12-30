@@ -151,6 +151,10 @@ logout: async () => {
 }
 ```
 
+## Kept on the device
+
+`first-visit-storage` (`src/firstVisit/store.ts`: who is new here, docs/first-visit.md §4) belongs to the device, not the account. Logging out keeps it.
+
 ## Benefits
 
 ✅ **Single Source of Truth** - React Query manages server data  

@@ -53,7 +53,7 @@ const StageSetupFooter: React.FC<StageSetupFooterProps> = ({
     ? [
         {
           label: tQuick('thisStage'),
-          description: tQuick('thisStageHint', { next: nextStageName ?? '' }),
+          description: tQuick('freshHint'),
           icon: <SkipForward className="size-[18px]" />,
           onClick: () => onQuickResult('stage'),
         },
