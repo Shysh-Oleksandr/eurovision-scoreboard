@@ -17,6 +17,7 @@ any key or turn shortcuts off. Terms: `GLOSSARY.md` ("keyboard shortcut",
 | S | `setup` | Opens Event Setup |
 | P | `present` | Present / Pause |
 | M | `minimalView` | Toggles the minimal view (column layout) |
+| A | `sound` | Sound on or off, as the sound button's switch: for the kind of theme on screen (custom or official), only when it has sound. In a presentation too. M, the usual key for mute, was taken |
 | T | `stats` | The results panel's Stats |
 | L | `resultsSoFar` | Shows or closes the results so far, from the jury vote's first points on (docs/results-so-far.md §3), and who can still win near the end of a final's televote (docs/contenders.md §2). In a presentation too |
 | ? | `shortcutsHelp` | Opens Settings → Keyboard shortcuts (website, mouse or trackpad) |

@@ -1,3 +1,4 @@
+import { ChevronLeft } from 'lucide-react';
 import React, { useState } from 'react';
 
 import { choiceFromCandidate, refOf, type SoundChoice } from './choice';
@@ -348,17 +349,24 @@ const OfficialDraftPanel: React.FC<OfficialDraftPanelProps> = ({
 };
 
 interface OfficialTabProps {
+  /** The theme it opens on. */
+  startId: string;
+  onBack: () => void;
   /** Kept by the page: they outlive switching themes and tabs. */
   choices: Record<string, DraftChoices>;
   onChange: (themeId: string, choices: DraftChoices) => void;
 }
 
 /** The official themes' sounds: a draft from fans' choices, approved by hand. */
-const OfficialTab: React.FC<OfficialTabProps> = ({ choices, onChange }) => {
-  const [picked, setPicked] = useState<string | null>(null);
+const OfficialTab: React.FC<OfficialTabProps> = ({
+  startId,
+  onBack,
+  choices,
+  onChange,
+}) => {
+  const [themeId, setPicked] = useState(startId);
   const list = useOfficialSoundsListQuery();
   const themes = list.data?.themes ?? [];
-  const themeId = picked ?? themes[0]?.id;
   const draft = useOfficialSoundsDraftQuery(themeId);
 
   useStopPreviewOnUnmount();
@@ -368,45 +376,52 @@ const OfficialTab: React.FC<OfficialTabProps> = ({ choices, onChange }) => {
   }
 
   return (
-    <div
-      role="tabpanel"
-      aria-label="Official themes"
-      className="grid items-start gap-5 md:grid-cols-[230px_minmax(0,1fr)] md:gap-[26px]"
-    >
-      <nav
-        aria-label="Official themes"
-        className="-mx-3 flex gap-1 overflow-x-auto px-3 py-1 md:sticky md:top-[18px] md:mx-0 md:grid md:max-h-[calc(100dvh-36px)] md:gap-0.5 md:overflow-y-auto md:px-px"
+    <div role="tabpanel" aria-label="Official themes">
+      <Button
+        variant="surface"
+        size="md"
+        className="mb-4 !h-[44px] md:!h-[38px]"
+        Icon={<ChevronLeft className="size-[18px]" />}
+        onClick={onBack}
       >
-        {themes.map(({ id, state }) => (
-          <button
-            key={id}
-            type="button"
-            aria-current={id === themeId ? 'true' : undefined}
-            onClick={() => setPicked(id)}
-            className={`flex h-[44px] flex-none items-center justify-between gap-2 whitespace-nowrap rounded-[10px] px-3 text-left text-[14px] font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:h-[40px] ${
-              id === themeId
-                ? 'bg-p-800 shadow-[inset_0_0_0_1px_var(--accent)]'
-                : 'hover:bg-white/5'
-            }`}
-          >
-            {soundYearText(id)}
-            <small className="hidden text-[12.5px] font-semibold text-white/70 md:block">
-              {STATE_NAMES[state]}
-              {Object.keys(choices[id] ?? {}).length > 0 ? ', changed' : ''}
-            </small>
-          </button>
-        ))}
-      </nav>
-      {draft.data ? (
-        <OfficialDraftPanel
-          key={draft.data.id}
-          draft={draft.data}
-          choices={choices[draft.data.id] ?? {}}
-          onChange={(next) => onChange(draft.data.id, next)}
-        />
-      ) : (
-        <TabStatus isLoading={draft.isLoading} what="this draft" />
-      )}
+        Back to the suggestions
+      </Button>
+      <div className="grid items-start gap-5 md:grid-cols-[230px_minmax(0,1fr)] md:gap-[26px]">
+        <nav
+          aria-label="Official themes"
+          className="-mx-3 flex gap-1 overflow-x-auto px-3 py-1 md:sticky md:top-[18px] md:mx-0 md:grid md:max-h-[calc(100dvh-36px)] md:gap-0.5 md:overflow-y-auto md:px-px"
+        >
+          {themes.map(({ id, state }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={id === themeId ? 'true' : undefined}
+              onClick={() => setPicked(id)}
+              className={`flex h-[44px] flex-none items-center justify-between gap-2 whitespace-nowrap rounded-[10px] px-3 text-left text-[14px] font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:h-[40px] ${
+                id === themeId
+                  ? 'bg-p-800 shadow-[inset_0_0_0_1px_var(--accent)]'
+                  : 'hover:bg-white/5'
+              }`}
+            >
+              {soundYearText(id)}
+              <small className="hidden text-[12.5px] font-semibold text-white/70 md:block">
+                {STATE_NAMES[state]}
+                {Object.keys(choices[id] ?? {}).length > 0 ? ', changed' : ''}
+              </small>
+            </button>
+          ))}
+        </nav>
+        {draft.data ? (
+          <OfficialDraftPanel
+            key={draft.data.id}
+            draft={draft.data}
+            choices={choices[draft.data.id] ?? {}}
+            onChange={(next) => onChange(draft.data.id, next)}
+          />
+        ) : (
+          <TabStatus isLoading={draft.isLoading} what="this draft" />
+        )}
+      </div>
     </div>
   );
 };

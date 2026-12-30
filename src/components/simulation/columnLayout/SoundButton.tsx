@@ -9,6 +9,7 @@ import Button from '@/components/common/Button';
 import { RangeSlider } from '@/components/common/RangeSlider';
 import { ToggleButton } from '@/components/common/ToggleButton';
 import { hasShortcutBlockingOverlay } from '@/hooks/useBackHandler';
+import OfficialSoundsNote from '@/soundSuggestions/OfficialSoundsNote';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { setSoundOn, useThemeSoundState } from '@/theme/sound/source';
@@ -59,9 +60,9 @@ const VolumeRow = ({
   );
 };
 
-const SoundPanel = () => {
+const SoundPanel = ({ onLeave }: { onLeave: () => void }) => {
   const t = useTranslations('simulation.sound');
-  const { isOn, hasMusic } = useThemeSoundState();
+  const { isOn, hasMusic, isOfficial } = useThemeSoundState();
 
   return (
     <div className="flex flex-col gap-2">
@@ -85,6 +86,7 @@ const SoundPanel = () => {
           disabled={!isOn}
         />
       )}
+      {isOfficial && <OfficialSoundsNote onLeave={onLeave} />}
     </div>
   );
 };
@@ -183,6 +185,7 @@ const SoundButton = ({
           variant="surface"
           size={size}
           title={t('title')}
+          shortcut="sound"
           aria-label={isOn ? t('isOn') : t('isOff')}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
@@ -202,7 +205,7 @@ const SoundButton = ({
         align="center"
         className="w-[272px]"
       >
-        <SoundPanel />
+        <SoundPanel onLeave={() => setIsOpen(false)} />
       </Popover>
       <Popover
         open={isOffering}

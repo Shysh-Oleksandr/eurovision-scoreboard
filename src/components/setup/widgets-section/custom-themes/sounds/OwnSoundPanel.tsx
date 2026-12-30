@@ -34,10 +34,15 @@ const PanelError: React.FC<{ id?: string; children: React.ReactNode }> = ({
 
 interface OwnSoundPanelProps {
   onUse: (slot: SoundSlotDraft) => void;
+  /** No link to a file somewhere else. */
+  isFileOnly?: boolean;
 }
 
 /** A sound of the fan's own: a file, or a direct link to one. */
-const OwnSoundPanel: React.FC<OwnSoundPanelProps> = ({ onUse }) => {
+const OwnSoundPanel: React.FC<OwnSoundPanelProps> = ({
+  onUse,
+  isFileOnly = false,
+}) => {
   const t = useTranslations('soundLibrary');
   const id = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -141,50 +146,52 @@ const OwnSoundPanel: React.FC<OwnSoundPanelProps> = ({ onUse }) => {
         />
       </div>
       {fileError && <PanelError>{fileError}</PanelError>}
-      <div className="mt-[22px]">
-        <label htmlFor={id} className={SOUND_TITLE_CLASS}>
-          {t('own.link')}
-        </label>
-        <div className="mt-2 flex gap-[9px]">
-          <input
-            id={id}
-            type="url"
-            inputMode="url"
-            autoComplete="off"
-            placeholder="https://…"
-            value={link}
-            aria-invalid={linkError ? true : undefined}
-            aria-describedby={`${id}-note`}
-            onChange={(event) => {
-              setLink(event.target.value);
-              setLinkError(null);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') void onUseLink();
-            }}
-            className={`h-[44px] min-w-0 flex-1 rounded-xl border bg-black/25 px-[13px] text-[16px] font-semibold text-white outline-none placeholder:text-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
-              linkError ? 'border-accent' : 'border-hair'
-            }`}
-          />
-          <Button
-            variant="surface"
-            size="md"
-            className="!h-[44px] min-w-[64px] flex-none"
-            disabled={!link.trim()}
-            isLoading={isChecking}
-            onClick={() => void onUseLink()}
-          >
-            {t('use')}
-          </Button>
+      {!isFileOnly && (
+        <div className="mt-[22px]">
+          <label htmlFor={id} className={SOUND_TITLE_CLASS}>
+            {t('own.link')}
+          </label>
+          <div className="mt-2 flex gap-[9px]">
+            <input
+              id={id}
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              placeholder="https://…"
+              value={link}
+              aria-invalid={linkError ? true : undefined}
+              aria-describedby={`${id}-note`}
+              onChange={(event) => {
+                setLink(event.target.value);
+                setLinkError(null);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') void onUseLink();
+              }}
+              className={`h-[44px] min-w-0 flex-1 rounded-xl border bg-black/25 px-[13px] text-[16px] font-semibold text-white outline-none placeholder:text-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                linkError ? 'border-accent' : 'border-hair'
+              }`}
+            />
+            <Button
+              variant="surface"
+              size="md"
+              className="!h-[44px] min-w-[64px] flex-none"
+              disabled={!link.trim()}
+              isLoading={isChecking}
+              onClick={() => void onUseLink()}
+            >
+              {t('use')}
+            </Button>
+          </div>
+          {linkError ? (
+            <PanelError id={`${id}-note`}>{linkError}</PanelError>
+          ) : (
+            <p id={`${id}-note`} className={`${SOUND_META_CLASS} mt-[9px]`}>
+              {isChecking ? t('own.linkChecking') : t('own.linkHint')}
+            </p>
+          )}
         </div>
-        {linkError ? (
-          <PanelError id={`${id}-note`}>{linkError}</PanelError>
-        ) : (
-          <p id={`${id}-note`} className={`${SOUND_META_CLASS} mt-[9px]`}>
-            {isChecking ? t('own.linkChecking') : t('own.linkHint')}
-          </p>
-        )}
-      </div>
+      )}
     </div>
   );
 };

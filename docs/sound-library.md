@@ -55,7 +55,8 @@ sound, Sound set). ADR 0005: a library sound is a copy.
   admin alone.
 - **Adding a set** adds its missing clips one request at a time: ten at once ran
   past the app's 60 s limit.
-- **Official themes:** each of the 18 opens on a draft: per moment what most
+- **Official themes:** what fans suggest (§8), and by hand: there each of the
+  18 opens on a draft, per moment what most
   fans of that year chose. Under 3 fans, or under 25% on one clip, is a weak
   guess, filled from the nearest years. New moments have no history and get
   clips of a fitting length. Approving is live without a release.
@@ -166,3 +167,45 @@ browser, wrap `AudioBufferSourceNode.prototype.start` and
 `HTMLMediaElement.prototype.play` to log what plays, and an `AnalyserNode` on
 the first two gains for the volume. On ports other than 3000 the CDN refuses
 CORS: start the test browser with `--disable-web-security`.
+
+## 8. Fans' suggestions for the official themes
+
+Spec, log and API: `.scratch/sound-library/` (`spec-suggestions.md`,
+`decisions-suggestions.md`, `api-suggestions.md`). Fans suggest, the admin
+approves: an offensive clip in an official theme would reach everyone.
+
+- **Ways in** (`src/soundSuggestions/`, dialogs in `SoundSuggestionHost`): the
+  sound panel's "Suggest sounds" (a theme of one's own, or swapping single
+  sounds for others from the library or files of one's own) and "Suggest its sounds" in the menu of one's own
+  theme. The official theme comes from the year in the theme's name, then its
+  base (`officialThemeFor`). A name with another year is left open.
+- **The credit** (`OfficialSoundsNote`): `credit` in `GET /sounds/official`.
+  The set's maker is the fan whose public theme had at least half of the same
+  files at the same moments first: the same sets are in dozens of themes. A fan
+  whose swap plays is named second. Fans the viewer has blocked are left out on
+  the device, since the answer is cached for everyone.
+- **Files for a swap** go up as soon as they're chosen
+  (`POST /sounds/suggestions/files`, `themes/sounds/<user>/suggestions/`), and
+  are listened to at once, so the fan sees a refusal or a timing warning before
+  sending. A suggestion names them by hash, and only its owner's count. The
+  admin's Count again deletes those nobody has waited for in a week; an
+  approved one lives on as the library's copy. 40 a day.
+- **Adding what no public theme uses** (a file, a private theme's sound) needs
+  `pickedFor` and `pickedForTheme`: usage can't say its moment and year.
+- **The timing check:** jury points, televote points and picked qualifiers come
+  every 2.5 s in a presentation. A sound that reaches half of its peak after
+  1.8 s, or half of its energy after 2.7 s, gets a warning, never a refusal.
+- **Sets nobody suggested** are listed too, when the official theme is silent
+  or their set is played by 1.5 times as many people (and at least 3), and
+  nothing is late.
+  Their clips have to be analysed first (`npm run index:sounds`).
+- **Approving** keeps the sound of moments the set leaves empty and can be
+  undone. `suggested` → `official` (it plays now), `another-chosen`,
+  `not-chosen`.
+- **Play in show order** (`admin/sounds/setPlayer.ts`): each sound for as long
+  as its moment lasts at the default speed. Change `MOMENT_SECONDS` when a
+  moment's length changes.
+- **The show's music is silent** under the dialogs (`setMusicAside`), so sounds
+  can be heard.
+- **A new official theme:** `OFFICIAL_THEME_IDS` in the backend too;
+  `officialTheme.test.ts` fails until they match.

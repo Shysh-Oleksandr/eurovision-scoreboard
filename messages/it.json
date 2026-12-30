@@ -2613,7 +2613,7 @@
       "languageChangeFailed": "Impossibile cambiare la lingua. Riprova.",
       "soundInCustomThemes": "Audio nei temi personalizzati",
       "soundInOfficialThemes": "Audio nei temi ufficiali",
-      "soundInOfficialThemesHint": "Per gli anni che hanno suoni. All’inizio sono muti."
+      "soundInOfficialThemesHint": "Vengono dai temi dei fan e non sono ancora perfetti. All’inizio l’audio è spento."
     },
     "contest": {
       "enterContestName": "Inserisci il nome del concorso...",
@@ -2691,6 +2691,7 @@
         "stats": "Apri le statistiche",
         "resultsSoFar": "Risultati parziali / chi può vincere",
         "minimalView": "Vista minimale",
+        "sound": "Attiva o disattiva l’audio",
         "share": "Condividi",
         "fullscreen": "Schermo intero",
         "cancel": "Annulla simulazione",
@@ -5437,6 +5438,68 @@
       "blocked": "Questo suono è stato tolto da DouzePoints e non si può usare.",
       "tooLarge": "Il file supera i {size} MB.",
       "unsupported": "Questo tipo di file non va bene. Usa MP3, OGG, WAV o WebM."
+    }
+  },
+  "soundSuggestions": {
+    "menuItem": "Proponi i suoi suoni",
+    "suggest": "Proponi",
+    "signIn": "Accedi per proporre dei suoni.",
+    "panel": {
+      "byOne": "Suoni di <a>@{name}</a>",
+      "byTwo": "Suoni di <a>@{name}</a> e <b>@{other}</b>",
+      "byMany": "Suoni di <a>@{name}</a> e altri fan",
+      "byFans": "Suoni fatti dai fan",
+      "note": "Vengono dai temi dei fan e non sono ancora perfetti. Puoi migliorarli tu.",
+      "suggest": "Proponi dei suoni"
+    },
+    "theme": {
+      "title": "Proponi i suoi suoni per un tema ufficiale",
+      "official": "Tema ufficiale",
+      "choose": "Scegli per quale tema ufficiale sono.",
+      "nowBy": "{theme} ora ha i suoni di @{name}. Se i tuoi sono più adatti, prendono il loro posto.",
+      "nowByFans": "{theme} ora ha i suoni di alcuni fan. Se i tuoi sono più adatti, prendono il loro posto.",
+      "silent": "{theme} non ha ancora l’audio. I tuoi sarebbero i primi.",
+      "late": "{moment}: la parte più forte arriva dopo {seconds} s, ma in una presentazione il suono successivo parte dopo 2,5 s. Un suono più breve ha più possibilità.",
+      "leftOut": "{count, plural, one {Escluso perché non si può riprodurre: {moments}.} other {Esclusi perché non si possono riprodurre: {moments}.}}",
+      "consent": "Se vengono scelti, tutti sentiranno copie di questi suoni nel tema ufficiale, con il tuo nome nel pannello dell’audio. Il tuo tema resta com’è.",
+      "consentCopied": "Se vengono scelti, tutti sentiranno copie di questi suoni nel tema ufficiale, e il nome indicato sarà @{name}: questi suoni erano prima nel suo tema pubblico. Se ne cambi più della metà, ci sarà il tuo. Il tuo tema resta com’è.",
+      "sent": "Proposta inviata. La scheda del tuo tema mostrerà se viene scelta."
+    },
+    "show": {
+      "title": "Proponi dei suoni per {theme}",
+      "hint": "Prendili da un tuo tema o cambia quello che non va.",
+      "continue": "Continua",
+      "swap": "Cambia alcuni suoni",
+      "swapHint": "Partendo dai suoni di {theme}",
+      "yourTheme": "Il tuo tema, {sounds}"
+    },
+    "swap": {
+      "title": "Cambia i suoni di {theme}",
+      "hint": "Sostituisci quello che non va. Il resto rimane.",
+      "change": "Cambia",
+      "choose": "Scegli",
+      "changed": "Cambiato",
+      "undoFor": "Annulla la modifica per {moment}",
+      "credit": "Se la tua modifica viene scelta, il tuo nome si aggiunge nel pannello dell’audio.",
+      "sent": "Proposta inviata. Grazie!",
+      "uploading": "Caricamento…",
+      "creditFile": "Se la tua modifica viene scelta, il tuo nome si aggiunge nel pannello dell’audio e gli altri possono usare il tuo suono dalla libreria. Proponi solo file che puoi condividere."
+    },
+    "status": {
+      "suggested": "I suoi suoni sono proposti per {theme}",
+      "official": "I suoi suoni sono nel tema ufficiale {theme}",
+      "another-chosen": "Proposti per {theme}, ne sono stati scelti altri",
+      "not-chosen": "Proposti per {theme}, non scelti"
+    },
+    "errors": {
+      "dailyLimit": "Hai raggiunto il massimo di proposte per oggi. Riprova domani.",
+      "tooFew": "Servono almeno 5 suoni che si possono riprodurre.",
+      "noChange": "Sono gli stessi suoni che ha ora.",
+      "removed": "Uno di questi suoni è stato rimosso da DouzePoints. Scegline un altro.",
+      "failed": "La proposta non è andata a buon fine. Riprova.",
+      "filesLimit": "Hai raggiunto il massimo di file per oggi. Riprova domani.",
+      "tooLong": "Questo suono è troppo lungo. Al massimo 10 minuti.",
+      "unsupported": "Questo file non si può riprodurre. Usa MP3, OGG, WAV o WebM."
     }
   }
 }

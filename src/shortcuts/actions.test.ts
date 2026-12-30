@@ -48,6 +48,7 @@ describe('assignBinding', () => {
 
     expect(getActionForBinding('L', before)).toBe('share');
     expect(getBinding('resultsSoFar', before)).toBeNull();
+    expect(getActionForBinding('A', {})).toBe('sound');
     expect(getActionForBinding('L', {})).toBe('resultsSoFar');
   });
 

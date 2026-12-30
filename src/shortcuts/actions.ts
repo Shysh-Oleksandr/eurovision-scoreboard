@@ -30,6 +30,7 @@ export const SHORTCUT_ACTIONS = [
   { id: 'stats', defaultBinding: 'T' },
   { id: 'resultsSoFar', defaultBinding: 'L' },
   { id: 'minimalView', defaultBinding: 'M' },
+  { id: 'sound', defaultBinding: 'A' },
   { id: 'share', defaultBinding: null },
   { id: 'fullscreen', defaultBinding: null },
   { id: 'cancel', defaultBinding: null },

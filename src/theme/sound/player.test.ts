@@ -427,6 +427,27 @@ describe('music', () => {
     expect(music().paused).toBe(false);
   });
 
+  it('is silent under a dialog, whatever ends meanwhile', async () => {
+    await prepare({
+      simulationBackground: { url: url('music') },
+      flagParade: { url: url('parade') },
+    });
+    player.syncMusic(true);
+    await settle(10);
+
+    const music = last(elements.filter((element) => element.loop));
+
+    player.playSound('flagParade');
+    await settle(1000);
+    player.setMusicAside(true);
+    player.stopSound('flagParade');
+    await settle(2000);
+    expect(music.paused).toBe(true);
+    player.setMusicAside(false);
+    await settle(10);
+    expect(music.paused).toBe(false);
+  });
+
   it('goes on under a big moment the theme has no sound for', async () => {
     await prepare({ simulationBackground: { url: url('music') } });
     player.syncMusic(true);

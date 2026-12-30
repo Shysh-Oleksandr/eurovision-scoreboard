@@ -759,6 +759,13 @@ make up new ones for all, the real {year} songs, Clear all in red text.
   view's stripe, only when the theme has sound. Its panel is a popover: one
   switch, one or two sliders. The one-time offer uses the same popover and
   stays until it's answered.
+- **Whose sounds** (official themes): under the sliders, after a hairline, one
+  bold line with the fan's name as a quiet underlined link, one sentence that
+  says the sounds are fans' work in progress, and "Suggest sounds" as a link in
+  the accent. No avatar, no box.
+- **A set in show order** (admin): the heard part of each sound as its real
+  waveform, wide as it's long, gaps between sounds. A warning or a change is an
+  accent line under its part, never a colour of the bars.
 
 ### Stage editor (`EventStageModal`, `setup/event-stage/`)
 

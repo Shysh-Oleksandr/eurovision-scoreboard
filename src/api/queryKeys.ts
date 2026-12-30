@@ -11,6 +11,10 @@ export const queryKeys = {
     customEntryGroups: () => ['user', 'custom-entry-groups'] as const,
     /** Flags uploaded for contests' own country flags (`src/api/entryFlags.ts`). */
     entryFlags: () => ['user', 'entry-flags'] as const,
+    /** The fan's suggestions for official themes' sounds. */
+    soundSuggestions: () => ['user', 'sound-suggestions'] as const,
+    soundSuggestionCheck: (input: Record<string, unknown>) =>
+      ['user', 'sound-suggestion-check', input] as const,
     /** Prefix for invalidating all current-user theme list queries */
     themes: () => ['user', 'themes'] as const,
     themeGroups: () => ['user', 'theme-groups'] as const,
@@ -270,6 +274,9 @@ export const queryKeys = {
     soundLibrary: () => ['moderation', 'sounds', 'library'] as const,
     soundThemes: (page: number) =>
       ['moderation', 'sounds', 'themes', page] as const,
+    soundSuggestions: () => ['moderation', 'sounds', 'suggestions'] as const,
+    soundSuggestionsOf: (themeId: string) =>
+      ['moderation', 'sounds', 'suggestions', themeId] as const,
     soundOfficialList: () => ['moderation', 'sounds', 'official'] as const,
     soundOfficialDraft: (themeId: string) =>
       ['moderation', 'sounds', 'official', themeId] as const,

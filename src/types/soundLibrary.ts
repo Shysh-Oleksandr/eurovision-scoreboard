@@ -1,3 +1,5 @@
+import type { SoundCredit } from './soundSuggestions';
+
 import type { ThemeSoundEventId } from '@/theme/themeSoundEvents';
 
 /*
@@ -53,6 +55,7 @@ export interface OfficialThemeSoundsResponse {
       sounds: Partial<
         Record<ThemeSoundEventId, { url: string; delayMs?: number }>
       >;
+      credit?: SoundCredit;
     }
   >;
 }
