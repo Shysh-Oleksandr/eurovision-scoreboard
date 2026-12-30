@@ -85,7 +85,29 @@
     "savedTo": "Enregistré dans {folder}",
     "privacyPolicy": "Politique de confidentialité",
     "termsOfUse": "Conditions d’utilisation",
-    "credits": "Crédits"
+    "credits": "Crédits",
+    "colorPicker": {
+      "type": "Type de couleur",
+      "solid": "Uni",
+      "linear": "Linéaire",
+      "radial": "Radial",
+      "gradient": "Dégradé",
+      "stops": "Points du dégradé",
+      "stop": "Point {number}",
+      "addStop": "Ajouter un point",
+      "remove": "Retirer",
+      "removeStop": "Retirer le point",
+      "angle": "Angle",
+      "turn": "Tourner de 45°",
+      "hex": "Hex",
+      "stopHex": "Point {number}, hex",
+      "pickFromScreen": "Prélever une couleur à l’écran",
+      "area": "Zone de couleur",
+      "saturation": "Saturation",
+      "brightness": "Luminosité",
+      "hue": "Teinte",
+      "opacity": "Opacité"
+    }
   },
   "Metadata": {
     "title": "DouzePoints - Simulateur de Scoreboard Eurovision",

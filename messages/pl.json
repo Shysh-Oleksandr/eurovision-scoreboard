@@ -85,7 +85,29 @@
     "savedTo": "Zapisano w {folder}",
     "privacyPolicy": "Polityka prywatności",
     "termsOfUse": "Warunki korzystania",
-    "credits": "Źródła"
+    "credits": "Źródła",
+    "colorPicker": {
+      "type": "Typ koloru",
+      "solid": "Jednolity",
+      "linear": "Liniowy",
+      "radial": "Radialny",
+      "gradient": "Gradient",
+      "stops": "Punkty gradientu",
+      "stop": "Punkt {number}",
+      "addStop": "Dodaj punkt",
+      "remove": "Usuń",
+      "removeStop": "Usuń punkt",
+      "angle": "Kąt",
+      "turn": "Obróć o 45°",
+      "hex": "Hex",
+      "stopHex": "Punkt {number}, hex",
+      "pickFromScreen": "Pobierz kolor z ekranu",
+      "area": "Pole koloru",
+      "saturation": "Nasycenie",
+      "brightness": "Jasność",
+      "hue": "Odcień",
+      "opacity": "Przezroczystość"
+    }
   },
   "Metadata": {
     "title": "DouzePoints - Symulator Tablicy Wyników Eurowizji",

@@ -85,7 +85,29 @@
     "savedTo": "Guardado en {folder}",
     "privacyPolicy": "Política de privacidad",
     "termsOfUse": "Condiciones de uso",
-    "credits": "Créditos"
+    "credits": "Créditos",
+    "colorPicker": {
+      "type": "Tipo de color",
+      "solid": "Sólido",
+      "linear": "Lineal",
+      "radial": "Radial",
+      "gradient": "Degradado",
+      "stops": "Puntos del degradado",
+      "stop": "Punto {number}",
+      "addStop": "Añadir punto",
+      "remove": "Quitar",
+      "removeStop": "Quitar punto",
+      "angle": "Ángulo",
+      "turn": "Girar 45°",
+      "hex": "Hex",
+      "stopHex": "Punto {number}, hex",
+      "pickFromScreen": "Tomar un color de la pantalla",
+      "area": "Área de color",
+      "saturation": "Saturación",
+      "brightness": "Brillo",
+      "hue": "Tono",
+      "opacity": "Opacidad"
+    }
   },
   "Metadata": {
     "title": "DouzePoints - Simulador de Marcadores de Eurovisión",

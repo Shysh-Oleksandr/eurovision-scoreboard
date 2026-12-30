@@ -85,7 +85,29 @@
     "savedTo": "Збережено в {folder}",
     "privacyPolicy": "Політика конфіденційності",
     "termsOfUse": "Умови використання",
-    "credits": "Джерела"
+    "credits": "Джерела",
+    "colorPicker": {
+      "type": "Тип кольору",
+      "solid": "Суцільний",
+      "linear": "Лінійний",
+      "radial": "Радіальний",
+      "gradient": "Градієнт",
+      "stops": "Точки градієнта",
+      "stop": "Точка {number}",
+      "addStop": "Додати точку",
+      "remove": "Прибрати",
+      "removeStop": "Прибрати точку",
+      "angle": "Кут",
+      "turn": "Повернути на 45°",
+      "hex": "Hex",
+      "stopHex": "Точка {number}, hex",
+      "pickFromScreen": "Узяти колір з екрана",
+      "area": "Поле кольору",
+      "saturation": "Насиченість",
+      "brightness": "Яскравість",
+      "hue": "Відтінок",
+      "opacity": "Прозорість"
+    }
   },
   "Metadata": {
     "title": "DouzePoints - Симулятор Євробачення",

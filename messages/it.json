@@ -85,7 +85,29 @@
     "savedTo": "Salvato in {folder}",
     "privacyPolicy": "Informativa sulla privacy",
     "termsOfUse": "Termini di utilizzo",
-    "credits": "Crediti"
+    "credits": "Crediti",
+    "colorPicker": {
+      "type": "Tipo di colore",
+      "solid": "Tinta unita",
+      "linear": "Lineare",
+      "radial": "Radiale",
+      "gradient": "Sfumatura",
+      "stops": "Punti della sfumatura",
+      "stop": "Punto {number}",
+      "addStop": "Aggiungi punto",
+      "remove": "Rimuovi",
+      "removeStop": "Rimuovi punto",
+      "angle": "Angolo",
+      "turn": "Ruota di 45°",
+      "hex": "Hex",
+      "stopHex": "Punto {number}, hex",
+      "pickFromScreen": "Preleva un colore dallo schermo",
+      "area": "Area del colore",
+      "saturation": "Saturazione",
+      "brightness": "Luminosità",
+      "hue": "Tonalità",
+      "opacity": "Opacità"
+    }
   },
   "Metadata": {
     "title": "DouzePoints - Simulatore di Classifica Eurovision",

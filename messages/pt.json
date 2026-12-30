@@ -85,7 +85,29 @@
     "savedTo": "Guardado em {folder}",
     "privacyPolicy": "Política de privacidade",
     "termsOfUse": "Termos de utilização",
-    "credits": "Créditos"
+    "credits": "Créditos",
+    "colorPicker": {
+      "type": "Tipo de cor",
+      "solid": "Sólido",
+      "linear": "Linear",
+      "radial": "Radial",
+      "gradient": "Gradiente",
+      "stops": "Pontos do gradiente",
+      "stop": "Ponto {number}",
+      "addStop": "Adicionar ponto",
+      "remove": "Remover",
+      "removeStop": "Remover ponto",
+      "angle": "Ângulo",
+      "turn": "Rodar 45°",
+      "hex": "Hex",
+      "stopHex": "Ponto {number}, hex",
+      "pickFromScreen": "Escolher uma cor do ecrã",
+      "area": "Área de cor",
+      "saturation": "Saturação",
+      "brightness": "Brilho",
+      "hue": "Matiz",
+      "opacity": "Opacidade"
+    }
   },
   "Metadata": {
     "title": "DouzePoints - Simulador do Painel de Pontuação da Eurovisão",

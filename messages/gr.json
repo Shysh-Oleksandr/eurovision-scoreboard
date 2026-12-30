@@ -85,7 +85,29 @@
     "savedTo": "Αποθηκεύτηκε στο {folder}",
     "privacyPolicy": "Πολιτική απορρήτου",
     "termsOfUse": "Όροι χρήσης",
-    "credits": "Πηγές"
+    "credits": "Πηγές",
+    "colorPicker": {
+      "type": "Τύπος χρώματος",
+      "solid": "Μονόχρωμο",
+      "linear": "Γραμμική",
+      "radial": "Ακτινική",
+      "gradient": "Διαβάθμιση",
+      "stops": "Σημεία διαβάθμισης",
+      "stop": "Σημείο {number}",
+      "addStop": "Προσθήκη σημείου",
+      "remove": "Αφαίρεση",
+      "removeStop": "Αφαίρεση σημείου",
+      "angle": "Γωνία",
+      "turn": "Περιστροφή 45°",
+      "hex": "Hex",
+      "stopHex": "Σημείο {number}, hex",
+      "pickFromScreen": "Επιλογή χρώματος από την οθόνη",
+      "area": "Περιοχή χρώματος",
+      "saturation": "Κορεσμός",
+      "brightness": "Φωτεινότητα",
+      "hue": "Απόχρωση",
+      "opacity": "Αδιαφάνεια"
+    }
   },
   "Metadata": {
     "title": "DouzePoints - Προσομοιωτής Πίνακα Σκορ Eurovision",
