@@ -17,6 +17,31 @@ export const CONTEST_TYPE_NAMES: Record<ContestType, string> = {
   asia: 'Eurovision Asia',
 };
 
+/**
+ * Whether a contest still carries its edition's name and year; an empty one
+ * counts as unchanged, since the edition's shows then.
+ */
+export const isEditionNameAndYear = ({
+  year,
+  contestType,
+  contestName,
+  contestYear,
+}: {
+  /** The edition it started from. */
+  year: string;
+  contestType: ContestType;
+  contestName: string;
+  contestYear: string;
+}): boolean => {
+  const name = contestName.trim();
+  const ownYear = contestYear.trim();
+
+  return (
+    (!name || name === CONTEST_TYPE_NAMES[contestType]) &&
+    (!ownYear || ownYear === year)
+  );
+};
+
 /** Short series names for labels and option groups ("JESC 2025", "ESC Asia 2026"). */
 export const CONTEST_TYPE_SHORT_NAMES: Record<ContestType, string> = {
   esc: 'ESC',

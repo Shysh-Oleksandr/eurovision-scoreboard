@@ -7,6 +7,9 @@ overtake?" animation, mirroring the tension of the real Eurovision broadcast.
 
 ---
 
+Two or three countries before it, the board gives way to "Who can still win?"
+(docs/contenders.md).
+
 ## What it is
 
 When the Grand Final televote reaches the point where **exactly one country has not yet
@@ -241,7 +244,8 @@ So the pace, the beats and the crawl say nothing about the outcome. The old plan
 every reveal over a fixed 9 s, with waypoints set as fractions of the *final* height. The
 bar's speed in the first second gave the result away, and players learned to read it after a
 few finals. Don't add anything that depends on the result before the stop: durations, eases,
-haptics, sounds or re-renders.
+haptics, sounds or re-renders. The theme's `finalReveal` sound is one clip, whoever wins: it
+starts with the climb and stops at the result (docs/sound-library.md §4).
 
 - The count shows whole points only, `initial + floor(value × pointsNeeded)`. It passes the
   leader exactly as the fill reaches the mark, and a losing fill stops on its exact total.

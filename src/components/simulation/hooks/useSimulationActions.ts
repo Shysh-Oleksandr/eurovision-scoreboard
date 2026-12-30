@@ -15,6 +15,7 @@ import {
 } from '@/lowerPoints/store';
 import { playHaptic } from '@/native/haptics';
 import { canShowQualifiers } from '@/qualifiersScreen/store';
+import { dropAskedResults } from '@/resultsSoFar/byHand';
 import {
   isResultsStop,
   skipResults,
@@ -84,6 +85,7 @@ export const useSimulationActions = () => {
     (!viewedStageId || viewedStageId === currentStageId);
 
   const undo = useCallback(() => {
+    dropAskedResults();
     if (isFlagParadeUp()) {
       skipFlagParade();
       playHaptic({ id: 'undo' });

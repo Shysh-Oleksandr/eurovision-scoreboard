@@ -1,3 +1,6 @@
+import type { EventStage } from '@/models';
+import type { ScoreboardState } from '@/state/scoreboard/types';
+
 /*
  * When "Results so far" shows and how much of the board it holds
  * (docs/results-so-far.md §1, §2). Pure.
@@ -35,6 +38,23 @@ const SIZES: Record<ResultsSoFar, number | null> = {
 
 /** How many places show during the vote, or null for none at all. */
 export const getResultsSize = (setting: ResultsSoFar) => SIZES[setting];
+
+/**
+ * How many show when they're asked for: the setting's, or the default's when
+ * it has none during the vote. "Off" then means only when asked.
+ */
+export const getSizeByHand = (setting: ResultsSoFar): number =>
+  getResultsSize(setting) ?? getResultsSize(DEFAULT_RESULTS_SO_FAR)!;
+
+/** Whether they can be asked for: from the jury vote's first points on. */
+export const canShowByHand = (
+  stage: EventStage | null | undefined,
+  { viewedStageId }: Pick<ScoreboardState, 'viewedStageId'>,
+): boolean =>
+  !!stage?.isJuryVoting &&
+  !stage.isOver &&
+  (!viewedStageId || viewedStageId === stage.id) &&
+  stage.countries.some(({ points }) => !!points);
 
 /** Fewer voters than this only get the stop. */
 const MIN_VOTERS = 8;

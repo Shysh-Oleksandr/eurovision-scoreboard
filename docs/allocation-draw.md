@@ -104,14 +104,34 @@ handoff lives in `currentTask/design_handoff_allocation_draw/`.
   to Pot N" menu, or drag it onto another pot), Space = Draw next, Esc closes
   the drawer then the window, `aria-live` announcements. The exact-positions
   lane fills column by column (1…⌈n/2⌉ down the first column), like a
-  scoreboard.
+  scoreboard. The look is described in DESIGN.md ("Allocation draw").
+- **Window height.** The spotlight takes whatever the pots and the semis leave
+  (`.dp-dw-spotlight`), and the drawn country's size steps with the window's
+  height (below 780px, 780, 860): the semis have to stay in view, since that's
+  where the flags land. Exact positions are twice as tall, so there it stays
+  at the small step (`data-compact`).
 - `useDrawCeremony` holds the ceremony state and builds **one GSAP timeline
   per step** (timings from the handoff §7, `timeScale` 0.5 / 0.75 / 1 / 2 / 5,
   `prefers-reduced-motion` = fades only). The timelines only mutate
   attributes, text, classes and inline styles of React-rendered nodes, never
   their structure, and the React state is committed at the end of each step so
-  the re-render lands on the same DOM. Flyers are appended to a dedicated
-  empty layer. Targets are addressed with `data-*` attributes
+  the re-render lands on the same DOM. A reveal cut short (Skip to result,
+  Close) leaves changes on nodes React sees no reason to re-render, so
+  `stopAll` puts them back (`clearReveal`). Flyers are appended to a dedicated
+  empty layer.
+- **The flag's flight** (`flightBetween`, `containedRect`). Out of the pot it's
+  the spotlight's own `<img>` that moves: laid out at full size from the
+  start, scaled *down* onto the pot's flag and released to its place. Never
+  scale a small flag up (the browser draws the layer once, at the small size,
+  so it arrives blurred) and never swap pictures on arrival (it shows as a
+  jump). The pot's copy disappears in the same frame. To the slot a full-size
+  copy is scaled down the same way and fades over the slot's own flag, which
+  lies on the same pixels; then the board row opens from the flag to the
+  right (`data-slot-row`, `clip-path`). Boxes have different shapes, so
+  flights are measured between the pictures inside them (`object-contain`),
+  and relative to the flyer layer, not the window, whose border would put
+  them 1px off. The country leaving the spotlight fades out as a clone.
+- **Targets** are addressed with `data-*` attributes
   (`data-pc`, `data-fx`, `data-slot`, `data-lane`, `data-panel`, `data-vl`,
   `data-spot`). "Draw next" during a reveal jumps it to its end
   (`progress(1)`) and schedules the next step after the commit.

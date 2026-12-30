@@ -63,7 +63,11 @@ for (const name of readdirSync(dataDir)) {
   const raw = JSON.parse(readFileSync(path.join(dataDir, name), 'utf8'));
   const countries = Array.isArray(raw) ? raw : raw.countries;
 
-  for (const country of countries) add(match[0], country.code, year);
+  for (const country of countries) {
+    // A country's second song in 1956 isn't a country.
+    if (country.code.startsWith('custom-')) continue;
+    add(match[0], country.code, year);
+  }
 }
 
 const sorted = Object.fromEntries(

@@ -11,6 +11,7 @@ import { themes } from '../../../theme/themes';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useTouchDevice } from '@/hooks/useTouchDevice';
+import { useSurfaceTheme } from '@/theme/surfaceTheme';
 
 export type Option = {
   label: string;
@@ -50,7 +51,6 @@ type CustomSelectProps = {
   selectClassName?: string;
   labelClassName?: string;
   customThemeColor?: string;
-  dataTheme?: string;
   withIndicator?: boolean;
   /** Pinned below the scrollable option list (desktop). On touch, shown below the native select. */
   dropdownFooter?: CustomSelectDropdownFooterRender | React.ReactNode;
@@ -247,7 +247,6 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   selectClassName,
   labelClassName,
   customThemeColor,
-  dataTheme,
   withIndicator = true,
   dropdownFooter,
   emptyFilterContent,
@@ -263,6 +262,7 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
   const isTouchDevice = useTouchDevice();
+  const dataTheme = useSurfaceTheme();
   const [searchText, setSearchText] = useState('');
   const debouncedSearch = useDebounce(searchText, 200);
   const initialSelectedLabelRef = useRef<string>('');

@@ -13,6 +13,7 @@ import {
 import { distributeQualifiers } from './qualification';
 import { ScoreboardState } from './types';
 
+import { expectRestart, noteShowStart } from '@/brandMark/store';
 import { playHaptic } from '@/native/haptics';
 import { playThemeSound } from '@/theme/playThemeSound';
 
@@ -139,6 +140,7 @@ export const createEventActions: StateCreator<
       isRevealAnimationComplete: false,
       pendingFinalRevealTelevote: null,
     });
+    noteShowStart();
 
     playThemeSound('stageStart');
     // The board rises in as the stage starts.
@@ -287,6 +289,7 @@ export const createEventActions: StateCreator<
   },
 
   triggerRestartEvent: () => {
+    expectRestart();
     set({
       restartCounter: get().restartCounter + 1,
       // revealData: null,

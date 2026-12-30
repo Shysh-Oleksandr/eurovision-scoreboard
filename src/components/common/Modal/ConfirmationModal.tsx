@@ -20,6 +20,9 @@ const IGNORE_DO_NOT_SHOW_AGAIN_KEYS = [
   'moderation-remove',
   'moderation-delete-user',
   'lineup-remove-official',
+  'official-sounds-remove',
+  'sound-remove-everywhere',
+  'sound-set-delete',
   'save-over-finished-year',
 ];
 
@@ -36,6 +39,7 @@ interface ConfirmationModalProps {
   /** A second way on: a quieter, full-width button under the text. */
   secondaryText?: string;
   onSecondary?: () => void;
+  dataTheme?: string;
 }
 
 export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -49,6 +53,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   confirmText,
   secondaryText,
   onSecondary,
+  dataTheme,
 }) => {
   const { preferences } = useConfirmationStore();
   const t = useTranslations();
@@ -118,6 +123,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       overlayClassName="!z-[1130]"
       containerClassName="!w-[min(90%,450px)]"
       withBlur
+      dataTheme={dataTheme}
       bottomContent={
         <ModalBottomContent
           onClose={onClose}

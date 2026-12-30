@@ -244,6 +244,9 @@ export const resumeLowerPointsList = () => {
   if (isLowerPointsListOpen()) timer.resume(1000);
 };
 
+/** Random's whole vote has its list behind it, and gives the 12 next. */
+export const isDouzeComing = () => !isLowerPointsListOpen() && timer.isSet();
+
 /** Random's coming 12 is off: a presentation gives it. */
 export const dropPendingDouze = () => {
   if (!isLowerPointsListOpen()) stop();

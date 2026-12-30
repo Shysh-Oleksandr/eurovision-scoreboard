@@ -18,7 +18,7 @@ There are three tasks:
 | Contest key | `getContestKey` / `parseContestKey` in `contestTypes.ts` | The value of a select option and the key of its theme: `2026`, `JESC-2026`, `ASIA-2026`. ESC keys have no prefix. |
 | Default contest name | `CONTEST_TYPE_NAMES` in `contestTypes.ts` | Written to `settings.contestName` when the user switches series ("Eurovision", "Junior Eurovision", "Eurovision Asia"). |
 | Supported years per series | `src/data/data.ts`: `SUPPORTED_YEARS`, `JUNIOR_SUPPORTED_YEARS`, `ASIA_SUPPORTED_YEARS` | These lists build the select options (`ESC_YEAR_OPTIONS`, `JESC_YEAR_OPTIONS`, `ASIA_YEAR_OPTIONS`). |
-| Header picker items | `src/components/setup/hub/hooks/useContestField.ts` (`SERIES_OPTIONS`, `buildEditions`) | Every edition becomes a picker item with its full name ("Eurovision Asia 2026") and host. The picker (`src/components/setup/hub/picker/`, DESIGN.md "Header") shows Latest, then a tab per series (`CONTEST_TYPE_TAB_NAMES`: "Eurovision", "Junior", "Asia") over a grid of years, newest first. A series whose editions all show in Latest gets no tab. |
+| Header picker items | `src/components/setup/hub/hooks/useContestField.ts` (`SERIES_OPTIONS`, `buildEditions`) | Every edition becomes a picker item with its full name ("Eurovision Asia 2026") and host. The picker (`src/components/setup/hub/picker/`, DESIGN.md "Header") shows Latest, then a tab per series (`CONTEST_TYPE_TAB_NAMES`: "Eurovision", "Junior", "Asia") over a grid of years, newest first, by decade when there are many (`groupByDecade`). A series whose editions all show in Latest gets no tab. |
 | Lineup data | `public/data/countries/{countries,junior-countries,asia-countries}-<year>.json` | Fetched at runtime by `buildCountriesUrl` in `src/data/countries/countriesDataUrl.ts`. **These JSON files are the source of truth.** |
 | Hosting country and logo | `src/theme/hosting.ts`: `hostingLogosByYear`, `juniorHostingLogosByYear`, `asiaHostingLogosByYear` | Sets the picker tile's heart, the host name search matches, and `settings.hostingCountryCode`. |
 | Built-in theme (optional) | `src/theme/themes.ts`: `escThemes`, `juniorThemes`, `asiaThemes` | Keyed by contest key. If a year has no theme, "sync theme to contest" leaves the current theme in place. Each record feeds the setup header's theme picker (`THEME_OPTIONS`, `JESC_THEME_OPTIONS`, `ASIA_THEME_OPTIONS` in `data.ts`; the tile shows the background's thumbnail), the theme editor's base theme and the graphics editor. |
@@ -35,10 +35,13 @@ The file is either a plain array of countries or an object:
 ```jsonc
 {
   "semiFinalVotingMode": "JURY_AND_TELEVOTE", // optional; StageVotingMode for the semi-finals
+  "realSetup": { "stages": [ /* optional; written by yarn import:real-setups */ ] },
   "voters": [ /* optional; countries that voted without an entry */ ],
   "countries": [ /* BaseCountry[] */ ]
 }
 ```
+
+`realSetup` says how the real show was set up, stage by stage (docs/first-visit.md §1): voting mode, points when they aren't 12, 10, 8 … 1, running order, voters in calling order. An unchanged edition runs with it. Leave it out until the results are in; then `yarn import:real-setups` writes it (after `yarn import:history` / `yarn import:editions`). Never add a rule for a year to the code instead.
 
 With a plain array, `semiFinalVotingMode` defaults to `TELEVOTE_ONLY`, which is correct for ESC 2004–2009 and 2023–2025. Use the object form when the semi-finals have a jury, as in ESC 2010–2022 and 2026–2027.
 
@@ -60,7 +63,7 @@ Country entry (`BaseCountry` in `src/models/index.ts`; only the preset fields ar
 | `juryOdds`, `televoteOdds` | optional | 1–99 strength, derived from **real results** (see §5). **Leave them out before the contest takes place.** Missing values default to 50/50 (`resolveYearOddsFor` in `countriesStore.ts`). |
 | `spokespersonOrder` | optional | 0-based order in which the juries are called in the final. Grand Final voters are sorted by it, and missing values count as `0`, so a stable sort keeps the file order. Leave it out until the order is announced. |
 
-Order the array by the **official running order** when it is known, otherwise alphabetically by name. Note: the app does **not** read the running order from this file. The Running Order tab always starts A–Z (see `docs/running-order-and-tiebreaking.md`). The file order only affects the voter order when there is no spokesperson order.
+Order the array by the **official running order** when it is known, otherwise alphabetically by name. Note: the app does **not** read the running order from the order of this file. It comes from `realSetup` below; without it the Running Order tab starts A–Z (see `docs/running-order-and-tiebreaking.md`). The file order only affects the voter order when there is no spokesperson order.
 
 Every `code` used in the file needs:
 
@@ -85,12 +88,13 @@ Example: JESC 2027 (single show).
    - the results and points, if the contest has already taken place
 2. **Data file:** create `public/data/countries/junior-countries-2027.json` following §2. For an edition that hasn't taken place yet, leave out the odds and the spokesperson order.
 3. **Supported years** in `src/data/data.ts`: extend the list.
-   - JESC: `JUNIOR_SUPPORTED_YEARS` (`{ length: N }` starting at 2016). Increase `length` by 1.
-   - ESC: `SUPPORTED_YEARS` (`{ length: N }` starting at 2004).
+   - JESC: `JUNIOR_SUPPORTED_YEARS` (`{ length: N }` starting at 2003). Increase `length` by 1.
+   - ESC: `SUPPORTED_YEARS` (`{ length: N }` starting at 1956).
    - ESC Asia: `ASIA_SUPPORTED_YEARS`, an explicit array. Append the year.
 4. **Hosting logo** in `src/theme/hosting.ts`: add `'2027': { code: '<host ISO>', logo: '/hostingCountryLogos/<file>' }` to the right map.
    - Look for an existing logo first: `ls public/hostingCountryLogos | grep -i <country>`. Files are named either `<Country><Year>.svg` (official ESC logos) or `Euro<Spanish country name>.svg` (generic hearts, for example `EuroTailandia.svg` or `EuroMalta.svg`).
    - Without a logo, the option shows the logo of the map's fallback year. Prefer adding an SVG.
+   - The edition's own logo, once it's published: [edition-logos.md](edition-logos.md) §3. Until then the scoreboard and the picker show the heart.
    - Check that `code` is the **host country**, not a copy of the previous row. JESC 2026 once had `FR` with the Malta logo.
 5. **ESC only, when the year is new to the whole app** (for example the first ESC 2027 entry):
    - Add `'2027'` to `years` in `src/config/index.ts`. `hostingLogosByYear` is a `Record<Year, …>`, so the type check then requires its entry.
@@ -107,7 +111,7 @@ Example: JESC 2027 (single show).
 7. **Theme (optional and separate):** a built-in theme for the edition is a separate design task. See `docs/theme-animations-and-specifics.md`. The edition works without one. A new background in `public/bgImages/` needs its picker thumbnail: run `node scripts/theme-thumbnails.mjs` (`src/theme/themeThumbnails.test.ts` fails until you do).
 8. **User-facing copy:**
    - Add an entry at the top of `WHATS_NEW` in `src/components/feedbackInfo/data.ts`: `{ date: 'YYYY-MM-DD', title: 'Added JESC 2027' }`. This shows the "new updates" dot to users.
-   - The guidebook in `messages/*.json` (9 locales) states the year range of each series, for example `"JESC (2016–2026)"`. Find it with `grep -n "2016–20" messages/*.json` and update every locale, then run `yarn gen:messages` (this regenerates `src/i18n/messagesManifest.generated.ts` and `public/messages/`).
+   - The guidebook in `messages/*.json` (9 locales) states the year range of each series, for example `"JESC (2003–2026)"`. Find it with `grep -n "2003–20" messages/*.json` and update every locale, then run `yarn gen:messages` (this regenerates `src/i18n/messagesManifest.generated.ts` and `public/messages/`).
 9. **Verify** (§6).
 
 ## 4. Task B: updating an existing edition
@@ -135,6 +139,20 @@ Edit the JSON file and **bump `COUNTRIES_DATA_VERSION`** in every case.
 2. Add `public/flags/<code>.svg`, then its square flag: rerun `node scripts/square-flags.mjs <flag-icons flags/1x1>` (usage in the script), or add the code to `NO_SQUARE_FLAG` in `getFlagPath.ts` if flag-icons has none (round and square shapes then crop the rectangle). Minimalistic round and square variants are needed only if the code is added to the supported lists in `getFlagPath.ts`.
 3. For a hosting country, add a logo (§3 step 4), or add a `countryDefaultHostingLogos` override in `hosting.ts`.
 4. A new `countryDefaultHostingLogos` code also needs its white-outline 2026 heart (the "2026 heart flags with a white outline" setting): run `node scripts/white-hearts-2026.mjs <CODE>`. It takes the country's heart from Wikimedia Commons when there is one (and records the credit in `src/data/whiteHearts2026Credits.json`, listed on `/about#credits`), otherwise it generates one from `public/flags/<code>.svg`. Without the file the setting shows a broken image for that country.
+
+### 4.5 Older editions (Eurovision 1956–2003, Junior 2003–2015)
+
+Their 61 files are never edited by hand: `yarn import:older-editions` (`scripts/import-older-editions.ts`) writes them, the same bytes on every run (about 20 s), then `yarn gen:odds-history`, `yarn gen:participation-history` and a new `COUNTRIES_DATA_VERSION`. Give it `esc-1974` or `jesc-2005` to write one. Spec: `.scratch/older-editions/`.
+
+- **From `public/data/editions/`:** entries, songs, running order, points.
+- **From `scripts/olderEditionsVoting.ts`,** written by hand from each edition's Wikipedia article: who was called when (reverse running order until 1962, running order from 1963, a draw in 1974, Malta last in 1993) and who used only a jury (1997–2003; 2001 and 2002 name nobody). Junior's Kids Jury and Cyprus's vote in 2005 are there too.
+- **The voting systems** are in the script's `votingOf`, as `realSetup` fields (docs/first-visit.md §1): ten single points (1957–61, 1967–70, 1974), 3-2-1 (1962), 5-4-3-2-1 (1963), 5-3-1 (1964–66), one mark for every song (1971–73), 12 … 1 since 1975. The app has no year rules.
+- **1971–73** really had two jurors a country, each marking every song 1–5. The file has that year's average ballot instead, so every country hands out the same set of marks.
+- **1956** has two songs a country. The second is an entry of the contest's own (`custom-ce-1956-ch`, "Switzerland 2", ADR 0002) that comes and goes with the lineup (`updateCountriesForYear`): it doesn't vote, and no statistics per country count it. It has its country's flag shapes and heart (`flagSourceCode`). The votes were never published, so 10, 9 … 1 and the equal odds are ours, and the block is `partial`. A country can't give points to its first song, as anywhere in the app, but can to its second; the 1956 rules allowed both.
+- **Not modelled:** the 12 points every Junior entry started with in 2005–2015, the rare 6-3 ballot of 1964–66, the old tie-breaks (1969 had four winners; ours always has one).
+- **Odds** (`scripts/olderEditionsOdds.ts`): the real points' order and distances, spread so that contests drawn by the app's engine with the default settings end with the real winner's total. The usual formula (below) gives ten-juror winners about 50 points; the real ones had 18–47.
+- **Tests:** `src/data/countries/olderEditions.test.ts` (the files against the results, and drawn totals) and `src/realSetup/olderEditions.test.ts` (each edition from the setup to its winner).
+- **No results files** (`public/data/history/`), so no Replay or What if… before 2004; `yarn import:history` skips them. 1971–73's ballots don't fit a points system, and 1991 needs its own tie-break: by today's, France beats Sweden.
 
 ---
 

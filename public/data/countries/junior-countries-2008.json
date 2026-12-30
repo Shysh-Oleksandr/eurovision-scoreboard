@@ -1,0 +1,229 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "voterChannels": {
+          "UA": "jury"
+        },
+        "runningOrder": [
+          "RO",
+          "AM",
+          "BY",
+          "RU",
+          "GR",
+          "GE",
+          "BE",
+          "BG",
+          "RS",
+          "MT",
+          "NL",
+          "UA",
+          "LT",
+          "MK",
+          "CY"
+        ],
+        "voters": [
+          "RO",
+          "AM",
+          "BY",
+          "RU",
+          "GR",
+          "BE",
+          "BG",
+          "RS",
+          "MT",
+          "NL",
+          "UA",
+          "LT",
+          "CY",
+          "GE",
+          "MK"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Armenia",
+      "code": "AM",
+      "artist": "Monica",
+      "song": "Im ergi hnchyune",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 39,
+      "televoteOdds": 39,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Dasha, Alina & Karina",
+      "song": "Serdtse Belarusi",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 56,
+      "televoteOdds": 56,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Oliver",
+      "song": "Shut Up",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 30,
+      "televoteOdds": 30,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Bulgaria",
+      "code": "BG",
+      "artist": "Krastyana Krasteva",
+      "song": "Edna mechta",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 11,
+      "televoteOdds": 11,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Cyprus",
+      "code": "CY",
+      "artist": "Elena Mannouri & Charis Savva",
+      "song": "Gioupi gia!",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 30.5,
+      "televoteOdds": 30.5,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Georgia",
+      "code": "GE",
+      "artist": "Bzikebi",
+      "song": "Bzz..",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 99,
+      "televoteOdds": 99,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "Greece",
+      "code": "GR",
+      "artist": "Niki Yiannouchu",
+      "song": "Kapoia nychta",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 13.5,
+      "televoteOdds": 13.5,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Lithuania",
+      "code": "LT",
+      "artist": "Eglė Jurgaitytė",
+      "song": "Laiminga diena",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 66.5,
+      "televoteOdds": 66.5,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Malta",
+      "code": "MT",
+      "artist": "Daniel Testa",
+      "song": "Junior Swing",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 65,
+      "televoteOdds": 65,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Marissa",
+      "song": "1 dag",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 18.5,
+      "televoteOdds": 18.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "North Macedonia",
+      "code": "MK",
+      "artist": "Bobi Andonov",
+      "song": "Prati mi SMS",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 60.5,
+      "televoteOdds": 60.5,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Romania",
+      "code": "RO",
+      "artist": "Mădălina & Andrada",
+      "song": "Salvaţi Planeta",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 38,
+      "televoteOdds": 38,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Mihail Puntov",
+      "song": "Spit angel",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47.5,
+      "televoteOdds": 47.5,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Serbia",
+      "code": "RS",
+      "artist": "Maja Mazić",
+      "song": "Uvek kad u nebo pogledam",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 25,
+      "televoteOdds": 25,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Ukraine",
+      "code": "UA",
+      "artist": "Viktoria Petryk",
+      "song": "Matrosy",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 87,
+      "televoteOdds": 87,
+      "spokespersonOrder": 10
+    }
+  ]
+}

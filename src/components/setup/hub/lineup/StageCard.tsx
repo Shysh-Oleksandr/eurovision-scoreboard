@@ -51,6 +51,11 @@ export interface StageCardProps {
   notice?: React.ReactNode;
   /** Replaces the default tile grid. */
   children?: React.ReactNode;
+  /**
+   * The calmer setup (docs/first-visit.md §4): the same card without its
+   * tools, open or folded as the caller says.
+   */
+  readOnly?: { expanded: boolean; onToggle: () => void };
 }
 
 const surfaceClass = {
@@ -83,11 +88,13 @@ const StageCard: React.FC<StageCardProps> = ({
   extraTile,
   notice,
   children,
+  readOnly,
 }) => {
   const t = useTranslations();
   const { DropZone } = useDndComponents();
   const { onEditStage, openMoveAllMenu } = useLineupActions();
-  const expanded = useListExpanded(listId, true, codes, matches);
+  const listExpanded = useListExpanded(listId, true, codes, matches);
+  const expanded = readOnly?.expanded ?? listExpanded;
   const boardRow = useBoardRowLook();
   const [hasBeenOpened, setHasBeenOpened] = useState(expanded);
   // Opening the stage by hand replays its tiles' entrance.
@@ -119,7 +126,9 @@ const StageCard: React.FC<StageCardProps> = ({
 
   const toggle = () => {
     if (!expanded) setRevealKey((key) => key + 1);
-    useSetupUiStore.getState().toggleExpanded(listId, true);
+
+    if (readOnly) readOnly.onToggle();
+    else useSetupUiStore.getState().toggleExpanded(listId, true);
   };
 
   return (
@@ -183,10 +192,18 @@ const StageCard: React.FC<StageCardProps> = ({
         <div className="ml-auto flex items-center gap-[7px] flex-none">
           <CountPill
             count={codes.length}
-            ariaLabel={t('setup.eventSetupModal.moveAllTo')}
-            onClick={(e) => openMoveAllMenu(listId, e.currentTarget)}
+            ariaLabel={
+              readOnly
+                ? t('firstVisit.countries', { count: codes.length })
+                : t('setup.eventSetupModal.moveAllTo')
+            }
+            onClick={
+              readOnly
+                ? undefined
+                : (e) => openMoveAllMenu(listId, e.currentTarget)
+            }
           />
-          {stage && (
+          {stage && !readOnly && (
             <button
               type="button"
               onClick={(e) => {
@@ -223,6 +240,7 @@ const StageCard: React.FC<StageCardProps> = ({
                   pinnedFor={pinnedFor}
                   extra={extraTile}
                   replayKey={revealKey}
+                  readOnly={!!readOnly}
                 />
               )}
               {qualifiers && qualifiers.length > 0 && (

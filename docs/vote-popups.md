@@ -72,7 +72,8 @@ slide about a second. The 12's popup holds nothing up.
 **It never takes a press.** It covers no rows, so a tap, Random or Space gives
 the next points at once and `watchVote` takes it away; so does an undo. Pause
 leaves it alone. It gives nothing, is never saved and never in the undo
-history. No sound or haptic of its own.
+history. No haptic of its own. New leader has the theme's `newLeader` sound
+(docs/sound-library.md §4); "12 points from …" has none.
 
 **Both for one voter:** the 12's stays until the leader's comes. The same
 country keeps its row, only the title changes.

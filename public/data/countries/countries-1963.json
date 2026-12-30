@@ -1,0 +1,248 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "animateTop": true,
+        "runningOrder": [
+          "GB",
+          "NL",
+          "DE",
+          "AT",
+          "NO",
+          "IT",
+          "FI",
+          "DK",
+          "YU",
+          "CH",
+          "FR",
+          "ES",
+          "SE",
+          "BE",
+          "MC",
+          "LU"
+        ],
+        "voters": [
+          "GB",
+          "NL",
+          "DE",
+          "AT",
+          "NO",
+          "IT",
+          "FI",
+          "DK",
+          "YU",
+          "CH",
+          "FR",
+          "ES",
+          "SE",
+          "BE",
+          "MC",
+          "LU"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Austria",
+      "code": "AT",
+      "artist": "Carmela Corren",
+      "song": "Vielleicht geschieht ein Wunder",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 49.5,
+      "televoteOdds": 49.5,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Jacques Raymond",
+      "song": "Waarom?",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 39.5,
+      "televoteOdds": 39.5,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "Denmark",
+      "code": "DK",
+      "artist": "Grethe & Jørgen Ingmann",
+      "song": "Dansevise",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 60.5,
+      "televoteOdds": 60.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Finland",
+      "code": "FI",
+      "artist": "Laila Halme",
+      "song": "Muistojeni laulu",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33.5,
+      "televoteOdds": 33.5,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Alain Barrière",
+      "song": "Elle était si jolie",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 54,
+      "televoteOdds": 54,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Heidi Brühl",
+      "song": "Marcel",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 40.5,
+      "televoteOdds": 40.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Emilio Pericoli",
+      "song": "Uno per tutte",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 59,
+      "televoteOdds": 59,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Luxembourg",
+      "code": "LU",
+      "artist": "Nana Mouskouri",
+      "song": "À force de prier",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47.5,
+      "televoteOdds": 47.5,
+      "spokespersonOrder": 15
+    },
+    {
+      "name": "Monaco",
+      "code": "MC",
+      "artist": "Françoise Hardy",
+      "song": "L'amour s'en va",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 54,
+      "televoteOdds": 54,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Annie Palmen",
+      "song": "Een speeldoos",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33.5,
+      "televoteOdds": 33.5,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Norway",
+      "code": "NO",
+      "artist": "Anita Thallaug",
+      "song": "Solhverv",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33.5,
+      "televoteOdds": 33.5,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "Spain",
+      "code": "ES",
+      "artist": "José Guardiola",
+      "song": "Algo prodigioso",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 37,
+      "televoteOdds": 37,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Monica Zetterlund",
+      "song": "En gång i Stockholm",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 33.5,
+      "televoteOdds": 33.5,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Esther Ofarim",
+      "song": "T'en vas pas",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 60,
+      "televoteOdds": 60,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "Ronnie Carroll",
+      "song": "Say Wonderful Things",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 55.5,
+      "televoteOdds": 55.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Yugoslavia",
+      "code": "YU",
+      "artist": "Vice Vukov",
+      "song": "Brodovi",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 38,
+      "televoteOdds": 38,
+      "spokespersonOrder": 8
+    }
+  ]
+}

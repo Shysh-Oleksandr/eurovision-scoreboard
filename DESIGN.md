@@ -169,7 +169,9 @@ re-derived for every theme.
 
 **The Theme-Only Rule.** Never hardcode a hex, a Tailwind palette colour or
 a fixed "tone" in interface code. If a colour isn't a token, it doesn't
-belong. (The old pink/gold/teal widget tones were removed for this.)
+belong. (The old pink/gold/teal widget tones were removed for this.) The one
+exception is a picture of a contest or a theme: its tile takes that contest's
+own theme (the theme cards, `ContestPicture` in History's Yours).
 
 **The One Accent Rule.** The accent marks what is active, selected or
 primary. It is never decoration, never a background wash behind a whole
@@ -310,10 +312,18 @@ on hover, and the simulation's bottom sheet, floating stripe and popovers
   the theme's `flagShape`, sized by the scoreboard's `useFlagClassName`).
   Heart flags appear only where the user's heart
   setting applies: the country pool, the hosting logo, the contest select.
+- **An edition's logo** comes before the heart in the header, on the contest
+  card and in the contest select from 2004 on: cropped to its symbol, rounded
+  corners or a light backing, the contest's name always beside it
+  (docs/edition-logos.md).
 - **A contest's own logo** takes the hosting heart's place (header, contest
   card, library card): whole, never cropped, never taller than the header's
   buttons, on a light backing when it's dark ink on nothing. A wide one
   replaces the contest's name too, never the stage's (docs/contest-logo.md).
+- **The brand mark** (the app's heart and "DouzePoints.app" in the
+  simulation's header) is the one thing on the board whose colours don't
+  follow the theme. It animates once per contest, then stays still at 80%,
+  and gives way to the title (docs/brand-mark.md).
 
 ## Components
 
@@ -347,8 +357,11 @@ field isn't focused on open). Never a native select.
   all show in Latest gets no tab (ESC Asia while it has one edition). The
   picker opens on the tab holding the current pick. Too long for the row, the
   Quick select tab keeps only its pin.
-- **The grid**: four across, newest first, heart + year. The tab panel is as
-  tall as the tallest tab, so switching tabs moves nothing; search results
+- **The grid**: four across, newest first, heart (from 2004 on the
+  edition's logo, at most 32px wide) + year. A long one
+  (Eurovision, since 1956) has a plain heading per decade that scrolls along,
+  and opens with the current pick in the middle. The tab panel is as
+  tall as the tallest tab, up to 360px, so switching tabs moves nothing; search results
   keep that height too.
 - **Built-in themes show their background**: the tile is a 2 kB thumbnail
   (`public/bgImages/thumbs/`, `scripts/theme-thumbnails.mjs`) darkened under
@@ -367,6 +380,32 @@ and participant counts are not repeated here; the stage list shows them.
 Actions follow the fit steps above. The ⋯ menu is there at every step: it
 always holds Artists and songs, then, for a past Eurovision, Replay the real
 show and What if… (docs/edition-history.md §6–7).
+
+For an unsaved edition the line says "Set up like the real show" (check
+icon) or "Your version" with a text button, "Back to the real setup".
+
+### Start screen and calmer setup (`src/firstVisit/`, `.dp-start*`)
+
+A new fan's first screen, in the setup's place (docs/first-visit.md §4). One
+loud thing: the picked contest with Start. The first show's running order is
+the picture, in the theme's board rows, as many as fit, fading at the end.
+"Make your own" sits under a hairline with two quiet buttons. Desktop: the
+choices on the left decide the height, the rows fill it on the right.
+
+The calmer setup shows the setup's own stage cards (`StageCard` `readOnly`),
+folded: the count without its menu, no pencil, empty points boxes. It has
+one tool, Change the lineup.
+
+### Setup footer (`SetupFooter`, `.dp-setup-foot`)
+
+Close and Start, plus Next year from `2cols` once a show is over: never more
+than two buttons on a phone. Start is a **split button** (`SplitButton`): the
+button does the usual thing, the arrow (a hairline in the accent's ink apart)
+opens a menu upwards with the other ways to start, each named by what it does
+("Set up Semi-Final 1 first") over a line of what's in it. Continue in the
+results is the same. Use it when a filled button has a rarer variant that new
+fans shouldn't have to weigh up; don't put a second button beside it. Its
+halves brighten together and never scale.
 
 ### Stage cards and board rows (`StageCard`, `CountryTile`)
 
@@ -518,11 +557,11 @@ the title (with a flag or a Beta pill beside it when the modal has one),
 the tabs as the simulation's segmented well beside it, × to close. No Close
 bar, no in-content title, no old pill tabs. Phones get the whole screen.
 Each tab mounts on its first visit, scrolls on its own and keeps its scroll.
-Used by Graphics, the Guide, Feedback, the font picker, the theme editor,
-country stats and both leaderboards.
+Used by Graphics, the Guide, Feedback, the theme editor, the graphics
+studio's font window, country stats and both leaderboards.
 
 - **Places go to the bottom** (`placement: 'bar'`: Graphics' Yours / Saved /
-  Community, Feedback, the font picker): beside the title when they fit,
+  Community, Feedback): beside the title when they fit,
   else in a bar at the bottom, always on phones. Never truncated.
 - **Sections stack** (`placement: 'stack'`: the theme editor with its
   Cancel / Save footer, the Guide's five tabs): beside the title, else on a
@@ -543,6 +582,32 @@ country stats and both leaderboards.
   outlined, filled with the accent once given (a short pop right after the
   tap). The button around it shows state with the accent border and ring,
   never a fill.
+
+### Theme editor: Fonts and the preview (`custom-themes/`, `.dp-font*`)
+
+**Try it on the board.** A pick changes the draft and the preview beside the
+list at once; nothing closes, and nothing is kept until Save theme. The
+editor's own text stays in the app's font.
+
+- **Slots:** Interface and Scoreboard rows, the name of each font in itself,
+  the open one with the accent outline. Undo sits in a slot once it changed.
+- **The list** is quiet, so the preview can be loud: 56px rows on hairlines,
+  the font's name (19px, 700) in itself over one line of plain facts (12.5px),
+  and the jury's points, 1 to 12, in the font (not on phones). The pick has
+  the accent outline and a check. No cards, chips, avatars or Follow. The
+  toolbar (search, Upload font, the places with their counts, the sort)
+  scrolls away with it; the slots stay.
+- **Edit font and Upload font** open in the list's place with "‹ Fonts" back.
+  The weights are one table, each line drawn in its own weight, a missing one
+  dimmed with what stands in for it: the table is the preview. The footer
+  becomes Done, since a font is saved as it's changed.
+- **Facts under the preview** are sentences (13px): a single weight, missing
+  letters, where the font will be kept. A problem that stops the save is in
+  the same place, bold with a red dot.
+- **The preview** on the other tabs is the same five board rows in three views
+  (Jury, Televote, Unqualified) in a segmented well, never a row of states:
+  the row states a real board has side by side. Three rows on phones, where it
+  folds away.
 
 ### What's new and Upcoming (`feedbackInfo/UpdateList.tsx`, `.dp-up-*`)
 
@@ -676,6 +741,32 @@ the two fields side by side under them. Fields are 16px on phones so iOS
 doesn't zoom. Set all names outcomes, as in Odds: make up the empty ones,
 make up new ones for all, the real {year} songs, Clear all in red text.
 
+### Sounds (`src/soundLibrary/`, `custom-themes/sounds/`, `/admin/sounds`)
+
+- **A sound is a row:** a round play button on the left, its label ("12
+  points 2025"), its own waveform, its length, one action. Labels say little,
+  so the waveform (real peaks, never decoration) tells sounds apart; while it
+  plays, the accent runs through it. Pressing the row plays it, only the
+  button takes it. Pressing the waveform goes to that
+  place in the sound. The waveform is the only one in the app.
+- **The Sound tab:** sets first, then the moments in the show's order, in flat
+  groups with a sentence-case heading. A moment's row opens the picker; an
+  empty one has a dashed circle with a plus. A sound that can't play says why
+  in words, with a warning sign in the accent and "Choose another".
+- **The picker** is the modal frame with Library / Your own. The sound in use
+  stands over the list, outlined in the accent, with its delay and Remove.
+- **The sound button** (`SoundButton`) sits next to Setup, or in the minimal
+  view's stripe, only when the theme has sound. Its panel is a popover: one
+  switch, one or two sliders. The one-time offer uses the same popover and
+  stays until it's answered.
+- **Whose sounds** (official themes): under the sliders, after a hairline, one
+  bold line with the fan's name as a quiet underlined link, one sentence that
+  says the sounds are fans' work in progress, and "Suggest sounds" as a link in
+  the accent. No avatar, no box.
+- **A set in show order** (admin): the heard part of each sound as its real
+  waveform, wide as it's long, gaps between sounds. A warning or a change is an
+  accent line under its part, never a colour of the bars.
+
 ### Stage editor (`EventStageModal`, `setup/event-stage/`)
 
 **Say where everyone goes, in places.** A stage ends as a ranking, so "Who
@@ -766,6 +857,29 @@ scrolls on its own.
   animation) and × inside the tile, a dashed + tile, a legend under it.
 - Buttons inside sortable rows use `noDrag` so a tap never starts a drag; a
   dragged row lives in `<body>` (`dp-ss-dragged`, above the modal).
+
+### Allocation draw (`setup/allocation-draw/`, `.dp-dw-*`)
+
+**The semis fill up like a board.** The shared frame's flat surface at 1240 ×
+760: the title, then the rules in words ("Official rules", "2 changes from the
+official rules") beside Customize, ×. Three regions, one loud thing: the
+country being drawn.
+
+- **The pots share one tray**, columns split by hairlines, not a card each.
+  The pot being drawn is lit (`--p-750`, its name in the accent). A drawn
+  country's flag is gone from the pot, because it's the flag that flew; its
+  name stays, dimmed. Phones show flags only and dim them, and the tray
+  scrolls to the pot being drawn.
+- **The drawn country is words and a flag**: the name (36px), under it the
+  semi-final in the accent and, after a hairline, the half. No pills, no
+  arrows. The flag stays until the next one comes.
+- **A placed country is the theme's jury row** (`useBoardRowLook`: colours,
+  shape, case, scoreboard font) with the same flag that flew there, as on the
+  share image. A free place is the same shape in a quiet fill, never a dashed
+  box. The semi being drawn into gets the accent outline and its half's free
+  places light up.
+- Voters are flags with names on one line, no chips. Ready and Done are a
+  heading and plain sentences, without icons.
 
 ### Winter effects (`components/effects/snow/`, `.dp-snow-*`)
 

@@ -18,7 +18,7 @@ The audience is 13 and older, enthusiastic, very online and opinionated. Many di
 
 ## Product Purpose
 
-DouzePoints simulates a song contest's vote from setup to winner. You pick an edition's official lineup (Eurovision 2004–2026, Junior Eurovision 2016–2025 and other series) or build your own, run the semi-finals and the final, reveal jury and televote points one by one, then save, share and compare the results. The contests are simulations: there is no real voting, no prizes and no money involved.
+DouzePoints simulates a song contest's vote from setup to winner. You pick an edition's official lineup (Eurovision 1956–2027, Junior Eurovision 2003–2026 and other series) or build your own, run the semi-finals and the final, reveal jury and televote points one by one, then save, share and compare the results. The contests are simulations: there is no real voting, no prizes and no money involved.
 
 ## Positioning
 
@@ -30,7 +30,7 @@ What a neighboring scoreboard simulator can't truthfully claim:
 
 ## Operating Context
 
-- One page does the work: the Event Setup modal opens at launch, then the simulation (board, controls, presentation mode that auto-plays the reveal). There is no persistent navigation; everything else opens as a modal.
+- One page does the work: the Event Setup modal opens at launch (a new fan's first launch opens the start screen instead: a real contest ready to start, or their own), then the simulation (board, controls, presentation mode that auto-plays the reveal). There is no persistent navigation; everything else opens as a modal.
 - The website (Cloudflare Workers) and the iOS/Android apps (Capacitor static export) share one design language. Native behavior (haptics, back button, safe areas, share sheet) is behavior, not a separate visual style.
 - Results leave the app as PNG images (scoreboard, stats, running order, custom graphics) and share links.
 - Feature inventory: `docs/general-app-features-overview.md`.

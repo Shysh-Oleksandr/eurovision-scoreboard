@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { InfoIcon } from '@/assets/icons/InfoIcon';
 import { useOnClickOutside } from '@/hooks/useOnClickOutside';
 import { useTouchDevice } from '@/hooks/useTouchDevice';
+import { useSurfaceTheme } from '@/theme/surfaceTheme';
 
 interface TooltipProps {
   content: React.ReactNode;
@@ -12,7 +13,6 @@ interface TooltipProps {
   className?: string;
   withInfoIcon?: boolean;
   position?: 'left' | 'right' | 'center';
-  dataTheme?: string;
   classNameIcon?: string;
 }
 
@@ -22,12 +22,12 @@ export const Tooltip: React.FC<TooltipProps> = ({
   className = '',
   position = 'left',
   withInfoIcon = true,
-  dataTheme,
   classNameIcon = '',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [tooltipStyle, setTooltipStyle] = useState<React.CSSProperties>({});
   const isTouchDevice = useTouchDevice();
+  const dataTheme = useSurfaceTheme();
   const triggerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 

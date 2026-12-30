@@ -44,21 +44,28 @@ import {
   rankedPointsOverride,
   validateEventSetup,
 } from './utils/eventValidation';
+import { needsStageSetup } from './utils/readyStage';
 import ContestCard from './widgets-section/contests/ContestCard';
 import ContestLoadFlow from './widgets-section/contests/ContestLoadFlow';
 import WidgetsSection from './widgets-section/WidgetsSection';
 
 import { useCustomEntryGroupsQuery } from '@/api/customEntries';
+import { useMyProfileSummaryQuery } from '@/api/profiles';
 import SeasonLayer from '@/components/seasons/SeasonLayer';
 import SeasonSection from '@/components/seasons/SeasonSection';
 import { useSeasonUiStore } from '@/components/seasons/seasonUiStore';
 import { startEventFromSetup } from '@/components/setup/utils/startEventFromSetup';
 import { getContestKey } from '@/data/contestTypes';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
+import CalmLineup from '@/firstVisit/components/CalmLineup';
+import StartScreen from '@/firstVisit/components/StartScreen';
+import { useFirstVisitStore } from '@/firstVisit/store';
+import { useCalmSetup } from '@/firstVisit/useCalmSetup';
 import { toast } from '@/helpers/toast';
 import { importPostSetupModal } from '@/hooks/simulationChunkImports';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useDebounce } from '@/hooks/useDebounce';
+import { adoptRealSetup } from '@/realSetup/adopt';
 import { seasonFacts } from '@/seasons/seasonFacts';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { useContestEntryEditorStore } from '@/state/contestEntryEditorStore';
@@ -301,6 +308,29 @@ const EventSetupModal = () => {
 
   useInitialLineup();
 
+  const startOpen = useFirstVisitStore((state) => state.startOpen);
+  const isNew = useFirstVisitStore((state) => state.isNew);
+  const calm = useCalmSetup();
+
+  // Setups from before the real setup existed get it, once.
+  const lineupYear = useCountriesStore((state) => state.lineupReal.year);
+  const hasAssignments = useCountriesStore(
+    (state) => Object.keys(state.eventAssignments).length > 0,
+  );
+
+  useEffect(() => {
+    if (lineupYear && hasAssignments) adoptRealSetup();
+  }, [lineupYear, hasAssignments]);
+
+  // An account that already has contests isn't a new fan's.
+  const { data: summary } = useMyProfileSummaryQuery(!!user && isNew);
+  const hasContests =
+    !!summary && summary.privateContestsCount + summary.publicContestsCount > 0;
+
+  useEffect(() => {
+    if (hasContests) useFirstVisitStore.getState().markKnown();
+  }, [hasContests]);
+
   // Collapsed stages are remembered per contest; another contest opens them all.
   useEffect(() => {
     useStageAccordionStore.getState().setContestKey(contestKey);
@@ -326,6 +356,9 @@ const EventSetupModal = () => {
 
   const onClose = useCallback(() => {
     setEventSetupModalOpen(false);
+    if (useFirstVisitStore.getState().startOpen) {
+      useFirstVisitStore.getState().closeStart();
+    }
     useSetupUiStore.getState().resetUi();
     useDrawUiStore.getState().reset();
   }, [setEventSetupModalOpen]);
@@ -336,7 +369,17 @@ const EventSetupModal = () => {
     return startEventFromSetup();
   };
 
-  const proceedToPostSetup = useCallback(() => {
+  /** The stage the show starts with. */
+  const firstStage = [...eventStagesWithCountries]
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .find((s) => s.countries.length > 0);
+
+  /**
+   * The first stage goes straight onto the board, or through its stage
+   * setup when it's asked for (Start's menu) or can't be skipped
+   * (docs/first-visit.md §3).
+   */
+  const proceed = (openSetup: boolean) => {
     setCurrentSetupStageType('initial');
 
     const resolvedPointsSystem =
@@ -353,40 +396,33 @@ const EventSetupModal = () => {
 
     setTelevotePointsSystem(resolvedTelevotePointsSystem);
 
-    const sortedStages = [...eventStagesWithCountries].sort(
-      (a, b) => (a.order ?? 0) - (b.order ?? 0),
-    );
-    const firstStage = sortedStages.find((s) => s.countries.length > 0) || null;
-    const firstStageCountries: BaseCountry[] = firstStage?.countries || [];
+    if (!firstStage) return;
 
-    if (firstStage) {
-      setInitialSetupStage({
-        ...firstStage,
-        countries: firstStageCountries.map((c) => ({
-          ...c,
-          juryPoints: 0,
-          televotePoints: 0,
-          points: 0,
-          lastReceivedPoints: null,
-        })),
-      });
+    const firstStageCountries: BaseCountry[] = firstStage.countries;
+
+    const stageToStart = {
+      ...firstStage,
+      countries: firstStageCountries.map((c) => ({
+        ...c,
+        juryPoints: 0,
+        televotePoints: 0,
+        points: 0,
+        lastReceivedPoints: null,
+      })),
+    };
+
+    setInitialSetupStage(stageToStart);
+
+    if (openSetup || needsStageSetup(stageToStart)) {
+      setPostSetupModalOpen(true);
+    } else {
+      void closeAndStartEvent();
     }
-
-    setPostSetupModalOpen(true);
-  }, [
-    eventStagesWithCountries,
-    setCurrentSetupStageType,
-    setPointsSystem,
-    setPostSetupModalOpen,
-    setTelevotePointsSystem,
-    settingsPointsSystem,
-    settingsTelevotePointsSystem,
-    splitPointsSystem,
-  ]);
+  };
 
   // Start on a season's main contest with national finals unfinished asks
   // once (spec §4): get their results, or start with the stand-in songs.
-  const handleStartEvent = () => {
+  const handleStartEvent = (openSetup = false) => {
     const { season, openContestId } = useSeasonStore.getState();
 
     if (
@@ -395,23 +431,22 @@ const EventSetupModal = () => {
       !useScoreboardStore.getState().currentStageId &&
       seasonFacts(season).unfinishedFinals.length > 0
     ) {
-      useSeasonUiStore.setState({ askOnce: { onStart: handleStartEventNow } });
+      useSeasonUiStore.setState({
+        askOnce: { onStart: () => handleStartEventNow(openSetup) },
+      });
 
       return;
     }
-    handleStartEventNow();
+    handleStartEventNow(openSetup);
   };
 
   // Use <n> to 1 points: the stage gets them as its own, then Start goes
   // on with the setup as it is now (the next render's).
-  const startAgainRef = useRef<() => void>(() => {});
-  const applyRankedPoints = ({
-    stageId,
-    count,
-  }: {
-    stageId: string;
-    count: number;
-  }) => {
+  const startAgainRef = useRef<(openSetup: boolean) => void>(() => {});
+  const applyRankedPoints = (
+    { stageId, count }: { stageId: string; count: number },
+    openSetup: boolean,
+  ) => {
     setConfiguredEventStages(
       useCountriesStore.getState().configuredEventStages.map((stage) =>
         stage.id === stageId
@@ -425,10 +460,10 @@ const EventSetupModal = () => {
           : stage,
       ),
     );
-    setTimeout(() => startAgainRef.current(), 0);
+    setTimeout(() => startAgainRef.current(openSetup), 0);
   };
 
-  const handleStartEventNow = () => {
+  const handleStartEventNow = (openSetup: boolean) => {
     const validationResult = validateEventSetup(
       {
         settings,
@@ -464,19 +499,19 @@ const EventSetupModal = () => {
               confirmText: t('setup.eventSetupModal.useRankedPoints', {
                 count: fewer.count,
               }),
-              onConfirm: () => applyRankedPoints(fewer),
+              onConfirm: () => applyRankedPoints(fewer, openSetup),
               secondaryAction: {
                 text: t('setup.eventSetupModal.continueAnyway'),
-                onSelect: proceedToPostSetup,
+                onSelect: () => proceed(openSetup),
               },
             }
-          : { onConfirm: proceedToPostSetup }),
+          : { onConfirm: () => proceed(openSetup) }),
       });
 
       return;
     }
 
-    proceedToPostSetup();
+    proceed(openSetup);
   };
 
   startAgainRef.current = handleStartEventNow;
@@ -606,7 +641,7 @@ const EventSetupModal = () => {
       )}
 
       <Modal
-        isOpen={eventSetupModalOpen}
+        isOpen={eventSetupModalOpen && !startOpen}
         onClose={debouncedCanClose ? onClose : undefined}
         overlayClassName="!z-[1000]"
         containerClassName="dp-hub dp-surface-modal 2cols:w-[calc(100%-1.5rem)] !rounded-2xl md:max-w-6xl lg:max-w-6xl"
@@ -625,7 +660,9 @@ const EventSetupModal = () => {
               winnerCountry ? t('common.close') : t('common.continue')
             }
             onClose={onClose}
-            onStart={handleStartEvent}
+            onStart={() => handleStartEvent()}
+            firstStageName={firstStage?.name}
+            onSetUpFirstStage={() => handleStartEvent(true)}
             waitingCount={toBeDrawnCountries.length}
             onOpenDraw={() => useDrawUiStore.getState().setWindowOpen(true)}
             onNextYear={
@@ -684,6 +721,7 @@ const EventSetupModal = () => {
             onReorderClick={() => setIsStageReorderModalOpen(true)}
             onAddStageClick={handleOpenCreateEventStageModal}
             hasUnsavedChanges={hasUnsavedChanges}
+            calm={calm}
           />
           {/* The open season: its header line and row of contests */}
           <SeasonSection />
@@ -697,15 +735,30 @@ const EventSetupModal = () => {
             onEditStage={handleOpenEditEventStageModal}
             onCreateCustomEntry={handleOpenCreateModal}
           >
-            <LineupDndBoundary>
-              <StageList isGfOnly={isGfOnly} />
-              <CountryPool isSignedIn={!!user} />
-              <SelectionTray />
-            </LineupDndBoundary>
-            <LineupMenus isSignedIn={!!user} />
+            {calm ? (
+              <CalmLineup isGfOnly={isGfOnly} />
+            ) : (
+              <>
+                <LineupDndBoundary>
+                  <StageList isGfOnly={isGfOnly} />
+                  <CountryPool isSignedIn={!!user} />
+                  <SelectionTray />
+                </LineupDndBoundary>
+                <LineupMenus isSignedIn={!!user} />
+              </>
+            )}
           </LineupProvider>
         </div>
       </Modal>
+
+      {/* A new fan's first screen, in the setup's place */}
+      <StartScreen
+        isOpen={eventSetupModalOpen && startOpen}
+        stages={eventStagesWithCountries}
+        waiting={toBeDrawnCountries}
+        onStart={() => handleStartEvent()}
+        onOpenDraw={() => useDrawUiStore.getState().setWindowOpen(true)}
+      />
 
       {/* Loads a picked contest: one tap, or the dialog when there's a choice */}
       <ContestLoadFlow />

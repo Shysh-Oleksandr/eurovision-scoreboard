@@ -17,6 +17,7 @@ import { useVoting } from './hooks/useVoting';
 
 import { getDouzeMoveDelayMs } from '@/douze/registry';
 import { MIN_COUNTRIES_FOR_3_COLUMNS } from '@/hooks/useReorderCountries';
+import { nativePlatform } from '@/native/platform';
 import { ScoreboardMobileLayout, useGeneralStore } from '@/state/generalStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
@@ -174,6 +175,9 @@ const Board = (): JSX.Element => {
       <div
         ref={containerRef}
         data-cols={layoutOverride?.columns}
+        // Android's WebView redraws the board for every frame of a move
+        // unless each row has its own layer (styles.css).
+        data-row-layers={nativePlatform() === 'android' ? '' : undefined}
         className={`container-wrapping-flipper ${
           roundedCountryContainer ? 'rounded-design' : ''
         } will-change-all ${

@@ -140,7 +140,11 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
           voter.phase === 'reveal'
             ? t('pointsCount', { count: voter.points })
             : voter.country?.name ?? t('thisCountry'),
-        run: givePredefinedTelevotePoints,
+        run: () => {
+          // Who can still win is up: Random only closes it.
+          if (closeScreen()) return;
+          givePredefinedTelevotePoints();
+        },
       },
       { id: 'all', label: t('allCountries'), run: finishAll },
     ];

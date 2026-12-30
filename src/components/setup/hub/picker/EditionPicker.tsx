@@ -60,6 +60,11 @@ type EditionPickerProps = {
   searchPlaceholder: string;
   /** The contest picker: a National finals tab from the lineup library. */
   withNationalFinals?: boolean;
+  /** The trigger drawn by its place (the start screen), not as the combo. */
+  triggerContent?: React.ReactNode;
+  triggerClassName?: string;
+  /** Under the editions (the contest picker's "New contest"). */
+  footer?: (close: () => void) => React.ReactNode;
 };
 
 /**
@@ -81,6 +86,9 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
   fallbackSeries,
   searchPlaceholder,
   withNationalFinals = false,
+  triggerContent,
+  triggerClassName = '',
+  footer,
 }) => {
   const tFinals = useTranslations('lineupLibrary.picker');
   // The field in state (a callback ref), so the panel never reads a ref
@@ -183,7 +191,7 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
     }
   };
 
-  const body = (
+  const list = (
     <PickerBody
       ref={bodyRef}
       form={asSheet ? 'sheet' : 'panel'}
@@ -215,6 +223,17 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
       }
     />
   );
+  const body = footer ? (
+    <>
+      {list}
+      {footer(() => close())}
+    </>
+  ) : (
+    list
+  );
+  const triggerClasses = triggerContent
+    ? triggerClassName
+    : `${TRIGGER_CLASSES} hover:bg-white/5 focus-visible:bg-white/[0.08] focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] focus-visible:outline-none`;
 
   return (
     <>
@@ -223,7 +242,9 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
           // While the panel is open the trigger is its search field, as the
           // old select's was.
           <div
-            className={`${TRIGGER_CLASSES} cursor-text`}
+            className={`${
+              triggerContent ? triggerClassName : TRIGGER_CLASSES
+            } cursor-text`}
             onMouseDown={(e) => {
               if (e.target === inputRef.current) return;
               e.preventDefault();
@@ -264,21 +285,31 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
             type="button"
             aria-haspopup="dialog"
             aria-expanded={open}
-            aria-label={`${title}: ${current?.name ?? currentLabel ?? ''}`}
+            aria-label={
+              triggerContent && !current
+                ? undefined
+                : `${title}: ${current?.name ?? currentLabel ?? ''}`
+            }
             onClick={() => (open ? close() : openPicker())}
-            className={`${TRIGGER_CLASSES} cursor-pointer text-left hover:bg-white/5 focus-visible:bg-white/[0.08] focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] focus-visible:outline-none`}
+            className={`${triggerClasses} cursor-pointer text-left`}
           >
-            {current && <PickerMark item={current} size="trigger" />}
-            <span className="flex min-w-0 flex-col gap-[3px] leading-none">
-              <span className="truncate text-[12px] font-semibold tracking-normal text-white/75">
-                {caption}
-              </span>
-              <span className="truncate">{currentLabel ?? current?.name}</span>
-            </span>
-            <ChevronDown
-              className="ml-auto hidden size-4 flex-none text-white/40 2cols:block"
-              aria-hidden="true"
-            />
+            {triggerContent ?? (
+              <>
+                {current && <PickerMark item={current} size="trigger" />}
+                <span className="flex min-w-0 flex-col gap-[3px] leading-none">
+                  <span className="truncate text-[12px] font-semibold tracking-normal text-white/75">
+                    {caption}
+                  </span>
+                  <span className="truncate">
+                    {currentLabel ?? current?.name}
+                  </span>
+                </span>
+                <ChevronDown
+                  className="ml-auto hidden size-4 flex-none text-white/40 2cols:block"
+                  aria-hidden="true"
+                />
+              </>
+            )}
           </button>
         )}
       </div>

@@ -1,0 +1,212 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "COMBINED",
+        "runningOrder": [
+          "LT",
+          "MD",
+          "NL",
+          "RS",
+          "UA",
+          "SE",
+          "RU",
+          "LV",
+          "BE",
+          "AM",
+          "MT",
+          "BY",
+          "GE",
+          "MK"
+        ],
+        "voters": [
+          "LT",
+          "MD",
+          "NL",
+          "RS",
+          "UA",
+          "SE",
+          "RU",
+          "LV",
+          "BE",
+          "AM",
+          "MT",
+          "BY",
+          "GE",
+          "MK"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Armenia",
+      "code": "AM",
+      "artist": "Vladimir Arzumanyan",
+      "song": "Mama",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 55.5,
+      "televoteOdds": 55.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Belarus",
+      "code": "BY",
+      "artist": "Daniil Kozlov",
+      "song": "Muzyki svet",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 50.5,
+      "televoteOdds": 50.5,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Jill & Lauren",
+      "song": "Get Up!",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45.5,
+      "televoteOdds": 45.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Georgia",
+      "code": "GE",
+      "artist": "Mariam Kakhelishvili",
+      "song": "Mari Dari",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 54,
+      "televoteOdds": 54,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Latvia",
+      "code": "LV",
+      "artist": "Sarlote & Sea Stones",
+      "song": "Viva la Dance (Dejo tā)",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 43.5,
+      "televoteOdds": 43.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Lithuania",
+      "code": "LT",
+      "artist": "Bartas",
+      "song": "Oki Doki",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 47,
+      "televoteOdds": 47,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Malta",
+      "code": "MT",
+      "artist": "Nicole Azzopardi",
+      "song": "Knock Knock!....Boom! Boom!",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 39,
+      "televoteOdds": 39,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Moldova",
+      "code": "MD",
+      "artist": "Ștefan Roșcovan",
+      "song": "Ali Baba",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 44,
+      "televoteOdds": 44,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Anna & Senna",
+      "song": "My Family",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 43.5,
+      "televoteOdds": 43.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "North Macedonia",
+      "code": "MK",
+      "artist": "Anja Veterova",
+      "song": "Еооо, Еооо",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 40,
+      "televoteOdds": 40,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "Russia",
+      "code": "RU",
+      "artist": "Sasha Lazin & Liza Drozd",
+      "song": "Boy and Girl",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 55.5,
+      "televoteOdds": 55.5,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Serbia",
+      "code": "RS",
+      "artist": "Sonja Škorić",
+      "song": "Čarobna noć",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 54.5,
+      "televoteOdds": 54.5,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Josefine Ridell",
+      "song": "Allt jag vill ha",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 42.5,
+      "televoteOdds": 42.5,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Ukraine",
+      "code": "UA",
+      "artist": "Yulia Gurska",
+      "song": "Miy litak",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 36.5,
+      "televoteOdds": 36.5,
+      "spokespersonOrder": 4
+    }
+  ]
+}

@@ -28,7 +28,9 @@ export const SHORTCUT_ACTIONS = [
   { id: 'continue', defaultBinding: 'Enter' },
   { id: 'setup', defaultBinding: 'S' },
   { id: 'stats', defaultBinding: 'T' },
+  { id: 'resultsSoFar', defaultBinding: 'L' },
   { id: 'minimalView', defaultBinding: 'M' },
+  { id: 'sound', defaultBinding: 'A' },
   { id: 'share', defaultBinding: null },
   { id: 'fullscreen', defaultBinding: null },
   { id: 'cancel', defaultBinding: null },
@@ -49,16 +51,27 @@ export const isShortcutId = (id: string): id is ShortcutId =>
 export const getShortcutAction = (id: ShortcutId): ShortcutActionDef =>
   SHORTCUT_ACTIONS.find((action) => action.id === id)!;
 
-/** The key an action has now: the user's override, else its default. */
+/**
+ * The key an action has now: the user's override, else its default. A default
+ * the user has given to another action stays there: actions added later come
+ * with keys that may be taken.
+ */
 export const getBinding = (
   id: ShortcutId,
   overrides: ShortcutOverrides | undefined,
 ): Binding | null => {
   const override = overrides?.[id];
 
-  return override !== undefined
-    ? override
-    : getShortcutAction(id).defaultBinding;
+  if (override !== undefined) return override;
+
+  const { defaultBinding } = getShortcutAction(id);
+  const isTaken =
+    defaultBinding !== null &&
+    SHORTCUT_ACTIONS.some(
+      (action) => overrides?.[action.id] === defaultBinding,
+    );
+
+  return isTaken ? null : defaultBinding;
 };
 
 /**

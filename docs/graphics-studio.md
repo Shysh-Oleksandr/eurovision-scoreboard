@@ -676,9 +676,11 @@ turns that into class/style and injects the `@font-face` rules; the
 snapshot travels with the document so published templates render in the
 same font everywhere (the files are public, but see the R2 CORS note for
 exports). `inspector/FontField.tsx` is the control: a UI / Scoreboard /
-Custom segment, the picker trigger (opens `FontPickerModal` with
-`slot="element"` above the editor at z 1012) and one-click chips of the
-fonts already used in the design (`usedDesignFonts`). The Weight select
+Custom segment, the trigger (opens `FontWindow` above the editor at z 1012:
+the theme editor's font list, each row drawn with the element's own words; a
+tap takes the font and closes, copying a Community one to the account first)
+and one-click chips of the fonts already used in the design
+(`usedDesignFonts`). The Weight select
 offers Regular / Medium / Semibold / Bold only, the four weights every font
 ships; older documents with 800 snap to Bold in the UI.
 

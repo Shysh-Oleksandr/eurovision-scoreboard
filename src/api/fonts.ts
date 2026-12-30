@@ -1,6 +1,8 @@
 import {
+  InfiniteData,
   keepPreviousData,
   QueryClient,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -46,95 +48,69 @@ export const fontToSnapshot = (font: Font): ThemeFontSnapshot => ({
   })),
 });
 
-export type FontsListQueryParams = {
-  page?: number;
-  limit?: number;
-  search?: string;
-  sortBy?: 'createdAt' | 'name' | 'forksCount';
-  sortOrder?: 'asc' | 'desc';
-  startDate?: string;
-  endDate?: string;
-  enabled?: boolean;
-};
-
-function buildFontsListQueryParams(
-  params: Omit<FontsListQueryParams, 'enabled'>,
-) {
-  const searchParams = new URLSearchParams();
-
-  searchParams.append('page', (params.page ?? 1).toString());
-  searchParams.append('limit', (params.limit ?? 12).toString());
-  if (params.search) searchParams.append('search', params.search);
-  searchParams.append('sortBy', params.sortBy ?? 'createdAt');
-  searchParams.append('sortOrder', params.sortOrder ?? 'desc');
-  if (params.startDate) searchParams.append('startDate', params.startDate);
-  if (params.endDate) searchParams.append('endDate', params.endDate);
-
-  return searchParams.toString();
-}
-
+/** The account's own fonts, all of them: the limit is one page. */
 export function useMyFontsQuery({
-  page = 1,
-  limit = 12,
-  search,
-  sortBy = 'createdAt',
-  sortOrder = 'desc',
   enabled = true,
-}: FontsListQueryParams) {
+}: { enabled?: boolean } = {}) {
   const filters = {
-    page,
-    limit,
-    search: search || undefined,
-    sortBy,
-    sortOrder,
+    page: 1,
+    limit: FONT_MAX_PER_USER,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
   };
 
   return useQuery<FontListResponse>({
     queryKey: queryKeys.user.fontsMeList(filters),
     queryFn: async () => {
-      const { data } = await api.get(
-        `/fonts/me?${buildFontsListQueryParams(filters)}`,
-      );
+      const { data } = await api.get('/fonts/me', { params: filters });
 
       return data as FontListResponse;
     },
     enabled,
-    placeholderData: keepPreviousData,
-    // The picker tabs unmount while a font is uploaded/forked, so the global
-    // refetchOnMount:false would keep showing the pre-upload list.
+    // The list unmounts while a font is uploaded or copied, so the global
+    // refetchOnMount: false would keep showing the old one.
     refetchOnMount: true,
   });
 }
 
+export type PublicFontsSort = 'added' | 'newest' | 'name';
+
+const PUBLIC_FONTS_SORT = {
+  added: { sortBy: 'forksCount', sortOrder: 'desc' },
+  newest: { sortBy: 'createdAt', sortOrder: 'desc' },
+  name: { sortBy: 'name', sortOrder: 'asc' },
+} as const;
+
+const PUBLIC_FONTS_PAGE = 30;
+
+/** Community: one item per different font, a page at a time. */
 export function usePublicFontsQuery({
-  page = 1,
-  limit = 12,
   search,
-  sortBy = 'createdAt',
-  sortOrder = 'desc',
-  startDate,
-  endDate,
+  sort,
   enabled = true,
-}: FontsListQueryParams) {
+}: {
+  search?: string;
+  sort: PublicFontsSort;
+  enabled?: boolean;
+}) {
   const filters = {
-    page,
-    limit,
+    limit: PUBLIC_FONTS_PAGE,
     search: search || undefined,
-    sortBy,
-    sortOrder,
-    startDate,
-    endDate,
+    ...PUBLIC_FONTS_SORT[sort],
   };
 
-  return useQuery<FontListResponse>({
+  return useInfiniteQuery({
     queryKey: queryKeys.public.fonts(filters),
-    queryFn: async () => {
-      const { data } = await api.get(
-        `/fonts/public?${buildFontsListQueryParams(filters)}`,
-      );
+    queryFn: async ({ pageParam }) => {
+      const { data } = await api.get('/fonts/public', {
+        params: { ...filters, page: pageParam },
+      });
 
       return data as FontListResponse;
     },
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.page < last.totalPages ? last.page + 1 : undefined,
     enabled,
     placeholderData: keepPreviousData,
     refetchOnMount: true,
@@ -226,8 +202,11 @@ export function useUploadFontMutation() {
 
       return data;
     },
-    onSuccess: () => {
+    onSuccess: ({ font }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.user.fonts() });
+      if (font.isPublic) {
+        queryClient.invalidateQueries({ queryKey: ['public', 'fonts'] });
+      }
     },
   });
 }
@@ -275,7 +254,11 @@ export function useDeleteFontMutation() {
   });
 }
 
-/** "Add to my library" — idempotent on the server. */
+/**
+ * Copies someone's shared font to the account's own (the graphics studio;
+ * themes copy theirs on the server when they're saved). Idempotent there: it
+ * answers with the font the account already has, if it has the same files.
+ */
 export function useForkFontMutation() {
   const queryClient = useQueryClient();
 
@@ -285,30 +268,33 @@ export function useForkFontMutation() {
 
       return data;
     },
-    onSuccess: (fork) => {
+    onSuccess: (mine, id) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.user.fonts() });
-      queryClient.setQueriesData<FontListResponse>(
+      queryClient.setQueriesData<InfiniteData<FontListResponse>>(
         { queryKey: ['public', 'fonts'] },
         (old) =>
-          old
-            ? {
-                ...old,
-                fonts: old.fonts.map((f) =>
-                  f._id === fork.forkedFrom
-                    ? {
-                        ...f,
-                        forkedByMe: true,
-                        forksCount: f.forkedByMe
-                          ? f.forksCount
-                          : f.forksCount + 1,
-                      }
-                    : f,
-                ),
-              }
-            : old,
+          old && {
+            ...old,
+            pages: old.pages.map((page) => ({
+              ...page,
+              fonts: page.fonts.map((font) =>
+                font._id === id ? { ...font, mineId: mine._id } : font,
+              ),
+            })),
+          },
       );
     },
   });
+}
+
+/** After a theme is saved: its Community fonts may have become own ones. */
+export function useRefreshFontsAfterThemeSave() {
+  const queryClient = useQueryClient();
+
+  return () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.user.fonts() });
+    queryClient.invalidateQueries({ queryKey: ['public', 'fonts'] });
+  };
 }
 
 export type AddFontFileInput = {

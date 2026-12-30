@@ -30,6 +30,7 @@ import {
   useScaleProgress,
 } from './scale/ScaleParts';
 import { useScaleReveal } from './scale/ScaleRevealContext';
+import SoundButton from './SoundButton';
 import TelevoteEntry from './TelevoteEntry';
 import { useQualifiers } from './useQualifiers';
 import { useRoundProgress } from './useRoundProgress';
@@ -180,6 +181,14 @@ const SimStripe = ({
     />
   );
 
+  const soundButton = (
+    <SoundButton
+      size={!isOver && !isDesktop ? 'lg' : 'md'}
+      className={!isOver && isDesktop ? CONTROL : ''}
+      preferAbove
+    />
+  );
+
   const position = isDesktop ? 'left-1/2 -translate-x-1/2' : 'inset-x-2.5';
   const hairline = <div className="h-8 w-px shrink-0 bg-hair" />;
 
@@ -196,7 +205,12 @@ const SimStripe = ({
           variant="stripe"
           onShare={onShare}
           onBackToScoreboard={onBackToScoreboard}
-          trailing={leaveButton}
+          trailing={
+            <>
+              {soundButton}
+              {leaveButton}
+            </>
+          }
         />
       </div>
     );
@@ -325,6 +339,7 @@ const SimStripe = ({
               </div>
             </>
           )}
+          {soundButton}
           {leaveButton}
         </div>
       </div>
@@ -371,6 +386,7 @@ const SimStripe = ({
             shortcut="present"
           />
         )}
+        {soundButton}
         {leaveButton}
       </div>
     );

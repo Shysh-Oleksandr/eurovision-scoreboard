@@ -13,7 +13,9 @@ import FinalReveal from '../FinalReveal';
 
 import {
   createFramePassBudget,
+  describePasses,
   FIT_RETRY_MS,
+  FitPass,
   MAX_FIT_RETRIES,
   passLabel,
   reportFitLoop,
@@ -88,6 +90,8 @@ export interface BoardBox {
   /** Top edge, from the top of the scrolled content. */
   top: number;
   height: number;
+  /** The rows' right edge, from the window's left. */
+  right?: number;
   /** Height of the scroll container's viewport. */
   viewportHeight: number;
 }
@@ -301,7 +305,7 @@ const usePhoneColumnFit = (
   // that layout instead of crashing the app.
   const lastDone = useRef<typeof fit | null>(null);
   const [passBudget] = useState(() => createFramePassBudget());
-  const passes = useRef<string[]>([]);
+  const passes = useRef<FitPass[]>([]);
 
   // A stop's retry, a moment later, once the switch that looped is over.
   useEffect(() => {
@@ -321,18 +325,27 @@ const usePhoneColumnFit = (
     if (fit.phase === 'done') lastDone.current = fit;
     if (!enabled || !el || fit.phase === 'done' || fit.key !== key) return;
 
-    passes.current = [...passes.current.slice(-19), passLabel(fit, key)];
+    passes.current = [
+      ...passes.current.slice(-19),
+      { at: performance.now(), label: passLabel(fit, key) },
+    ];
 
-    if (!passBudget.spend()) {
-      reportFitLoop({
-        key,
-        fit,
-        lastDone: lastDone.current,
-        boardTop: Math.round(el.getBoundingClientRect().top),
-        // The passes before the stop, newest last (ticket 13).
-        passes: passes.current,
-        retry,
-      });
+    const verdict = passBudget.spend(lineupKey);
+
+    if (verdict !== 'run') {
+      // Many stages in one frame (a Quick result) is no loop to report.
+      if (verdict === 'loop') {
+        reportFitLoop({
+          key,
+          fit,
+          lastDone: lastDone.current,
+          boardTop: Math.round(el.getBoundingClientRect().top),
+          bottomReserve: Math.round(bottomReserve),
+          // The passes before the stop, newest last (ticket 13).
+          passes: describePasses(passes.current, performance.now()),
+          retry,
+        });
+      }
       if (retries.current.base !== baseKey) {
         retries.current = { base: baseKey, left: MAX_FIT_RETRIES };
       }
@@ -404,6 +417,7 @@ const usePhoneColumnFit = (
     key,
     baseKey,
     lineupKey,
+    bottomReserve,
     retry,
     lastStep,
     order,
@@ -643,37 +657,6 @@ const BoardStage = ({
     };
   }, [isDesktop, compact, chromeZoom, columns, bottomReserve, revealData]);
 
-  // Desktop: tell the column where the board is and how tall it shows.
-  useLayoutEffect(() => {
-    const scaled = scaledRef.current;
-
-    if (!isDesktop || !scaled || !onBoardBox) return undefined;
-
-    const scroller = getScrollParent(scaled);
-    const report = () => {
-      const rect = scaled.getBoundingClientRect();
-      const scrollerTop = scroller?.getBoundingClientRect().top ?? 0;
-
-      onBoardBox({
-        top: Math.round(rect.top - scrollerTop + (scroller?.scrollTop ?? 0)),
-        height: Math.round(rect.height),
-        viewportHeight: scroller?.clientHeight ?? window.innerHeight,
-      });
-    };
-
-    report();
-
-    const observer = new ResizeObserver(report);
-
-    observer.observe(scaled);
-    window.addEventListener('resize', report);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', report);
-    };
-  }, [isDesktop, onBoardBox, zoom, localWidth]);
-
   // Keep FLIP moves right under the zoom (rows mount per stage).
   useEffect(() => {
     const scaled = scaledRef.current;
@@ -728,6 +711,39 @@ const BoardStage = ({
     // In the board's own px: `left` on a zoomed element is scaled by it.
     setCentreShift(Math.round(shift / zoom));
   }, [isDesktop, wide, zoom, localWidth, columns, stageId, showRevealPanel]);
+
+  // Desktop: tell the column where the board is and how tall it shows.
+  useLayoutEffect(() => {
+    const scaled = scaledRef.current;
+
+    if (!isDesktop || !scaled || !onBoardBox) return undefined;
+
+    const scroller = getScrollParent(scaled);
+    const report = () => {
+      const rect = scaled.getBoundingClientRect();
+      const scrollerTop = scroller?.getBoundingClientRect().top ?? 0;
+
+      onBoardBox({
+        top: Math.round(rect.top - scrollerTop + (scroller?.scrollTop ?? 0)),
+        height: Math.round(rect.height),
+        // Without the lane kept empty for the latest points.
+        right: Math.round(rect.right - 2 * centreShift * zoom),
+        viewportHeight: scroller?.clientHeight ?? window.innerHeight,
+      });
+    };
+
+    report();
+
+    const observer = new ResizeObserver(report);
+
+    observer.observe(scaled);
+    window.addEventListener('resize', report);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', report);
+    };
+  }, [isDesktop, onBoardBox, zoom, localWidth, centreShift]);
 
   const rowHeight = isDesktop ? undefined : phoneStep.rowHeight;
 

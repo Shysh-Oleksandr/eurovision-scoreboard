@@ -23,6 +23,8 @@ interface PopoverProps {
   /** Opens above the anchor when it fits (stripes, panels pinned low). */
   preferAbove?: boolean;
   align?: 'start' | 'end' | 'center';
+  /** Asks something: stays until its buttons close it, and blocks nothing. */
+  isPersistent?: boolean;
   ariaLabel: string;
   className?: string;
 }
@@ -40,6 +42,7 @@ const Popover = ({
   children,
   preferAbove = true,
   align = 'end',
+  isPersistent = false,
   ariaLabel,
   className = '',
 }: PopoverProps) => {
@@ -49,7 +52,7 @@ const Popover = ({
     visibility: 'hidden',
   });
 
-  useBackHandler(open, onClose);
+  useBackHandler(open && !isPersistent, onClose);
 
   const place = useCallback(() => {
     const el = ref.current;
@@ -91,6 +94,13 @@ const Popover = ({
 
   useEffect(() => {
     if (!open) return undefined;
+    window.addEventListener('resize', place);
+
+    return () => window.removeEventListener('resize', place);
+  }, [open, place]);
+
+  useEffect(() => {
+    if (!open || isPersistent) return undefined;
 
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node;
@@ -112,14 +122,12 @@ const Popover = ({
 
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKeyDown, true);
-    window.addEventListener('resize', place);
 
     return () => {
       document.removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('keydown', onKeyDown, true);
-      window.removeEventListener('resize', place);
     };
-  }, [open, anchor, onClose, place]);
+  }, [open, anchor, onClose, isPersistent]);
 
   if (!open || typeof document === 'undefined') return null;
 

@@ -2,9 +2,10 @@
 /**
  * Builds src/state/nextYear/oddsHistory.generated.json for Next year's "New
  * songs" (src/state/nextYear/newSongs.ts): every country's jury and
- * televote odds in each edition that has them, per series, oldest first.
+ * televote odds in each edition that has them, per series, oldest first,
+ * with the year: Next year draws from the editions closest to the contest.
  *
- *   { "esc": { "SE": [[jury, televote], …], … }, "jesc": {…}, "asia": {…} }
+ *   { "esc": { "SE": [[year, jury, televote], …], … }, "jesc": {…}, … }
  *
  * Read from public/data/countries/*.json, so rerun it after adding or
  * changing an edition (docs/adding-contest-editions.md). A test
@@ -46,17 +47,19 @@ const files = readdirSync(dataDir)
   .filter(Boolean)
   .sort((a, b) => a.year - b.year);
 
-for (const { name, series } of files) {
+for (const { name, series, year } of files) {
   const raw = JSON.parse(readFileSync(path.join(dataDir, name), 'utf8'));
   const countries = Array.isArray(raw) ? raw : raw.countries;
 
   for (const country of countries) {
+    // A country's second song in 1956 isn't a country.
+    if (country.code.startsWith('custom-')) continue;
     if (typeof country.juryOdds !== 'number') continue;
     const byCode = history[series];
 
     byCode[country.code] = [
       ...(byCode[country.code] ?? []),
-      [country.juryOdds, country.televoteOdds ?? country.juryOdds],
+      [year, country.juryOdds, country.televoteOdds ?? country.juryOdds],
     ];
   }
 }

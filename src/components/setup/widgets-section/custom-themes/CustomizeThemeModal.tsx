@@ -1,40 +1,38 @@
 import { useTranslations } from 'next-intl';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { useQueryClient } from '@tanstack/react-query';
 
 import BackgroundVideoField, {
   BACKGROUND_VIDEO_LINK_PROBLEM_KEYS,
 } from './BackgroundVideoField';
 import ColorOverridesSection from './ColorOverridesSection';
 import DouzeOptionsSection from './DouzeOptionsSection';
-import FontPickerField from './fonts/FontPickerField';
-import {
-  builtinSelection,
-  customSelection,
-  FontSelection,
-} from './fonts/fontPickerTypes';
+import FontPreview from './fonts/FontPreview';
+import FontScreenFooter from './fonts/FontScreenFooter';
+import FontsTab from './fonts/FontsTab';
+import { useFontScreens } from './fonts/useFontScreens';
+import { useThemeFonts } from './fonts/useThemeFonts';
 import InterfaceColorSliders, { type HsvaValue } from './InterfaceColorSliders';
 import PortraitBackgroundField, {
   PORTRAIT_BG_LINK_PROBLEM_KEYS,
 } from './PortraitBackgroundField';
+import type { ColorGroupId } from './previewBoardRows';
+import { SOUND_MAX_MB } from './sounds/soundFiles';
 import {
-  emptySoundDelaySecTextState,
-  emptySoundFileState,
-  emptySoundUrlState,
-  isValidHttpsSoundUrl,
-  SOUND_ACCEPT_MIMES,
-  SOUND_MAX_BYTES,
-  soundDelayMsToSecondsInputValue,
-  soundDelaySecondsInputToMs,
-} from './sounds/customizeThemeSoundConstants';
-import CustomizeThemeSoundEffectsSection from './sounds/CustomizeThemeSoundEffectsSection';
-import ThemePreviewCountryItem from './ThemePreviewCountryItem';
+  picksGoneFromLibrary,
+  slotsFromTheme,
+  type SoundSlots,
+  themeSoundsOfSlots,
+  themeSoundsPatch,
+  uploadedDelaysPatch,
+} from './sounds/soundSlots';
+import SoundTab from './sounds/SoundTab';
+import ThemeEditorPreview from './ThemeEditorPreview';
+import type { ThemePreviewLook } from './ThemePreviewBoard';
 
+import { useRefreshFontsAfterThemeSave } from '@/api/fonts';
+import { refetchSoundLibrary, soundErrorCode } from '@/api/soundLibrary';
 import {
   useCreateThemeMutation,
   useReportThemeDuplicateMutation,
@@ -44,7 +42,6 @@ import {
   useUploadThemeBackgroundVideoMutation,
   useUploadThemeSoundMutation,
 } from '@/api/themes';
-import { ArrowIcon } from '@/assets/icons/ArrowIcon';
 import { CheckIcon } from '@/assets/icons/CheckIcon';
 import { UndoIcon } from '@/assets/icons/UndoIcon';
 import { UploadIcon } from '@/assets/icons/UploadIcon';
@@ -55,7 +52,6 @@ import { InputField } from '@/components/common/InputField';
 import FramedModal from '@/components/common/Modal/FramedModal';
 import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
 import { TextareaField } from '@/components/common/TextareaField';
-import { Tooltip } from '@/components/common/Tooltip';
 import { Input } from '@/components/Input';
 import {
   ASIA_THEME_OPTIONS,
@@ -70,6 +66,7 @@ import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useConfirmModalClose } from '@/hooks/useConfirmModalClose';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useImageUpload } from '@/hooks/useImageUpload';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useThrottledValue } from '@/hooks/useThrottledValue';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -79,10 +76,7 @@ import { normalizeFontAlias } from '@/theme/fontAliases';
 import { checkPortraitBgLink } from '@/theme/portraitBackground';
 import { themeContentFingerprint } from '@/theme/themeFingerprint';
 import { getThemeForYear } from '@/theme/themes';
-import {
-  THEME_SOUND_EVENTS,
-  type ThemeSoundEventId,
-} from '@/theme/themeSoundEvents';
+import { THEME_SOUND_EVENTS } from '@/theme/themeSoundEvents';
 import {
   canShowLastPointsOverFlag,
   DOUZE_POINTS_ANIMATION_MODES,
@@ -117,7 +111,25 @@ const ALL_THEME_OPTIONS = [
 // every tweak doesn't allocate a fresh Date each time.
 const PREVIEW_TIMESTAMP = '1970-01-01T00:00:00.000Z';
 
-const TAB_ORDER = ['identity', 'look', 'visuals', 'colors', 'sound'] as const;
+/** The server's reasons for refusing a sound, as `soundLibrary.own` texts. */
+const SOUND_ERROR_KEYS = new Map<
+  string | undefined,
+  'blocked' | 'pageLink' | 'tooLarge' | 'unsupported'
+>([
+  ['sound_blocked', 'blocked'],
+  ['sound_page_link', 'pageLink'],
+  ['sound_too_large', 'tooLarge'],
+  ['sound_unsupported', 'unsupported'],
+]);
+
+const TAB_ORDER = [
+  'identity',
+  'look',
+  'fonts',
+  'visuals',
+  'colors',
+  'sound',
+] as const;
 
 type ThemeTab = (typeof TAB_ORDER)[number];
 
@@ -141,6 +153,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     confirmKey: 'close-customize-theme',
     title: t('widgets.themes.confirmCloseCustomizeThemeTitle'),
     description: t('widgets.themes.confirmCloseCustomizeThemeDescription'),
+    dataTheme: 'custom-preview',
   });
 
   const themeYear = useGeneralStore((state) => state.themeYear);
@@ -177,30 +190,14 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
   const [videoLinkFailed, setVideoLinkFailed] = useState(false);
   const [videoObjectUrl, setVideoObjectUrl] = useState<string | null>(null);
   const [overrides, setOverrides] = useState<Record<string, string>>({});
-  // Fonts: the UI slot always carries a built-in alias as the fallback stack
-  // (also the value saved as `fontAlias` when a custom font is chosen).
-  const [uiFont, setUiFont] = useState<FontSelection>(builtinSelection());
-  const [uiFallbackAlias, setUiFallbackAlias] = useState('montserrat');
-  const [scoreboardMode, setScoreboardMode] = useState<'same' | 'custom'>(
-    'same',
-  );
-  const [scoreboardFont, setScoreboardFont] = useState<FontSelection>(
-    builtinSelection(),
-  );
-
-  const handleUiFontChange = useCallback((selection: FontSelection) => {
-    setUiFont(selection);
-    if (selection.kind === 'builtin') setUiFallbackAlias(selection.alias);
-  }, []);
-
-  const handleScoreboardModeChange = useCallback(
-    (same: boolean) => {
-      setScoreboardMode(same ? 'same' : 'custom');
-      // Start the scoreboard slot from the UI font so unchecking is a no-op visually.
-      if (!same) setScoreboardFont(uiFont);
-    },
-    [uiFont],
-  );
+  const fonts = useThemeFonts(baseThemeYear);
+  const fontScreens = useFontScreens();
+  const refreshFonts = useRefreshFontsAfterThemeSave();
+  const {
+    open: openFonts,
+    changeBase: changeBaseFonts,
+    fields: fontFields,
+  } = fonts;
 
   // Theme-specific UI options
   const [uppercaseEntryName, setUppercaseEntryName] = useState(true);
@@ -234,38 +231,14 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     [douzeOptions, douzePointsAnimationMode],
   );
   const [roundedCountryContainer, setRoundedCountryContainer] = useState(false);
-  const [soundUrls, setSoundUrls] =
-    useState<Record<ThemeSoundEventId, string>>(emptySoundUrlState);
-  const [soundFiles, setSoundFiles] =
-    useState<Record<ThemeSoundEventId, File | null>>(emptySoundFileState);
-  const [soundDelaySecText, setSoundDelaySecText] = useState<
-    Record<ThemeSoundEventId, string>
-  >(emptySoundDelaySecTextState);
-  const [soundDragOver, setSoundDragOver] = useState<ThemeSoundEventId | null>(
-    null,
+  const [soundSlots, setSoundSlots] = useState<SoundSlots>({});
+  /** Links the last save found gone from the sound library. */
+  const [removedSoundUrls, setRemovedSoundUrls] = useState<ReadonlySet<string>>(
+    new Set(),
   );
-  const [soundPreviewState, setSoundPreviewState] = useState<{
-    event: ThemeSoundEventId;
-    paused: boolean;
-  } | null>(null);
+  const [isCheckingSounds, setIsCheckingSounds] = useState(false);
+  const queryClient = useQueryClient();
   const [themeGroupId, setThemeGroupId] = useState('');
-  const soundPreviewAudioRef = useRef<HTMLAudioElement | null>(null);
-  const soundPreviewObjectUrlRef = useRef<string | null>(null);
-  const stopSoundPreview = useCallback(() => {
-    const a = soundPreviewAudioRef.current;
-
-    if (a) {
-      a.pause();
-      a.src = '';
-    }
-    if (soundPreviewObjectUrlRef.current) {
-      URL.revokeObjectURL(soundPreviewObjectUrlRef.current);
-      soundPreviewObjectUrlRef.current = null;
-    }
-    soundPreviewAudioRef.current = null;
-    setSoundPreviewState(null);
-  }, []);
-
   const { mutateAsync: createTheme, isPending: isCreating } =
     useCreateThemeMutation();
   // Themes save to the account (the strip says why it's off).
@@ -352,19 +325,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       setDouzePointsAnimationMode(specifics.douzePointsAnimationMode);
       setDouzeOptions(specifics.douzeOptions ?? null);
       setVoteIntroLook(specifics.voteIntroLook);
-      // Base-theme defaults reset both font slots (custom picks are re-applied
-      // by the init effect when editing an existing theme).
-      const alias = normalizeFontAlias(specifics.fontAlias);
-
-      setUiFont(builtinSelection(alias));
-      setUiFallbackAlias(alias);
-      if (specifics.scoreboardFontAlias) {
-        setScoreboardMode('custom');
-        setScoreboardFont(builtinSelection(specifics.scoreboardFontAlias));
-      } else {
-        setScoreboardMode('same');
-        setScoreboardFont(builtinSelection(alias));
-      }
     },
     [],
   );
@@ -376,10 +336,13 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
 
   const handleBaseThemeYearChange = useCallback(
     (year: string) => {
+      const specifics = resolveThemeSpecificsForBaseThemeYear(year);
+
       setBaseThemeYear(year);
-      applyThemeSpecificsFormState(resolveThemeSpecificsForBaseThemeYear(year));
+      applyThemeSpecificsFormState(specifics);
+      changeBaseFonts(specifics);
     },
-    [applyThemeSpecificsFormState],
+    [applyThemeSpecificsFormState, changeBaseFonts],
   );
 
   // Initialize form with theme to edit
@@ -414,55 +377,13 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       setOverrides(initialTheme.overrides || {});
       setUploadedFile(null);
       applyThemeSpecificsFormState(resolvedInitialThemeSpecifics);
-      // Custom fonts ride on the theme as snapshots; only trust one that
-      // matches the id the theme references (a deleted font degrades to the alias).
-      const uiSnapshot =
-        initialTheme.fontId &&
-        initialTheme.customFonts?.ui?._id === initialTheme.fontId
-          ? initialTheme.customFonts.ui
-          : undefined;
-
-      if (uiSnapshot) setUiFont(customSelection(uiSnapshot));
-      const scoreboardSnapshot =
-        initialTheme.scoreboardFontId &&
-        initialTheme.customFonts?.scoreboard?._id ===
-          initialTheme.scoreboardFontId
-          ? initialTheme.customFonts.scoreboard
-          : undefined;
-
-      if (scoreboardSnapshot) {
-        setScoreboardMode('custom');
-        setScoreboardFont(customSelection(scoreboardSnapshot));
-      }
-      setSoundUrls(() => {
-        const next = emptySoundUrlState();
-
-        if (initialTheme.themeSounds) {
-          for (const e of THEME_SOUND_EVENTS) {
-            const u = initialTheme.themeSounds?.[e]?.url;
-
-            if (u) next[e] = u;
-          }
-        }
-
-        return next;
-      });
-      setSoundFiles(emptySoundFileState());
-      setSoundDelaySecText(() => {
-        const next = emptySoundDelaySecTextState();
-
-        if (initialTheme.themeSounds) {
-          for (const e of THEME_SOUND_EVENTS) {
-            const d = initialTheme.themeSounds?.[e]?.delayMs;
-
-            if (typeof d === 'number' && Number.isFinite(d) && d > 0) {
-              next[e] = soundDelayMsToSecondsInputValue(d);
-            }
-          }
-        }
-
-        return next;
-      });
+      openFonts(
+        initialTheme.baseThemeYear,
+        initialTheme,
+        resolvedInitialThemeSpecifics,
+      );
+      setSoundSlots(slotsFromTheme(initialTheme.themeSounds));
+      setRemovedSoundUrls(new Set());
     } else {
       setName('');
       setDescription('');
@@ -482,9 +403,9 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       applyThemeSpecificsFormState(
         resolveThemeSpecificsForBaseThemeYear(themeYear),
       );
-      setSoundUrls(emptySoundUrlState());
-      setSoundFiles(emptySoundFileState());
-      setSoundDelaySecText(emptySoundDelaySecTextState());
+      openFonts(themeYear);
+      setSoundSlots({});
+      setRemovedSoundUrls(new Set());
       setThemeGroupId('');
     }
   }, [
@@ -494,26 +415,14 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     themeYear,
     themeHue,
     applyThemeSpecificsFormState,
+    openFonts,
   ]);
 
   // Live preview effect
   useEffect(() => {
     if (!isOpen) return;
 
-    const previewThemeSounds: Partial<
-      Record<ThemeSoundEventId, { url: string; delayMs?: number }>
-    > = {};
-
-    for (const e of THEME_SOUND_EVENTS) {
-      const u = soundUrls[e].trim();
-
-      if (u) {
-        const d = soundDelaySecondsInputToMs(soundDelaySecText[e]);
-
-        previewThemeSounds[e] = d > 0 ? { url: u, delayMs: d } : { url: u };
-      }
-    }
-
+    const previewThemeSounds = themeSoundsOfSlots(soundSlots);
     const previewTheme: CustomTheme = {
       _id: 'preview',
       name: 'Preview',
@@ -542,23 +451,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         Object.keys(previewThemeSounds).length > 0
           ? previewThemeSounds
           : undefined,
-      fontAlias: uiFont.kind === 'builtin' ? uiFont.alias : uiFallbackAlias,
-      fontId: uiFont.kind === 'custom' ? uiFont.font._id : undefined,
-      scoreboardFontAlias:
-        scoreboardMode === 'custom' && scoreboardFont.kind === 'builtin'
-          ? scoreboardFont.alias
-          : undefined,
-      scoreboardFontId:
-        scoreboardMode === 'custom' && scoreboardFont.kind === 'custom'
-          ? scoreboardFont.font._id
-          : undefined,
-      customFonts: {
-        ui: uiFont.kind === 'custom' ? uiFont.font : undefined,
-        scoreboard:
-          scoreboardMode === 'custom' && scoreboardFont.kind === 'custom'
-            ? scoreboardFont.font
-            : undefined,
-      },
+      ...fontFields,
     };
 
     applyCustomTheme(previewTheme, true);
@@ -578,132 +471,31 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     roundedCountryContainer,
     boardAnimationMode,
     douzePointsAnimationMode,
-    soundUrls,
-    soundDelaySecText,
+    soundSlots,
     isOpen,
-    uiFont,
-    uiFallbackAlias,
-    scoreboardMode,
-    scoreboardFont,
+    fontFields,
   ]);
 
-  // Stop preview when closing. Parent often unmounts us via `{open && <Modal />}` so `isOpen`
-  // may never transition to false in a render — rely on cleanup on unmount as well.
-  useEffect(() => {
-    if (!isOpen) {
-      stopSoundPreview();
+  /**
+   * Sounds picked from the library can have left it since the editor opened.
+   * True when some have: the Sound tab says which, and nothing is saved.
+   */
+  const hasRemovedSounds = async () => {
+    try {
+      const library = await refetchSoundLibrary(queryClient);
+      const gone = picksGoneFromLibrary(soundSlots, library);
+
+      if (gone.length === 0) return false;
+
+      setRemovedSoundUrls(new Set(gone.map((e) => soundSlots[e]!.url)));
+      changeTab('sound');
+      toast.error(t('soundLibrary.problems.removedSinceOpened'));
+
+      return true;
+    } catch {
+      // The library didn't answer: the save itself will tell.
+      return false;
     }
-
-    return () => {
-      stopSoundPreview();
-    };
-  }, [isOpen, stopSoundPreview]);
-
-  const handleSoundDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  const handleSoundRowDragEnter =
-    (event: ThemeSoundEventId) => (e: React.DragEvent) => {
-      handleSoundDrag(e);
-      if (e.dataTransfer?.types?.includes('Files')) {
-        setSoundDragOver(event);
-      }
-    };
-
-  const handleSoundRowDragLeave =
-    (event: ThemeSoundEventId) => (e: React.DragEvent) => {
-      handleSoundDrag(e);
-      const related = e.relatedTarget as Node | null;
-
-      if (!related || !e.currentTarget.contains(related)) {
-        setSoundDragOver((cur) => (cur === event ? null : cur));
-      }
-    };
-
-  const handleSoundRowDrop =
-    (event: ThemeSoundEventId) => (e: React.DragEvent) => {
-      handleSoundDrag(e);
-      setSoundDragOver(null);
-      const f = e.dataTransfer.files?.[0];
-
-      if (f) handleSoundFilePick(event, f);
-      e.dataTransfer.clearData();
-    };
-
-  const handleSoundFilePick = (event: ThemeSoundEventId, file: File | null) => {
-    if (!file) return;
-    if (file.size > SOUND_MAX_BYTES) {
-      toast.error(t('widgets.themes.soundFileTooLarge'));
-
-      return;
-    }
-    if (!SOUND_ACCEPT_MIMES.has(file.type)) {
-      toast.error(t('widgets.themes.invalidSoundFile'));
-
-      return;
-    }
-    if (soundPreviewState?.event === event) stopSoundPreview();
-    setSoundFiles((p) => ({ ...p, [event]: file }));
-    setSoundUrls((p) => ({ ...p, [event]: '' }));
-  };
-
-  const toggleSoundPreview = (event: ThemeSoundEventId) => {
-    const file = soundFiles[event];
-    const url = soundUrls[event].trim();
-
-    if (!file && !isValidHttpsSoundUrl(url)) return;
-
-    if (soundPreviewState?.event === event) {
-      if (soundPreviewAudioRef.current) {
-        const a = soundPreviewAudioRef.current;
-
-        if (!soundPreviewState.paused) {
-          a.pause();
-          setSoundPreviewState({ event, paused: true });
-
-          return;
-        }
-        void a
-          .play()
-          .then(() => setSoundPreviewState({ event, paused: false }))
-          .catch(() => {
-            toast.error(t('widgets.themes.previewSoundFailed'));
-            stopSoundPreview();
-          });
-
-        return;
-      }
-    }
-
-    stopSoundPreview();
-
-    let src: string;
-
-    if (file) {
-      const ou = URL.createObjectURL(file);
-
-      soundPreviewObjectUrlRef.current = ou;
-      src = ou;
-    } else {
-      src = url;
-    }
-
-    const audio = new Audio(src);
-
-    soundPreviewAudioRef.current = audio;
-    audio.addEventListener('ended', () => {
-      stopSoundPreview();
-    });
-    setSoundPreviewState({ event, paused: false });
-    void audio
-      .play()
-      .then(() => setSoundPreviewState({ event, paused: false }))
-      .catch(() => {
-        toast.error(t('widgets.themes.previewSoundFailed'));
-        stopSoundPreview();
-      });
   };
 
   const handleSave = async () => {
@@ -715,16 +507,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       );
 
       return;
-    }
-
-    for (const event of THEME_SOUND_EVENTS) {
-      const u = soundUrls[event].trim();
-
-      if (!soundFiles[event] && u && !u.startsWith('https://')) {
-        toast.error(t('widgets.themes.soundUrlHttpsOnly'));
-
-        return;
-      }
     }
 
     const portraitLinkProblem = portraitFile
@@ -755,20 +537,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       return;
     }
 
-    // Font fields as they will be saved (shared by the fingerprint and payload).
-    const payloadFontAlias =
-      uiFont.kind === 'builtin' ? uiFont.alias : uiFallbackAlias;
-    const payloadFontId =
-      uiFont.kind === 'custom' ? uiFont.font._id : undefined;
-    const payloadScoreboardFontAlias =
-      scoreboardMode === 'custom' && scoreboardFont.kind === 'builtin'
-        ? scoreboardFont.alias
-        : undefined;
-    const payloadScoreboardFontId =
-      scoreboardMode === 'custom' && scoreboardFont.kind === 'custom'
-        ? scoreboardFont.font._id
-        : undefined;
-
     // A "remix" is a brand-new theme created from someone else's theme.
     const isRemix =
       !!initialTheme &&
@@ -779,23 +547,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     // Block publishing a remix that wasn't actually changed — it just clutters
     // the public gallery with duplicates. Saving privately is still allowed.
     if (isRemix && isPublic) {
-      const formSounds: Record<string, { url: string; delayMs?: number }> = {};
-
-      for (const event of THEME_SOUND_EVENTS) {
-        if (soundFiles[event]) {
-          // A freshly picked file is always a change.
-          formSounds[event] = { url: '__file__' };
-          continue;
-        }
-        const u = soundUrls[event].trim();
-
-        if (u) {
-          const d = soundDelaySecondsInputToMs(soundDelaySecText[event]);
-
-          formSounds[event] = d > 0 ? { url: u, delayMs: d } : { url: u };
-        }
-      }
-
       const srcSpecifics = resolveThemeSpecificsForCustomTheme(initialTheme);
       const formFingerprint = themeContentFingerprint({
         baseThemeYear,
@@ -819,11 +570,12 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         douzePointsAnimationMode,
         douzeOptions: activeDouzeOptions,
         voteIntroLook,
-        themeSounds: formSounds,
-        fontAlias: payloadFontAlias,
-        fontId: payloadFontId,
-        scoreboardFontAlias: payloadScoreboardFontAlias,
-        scoreboardFontId: payloadScoreboardFontId,
+        // A freshly picked file is always a change.
+        themeSounds: themeSoundsOfSlots(soundSlots, '__file__'),
+        fontAlias: fontFields.fontAlias,
+        fontId: fontFields.fontId,
+        scoreboardFontAlias: fontFields.scoreboardFontAlias,
+        scoreboardFontId: fontFields.scoreboardFontId,
       });
       const sourceFingerprint = themeContentFingerprint({
         baseThemeYear: initialTheme.baseThemeYear,
@@ -872,7 +624,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         isPublic,
         backgroundImageUrl,
         overrides,
-        fontAlias: payloadFontAlias,
+        fontAlias: fontFields.fontAlias,
       };
 
       // Portrait image: like the video below, a picked file uploads after the
@@ -922,20 +674,20 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       // forked into this user's library server-side.
       if (isUpdate && initialTheme) {
         payload.fontId =
-          payloadFontId ?? (initialTheme.fontId ? null : undefined);
+          fontFields.fontId ?? (initialTheme.fontId ? null : undefined);
         payload.scoreboardFontAlias =
-          payloadScoreboardFontAlias ??
+          fontFields.scoreboardFontAlias ??
           (initialTheme.scoreboardFontAlias ? null : undefined);
         payload.scoreboardFontId =
-          payloadScoreboardFontId ??
+          fontFields.scoreboardFontId ??
           (initialTheme.scoreboardFontId ? null : undefined);
       } else {
-        if (payloadFontId) payload.fontId = payloadFontId;
-        if (payloadScoreboardFontAlias) {
-          payload.scoreboardFontAlias = payloadScoreboardFontAlias;
+        if (fontFields.fontId) payload.fontId = fontFields.fontId;
+        if (fontFields.scoreboardFontAlias) {
+          payload.scoreboardFontAlias = fontFields.scoreboardFontAlias;
         }
-        if (payloadScoreboardFontId) {
-          payload.scoreboardFontId = payloadScoreboardFontId;
+        if (fontFields.scoreboardFontId) {
+          payload.scoreboardFontId = fontFields.scoreboardFontId;
         }
       }
 
@@ -1185,33 +937,27 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         }
       }
 
-      const themeSoundsPatch: Record<
-        string,
-        { url: string; delayMs?: number } | null
-      > = {};
+      const soundsPatch = themeSoundsPatch(
+        soundSlots,
+        initialTheme?.themeSounds,
+        isUpdate,
+      );
 
-      for (const event of THEME_SOUND_EVENTS) {
-        if (soundFiles[event]) continue;
-        const trimmed = soundUrls[event].trim();
-        const hadInitial = !!initialTheme?.themeSounds?.[event]?.url;
-
-        if (!trimmed) {
-          if (isUpdate && initialTheme && hadInitial) {
-            themeSoundsPatch[event] = null;
-          }
-          continue;
-        }
-        const d = soundDelaySecondsInputToMs(soundDelaySecText[event]);
-
-        themeSoundsPatch[event] =
-          d > 0 ? { url: trimmed, delayMs: d } : { url: trimmed };
-      }
-      if (Object.keys(themeSoundsPatch).length > 0) {
-        payload.themeSounds = themeSoundsPatch;
+      if (Object.keys(soundsPatch).length > 0) {
+        payload.themeSounds = soundsPatch;
       }
 
       return payload;
     };
+
+    if (Object.values(soundSlots).some((slot) => slot.isPick)) {
+      setIsCheckingSounds(true);
+      try {
+        if (await hasRemovedSounds()) return;
+      } finally {
+        setIsCheckingSounds(false);
+      }
+    }
 
     try {
       if (isEditMode && initialTheme) {
@@ -1250,7 +996,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         }
 
         for (const event of THEME_SOUND_EVENTS) {
-          const f = soundFiles[event];
+          const f = soundSlots[event]?.file;
 
           if (f) {
             updated = await uploadThemeSound({
@@ -1261,20 +1007,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           }
         }
 
-        const uploadedSoundDelayPatch: Record<
-          string,
-          { url: string; delayMs?: number }
-        > = {};
+        const uploadedSoundDelayPatch = uploadedDelaysPatch(
+          soundSlots,
+          updated.themeSounds,
+        );
 
-        for (const event of THEME_SOUND_EVENTS) {
-          if (!soundFiles[event]) continue;
-          const u = updated.themeSounds?.[event]?.url?.trim();
-
-          if (!u) continue;
-          const d = soundDelaySecondsInputToMs(soundDelaySecText[event]);
-
-          if (d > 0) uploadedSoundDelayPatch[event] = { url: u, delayMs: d };
-        }
         if (Object.keys(uploadedSoundDelayPatch).length > 0) {
           updated = await updateTheme({
             id: updated._id,
@@ -1324,7 +1061,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         }
 
         for (const event of THEME_SOUND_EVENTS) {
-          const f = soundFiles[event];
+          const f = soundSlots[event]?.file;
 
           if (f) {
             created = await uploadThemeSound({
@@ -1335,20 +1072,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
           }
         }
 
-        const createdSoundDelayPatch: Record<
-          string,
-          { url: string; delayMs?: number }
-        > = {};
+        const createdSoundDelayPatch = uploadedDelaysPatch(
+          soundSlots,
+          created.themeSounds,
+        );
 
-        for (const event of THEME_SOUND_EVENTS) {
-          if (!soundFiles[event]) continue;
-          const u = created.themeSounds?.[event]?.url?.trim();
-
-          if (!u) continue;
-          const d = soundDelaySecondsInputToMs(soundDelaySecText[event]);
-
-          if (d > 0) createdSoundDelayPatch[event] = { url: u, delayMs: d };
-        }
         if (Object.keys(createdSoundDelayPatch).length > 0) {
           await updateTheme({
             id: created._id,
@@ -1369,9 +1097,27 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
         toast.success(t('widgets.themes.themeCreatedSuccessfully'));
       }
 
+      refreshFonts();
       onClose();
     } catch (error: any) {
-      toastAxiosError(error, 'Failed to save theme');
+      // The fonts are why: the line under their preview says what to do.
+      if (fonts.handleSaveError(error)) {
+        fontScreens.back();
+        changeTab('fonts');
+
+        return;
+      }
+
+      const soundErrorKey = SOUND_ERROR_KEYS.get(soundErrorCode(error));
+
+      if (!soundErrorKey) {
+        toastAxiosError(error, 'Failed to save theme');
+      } else {
+        changeTab('sound');
+        toast.error(
+          t(`soundLibrary.own.${soundErrorKey}`, { size: SOUND_MAX_MB }),
+        );
+      }
     }
   };
 
@@ -1464,6 +1210,7 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     isUpdating ||
     isUploadingBg ||
     isUploadingSounds ||
+    isCheckingSounds ||
     isUploadingVideo;
 
   const displayBg = uploadedFile ? imageUpload.base64 : backgroundImageUrl;
@@ -1474,10 +1221,16 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     : null;
 
   const [activeTab, setActiveTab] = useState<ThemeTab>('identity');
-  // The Colors tab's open group: on Leader or Voting country, the preview
-  // shows that row.
-  const [colorCategory, setColorCategory] = useState('jury');
-  const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(true);
+  // The Colors tab's open group: the preview shows the view that has it.
+  const [colorCategory, setColorCategory] = useState<ColorGroupId>('jury');
+  // The Fonts tab stays once visited: its list keeps its place and scroll.
+  const [wasOnFonts, setWasOnFonts] = useState(false);
+  const isWide = useMediaQuery('(min-width: 640px)');
+  const isFontScreenOpen =
+    activeTab === 'fonts' && fontScreens.screen.name !== 'list';
+
+  if (activeTab === 'fonts' && !wasOnFonts) setWasOnFonts(true);
+
   const activeTabIndex = TAB_ORDER.indexOf(activeTab);
 
   // Reset the tab to the start whenever the modal (re)opens.
@@ -1487,9 +1240,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
 
   const changeTab = (value: ThemeTab) => {
     if (value === activeTab) return;
-    // Stop any in-flight sound preview when leaving the Sound tab (its controls
-    // unmount, so the audio would otherwise keep playing with no way to pause).
-    if (activeTab === 'sound') stopSoundPreview();
     setActiveTab(value);
   };
 
@@ -1511,43 +1261,74 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
     [activeTabIndex, t],
   );
 
-  const previewItem = (
-    <ThemePreviewCountryItem
-      backgroundImage={displayBg}
-      backgroundVideo={videoPreviewSrc}
-      onBackgroundVideoError={() => {
-        if (!videoFile) setVideoLinkFailed(true);
-      }}
-      // Debounced like the injected preview vars so the preview subtree (with
-      // its countup/gsap children) re-renders ~25x/s while dragging a swatch,
-      // not on every pointer-move. The swatch grid still uses live `overrides`.
-      overrides={debouncedOverrides}
-      baseThemeYear={baseThemeYear}
-      uppercaseEntryName={uppercaseEntryName}
-      juryActivePointsUnderline={juryActivePointsUnderline}
-      pointsContainerShape={pointsContainerShape}
-      lastPointsPosition={lastPointsPosition}
-      flagShape={flagShape}
-      isJuryPointsPanelRounded={isJuryPointsPanelRounded}
-      usePointsCountUpAnimation={usePointsCountUpAnimation}
-      roundedCountryContainer={roundedCountryContainer}
-      douzePointsAnimationMode={douzePointsAnimationMode}
-      douzeOptions={activeDouzeOptions}
-      replayDouzeKey={douzeReplay}
-      previewRow={
-        activeTab === 'colors' &&
-        (colorCategory === 'leader' || colorCategory === 'votingCountry')
-          ? colorCategory
-          : null
-      }
-    />
+  const previewLook = useMemo<ThemePreviewLook>(
+    () => ({
+      baseThemeYear,
+      // Throttled like the injected preview vars, so the preview's rows
+      // re-render ~10x/s while a swatch is dragged, not on every move.
+      overrides: debouncedOverrides,
+      fonts: fonts.fonts,
+      backgroundImage: displayBg,
+      backgroundVideo: videoPreviewSrc,
+      onBackgroundVideoError: () => setVideoLinkFailed(true),
+      uppercaseEntryName,
+      juryActivePointsUnderline,
+      pointsContainerShape,
+      lastPointsPosition,
+      flagShape,
+      isJuryPointsPanelRounded,
+      usePointsCountUpAnimation,
+      roundedCountryContainer,
+      douzePointsAnimationMode,
+      douzeOptions: activeDouzeOptions,
+    }),
+    [
+      baseThemeYear,
+      debouncedOverrides,
+      fonts.fonts,
+      displayBg,
+      videoPreviewSrc,
+      uppercaseEntryName,
+      juryActivePointsUnderline,
+      pointsContainerShape,
+      lastPointsPosition,
+      flagShape,
+      isJuryPointsPanelRounded,
+      usePointsCountUpAnimation,
+      roundedCountryContainer,
+      douzePointsAnimationMode,
+      activeDouzeOptions,
+    ],
   );
+
+  const preview =
+    activeTab === 'fonts' ? (
+      <FontPreview
+        look={previewLook}
+        slot={fonts.slot}
+        facts={fonts.facts}
+        compact={!isWide}
+      />
+    ) : (
+      <ThemeEditorPreview
+        look={previewLook}
+        compact={!isWide}
+        colorGroup={activeTab === 'colors' ? colorCategory : null}
+        showPointsOnPhone={
+          activeTab === 'visuals' ||
+          (activeTab === 'colors' && colorCategory === 'jurypanel')
+        }
+        isFoldedAtFirst={activeTab === 'sound'}
+        replayDouzeKey={douzeReplay}
+      />
+    );
 
   return (
     <FramedModal
       dataTheme="custom-preview"
       isOpen={isOpen}
-      onClose={onClickOutside}
+      // Edit font and Upload font close first.
+      onClose={isFontScreenOpen ? fontScreens.back : onClickOutside}
       title={
         isEditMode
           ? t('widgets.themes.editTheme')
@@ -1561,13 +1342,17 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       }}
       bodyScrolls={false}
       footer={
-        <ModalBottomContent
-          className="dp-frame-foot"
-          onClose={onClose}
-          onSave={handleSave}
-          isSaving={isSaving}
-          saveButtonDisabled={offline}
-        />
+        isFontScreenOpen ? (
+          <FontScreenFooter screens={fontScreens} />
+        ) : (
+          <ModalBottomContent
+            className="dp-frame-foot"
+            onClose={onClose}
+            onSave={handleSave}
+            isSaving={isSaving}
+            saveButtonDisabled={offline}
+          />
+        )
       }
       overlayClassName="!z-[1002]"
       widthClassName="2cols:!w-[min(100%,1000px)] 2cols:!max-w-[1000px]"
@@ -1576,41 +1361,37 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
       <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 2cols:px-[22px] 2cols:pt-4">
         {/* Body */}
         <div className="flex flex-col sm:flex-row sm:gap-6 gap-2 flex-1 min-h-0">
-          {/* Mobile preview strip (collapsible) */}
-          <div className="sm:hidden flex-shrink-0">
-            <div className="bg-primary-800/80 border border-white/10 rounded-xl overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setIsMobilePreviewOpen((o) => !o)}
-                className="w-full px-3 py-2 flex items-center justify-between"
-              >
-                <span className="text-xs font-bold text-white/70 uppercase tracking-wider">
-                  {t('common.preview')}
-                </span>
-                <span
-                  className={`text-white/70 transition-transform duration-[400ms] text-xs ${
-                    isMobilePreviewOpen ? 'rotate-90' : ''
-                  }`}
-                >
-                  <ArrowIcon className="w-5 h-5" />
-                </span>
-              </button>
-              <div
-                className={`grid transition-all duration-[400ms] ${
-                  isMobilePreviewOpen
-                    ? 'grid-rows-[1fr] opacity-100'
-                    : 'grid-rows-[0fr] opacity-0'
-                }`}
-              >
-                <div className="overflow-hidden">
-                  <div className="px-3 pb-3">{previewItem}</div>
-                </div>
-              </div>
+          {/* Phones: the preview stays over the scrolling column. */}
+          {!isWide && !isFontScreenOpen && (
+            <div className="flex-none">{preview}</div>
+          )}
+
+          {wasOnFonts && (
+            <div
+              hidden={activeTab !== 'fonts'}
+              className={
+                activeTab === 'fonts'
+                  ? 'flex min-h-0 min-w-0 flex-1 flex-col'
+                  : 'hidden'
+              }
+            >
+              <FontsTab
+                fonts={fonts}
+                screens={fontScreens}
+                isShown={activeTab === 'fonts'}
+              />
             </div>
-          </div>
+          )}
 
           {/* Left Column - active tab content */}
-          <div className="space-y-2.5 overflow-y-auto narrow-scrollbar md:pr-2 sm:pb-4 flex-1 min-w-0 min-h-0">
+          <div
+            hidden={activeTab === 'fonts'}
+            className={
+              activeTab === 'fonts'
+                ? 'hidden'
+                : 'space-y-2.5 overflow-y-auto narrow-scrollbar md:pr-2 sm:pb-4 flex-1 min-w-0 min-h-0'
+            }
+          >
             {activeTab === 'identity' && (
               <div className="space-y-3">
                 <InputField
@@ -1642,7 +1423,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                       withIndicator={false}
                       selectClassName="!shadow-none"
                       labelClassName="!text-base mb-1"
-                      dataTheme="custom-preview"
                     />
                   </div>
                 )}
@@ -1682,47 +1462,11 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     id="baseTheme-select-box"
                     label={t('widgets.themes.baseTheme')}
                     className="sm:w-[130px] w-[110px]"
-                    dataTheme="custom-preview"
                   />
 
-                  <FontPickerField
-                    id="interface-font-select"
-                    label={t('widgets.themes.interfaceFont')}
-                    slot="ui"
-                    value={uiFont}
-                    onChange={handleUiFontChange}
-                    className="sm:w-[260px] w-full"
-                  />
                   <p className="text-white/50 text-xs basis-full mt-0.5">
                     {t('widgets.themes.baseThemeCascadeHint')}
                   </p>
-                </div>
-
-                <div className="space-y-2">
-                  <Checkbox
-                    id="scoreboard-font-same"
-                    label={t('widgets.themes.fonts.sameAsInterface')}
-                    labelClassName="w-full !px-0 !pt-1 !items-start"
-                    checked={scoreboardMode === 'same'}
-                    onChange={(e) =>
-                      handleScoreboardModeChange(e.target.checked)
-                    }
-                  />
-                  {scoreboardMode === 'custom' && (
-                    <div className="flex gap-3 items-end flex-wrap">
-                      <FontPickerField
-                        id="scoreboard-font-select"
-                        label={t('widgets.themes.fonts.scoreboardFont')}
-                        slot="scoreboard"
-                        value={scoreboardFont}
-                        onChange={setScoreboardFont}
-                        className="sm:w-[260px] w-full"
-                      />
-                      <p className="text-white/50 text-xs basis-full mt-0.5">
-                        {t('widgets.themes.fonts.scoreboardHint')}
-                      </p>
-                    </div>
-                  )}
                 </div>
 
                 <div>
@@ -1896,7 +1640,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     }
                     id="board-animation-mode-select"
                     label={t('widgets.themes.visualDetails.boardAnimation')}
-                    dataTheme="custom-preview"
                     withIndicator={false}
                   />
                   <CustomSelect
@@ -1917,7 +1660,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     label={t(
                       'widgets.themes.visualDetails.douzePointsAnimation',
                     )}
-                    dataTheme="custom-preview"
                     withIndicator={false}
                   />
                   <CustomSelect
@@ -1952,7 +1694,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     label={t(
                       'widgets.themes.visualDetails.pointsContainerShapes.title',
                     )}
-                    dataTheme="custom-preview"
                     withIndicator={false}
                   />
                   <CustomSelect
@@ -1999,7 +1740,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     onChange={(value) => setFlagShape(value as FlagShape)}
                     id="flag-shape-select"
                     label={t('widgets.themes.visualDetails.flagShapes.title')}
-                    dataTheme="custom-preview"
                     withIndicator={false}
                   />
                   {/* Over the flag needs a flag and square rows. */}
@@ -2023,7 +1763,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                       label={t(
                         'widgets.themes.visualDetails.lastPointsPositions.title',
                       )}
-                      dataTheme="custom-preview"
                       withIndicator={false}
                     />
                   )}
@@ -2043,7 +1782,6 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
                     id="vote-intro-look-select"
                     label={t('simulation.voteIntro.title')}
                     className="min-w-0 flex-1"
-                    dataTheme="custom-preview"
                     withIndicator={false}
                   />
                   <PreviewButton
@@ -2086,52 +1824,20 @@ const CustomizeThemeModal: React.FC<CustomizeThemeModalProps> = ({
               />
             )}
             {activeTab === 'sound' && (
-              <CustomizeThemeSoundEffectsSection
-                soundUrls={soundUrls}
-                setSoundUrls={setSoundUrls}
-                soundFiles={soundFiles}
-                setSoundFiles={setSoundFiles}
-                soundDelaySecText={soundDelaySecText}
-                setSoundDelaySecText={setSoundDelaySecText}
-                soundDragOver={soundDragOver}
-                handleSoundDrag={handleSoundDrag}
-                handleSoundRowDragEnter={handleSoundRowDragEnter}
-                handleSoundRowDragLeave={handleSoundRowDragLeave}
-                handleSoundRowDrop={handleSoundRowDrop}
-                soundPreviewState={soundPreviewState}
-                stopSoundPreview={stopSoundPreview}
-                toggleSoundPreview={toggleSoundPreview}
-                handleSoundFilePick={handleSoundFilePick}
+              <SoundTab
+                slots={soundSlots}
+                onChange={setSoundSlots}
+                baseThemeYear={baseThemeYear}
+                removedUrls={removedSoundUrls}
               />
             )}
           </div>
 
-          {/* Right Column - Preview (desktop only) */}
-          <div className="hidden sm:flex sm:space-y-4 space-y-2 sm:h-full flex-col lg:basis-[38%] md:basis-[45%] sm:basis-[46%] sm:shrink-0 sm:grow-0 min-w-0">
-            <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold text-white">
-                {t('common.preview')}
-              </h3>
-
-              <Tooltip
-                dataTheme="custom-preview"
-                content={
-                  <div className="font-medium">
-                    <p>{t('widgets.themes.previewStatesTooltipIntro')}</p>
-                    {t.rich('widgets.themes.previewStatesTooltipStates', {
-                      list: (chunks) => (
-                        <ul className="list-disc list-inside">{chunks}</ul>
-                      ),
-                      item: (chunks) => <li>{chunks}</li>,
-                      strong: (chunks) => <strong>{chunks}</strong>,
-                    })}
-                  </div>
-                }
-                position="right"
-              />
+          {isWide && (
+            <div className="narrow-scrollbar min-h-0 min-w-0 flex-none basis-[46%] overflow-y-auto pb-4 md:basis-[42%] lg:basis-[38%]">
+              {preview}
             </div>
-            <div className="flex-1 sm:min-h-[400px]">{previewItem}</div>
-          </div>
+          )}
         </div>
       </div>
     </FramedModal>

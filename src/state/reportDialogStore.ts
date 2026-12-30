@@ -9,6 +9,8 @@ export interface ReportTarget {
   name: string;
   /** The item's creator, offered as "Also block" (not for profile reports). */
   creator?: { _id: string; username?: string; name?: string };
+  /** The theme to draw in, when asked from a modal with its own. */
+  dataTheme?: string;
 }
 
 interface ReportDialogState {

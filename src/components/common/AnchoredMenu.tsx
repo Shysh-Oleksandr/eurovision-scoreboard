@@ -10,6 +10,7 @@ import React, {
 import { createPortal } from 'react-dom';
 
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { useSurfaceTheme } from '@/theme/surfaceTheme';
 
 export interface AnchoredMenuItem {
   label: string;
@@ -94,6 +95,7 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
   plainHeaders = false,
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
+  const dataTheme = useSurfaceTheme();
 
   useBackHandler(open, onClose);
 
@@ -171,6 +173,10 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
   // Focus the first enabled item once the menu is visible.
   useEffect(() => {
     if (!open) return;
+
+    // After a click this runs before the measured style is committed, and a
+    // hidden element can't take focus.
+    if (menuRef.current) menuRef.current.style.visibility = 'visible';
 
     const [first] = getEnabledItems(menuRef.current);
 
@@ -292,6 +298,7 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
   return createPortal(
     <div
       ref={menuRef}
+      data-theme={dataTheme}
       role="menu"
       aria-label={ariaLabel}
       tabIndex={-1}

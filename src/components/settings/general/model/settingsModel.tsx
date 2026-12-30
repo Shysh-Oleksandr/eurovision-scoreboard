@@ -111,6 +111,13 @@ export const CATEGORIES: Category[] = [
         ],
       },
       {
+        kind: 'switch',
+        id: 'showEditionLogos',
+        settingKey: 'showEditionLogos',
+        labelKey: 'settings.contest.showEditionLogos',
+        descKey: 'settings.contest.showEditionLogosDesc',
+      },
+      {
         kind: 'subhead',
         id: 'sh-countryNames',
         labelKey: 'settings.general2.subhead.countryNames',
@@ -320,6 +327,13 @@ export const CATEGORIES: Category[] = [
       },
       {
         kind: 'switch',
+        id: 'showStageSetup',
+        settingKey: 'showStageSetup',
+        labelKey: 'settings.voting.showStageSetup',
+        tipKey: 'settings.voting.showStageSetupTooltip',
+      },
+      {
+        kind: 'switch',
         id: 'enablePredefinedVotes',
         settingKey: 'enablePredefinedVotes',
         labelKey: 'settings.voting.enablePredefinedVoting',
@@ -477,6 +491,12 @@ export const CATEGORIES: Category[] = [
             render: () => <WinnerPopupPreviewItem />,
           },
         ],
+      },
+      {
+        kind: 'switch',
+        id: 'showBrandMark',
+        settingKey: 'showBrandMark',
+        labelKey: 'settings.ui.showBrandMark',
       },
       {
         kind: 'switch',
@@ -666,6 +686,13 @@ export const CATEGORIES: Category[] = [
       },
       {
         kind: 'switch',
+        id: 'showContenders',
+        settingKey: 'showContenders',
+        labelKey: 'settings.ui.showContenders',
+        tipKey: 'settings.general2.tip.contenders',
+      },
+      {
+        kind: 'switch',
         id: 'enableFinalReveal',
         settingKey: 'enableFinalReveal',
         labelKey: 'settings.ui.enableFinalReveal',
@@ -741,24 +768,21 @@ export const CATEGORIES: Category[] = [
     blurbKey: 'settings.general2.blurb.audio',
     icon: Volume2,
     items: [
-      {
-        kind: 'note',
-        id: 'audio-note',
-        labelKey: 'settings.ui.audioPreferencesHint',
-      },
+      // An older key: sound in custom themes is "not disabled".
       {
         kind: 'switch',
         id: 'disableAllThemeAudio',
         settingKey: 'disableAllThemeAudio',
-        labelKey: 'settings.ui.disableAllThemeAudio',
-        tipKey: 'settings.ui.disableAllThemeAudioHint',
+        values: { on: false, off: true },
+        labelKey: 'settings.ui.soundInCustomThemes',
       },
       {
         kind: 'switch',
-        id: 'hideThemeSoundVolumeHud',
-        settingKey: 'hideThemeSoundVolumeHud',
-        labelKey: 'settings.ui.hideThemeSoundVolumeHud',
-        tipKey: 'settings.ui.hideThemeSoundVolumeHudHint',
+        id: 'officialThemeSound',
+        settingKey: 'officialThemeSound',
+        values: { on: 'on', off: 'off' },
+        labelKey: 'settings.ui.soundInOfficialThemes',
+        tipKey: 'settings.ui.soundInOfficialThemesHint',
       },
       {
         kind: 'slider',
@@ -783,7 +807,7 @@ export const CATEGORIES: Category[] = [
         labelKey: 'settings.ui.themeAmbienceVolume',
         minLabel: '0%',
         maxLabel: '100%',
-        when: (env) => env.hasSimBg,
+        when: (env) => env.hasThemeMusic,
       },
     ],
   },

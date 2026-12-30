@@ -19,10 +19,7 @@ import React, { useEffect, useState } from 'react';
 
 import { noDrag } from '../noDrag';
 
-import {
-  orderByRealRunningOrder,
-  useRealRunningOrder,
-} from './realRunningOrder';
+import { useRealRunningOrder } from './realRunningOrder';
 import { useRunningOrder } from './useRunningOrder';
 
 import AnchoredMenu, {
@@ -36,8 +33,10 @@ import {
 } from '@/components/common/sort/SortableList';
 import { BoardCap, BoardFlag } from '@/components/setup/hub/lineup/CountryTile';
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
+import { arrivalsBefore } from '@/components/setup/utils/readyStage';
 import { useEntrySongs } from '@/hooks/useEntrySongs';
 import { playHaptic } from '@/native/haptics';
+import { placeInRealOrder } from '@/realSetup/order';
 
 type RunningOrder = ReturnType<typeof useRunningOrder>;
 
@@ -197,13 +196,18 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
       : null;
   const setRealOrder = () => {
     if (!realCodes) return;
-    const { notInShow } = orderByRealRunningOrder(orderedCodes, realCodes);
+    const notInShow = orderedCodes.filter(
+      (code) => !realCodes.includes(code),
+    ).length;
 
     run(
       notInShow > 0
         ? t('roDoneRealExtra', { year: real.year, count: notInShow })
         : t('roDoneReal', { year: real.year }),
-      () => handleRealOrder(realCodes),
+      () =>
+        handleRealOrder(
+          placeInRealOrder(realCodes, orderedCodes, arrivalsBefore(stageId)),
+        ),
     );
   };
 

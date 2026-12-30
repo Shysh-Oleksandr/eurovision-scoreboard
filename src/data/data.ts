@@ -14,12 +14,13 @@ import {
   JUNIOR_YEARS_WITH_THEME,
 } from '@/theme/themes';
 
-export const SUPPORTED_YEARS = Array.from({ length: 24 }, (_, i) => 2004 + i);
+// Eurovision years supported in the app
+export const SUPPORTED_YEARS = Array.from({ length: 72 }, (_, i) => 1956 + i);
 
 // Junior Eurovision years supported in the app
 export const JUNIOR_SUPPORTED_YEARS = Array.from(
-  { length: 11 },
-  (_, i) => 2016 + i,
+  { length: 24 },
+  (_, i) => 2003 + i,
 );
 
 // Eurovision Song Contest Asia years supported in the app

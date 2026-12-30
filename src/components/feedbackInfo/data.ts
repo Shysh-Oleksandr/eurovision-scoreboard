@@ -414,6 +414,71 @@ const OLD_WHATS_NEW = [
 
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
+    date: '2026-12-30',
+    features: [
+      {
+        title: 'Every Eurovision since 1956',
+        text: 'Start any of them, or any Junior Eurovision since 2003, with the real songs, running order and voters. The points are as they were too, like the ten single points of 1957.',
+      },
+      {
+        title: 'Straight to the show',
+        text: 'Start and Continue now open the scoreboard right away. A year you haven’t changed runs like the real show. To set up a stage first, press the arrow on the button.',
+        setting: { category: 'voting', id: 'showStageSetup' },
+      },
+      {
+        title: 'Your contests in History',
+        text: 'Every contest you finish and save gets its own page, and so do your countries and records. Open History, then Yours. It replaces "My entry leaderboard".',
+      },
+      {
+        title: 'A sound library for your themes',
+        text: 'In the theme editor’s Sound tab, take a ready set for the whole show or choose a sound for each moment. The flag parade and the vote intro can have one too.',
+      },
+      {
+        title: 'Sound in official themes',
+        text: 'Most of them now have sounds, taken from fans’ themes. They start silent: turn them on with the sound button next to Setup. You can suggest better ones there.',
+        setting: { category: 'audio', id: 'officialThemeSound' },
+      },
+      {
+        title: 'Each edition’s own logo',
+        text: 'Eurovision and Junior contests now show their year’s logo in place of the host’s heart, on the scoreboard and when you pick a year.',
+        setting: { category: 'contest', id: 'showEditionLogos' },
+      },
+    ],
+    also: [
+      {
+        text: 'Near the end of a final’s televote, see who can still win and how many points each one needs',
+        setting: { category: 'effects', id: 'showContenders' },
+      },
+      {
+        text: 'The theme editor’s new Fonts tab shows each font on the scoreboard as you tap it, and searches all fonts at once',
+      },
+      {
+        text: 'The theme editor tells you which letters a font lacks, like Š or the Ukrainian ones',
+      },
+      {
+        text: 'A small DouzePoints logo in the scoreboard’s corner, for streams and shared screens',
+        setting: { category: 'look', id: 'showBrandMark' },
+      },
+      {
+        text: 'Show the results so far at any time in the jury vote, from the ⋯ menu or with the L key',
+        setting: { category: 'voting', id: 'resultsSoFar' },
+      },
+      {
+        text: 'Turn the sound on or off with the A key',
+      },
+      {
+        text: 'A contest can have a banner on its card again, besides its logo',
+      },
+      {
+        text: 'The allocation draw has a new look',
+      },
+      {
+        text: 'New songs in "Next year" follow each country’s form around that year',
+      },
+      { text: 'Bug fixes & small improvements' },
+    ],
+  },
+  {
     date: '2026-12-28',
     features: [
       {

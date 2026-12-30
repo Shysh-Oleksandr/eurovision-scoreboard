@@ -8,35 +8,56 @@
  */
 
 /**
- * Passes allowed per frame. A normal fit takes at most two per step, three
- * steps, so this only stops a loop, well before React's 50.
+ * Passes allowed per frame for one line-up. A normal fit takes at most two
+ * per step, three steps, so this only stops a loop, well before React's 50.
  */
 export const MAX_FIT_PASSES_PER_FRAME = 16;
+/**
+ * And for all line-ups together. A Quick result in Pick qualifiers mode runs
+ * every stage left on the board within a frame, each with a fit of its own:
+ * not a loop, but React counts those passes too.
+ */
+export const MAX_FRAME_PASSES = 40;
 
 /**
- * Counts passes in the current frame. `spend()` answers whether one more may
- * run; the count starts over at the next animation frame.
+ * `run`: go ahead. `loop`: this line-up used up its passes. `busy`: many
+ * line-ups did together, so none of them loops.
+ */
+export type PassVerdict = 'run' | 'loop' | 'busy';
+
+/**
+ * Counts passes in the current frame, per line-up. `spend()` answers whether
+ * one more may run; the counts start over at the next animation frame.
  */
 export function createFramePassBudget(
   limit = MAX_FIT_PASSES_PER_FRAME,
+  frameLimit = MAX_FRAME_PASSES,
   nextFrame: (callback: () => void) => void = (callback) =>
     window.requestAnimationFrame(callback),
 ) {
-  let used = 0;
+  const used = new Map<string, number>();
+  let total = 0;
   let resetScheduled = false;
 
   return {
-    spend(): boolean {
+    spend(lineupKey: string): PassVerdict {
       if (!resetScheduled) {
         resetScheduled = true;
         nextFrame(() => {
-          used = 0;
+          used.clear();
+          total = 0;
           resetScheduled = false;
         });
       }
-      used += 1;
 
-      return used <= limit;
+      const passes = (used.get(lineupKey) ?? 0) + 1;
+
+      used.set(lineupKey, passes);
+      total += 1;
+
+      if (passes > limit) return 'loop';
+
+      return total > frameLimit ? 'busy' : 'run';
     },
   };
 }
@@ -75,9 +96,20 @@ export function settleAfterStop(
   return { key, step: fit.step, phase: 'done' };
 }
 
-/** Labels for the passes before a stop (newest last), so a report shows the cycle. */
+/** A fit pass, for the report: when (ms, `performance.now()`) and what. */
+export type FitPass = { at: number; label: string };
+
 export function passLabel(fit: StoppedFit, key: string): string {
   return `${fit.phase[0]}${fit.step} ${key}`.slice(0, 60);
+}
+
+/**
+ * The passes before a stop (newest last) with how long before it each ran,
+ * so a report shows the cycle and whether it all happened in one frame:
+ * `-12ms r0 SF1|18|…`.
+ */
+export function describePasses(passes: FitPass[], now: number): string[] {
+  return passes.map(({ at, label }) => `${Math.round(at - now)}ms ${label}`);
 }
 
 let reported = false;
@@ -103,6 +135,8 @@ export function reportFitLoop(details: Record<string, unknown>): void {
         },
         generalInfo: {
           ...details,
+          // A hidden page gets no frames, so the counts never start over.
+          visibility: document.visibilityState,
           visualViewport: window.visualViewport && {
             width: Math.round(window.visualViewport.width),
             height: Math.round(window.visualViewport.height),

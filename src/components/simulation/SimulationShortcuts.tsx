@@ -25,6 +25,7 @@ import {
   skipQualifiersScreen,
   useQualifiersScreenStore,
 } from '@/qualifiersScreen/store';
+import { toggleResultsByHand, useAskableResults } from '@/resultsSoFar/byHand';
 import { endResults, skipResults, useResultsStore } from '@/resultsSoFar/store';
 import { useShortcut, useShortcutScope } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
@@ -32,6 +33,7 @@ import { isJuryTogether } from '@/state/scoreboard/juryAnnouncement';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { useSettingsModalStore } from '@/state/settingsModalStore';
+import { setSoundOn, useThemeSoundState } from '@/theme/sound/source';
 import { skipVoteIntro, useVoteIntroStore } from '@/voteIntro/store';
 
 interface SimulationShortcutsProps {
@@ -177,6 +179,13 @@ const SimulationShortcuts = ({
 
   useShortcut('randomAll', finishAll, canVote);
 
+  // Up they close on it. In a presentation too, which waits for them.
+  useShortcut(
+    'resultsSoFar',
+    toggleResultsByHand,
+    useAskableResults() !== null,
+  );
+
   // ── Presentation and view ────────────────────────────────────────────────
   useShortcut(
     'present',
@@ -195,6 +204,11 @@ const SimulationShortcuts = ({
   }, []);
 
   useShortcut('minimalView', toggleMinimalView, isColumnLayout);
+
+  // The sound button's switch: for the kind of theme on screen.
+  const { hasSound, isOn: isSoundOn } = useThemeSoundState();
+
+  useShortcut('sound', () => setSoundOn(!isSoundOn), hasSound);
 
   const fullscreen = useFullscreenToggle();
 

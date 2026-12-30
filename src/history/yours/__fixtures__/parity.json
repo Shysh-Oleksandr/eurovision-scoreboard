@@ -1,0 +1,5307 @@
+{
+  "results": {
+    "contests": [
+      {
+        "id": "000000000000000000000018",
+        "name": "Nova",
+        "year": 2018,
+        "createdAt": "2026-01-24T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "LV",
+        "isPublic": false,
+        "winnerCode": "DK",
+        "participantCodes": [
+          "FI",
+          "PL",
+          "DK",
+          "NO",
+          "GB",
+          "IS",
+          "SE",
+          "LV",
+          "UA"
+        ],
+        "gfResults": [
+          { "code": "DK", "jury": 60, "televote": 90, "points": 150 },
+          { "code": "NO", "jury": 120, "televote": 0, "points": 120 },
+          { "code": "GB", "jury": 30, "televote": 90, "points": 120 },
+          { "code": "FI", "jury": 30, "televote": 60, "points": 90 },
+          { "code": "IS", "jury": 60, "televote": 30, "points": 90 },
+          { "code": "PL", "jury": 60, "televote": 0, "points": 60 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "GB", "points": 200 },
+              { "code": "NO", "points": 189 },
+              { "code": "IS", "points": 178 },
+              { "code": "SE", "points": 167 },
+              { "code": "UA", "points": 156 },
+              { "code": "LV", "points": 145 }
+            ]
+          },
+          {
+            "stageId": "sf2",
+            "name": "Second chance",
+            "results": [
+              { "code": "IS", "points": 90 },
+              { "code": "GB", "points": 83 },
+              { "code": "SE", "points": 76 },
+              { "code": "LV", "points": 69 },
+              { "code": "UA", "points": 62 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000011",
+        "name": "Nova",
+        "year": 2015,
+        "createdAt": "2026-01-23T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "GB",
+        "isPublic": true,
+        "winnerCode": "EE",
+        "participantCodes": [
+          "LT",
+          "SE",
+          "EE",
+          "UA",
+          "NO",
+          "DK",
+          "GB",
+          "PL",
+          "custom-1"
+        ],
+        "gfResults": [
+          { "code": "EE", "jury": 210, "televote": 0, "points": 210 },
+          { "code": "UA", "jury": 210, "televote": 0, "points": 210 },
+          { "code": "LT", "jury": 180, "televote": 0, "points": 180 },
+          { "code": "SE", "jury": 180, "televote": 0, "points": 180 },
+          { "code": "NO", "jury": 120, "televote": 0, "points": 120 },
+          { "code": "DK", "jury": 90, "televote": 0, "points": 90 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "GB", "points": 200 },
+              { "code": "PL", "points": 189 },
+              { "code": "UA", "points": 178 },
+              { "code": "custom-1", "points": 167 },
+              { "code": "NO", "points": 156 },
+              { "code": "DK", "points": 145 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_ONLY"
+      },
+      {
+        "id": "000000000000000000000004",
+        "name": "Nova",
+        "year": 2011,
+        "createdAt": "2026-01-22T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "FI",
+        "isPublic": false,
+        "winnerCode": "IS",
+        "participantCodes": [
+          "SE",
+          "IS",
+          "DK",
+          "UA",
+          "LT",
+          "custom-1",
+          "EE",
+          "NO",
+          "LV",
+          "FI"
+        ],
+        "gfResults": [
+          { "code": "IS", "jury": 90, "televote": 120, "points": 210 },
+          { "code": "LV", "jury": 90, "televote": 90, "points": 180 },
+          { "code": "LT", "jury": 60, "televote": 90, "points": 150 },
+          { "code": "SE", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "DK", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "UA", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "EE", "jury": 30, "televote": 60, "points": 90 },
+          { "code": "NO", "jury": 0, "televote": 90, "points": 90 },
+          { "code": "custom-1", "jury": 30, "televote": 30, "points": 60 },
+          { "code": "FI", "jury": 60, "televote": 0, "points": 60 }
+        ],
+        "semiResults": [],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000021",
+        "name": "Rerun",
+        "year": 2020,
+        "createdAt": "2026-01-21T00:00:00.000Z",
+        "contestType": "jesc",
+        "baseYear": 2024,
+        "hostingCountryCode": "UA",
+        "isPublic": true,
+        "winnerCode": "SE",
+        "participantCodes": [
+          "EE",
+          "DK",
+          "IS",
+          "NO",
+          "SE",
+          "UA",
+          "custom-1",
+          "LT",
+          "FI",
+          "GB",
+          "PL"
+        ],
+        "gfResults": [
+          { "code": "SE", "jury": 120, "televote": 0, "points": 120 },
+          { "code": "EE", "jury": 60, "televote": 0, "points": 60 },
+          { "code": "IS", "jury": 60, "televote": 0, "points": 60 },
+          { "code": "UA", "jury": 60, "televote": 0, "points": 60 },
+          { "code": "NO", "jury": 30, "televote": 0, "points": 30 },
+          { "code": "DK", "jury": 0, "televote": 0, "points": 0 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "LT", "points": 200 },
+              { "code": "FI", "points": 189 },
+              { "code": "PL", "points": 178 },
+              { "code": "GB", "points": 167 },
+              { "code": "UA", "points": 156 },
+              { "code": "NO", "points": 145 },
+              { "code": "SE", "points": 134 },
+              { "code": "custom-1", "points": 123 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_ONLY"
+      },
+      {
+        "id": "000000000000000000000014",
+        "name": "Nova",
+        "year": 2016,
+        "createdAt": "2026-01-20T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "NO",
+        "isPublic": false,
+        "winnerCode": "UA",
+        "participantCodes": [
+          "UA",
+          "GB",
+          "NO",
+          "SE",
+          "PL",
+          "custom-1",
+          "LV",
+          "EE",
+          "FI"
+        ],
+        "gfResults": [
+          { "code": "UA", "jury": 120, "televote": 90, "points": 210 },
+          { "code": "NO", "jury": 90, "televote": 120, "points": 210 },
+          { "code": "GB", "jury": 120, "televote": 60, "points": 180 },
+          { "code": "custom-1", "jury": 60, "televote": 120, "points": 180 },
+          { "code": "SE", "jury": 0, "televote": 30, "points": 30 },
+          { "code": "PL", "jury": 0, "televote": 0, "points": 0 }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000007",
+        "name": "Nova",
+        "createdAt": "2026-01-19T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "LT",
+        "isPublic": true,
+        "winnerCode": "DK",
+        "participantCodes": [
+          "GB",
+          "SE",
+          "LV",
+          "PL",
+          "custom-1",
+          "UA",
+          "LT",
+          "DK",
+          "IS",
+          "FI",
+          "NO",
+          "EE"
+        ],
+        "gfResults": [
+          { "code": "DK", "jury": 120, "televote": 120, "points": 240 },
+          { "code": "PL", "jury": 120, "televote": 60, "points": 180 },
+          { "code": "custom-1", "jury": 90, "televote": 90, "points": 180 },
+          { "code": "SE", "jury": 30, "televote": 90, "points": 120 },
+          { "code": "IS", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "NO", "jury": 30, "televote": 90, "points": 120 },
+          { "code": "LV", "jury": 30, "televote": 60, "points": 90 },
+          { "code": "UA", "jury": 30, "televote": 60, "points": 90 },
+          { "code": "FI", "jury": 60, "televote": 0, "points": 60 },
+          { "code": "LT", "jury": 0, "televote": 30, "points": 30 },
+          { "code": "GB", "jury": 0, "televote": 0, "points": 0 },
+          { "code": "EE", "jury": 0, "televote": 0, "points": 0 }
+        ],
+        "semiResults": [],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000024",
+        "name": "Nova",
+        "year": 2021,
+        "createdAt": "2026-01-18T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "IS",
+        "isPublic": false,
+        "winnerCode": "PL",
+        "participantCodes": [
+          "UA",
+          "SE",
+          "PL",
+          "custom-1",
+          "FI",
+          "LV",
+          "LT",
+          "NO",
+          "EE"
+        ],
+        "gfResults": [
+          { "code": "PL", "jury": 90, "televote": 90, "points": 180 },
+          { "code": "custom-1", "jury": 60, "televote": 120, "points": 180 },
+          { "code": "UA", "jury": 120, "televote": 0, "points": 120 },
+          { "code": "SE", "jury": 0, "televote": 90, "points": 90 },
+          { "code": "FI", "jury": 0, "televote": 30, "points": 30 },
+          { "code": "LV", "jury": 0, "televote": 30, "points": 30 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "LV", "points": 200 },
+              { "code": "LT", "points": 189 },
+              { "code": "FI", "points": 178 },
+              { "code": "custom-1", "points": 167 },
+              { "code": "NO", "points": 156 },
+              { "code": "EE", "points": 145 }
+            ]
+          },
+          {
+            "stageId": "sf2",
+            "name": "Second chance",
+            "results": [
+              { "code": "NO", "points": 90 },
+              { "code": "FI", "points": 83 },
+              { "code": "LV", "points": 76 },
+              { "code": "LT", "points": 69 },
+              { "code": "EE", "points": 62 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000017",
+        "name": "Rerun",
+        "year": 2018,
+        "createdAt": "2026-01-17T00:00:00.000Z",
+        "contestType": "jesc",
+        "baseYear": 2024,
+        "hostingCountryCode": "EE",
+        "isPublic": true,
+        "winnerCode": "LV",
+        "participantCodes": [
+          "EE",
+          "LV",
+          "IS",
+          "DK",
+          "LT",
+          "GB",
+          "SE",
+          "custom-1",
+          "PL",
+          "UA",
+          "NO"
+        ],
+        "gfResults": [
+          { "code": "LV", "jury": 120, "televote": 90, "points": 210 },
+          { "code": "IS", "jury": 60, "televote": 120, "points": 180 },
+          { "code": "GB", "jury": 90, "televote": 90, "points": 180 },
+          { "code": "LT", "jury": 90, "televote": 60, "points": 150 },
+          { "code": "EE", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "DK", "jury": 30, "televote": 0, "points": 30 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "LT", "points": 200 },
+              { "code": "NO", "points": 189 },
+              { "code": "UA", "points": 178 },
+              { "code": "PL", "points": 167 },
+              { "code": "DK", "points": 156 },
+              { "code": "GB", "points": 145 },
+              { "code": "custom-1", "points": 134 },
+              { "code": "SE", "points": 123 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000010",
+        "name": "Nova",
+        "year": 2014,
+        "createdAt": "2026-01-16T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "custom-1",
+        "isPublic": false,
+        "winnerCode": "IS",
+        "participantCodes": [
+          "EE",
+          "PL",
+          "NO",
+          "LV",
+          "GB",
+          "IS",
+          "DK",
+          "LT",
+          "UA",
+          "SE",
+          "custom-1",
+          "FI"
+        ],
+        "gfResults": [
+          { "code": "IS", "jury": 90, "televote": 120, "points": 2200 },
+          { "code": "LT", "jury": 90, "televote": 90, "points": 180 },
+          { "code": "LV", "jury": 60, "televote": 90, "points": 150 },
+          { "code": "UA", "jury": 90, "televote": 60, "points": 150 },
+          { "code": "NO", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "DK", "jury": 60, "televote": 60, "points": 120 },
+          { "code": "custom-1", "jury": 90, "televote": 30, "points": 120 },
+          { "code": "EE", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "PL", "jury": 0, "televote": 90, "points": 90 },
+          { "code": "FI", "jury": 60, "televote": 30, "points": 90 },
+          { "code": "GB", "jury": 0, "televote": 30, "points": 30 },
+          { "code": "SE", "jury": 0, "televote": 0, "points": 0 }
+        ],
+        "semiResults": [],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000003",
+        "name": "Nova",
+        "year": 2011,
+        "createdAt": "2026-01-15T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "DK",
+        "isPublic": true,
+        "winnerCode": "LT",
+        "participantCodes": [
+          "IS",
+          "custom-1",
+          "DK",
+          "LV",
+          "EE",
+          "LT",
+          "SE",
+          "FI",
+          "NO",
+          "PL"
+        ],
+        "gfResults": [
+          { "code": "LT", "jury": 120, "televote": 120, "points": 240 },
+          { "code": "custom-1", "jury": 120, "televote": 30, "points": 150 },
+          { "code": "LV", "jury": 60, "televote": 60, "points": 120 },
+          { "code": "EE", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "DK", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "IS", "jury": 0, "televote": 0, "points": 0 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "FI", "points": 200 },
+              { "code": "PL", "points": 189 },
+              { "code": "NO", "points": 178 },
+              { "code": "SE", "points": 167 },
+              { "code": "LT", "points": 156 },
+              { "code": "LV", "points": 145 },
+              { "code": "EE", "points": 134 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000020",
+        "name": "Nova",
+        "year": 2019,
+        "createdAt": "2026-01-14T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "PL",
+        "isPublic": false,
+        "winnerCode": "SE",
+        "participantCodes": [
+          "SE",
+          "EE",
+          "NO",
+          "GB",
+          "LV",
+          "LT",
+          "DK",
+          "custom-1",
+          "UA",
+          "FI",
+          "PL",
+          "IS"
+        ],
+        "gfResults": [
+          { "code": "SE", "jury": 90, "televote": 90, "points": 180 },
+          { "code": "LV", "jury": 60, "televote": 120, "points": 180 },
+          { "code": "GB", "jury": 90, "televote": 60, "points": 150 },
+          { "code": "EE", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "LT", "jury": 60, "televote": 60, "points": 120 },
+          { "code": "NO", "jury": 0, "televote": 30, "points": 30 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "LV", "points": 200 },
+              { "code": "IS", "points": 189 },
+              { "code": "LT", "points": 178 },
+              { "code": "DK", "points": 167 },
+              { "code": "UA", "points": 156 },
+              { "code": "PL", "points": 145 },
+              { "code": "GB", "points": 134 },
+              { "code": "custom-1", "points": 123 },
+              { "code": "FI", "points": 112 }
+            ]
+          },
+          {
+            "stageId": "sf2",
+            "name": "Second chance",
+            "results": [
+              { "code": "DK", "points": 90 },
+              { "code": "IS", "points": 83 },
+              { "code": "PL", "points": 76 },
+              { "code": "FI", "points": 69 },
+              { "code": "LV", "points": 62 },
+              { "code": "LT", "points": 55 },
+              { "code": "custom-1", "points": 48 },
+              { "code": "UA", "points": 41 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000013",
+        "name": "Rerun",
+        "year": 2016,
+        "createdAt": "2026-01-13T00:00:00.000Z",
+        "contestType": "jesc",
+        "baseYear": 2024,
+        "hostingCountryCode": "SE",
+        "isPublic": true,
+        "winnerCode": "EE",
+        "participantCodes": [
+          "GB",
+          "custom-1",
+          "DK",
+          "FI",
+          "NO",
+          "UA",
+          "LT",
+          "LV",
+          "EE",
+          "SE",
+          "PL",
+          "IS"
+        ],
+        "gfResults": [
+          { "code": "EE", "jury": 120, "televote": 120, "points": 240 },
+          { "code": "IS", "jury": 120, "televote": 120, "points": 240 },
+          { "code": "DK", "jury": 120, "televote": 90, "points": 210 },
+          { "code": "FI", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "NO", "jury": 30, "televote": 90, "points": 120 },
+          { "code": "LV", "jury": 90, "televote": 30, "points": 120 },
+          { "code": "GB", "jury": 0, "televote": 90, "points": 90 },
+          { "code": "custom-1", "jury": 30, "televote": 60, "points": 90 },
+          { "code": "LT", "jury": 0, "televote": 90, "points": 90 },
+          { "code": "SE", "jury": 30, "televote": 60, "points": 90 },
+          { "code": "UA", "jury": 60, "televote": 0, "points": 60 },
+          { "code": "PL", "jury": 30, "televote": 30, "points": 60 }
+        ],
+        "semiResults": [],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000006",
+        "name": "Nova",
+        "createdAt": "2026-01-12T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "LV",
+        "isPublic": false,
+        "winnerCode": "EE",
+        "participantCodes": [
+          "EE",
+          "GB",
+          "DK",
+          "IS",
+          "custom-1",
+          "LV",
+          "LT",
+          "FI",
+          "PL"
+        ],
+        "gfResults": [
+          { "code": "EE", "jury": 150, "televote": 0, "points": 150 },
+          { "code": "GB", "jury": 120, "televote": 0, "points": 120 },
+          { "code": "DK", "jury": 120, "televote": 0, "points": 120 },
+          { "code": "LV", "jury": 120, "televote": 0, "points": 120 },
+          { "code": "IS", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "custom-1", "jury": 90, "televote": 0, "points": 90 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "FI", "points": 200 },
+              { "code": "custom-1", "points": 189 },
+              { "code": "IS", "points": 178 },
+              { "code": "LT", "points": 167 },
+              { "code": "LV", "points": 156 },
+              { "code": "PL", "points": 145 }
+            ]
+          },
+          {
+            "stageId": "sf2",
+            "name": "Second chance",
+            "results": [
+              { "code": "FI", "points": 90 },
+              { "code": "custom-1", "points": 83 },
+              { "code": "LT", "points": 76 },
+              { "code": "LV", "points": 69 },
+              { "code": "PL", "points": 62 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_ONLY"
+      },
+      {
+        "id": "000000000000000000000023",
+        "name": "Nova",
+        "year": 2021,
+        "createdAt": "2026-01-11T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "GB",
+        "isPublic": true,
+        "winnerCode": "PL",
+        "participantCodes": [
+          "NO",
+          "PL",
+          "LV",
+          "UA",
+          "GB",
+          "FI",
+          "custom-1",
+          "IS",
+          "LT"
+        ],
+        "gfResults": [
+          { "code": "PL", "jury": 120, "televote": 120, "points": 240 },
+          { "code": "UA", "jury": 60, "televote": 90, "points": 150 },
+          { "code": "NO", "jury": 30, "televote": 60, "points": 90 },
+          { "code": "LV", "jury": 0, "televote": 60, "points": 60 },
+          { "code": "FI", "jury": 60, "televote": 0, "points": 60 },
+          { "code": "GB", "jury": 0, "televote": 0, "points": 0 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "FI", "points": 200 },
+              { "code": "UA", "points": 189 },
+              { "code": "LT", "points": 178 },
+              { "code": "GB", "points": 167 },
+              { "code": "IS", "points": 156 },
+              { "code": "custom-1", "points": 145 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000016",
+        "name": "Nova",
+        "year": 2017,
+        "createdAt": "2026-01-10T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "FI",
+        "isPublic": false,
+        "winnerCode": "EE",
+        "participantCodes": [
+          "PL",
+          "GB",
+          "LV",
+          "LT",
+          "FI",
+          "custom-1",
+          "DK",
+          "EE",
+          "UA",
+          "IS"
+        ],
+        "gfResults": [
+          { "code": "EE", "jury": 210, "televote": 0, "points": 210 },
+          { "code": "IS", "jury": 210, "televote": 0, "points": 210 },
+          { "code": "GB", "jury": 150, "televote": 0, "points": 150 },
+          { "code": "custom-1", "jury": 150, "televote": 0, "points": 150 },
+          { "code": "DK", "jury": 150, "televote": 0, "points": 150 },
+          { "code": "LT", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "FI", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "UA", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "PL", "jury": 60, "televote": 0, "points": 60 },
+          { "code": "LV", "jury": 30, "televote": 0, "points": 30 }
+        ],
+        "semiResults": [],
+        "gfVotingMode": "JURY_ONLY"
+      },
+      {
+        "id": "000000000000000000000009",
+        "name": "Rerun",
+        "year": 2014,
+        "createdAt": "2026-01-09T00:00:00.000Z",
+        "contestType": "jesc",
+        "baseYear": 2024,
+        "hostingCountryCode": "UA",
+        "isPublic": true,
+        "winnerCode": "GB",
+        "participantCodes": [
+          "FI",
+          "GB",
+          "IS",
+          "EE",
+          "DK",
+          "LT",
+          "PL",
+          "custom-1",
+          "LV",
+          "UA",
+          "SE",
+          "NO",
+          "AT"
+        ],
+        "gfResults": [
+          { "code": "GB", "jury": 120, "televote": 90, "points": 210 },
+          { "code": "EE", "jury": 60, "televote": 120, "points": 180 },
+          { "code": "DK", "jury": 60, "televote": 120, "points": 180 },
+          { "code": "IS", "jury": 90, "televote": 60, "points": 150 },
+          { "code": "FI", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "LT", "jury": 30, "televote": 90, "points": 120 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "LT", "points": 200 },
+              { "code": "custom-1", "points": 189 },
+              { "code": "SE", "points": 178 },
+              { "code": "DK", "points": 167 },
+              { "code": "EE", "points": 156 },
+              { "code": "PL", "points": 145 },
+              { "code": "NO", "points": 134 },
+              { "code": "UA", "points": 123 },
+              { "code": "LV", "points": 112 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000002",
+        "name": "Nova",
+        "year": 2010,
+        "createdAt": "2026-01-08T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "NO",
+        "isPublic": false,
+        "winnerCode": "GB",
+        "participantCodes": [
+          "LV",
+          "GB",
+          "LT",
+          "SE",
+          "custom-1",
+          "UA",
+          "DK",
+          "PL",
+          "FI"
+        ],
+        "gfResults": [
+          { "code": "GB", "jury": 90, "televote": 120, "points": 210 },
+          { "code": "SE", "jury": 60, "televote": 30, "points": 90 },
+          { "code": "custom-1", "jury": 30, "televote": 60, "points": 90 },
+          { "code": "UA", "jury": 30, "televote": 60, "points": 90 },
+          { "code": "LV", "jury": 30, "televote": 30, "points": 60 },
+          { "code": "LT", "jury": 60, "televote": 0, "points": 60 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "custom-1", "points": 200 },
+              { "code": "DK", "points": 189 },
+              { "code": "SE", "points": 178 },
+              { "code": "FI", "points": 167 },
+              { "code": "PL", "points": 156 },
+              { "code": "UA", "points": 145 }
+            ]
+          },
+          {
+            "stageId": "sf2",
+            "name": "Second chance",
+            "results": [
+              { "code": "DK", "points": 90 },
+              { "code": "UA", "points": 83 },
+              { "code": "custom-1", "points": 76 },
+              { "code": "PL", "points": 69 },
+              { "code": "FI", "points": 62 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000019",
+        "name": "Nova",
+        "year": 2019,
+        "createdAt": "2026-01-07T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "LT",
+        "isPublic": true,
+        "winnerCode": "PL",
+        "participantCodes": [
+          "UA",
+          "LT",
+          "GB",
+          "IS",
+          "PL",
+          "EE",
+          "SE",
+          "LV",
+          "FI",
+          "NO",
+          "custom-1"
+        ],
+        "gfResults": [
+          { "code": "PL", "jury": 120, "televote": 120, "points": 240 },
+          { "code": "EE", "jury": 90, "televote": 120, "points": 210 },
+          { "code": "NO", "jury": 60, "televote": 120, "points": 180 },
+          { "code": "custom-1", "jury": 90, "televote": 90, "points": 180 },
+          { "code": "GB", "jury": 30, "televote": 90, "points": 120 },
+          { "code": "LV", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "LT", "jury": 0, "televote": 90, "points": 90 },
+          { "code": "IS", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "FI", "jury": 60, "televote": 30, "points": 90 },
+          { "code": "UA", "jury": 30, "televote": 30, "points": 60 },
+          { "code": "SE", "jury": 0, "televote": 0, "points": 0 }
+        ],
+        "semiResults": [],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000012",
+        "name": "Nova",
+        "year": 2015,
+        "createdAt": "2026-01-06T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "IS",
+        "isPublic": false,
+        "winnerCode": "EE",
+        "participantCodes": [
+          "LV",
+          "UA",
+          "EE",
+          "IS",
+          "FI",
+          "custom-1",
+          "LT",
+          "GB",
+          "PL"
+        ],
+        "gfResults": [
+          { "code": "EE", "points": 210 },
+          { "code": "custom-1", "points": 210 },
+          { "code": "UA", "points": 150 },
+          { "code": "IS", "points": 150 },
+          { "code": "FI", "points": 120 },
+          { "code": "LV", "points": 0 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "PL", "points": 200 },
+              { "code": "GB", "points": 189 },
+              { "code": "custom-1", "points": 178 },
+              { "code": "FI", "points": 167 },
+              { "code": "LT", "points": 156 },
+              { "code": "IS", "points": 145 }
+            ]
+          },
+          {
+            "stageId": "sf2",
+            "name": "Second chance",
+            "results": [
+              { "code": "PL", "points": 90 },
+              { "code": "LT", "points": 83 },
+              { "code": "GB", "points": 76 },
+              { "code": "custom-1", "points": 69 },
+              { "code": "FI", "points": 62 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000005",
+        "name": "Rerun",
+        "year": 2012,
+        "createdAt": "2026-01-05T00:00:00.000Z",
+        "contestType": "jesc",
+        "baseYear": 2024,
+        "hostingCountryCode": "EE",
+        "isPublic": true,
+        "winnerCode": "LV",
+        "participantCodes": [
+          "LV",
+          "SE",
+          "DK",
+          "IS",
+          "FI",
+          "GB",
+          "PL",
+          "LT",
+          "EE"
+        ],
+        "gfResults": [
+          { "code": "LV", "jury": 90, "televote": 120, "points": 210 },
+          { "code": "DK", "jury": 60, "televote": 120, "points": 180 },
+          { "code": "FI", "jury": 90, "televote": 90, "points": 180 },
+          { "code": "GB", "jury": 30, "televote": 90, "points": 120 },
+          { "code": "IS", "jury": 60, "televote": 30, "points": 90 },
+          { "code": "SE", "jury": 30, "televote": 30, "points": 60 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "FI", "points": 200 },
+              { "code": "GB", "points": 189 },
+              { "code": "IS", "points": 178 },
+              { "code": "EE", "points": 167 },
+              { "code": "PL", "points": 156 },
+              { "code": "LT", "points": 145 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000022",
+        "name": "Nova",
+        "year": 2020,
+        "createdAt": "2026-01-04T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "custom-1",
+        "isPublic": false,
+        "winnerCode": "PL",
+        "participantCodes": [
+          "GB",
+          "LT",
+          "NO",
+          "LV",
+          "DK",
+          "SE",
+          "UA",
+          "EE",
+          "FI",
+          "custom-1",
+          "IS",
+          "PL"
+        ],
+        "gfResults": [
+          { "code": "PL", "jury": 120, "televote": 120, "points": 240 },
+          { "code": "LT", "jury": 90, "televote": 120, "points": 210 },
+          { "code": "DK", "jury": 90, "televote": 90, "points": 180 },
+          { "code": "FI", "jury": 60, "televote": 120, "points": 180 },
+          { "code": "GB", "jury": 90, "televote": 60, "points": 150 },
+          { "code": "LV", "jury": 60, "televote": 90, "points": 150 },
+          { "code": "IS", "jury": 90, "televote": 60, "points": 150 },
+          { "code": "UA", "jury": 30, "televote": 90, "points": 120 },
+          { "code": "custom-1", "jury": 0, "televote": 120, "points": 120 },
+          { "code": "SE", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "NO", "jury": 0, "televote": 60, "points": 60 },
+          { "code": "EE", "jury": 60, "televote": 0, "points": 60 }
+        ],
+        "semiResults": [],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000015",
+        "name": "Nova",
+        "year": 2017,
+        "createdAt": "2026-01-03T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "DK",
+        "isPublic": true,
+        "winnerCode": "LT",
+        "participantCodes": [
+          "EE",
+          "IS",
+          "PL",
+          "LT",
+          "GB",
+          "UA",
+          "LV",
+          "SE",
+          "custom-1",
+          "FI"
+        ],
+        "gfResults": [
+          { "code": "LT", "jury": 60, "televote": 120, "points": 180 },
+          { "code": "UA", "jury": 90, "televote": 60, "points": 150 },
+          { "code": "EE", "jury": 30, "televote": 90, "points": 120 },
+          { "code": "IS", "jury": 90, "televote": 30, "points": 120 },
+          { "code": "PL", "jury": 30, "televote": 90, "points": 120 },
+          { "code": "GB", "jury": 60, "televote": 30, "points": 90 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "SE", "points": 200 },
+              { "code": "UA", "points": 189 },
+              { "code": "LV", "points": 178 },
+              { "code": "custom-1", "points": 167 },
+              { "code": "GB", "points": 156 },
+              { "code": "FI", "points": 145 },
+              { "code": "LT", "points": 134 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000008",
+        "name": "Nova",
+        "year": 2013,
+        "createdAt": "2026-01-02T00:00:00.000Z",
+        "contestType": "esc",
+        "baseYear": 2024,
+        "hostingCountryCode": "PL",
+        "isPublic": false,
+        "winnerCode": "LV",
+        "participantCodes": [
+          "UA",
+          "custom-1",
+          "LV",
+          "IS",
+          "SE",
+          "PL",
+          "LT",
+          "GB",
+          "FI"
+        ],
+        "gfResults": [
+          { "code": "LV", "jury": 120, "televote": 120, "points": 240 },
+          { "code": "UA", "jury": 120, "televote": 90, "points": 210 },
+          { "code": "IS", "jury": 120, "televote": 90, "points": 210 },
+          { "code": "custom-1", "jury": 90, "televote": 60, "points": 150 },
+          { "code": "PL", "jury": 60, "televote": 60, "points": 120 },
+          { "code": "SE", "jury": 60, "televote": 30, "points": 90 }
+        ],
+        "semiResults": [
+          {
+            "stageId": "sf1",
+            "name": "Semi-final 1",
+            "results": [
+              { "code": "IS", "points": 200 },
+              { "code": "SE", "points": 189 },
+              { "code": "GB", "points": 178 },
+              { "code": "LT", "points": 167 },
+              { "code": "PL", "points": 156 },
+              { "code": "FI", "points": 145 }
+            ]
+          },
+          {
+            "stageId": "sf2",
+            "name": "Second chance",
+            "results": [
+              { "code": "GB", "points": 90 },
+              { "code": "FI", "points": 83 },
+              { "code": "PL", "points": 76 },
+              { "code": "SE", "points": 69 },
+              { "code": "LT", "points": 62 }
+            ]
+          }
+        ],
+        "gfVotingMode": "JURY_AND_TELEVOTE"
+      },
+      {
+        "id": "000000000000000000000001",
+        "name": "Rerun",
+        "year": 2010,
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "contestType": "jesc",
+        "baseYear": 2024,
+        "hostingCountryCode": "SE",
+        "isPublic": true,
+        "winnerCode": "FI",
+        "participantCodes": [
+          "SE",
+          "FI",
+          "DK",
+          "LT",
+          "LV",
+          "custom-1",
+          "IS",
+          "GB",
+          "EE",
+          "PL",
+          "UA",
+          "NO"
+        ],
+        "gfResults": [
+          { "code": "FI", "jury": 180, "televote": 0, "points": 180 },
+          { "code": "LT", "jury": 180, "televote": 0, "points": 180 },
+          { "code": "custom-1", "jury": 180, "televote": 0, "points": 180 },
+          { "code": "IS", "jury": 180, "televote": 0, "points": 180 },
+          { "code": "GB", "jury": 180, "televote": 0, "points": 180 },
+          { "code": "EE", "jury": 150, "televote": 0, "points": 150 },
+          { "code": "PL", "jury": 150, "televote": 0, "points": 150 },
+          { "code": "LV", "jury": 120, "televote": 0, "points": 120 },
+          { "code": "DK", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "NO", "jury": 90, "televote": 0, "points": 90 },
+          { "code": "SE", "jury": 60, "televote": 0, "points": 60 },
+          { "code": "UA", "jury": 30, "televote": 0, "points": 30 }
+        ],
+        "semiResults": [],
+        "gfVotingMode": "JURY_ONLY"
+      }
+    ],
+    "customEntries": []
+  },
+  "leaderboard": [
+    {
+      "code": "EE",
+      "wins": 5,
+      "finals": 17,
+      "participations": 20,
+      "winRate": 0.29411764705882354,
+      "podiums": 9,
+      "top5": 12,
+      "top10": 15,
+      "avgGrandFinalPoints": 135.88235294117646,
+      "totalGrandFinalPoints": 2310,
+      "qualifyingStreak": 0,
+      "semiFinals": 4,
+      "qualifiedFromSemis": 2
+    },
+    {
+      "code": "PL",
+      "wins": 4,
+      "finals": 13,
+      "participations": 23,
+      "winRate": 0.3076923076923077,
+      "podiums": 5,
+      "top5": 7,
+      "top10": 12,
+      "avgGrandFinalPoints": 133.84615384615384,
+      "totalGrandFinalPoints": 1740,
+      "qualifyingStreak": 0,
+      "semiFinals": 11,
+      "qualifiedFromSemis": 1
+    },
+    {
+      "code": "LV",
+      "wins": 3,
+      "finals": 18,
+      "participations": 22,
+      "winRate": 0.16666666666666666,
+      "podiums": 7,
+      "top5": 10,
+      "top10": 18,
+      "avgGrandFinalPoints": 121.66666666666667,
+      "totalGrandFinalPoints": 2190,
+      "qualifyingStreak": 2,
+      "semiFinals": 7,
+      "qualifiedFromSemis": 4
+    },
+    {
+      "code": "DK",
+      "wins": 2,
+      "finals": 15,
+      "participations": 17,
+      "winRate": 0.13333333333333333,
+      "podiums": 7,
+      "top5": 10,
+      "top10": 15,
+      "avgGrandFinalPoints": 130,
+      "totalGrandFinalPoints": 1950,
+      "qualifyingStreak": 0,
+      "semiFinals": 5,
+      "qualifiedFromSemis": 3
+    },
+    {
+      "code": "GB",
+      "wins": 2,
+      "finals": 17,
+      "participations": 21,
+      "winRate": 0.11764705882352941,
+      "podiums": 8,
+      "top5": 12,
+      "top10": 15,
+      "avgGrandFinalPoints": 123.52941176470588,
+      "totalGrandFinalPoints": 2100,
+      "qualifyingStreak": 1,
+      "semiFinals": 10,
+      "qualifiedFromSemis": 6
+    },
+    {
+      "code": "IS",
+      "wins": 2,
+      "finals": 18,
+      "participations": 20,
+      "winRate": 0.1111111111111111,
+      "podiums": 7,
+      "top5": 15,
+      "top10": 18,
+      "avgGrandFinalPoints": 213.33333333333334,
+      "totalGrandFinalPoints": 3840,
+      "qualifyingStreak": 0,
+      "semiFinals": 7,
+      "qualifiedFromSemis": 5
+    },
+    {
+      "code": "LT",
+      "wins": 2,
+      "finals": 15,
+      "participations": 22,
+      "winRate": 0.13333333333333333,
+      "podiums": 7,
+      "top5": 9,
+      "top10": 15,
+      "avgGrandFinalPoints": 138,
+      "totalGrandFinalPoints": 2070,
+      "qualifyingStreak": 0,
+      "semiFinals": 12,
+      "qualifiedFromSemis": 5
+    },
+    {
+      "code": "SE",
+      "wins": 2,
+      "finals": 15,
+      "participations": 20,
+      "winRate": 0.13333333333333333,
+      "podiums": 3,
+      "top5": 8,
+      "top10": 12,
+      "avgGrandFinalPoints": 88,
+      "totalGrandFinalPoints": 1320,
+      "qualifyingStreak": 1,
+      "semiFinals": 8,
+      "qualifiedFromSemis": 3
+    },
+    {
+      "code": "FI",
+      "wins": 1,
+      "finals": 14,
+      "participations": 22,
+      "winRate": 0.07142857142857142,
+      "podiums": 2,
+      "top5": 9,
+      "top10": 14,
+      "avgGrandFinalPoints": 105,
+      "totalGrandFinalPoints": 1470,
+      "qualifyingStreak": 2,
+      "semiFinals": 11,
+      "qualifiedFromSemis": 4
+    },
+    {
+      "code": "UA",
+      "wins": 1,
+      "finals": 17,
+      "participations": 21,
+      "winRate": 0.058823529411764705,
+      "podiums": 7,
+      "top5": 10,
+      "top10": 15,
+      "avgGrandFinalPoints": 121.76470588235294,
+      "totalGrandFinalPoints": 2070,
+      "qualifyingStreak": 2,
+      "semiFinals": 9,
+      "qualifiedFromSemis": 5
+    },
+    {
+      "code": "AT",
+      "wins": 0,
+      "finals": 0,
+      "participations": 1,
+      "winRate": null,
+      "podiums": 0,
+      "top5": 0,
+      "top10": 0,
+      "avgGrandFinalPoints": null,
+      "totalGrandFinalPoints": 0,
+      "qualifyingStreak": 0,
+      "semiFinals": 0,
+      "qualifiedFromSemis": 0
+    },
+    {
+      "code": "custom-1",
+      "wins": 0,
+      "finals": 15,
+      "participations": 22,
+      "winRate": 0,
+      "podiums": 6,
+      "top5": 10,
+      "top10": 15,
+      "avgGrandFinalPoints": 142,
+      "totalGrandFinalPoints": 2130,
+      "qualifyingStreak": 1,
+      "semiFinals": 11,
+      "qualifiedFromSemis": 4
+    },
+    {
+      "code": "NO",
+      "wins": 0,
+      "finals": 13,
+      "participations": 17,
+      "winRate": 0,
+      "podiums": 4,
+      "top5": 8,
+      "top10": 12,
+      "avgGrandFinalPoints": 106.15384615384616,
+      "totalGrandFinalPoints": 1380,
+      "qualifyingStreak": 0,
+      "semiFinals": 7,
+      "qualifiedFromSemis": 3
+    }
+  ],
+  "entries": {
+    "SE": {
+      "summary": {
+        "participations": 20,
+        "finals": 15,
+        "victories": 2,
+        "nulPoints": 2,
+        "lastPlaces": 4,
+        "top10": 12,
+        "averageRank": 6.07,
+        "semiFinals": 8,
+        "qualifiedFromSemis": 3,
+        "preQualified": 4,
+        "juryWins": 1,
+        "televoteWins": 1,
+        "averageJuryRank": 5,
+        "averageTelevoteRank": 5.75,
+        "bestResult": {
+          "rank": 1,
+          "contestId": "000000000000000000000020",
+          "year": 2019
+        },
+        "worstResult": {
+          "rank": 12,
+          "contestId": "000000000000000000000010",
+          "year": 2014
+        }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 11,
+          "gfPoints": 60,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000002",
+          "contestName": "Nova",
+          "year": 2010,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 3,
+            "size": 6,
+            "points": 178
+          },
+          "gfJury": 60,
+          "gfTelevote": 30,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000003",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "LT",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 4,
+            "size": 7,
+            "points": 167
+          }
+        },
+        {
+          "contestId": "000000000000000000000004",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 120,
+          "gfSize": 10,
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 7,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000005",
+          "contestName": "Rerun",
+          "year": 2012,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 60,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 30,
+          "gfTelevote": 30,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 30,
+          "gfTelevote": 90,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000008",
+          "contestName": "Nova",
+          "year": 2013,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 4,
+            "size": 5,
+            "points": 69
+          },
+          "gfJury": 60,
+          "gfTelevote": 30,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 6
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 3,
+            "size": 9,
+            "points": 178
+          }
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 12,
+          "gfPoints": 0,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 0,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 11
+        },
+        {
+          "contestId": "000000000000000000000011",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 10,
+          "gfPoints": 90,
+          "gfSize": 12,
+          "gfJury": 30,
+          "gfTelevote": 60,
+          "gfJuryRank": 6,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000014",
+          "contestName": "Nova",
+          "year": 2016,
+          "winnerCode": "UA",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 30,
+          "gfSize": 6,
+          "gfJury": 0,
+          "gfTelevote": 30,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000015",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "LT",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 1,
+            "size": 7,
+            "points": 200
+          }
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 8,
+            "size": 8,
+            "points": 123
+          }
+        },
+        {
+          "contestId": "000000000000000000000018",
+          "contestName": "Nova",
+          "year": 2018,
+          "winnerCode": "DK",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 3,
+            "size": 5,
+            "points": 76
+          }
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 11,
+          "gfPoints": 0,
+          "gfSize": 11,
+          "gfJury": 0,
+          "gfTelevote": 0,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 10
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 90,
+          "gfTelevote": 90,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 7,
+            "size": 8,
+            "points": 134
+          }
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 10,
+          "gfPoints": 90,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 0,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 11
+        },
+        {
+          "contestId": "000000000000000000000024",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 0,
+          "gfTelevote": 90,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 2
+        }
+      ],
+      "hosted": ["000000000000000000000001", "000000000000000000000013"]
+    },
+    "NO": {
+      "summary": {
+        "participations": 17,
+        "finals": 13,
+        "victories": 0,
+        "nulPoints": 0,
+        "lastPlaces": 1,
+        "top10": 12,
+        "averageRank": 5.46,
+        "semiFinals": 7,
+        "qualifiedFromSemis": 3,
+        "preQualified": 2,
+        "juryWins": 1,
+        "televoteWins": 3,
+        "averageJuryRank": 5.6,
+        "averageTelevoteRank": 3.7,
+        "bestResult": {
+          "rank": 2,
+          "contestId": "000000000000000000000014",
+          "year": 2016
+        },
+        "worstResult": {
+          "rank": 11,
+          "contestId": "000000000000000000000022",
+          "year": 2020
+        }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 10,
+          "gfPoints": 90,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000003",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "LT",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 3,
+            "size": 7,
+            "points": 178
+          }
+        },
+        {
+          "contestId": "000000000000000000000004",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 8,
+          "gfPoints": 90,
+          "gfSize": 10,
+          "gfJury": 0,
+          "gfTelevote": 90,
+          "gfJuryRank": 7,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 30,
+          "gfTelevote": 90,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 7,
+            "size": 9,
+            "points": 134
+          }
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000011",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 5,
+            "size": 6,
+            "points": 156
+          }
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 30,
+          "gfTelevote": 90,
+          "gfJuryRank": 6,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000014",
+          "contestName": "Nova",
+          "year": 2016,
+          "winnerCode": "UA",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "gfJury": 90,
+          "gfTelevote": 120,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 2,
+            "size": 8,
+            "points": 189
+          }
+        },
+        {
+          "contestId": "000000000000000000000018",
+          "contestName": "Nova",
+          "year": 2018,
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 2,
+            "size": 6,
+            "points": 189
+          },
+          "gfJury": 120,
+          "gfTelevote": 0,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 180,
+          "gfSize": 11,
+          "gfJury": 60,
+          "gfTelevote": 120,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 30,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 0,
+          "gfTelevote": 30,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 6
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 30,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 6,
+            "size": 8,
+            "points": 145
+          }
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 11,
+          "gfPoints": 60,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 60,
+          "gfJuryRank": 11,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000023",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 30,
+          "gfTelevote": 60,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000024",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 1,
+            "size": 5,
+            "points": 90
+          }
+        }
+      ],
+      "hosted": ["000000000000000000000002", "000000000000000000000014"]
+    },
+    "DK": {
+      "summary": {
+        "participations": 17,
+        "finals": 15,
+        "victories": 2,
+        "nulPoints": 1,
+        "lastPlaces": 3,
+        "top10": 15,
+        "averageRank": 4.27,
+        "semiFinals": 5,
+        "qualifiedFromSemis": 3,
+        "preQualified": 5,
+        "juryWins": 2,
+        "televoteWins": 5,
+        "averageJuryRank": 3.4,
+        "averageTelevoteRank": 3,
+        "bestResult": { "rank": 1, "contestId": "000000000000000000000007" },
+        "worstResult": {
+          "rank": 9,
+          "contestId": "000000000000000000000001",
+          "year": 2010
+        }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 9,
+          "gfPoints": 90,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000002",
+          "contestName": "Nova",
+          "year": 2010,
+          "winnerCode": "GB",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 1,
+            "size": 5,
+            "points": 90
+          }
+        },
+        {
+          "contestId": "000000000000000000000003",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 90,
+          "gfTelevote": 0,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000004",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 10,
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 7,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000005",
+          "contestName": "Rerun",
+          "year": 2012,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 60,
+          "gfTelevote": 120,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000006",
+          "contestName": "Nova",
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 240,
+          "gfSize": 12,
+          "gfJury": 120,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 4,
+            "size": 9,
+            "points": 167
+          },
+          "gfJury": 60,
+          "gfTelevote": 120,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 60,
+          "gfTelevote": 60,
+          "gfJuryRank": 6,
+          "gfTelevoteRank": 6
+        },
+        {
+          "contestId": "000000000000000000000011",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 6,
+            "size": 6,
+            "points": 145
+          }
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 210,
+          "gfSize": 12,
+          "gfJury": 120,
+          "gfTelevote": 90,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000016",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 150,
+          "gfSize": 10
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 30,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 5,
+            "size": 8,
+            "points": 156
+          },
+          "gfJury": 30,
+          "gfTelevote": 0,
+          "gfJuryRank": 6,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000018",
+          "contestName": "Nova",
+          "year": 2018,
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 60,
+          "gfTelevote": 90,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 1,
+            "size": 8,
+            "points": 90
+          }
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 0,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 180,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 90,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 5
+        }
+      ],
+      "hosted": ["000000000000000000000003", "000000000000000000000015"]
+    },
+    "FI": {
+      "summary": {
+        "participations": 22,
+        "finals": 14,
+        "victories": 1,
+        "nulPoints": 0,
+        "lastPlaces": 1,
+        "top10": 14,
+        "averageRank": 5.79,
+        "semiFinals": 11,
+        "qualifiedFromSemis": 4,
+        "preQualified": 2,
+        "juryWins": 1,
+        "televoteWins": 3,
+        "averageJuryRank": 4.82,
+        "averageTelevoteRank": 4.91,
+        "bestResult": {
+          "rank": 1,
+          "contestId": "000000000000000000000001",
+          "year": 2010
+        },
+        "worstResult": {
+          "rank": 10,
+          "contestId": "000000000000000000000004",
+          "year": 2011
+        }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 180,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000002",
+          "contestName": "Nova",
+          "year": 2010,
+          "winnerCode": "GB",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 5,
+            "size": 5,
+            "points": 62
+          }
+        },
+        {
+          "contestId": "000000000000000000000003",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "LT",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 1,
+            "size": 7,
+            "points": 200
+          }
+        },
+        {
+          "contestId": "000000000000000000000004",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 10,
+          "gfPoints": 60,
+          "gfSize": 10,
+          "gfJury": 60,
+          "gfTelevote": 0,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 10
+        },
+        {
+          "contestId": "000000000000000000000005",
+          "contestName": "Rerun",
+          "year": 2012,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 1,
+            "size": 6,
+            "points": 200
+          },
+          "gfJury": 90,
+          "gfTelevote": 90,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000006",
+          "contestName": "Nova",
+          "winnerCode": "EE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 1,
+            "size": 5,
+            "points": 90
+          }
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 9,
+          "gfPoints": 60,
+          "gfSize": 12,
+          "gfJury": 60,
+          "gfTelevote": 0,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 10
+        },
+        {
+          "contestId": "000000000000000000000008",
+          "contestName": "Nova",
+          "year": 2013,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 2,
+            "size": 5,
+            "points": 83
+          }
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 6,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 10,
+          "gfPoints": 90,
+          "gfSize": 12,
+          "gfJury": 60,
+          "gfTelevote": 30,
+          "gfJuryRank": 6,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000012",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 5,
+            "size": 5,
+            "points": 62
+          }
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 10,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000014",
+          "contestName": "Nova",
+          "year": 2016,
+          "winnerCode": "UA",
+          "status": "NQ"
+        },
+        {
+          "contestId": "000000000000000000000015",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "LT",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 6,
+            "size": 7,
+            "points": 145
+          }
+        },
+        {
+          "contestId": "000000000000000000000016",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 7,
+          "gfPoints": 90,
+          "gfSize": 10
+        },
+        {
+          "contestId": "000000000000000000000018",
+          "contestName": "Nova",
+          "year": 2018,
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 30,
+          "gfTelevote": 60,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 9,
+          "gfPoints": 90,
+          "gfSize": 11,
+          "gfJury": 60,
+          "gfTelevote": 30,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 4,
+            "size": 8,
+            "points": 69
+          }
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 2,
+            "size": 8,
+            "points": 189
+          }
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 180,
+          "gfSize": 12,
+          "gfJury": 60,
+          "gfTelevote": 120,
+          "gfJuryRank": 7,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000023",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 60,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 1,
+            "size": 6,
+            "points": 200
+          },
+          "gfJury": 60,
+          "gfTelevote": 0,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000024",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 30,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 2,
+            "size": 5,
+            "points": 83
+          },
+          "gfJury": 0,
+          "gfTelevote": 30,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 4
+        }
+      ],
+      "hosted": ["000000000000000000000004", "000000000000000000000016"]
+    },
+    "EE": {
+      "summary": {
+        "participations": 20,
+        "finals": 17,
+        "victories": 5,
+        "nulPoints": 1,
+        "lastPlaces": 2,
+        "top10": 15,
+        "averageRank": 4.24,
+        "semiFinals": 4,
+        "qualifiedFromSemis": 2,
+        "preQualified": 7,
+        "juryWins": 2,
+        "televoteWins": 5,
+        "averageJuryRank": 4.09,
+        "averageTelevoteRank": 4.73,
+        "bestResult": { "rank": 1, "contestId": "000000000000000000000006" },
+        "worstResult": { "rank": 12, "contestId": "000000000000000000000007" }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 150,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000003",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 7,
+            "size": 7,
+            "points": 134
+          },
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000004",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 7,
+          "gfPoints": 90,
+          "gfSize": 10,
+          "gfJury": 30,
+          "gfTelevote": 60,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000005",
+          "contestName": "Rerun",
+          "year": 2012,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 4,
+            "size": 6,
+            "points": 167
+          }
+        },
+        {
+          "contestId": "000000000000000000000006",
+          "contestName": "Nova",
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 12,
+          "gfPoints": 0,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 0,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 10
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 5,
+            "size": 9,
+            "points": 156
+          },
+          "gfJury": 60,
+          "gfTelevote": 120,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 8,
+          "gfPoints": 90,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 0,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 11
+        },
+        {
+          "contestId": "000000000000000000000011",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000012",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 240,
+          "gfSize": 12,
+          "gfJury": 120,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000014",
+          "contestName": "Nova",
+          "year": 2016,
+          "winnerCode": "UA",
+          "status": "NQ"
+        },
+        {
+          "contestId": "000000000000000000000015",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 30,
+          "gfTelevote": 90,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 2
+        },
+        {
+          "contestId": "000000000000000000000016",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 210,
+          "gfSize": 10
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 90,
+          "gfTelevote": 0,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 210,
+          "gfSize": 11,
+          "gfJury": 90,
+          "gfTelevote": 120,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 60,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 12,
+          "gfPoints": 60,
+          "gfSize": 12,
+          "gfJury": 60,
+          "gfTelevote": 0,
+          "gfJuryRank": 7,
+          "gfTelevoteRank": 11
+        },
+        {
+          "contestId": "000000000000000000000024",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 5,
+            "size": 5,
+            "points": 62
+          }
+        }
+      ],
+      "hosted": ["000000000000000000000005", "000000000000000000000017"]
+    },
+    "LV": {
+      "summary": {
+        "participations": 22,
+        "finals": 18,
+        "victories": 3,
+        "nulPoints": 1,
+        "lastPlaces": 3,
+        "top10": 18,
+        "averageRank": 4.5,
+        "semiFinals": 7,
+        "qualifiedFromSemis": 4,
+        "preQualified": 6,
+        "juryWins": 4,
+        "televoteWins": 4,
+        "averageJuryRank": 3.93,
+        "averageTelevoteRank": 3.5,
+        "bestResult": {
+          "rank": 1,
+          "contestId": "000000000000000000000005",
+          "year": 2012
+        },
+        "worstResult": {
+          "rank": 10,
+          "contestId": "000000000000000000000016",
+          "year": 2017
+        }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 8,
+          "gfPoints": 120,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000002",
+          "contestName": "Nova",
+          "year": 2010,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 60,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 30,
+          "gfTelevote": 30,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000003",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 6,
+            "size": 7,
+            "points": 145
+          },
+          "gfJury": 60,
+          "gfTelevote": 60,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000004",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 180,
+          "gfSize": 10,
+          "gfJury": 90,
+          "gfTelevote": 90,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000005",
+          "contestName": "Rerun",
+          "year": 2012,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 90,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000006",
+          "contestName": "Nova",
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 4,
+            "size": 5,
+            "points": 69
+          }
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 7,
+          "gfPoints": 90,
+          "gfSize": 12,
+          "gfJury": 30,
+          "gfTelevote": 60,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 6
+        },
+        {
+          "contestId": "000000000000000000000008",
+          "contestName": "Nova",
+          "year": 2013,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 240,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 120,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 9,
+            "size": 9,
+            "points": 112
+          }
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 150,
+          "gfSize": 12,
+          "gfJury": 60,
+          "gfTelevote": 90,
+          "gfJuryRank": 6,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000012",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 0,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 30,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 10
+        },
+        {
+          "contestId": "000000000000000000000014",
+          "contestName": "Nova",
+          "year": 2016,
+          "winnerCode": "UA",
+          "status": "NQ"
+        },
+        {
+          "contestId": "000000000000000000000015",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "LT",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 3,
+            "size": 7,
+            "points": 178
+          }
+        },
+        {
+          "contestId": "000000000000000000000016",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 10,
+          "gfPoints": 30,
+          "gfSize": 10
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 120,
+          "gfTelevote": 90,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 2
+        },
+        {
+          "contestId": "000000000000000000000018",
+          "contestName": "Nova",
+          "year": 2018,
+          "winnerCode": "DK",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 4,
+            "size": 5,
+            "points": 69
+          }
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 120,
+          "gfSize": 11,
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 5,
+            "size": 8,
+            "points": 62
+          },
+          "gfJury": 60,
+          "gfTelevote": 120,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 150,
+          "gfSize": 12,
+          "gfJury": 60,
+          "gfTelevote": 90,
+          "gfJuryRank": 7,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000023",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 60,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 0,
+          "gfTelevote": 60,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000024",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 30,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 3,
+            "size": 5,
+            "points": 76
+          },
+          "gfJury": 0,
+          "gfTelevote": 30,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 4
+        }
+      ],
+      "hosted": ["000000000000000000000006", "000000000000000000000018"]
+    },
+    "LT": {
+      "summary": {
+        "participations": 22,
+        "finals": 15,
+        "victories": 2,
+        "nulPoints": 0,
+        "lastPlaces": 2,
+        "top10": 15,
+        "averageRank": 4.47,
+        "semiFinals": 12,
+        "qualifiedFromSemis": 5,
+        "preQualified": 2,
+        "juryWins": 2,
+        "televoteWins": 3,
+        "averageJuryRank": 4.17,
+        "averageTelevoteRank": 3.92,
+        "bestResult": {
+          "rank": 1,
+          "contestId": "000000000000000000000003",
+          "year": 2011
+        },
+        "worstResult": { "rank": 10, "contestId": "000000000000000000000007" }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 180,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000002",
+          "contestName": "Nova",
+          "year": 2010,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 60,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 60,
+          "gfTelevote": 0,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 6
+        },
+        {
+          "contestId": "000000000000000000000003",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 240,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 5,
+            "size": 7,
+            "points": 156
+          },
+          "gfJury": 120,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000004",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 150,
+          "gfSize": 10,
+          "gfJury": 60,
+          "gfTelevote": 90,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000005",
+          "contestName": "Rerun",
+          "year": 2012,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 6,
+            "size": 6,
+            "points": 145
+          }
+        },
+        {
+          "contestId": "000000000000000000000006",
+          "contestName": "Nova",
+          "winnerCode": "EE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 3,
+            "size": 5,
+            "points": 76
+          }
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 10,
+          "gfPoints": 30,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 30,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 9
+        },
+        {
+          "contestId": "000000000000000000000008",
+          "contestName": "Nova",
+          "year": 2013,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 5,
+            "size": 5,
+            "points": 62
+          }
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 1,
+            "size": 9,
+            "points": 200
+          },
+          "gfJury": 30,
+          "gfTelevote": 90,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 180,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 90,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000011",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000012",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 2,
+            "size": 5,
+            "points": 83
+          }
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 9,
+          "gfPoints": 90,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 90,
+          "gfJuryRank": 10,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000015",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 7,
+            "size": 7,
+            "points": 134
+          },
+          "gfJury": 60,
+          "gfTelevote": 120,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000016",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 90,
+          "gfSize": 10
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 1,
+            "size": 8,
+            "points": 200
+          },
+          "gfJury": 90,
+          "gfTelevote": 60,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 7,
+          "gfPoints": 90,
+          "gfSize": 11,
+          "gfJury": 0,
+          "gfTelevote": 90,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 6,
+            "size": 8,
+            "points": 55
+          },
+          "gfJury": 60,
+          "gfTelevote": 60,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 1,
+            "size": 8,
+            "points": 200
+          }
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 210,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 120,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000023",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 3,
+            "size": 6,
+            "points": 178
+          }
+        },
+        {
+          "contestId": "000000000000000000000024",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 4,
+            "size": 5,
+            "points": 69
+          }
+        }
+      ],
+      "hosted": ["000000000000000000000007", "000000000000000000000019"]
+    },
+    "PL": {
+      "summary": {
+        "participations": 23,
+        "finals": 13,
+        "victories": 4,
+        "nulPoints": 1,
+        "lastPlaces": 3,
+        "top10": 12,
+        "averageRank": 5,
+        "semiFinals": 11,
+        "qualifiedFromSemis": 1,
+        "preQualified": 4,
+        "juryWins": 4,
+        "televoteWins": 3,
+        "averageJuryRank": 3.45,
+        "averageTelevoteRank": 3.73,
+        "bestResult": {
+          "rank": 1,
+          "contestId": "000000000000000000000019",
+          "year": 2019
+        },
+        "worstResult": {
+          "rank": 12,
+          "contestId": "000000000000000000000013",
+          "year": 2016
+        }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 7,
+          "gfPoints": 150,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000002",
+          "contestName": "Nova",
+          "year": 2010,
+          "winnerCode": "GB",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 4,
+            "size": 5,
+            "points": 69
+          }
+        },
+        {
+          "contestId": "000000000000000000000003",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "LT",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 2,
+            "size": 7,
+            "points": 189
+          }
+        },
+        {
+          "contestId": "000000000000000000000005",
+          "contestName": "Rerun",
+          "year": 2012,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 5,
+            "size": 6,
+            "points": 156
+          }
+        },
+        {
+          "contestId": "000000000000000000000006",
+          "contestName": "Nova",
+          "winnerCode": "EE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 5,
+            "size": 5,
+            "points": 62
+          }
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 180,
+          "gfSize": 12,
+          "gfJury": 120,
+          "gfTelevote": 60,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 6
+        },
+        {
+          "contestId": "000000000000000000000008",
+          "contestName": "Nova",
+          "year": 2013,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 3,
+            "size": 5,
+            "points": 76
+          },
+          "gfJury": 60,
+          "gfTelevote": 60,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 6,
+            "size": 9,
+            "points": 145
+          }
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 9,
+          "gfPoints": 90,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 90,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000011",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 2,
+            "size": 6,
+            "points": 189
+          }
+        },
+        {
+          "contestId": "000000000000000000000012",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 1,
+            "size": 5,
+            "points": 90
+          }
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 12,
+          "gfPoints": 60,
+          "gfSize": 12,
+          "gfJury": 30,
+          "gfTelevote": 30,
+          "gfJuryRank": 6,
+          "gfTelevoteRank": 10
+        },
+        {
+          "contestId": "000000000000000000000014",
+          "contestName": "Nova",
+          "year": 2016,
+          "winnerCode": "UA",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 0,
+          "gfSize": 6,
+          "gfJury": 0,
+          "gfTelevote": 0,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 6
+        },
+        {
+          "contestId": "000000000000000000000015",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 30,
+          "gfTelevote": 90,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 2
+        },
+        {
+          "contestId": "000000000000000000000016",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 9,
+          "gfPoints": 60,
+          "gfSize": 10
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 4,
+            "size": 8,
+            "points": 167
+          }
+        },
+        {
+          "contestId": "000000000000000000000018",
+          "contestName": "Nova",
+          "year": 2018,
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 60,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 60,
+          "gfTelevote": 0,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 240,
+          "gfSize": 11,
+          "gfJury": 120,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 3,
+            "size": 8,
+            "points": 76
+          }
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 3,
+            "size": 8,
+            "points": 178
+          }
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 240,
+          "gfSize": 12,
+          "gfJury": 120,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000023",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 240,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 120,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000024",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 90,
+          "gfTelevote": 90,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 2
+        }
+      ],
+      "hosted": ["000000000000000000000008", "000000000000000000000020"]
+    },
+    "UA": {
+      "summary": {
+        "participations": 21,
+        "finals": 17,
+        "victories": 1,
+        "nulPoints": 0,
+        "lastPlaces": 1,
+        "top10": 15,
+        "averageRank": 5.29,
+        "semiFinals": 9,
+        "qualifiedFromSemis": 5,
+        "preQualified": 3,
+        "juryWins": 5,
+        "televoteWins": 1,
+        "averageJuryRank": 3.75,
+        "averageTelevoteRank": 4.75,
+        "bestResult": {
+          "rank": 1,
+          "contestId": "000000000000000000000014",
+          "year": 2016
+        },
+        "worstResult": {
+          "rank": 12,
+          "contestId": "000000000000000000000001",
+          "year": 2010
+        }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 12,
+          "gfPoints": 30,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000002",
+          "contestName": "Nova",
+          "year": 2010,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 2,
+            "size": 5,
+            "points": 83
+          },
+          "gfJury": 30,
+          "gfTelevote": 60,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 2
+        },
+        {
+          "contestId": "000000000000000000000004",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 120,
+          "gfSize": 10,
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 7,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 8,
+          "gfPoints": 90,
+          "gfSize": 12,
+          "gfJury": 30,
+          "gfTelevote": 60,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 6
+        },
+        {
+          "contestId": "000000000000000000000008",
+          "contestName": "Nova",
+          "year": 2013,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 120,
+          "gfTelevote": 90,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 2
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 8,
+            "size": 9,
+            "points": 123
+          }
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 150,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 60,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 6
+        },
+        {
+          "contestId": "000000000000000000000011",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 3,
+            "size": 6,
+            "points": 178
+          }
+        },
+        {
+          "contestId": "000000000000000000000012",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 11,
+          "gfPoints": 60,
+          "gfSize": 12,
+          "gfJury": 60,
+          "gfTelevote": 0,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 12
+        },
+        {
+          "contestId": "000000000000000000000014",
+          "contestName": "Nova",
+          "year": 2016,
+          "winnerCode": "UA",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "gfJury": 120,
+          "gfTelevote": 90,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000015",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 2,
+            "size": 7,
+            "points": 189
+          },
+          "gfJury": 90,
+          "gfTelevote": 60,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000016",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 8,
+          "gfPoints": 90,
+          "gfSize": 10
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 3,
+            "size": 8,
+            "points": 178
+          }
+        },
+        {
+          "contestId": "000000000000000000000018",
+          "contestName": "Nova",
+          "year": 2018,
+          "winnerCode": "DK",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 5,
+            "size": 5,
+            "points": 62
+          }
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 10,
+          "gfPoints": 60,
+          "gfSize": 11,
+          "gfJury": 30,
+          "gfTelevote": 30,
+          "gfJuryRank": 7,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 8,
+            "size": 8,
+            "points": 41
+          }
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 60,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 5,
+            "size": 8,
+            "points": 156
+          }
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 8,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 30,
+          "gfTelevote": 90,
+          "gfJuryRank": 10,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000023",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 2,
+            "size": 6,
+            "points": 189
+          },
+          "gfJury": 60,
+          "gfTelevote": 90,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 2
+        },
+        {
+          "contestId": "000000000000000000000024",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 120,
+          "gfTelevote": 0,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 6
+        }
+      ],
+      "hosted": ["000000000000000000000009", "000000000000000000000021"]
+    },
+    "custom-1": {
+      "summary": {
+        "participations": 22,
+        "finals": 15,
+        "victories": 0,
+        "nulPoints": 0,
+        "lastPlaces": 1,
+        "top10": 15,
+        "averageRank": 4.67,
+        "semiFinals": 11,
+        "qualifiedFromSemis": 4,
+        "preQualified": 2,
+        "juryWins": 2,
+        "televoteWins": 3,
+        "averageJuryRank": 4,
+        "averageTelevoteRank": 4.18,
+        "bestResult": {
+          "rank": 2,
+          "contestId": "000000000000000000000003",
+          "year": 2011
+        },
+        "worstResult": {
+          "rank": 9,
+          "contestId": "000000000000000000000004",
+          "year": 2011
+        }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 180,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000002",
+          "contestName": "Nova",
+          "year": 2010,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 3,
+            "size": 5,
+            "points": 76
+          },
+          "gfJury": 30,
+          "gfTelevote": 60,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 2
+        },
+        {
+          "contestId": "000000000000000000000003",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 120,
+          "gfTelevote": 30,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000004",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 9,
+          "gfPoints": 60,
+          "gfSize": 10,
+          "gfJury": 30,
+          "gfTelevote": 30,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 9
+        },
+        {
+          "contestId": "000000000000000000000006",
+          "contestName": "Nova",
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 2,
+            "size": 5,
+            "points": 83
+          }
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 180,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 90,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000008",
+          "contestName": "Nova",
+          "year": 2013,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 90,
+          "gfTelevote": 60,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 2,
+            "size": 9,
+            "points": 189
+          }
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 7,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 30,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000011",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 4,
+            "size": 6,
+            "points": 167
+          }
+        },
+        {
+          "contestId": "000000000000000000000012",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 4,
+            "size": 5,
+            "points": 69
+          }
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 8,
+          "gfPoints": 90,
+          "gfSize": 12,
+          "gfJury": 30,
+          "gfTelevote": 60,
+          "gfJuryRank": 6,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000014",
+          "contestName": "Nova",
+          "year": 2016,
+          "winnerCode": "UA",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "gfJury": 60,
+          "gfTelevote": 120,
+          "gfJuryRank": 4,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000015",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "LT",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 4,
+            "size": 7,
+            "points": 167
+          }
+        },
+        {
+          "contestId": "000000000000000000000016",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 150,
+          "gfSize": 10
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 7,
+            "size": 8,
+            "points": 134
+          }
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 180,
+          "gfSize": 11,
+          "gfJury": 90,
+          "gfTelevote": 90,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 7,
+            "size": 8,
+            "points": 48
+          }
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 8,
+            "size": 8,
+            "points": 123
+          }
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 9,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 11,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000023",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 6,
+            "size": 6,
+            "points": 145
+          }
+        },
+        {
+          "contestId": "000000000000000000000024",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 4,
+            "size": 6,
+            "points": 167
+          },
+          "gfJury": 60,
+          "gfTelevote": 120,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 1
+        }
+      ],
+      "hosted": ["000000000000000000000010", "000000000000000000000022"]
+    },
+    "GB": {
+      "summary": {
+        "participations": 21,
+        "finals": 17,
+        "victories": 2,
+        "nulPoints": 2,
+        "lastPlaces": 2,
+        "top10": 15,
+        "averageRank": 4.65,
+        "semiFinals": 10,
+        "qualifiedFromSemis": 6,
+        "preQualified": 3,
+        "juryWins": 4,
+        "televoteWins": 2,
+        "averageJuryRank": 4.36,
+        "averageTelevoteRank": 4.57,
+        "bestResult": {
+          "rank": 1,
+          "contestId": "000000000000000000000002",
+          "year": 2010
+        },
+        "worstResult": { "rank": 11, "contestId": "000000000000000000000007" }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 180,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000002",
+          "contestName": "Nova",
+          "year": 2010,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 90,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000005",
+          "contestName": "Rerun",
+          "year": 2012,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 2,
+            "size": 6,
+            "points": 189
+          },
+          "gfJury": 30,
+          "gfTelevote": 90,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 3
+        },
+        {
+          "contestId": "000000000000000000000006",
+          "contestName": "Nova",
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 11,
+          "gfPoints": 0,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 0,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 10
+        },
+        {
+          "contestId": "000000000000000000000008",
+          "contestName": "Nova",
+          "year": 2013,
+          "winnerCode": "LV",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 1,
+            "size": 5,
+            "points": 90
+          }
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 120,
+          "gfTelevote": 90,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 11,
+          "gfPoints": 30,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 30,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000011",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 1,
+            "size": 6,
+            "points": 200
+          }
+        },
+        {
+          "contestId": "000000000000000000000012",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 3,
+            "size": 5,
+            "points": 76
+          }
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 7,
+          "gfPoints": 90,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 90,
+          "gfJuryRank": 10,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000014",
+          "contestName": "Nova",
+          "year": 2016,
+          "winnerCode": "UA",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "gfJury": 120,
+          "gfTelevote": 60,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000015",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 5,
+            "size": 7,
+            "points": 156
+          },
+          "gfJury": 60,
+          "gfTelevote": 30,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000016",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 150,
+          "gfSize": 10
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 6,
+            "size": 8,
+            "points": 145
+          },
+          "gfJury": 90,
+          "gfTelevote": 90,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 2
+        },
+        {
+          "contestId": "000000000000000000000018",
+          "contestName": "Nova",
+          "year": 2018,
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 2,
+            "size": 5,
+            "points": 83
+          },
+          "gfJury": 30,
+          "gfTelevote": 90,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 11,
+          "gfJury": 30,
+          "gfTelevote": 90,
+          "gfJuryRank": 7,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 7,
+            "size": 9,
+            "points": 134
+          },
+          "gfJury": 90,
+          "gfTelevote": 60,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 4,
+            "size": 8,
+            "points": 167
+          }
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 150,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 60,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000023",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 0,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 4,
+            "size": 6,
+            "points": 167
+          },
+          "gfJury": 0,
+          "gfTelevote": 0,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 5
+        }
+      ],
+      "hosted": ["000000000000000000000011", "000000000000000000000023"]
+    },
+    "IS": {
+      "summary": {
+        "participations": 20,
+        "finals": 18,
+        "victories": 2,
+        "nulPoints": 1,
+        "lastPlaces": 1,
+        "top10": 18,
+        "averageRank": 3.94,
+        "semiFinals": 7,
+        "qualifiedFromSemis": 5,
+        "preQualified": 5,
+        "juryWins": 5,
+        "televoteWins": 5,
+        "averageJuryRank": 2.69,
+        "averageTelevoteRank": 3.85,
+        "bestResult": {
+          "rank": 1,
+          "contestId": "000000000000000000000004",
+          "year": 2011
+        },
+        "worstResult": {
+          "rank": 8,
+          "contestId": "000000000000000000000019",
+          "year": 2019
+        }
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000001",
+          "contestName": "Rerun",
+          "year": 2010,
+          "winnerCode": "FI",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 180,
+          "gfSize": 12
+        },
+        {
+          "contestId": "000000000000000000000003",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 6,
+          "gfPoints": 0,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 0,
+          "gfTelevote": 0,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000004",
+          "contestName": "Nova",
+          "year": 2011,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 210,
+          "gfSize": 10,
+          "gfJury": 90,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000005",
+          "contestName": "Rerun",
+          "year": 2012,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 3,
+            "size": 6,
+            "points": 178
+          },
+          "gfJury": 60,
+          "gfTelevote": 30,
+          "gfJuryRank": 3,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000006",
+          "contestName": "Nova",
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 3,
+            "size": 6,
+            "points": 178
+          }
+        },
+        {
+          "contestId": "000000000000000000000007",
+          "contestName": "Nova",
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 120,
+          "gfSize": 12,
+          "gfJury": 0,
+          "gfTelevote": 120,
+          "gfJuryRank": 9,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000008",
+          "contestName": "Nova",
+          "year": 2013,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 210,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 1,
+            "size": 6,
+            "points": 200
+          },
+          "gfJury": 120,
+          "gfTelevote": 90,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 2
+        },
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 90,
+          "gfTelevote": 60,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 6
+        },
+        {
+          "contestId": "000000000000000000000010",
+          "contestName": "Nova",
+          "year": 2014,
+          "winnerCode": "IS",
+          "status": "FINAL",
+          "gfRank": 1,
+          "gfPoints": 2200,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000012",
+          "contestName": "Nova",
+          "year": 2015,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 150,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 6,
+            "size": 6,
+            "points": 145
+          }
+        },
+        {
+          "contestId": "000000000000000000000013",
+          "contestName": "Rerun",
+          "year": 2016,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 240,
+          "gfSize": 12,
+          "gfJury": 120,
+          "gfTelevote": 120,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000015",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "LT",
+          "status": "FINAL",
+          "gfRank": 4,
+          "gfPoints": 120,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 90,
+          "gfTelevote": 30,
+          "gfJuryRank": 1,
+          "gfTelevoteRank": 5
+        },
+        {
+          "contestId": "000000000000000000000016",
+          "contestName": "Nova",
+          "year": 2017,
+          "winnerCode": "EE",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 210,
+          "gfSize": 10
+        },
+        {
+          "contestId": "000000000000000000000017",
+          "contestName": "Rerun",
+          "year": 2018,
+          "winnerCode": "LV",
+          "status": "FINAL",
+          "gfRank": 2,
+          "gfPoints": 180,
+          "gfSize": 6,
+          "preQualified": true,
+          "gfJury": 60,
+          "gfTelevote": 120,
+          "gfJuryRank": 5,
+          "gfTelevoteRank": 1
+        },
+        {
+          "contestId": "000000000000000000000018",
+          "contestName": "Nova",
+          "year": 2018,
+          "winnerCode": "DK",
+          "status": "FINAL",
+          "gfRank": 5,
+          "gfPoints": 90,
+          "gfSize": 6,
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 1,
+            "size": 5,
+            "points": 90
+          },
+          "gfJury": 60,
+          "gfTelevote": 30,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 4
+        },
+        {
+          "contestId": "000000000000000000000019",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 8,
+          "gfPoints": 90,
+          "gfSize": 11,
+          "gfJury": 90,
+          "gfTelevote": 0,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 10
+        },
+        {
+          "contestId": "000000000000000000000020",
+          "contestName": "Nova",
+          "year": 2019,
+          "winnerCode": "SE",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf2",
+            "stageName": "Second chance",
+            "rank": 2,
+            "size": 8,
+            "points": 83
+          }
+        },
+        {
+          "contestId": "000000000000000000000021",
+          "contestName": "Rerun",
+          "year": 2020,
+          "winnerCode": "SE",
+          "status": "FINAL",
+          "gfRank": 3,
+          "gfPoints": 60,
+          "gfSize": 6,
+          "preQualified": true
+        },
+        {
+          "contestId": "000000000000000000000022",
+          "contestName": "Nova",
+          "year": 2020,
+          "winnerCode": "PL",
+          "status": "FINAL",
+          "gfRank": 7,
+          "gfPoints": 150,
+          "gfSize": 12,
+          "gfJury": 90,
+          "gfTelevote": 60,
+          "gfJuryRank": 2,
+          "gfTelevoteRank": 8
+        },
+        {
+          "contestId": "000000000000000000000023",
+          "contestName": "Nova",
+          "year": 2021,
+          "winnerCode": "PL",
+          "status": "NQ",
+          "semi": {
+            "stageId": "sf1",
+            "stageName": "Semi-final 1",
+            "rank": 5,
+            "size": 6,
+            "points": 156
+          }
+        }
+      ],
+      "hosted": ["000000000000000000000012", "000000000000000000000024"]
+    },
+    "AT": {
+      "summary": {
+        "participations": 1,
+        "finals": 0,
+        "victories": 0,
+        "nulPoints": 0,
+        "lastPlaces": 0,
+        "top10": 0,
+        "averageRank": null,
+        "semiFinals": 0,
+        "qualifiedFromSemis": 0,
+        "preQualified": 0,
+        "juryWins": 0,
+        "televoteWins": 0,
+        "averageJuryRank": null,
+        "averageTelevoteRank": null,
+        "bestResult": null,
+        "worstResult": null
+      },
+      "participations": [
+        {
+          "contestId": "000000000000000000000009",
+          "contestName": "Rerun",
+          "year": 2014,
+          "winnerCode": "GB",
+          "status": "NQ"
+        }
+      ],
+      "hosted": []
+    }
+  }
+}

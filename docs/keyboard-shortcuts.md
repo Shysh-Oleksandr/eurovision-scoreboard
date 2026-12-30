@@ -17,7 +17,9 @@ any key or turn shortcuts off. Terms: `GLOSSARY.md` ("keyboard shortcut",
 | S | `setup` | Opens Event Setup |
 | P | `present` | Present / Pause |
 | M | `minimalView` | Toggles the minimal view (column layout) |
+| A | `sound` | Sound on or off, as the sound button's switch: for the kind of theme on screen (custom or official), only when it has sound. In a presentation too. M, the usual key for mute, was taken |
 | T | `stats` | The results panel's Stats |
+| L | `resultsSoFar` | Shows or closes the results so far, from the jury vote's first points on (docs/results-so-far.md §3), and who can still win near the end of a final's televote (docs/contenders.md §2). In a presentation too |
 | ? | `shortcutsHelp` | Opens Settings → Keyboard shortcuts (website, mouse or trackpad) |
 | ⌘S / Ctrl+S | `startStage` | The stage modal's Start (works in its modal and in fields) |
 | none | `share`, `fullscreen`, `cancel` | Bindable in settings |
@@ -193,6 +195,8 @@ a fine pointer. The settings model's env has `hasFinePointer`.
   - A key already in use moves to the new action (`assignBinding`). The
     action that lost it says where it went.
   - A changed row gets a reset button, and the list a "Reset all keys".
+- **A default key the user has given to another action stays there**
+  (`getBinding`), so a new action's key never takes it over.
 - **`keyboardShortcuts`** stores only overrides (`id → Binding | null`).
   Overrides equal to the default are dropped, so a default changed later
   reaches everyone who kept it.

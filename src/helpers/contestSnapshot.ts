@@ -21,6 +21,7 @@ import {
   Juror,
   VotingCountry,
 } from '@/models';
+import { placeInRealOrder } from '@/realSetup/order';
 import {
   createOfficialRules,
   DrawRules,
@@ -478,7 +479,7 @@ export function buildContestSnapshotFromStores() {
   // Get default odds for the current year to optimize storage
   const { allCountriesForYear } = countriesStore;
   const yearOddsMap = new Map(
-    allCountriesForYear.map((c) => [
+    (countriesStore.isFromScratch ? [] : allCountriesForYear).map((c) => [
       c.code,
       {
         juryOdds: c.juryOdds ?? DEFAULT_ODDS.juryOdds,
@@ -709,7 +710,9 @@ export function buildContestSnapshotFromStores() {
   const snapshot: any = {
     schemaVersion: 1,
     setup: {
-      baseYear: general.year,
+      ...(countriesStore.isFromScratch
+        ? { fromScratch: true }
+        : { baseYear: general.year }),
       ...(general.settings.contestType !== 'esc'
         ? { contestType: general.settings.contestType }
         : {}),
@@ -718,6 +721,7 @@ export function buildContestSnapshotFromStores() {
       ...(scoreboard.realShow !== null || scoreboard.holdsRealShowVotes
         ? { realShow: true }
         : {}),
+      ...(countriesStore.usesRealSetup ? { realSetup: true } : {}),
       ...(general.settings.randomnessLevel !== DEFAULT_RANDOMNESS_LEVEL
         ? { randomnessLevel: general.settings.randomnessLevel }
         : {}),
@@ -902,6 +906,84 @@ export function buildContestSnapshotFromStores() {
 
   return snapshot;
 }
+
+/**
+ * A saved contest's ballots with their points, by stage: each vote's id read
+ * through the points system its stage used. What a load puts in the store,
+ * and what History's Yours shows without loading the contest.
+ */
+export const decodeSnapshotVotes = (
+  snapshot: ContestSnapshot,
+): Record<string, Partial<StageVotes>> => {
+  if (!snapshot.simulation) return {};
+
+  // Resolve jury and televote systems for vote decoding
+  let decodeJurySystem: PointsItem[];
+  let decodeTelevoteSystem: PointsItem[];
+
+  if (snapshot.setup.splitPointsSystem) {
+    decodeJurySystem = getPointsSystem(
+      snapshot.simulation.juryPointsSystem || snapshot.setup.juryPointsSystem,
+    );
+    decodeTelevoteSystem = getPointsSystem(
+      snapshot.simulation.televotePointsSystem ||
+        snapshot.setup.televotePointsSystem,
+    );
+  } else {
+    const sharedSource =
+      snapshot.simulation.pointsSystem || snapshot.setup.pointsSystem;
+    const sharedSystem = getPointsSystem(sharedSource);
+
+    decodeJurySystem = sharedSystem;
+    decodeTelevoteSystem = sharedSystem;
+  }
+
+  // Build per-stage decode maps for stages that have points system overrides
+  const stagePointsMaps = new Map<
+    string,
+    {
+      juryById: Map<number, PointsItem>;
+      televoteById: Map<number, PointsItem>;
+    }
+  >();
+
+  for (const setupStage of snapshot.setup.stages) {
+    const o = setupStage.overrides?.pointsSystem;
+
+    if (!o) continue;
+    const splitInOverride = o.splitPointsSystem ?? false;
+    const jurySystem = getPointsSystem(o.pointsSystem);
+    const televoteSystem = splitInOverride
+      ? getPointsSystem(o.televotePointsSystem)
+      : jurySystem;
+
+    stagePointsMaps.set(setupStage.id, {
+      juryById: new Map(jurySystem.map((p) => [p.id, p])),
+      televoteById: new Map(televoteSystem.map((p) => [p.id, p])),
+    });
+  }
+
+  const setupVotingModes = new Map(
+    snapshot.setup.stages.map((s) => [s.id, s.votingMode]),
+  );
+  const combinedStageIds = new Set(
+    (snapshot.simulation.stages as any[])
+      .filter(
+        (s) =>
+          (s.votingMode ?? setupVotingModes.get(s.id)) ===
+          StageVotingMode.COMBINED,
+      )
+      .map((s) => s.id as string),
+  );
+
+  return decodePredefinedVotes(
+    snapshot.simulation.results.predefinedVotes as any,
+    decodeJurySystem,
+    decodeTelevoteSystem,
+    stagePointsMaps.size > 0 ? stagePointsMaps : undefined,
+    combinedStageIds,
+  );
+};
 
 export enum SimulationLoadOptions {
   RESULTS = 'results',
@@ -1234,15 +1316,44 @@ export async function applyContestSnapshotToStores(
           )
         : null;
 
-    const configuredStages: EventStage[] = snapshot.setup.stages.map((s) => {
+    const usesRealSetup = snapshot.setup.realSetup === true;
+    const realStages = usesRealSetup
+      ? useCountriesStore.getState().lineupReal.setup?.stages
+      : undefined;
+    const simOrders = snapshot.setup.stages.map(
+      (s) => (simStagesById?.get(s.id)?.participants ?? []) as string[],
+    );
+
+    /**
+     * The real show's order for a stage whose show followed it: its own list
+     * (this show's qualifiers in the places of the real ones they knocked
+     * out) would look like the fan's at the next Start.
+     */
+    const followedRealOrder = (id: string, index: number) => {
+      const real = realStages?.find((stage) => stage.id === id)?.runningOrder;
+      const order = simOrders[index];
+
+      return real &&
+        order.length > 0 &&
+        isDeepEqual(
+          order,
+          placeInRealOrder(real, order, simOrders.slice(0, index).flat()),
+        )
+        ? real
+        : null;
+    };
+
+    const configuredStages: EventStage[] = snapshot.setup.stages.map((s, i) => {
       const simStage: any | undefined = simStagesById?.get(s.id);
 
       // Prefer simulation participants order when available (e.g. GF with qualifiers),
       // otherwise fall back to setup participants.
       const runningOrder =
+        followedRealOrder(s.id, i) ??
         (simStage?.participants && simStage.participants.length > 0
           ? simStage.participants
-          : s.participants) || [];
+          : s.participants) ??
+        [];
 
       const stageOverrides = buildStageOverridesFromSnapshot(s.overrides);
 
@@ -1269,6 +1380,8 @@ export async function applyContestSnapshotToStores(
     useCountriesStore.setState({
       configuredEventStages: configuredStages,
       eventAssignments: assignments,
+      usesRealSetup,
+      isFromScratch: snapshot.setup.fromScratch === true,
     });
 
     // Allocation draw: a loaded contest never has countries waiting; it keeps
@@ -1312,72 +1425,8 @@ export async function applyContestSnapshotToStores(
 
   // Apply simulation state if present and enabled
   if (snapshot.simulation && loadOptions.simulation) {
-    // Resolve jury and televote systems for vote decoding
-    let decodeJurySystem: PointsItem[];
-    let decodeTelevoteSystem: PointsItem[];
-
-    if (snapshot.setup.splitPointsSystem) {
-      decodeJurySystem = getPointsSystem(
-        snapshot.simulation!.juryPointsSystem ||
-          snapshot.setup.juryPointsSystem,
-      );
-      decodeTelevoteSystem = getPointsSystem(
-        snapshot.simulation!.televotePointsSystem ||
-          snapshot.setup.televotePointsSystem,
-      );
-    } else {
-      const sharedSource =
-        snapshot.simulation!.pointsSystem || snapshot.setup.pointsSystem;
-      const sharedSystem = getPointsSystem(sharedSource);
-
-      decodeJurySystem = sharedSystem;
-      decodeTelevoteSystem = sharedSystem;
-    }
-
-    // Build per-stage decode maps for stages that have points system overrides
-    const stagePointsMaps = new Map<
-      string,
-      {
-        juryById: Map<number, PointsItem>;
-        televoteById: Map<number, PointsItem>;
-      }
-    >();
-
-    for (const setupStage of snapshot.setup.stages) {
-      const o = setupStage.overrides?.pointsSystem;
-
-      if (!o) continue;
-      const splitInOverride = o.splitPointsSystem ?? false;
-      const jurySystem = getPointsSystem(o.pointsSystem);
-      const televoteSystem = splitInOverride
-        ? getPointsSystem(o.televotePointsSystem)
-        : jurySystem;
-
-      stagePointsMaps.set(setupStage.id, {
-        juryById: new Map(jurySystem.map((p) => [p.id, p])),
-        televoteById: new Map(televoteSystem.map((p) => [p.id, p])),
-      });
-    }
-
-    const setupVotingModes = new Map(
-      snapshot.setup.stages.map((s) => [s.id, s.votingMode]),
-    );
-    const combinedStageIds = new Set(
-      (snapshot.simulation!.stages as any[])
-        .filter(
-          (s) =>
-            (s.votingMode ?? setupVotingModes.get(s.id)) ===
-            StageVotingMode.COMBINED,
-        )
-        .map((s) => s.id as string),
-    );
-    const decodedPredefinedVotes = decodePredefinedVotes(
-      snapshot.simulation!.results.predefinedVotes as any,
-      decodeJurySystem,
-      decodeTelevoteSystem,
-      stagePointsMaps.size > 0 ? stagePointsMaps : undefined,
-      combinedStageIds,
-    );
+    const decodedPredefinedVotes: Record<string, any> =
+      decodeSnapshotVotes(snapshot);
 
     // Create lookup map for setup stages
     const setupStagesMap = new Map(snapshot.setup.stages.map((s) => [s.id, s]));

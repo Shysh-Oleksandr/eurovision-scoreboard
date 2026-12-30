@@ -1,0 +1,246 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          5,
+          3,
+          1
+        ],
+        "animateTop": true,
+        "runningOrder": [
+          "LU",
+          "NL",
+          "NO",
+          "DK",
+          "FI",
+          "AT",
+          "FR",
+          "GB",
+          "DE",
+          "MC",
+          "PT",
+          "IT",
+          "YU",
+          "CH",
+          "BE",
+          "ES"
+        ],
+        "voters": [
+          "LU",
+          "NL",
+          "NO",
+          "DK",
+          "FI",
+          "AT",
+          "FR",
+          "GB",
+          "DE",
+          "MC",
+          "PT",
+          "IT",
+          "YU",
+          "CH",
+          "BE",
+          "ES"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Austria",
+      "code": "AT",
+      "artist": "Udo Jürgens",
+      "song": "Warum nur, warum?",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 38,
+      "televoteOdds": 38,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Robert Cogoi",
+      "song": "Près de ma rivière",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 19.5,
+      "televoteOdds": 19.5,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Denmark",
+      "code": "DK",
+      "artist": "Bjørn Tidmand",
+      "song": "Sangen om dig",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 24,
+      "televoteOdds": 24,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Finland",
+      "code": "FI",
+      "artist": "Lasse Mårtenson",
+      "song": "Laiskotellen",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 34,
+      "televoteOdds": 34,
+      "spokespersonOrder": 4
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Rachel",
+      "song": "Le Chant de Mallory",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 43.5,
+      "televoteOdds": 43.5,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Nora Nova",
+      "song": "Man gewöhnt sich so schnell an das Schöne",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 15,
+      "televoteOdds": 15,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Gigliola Cinquetti",
+      "song": "Non ho l'età",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 99,
+      "televoteOdds": 99,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Luxembourg",
+      "code": "LU",
+      "artist": "Hugues Aufray",
+      "song": "Dès que le printemps revient",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 43.5,
+      "televoteOdds": 43.5,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Monaco",
+      "code": "MC",
+      "artist": "Romuald",
+      "song": "Où sont-elles passées?",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Anneke Grönloh",
+      "song": "Jij bent mijn leven",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 19.5,
+      "televoteOdds": 19.5,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Norway",
+      "code": "NO",
+      "artist": "Arne Bendiksen",
+      "song": "Spiral",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 28,
+      "televoteOdds": 28,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Portugal",
+      "code": "PT",
+      "artist": "António Calvário",
+      "song": "Oração",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 15,
+      "televoteOdds": 15,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Spain",
+      "code": "ES",
+      "artist": "Tim, Nelly and Tony",
+      "song": "Caracola",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 17.5,
+      "televoteOdds": 17.5,
+      "spokespersonOrder": 15
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Anita Traversi",
+      "song": "I miei pensieri",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 15,
+      "televoteOdds": 15,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "Matt Monro",
+      "song": "I Love the Little Things",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 48.5,
+      "televoteOdds": 48.5,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Yugoslavia",
+      "code": "YU",
+      "artist": "Sabahudin Kurt",
+      "song": "Život je sklopio krug",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 15,
+      "televoteOdds": 15,
+      "spokespersonOrder": 12
+    }
+  ]
+}

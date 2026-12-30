@@ -18,6 +18,7 @@ import { IS_NATIVE_APP } from '@/native/platform';
 import { hideSplashWhenPainted } from '@/native/splash';
 import { useGeneralStore } from '@/state/generalStore';
 import { useCoversBackgroundVideo } from '@/theme/backgroundVideo/covers';
+import { SurfaceThemeProvider, useSurfaceTheme } from '@/theme/surfaceTheme';
 
 export const ANIMATION_DURATION = 200;
 
@@ -47,6 +48,11 @@ interface ModalProps {
   contentClassName?: string;
   overlayClassName?: string;
   openDelay?: number; // Delay in milliseconds before opening the modal
+  /**
+   * The theme to draw in, when it isn't the app's. Everything opened from
+   * inside gets it too (`surfaceTheme.tsx`); defaults to the theme of the
+   * modal this one is opened from.
+   */
   dataTheme?: string;
   withBlur?: boolean;
   shouldBlur?: boolean;
@@ -99,7 +105,7 @@ const Modal: React.FC<ModalProps> = ({
   overlayClassName = '',
   openDelay,
   ref,
-  dataTheme,
+  dataTheme: ownDataTheme,
   withBlur = false,
   shouldBlur = false,
   fixedHeight = false,
@@ -112,6 +118,8 @@ const Modal: React.FC<ModalProps> = ({
   snowSeed,
 }) => {
   const treeId = useId();
+  const inheritedDataTheme = useSurfaceTheme();
+  const dataTheme = ownDataTheme ?? inheritedDataTheme;
   // The box, for the snow on its top edge; the caller's ref gets it too.
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
   const panelRef = useCallback(
@@ -259,13 +267,15 @@ const Modal: React.FC<ModalProps> = ({
 
   // Use portal to render modal at document body level to avoid nesting issues
   return createPortal(
-    keepMounted ? (
-      <Activity mode={isMounted ? 'visible' : 'hidden'}>
-        {modalContent}
-      </Activity>
-    ) : (
-      modalContent
-    ),
+    <SurfaceThemeProvider dataTheme={dataTheme}>
+      {keepMounted ? (
+        <Activity mode={isMounted ? 'visible' : 'hidden'}>
+          {modalContent}
+        </Activity>
+      ) : (
+        modalContent
+      )}
+    </SurfaceThemeProvider>,
     document.body,
   );
 };

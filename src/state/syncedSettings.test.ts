@@ -59,3 +59,17 @@ describe('the lower points’ list (docs/lower-points-list.md)', () => {
     });
   });
 });
+
+describe('each edition’s logo (docs/edition-logos.md)', () => {
+  it('stays on for an account an older version saved', () => {
+    expect(
+      'showEditionLogos' in applySettings({ showHostingCountryLogo: true }),
+    ).toBe(false);
+  });
+
+  it('keeps the hearts someone turned back on', () => {
+    expect(applySettings({ showEditionLogos: false })).toEqual({
+      showEditionLogos: false,
+    });
+  });
+});

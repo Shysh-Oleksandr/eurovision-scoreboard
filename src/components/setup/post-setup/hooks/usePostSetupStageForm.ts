@@ -11,6 +11,7 @@ import {
   type VoterChannels,
   type VotingCountry,
 } from '../../../../models';
+import { resolveStageChannels } from '../../utils/readyStage';
 import { getDefaultStageVoters } from '../defaultStageVoters';
 
 /**
@@ -105,8 +106,10 @@ export const usePostSetupStageForm = ({
   useEffect(() => {
     if (!isOpen) return;
 
-    form.setVotingCountries(stage ? getDefaultStageVoters(stage) : []);
-    form.setVoterChannels(stage?.voterChannels);
+    const voters = stage ? getDefaultStageVoters(stage) : [];
+
+    form.setVotingCountries(voters);
+    form.setVoterChannels(stage && resolveStageChannels(stage, voters));
   }, [stage, isOpen, form]);
 
   return form;

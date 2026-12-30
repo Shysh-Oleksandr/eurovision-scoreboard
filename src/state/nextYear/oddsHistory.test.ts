@@ -29,7 +29,7 @@ const fromCountriesData = () => {
     })
     .filter((file): file is NonNullable<typeof file> => !!file)
     .sort((a, b) => a.year - b.year)
-    .forEach(({ name, key }) => {
+    .forEach(({ name, key, year }) => {
       const raw = JSON.parse(readFileSync(path.join(dir, name), 'utf8'));
       const countries = Array.isArray(raw) ? raw : raw.countries;
 
@@ -39,8 +39,11 @@ const fromCountriesData = () => {
           juryOdds?: number;
           televoteOdds?: number;
         }) => {
+          // A country's second song in 1956 isn't a country.
+          if (country.code.startsWith('custom-')) return;
           if (typeof country.juryOdds !== 'number') return;
           (history[key][country.code] ??= []).push([
+            year,
             country.juryOdds,
             country.televoteOdds ?? country.juryOdds,
           ]);

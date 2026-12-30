@@ -46,12 +46,21 @@ export const LOGO_LIMITS = {
   header: { height: 46, width: 190 },
   headerPhone: { height: 40, width: 132 },
   headerLandscape: { height: 36, width: 120 },
+  /** An edition's: its name shows beside it, in one line. */
+  editionPhone: { height: 40, width: 88 },
+  /** With "real votes" after the name. */
+  editionReplayPhone: { height: 40, width: 48 },
   card: { height: 44, width: 130 },
   cardPhone: { height: 32, width: 96 },
   library: { height: 72, width: 190 },
   qualifiers: { height: 88, width: 180 },
   line: { height: 30, width: 46 },
   thumb: { height: 24, width: 60 },
+  pickerTile: { height: 24, width: 32 },
+  /** Under 368px the tiles only have room for a heart's width. */
+  pickerTileNarrow: { height: 22, width: 22 },
+  pickerLatest: { height: 28, width: 60 },
+  pickerRow: { height: 24, width: 36 },
 } as const satisfies Record<string, LogoLimits>;
 
 /** From this width on, a logo usually says the contest's name itself. */

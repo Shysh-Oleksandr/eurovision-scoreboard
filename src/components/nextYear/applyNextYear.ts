@@ -4,6 +4,7 @@ import { forgetDefaultVoters } from '@/components/setup/post-setup/defaultStageV
 import type { DraftLogo } from '@/contestLogo/model';
 import { historicalNamesFor } from '@/data/countries/entryOverrides';
 import type { ContestSongs } from '@/data/countries/entrySongs';
+import { leaveRealSetup } from '@/realSetup/leaveRealSetup';
 import { useAllocationDrawStore } from '@/state/allocationDrawStore';
 import { CountryOdds, useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -61,6 +62,7 @@ export const applyNextYear = ({
       setConfiguredEventStages(forgotten);
     }
   }
+  leaveRealSetup();
 
   // "Votes in" pins belong to pre-qualified countries: the old host isn't
   // one any more and the new ones start on Drawn.

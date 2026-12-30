@@ -1,0 +1,246 @@
+{
+  "realSetup": {
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          3,
+          2,
+          1
+        ],
+        "animateTop": true,
+        "runningOrder": [
+          "FI",
+          "BE",
+          "ES",
+          "AT",
+          "DK",
+          "SE",
+          "DE",
+          "NL",
+          "FR",
+          "NO",
+          "CH",
+          "YU",
+          "GB",
+          "LU",
+          "IT",
+          "MC"
+        ],
+        "voters": [
+          "MC",
+          "IT",
+          "LU",
+          "GB",
+          "YU",
+          "CH",
+          "NO",
+          "FR",
+          "NL",
+          "DE",
+          "SE",
+          "DK",
+          "AT",
+          "ES",
+          "BE",
+          "FI"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Austria",
+      "code": "AT",
+      "artist": "Eleonore Schwarz",
+      "song": "Nur in der Wiener Luft",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 20.5,
+      "televoteOdds": 20.5,
+      "spokespersonOrder": 12
+    },
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Fud Leclerc",
+      "song": "Ton nom",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 20.5,
+      "televoteOdds": 20.5,
+      "spokespersonOrder": 14
+    },
+    {
+      "name": "Denmark",
+      "code": "DK",
+      "artist": "Ellen Winther",
+      "song": "Vuggevise",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 30,
+      "televoteOdds": 30,
+      "spokespersonOrder": 11
+    },
+    {
+      "name": "Finland",
+      "code": "FI",
+      "artist": "Marion Rung",
+      "song": "Tipi-tii",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 38,
+      "televoteOdds": 38,
+      "spokespersonOrder": 15
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Isabelle Aubret",
+      "song": "Un premier amour",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 98,
+      "televoteOdds": 98,
+      "spokespersonOrder": 7
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Conny Froboess",
+      "song": "Zwei kleine Italiener",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 54.5,
+      "televoteOdds": 54.5,
+      "spokespersonOrder": 9
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Claudio Villa",
+      "song": "Addio, addio",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 34,
+      "televoteOdds": 34,
+      "spokespersonOrder": 1
+    },
+    {
+      "name": "Luxembourg",
+      "code": "LU",
+      "artist": "Camillo Felgen",
+      "song": "Petit bonhomme",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 60.5,
+      "televoteOdds": 60.5,
+      "spokespersonOrder": 2
+    },
+    {
+      "name": "Monaco",
+      "code": "MC",
+      "artist": "François Deguelt",
+      "song": "Dis rien",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 66,
+      "televoteOdds": 66,
+      "spokespersonOrder": 0
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "De Spelbrekers",
+      "song": "Katinka",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 20.5,
+      "televoteOdds": 20.5,
+      "spokespersonOrder": 8
+    },
+    {
+      "name": "Norway",
+      "code": "NO",
+      "artist": "Inger Jacobsen",
+      "song": "Kom sol, kom regn",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 30,
+      "televoteOdds": 30,
+      "spokespersonOrder": 6
+    },
+    {
+      "name": "Spain",
+      "code": "ES",
+      "artist": "Victor Balaguer",
+      "song": "Llámame",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 20.5,
+      "televoteOdds": 20.5,
+      "spokespersonOrder": 13
+    },
+    {
+      "name": "Sweden",
+      "code": "SE",
+      "artist": "Inger Berggren",
+      "song": "Sol och vår",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 38,
+      "televoteOdds": 38,
+      "spokespersonOrder": 10
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Jean Philippe",
+      "song": "Le Retour",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 30,
+      "televoteOdds": 30,
+      "spokespersonOrder": 5
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB",
+      "artist": "Ronnie Carroll",
+      "song": "Ring-A-Ding Girl",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 57.5,
+      "televoteOdds": 57.5,
+      "spokespersonOrder": 3
+    },
+    {
+      "name": "Yugoslavia",
+      "code": "YU",
+      "artist": "Lola Novaković",
+      "song": "Ne pali svetla u sumrak",
+      "category": "All-Time Participants",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 57.5,
+      "televoteOdds": 57.5,
+      "spokespersonOrder": 4
+    }
+  ]
+}

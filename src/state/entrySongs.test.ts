@@ -78,6 +78,25 @@ describe('lineup songs in the countries store', () => {
 
   it('replaces them with the next lineup, which may have none', async () => {
     await useCountriesStore.getState().updateCountriesForYear('2023' as Year);
+    // An edition nobody has been chosen for yet: the real file fills up.
+    vi.stubGlobal(
+      'fetch',
+      async () =>
+        new Response(
+          JSON.stringify({
+            countries: [
+              {
+                name: 'Sweden',
+                code: 'SE',
+                category: 'All-Time Participants',
+                isQualified: false,
+                semiFinalGroup: 'TO_BE_DRAWN',
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+    );
     await useCountriesStore
       .getState()
       .setInitialCountriesForYear('2027' as Year, { force: true });
@@ -91,7 +110,7 @@ describe('lineup songs in the countries store', () => {
   it("doesn't take Eurovision's songs when its lineup stands in for Junior", async () => {
     await useCountriesStore
       .getState()
-      .setInitialCountriesForYear('2015' as Year, {
+      .setInitialCountriesForYear('2027' as Year, {
         force: true,
         contestType: 'jesc',
       });

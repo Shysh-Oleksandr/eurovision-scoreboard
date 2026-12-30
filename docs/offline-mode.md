@@ -94,7 +94,8 @@ launch). Queries pause while offline and refetch on reconnect.
 `src/api/persistedQueries.ts` + `src/api/queryPersistence.ts` (lazy,
 `@tanstack/react-query-persist-client`) keep the account's own lists in
 IndexedDB (`DouzePoints` / `appAssets` / key `queryCache`): profile summary,
-custom entries and groups, uploaded contest flags (`entry-flags`), theme and
+every result of your finished contests (`['user', 'contests', 'results']`,
+History's Yours), custom entries and groups, uploaded contest flags (`entry-flags`), theme and
 contest groups, quick-select lists, and
 the first page of yours/saved themes, yours/saved contests and your fonts
 (no search, no group filter). Not: preferences (`§6` decides those),
@@ -162,5 +163,6 @@ device-only. Details: [seasons.md](seasons.md) §3.
 
 Queuing writes made offline, browsing public content offline, loading a
 saved contest whose snapshot was never fetched, and caching remote images,
-fonts and audio (custom flags, theme backgrounds, uploaded fonts) beyond the
-WebView's HTTP cache.
+fonts and background music (custom flags, theme backgrounds, uploaded fonts)
+beyond the WebView's HTTP cache. Themes' sound effects are kept, in the apps
+(docs/sound-library.md §6).

@@ -1,5 +1,5 @@
 'use client';
-import { ArrowRightIcon, ChartBar } from 'lucide-react';
+import { ArrowRightIcon, ChartBar, SlidersHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -69,7 +69,9 @@ export const PhaseActions = ({ onBackToScoreboard }: PhaseActionsProps) => {
     }
   }, [isSFAndGFEventOver, getCurrentStage, setViewedStageId, viewedStageId]);
 
-  const { handleContinue } = useContinueToNextPhase();
+  const { handleContinue, openStageSetup } = useContinueToNextPhase();
+  const isRealShow = useScoreboardStore((state) => state.realShow !== null);
+  const tFirst = useTranslations('firstVisit');
 
   useShortcut('stats', () => setShowFinalStatsModal(true), !!isVotingOver);
   useShortcut(
@@ -144,6 +146,14 @@ export const PhaseActions = ({ onBackToScoreboard }: PhaseActionsProps) => {
           >
             <span className="flex-1">{viewedStage?.name ?? ''}</span>
           </Select>
+        )}
+        {isVotingOver && !isLastStage && !isRealShow && (
+          <Button
+            variant="tertiary"
+            title={tFirst('setUpFirst', { stage: nextPhase ?? '' })}
+            Icon={<SlidersHorizontal className="w-5 h-5" />}
+            onClick={openStageSetup}
+          />
         )}
         {isVotingOver && !isLastStage && (
           <Button

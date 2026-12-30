@@ -319,7 +319,7 @@ export const QualifierWindow = ({
     return <WindowFrame {...frame} country={q.latest} title={q.latest.name} />;
   }
 
-  // Before the first pick: the contest's logo or the host's heart, and how many places there are.
+  // Before the first pick: the contest's or the edition's logo, or the heart, and how many places there are.
   return (
     <WindowFrame
       {...frame}

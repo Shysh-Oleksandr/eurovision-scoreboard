@@ -93,7 +93,6 @@ export function deepMergeMessages(base: any, override: any): any {
  * translated. Inventory of pre-catalog consumers — keep in sync:
  * - `Metadata` — generateMetadata in app/layout.tsx (server-side only)
  * - `widgets.profile` — AppBootstrap's login toasts (SSR'd every request)
- * - `settings.ui` — ThemeSoundVolumeHud (hook runs above its null-gate)
  * - `error` + `common` — app/error.tsx (error boundary can render any time)
  * - `offline` — AppBootstrap's offline strip and network error message
  */
@@ -102,7 +101,6 @@ export const SHELL_NAMESPACES = [
   'common',
   'error',
   'widgets.profile',
-  'settings.ui',
   'offline',
 ] as const;
 

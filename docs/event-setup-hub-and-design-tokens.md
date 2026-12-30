@@ -180,7 +180,8 @@ after each render of the host, on width changes, on text changes inside
 - Header picker tabs (`TAB_STEPS` in `hub/picker/PickerBody.tsx`, `targets:
   '.dp-pick-tab-text'`): labels → the Quick select tab as its pin alone
   (visually hidden text), when a label would be cut (long locales, four tabs
-  on a phone). The picker itself is described in DESIGN.md, "Header".
+  on a phone). The picker itself is described in DESIGN.md, "Header"; its logos in
+  [edition-logos.md](edition-logos.md).
 - Contest card (`CARD_STEPS`, measured on the padding-free `.dp-cc-layout`
   inside the card): one row → short draw label → buttons under the title →
   Reset / Reorder / Add stage into ⋯ → Select without its label → the draw
@@ -235,6 +236,8 @@ Tailwind arbitrary `max-[…]:` variants are **not** generated in this project
 `2cols:` (576px) for the wider layout, e.g. `grid-cols-1 2cols:grid-cols-3`.
 
 ## 2. Lineup data flow
+
+A new fan on an unchanged real contest sees `CalmLineup` instead of all this, and the start screen before it (docs/first-visit.md §4).
 
 ```
 useCountryAssignments()  ──►  useLineupModel()  ──►  <LineupProvider>
@@ -456,7 +459,7 @@ and shown only once the final is over with a winner (`useCanStartNextYear`):
    an icon in the stripe);
 3. the simulation's ⋯ menu (`SimHeader`);
 4. the setup footer, between Close and Start (`SetupFooter` `onNextYear`;
-   icon only below `2cols`).
+   below `2cols` in the menu of Start's arrow).
 
 Each spot carries a "Next year placement N of 4" comment. The classic
 (deprecated) layout's `PhaseActions` has none.
@@ -504,6 +507,11 @@ also give every performer a made-up artist and song, seeded with the same
 seed (`makeUpNextYearSongs`); without it, each keeps the song it has
 (`keepEntrySongs`). Either way they become the contest's own songs, since the
 edition's stop showing once the year moves on (`docs/entry-songs.md` §6).
+
+Only the 20 editions of the series closest to next year's year count
+(`ERA_EDITIONS`): with every edition since 1956 in the data, Ireland's 1990s
+would otherwise make it a favourite in 2027, and a 1974 contest would get
+today's form. A year far ahead, or none, uses the newest 20.
 
 **Changes in who takes part** (`state/nextYear/participation.ts`, tested;
 asked for 2026-12-24): its own "Who takes part" section with one check,

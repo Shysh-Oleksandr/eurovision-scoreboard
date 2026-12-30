@@ -4,6 +4,7 @@ import {
   CONTEST_TYPE_TAB_NAMES,
   ContestType,
 } from '@/data/contestTypes';
+import type { EditionLogo } from '@/editionLogos/editionLogos';
 
 /** The series in the order the picker shows them. */
 export const PICKER_SERIES: readonly ContestType[] = ['esc', 'jesc', 'asia'];
@@ -21,6 +22,8 @@ export interface PickerItem {
   host?: string;
   /** Contests: the host heart, or a saved contest's heart or flag. */
   imageUrl?: string;
+  /** An edition's own logo, before `imageUrl` (docs/edition-logos.md). */
+  logo?: EditionLogo | null;
   /** False when `imageUrl` is a rectangular flag rather than a heart. */
   isHeart?: boolean;
   /** Themes: the swatch colour. */
@@ -105,6 +108,74 @@ export const getTabItems = (
   if (tab === 'finals') return [];
 
   return sortNewestFirst(editions.filter((item) => item.series === tab));
+};
+
+/** Tiles in a row of the grid of years. */
+export const PICKER_COLUMNS = 4;
+/** A longer grid gets a heading per decade (Eurovision, since 1956). */
+const DECADES_OVER = 36;
+
+export interface PickerGroup {
+  /** The heading's decade, 1970; none when the grid is short. */
+  decade?: number;
+  items: PickerItem[];
+}
+
+/** A tab's years as the grid shows them: by decade, or all in one. */
+export const groupByDecade = (items: readonly PickerItem[]): PickerGroup[] => {
+  if (items.length <= DECADES_OVER) return [{ items: [...items] }];
+
+  const groups: PickerGroup[] = [];
+
+  items.forEach((item) => {
+    const decade = Math.floor((item.year ?? 0) / 10) * 10;
+    const last = groups[groups.length - 1];
+
+    if (last?.decade === decade) last.items.push(item);
+    else groups.push({ decade, items: [item] });
+  });
+
+  return groups;
+};
+
+/**
+ * The option an arrow key goes to from `index`, counted through the groups:
+ * up and down keep the column, across headings; a shorter row gives its last
+ * tile. Undefined at the edges and for other keys.
+ */
+export const nextInGrid = (
+  groups: readonly PickerGroup[],
+  index: number,
+  key: string,
+): number | undefined => {
+  const total = groups.reduce((sum, { items }) => sum + items.length, 0);
+
+  if (key === 'Home') return 0;
+  if (key === 'End') return total - 1;
+  if (key === 'ArrowRight') return index + 1 < total ? index + 1 : undefined;
+  if (key === 'ArrowLeft') return index > 0 ? index - 1 : undefined;
+  if (key !== 'ArrowDown' && key !== 'ArrowUp') return undefined;
+
+  const rows: { start: number; length: number }[] = [];
+  let start = 0;
+
+  groups.forEach(({ items }) => {
+    for (let i = 0; i < items.length; i += PICKER_COLUMNS) {
+      const length = Math.min(PICKER_COLUMNS, items.length - i);
+
+      rows.push({ start, length });
+      start += length;
+    }
+  });
+
+  const from = rows.findIndex(
+    (row) => index >= row.start && index < row.start + row.length,
+  );
+  const to = rows[from + (key === 'ArrowDown' ? 1 : -1)];
+
+  if (from < 0 || !to) return undefined;
+
+  return to.start + Math.min(index - rows[from].start, to.length - 1);
 };
 
 /**

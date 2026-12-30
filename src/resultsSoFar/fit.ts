@@ -27,6 +27,8 @@ export interface ResultsFitInput {
   /** A row's natural height. */
   rowHeight: number;
   phone: boolean;
+  /** Beside each row, in its own px: what a contender needs. */
+  asideWidth?: number;
 }
 
 export const RESULTS_COLUMN_GAP = 16;
@@ -37,6 +39,8 @@ const MAX_GROWTH = 1.55;
 /** …and more than five of them. */
 const MAX_LONG_GROWTH = 1.45;
 const MAX_PHONE_GROWTH = 1.36;
+/** With something beside the rows the names need the width more. */
+const MAX_PHONE_ASIDE_GROWTH = 1.14;
 
 export const fitResults = ({
   count,
@@ -48,6 +52,7 @@ export const fitResults = ({
   heightPx,
   rowHeight,
   phone,
+  asideWidth = 0,
 }: ResultsFitInput): ResultsFit => {
   const columns = isEveryone ? boardColumns : 1;
   const rowsPerColumn = Math.max(1, Math.ceil(count / columns));
@@ -71,7 +76,7 @@ export const fitResults = ({
     };
   }
 
-  let growth = MAX_PHONE_GROWTH;
+  let growth = asideWidth ? MAX_PHONE_ASIDE_GROWTH : MAX_PHONE_GROWTH;
 
   if (!phone) growth = count <= 5 ? MAX_GROWTH : MAX_LONG_GROWTH;
 
@@ -82,7 +87,9 @@ export const fitResults = ({
     rowsPerColumn,
     zoom,
     // A phone's row is as wide as the screen, whatever its size.
-    rowWidth: phone ? widthPx / zoom : Math.min(ROW_WIDTH, widthPx / zoom),
+    rowWidth: phone
+      ? widthPx / zoom
+      : Math.min(ROW_WIDTH + asideWidth, widthPx / zoom),
     gap,
   };
 };

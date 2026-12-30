@@ -26,7 +26,7 @@ roadmap, research findings and status live in
     `IS_NATIVE_APP` from `src/native/platform.ts`. It means "this is the app
     bundle". `yarn build:native` sets both flags, `yarn dev:native` sets only
     this one.
-- **`yarn build:native`** runs `gen:messages`, then `next build` with both
+- **`yarn build:native`** runs `fetch:fonts` and `gen:messages`, then `next build` with both
   flags, `NEXT_PUBLIC_API_URL=https://api.douzepoints.app` and an empty
   Umami id (app sessions must not count as website traffic). Output: `out/`
   (gitignored), which holds the HTML, `/_next/static` and all of `public/`.
@@ -603,8 +603,9 @@ Google, including iPhone users who signed in with Apple. Details:
 - **Orientation:** not locked (portrait and landscape on phones, all four
   on iPad); the scoreboard uses the width in landscape.
 - **Audio:** Capacitor lets media play without a user gesture on both
-  platforms, so theme sounds and ambience behave as on desktop. iOS mutes
-  them with the silent switch (the WebView's default audio session).
+  platforms, so theme sounds and music behave as on desktop. iOS mutes
+  them with the silent switch (the WebView's default audio session), unlike
+  the website. Effects are kept on the device (docs/sound-library.md §6).
 - **Per-app language:** iOS lists the app's languages in Settings via
   `CFBundleLocalizations` (Info.plist), Android 13+ via
   `res/xml/locales_config.xml` (`android:localeConfig`). The choice reaches
@@ -1165,7 +1166,10 @@ apps. Each launch keeps `dp:app-session` in localStorage:
   with ` h<heapMB> i<images> d<domNodes> k<keptModals>` (no `h` on iOS), and a
   stage change is sampled again 2 s later, once its board has mounted. The
   record keeps `peakHeapMB` next to `peakDomNodes`;
-- the DOM peak and the last 30 changes as crumbs;
+- the DOM peak and the last 30 changes as crumbs. The same crumb several
+  times in a row is one crumb at its newest time (since 2026-12-30:
+  `douze:start year2023 flip ×12 in 48s`; `in 0s` is a burst), so a fast
+  show's 12s don't push out how the session got there;
 - crumbs for steps the samples can't see, saved at once through `noteCrumb`
   (`crumbs.ts`; the newest 10 from before the crash watch starts are handed
   over when it does, and the website never sends them): a stage's board
@@ -1241,6 +1245,13 @@ crash.
   lite at once, without the notice (reason `repeat`, `safe:lite repeat`). A
   crash during a lite launch isn't on a flip board, so it doesn't count, and
   the launch after goes back to the theme's board.
+  Android has only `repeat` (since 2026-12-30, ticket 10). A process death
+  takes sessionStorage with it, and `takeLastExit()` answers too late to
+  decide before the board mounts. So the crash just before the launch goes by
+  the record alone (`isSecondFlipBoardCrash`), while the one before it must
+  have been confirmed: `crashWatch/index.ts` saves a flip board's crash once
+  the native side says the app was on screen, or its renderer died there.
+  One swipe-away that looks like a crash never makes a launch lite.
 - *Smaller exports* (`exportSize.ts`, ticket 10). A crash whose last
   `export:` crumb has no `export:done` / `export:failed` and came ≤ 30 s
   before the end (`diedDuringExport()`) raises `dp:export-cap-level`: the

@@ -21,6 +21,7 @@ import dynamic from 'next/dynamic';
 
 import { useEventLabel } from '../hooks/useEventLabel';
 
+import ContinueButton from './ContinueButton';
 import { usePhaseResults } from './usePhaseResults';
 import { WindowFrame } from './VoterWindow';
 import { WINDOW_CLASS } from './VotingColumn';
@@ -34,6 +35,7 @@ import {
 } from '@/components/nextYear/useCanStartNextYear';
 import { useMakeItASeason } from '@/components/seasons/useMakeItASeason';
 import { useNationalFinalEnd } from '@/components/seasons/useNationalFinalEnd';
+import { useStageSetupItems } from '@/components/setup/hooks/useStageSetupItems';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { openHistory } from '@/history/navigation';
 import { historyPath } from '@/history/route';
@@ -172,7 +174,9 @@ const ResultsPanel = ({
     canContinue,
     nextPhase,
     handleContinue,
+    openStageSetup,
   } = results;
+  const stageSetupItems = useStageSetupItems(nextPhase, openStageSetup);
 
   // The qualifiers and the board, one button for both ways
   // (docs/qualifiers-screen.md §3).
@@ -230,20 +234,16 @@ const ResultsPanel = ({
     />
   );
 
+  // Continue goes straight to the next stage; its arrow opens that stage's
+  // setup first (docs/first-visit.md §3).
   const continueButton = canContinue && (
-    <Button
-      variant="cta"
-      size={variant === 'stripe' ? 'md' : 'xl'}
-      snowCap={variant === 'stripe' ? undefined : 'continue'}
-      className="w-full justify-center gap-2"
-      onClick={handleContinue}
-      shortcut={onBackToScoreboard ? undefined : 'continue'}
-    >
-      <span className="flex items-center gap-2">
-        {t('phaseActions.continueTo', { nextPhase: nextPhase ?? '' })}
-        <ArrowRight className="size-[18px]" />
-      </span>
-    </Button>
+    <ContinueButton
+      variant={variant}
+      nextPhase={nextPhase ?? ''}
+      onContinue={handleContinue}
+      items={stageSetupItems}
+      hasShortcut={!onBackToScoreboard}
+    />
   );
 
   const viewScoreboardButton = onBackToScoreboard && (
@@ -639,7 +639,7 @@ const ResultsPanel = ({
         {statsButton}
         {shareButton}
         {qualifiersButton}
-        {continueButton && <div className="shrink-0">{continueButton}</div>}
+        {continueButton}
         {whatIfButton}
         {realResultsButton}
         {makeSeasonButton}

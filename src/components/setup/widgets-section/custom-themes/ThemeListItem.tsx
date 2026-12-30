@@ -5,6 +5,7 @@ import {
   Globe,
   Link2,
   Lock,
+  Send,
   Share2,
   Video,
   Volume1,
@@ -38,6 +39,9 @@ import { buildShareUrl } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useFormatItemTime } from '@/hooks/useFormatItemTime';
+import { canSuggestSounds } from '@/soundSuggestions/officialTheme';
+import SoundSuggestionStatus from '@/soundSuggestions/SoundSuggestionStatus';
+import { openSoundSuggestion } from '@/soundSuggestions/store';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openReportDialog } from '@/state/reportDialogStore';
@@ -187,6 +191,15 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
       label: t('simulation.header.share'),
       onClick: () => handleShare('theme', theme._id, theme.name),
     },
+    ...(isMyTheme && canSuggestSounds(theme)
+      ? [
+          {
+            icon: <Send className="size-4" />,
+            label: t('soundSuggestions.menuItem'),
+            onClick: () => openSoundSuggestion({ kind: 'theme', theme }),
+          },
+        ]
+      : []),
     user ? 'hr' : null,
     ...(user
       ? [
@@ -342,7 +355,6 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
             points={points}
             lastPoints={lastPoints}
             showDouzePointsAnimation={showDouzePointsAnimation}
-            isListItem
             onClick={() => handleAwardPoints(12)}
             previewCountryCode={theme.creator?.country}
             uppercaseEntryName={themeSpecifics.uppercaseEntryName}
@@ -355,7 +367,6 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
             roundedCountryContainer={themeSpecifics.roundedCountryContainer}
             douzePointsAnimationMode={themeSpecifics.douzePointsAnimationMode}
             douzeOptions={themeSpecifics.douzeOptions}
-            stateMenu
           />
         </div>
 
@@ -382,6 +393,10 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {isMyTheme && theme.hasCustomAudio && (
+                <SoundSuggestionStatus themeId={theme._id} />
               )}
 
               {/* Remixed-from provenance */}

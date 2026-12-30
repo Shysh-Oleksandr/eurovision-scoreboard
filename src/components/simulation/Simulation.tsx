@@ -14,11 +14,13 @@ import SimulationColumnLayout from './columnLayout/SimulationColumnLayout';
 import { useSimLayout } from './columnLayout/useSimLayout';
 import FinalReveal from './FinalReveal';
 import { useReviewShowCounter } from './hooks/useReviewShowCounter';
+import { useShowSound } from './hooks/useShowSound';
 import { useSimulationHaptics } from './hooks/useSimulationHaptics';
 import { PhaseActions } from './PhaseActions';
 import { SimulationHeader } from './SimulationHeader';
 import SimulationShortcuts from './SimulationShortcuts';
 
+import { useNoteFirstPoints } from '@/firstVisit/useFirstShow';
 import {
   importJuryScaleRevealSimulation,
   importPickQualifiersSimulation,
@@ -36,10 +38,6 @@ import { getFinalRevealInfo } from '@/state/scoreboard/helpers';
 import { isJuryScaleRevealActive } from '@/state/scoreboard/juryScaleReveal';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
-import {
-  stopSimulationBackgroundThemeSound,
-  syncSimulationBackgroundThemeSound,
-} from '@/theme/simulationBackgroundThemeSound';
 
 const QualificationResultsModal = dynamic(importQualificationResultsModal, {
   ssr: false,
@@ -135,34 +133,10 @@ const Simulation = () => {
   const enableFinalReveal = useGeneralStore(
     (state) => state.settings.enableFinalReveal,
   );
-  const themeAmbienceVolume = useGeneralStore(
-    (state) => state.settings.themeAmbienceVolume,
-  );
-  const disableAllThemeAudio = useGeneralStore(
-    (state) => state.settings.disableAllThemeAudio,
-  );
-  const simulationBackgroundUrl = useGeneralStore(
-    (state) => state.customTheme?.themeSounds?.simulationBackground?.url,
-  );
 
   // A launch into a running simulation: the board is the first screen.
   useEffect(() => {
     if (IS_NATIVE_APP) void hideSplashWhenPainted();
-  }, []);
-
-  useEffect(() => {
-    syncSimulationBackgroundThemeSound(eventStages.length > 0);
-  }, [
-    eventStages.length,
-    themeAmbienceVolume,
-    simulationBackgroundUrl,
-    disableAllThemeAudio,
-  ]);
-
-  useEffect(() => {
-    return () => {
-      stopSimulationBackgroundThemeSound();
-    };
   }, []);
 
   // Pick qualifiers switched mid-stage: the stage on the board is drawn
@@ -272,7 +246,9 @@ const Simulation = () => {
   const celebrationOpen = isRevealAnimationComplete || revealData === null;
 
   useSimulationHaptics(celebrationOpen);
+  useShowSound(eventStages.length > 0, celebrationOpen);
   useReviewShowCounter(celebrationOpen);
+  useNoteFirstPoints();
 
   if (eventStages.length === 0) {
     return null;

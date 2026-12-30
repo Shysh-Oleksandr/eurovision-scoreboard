@@ -2,10 +2,16 @@ import { create } from 'zustand';
 
 import {
   getResultsSize,
+  getSizeByHand,
   isResultsMoment,
   resolveResultsSoFar,
 } from './moments';
-import { ResultsKind, ResultsTimings, resultsTimings } from './timings';
+import {
+  getTelevoteSettleMs,
+  ResultsKind,
+  ResultsTimings,
+  resultsTimings,
+} from './timings';
 
 import { getStepMs } from '@/boardScreens/pace';
 import {
@@ -16,6 +22,8 @@ import {
   watchVote,
 } from '@/boardScreens/store';
 import { createPausableTimer } from '@/boardScreens/timer';
+import { contendersOf } from '@/contenders/current';
+import { isContendersMoment } from '@/contenders/rules';
 import { douzeDurationScale } from '@/douze/options';
 import { getExit, getListEntrance } from '@/lowerPoints/entrances';
 import { LIST_LEAD_MS } from '@/lowerPoints/timings';
@@ -38,7 +46,8 @@ import {
 /*
  * "Results so far" (docs/results-so-far.md): the first places on a screen of
  * their own during the jury vote, and everyone after the last jury, where the
- * show stops until the televote is asked for.
+ * show stops until the televote is asked for. Near the end of a final's
+ * televote the same screen shows who can still win (docs/contenders.md).
  *
  * It's only a view. The points are on the board already, and after the last
  * jury the stage is in its televote: this store just holds the controls back.
@@ -49,6 +58,11 @@ import {
 export interface ResultsRow {
   code: string;
   points: number;
+  place: number;
+  /** The contenders: it has its televote points. */
+  isDone?: boolean;
+  /** The contenders: what it needs to take the lead. */
+  toLead?: number;
 }
 
 export interface OpenResults {
@@ -59,7 +73,8 @@ export interface OpenResults {
   rows: ResultsRow[];
   /** Everyone in the stage is on it: it takes the board's columns. */
   isEveryone: boolean;
-  voted: number;
+  /** How many are done. Null when asked for in the middle of a vote. */
+  voted: number | null;
   voters: number;
   voterKind: VoterKind;
   timings: ResultsTimings;
@@ -111,6 +126,10 @@ let stopWatching: (() => void) | null = null;
 let stopWaiting: (() => void) | null = null;
 /** Paused before the screen was up: it stays until the presentation goes on. */
 let isHeld = false;
+/** Asked for: it stays until a press, except in a presentation. */
+let isByHand = false;
+/** When a country last got its televote points: its row moves after that. */
+let televotePointsAt = 0;
 let openedCount = 0;
 
 const getSetting = () =>
@@ -194,7 +213,7 @@ export const dropResultsDuring = () => {
 export const skipResults = (): boolean => {
   const { phase, open } = store.getState();
 
-  if (phase !== 'during' || !open) return false;
+  if (phase === 'stop' || !open) return false;
 
   endResults();
 
@@ -207,11 +226,40 @@ const sortEntries = (state: ScoreboardState, stage: EventStage) =>
     createStageComparator(stage, state.predefinedVotes[stage.id]),
   );
 
+const getPresentationStepMs = () =>
+  isPresenting()
+    ? getStepMs(
+        useGeneralStore.getState().presentationSettings
+          .presentationSpeedSeconds,
+      )
+    : null;
+
+const buildContenders = (stage: EventStage): OpenResults => {
+  const rows = contendersOf(stage);
+
+  openedCount += 1;
+
+  return {
+    key: openedCount,
+    kind: 'contenders',
+    rows,
+    isEveryone: false,
+    voted: null,
+    voters: 0,
+    voterKind: 'countries',
+    timings: resultsTimings('contenders', rows.length, getPresentationStepMs()),
+  };
+};
+
 const buildResults = (kind: ResultsKind): OpenResults | null => {
   const state = useScoreboardStore.getState();
   const stage = state.getCurrentStage();
-  const size = kind === 'stop' ? Infinity : getResultsSize(getSetting());
+  const sizeDuring = isByHand
+    ? getSizeByHand(getSetting())
+    : getResultsSize(getSetting());
+  const size = kind === 'stop' ? Infinity : sizeDuring;
 
+  if (stage && kind === 'contenders') return buildContenders(stage);
   if (!stage || size === null) return null;
 
   const voters = useCountriesStore
@@ -224,25 +272,25 @@ const buildResults = (kind: ResultsKind): OpenResults | null => {
     );
   const rows = sortEntries(state, stage)
     .slice(0, size)
-    .map(({ code, points }) => ({ code, points }));
-  const { presentationSpeedSeconds } =
-    useGeneralStore.getState().presentationSettings;
+    .map(({ code, points }, i) => ({ code, points, place: i + 1 }));
 
   openedCount += 1;
+
+  let voted: number | null = voters.length;
+
+  if (kind === 'during') {
+    voted = state.votingPointsIndex > 0 ? null : state.votingCountryIndex;
+  }
 
   return {
     key: openedCount,
     kind,
     rows,
     isEveryone: size === Infinity,
-    voted: kind === 'stop' ? voters.length : state.votingCountryIndex,
+    voted,
     voters: voters.length,
     voterKind: voterKindOf(voters),
-    timings: resultsTimings(
-      kind,
-      rows.length,
-      isPresenting() ? getStepMs(presentationSpeedSeconds) : null,
-    ),
+    timings: resultsTimings(kind, rows.length, getPresentationStepMs()),
   };
 };
 
@@ -277,8 +325,9 @@ const openResults = () => {
   });
   playHaptic({ id: 'snap' });
 
-  // By hand the stop waits; paused on the way here, so does the other one.
-  if (!isPresenting() && (open.kind === 'stop' || isHeld)) return;
+  // Without a presentation the stop waits, and so do the ones asked for or
+  // paused on the way here.
+  if (!isPresenting() && (open.kind === 'stop' || isHeld || isByHand)) return;
 
   closeAfter(
     LIST_LEAD_MS +
@@ -287,14 +336,21 @@ const openResults = () => {
   );
 };
 
-const isBoardAtRest = (state: ScoreboardState) =>
-  !state.isBoardTeleportAnimationRunning &&
-  !state
-    .getCurrentStage()
-    ?.countries.some(
-      (country) =>
-        country.lastReceivedPoints !== null || country.showDouzePointsAnimation,
-    );
+const isBoardAtRest = (state: ScoreboardState) => {
+  // In the middle of a vote its points stay on the board until the last ones.
+  const isMidVote = state.votingPointsIndex > 0;
+
+  return (
+    !state.isBoardTeleportAnimationRunning &&
+    !state
+      .getCurrentStage()
+      ?.countries.some(
+        (country) =>
+          country.showDouzePointsAnimation ||
+          (!isMidVote && country.lastReceivedPoints !== null),
+      )
+  );
+};
 
 /** Opens it once the board is done with the last points. */
 const openAtRest = () => {
@@ -317,7 +373,9 @@ const openAtRest = () => {
   };
 
   if (isBoardAtRest(useScoreboardStore.getState())) {
-    openSoon();
+    // Asked for with nothing to wait for: a press is answered at once.
+    if (isByHand) timer.set(0, openResults);
+    else openSoon();
 
     return;
   }
@@ -328,11 +386,58 @@ const openAtRest = () => {
   });
 };
 
-const arm = (kind: ResultsKind, leaderCode: string | null = null) => {
+/**
+ * The contenders: a country's televote points stay on the board, so there's
+ * no clearing to wait for, only the row on its way up.
+ */
+const openAfterMove = () => {
+  const settleMs = getTelevoteSettleMs(getPresentationStepMs());
+  const sinceMs = Date.now() - televotePointsAt;
+
+  timer.set(Math.max(0, settleMs - sinceMs), () => {
+    const isMoving = () =>
+      useScoreboardStore.getState().isBoardTeleportAnimationRunning;
+    const openSoon = () => {
+      stopWaiting?.();
+      stopWaiting = null;
+      timer.set(SETTLE_MS, openResults);
+    };
+
+    if (!isMoving()) {
+      openResults();
+
+      return;
+    }
+
+    timer.set(MAX_WAIT_MS, openResults);
+    stopWaiting = useScoreboardStore.subscribe(() => {
+      if (!isMoving()) openSoon();
+    });
+  });
+};
+
+interface ArmOptions {
+  leaderCode?: string | null;
+  byHand?: boolean;
+}
+
+const arm = (
+  kind: ResultsKind,
+  { leaderCode = null, byHand = false }: ArmOptions = {},
+) => {
   stop();
+  isByHand = byHand;
   store.setState({ phase: kind, open: null, going: null, leaderCode });
   stopWatching = watchVote(endResults);
-  openAtRest();
+  if (kind === 'contenders') openAfterMove();
+  else openAtRest();
+};
+
+/** Asked for (docs/results-so-far.md §3): `byHand.ts` says when it can be. */
+export const openResultsByHand = (
+  kind: Exclude<ResultsKind, 'stop'> = 'during',
+) => {
+  if (!isResultsBusy()) arm(kind, { byHand: true });
 };
 
 /**
@@ -354,6 +459,8 @@ export const giveWithResults = (give: () => void) => {
 
   if (
     isNextVoter &&
+    // Asked for during this vote: on its way already.
+    !isResultsBusy() &&
     hasBoardScreen() &&
     getResultsSize(getSetting()) !== null &&
     isResultsMoment(
@@ -399,10 +506,37 @@ const watchForTheStop = () =>
             .getStageVotingCountries(undefined, { channel: 'jury' }).length -
             1 && !isJuryTogether(stage);
 
-      arm(
-        'stop',
-        lastVoterSpoke ? null : sortEntries(state, stage)[0]?.code ?? null,
-      );
+      arm('stop', {
+        leaderCode: lastVoterSpoke
+          ? null
+          : sortEntries(state, stage)[0]?.code ?? null,
+      });
+    }
+  });
+
+/**
+ * As the stop, from the stage itself: a country's televote points, however
+ * they were given, that leave only a few who can win.
+ */
+const watchForContenders = () =>
+  useScoreboardStore.subscribe((state, before) => {
+    if (state.eventStages === before.eventStages) return;
+    if (state.televotingProgress !== before.televotingProgress) {
+      televotePointsAt = Date.now();
+    }
+    if (!useGeneralStore.getState().settings.showContenders) return;
+
+    const stage = currentStage(state);
+    const previous = currentStage(before);
+
+    if (
+      stage &&
+      previous?.id === stage.id &&
+      !previous.isJuryVoting &&
+      previous.votingCountries === stage.votingCountries &&
+      isContendersMoment(previous, stage, contendersOf)
+    ) {
+      arm('contenders');
     }
   });
 
@@ -412,7 +546,12 @@ useBoardScreensStore.subscribe(({ hasScreen }, before) => {
   if (hasScreen === before.hasScreen) return;
 
   stopWatchingShow?.();
-  stopWatchingShow = hasScreen ? watchForTheStop() : null;
+  stopWatchingShow = null;
+  if (hasScreen) {
+    const watchers = [watchForTheStop(), watchForContenders()];
+
+    stopWatchingShow = () => watchers.forEach((stopOne) => stopOne());
+  }
   if (!hasScreen) endResults();
 });
 
@@ -423,7 +562,18 @@ useGeneralStore.subscribe((state, before) => {
   const { phase } = store.getState();
 
   if (phase === 'stop' && getSetting() === 'off') endResults();
-  if (phase === 'during' && getResultsSize(getSetting()) === null) endResults();
+  if (
+    phase === 'during' &&
+    !isByHand &&
+    getResultsSize(getSetting()) === null
+  ) {
+    endResults();
+  }
+});
+
+useGeneralStore.subscribe((state, before) => {
+  if (state.settings.showContenders === before.settings.showContenders) return;
+  if (store.getState().phase === 'contenders' && !isByHand) endResults();
 });
 
 /** A presentation paused: the screen stays until it goes on (or a press). */

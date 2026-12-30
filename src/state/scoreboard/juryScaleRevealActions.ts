@@ -178,7 +178,7 @@ export const createJuryScaleRevealActions: StateCreator<
           get().predefinedVotes[currentStage.id],
         );
 
-      notifyThemeSoundStageFinished(currentStage, winnerCountry);
+      notifyThemeSoundStageFinished(currentStage);
 
       set((state) => ({
         juryScaleReveal: nextCursor,

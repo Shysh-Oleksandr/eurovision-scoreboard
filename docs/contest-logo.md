@@ -1,6 +1,7 @@
 # Contest logo
 
-A contest's own logo takes the place of the host's heart on the scoreboard,
+A contest's own logo takes the place of the host's heart (or its edition's
+logo, [edition-logos.md](edition-logos.md)) on the scoreboard,
 the setup's contest card and the library card. Spec and decisions:
 `.scratch/contest-logo/`. Code: `src/contestLogo/`; backend:
 `douze-points-backend/src/contests/contest-logo.ts`.
@@ -33,7 +34,9 @@ A copy (Save a copy, Next year, Make it yours) never takes the banner over.
 
 ## 2. Where and how it shows
 
-- **`useContestLogo()`** is the open contest's logo or null. The device's own
+- **`useContestLogo()`** is the open contest's own logo or null. What's drawn
+  is `useScoreboardLogo()`: without one of its own, a contest that still is
+  its edition shows the edition's ([edition-logos.md](edition-logos.md)). The device's own
   (§4) comes before the saved one; an image that can't load gives null until
   the connection is back, so the heart returns by itself.
 - **`ContestLogo`** draws it whole in the largest box its `LOGO_LIMITS`

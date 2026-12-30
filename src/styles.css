@@ -1114,6 +1114,27 @@ html .dp-toast-out {
 }
 
 /*
+ * The Android app: a layer per row (`Board`). The FLIP moves write 2D
+ * transforms from JS, so without one every frame of a move redraws the
+ * board's tiles, about 30 fps on a mid-range phone (docs/
+ * theme-animations-and-specifics.md §4.3). Not on iOS, where the board's
+ * memory at a stage's start is already in question.
+ */
+.container-wrapping-flipper[data-row-layers] > div > .dp-scoreboard-font {
+  will-change: transform;
+}
+
+/* A layer is a stacking context: a 12's effects reach over the rows below
+   only when their own row stands over them, at the overlay's own level. Not
+   while the row moves: its transform makes it one on every platform, and it
+   passes under the rows after it. */
+.container-wrapping-flipper[data-row-layers]
+  > div
+  > .dp-scoreboard-font[data-douze-playing]:not([style*='transform: ']) {
+  z-index: 45;
+}
+
+/*
  * Column simulation layout (src/components/simulation/columnLayout): the host
  * picks the column count (`BoardLayoutContext`), so it wins over the
  * viewport rules above, and rows fill their track instead of the fluid
@@ -2253,6 +2274,54 @@ html .dp-toast-out {
     var(--safe-bottom) var(--safe-left);
 }
 
+/* The brand mark (docs/brand-mark.md §5): over the scrim, under the confetti. */
+.dp-winner-mark {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--offline-strip-h, 0px) + 18px);
+  left: calc(var(--safe-left) + 16px);
+  z-index: 155;
+  pointer-events: none;
+  transition: opacity 0.28s ease-out;
+}
+
+.dp-winner-mark[data-closing] {
+  opacity: 0;
+}
+
+/* The header's own, in its place: it lights up, and steps clear of the close
+   button in the minimal view. */
+.dp-winner-mark.is-lifted {
+  transform: translateX(var(--mark-shift));
+  animation: dp-winner-mark-lift 0.35s ease-out;
+  transition: opacity 0.28s ease-out, transform 0.28s ease-out;
+}
+
+.dp-winner-mark.is-lifted[data-closing] {
+  opacity: var(--mark-rest);
+  transform: none;
+}
+
+@keyframes dp-winner-mark-lift {
+  from {
+    opacity: var(--mark-rest);
+    transform: none;
+  }
+}
+
+.dp-brand-mark {
+  transition: opacity 0.7s ease-in-out;
+}
+
+.dp-brand-mark.is-fading-in {
+  animation: dp-winner-fade 0.4s ease-out;
+}
+
+/* As the header title's, over bright backgrounds. */
+.dp-brand-mark-shadow {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 35%))
+    drop-shadow(0 0 6px rgb(0 0 0 / 20%));
+}
+
 .dp-winner-pole {
   position: absolute;
   width: 8px;
@@ -2715,6 +2784,240 @@ html .dp-toast-out {
   .dp-surface-footer {
     background: linear-gradient(180deg, var(--p-900), var(--p-950));
     border-top: 1px solid var(--hair);
+  }
+
+  /* The setup's footer on a narrow phone (`FOOTER_STEPS`): Close and Start
+     give up padding, then Start its icon, then both some size. */
+  .dp-setup-foot:not([data-foot='full']) .dp-setup-foot-close {
+    padding-inline: 13px !important;
+  }
+
+  .dp-setup-foot:not([data-foot='full']) .dp-setup-foot-main {
+    padding-inline: 12px !important;
+  }
+
+  .dp-setup-foot[data-foot='bare'] .dp-setup-foot-icon,
+  .dp-setup-foot[data-foot='small'] .dp-setup-foot-icon {
+    display: none;
+  }
+
+  .dp-setup-foot[data-foot='small'] .dp-setup-foot-close {
+    padding-inline: 10px !important;
+    font-size: 12px !important;
+  }
+
+  .dp-setup-foot[data-foot='small'] .dp-setup-foot-main {
+    padding-inline: 8px !important;
+    font-size: 13.5px !important;
+  }
+
+  .dp-setup-foot[data-fit-measuring] > *,
+  .dp-setup-foot[data-fit-measuring] .dp-setup-foot-main {
+    flex: none !important;
+  }
+
+  /* The filled button with an arrow (SplitButton.tsx): one shape, so its
+     parts brighten but never shrink apart. */
+  .dp-split-arrow {
+    border-left: 1px solid
+      color-mix(in oklch, var(--accent-ink) 26%, transparent);
+  }
+
+  .dp-split-arrow[aria-expanded='true'] {
+    filter: brightness(1.07);
+  }
+
+  .dp-split .dp-cta:focus-visible {
+    z-index: 1;
+  }
+
+  .dp-split .dp-cta:active:not(:disabled) {
+    transform: none;
+    filter: brightness(0.95);
+  }
+
+  /* Continue to the next stage (ContinueButton.tsx, `LABEL_STEPS`). */
+  .dp-continue-label {
+    white-space: nowrap;
+  }
+
+  .dp-continue:not([data-label='full']) .dp-continue-main {
+    padding-inline: 12px !important;
+    letter-spacing: 0.02em;
+  }
+
+  .dp-continue:not([data-label='full']) .dp-split-arrow {
+    width: 40px;
+  }
+
+  .dp-continue[data-label='small'] .dp-continue-main,
+  .dp-continue[data-label='wrap'] .dp-continue-main {
+    font-size: 14px !important;
+  }
+
+  .dp-continue[data-label='small'] .dp-continue-arrow,
+  .dp-continue[data-label='wrap'] .dp-continue-arrow {
+    display: none;
+  }
+
+  .dp-continue[data-label='wrap'] .dp-continue-label {
+    display: -webkit-box;
+    overflow: hidden;
+    line-height: 1.2;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* --- The start screen (firstVisit/components/StartScreen.tsx) ---
+     Phones: one column as tall as the screen, the running order taking what
+     the buttons leave. From 2cols: the choices on the left, the running
+     order beside them, no taller than they are. */
+  .dp-start {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    height: 100%;
+  }
+
+  .dp-start-top {
+    min-height: 44px;
+    margin-bottom: 7px;
+  }
+
+  .dp-start-brand > svg {
+    width: auto;
+    height: 32px;
+  }
+
+  .dp-start-title {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.024em;
+    text-wrap: balance;
+  }
+
+  .dp-start-trigger {
+    display: flex;
+    width: 100%;
+    height: 64px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 13px 0 11px;
+    border-radius: 14px;
+    color: #fff;
+  }
+
+  .dp-start-trigger img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .dp-start-rows {
+    display: flex;
+    min-height: 130px;
+    flex: 1 1 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .dp-start-list {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 5px;
+    overflow: hidden;
+    mask-image: linear-gradient(#000 calc(100% - 64px), transparent);
+  }
+
+  .dp-start-list > li {
+    flex: none;
+  }
+
+  .dp-start-watch {
+    align-self: center;
+  }
+
+  .dp-start-own {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 5px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-start-own-btn {
+    display: flex;
+    width: 100%;
+    min-height: 50px;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  .dp-start-own-btn > svg {
+    flex: none;
+  }
+
+  @media (width >= 576px) {
+    .dp-start {
+      display: grid;
+      height: auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+      grid-template-rows: auto auto auto auto auto auto 1fr;
+      gap: 11px 34px;
+    }
+
+    .dp-start > * {
+      grid-column: 1;
+    }
+
+    .dp-start-top {
+      grid-column: 1 / -1;
+    }
+
+    .dp-start-brand > svg {
+      height: 42px;
+    }
+
+    .dp-start-title {
+      font-size: 26px;
+    }
+
+    .dp-start-rows {
+      position: relative;
+      grid-row: 2 / -1;
+      grid-column: 2;
+      min-height: 0;
+    }
+
+    /* Out of the flow, so the choices alone decide the height. */
+    .dp-start-list {
+      position: absolute;
+      inset: 28px 0 0;
+    }
+
+    .dp-start-watch {
+      justify-self: start;
+      margin-left: -12px;
+    }
+
+    .dp-start-own {
+      align-self: end;
+    }
+  }
+
+  .dp-start-pick[data-years='arrow'] .dp-start-years {
+    display: none;
   }
 
   /* --- Primary CTA (Button `variant="cta"`): one flat fill of the accent at
@@ -3279,7 +3582,7 @@ html .dp-toast-out {
     transition: background 0.14s, color 0.14s;
   }
 
-  .dp-count-pill:hover:not(:disabled) {
+  button.dp-count-pill:hover:not(:disabled) {
     background: rgb(255 255 255 / 13%);
     color: #fff;
   }
@@ -3477,26 +3780,6 @@ html .dp-toast-out {
     border-style: solid;
   }
 
-  .dp-dice-badge {
-    color: #fff;
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--accent) 88%, white 6%),
-      color-mix(in oklch, var(--accent) 66%, black 18%)
-    );
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
-  }
-
-  .dp-warn-badge {
-    color: #2a1a00;
-    background: linear-gradient(
-      180deg,
-      oklch(76% 0.15 75deg),
-      oklch(60% 0.14 65deg)
-    );
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
-  }
-
   .dp-accent-ink {
     color: color-mix(in oklch, var(--accent) 70%, white);
   }
@@ -3568,7 +3851,7 @@ html .dp-toast-out {
     transition: transform 0.13s, filter 0.13s, opacity 0.13s, box-shadow 0.13s;
   }
 
-  .dp-board-tile:hover {
+  .dp-board-tile:not(.dp-board-tile--still):hover {
     transform: translateY(-1px);
     filter: brightness(1.05);
     box-shadow: 0 6px 14px rgb(0 0 0 / 26%);
@@ -3719,6 +4002,24 @@ html .dp-toast-out {
     width: 38px;
     padding: 0;
     justify-content: center;
+  }
+
+  .dp-cc-layout[data-tools='compact'] .dp-cc-calm-icon {
+    display: none;
+  }
+
+  /* The last step: Change the lineup gets a row of its own. */
+  .dp-cc-layout[data-draw='menu'] .dp-cc-tools:has(.dp-cc-calm) {
+    flex-wrap: wrap;
+  }
+
+  .dp-cc-layout[data-draw='menu'] .dp-cc-calm {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+
+  .dp-cc-layout[data-layout='stack'] .dp-cc-calm {
+    margin-right: auto;
   }
 
   /* Decorations that may poke out (the winter snow, SnowCap) don't count. */
@@ -4142,107 +4443,156 @@ html .dp-toast-out {
   }
 
   .dp-choice:hover {
-    transform: translateY(-1px);
     filter: brightness(1.1);
   }
 
   .dp-choice:active {
-    transform: translateY(1px);
+    transform: scale(0.985);
   }
 
   .dp-choice--primary {
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--accent) 26%, var(--p-750)),
-      color-mix(in oklch, var(--accent) 14%, var(--p-800))
-    );
+    background: color-mix(in oklch, var(--accent) 16%, transparent);
     border-color: color-mix(in oklch, var(--accent) 60%, transparent);
   }
 
   /* ---------- Allocation draw: the draw window ---------- */
-  .dp-dw-surface {
-    background: radial-gradient(
-        55% 45% at 50% 40%,
-        color-mix(in oklch, var(--accent) 13%, transparent),
-        transparent 70%
-      ),
-      linear-gradient(168deg, var(--p-900), var(--p-950));
-    border: 1px solid var(--hair-2);
-    box-shadow: 0 30px 80px rgb(0 0 0 / 60%);
-  }
-
+  /* The frame is the shared one (.dp-frame-surface). The pots stand side by
+     side on one tray; the one being drawn is lit, the rest wait. */
   .dp-dw-foot {
-    background: linear-gradient(180deg, var(--p-900), var(--p-950));
+    background: var(--p-950);
     border-top: 1px solid var(--hair);
   }
 
-  .dp-dw-rules-chip {
-    background: rgb(255 255 255 / 7%);
-    border: 1px solid var(--hair-2);
-    color: var(--ink);
-    transition: background 0.14s;
-  }
-
-  .dp-dw-rules-chip:hover:not(:disabled) {
-    background: rgb(255 255 255 / 13%);
-  }
-
-  .dp-dw-rules-chip.is-custom {
-    border-color: color-mix(in oklch, var(--accent) 60%, transparent);
-    background: color-mix(in oklch, var(--accent) 16%, transparent);
+  .dp-dw-pots {
+    background: var(--p-900);
+    border: 1px solid var(--hair);
   }
 
   .dp-dw-pg {
-    background: rgb(255 255 255 / 4%);
-    border: 1px solid var(--hair);
-    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s,
-      opacity 0.2s;
+    transition: background 0.2s;
   }
 
-  .dp-dw-pg--preq {
-    background: color-mix(in oklch, var(--gold) 9%, transparent);
+  .dp-dw-pg + .dp-dw-pg {
+    border-left: 1px solid var(--hair);
+  }
+
+  .dp-dw-pg-name {
+    color: var(--ink);
+    transition: color 0.2s;
   }
 
   .dp-dw-pg.is-active {
-    border-color: var(--accent);
-    background: color-mix(in oklch, var(--accent) 13%, transparent);
-    box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 28%, transparent);
+    background: var(--p-750);
   }
 
-  .dp-dw-pg.is-done {
-    opacity: 0.7;
+  .dp-dw-pg.is-active .dp-dw-pg-name {
+    color: color-mix(in oklch, var(--accent) 70%, white);
   }
 
   .dp-dw-pg.is-err {
-    border-color: var(--badge-red-bd);
     background: var(--badge-red-bg);
   }
 
-  .dp-dw-pc {
+  /* A drawn country's flag has left the pot (it's the one that flies), so
+     only its name stays, dimmed. Phones show flags alone: there it dims. */
+  .dp-dw-pc-name {
     transition: opacity 0.25s;
   }
 
-  .dp-dw-pc.is-taken {
-    opacity: 0.25;
+  .dp-dw-pc.is-taken .dp-dw-pc-name {
+    opacity: 0.4;
   }
 
-  .dp-dw-pc.is-taken img {
-    filter: grayscale(1);
+  .dp-dw-pc.is-taken .dp-dw-pc-flag {
+    opacity: 0.16;
   }
 
-  .dp-dw-group-pill {
-    background: color-mix(in oklch, var(--accent) 26%, transparent);
-    border: 1px solid color-mix(in oklch, var(--accent) 50%, transparent);
+  @media (width >= 576px) {
+    .dp-dw-pc.is-taken .dp-dw-pc-flag {
+      opacity: 0;
+    }
   }
 
-  .dp-dw-chip-semi {
-    background: color-mix(in oklch, var(--accent-2) 30%, var(--p-800));
-    border: 1px solid color-mix(in oklch, var(--accent-2) 65%, transparent);
+  /* Kept on its own layer, drawn at this size: the ceremony scales it down
+     to the pot, never up from it, so it's sharp from the first frame. */
+  .dp-dw-spot-flag {
+    width: 84px;
+    height: 76px;
+    will-change: transform;
   }
 
-  .dp-dw-chip-half {
-    background: rgb(255 255 255 / 9%);
-    border: 1px solid var(--hair-2);
+  .dp-dw-spot-name {
+    font-size: 25px;
+  }
+
+  .dp-dw-spotlight {
+    padding-block: 4px;
+  }
+
+  /* `<=`: two `<` in one query compile to an invalid `not … and not …`. */
+  @media (width <= 575px) and (height <= 739px) {
+    .dp-dw-spot-flag {
+      width: 62px;
+      height: 57px;
+    }
+  }
+
+  /* The window's height decides how big the drawn country is: on a short
+     one the semis have to stay in view, they're where the flags land. */
+  @media (width >= 576px) {
+    .dp-dw-spot-name {
+      font-size: 30px;
+    }
+  }
+
+  @media (width >= 576px) and (height >= 780px) {
+    .dp-dw-spotlight:not([data-compact]) {
+      padding-block: 12px;
+    }
+
+    .dp-dw-spotlight:not([data-compact]) .dp-dw-spot-flag {
+      width: 116px;
+      height: 106px;
+    }
+
+    .dp-dw-spotlight:not([data-compact]) .dp-dw-spot-name {
+      font-size: 36px;
+    }
+  }
+
+  @media (width >= 576px) and (height >= 860px) {
+    .dp-dw-spotlight:not([data-compact]) .dp-dw-spot-flag {
+      width: 148px;
+      height: 135px;
+    }
+  }
+
+  .dp-dw-pg-list {
+    gap: 6px;
+  }
+
+  .dp-dw-slots {
+    gap: 4px;
+  }
+
+  @media (width >= 576px) {
+    .dp-dw-pg-list {
+      gap: 1px;
+    }
+
+    .dp-dw-slots {
+      gap: 3px 6px;
+    }
+  }
+
+  /* The half, after a hairline: the semi-final first, then its half. */
+  .dp-dw-cap-half::before {
+    content: '';
+    display: inline-block;
+    width: 1px;
+    height: 0.8em;
+    margin: 0 12px;
+    background: var(--ink-40);
   }
 
   .dp-dw-err {
@@ -4255,63 +4605,64 @@ html .dp-toast-out {
     border: 1px solid var(--badge-amber-bd);
   }
 
-  .dp-dw-done-ic {
-    color: #fff;
-    background: linear-gradient(
-      180deg,
-      oklch(70% 0.15 155deg),
-      oklch(54% 0.13 155deg)
-    );
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
-  }
-
   .dp-dw-sp {
-    background: linear-gradient(
-      150deg,
-      color-mix(in oklab, var(--accent-2) 13%, var(--p-800)),
-      var(--p-900) 80%
-    );
-    border: 1px solid var(--hair-2);
+    background: var(--p-900);
+    border: 1px solid var(--hair);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
 
   .dp-dw-sp.is-hl {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 34%, transparent),
-      0 0 28px color-mix(in oklch, var(--accent) 22%, transparent);
+    box-shadow: 0 0 0 1px var(--accent);
   }
 
   .dp-dw-sp.is-err {
     border-color: var(--badge-red-bd);
   }
 
-  .dp-dw-lane {
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid transparent;
-    transition: border-color 0.2s, background 0.2s;
+  .dp-dw-lane-name {
+    color: rgb(255 255 255 / 75%);
+    transition: color 0.2s;
   }
 
-  .dp-dw-lane.is-hl {
-    border-color: color-mix(in oklch, var(--accent) 60%, transparent);
-    background: color-mix(in oklch, var(--accent) 10%, transparent);
+  .dp-dw-lane.is-hl .dp-dw-lane-name {
+    color: color-mix(in oklch, var(--accent) 70%, white);
   }
 
+  /* A free place: a board row's shape with nothing on it yet. The half being
+     drawn into lights up its own. */
   .dp-dw-slot {
-    border: 1px dashed var(--hair-2);
+    container-type: inline-size;
+    height: 30px;
+    background: rgb(255 255 255 / 6%);
+    transition: background 0.2s;
   }
 
-  .dp-dw-slot.is-on {
-    border-style: solid;
-    border-color: var(--hair);
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--p-750) 92%, transparent),
-      var(--p-800)
-    );
+  @media (width <= 575px) and (height <= 739px) {
+    .dp-dw-slot {
+      height: 26px;
+    }
   }
 
-  .dp-dw-ghost {
-    background: rgb(255 255 255 / 9%);
+  /* A running order's eight rows. */
+  @media (width >= 576px) {
+    .dp-dw-slot--low {
+      height: 24px;
+    }
+  }
+
+  .dp-dw-lane.is-hl .dp-dw-slot:not(.is-on) {
+    background: color-mix(in oklch, var(--accent) 24%, transparent);
+  }
+
+  /* Eight columns of capitals across the window: a narrow row sets its name a
+     little smaller before it cuts it ("SWITZERLAND" at 1100px). */
+  .dp-dw-row-name {
+    font-size: clamp(9.5px, 8.6cqi, 11.5px);
+  }
+
+  .dp-dw-slot:not(.is-on) > .dp-dw-row {
+    visibility: hidden;
   }
 
   /* Exact positions read like a scoreboard: 1…⌈n/2⌉ down the first column,
@@ -4335,6 +4686,22 @@ html .dp-toast-out {
     }
   }
 
+  /* A voter or a fixed country in a semi: its flag and name, no box. */
+  .dp-dw-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .dp-dw-name.is-bad {
+    color: var(--badge-red-ink);
+  }
+
+  /* Customize: a country in a pot, a button that moves it. */
   .dp-dw-vf {
     display: inline-flex;
     align-items: center;
@@ -4350,38 +4717,14 @@ html .dp-toast-out {
     color: var(--ink);
   }
 
-  .dp-dw-vf.is-fx {
-    border-color: color-mix(in oklch, var(--accent) 50%, transparent);
+  .dp-dw-cust-pot {
+    background: rgb(255 255 255 / 5%);
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
   }
 
-  .dp-dw-vf.is-bad {
-    border-color: var(--badge-red-bd);
-    background: var(--badge-red-bg);
-  }
-
-  /* Semi panels on phones: voters as bare flags (the Customize editor keeps the pill). */
-  @media (width < 576px) {
-    .dp-dw-vf--compact {
-      height: auto;
-      padding: 0;
-      background: none;
-      border: none;
-    }
-  }
-
-  .dp-dw-seg {
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid var(--hair);
-  }
-
-  .dp-dw-seg button:hover {
-    color: var(--ink);
-  }
-
-  .dp-dw-seg button.is-on {
-    background: linear-gradient(180deg, var(--p-700), var(--p-750));
-    color: var(--ink);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), 0 1px 4px rgb(0 0 0 / 20%);
+  .dp-dw-cust-pot.is-over {
+    border-color: var(--accent);
   }
 
   @keyframes dp-dw-slide-in {
@@ -4391,7 +4734,7 @@ html .dp-toast-out {
   }
 
   .dp-dw-cust {
-    background: linear-gradient(180deg, var(--p-800), var(--p-900));
+    background: var(--p-900);
     border-left: 1px solid var(--hair-2);
     box-shadow: -20px 0 50px rgb(0 0 0 / 45%);
   }
@@ -4421,30 +4764,7 @@ html .dp-toast-out {
   .dp-dw-radio.is-on {
     border-color: var(--accent);
     background: var(--accent);
-    box-shadow: inset 0 0 0 3.5px var(--p-800);
-  }
-
-  .dp-dw-changed {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    text-transform: none;
-    padding: 2px 8px;
-    border-radius: 999px;
-    color: var(--ink);
-    background: color-mix(in oklch, var(--accent) 22%, transparent);
-    border: 1px solid color-mix(in oklch, var(--accent) 50%, transparent);
-  }
-
-  .dp-dw-changed::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--accent);
+    box-shadow: inset 0 0 0 3.5px var(--p-900);
   }
 
   .dp-check.is-on {
@@ -5565,6 +5885,12 @@ html .dp-toast-out {
     padding: 0 7px;
   }
 
+  /* The theme editor's six tabs on a 390px phone, in English. */
+  .dp-frame-row[data-tabs='tight'] .dp-frame-tabs > [role='tab'] {
+    padding: 0 5px;
+    font-size: 13px;
+  }
+
   .dp-frame-row[data-tabs='tight'] .dp-frame-tabs > [role='tab'] {
     flex: 1 1 auto;
   }
@@ -6162,6 +6488,637 @@ html .dp-toast-out {
   .dp-preview-label:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+  }
+
+  /* ---------- Fonts (custom-themes/fonts/) ----------
+     The theme editor's Fonts tab and the graphics studio's font window: two
+     slots, then one list for every font there is. */
+  .dp-fonts {
+    container: dp-fonts / inline-size;
+  }
+
+  /* The app's own font inside the list, whatever is being tried. */
+  .dp-font-icon {
+    color: var(--ink-70);
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-font-icon:disabled {
+    opacity: 0.4;
+  }
+
+  .dp-font-icon:focus-visible,
+  .dp-fonts-sort:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .dp-font-icon:hover:not(:disabled) {
+    background: rgb(255 255 255 / 8%);
+    color: #fff;
+  }
+
+  .dp-font-slot {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    background: var(--p-900);
+    border: 1px solid var(--hair-2);
+    border-radius: 12px;
+    transition: background 0.14s;
+  }
+
+  .dp-font-slot:hover {
+    background: var(--p-800);
+  }
+
+  .dp-font-slot.is-on {
+    background: var(--p-750);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .dp-font-slot > [role='tab'] {
+    flex: 1;
+    min-width: 0;
+    height: 58px;
+    padding: 0 13px;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  .dp-font-slot > [role='tab']:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-font-slot small {
+    display: block;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--ink-70);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Uploaded fonts have any metrics: fixed line boxes keep the rows even. */
+  .dp-font-slot b {
+    display: block;
+    overflow: hidden;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 25px;
+    color: #fff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-slot b.is-same {
+    font-size: 15px;
+    color: var(--ink-70);
+  }
+
+  .dp-fonts-places {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .dp-fonts-count {
+    margin-left: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-55);
+  }
+
+  .dp-fonts-places:not([data-places='counts']) .dp-fonts-count {
+    display: none;
+  }
+
+  .dp-fonts-places [role='tab'] {
+    flex: none;
+  }
+
+  .dp-fonts-places[data-places='names'] [role='tab'] {
+    padding: 0 9px;
+  }
+
+  .dp-fonts-places:is(
+      [data-places='stack'],
+      [data-places='small'],
+      [data-places='scroll']
+    ) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dp-fonts-places:is(
+      [data-places='stack'],
+      [data-places='small'],
+      [data-places='scroll']
+    )
+    [role='tab'] {
+    flex: 1 0 auto;
+    padding: 0 8px;
+  }
+
+  .dp-fonts-places:is([data-places='small'], [data-places='scroll'])
+    [role='tab'] {
+    padding: 0 5px;
+    font-size: 12.5px;
+  }
+
+  /* Never stubs: past the smallest step the names scroll sideways. */
+  .dp-fonts-places[data-places='scroll'] [role='tablist'],
+  .dp-preview-views[data-views='scroll'] [role='tablist'] {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dp-fonts-sort {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    margin-left: auto;
+    padding: 0 6px 0 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-70);
+    white-space: nowrap;
+  }
+
+  .dp-fonts-sort:hover {
+    background: rgb(255 255 255 / 8%);
+    color: #fff;
+  }
+
+  /* The search needs the width more than the button needs its name. */
+  @container dp-fonts (width < 460px) {
+    .dp-fonts-upload-label {
+      display: none;
+    }
+  }
+
+  .dp-font-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    border-radius: 12px;
+    transition: background 0.14s;
+  }
+
+  .dp-font-row--sample {
+    height: 72px;
+  }
+
+  .dp-font-row + .dp-font-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 12px;
+    left: 12px;
+    height: 1px;
+    background: var(--hair);
+  }
+
+  .dp-font-row:hover {
+    background: rgb(255 255 255 / 6%);
+  }
+
+  .dp-font-row.is-on {
+    background: var(--p-750);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+
+  .dp-font-row.is-on::before,
+  .dp-font-row.is-on + .dp-font-row::before {
+    opacity: 0;
+  }
+
+  .dp-font-pick {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    height: 100%;
+    padding-left: 13px;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  /* The ring goes round the row, its ⋯ included. */
+  .dp-font-pick:focus-visible {
+    outline: none;
+  }
+
+  .dp-font-row:has(.dp-font-pick:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-font-pick b {
+    display: block;
+    overflow: hidden;
+    margin: -2px 0 -3px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 30px;
+    color: #fff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-pick b.is-same {
+    font-size: 15px;
+  }
+
+  .dp-font-pick small {
+    display: block;
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 17px;
+    color: var(--ink-70);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-ladder {
+    display: none;
+    flex: none;
+    max-width: 210px;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 26px;
+    color: var(--ink-70);
+    white-space: nowrap;
+    word-spacing: 0.18em;
+  }
+
+  .is-on .dp-font-ladder {
+    color: #fff;
+  }
+
+  @container dp-fonts (width >= 460px) {
+    .dp-font-ladder {
+      display: block;
+    }
+  }
+
+  /* A piece of the interface in the font being tried. */
+  .dp-font-piece {
+    padding: 14px 15px 15px;
+    background: var(--p-900);
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+  }
+
+  .dp-font-piece strong {
+    display: block;
+    overflow: hidden;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 26px;
+    color: #fff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-piece span {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 21px;
+    color: var(--ink-70);
+  }
+
+  .dp-font-piece div {
+    display: flex;
+    gap: 8px;
+    margin-top: 11px;
+  }
+
+  .dp-font-piece-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    max-width: 60%;
+    height: 38px;
+    padding: 0 15px;
+    overflow: hidden;
+    background: var(--p-750);
+    border: 1px solid var(--hair-2);
+    border-radius: 11px;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .dp-font-piece-btn.is-cta {
+    background: var(--accent);
+    border-color: transparent;
+    color: var(--accent-ink);
+    text-transform: uppercase;
+  }
+
+  .dp-font-problem {
+    padding-bottom: 4px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .dp-font-problem::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    border-radius: 999px;
+    background: #ff5d70;
+  }
+
+  /* Edit font: a line per weight, drawn in it. */
+  .dp-font-name {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    background: rgb(0 0 0 / 28%);
+    border: 1px solid var(--hair-2);
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .dp-font-name:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .dp-font-weights {
+    padding: 0 6px 0 14px;
+    background: var(--p-900);
+    border: 1px solid var(--hair-2);
+    border-radius: 14px;
+  }
+
+  .dp-font-weight {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: center;
+    min-height: 60px;
+  }
+
+  .dp-font-weight + .dp-font-weight {
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-font-weight > b {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #fff;
+  }
+
+  .dp-font-sample {
+    display: block;
+    overflow: hidden;
+    font-size: 18px;
+    line-height: 28px;
+    color: #fff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-sample-short {
+    display: none;
+  }
+
+  @container dp-fonts (width < 460px) {
+    .dp-font-sample-long {
+      display: none;
+    }
+
+    .dp-font-sample-short {
+      display: inline;
+    }
+  }
+
+  .is-missing .dp-font-sample {
+    color: var(--ink-55);
+  }
+
+  .dp-font-weight small {
+    display: block;
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 17px;
+    color: var(--ink-70);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-font-warning {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: color-mix(in srgb, #e6b23c 10%, transparent);
+    border: 1px solid color-mix(in srgb, #e6b23c 45%, transparent);
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #fff;
+  }
+
+  .dp-font-error {
+    padding-top: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--badge-red-ink);
+  }
+
+  .dp-font-switch {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    width: 100%;
+    margin-top: 18px;
+    border-radius: 8px;
+    text-align: left;
+  }
+
+  .dp-font-switch b {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #fff;
+  }
+
+  .dp-font-switch small {
+    display: block;
+    max-width: 60ch;
+    margin-top: 3px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--ink-70);
+  }
+
+  .dp-font-knob {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    background: rgb(255 255 255 / 16%);
+    border-radius: 13px;
+    transition: background 0.16s;
+  }
+
+  .dp-font-knob::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.16s, background 0.16s;
+  }
+
+  .dp-font-switch[aria-checked='true'] .dp-font-knob {
+    background: var(--accent);
+  }
+
+  .dp-font-switch[aria-checked='true'] .dp-font-knob::after {
+    background: var(--accent-ink);
+    transform: translateX(18px);
+  }
+
+  .dp-font-switch:disabled {
+    opacity: 0.5;
+  }
+
+  .dp-font-switch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  /* Upload font, and the list while files are dragged over it. */
+  .dp-font-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 210px;
+    padding: 24px 20px;
+    background: var(--p-900);
+    border: 2px dashed rgb(255 255 255 / 30%);
+    border-radius: 14px;
+    text-align: center;
+    transition: border-color 0.14s, background 0.14s;
+  }
+
+  .dp-font-drop:hover:not(:disabled),
+  .dp-font-drop.is-over {
+    background: var(--p-800);
+    border-color: var(--accent);
+  }
+
+  .dp-font-drop:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-font-drop b {
+    padding-top: 5px;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #fff;
+  }
+
+  .dp-font-drop span {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ink-70);
+  }
+
+  .dp-font-drop .dp-font-choose {
+    margin-top: 10px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .dp-font-progress {
+    display: block;
+    width: min(100%, 260px);
+    height: 4px;
+    margin-top: 10px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 14%);
+    border-radius: 2px;
+  }
+
+  .dp-font-progress-bar {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.15s;
+  }
+
+  /* The preview's three views share the well by their names' length; long
+     ones (Greek, Ukrainian) get smaller before they scroll. */
+  .dp-preview-views {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dp-preview-views [role='tablist'] {
+    min-width: 0;
+  }
+
+  .dp-preview-views [role='tab'] {
+    flex: 1 0 auto;
+    padding: 0 8px;
+  }
+
+  .dp-preview-views:is([data-views='small'], [data-views='scroll'])
+    [role='tab'] {
+    padding: 0 5px;
+    font-size: 12px;
+  }
+
+  .dp-font-row--sample .dp-font-pick b {
+    font-size: 23px;
+    line-height: 38px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-font-knob,
+    .dp-font-knob::after,
+    .dp-font-progress-bar {
+      transition: none;
+    }
   }
 
   /* A ticked box in the Includes menu. */

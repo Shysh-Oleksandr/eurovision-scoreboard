@@ -53,7 +53,12 @@ const FeedbackInfoButton = ({
         >
           <FeedbackIcon className="size-[40px]" />
           {variant !== 'hub' && shouldShowNewChangesIndicator && (
-            <div className="absolute -top-[0.1rem] -right-[0.2rem] w-3.5 h-3.5 bg-primary-700 rounded-full animate-pulse" />
+            <div
+              className="absolute -top-[0.1rem] -right-[0.2rem] w-3.5 h-3.5 bg-primary-700 rounded-full animate-pulse"
+              // Then it rests: pulsing on, it keeps the whole screen redrawing
+              // (over a CPU core in Android's WebView) while the setup is open.
+              style={{ animationIterationCount: 5 }}
+            />
           )}
         </button>
       </IconButtonTooltip>

@@ -1,4 +1,5 @@
 'use client';
+import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useRef } from 'react';
 
@@ -16,11 +17,14 @@ import Button from '@/components/common/Button';
 import FeedbackInfoButton from '@/components/feedbackInfo/FeedbackInfoButton';
 import GuideButton from '@/components/guide/GuideButton';
 import {
+  getContestKey,
   CONTEST_TYPE_NAMES,
   CONTEST_TYPE_SHORT_NAMES,
   parseContestKey,
 } from '@/data/contestTypes';
+import { useFirstVisitStore } from '@/firstVisit/store';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
+import { INITIAL_YEAR } from '@/state/generalStore';
 
 /** Built-in JESC / ESC Asia themes read "JESC 2025" instead of a bare year. */
 const themeDisplayLabel = (value: string) => {
@@ -118,6 +122,25 @@ export const SetupHubHeader: React.FC<SetupHubHeaderProps> = ({
           pinned={contest.pinned}
           onChange={contest.handleYearChange}
           withNationalFinals
+          footer={(close) => (
+            <Button
+              variant="surface"
+              size="lg"
+              className="mt-2.5 w-full justify-center"
+              Icon={<Plus className="size-[18px]" />}
+              onClick={() => {
+                close();
+                // On the newest edition, as a new fan finds it.
+                void contest.handleYearChange(
+                  getContestKey(INITIAL_YEAR, 'esc'),
+                  contest.isGfOnly,
+                  useFirstVisitStore.getState().openStart,
+                );
+              }}
+            >
+              {t('firstVisit.newContest')}
+            </Button>
+          )}
           fallbackSeries={contest.contestType}
           searchPlaceholder={t('setup.eventSetupModal.picker.searchContests')}
         />

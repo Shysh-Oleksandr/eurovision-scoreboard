@@ -67,12 +67,13 @@ type Props = {
    * the list of lower points (docs/lower-points-list.md), with what the entry
    * gets and no place number. `results`: the results so far
    * (docs/results-so-far.md), always with the place, and no room kept for
-   * last points. `popup`: the popups during the vote (docs/vote-popups.md),
+   * last points. `contender`: the same in the televote's colours
+   * (docs/contenders.md). `popup`: the popups during the vote (docs/vote-popups.md),
    * the flag and the name alone. `qualifier`: the qualifiers screen
    * (docs/qualifiers-screen.md), the same, but in the finished board's
    * colours unless the theme's rows are rounded.
    */
-  listRow?: 'points' | 'results' | 'popup' | 'qualifier';
+  listRow?: 'points' | 'results' | 'contender' | 'popup' | 'qualifier';
 };
 
 const CountryItem = ({
@@ -106,9 +107,9 @@ const CountryItem = ({
     ? layoutOverride.columns === 2
     : scoreboardMobileLayout === ScoreboardMobileLayout.TWO_COLUMN;
 
+  const isResultsRow = listRow === 'results' || listRow === 'contender';
   const shouldShowPlaceNumber =
-    listRow === 'results' ||
-    (!listRow && (alwaysShowRankings || showPlaceAnimation));
+    isResultsRow || (!listRow && (alwaysShowRankings || showPlaceAnimation));
   // A host short of width shows a code ("NOR") in place of the name.
   const shortCode = layoutOverride?.shortCodes?.[country.code];
   // A custom entry's chosen colours stand in for its flag's in the douze.
@@ -131,7 +132,12 @@ const CountryItem = ({
     useShallow((state) => {
       // The last jury's list fades out after its points ended the round, and
       // the results after all juries show once it's over.
-      if (listRow) return { isJuryVoting: !isFinishedRow, isVotingOver: false };
+      if (listRow) {
+        return {
+          isJuryVoting: !isFinishedRow && listRow !== 'contender',
+          isVotingOver: false,
+        };
+      }
 
       const currentStage = state.getCurrentStage();
 
@@ -325,6 +331,7 @@ const CountryItem = ({
       country={country}
       index={index}
       rootRef={rootRef}
+      data-douze-playing={showDouzePointsAnimationHook ? '' : undefined}
       className={isVotingOver ? '' : 'md:~md/xl:~w-[14rem]/[26rem]'}
       containerClassName={`${buttonClassName} flex-1 min-w-0 overflow-hidden ${
         roundedCountryContainer
@@ -498,7 +505,7 @@ const CountryItem = ({
             pointsTextClass={pointsTextClass}
             shouldShowNQLabel={shouldShowNQLabel}
             nqLabel={nqLabel}
-            showLastPoints={!isLastPointsOverFlag && listRow !== 'results'}
+            showLastPoints={!isLastPointsOverFlag && !isResultsRow}
             isFinished={
               !!('isVotingFinished' in country && country.isVotingFinished)
             }

@@ -2,12 +2,12 @@
 version: 1
 slug: "src-history"
 primary_target: "src/history"
-related_targets: [".impeccable/mocks/history.html", ".impeccable/mocks/history-v2.html", ".impeccable/mocks/history-v3.html"]
+related_targets: [".impeccable/mocks/history.html", ".impeccable/mocks/history-v2.html", ".impeccable/mocks/history-v3.html", ".impeccable/mocks/history-yours.html"]
 ---
 
 # History (browse every Eurovision / Junior Eurovision edition)
 
-Scope: `/history`, `/history/<series>/<year>`, `/history/<series>/<year>/<code>`; v2 (`.scratch/history/spec-v2.md`, mock `history-v2.html`) adds `/history/countries`, `/history/[jesc/]country/<code>`, `/history/country/<a>/<b>`, `/history/[jesc/]records`, On this day and the Fans view, in the same world. v3 (`.scratch/history/spec-v3.md`, mock `history-v3.html`) adds facts on editions, entries and countries, Share in the top bar and share images of a country, two countries and a Records list. In the app a full-screen layer over the scoreboard. Visitor mode: Read (a reference: find an edition or entry and understand its result). Spec: `.scratch/history/spec.md`.
+Scope: `/history`, `/history/<series>/<year>`, `/history/<series>/<year>/<code>`; v2 (`.scratch/history/spec-v2.md`, mock `history-v2.html`) adds `/history/countries`, `/history/[jesc/]country/<code>`, `/history/country/<a>/<b>`, `/history/[jesc/]records`, On this day and the Fans view, in the same world. v3 (`.scratch/history/spec-v3.md`, mock `history-v3.html`) adds facts on editions, entries and countries, Share in the top bar and share images of a country, two countries and a Records list. Yours (`.scratch/history/spec-yours.md`, mock `history-yours.html`) adds `/history/yours…`: the signed-in fan's own contests with the same pages, private and `noindex`. In the app a full-screen layer over the scoreboard. Visitor mode: Read (a reference: find an edition or entry and understand its result). Spec: `.scratch/history/spec.md`.
 
 Audience and job: fans (13+, very online) who have a year, a song or an artist in mind and want the result, the points and the way into Replay / What if… / Trivia. Constraints: theme-only colours, board rows untouched, logos are foreign artwork on a white plate (20 of 94 are dark ink on transparency), artists only, no lyrics.
 

@@ -4,6 +4,8 @@
     {
       "name": "Albania",
       "code": "AL",
+      "artist": "Auron Deva & DJ Sardi",
+      "song": "Bashkë",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "TO_BE_DRAWN"
@@ -53,6 +55,7 @@
     {
       "name": "Canada",
       "code": "CA",
+      "artist": "Talk",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "TO_BE_DRAWN"
@@ -67,6 +70,7 @@
     {
       "name": "Cyprus",
       "code": "CY",
+      "artist": "George Perris",
       "category": "All-Time Participants",
       "isQualified": false,
       "semiFinalGroup": "TO_BE_DRAWN"
@@ -249,6 +253,7 @@
     {
       "name": "United Kingdom",
       "code": "GB",
+      "artist": "Kamille",
       "category": "All-Time Participants",
       "isQualified": true,
       "isAutoQualified": true

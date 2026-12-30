@@ -9,6 +9,8 @@ interface ContestLogoProps {
   /** Empty when the contest's name is said beside it. */
   alt?: string;
   className?: string;
+  /** Below the fold: load when near the viewport. */
+  lazy?: boolean;
 }
 
 /**
@@ -21,8 +23,10 @@ const ContestLogo: React.FC<ContestLogoProps> = ({
   limits,
   alt = '',
   className = '',
+  lazy = false,
 }) => {
   const box = logoBox(logo.display, limits);
+  const corners = limits.height < 36 ? 5 : 8;
 
   return (
     <span
@@ -31,7 +35,7 @@ const ContestLogo: React.FC<ContestLogoProps> = ({
         width: box.width,
         height: box.height,
         padding: `${box.paddingY}px ${box.paddingX}px`,
-        borderRadius: box.radius,
+        borderRadius: box.radius || (logo.round ? corners : 0),
         background: logo.display.backing
           ? 'color-mix(in oklch, white 93%, var(--accent))'
           : undefined,
@@ -42,6 +46,7 @@ const ContestLogo: React.FC<ContestLogoProps> = ({
           src={logo.src}
           alt={alt}
           draggable={false}
+          loading={lazy ? 'lazy' : undefined}
           className="block h-full w-full max-w-none object-contain"
           onError={() => markLogoFailed(logo.src!)}
         />

@@ -70,8 +70,8 @@ const ToBeDrawnCard: React.FC<ToBeDrawnCardProps> = ({ codes, matches }) => {
       codes={codes}
       kind="draw"
       badge={
-        <span className="dp-dice-badge hidden 2cols:grid w-[26px] h-[26px] rounded-lg place-items-center flex-none">
-          <Dices className="size-4" />
+        <span className="hidden 2cols:grid w-[26px] h-[26px] place-items-center flex-none text-accent">
+          <Dices className="size-[21px]" />
         </span>
       }
       description={t('toBeDrawnDescription')}

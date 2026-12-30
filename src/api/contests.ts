@@ -16,6 +16,7 @@ import type {
 } from '@/types/contest';
 import type { ContestSnapshot } from '@/types/contestSnapshot';
 import type { EntryStatsResponse } from '@/types/entryStats';
+import type { MyResultsResponse } from '@/types/myResults';
 import type {
   MyLeaderboardResponse,
   PublicLeaderboardResponse,
@@ -353,56 +354,19 @@ export function useContestSnapshotQuery(id: string, enabled = true) {
   });
 }
 
-export function useMyLeaderboardQuery(
-  opts: {
-    enabled?: boolean;
-    groupId?: string | null;
-  } = {},
-) {
-  const { enabled = true, groupId } = opts;
-
-  return useQuery<MyLeaderboardResponse>({
-    queryKey: queryKeys.user.myLeaderboard(groupId),
+/** Every result of my finished contests: History's Yours. Kept offline. */
+export function useMyResultsQuery(enabled = true) {
+  return useQuery<MyResultsResponse>({
+    queryKey: queryKeys.user.myResults(),
     queryFn: async () => {
-      const params = new URLSearchParams();
+      const { data } = await api.get('/contests/me/results');
 
-      if (groupId) params.set('groupId', groupId);
-      const qs = params.toString();
-      const { data } = await api.get(
-        `/contests/me/leaderboard${qs ? `?${qs}` : ''}`,
-      );
-
-      return data as MyLeaderboardResponse;
+      return data as MyResultsResponse;
     },
     enabled,
     staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
-  });
-}
-
-export function useMyEntryStatsQuery(
-  entryCode: string | null,
-  opts: { enabled?: boolean; groupId?: string | null } = {},
-) {
-  const { enabled = true, groupId } = opts;
-  const encoded = entryCode ? encodeURIComponent(entryCode) : '';
-
-  return useQuery<EntryStatsResponse>({
-    queryKey: queryKeys.user.entryStats(entryCode || '', groupId),
-    queryFn: async () => {
-      const params = new URLSearchParams();
-
-      if (groupId) params.set('groupId', groupId);
-      const qs = params.toString();
-      const { data } = await api.get(
-        `/contests/me/entry-stats/${encoded}${qs ? `?${qs}` : ''}`,
-      );
-
-      return data as EntryStatsResponse;
-    },
-    enabled: !!entryCode && enabled,
-    staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
+    // The app's default is `false`: a save made elsewhere must show here.
+    refetchOnMount: true,
   });
 }
 

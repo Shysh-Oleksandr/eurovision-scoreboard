@@ -3,7 +3,9 @@ import {
   Ban,
   CalendarPlus,
   Expand,
+  FastForward,
   Flag,
+  ListOrdered,
   LogOut,
   Maximize2,
   MoreHorizontal,
@@ -23,11 +25,14 @@ import { useFullscreenToggle } from '../hooks/useFullscreenToggle';
 import { useSimulationActions } from '../hooks/useSimulationActions';
 
 import { useSimViewStore } from './simViewStore';
+import SoundButton from './SoundButton';
 import { DRAG_THRESHOLD, useSheetDrag } from './useSheetDrag';
 
 import { SaveIcon } from '@/assets/icons/SaveIcon';
 import { SlidersIcon } from '@/assets/icons/SlidersIcon';
 import { useBoardScreensStore } from '@/boardScreens/store';
+import { useBrandMarkStore } from '@/brandMark/store';
+import { useHeaderBrandMark } from '@/brandMark/useHeaderBrandMark';
 import AnchoredMenu, {
   AnchoredMenuEntry,
 } from '@/components/common/AnchoredMenu';
@@ -41,11 +46,13 @@ import {
   type LogoLimits,
   showsContestName,
 } from '@/contestLogo/model';
-import { useContestLogo } from '@/contestLogo/useContestLogo';
+import { useScoreboardLogo } from '@/editionLogos/useEditionLogo';
 import { canPlayByHand } from '@/flagParade/rules';
 import { playFlagParade, useFlagParadeStore } from '@/flagParade/store';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { toggleResultsByHand, useAskableResults } from '@/resultsSoFar/byHand';
+import { useResultsStore } from '@/resultsSoFar/store';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import type { ShortcutId } from '@/shortcuts/actions';
 import { ShortcutHintText, useShortcutHintFormatter } from '@/shortcuts/hints';
@@ -63,20 +70,23 @@ interface SimHeaderProps {
   onShare: () => void;
 }
 
-/** The host's heart, or the contest's own logo in its place (docs/contest-logo.md). */
+/**
+ * The contest's own logo (docs/contest-logo.md), its edition's
+ * (docs/edition-logos.md), or the host's heart.
+ */
 export const HostingLogo = ({
   size,
   limits,
   alt,
 }: {
   size: number;
-  /** The largest box for the contest's own logo. */
+  /** The largest box for a logo. */
   limits: LogoLimits;
   /** For the logo; empty when the contest's name is said beside it. */
   alt?: string;
 }) => {
   const t = useTranslations('simulation.header');
-  const contestLogo = useContestLogo();
+  const contestLogo = useScoreboardLogo();
   const showHostingCountryLogo = useGeneralStore(
     (state) => state.settings.showHostingCountryLogo,
   );
@@ -88,7 +98,7 @@ export const HostingLogo = ({
   // `getHostingCountry` reads other stores; subscribing keeps the logo fresh.
   useGeneralStore((state) => state.settings.hostingCountryCode);
 
-  // One someone added shows with the heart switched off too.
+  // A contest's own shows with the heart switched off too.
   if (contestLogo)
     return <ContestLogo logo={contestLogo} limits={limits} alt={alt} />;
   if (!showHostingCountryLogo) return null;
@@ -313,10 +323,18 @@ export const SimHeaderTitle = React.memo(
     const contestYear = useGeneralStore((state) => state.settings.contestYear);
     const contestName = useGeneralStore((state) => state.settings.contestName);
     const realShowLabel = useRealShowLabel(contestYear);
-    const contestLogo = useContestLogo();
+    const contestLogo = useScoreboardLogo();
+    // Phones: the winner popup puts the brand mark in the title's place.
+    const isCovered = useBrandMarkStore((state) => state.popup === 'corner');
     const showsName =
       !contestLogo ||
+      contestLogo.isEdition ||
       showsContestName(contestLogo.display, { phone: !isDesktop });
+    const phoneLimits = !contestLogo?.isEdition
+      ? LOGO_LIMITS.headerPhone
+      : realShowLabel
+      ? LOGO_LIMITS.editionReplayPhone
+      : LOGO_LIMITS.editionPhone;
     const contestLabel = [
       `${contestName || 'Eurovision'} ${contestYear || ''}`.trim(),
       realShowLabel,
@@ -326,11 +344,12 @@ export const SimHeaderTitle = React.memo(
 
     return (
       <div
-        className={`flex min-w-0 items-center gap-2.5 ${
+        data-sim-title
+        className={`flex min-w-0 items-center gap-2.5 transition-opacity duration-300 ${
           centered ? 'mx-auto' : 'flex-1'
         } ${
           compact ? 'min-h-[40px]' : isDesktop ? 'min-h-[46px]' : 'min-h-[44px]'
-        }`}
+        } ${isCovered ? 'opacity-0' : ''}`}
       >
         <HostingLogo
           size={compact ? 28 : isDesktop ? 40 : 32}
@@ -339,7 +358,7 @@ export const SimHeaderTitle = React.memo(
               ? LOGO_LIMITS.headerLandscape
               : isDesktop
               ? LOGO_LIMITS.header
-              : LOGO_LIMITS.headerPhone
+              : phoneLimits
           }
         />
         {/* Soft shadow keeps the white title legible over bright backgrounds. */}
@@ -415,6 +434,7 @@ export const SimHeaderActions = React.memo(
 
       return started ? 'started' : 'fresh';
     });
+    const hasNextStage = useScoreboardStore((state) => !!state.getNextStage());
     // Withdraw or disqualify (docs/withdrawals.md): while a stage that
     // hasn't started has entries to take out.
     const canWithdraw = useScoreboardStore((state) =>
@@ -429,6 +449,12 @@ export const SimHeaderActions = React.memo(
       canPlayByHand(state.getCurrentStage(), state),
     );
     const canPlayParade = hasBoardScreen && isFresh && !isParadeUp;
+    // The first places on their own screen (docs/results-so-far.md §3): once
+    // the jury vote has points, and who can still win (docs/contenders.md)
+    // near the end of a final's televote. Not while they're up.
+    const areResultsUp = useResultsStore((state) => state.open !== null);
+    const askable = useAskableResults();
+    const canShowResults = askable !== null && !areResultsUp;
     const setMinimalView = useSimViewStore((state) => state.setMinimalView);
     const fullscreen = useFullscreenToggle();
     // The keys show at the end of the menu rows (website, mouse only).
@@ -475,6 +501,20 @@ export const SimHeaderActions = React.memo(
             },
           ]
         : []),
+      ...(canShowResults
+        ? [
+            {
+              label: t(
+                askable === 'contenders'
+                  ? 'contenders.show'
+                  : 'resultsSoFar.show',
+              ),
+              icon: <ListOrdered className={iconClass} />,
+              onClick: toggleResultsByHand,
+              trailing: hint('resultsSoFar'),
+            },
+          ]
+        : []),
       ...(quickResult !== 'none'
         ? [
             {
@@ -488,6 +528,19 @@ export const SimHeaderActions = React.memo(
                   ({ runQuickResult }) => runQuickResult('stage'),
                 ),
             },
+            ...(hasNextStage
+              ? [
+                  {
+                    label: tQuick('getContestResult'),
+                    description: tQuick('wholeContestHint'),
+                    icon: <FastForward className={iconClass} />,
+                    onClick: () =>
+                      void import('../quickResult/runQuickResult').then(
+                        ({ runQuickResult }) => runQuickResult('contest'),
+                      ),
+                  },
+                ]
+              : []),
           ]
         : []),
       ...(inSeason
@@ -581,17 +634,20 @@ export const SimHeaderActions = React.memo(
             shortcut="minimalView"
           />
         )}
+        <SoundButton size={buttonSize} />
         <Button
           variant="surfaceStrong"
           size={buttonSize}
           title={isDesktop ? undefined : t('header.setup')}
           aria-label={t('header.setup')}
           className={
-            compact
-              ? '!px-3.5'
-              : isDesktop
-              ? '!px-[18px] !text-[14.5px]'
-              : '!w-[60px]'
+            compact ? '!px-3.5' : isDesktop ? '!px-[18px] !text-[14.5px]' : ''
+          }
+          // Narrow phones: the stage's name needs the room more.
+          style={
+            isDesktop
+              ? undefined
+              : { width: 'clamp(46px, calc(100vw - 320px), 60px)' }
           }
           Icon={<SlidersIcon className={compact ? 'size-5' : 'size-6'} />}
           onClick={openSetup}
@@ -641,18 +697,43 @@ export const SimHeaderActions = React.memo(
 
 SimHeaderActions.displayName = 'SimHeaderActions';
 
+/** Phones: the brand mark's height, in the minimal view. */
+const PHONE_MARK_HEIGHT = 22;
+
 /**
- * Phones: the title and the actions in one row. (Desktop places the two
- * parts itself, so the actions can stay on screen while a long board
- * scrolls.)
+ * Phones: the title and the actions in one row; in the minimal view the
+ * brand mark in the actions' place. (Desktop places the parts itself, so the
+ * actions can stay on screen while a long board scrolls.)
  */
-const SimHeader = ({ isDesktop, chromeHidden, onShare }: SimHeaderProps) => (
-  <header className="flex items-center gap-2.5">
-    <SimHeaderTitle isDesktop={isDesktop} centered={chromeHidden} />
-    {!chromeHidden && (
-      <SimHeaderActions isDesktop={isDesktop} onShare={onShare} />
-    )}
-  </header>
-);
+const SimHeader = ({ isDesktop, chromeHidden, onShare }: SimHeaderProps) => {
+  const rowRef = useRef<HTMLElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  // Also while the final reveal brings the actions back for a moment.
+  const minimalView = useSimViewStore((state) => state.minimalView);
+  const { mark } = useHeaderBrandMark({
+    rowRef,
+    buttonsRef: actionsRef,
+    enabled: minimalView,
+    height: PHONE_MARK_HEIGHT,
+    gap: 12,
+    buttonsGap: 10,
+    fadesIn: true,
+  });
+
+  return (
+    <header ref={rowRef} className="flex items-center gap-2.5">
+      <SimHeaderTitle
+        isDesktop={isDesktop}
+        centered={chromeHidden && mark === null}
+      />
+      {mark}
+      <div ref={actionsRef} className="flex-none empty:hidden">
+        {!chromeHidden && (
+          <SimHeaderActions isDesktop={isDesktop} onShare={onShare} />
+        )}
+      </div>
+    </header>
+  );
+};
 
 export default React.memo(SimHeader);

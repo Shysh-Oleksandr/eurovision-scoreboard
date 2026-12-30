@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { useWinnerScene } from './useWinnerScene';
 import WinnerRow from './WinnerRow';
 
+import WinnerBrandMark from '@/brandMark/WinnerBrandMark';
 import Button from '@/components/common/Button';
 import { useReducedMotion } from '@/components/yourYear/useReducedMotion';
 import { useBackHandler } from '@/hooks/useBackHandler';
@@ -168,6 +169,8 @@ const WinnerPopup = ({
           />
         </div>
       </div>
+      {/* After the dialog: it measures the close button to keep clear. */}
+      {over === 'board' && <WinnerBrandMark isClosing={isClosing} />}
     </>,
     document.body,
   );

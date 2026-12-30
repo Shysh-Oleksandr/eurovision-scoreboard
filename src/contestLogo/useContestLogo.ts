@@ -37,21 +37,38 @@ export interface ContestLogoView {
   /** Undefined for a moment while it's read from the device. */
   src: string | undefined;
   display: LogoDisplay;
+  /**
+   * The edition's logo, not the contest's own (docs/edition-logos.md): the
+   * contest's name always shows beside it.
+   */
+  isEdition?: boolean;
+  /** A picture without a backing: rounded corners. */
+  round?: boolean;
 }
+
+/** A logo until it fails to load. */
+export const useLoadable = (
+  view: ContestLogoView | null,
+): ContestLogoView | null => {
+  const src = view?.src;
+  const failed = useFailedLogos((state) => !!src && state.failed.has(src));
+
+  return failed ? null : view;
+};
 
 /** Whether a logo can be drawn: it's for the scoreboard and it loads. */
 export const useLogoView = (logo: LogoValue | null): ContestLogoView | null => {
   const src = useLogoSrc(logo);
-  const failed = useFailedLogos((state) => !!src && state.failed.has(src));
 
-  return logo?.display && src !== null && !failed
-    ? { src, display: logo.display }
-    : null;
+  return useLoadable(
+    logo?.display && src !== null ? { src, display: logo.display } : null,
+  );
 };
 
 /**
- * The open contest's logo as the scoreboard shows it, or null: the host's
- * heart then. One on this device only comes before the saved one.
+ * The open contest's own logo, or null. One on this device only comes before
+ * the saved one. To draw what the scoreboard shows, use `useScoreboardLogo`:
+ * without a logo of its own the edition's comes next.
  */
 export const useContestLogo = (): ContestLogoView | null => {
   const draft = useGeneralStore((state) => state.draftLogo);

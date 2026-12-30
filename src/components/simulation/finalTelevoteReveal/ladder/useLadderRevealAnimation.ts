@@ -37,6 +37,7 @@ import {
 } from '@/state/scoreboard/finalRevealPlaces';
 import { createStageComparator } from '@/state/scoreboard/helpers';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { playSound, stopRevealSound, stopSound } from '@/theme/sound/player';
 
 /**
  * A tag pushed down under its pill's top edge (its mask hides it), a little
@@ -362,6 +363,7 @@ export const useLadderRevealAnimation = ({
   const swap = contextSafe(() => {
     if (swappedRef.current) return;
     stopHeartbeat();
+    stopRevealSound();
     swappedRef.current = true;
     retractToWin(0);
 
@@ -411,6 +413,7 @@ export const useLadderRevealAnimation = ({
    */
   const resolveNoWin = contextSafe((finalPoints: number) => {
     stopHeartbeat();
+    stopRevealSound();
     retractToWin(0);
     reconcile();
     fadeLeaderTag(micro(0.1));
@@ -496,6 +499,9 @@ export const useLadderRevealAnimation = ({
 
     // A beat to let the column fold away (or the sheet leave) first.
     const tl = gsap.timeline({ delay: SETTLE_S });
+
+    // The same clip whoever wins, stopped at the result.
+    tl.call(() => playSound('finalReveal'), undefined, 0);
 
     // The climb: the Bar style's result-blind path, in points.
     if (plan.climbEndAt > 0) {
@@ -845,6 +851,9 @@ export const useLadderRevealAnimation = ({
   );
 
   // ── Wiring to the store ─────────────────────────────────────────────────
+
+  // An undo mid-climb takes the panel away.
+  useEffect(() => () => stopSound('finalReveal'), []);
 
   const triggerRevealRef = useRef(triggerReveal);
 

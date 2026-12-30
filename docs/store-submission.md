@@ -68,7 +68,7 @@ The facts every answer below rests on:
 | Contact Info | Email Address | Yes | App Functionality | Sign-in, account linking |
 | User Content | Photos or Videos | Yes | App Functionality | Profile pictures, theme background images and videos, design images, contest logos, flags |
 | User Content | Audio Data | Yes | App Functionality | Theme sounds users upload |
-| User Content | Other User Content | Yes | App Functionality | Contests, seasons, themes, designs, fonts, custom entries, lineup and entry suggestions for the national final library, report notes |
+| User Content | Other User Content | Yes | App Functionality | Contests, seasons, themes, designs, fonts, custom entries, lineup and entry suggestions for the national final library, sound suggestions for the official themes, report notes |
 | User Content | Gameplay Content | Yes | App Functionality | The daily Guess the entry puzzle: puzzles played, guesses and points (the streak) |
 | Identifiers | User ID | Yes | App Functionality | Account ID, Google and Apple IDs |
 | Usage Data | Product Interaction | Yes | App Functionality | Likes, saves, follows, blocks |
@@ -164,8 +164,10 @@ description: App Store guideline 2.3.7 bans trademarked terms there, and
 Play's metadata policy is similar. The descriptions may mention it
 descriptively, with "Unofficial fan project, not affiliated with or
 endorsed by the EBU". The apps bundle official contest logos
-(`public/hostingCountryLogos/<Country><Year>.svg`) and themes modelled on
-broadcast graphics, so a guideline 5.2.1 (intellectual property) question
+(`public/hostingCountryLogos/<Country><Year>.svg`), show each edition's
+logo, cropped to its symbol, on the scoreboard and in the contest picker by
+default ([edition-logos.md](edition-logos.md); owner's decision,
+2026-12-30), and have themes modelled on broadcast graphics, so a guideline 5.2.1 (intellectual property) question
 from review is possible; see the not-affiliated line in the review notes.
 The screenshots (§6) show the 2026 theme and host logo anyway (owner's
 decision, 2026-10-24: the themes imitate the broadcasts, they don't copy

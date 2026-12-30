@@ -105,6 +105,11 @@ The first places (or everyone) on a screen of their own in the board's place,
 now and then during the jury vote.
 _Avoid_: recap (that's the year recap, and Eurovision's song clips), standings
 
+**Who can still win?**:
+Near the end of a final's televote, the leader and everyone who can still pass
+it, on a screen of their own. In code: contenders.
+_Avoid_: finalists, favourites (that's the odds), top 4
+
 **Popups during the vote**:
 "New leader" and "12 points from …": the theme's board row under a title in
 the voter's place for about three seconds.
@@ -191,6 +196,17 @@ A contest's own image in the place of the host's heart: on the scoreboard,
 the contest card and the library card.
 _Avoid_: emblem, brand, icon
 
+**Edition logo**:
+The logo a real edition had, in the place of its host's heart: on the
+scoreboard, the contest card and in the contest picker. Shown while a contest
+still is that edition. A contest logo comes before it.
+_Avoid_: official logo, year logo
+
+**Brand mark**:
+The app's own heart and name on the scoreboard, for people watching a stream
+or a recording. Fans see it in settings as "the DouzePoints logo".
+_Avoid_: logo (on its own), watermark
+
 **Banner** (of a contest):
 An optional image behind a contest's library card, cropped to fill it. Apart
 from the contest logo: a contest can have both.
@@ -219,6 +235,27 @@ _Avoid_: animated background, video wallpaper, live background
 **Background music**:
 The looping audio a custom theme can play while the simulation runs.
 _Avoid_: background sound, simulation background
+
+**Sound moment** (`ThemeSoundEventId`):
+A point in a show where the theme can play a sound: 12 points, the flag
+parade, the winner. There are 14, background music among them.
+_Avoid_: sound event, sound slot (in UI copy)
+
+**Library sound**:
+A clip in the sound library, chosen by the admin and stored as the library's
+own copy, for any theme to use. Its label is its moment and year ("12 points
+2025"), not a title.
+_Avoid_: official sound, preset sound
+
+**Sound set**:
+Library sounds for several moments that belong together, used in one go.
+_Avoid_: sound pack, sound theme
+
+**Sound suggestion**:
+A fan's offer for an official theme's sounds: the sounds of a theme of their
+own, or single sounds swapped for others from the library. The admin approves
+one; the fan is credited in the sound panel.
+_Avoid_: sound request, sound submission
 
 ## Calendar
 
@@ -307,6 +344,28 @@ _Avoid_: skip, instant result, auto-simulation
 One of a fan's contests, public or private, offered as the real lineup of a
 real country's show, for the admin to make official.
 _Avoid_: submission, candidate, nomination
+
+**Real setup**:
+How an edition's real show was set up: its countries, stages, voters and
+their order, running order, voting system and points. An unchanged edition
+starts with it; the votes are always new.
+_Avoid_: official setup (official is the admin's label), preset
+
+**Your version**:
+An edition whose real setup the fan changed. Odds, songs, names, flags and
+the theme don't count.
+_Avoid_: custom contest (that's any contest of the fan's own), modified
+
+**Set up … first**:
+What the arrow on Start and Continue offers: a stage's setup (running order,
+voters, odds, general) before it starts. The buttons themselves go straight
+to the show.
+_Avoid_: order and voters (its old name), stage setup (in the interface),
+advanced
+
+**Start screen**:
+What a new fan sees first: a real contest ready to start, or their own.
+_Avoid_: onboarding, welcome screen, home
 
 **Official lineup**:
 The admin's copy of a suggested lineup (entries, stages and voters, never
@@ -411,6 +470,16 @@ One real contest of a series in a year (Eurovision 2024, Junior Eurovision
 2016), with its stages and results. A user's contest of that year is not an
 edition.
 _Avoid_: year page, show
+
+**Yours**:
+History's third place: the signed-in fan's own finished contests, with a page
+each, their countries and records. Private.
+_Avoid_: archive, my history, editions (those are the real contests)
+
+**Contest strip**:
+A country's page in Yours: a row of cells, one per contest, coloured like the
+year strip.
+_Avoid_: year strip (one per year)
 
 **Entry view**:
 One entry of an edition in History: the side panel on wide screens, the sheet

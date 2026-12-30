@@ -11,6 +11,10 @@ export const queryKeys = {
     customEntryGroups: () => ['user', 'custom-entry-groups'] as const,
     /** Flags uploaded for contests' own country flags (`src/api/entryFlags.ts`). */
     entryFlags: () => ['user', 'entry-flags'] as const,
+    /** The fan's suggestions for official themes' sounds. */
+    soundSuggestions: () => ['user', 'sound-suggestions'] as const,
+    soundSuggestionCheck: (input: Record<string, unknown>) =>
+      ['user', 'sound-suggestion-check', input] as const,
     /** Prefix for invalidating all current-user theme list queries */
     themes: () => ['user', 'themes'] as const,
     themeGroups: () => ['user', 'theme-groups'] as const,
@@ -56,6 +60,11 @@ export const queryKeys = {
       ['user', 'themes-state', { ids: [...ids].sort() }] as const,
     /** Prefix for invalidating all current-user contest list queries */
     contests: () => ['user', 'contests'] as const,
+    /**
+     * Every result of my finished contests (History's Yours). Under
+     * `contests()`, so whatever changes a contest refreshes it.
+     */
+    myResults: () => ['user', 'contests', 'results'] as const,
     contestGroups: () => ['user', 'contest-groups'] as const,
     contestsMeList: (filters: {
       page?: number;
@@ -90,10 +99,6 @@ export const queryKeys = {
     }) => ['user', 'saved-contests', filters] as const,
     contestsState: (ids: string[]) =>
       ['user', 'contests-state', { ids: [...ids].sort() }] as const,
-    entryStats: (entryCode: string, groupId?: string | null) =>
-      ['user', 'entry-stats', entryCode, { groupId: groupId ?? null }] as const,
-    myLeaderboard: (groupId?: string | null) =>
-      ['user', 'my-leaderboard', { groupId: groupId ?? null }] as const,
     /** Prefix for invalidating the current user's cloud design lists */
     designs: () => ['user', 'designs'] as const,
     designsMeList: (filters: Record<string, unknown>) =>
@@ -181,13 +186,10 @@ export const queryKeys = {
       hasBackgroundVideo?: boolean;
     }) => ['public', 'themes', filters] as const,
     fonts: (filters: {
-      page?: number;
       limit?: number;
       search?: string;
       sortBy?: string;
       sortOrder?: string;
-      startDate?: string;
-      endDate?: string;
     }) => ['public', 'fonts', filters] as const,
     contests: (filters: {
       page?: number;
@@ -224,6 +226,8 @@ export const queryKeys = {
     officialLineup: (id: string) => ['public', 'lineups', 'one', id] as const,
     officialEntries: (year: number) =>
       ['public', 'lineups', 'entries', year] as const,
+    /** The sound library: its sounds and sets in one answer. */
+    soundLibrary: () => ['public', 'sound-library'] as const,
     leaderboard: (year: number | 'global') =>
       ['public', 'leaderboard', year] as const,
     /** Fans' numbers for an edition's entries (History's Fans vs reality). */
@@ -262,6 +266,20 @@ export const queryKeys = {
     officialList: () => ['moderation', 'lineup-official'] as const,
     lineupQueue: (kind: 'lineup' | 'entry') =>
       ['moderation', 'lineup-queue', kind] as const,
+    /** Prefix for the sound library's admin page. */
+    sounds: () => ['moderation', 'sounds'] as const,
+    soundCandidatesAll: () => ['moderation', 'sounds', 'candidates'] as const,
+    soundCandidates: (filter: Record<string, unknown>) =>
+      ['moderation', 'sounds', 'candidates', filter] as const,
+    soundLibrary: () => ['moderation', 'sounds', 'library'] as const,
+    soundThemes: (page: number) =>
+      ['moderation', 'sounds', 'themes', page] as const,
+    soundSuggestions: () => ['moderation', 'sounds', 'suggestions'] as const,
+    soundSuggestionsOf: (themeId: string) =>
+      ['moderation', 'sounds', 'suggestions', themeId] as const,
+    soundOfficialList: () => ['moderation', 'sounds', 'official'] as const,
+    soundOfficialDraft: (themeId: string) =>
+      ['moderation', 'sounds', 'official', themeId] as const,
   },
 
   // Errors queries (admin only)
@@ -318,8 +336,6 @@ export const getUserQueryKeyPrefixes = () => [
   queryKeys.user.signInMethods(),
   ['user', 'your-year'] as const,
   queryKeys.user.yourYearYears(),
-  ['user', 'entry-stats'] as const,
-  queryKeys.user.myLeaderboard(),
   queryKeys.follows.followingFeed({}),
   queryKeys.legacy.meProfile(),
   queryKeys.legacy.me(),

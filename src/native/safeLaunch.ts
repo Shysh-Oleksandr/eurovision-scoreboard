@@ -9,7 +9,8 @@
  * the next reports tell whether those parts or the rows themselves kill it.
  *
  * A second crash on a flip board within 30 minutes, at any point of the show,
- * makes the next launch lite too, without asking (`repeat`).
+ * makes the next launch lite too, without asking (`repeat`). Android has only
+ * this one: its process deaths leave less evidence (`isSecondFlipBoardCrash`).
  *
  * Decided once, when this module loads: before the crash watch starts this
  * launch's record and before the board can mount.
@@ -19,6 +20,8 @@ import { create } from 'zustand';
 
 import {
   diedOnFlipBoard,
+  flipBoardCrash,
+  isSecondFlipBoardCrash,
   nextFlipBoardCrashes,
   PAGE_SESSION_KEY,
   readFlipBoardCrashes,
@@ -27,7 +30,7 @@ import {
   writeFlipBoardCrashes,
   type StageEntryCrash,
 } from './crashWatch/core';
-import { IS_NATIVE_APP } from './platform';
+import { IS_NATIVE_APP, nativePlatform } from './platform';
 
 import { setActiveThemeSpecificsOverride } from '@/theme/themeSpecifics';
 
@@ -64,12 +67,18 @@ function decide(): SafeLaunchReason | null {
       window.sessionStorage.getItem(PAGE_SESSION_KEY) ===
         String(previous.startedAt);
     const bundle = process.env.NEXT_PUBLIC_LIVE_UPDATE_VERSION || 'built-in';
+
+    if (
+      nativePlatform() === 'android' &&
+      isSecondFlipBoardCrash(readFlipBoardCrashes(storage), previous, bundle)
+    ) {
+      return 'repeat';
+    }
+
     const onFlipBoard = diedOnFlipBoard(previous, sameWebView, bundle);
     const crashes = nextFlipBoardCrashes(
       readFlipBoardCrashes(storage),
-      onFlipBoard && previous
-        ? { startedAt: previous.startedAt, at: previous.updatedAt }
-        : null,
+      onFlipBoard && previous ? flipBoardCrash(previous) : null,
     );
 
     if (onFlipBoard) writeFlipBoardCrashes(storage, crashes);

@@ -1,0 +1,226 @@
+{
+  "realSetup": {
+    "partial": true,
+    "stages": [
+      {
+        "id": "GF",
+        "votingMode": "JURY_ONLY",
+        "points": [
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "animateTop": true,
+        "runningOrder": [
+          "NL",
+          "CH",
+          "BE",
+          "DE",
+          "FR",
+          "LU",
+          "IT",
+          "custom-ce-1956-nl",
+          "custom-ce-1956-ch",
+          "custom-ce-1956-be",
+          "custom-ce-1956-de",
+          "custom-ce-1956-fr",
+          "custom-ce-1956-lu",
+          "custom-ce-1956-it"
+        ],
+        "voters": [
+          "NL",
+          "CH",
+          "BE",
+          "DE",
+          "FR",
+          "LU",
+          "IT"
+        ]
+      }
+    ]
+  },
+  "countries": [
+    {
+      "name": "Belgium",
+      "code": "BE",
+      "artist": "Fud Leclerc",
+      "song": "Messieurs les noyés de la Seine",
+      "category": "All-Time Participants",
+      "spokespersonOrder": 2,
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Belgium 2",
+      "code": "custom-ce-1956-be",
+      "artist": "Mony Marc",
+      "song": "Le Plus Beau Jour de ma vie",
+      "category": "Custom",
+      "flag": "/flags/be.svg",
+      "shortCode": "BE2",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "France",
+      "code": "FR",
+      "artist": "Mathé Altéry",
+      "song": "Le Temps perdu",
+      "category": "All-Time Participants",
+      "spokespersonOrder": 4,
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "France 2",
+      "code": "custom-ce-1956-fr",
+      "artist": "Dany Dauberson",
+      "song": "Il est là",
+      "category": "Custom",
+      "flag": "/flags/fr.svg",
+      "shortCode": "FR2",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Germany",
+      "code": "DE",
+      "artist": "Walter Andreas Schwarz",
+      "song": "Im Wartesaal zum großen Glück",
+      "category": "All-Time Participants",
+      "spokespersonOrder": 3,
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Germany 2",
+      "code": "custom-ce-1956-de",
+      "artist": "Freddy Quinn",
+      "song": "So geht das jede Nacht",
+      "category": "Custom",
+      "flag": "/flags/de.svg",
+      "shortCode": "GE2",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Italy",
+      "code": "IT",
+      "artist": "Franca Raimondi",
+      "song": "Aprite le finestre",
+      "category": "All-Time Participants",
+      "spokespersonOrder": 6,
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Italy 2",
+      "code": "custom-ce-1956-it",
+      "artist": "Tonina Torielli",
+      "song": "Amami se vuoi",
+      "category": "Custom",
+      "flag": "/flags/it.svg",
+      "shortCode": "IT2",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Luxembourg",
+      "code": "LU",
+      "artist": "Michèle Arnaud",
+      "song": "Ne crois pas",
+      "category": "All-Time Participants",
+      "spokespersonOrder": 5,
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Luxembourg 2",
+      "code": "custom-ce-1956-lu",
+      "artist": "Michèle Arnaud",
+      "song": "Les Amants de minuit",
+      "category": "Custom",
+      "flag": "/flags/lu.svg",
+      "shortCode": "LU2",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL",
+      "artist": "Jetty Paerl",
+      "song": "De vogels van Holland",
+      "category": "All-Time Participants",
+      "spokespersonOrder": 0,
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Netherlands 2",
+      "code": "custom-ce-1956-nl",
+      "artist": "Corry Brokken",
+      "song": "Voorgoed voorbij",
+      "category": "Custom",
+      "flag": "/flags/nl.svg",
+      "shortCode": "NE2",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH",
+      "artist": "Lys Assia",
+      "song": "Das alte Karussell",
+      "category": "All-Time Participants",
+      "spokespersonOrder": 1,
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 45,
+      "televoteOdds": 45
+    },
+    {
+      "name": "Switzerland 2",
+      "code": "custom-ce-1956-ch",
+      "artist": "Lys Assia",
+      "song": "Refrain",
+      "category": "Custom",
+      "flag": "/flags/ch.svg",
+      "shortCode": "SU2",
+      "isAutoQualified": true,
+      "isQualified": true,
+      "juryOdds": 75,
+      "televoteOdds": 75
+    }
+  ]
+}

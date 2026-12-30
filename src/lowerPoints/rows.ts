@@ -10,11 +10,12 @@ import type { Vote } from '@/state/scoreboard/types';
  */
 
 export interface LowerPointsRow {
-  /** The points system's item: an entry may hold several. */
+  /** The points system's item, the first one when the entry got several. */
   id: number;
   code: string;
+  /** All it gets in this list: several of a voter's points add up. */
   points: number;
-  /** The entry's total with all it gets in this list. */
+  /** The entry's total with them. */
   total: number;
 }
 
@@ -62,24 +63,30 @@ export const buildLowerPointsList = ({
       : [];
   });
 
-  if (given.length < MIN_LIST_ROWS) return null;
+  // One row per entry: ten single points read "France 4, Denmark 3".
+  const received = new Map<string, Omit<LowerPointsRow, 'total'>>();
+
+  given.forEach((row) => {
+    const sofar = received.get(row.code);
+
+    received.set(
+      row.code,
+      sofar ? { ...sofar, points: sofar.points + row.points } : row,
+    );
+  });
+
+  if (received.size < MIN_LIST_ROWS) return null;
 
   const pointsNow = new Map(
     stage.countries.map((country: Country) => [country.code, country.points]),
   );
-  const received = new Map<string, number>();
-
-  given.forEach(({ code, points }) =>
-    received.set(code, (received.get(code) ?? 0) + points),
-  );
-
   const nextIndex = Math.min(endIndex + 1, pointsSystem.length - 1);
 
   return {
-    rows: given
+    rows: [...received.values()]
       .map((row) => ({
         ...row,
-        total: (pointsNow.get(row.code) ?? 0) + (received.get(row.code) ?? 0),
+        total: (pointsNow.get(row.code) ?? 0) + row.points,
       }))
       .sort((a, b) => b.points - a.points),
     nextIndex,

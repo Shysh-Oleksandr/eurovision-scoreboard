@@ -9,6 +9,7 @@ import { useCountriesStore } from '../../../state/countriesStore';
 import { enterPendingDraw } from '../allocation-draw/drawMode';
 import { buildEventStagesFromAssignments } from '../utils/buildEventStagesFromAssignments';
 
+import { editionGroupOf } from '@/realSetup/stages';
 import { useGeneralStore } from '@/state/generalStore';
 
 export const useCountryAssignments = () => {
@@ -47,32 +48,11 @@ export const useCountryAssignments = () => {
         (c) => c.code === country.code,
       );
 
-      if (countryData?.semiFinalGroup && !isGfOnly) {
-        const stageId = countryData.semiFinalGroup.toUpperCase();
-        const isWaitingForDraw = stageId === CountryAssignmentGroup.TO_BE_DRAWN;
-        const stageExists = configuredEventStages.some(
-          (s) => s.id.toUpperCase() === stageId,
-        );
-
-        initialAssignments[country.code] =
-          isWaitingForDraw || stageExists
-            ? stageId
-            : CountryAssignmentGroup.NOT_PARTICIPATING;
-      } else if (countryData?.isQualified || countryData?.isAutoQualified) {
-        // For qualified countries, assign to the last stage (typically Grand Final)
-        const [lastStage] = configuredEventStages.sort(
-          (a, b) => (b.order ?? 0) - (a.order ?? 0),
-        );
-
-        initialAssignments[country.code] = lastStage
-          ? lastStage.id
-          : CountryAssignmentGroup.NOT_PARTICIPATING;
-      } else if (isGfOnly && countryData) {
-        initialAssignments[country.code] = CountryAssignmentGroup.NOT_QUALIFIED;
-      } else {
-        initialAssignments[country.code] =
-          CountryAssignmentGroup.NOT_PARTICIPATING;
-      }
+      initialAssignments[country.code] = editionGroupOf(
+        countryData,
+        configuredEventStages,
+        isGfOnly,
+      );
     });
 
     setEventAssignments(initialAssignments);

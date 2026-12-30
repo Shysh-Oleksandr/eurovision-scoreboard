@@ -86,8 +86,47 @@ export type LineupVoter = Pick<
   'code' | 'name' | 'aqSemiFinalGroup' | 'spokespersonOrder'
 >;
 
+/**
+ * One stage of an edition as the real show had it (docs/first-visit.md §1).
+ * Whatever is missing isn't known and stays the app's default.
+ */
+export interface RealSetupStage {
+  id: string;
+  votingMode?: StageVotingMode;
+  /** Combined stages with points added; missing means ranks added. */
+  combineBy?: 'points';
+  /** A televote read out country by country (the 2004–2008 finals). */
+  televoteByBallot?: true;
+  /** One ballot's points, best first; only when it isn't 12, 10, 8 … 1. */
+  points?: number[];
+  /** One entry may get several of a voter's `points` (ten single points). */
+  severalToOne?: true;
+  /** The highest of `points` plays the 12 points animation (5, 3, 1). */
+  animateTop?: true;
+  /** Voters that differ from the rest of the stage (1998's few juries). */
+  voterChannels?: VoterChannels;
+  /** Entry codes in the order they sang. */
+  runningOrder?: string[];
+  /** Voter codes in calling order, `jurors` included. */
+  voters?: string[];
+}
+
+/**
+ * How an edition's real show was set up. Written by `yarn import:real-setups`,
+ * and by `yarn import:older-editions` for the editions before 2004 and
+ * Junior's before 2016.
+ */
+export interface RealSetup {
+  /** Not all of it is known (1956): the contest card doesn't claim it. */
+  partial?: true;
+  /** Voters that aren't countries, for the contest's jurors (docs/jurors.md). */
+  jurors?: Juror[];
+  stages: RealSetupStage[];
+}
+
 export interface CountriesPreset {
   semiFinalVotingMode?: StageVotingMode;
+  realSetup?: RealSetup;
   voters?: LineupVoter[];
   countries: BaseCountry[];
 }
