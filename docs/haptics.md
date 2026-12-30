@@ -164,9 +164,8 @@ completes, the modal's ta-da 3 s after.
   award, in the GSAP timeline (`timeline.call` at an absolute position, which
   never lengthens it) or the mount effect for an animation.
 - Don't ride on theme sounds. `playThemeSound` events fire on their own
-  schedule (the douze sound comes with the overlay, the winner sound 1 s after
-  the stage ends even under the final reveal); haptics used to follow them and
-  landed late.
+  schedule (`docs/sound-library.md` §4), with delays the theme sets; haptics
+  used to follow them and landed late.
 - Skip theme previews (`isThemePreview`).
 
 ## 4. Admission
@@ -221,9 +220,6 @@ above were checked against the DOM.
 
 ## 8. Not covered
 
-- Theme sounds still fire on their old schedule (the douze sound with the
-  overlay, the winner sound 1 s after the stage ends, under the final
-  reveal).
 - One-off segmented controls and switches that don't use the shared
   components (`Tabs`, `RelSegmented`, `ToggleButton`, `Checkbox`, the
   studio's controls) are silent; route new ones through those.

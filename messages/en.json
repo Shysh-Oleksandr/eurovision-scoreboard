@@ -1233,6 +1233,16 @@
       "show": "Show the jury's points",
       "theJury": "The jury",
       "count": "{kind, select, jurors {{count, plural, one {# juror} other {# jurors}}} countries {{count, plural, one {# jury} other {# juries}}} other {{count, plural, one {# voter} other {# voters}}}}"
+    },
+    "sound": {
+      "title": "Sound",
+      "isOn": "Sound, on",
+      "isOff": "Sound, off",
+      "effects": "Effects",
+      "music": "Music",
+      "offer": "This theme has sound",
+      "turnOn": "Turn on",
+      "noThanks": "No thanks"
     }
   },
   "widgets": {
@@ -1668,27 +1678,8 @@
         "errorHttps": "Use a link that starts with https://",
         "errorInvalid": "This link can’t be used as an image"
       },
-      "soundDouzePoints": "Douze points animation",
-      "soundStageStart": "Stage start",
-      "soundPointsAwarded": "Jury points awarded (non-douze)",
-      "soundTelevotePointsReveal": "Televote points reveal",
-      "soundWinner": "Grand Final winner",
-      "soundStageComplete": "Semi-Final complete",
-      "soundSimulationBackground": "Simulation background music (looped)",
-      "soundQualifierReveal": "Split-screen candidates reveal",
-      "soundQualifierPicked": "Qualifier picked",
-      "soundUrl": "Paste audio URL",
-      "soundEffectsHint": "Paste audio URLs, or drag-and-drop/upload audio files",
-      "soundUrlHttpsOnly": "URL must start with https://",
-      "clearSound": "Remove sound",
-      "invalidSoundFile": "Unsupported audio format. Use MP3, OGG, WAV, or WebM.",
-      "soundFileTooLarge": "Audio file must be 7 MB or smaller.",
-      "previewSound": "Preview",
-      "soundDelaySec": "Delay (s)",
-      "previewSoundFailed": "Could not play this audio. Check the URL or file.",
       "audioFilterLabel": "Audio",
       "audioFilterWithAudio": "With audio",
-      "soundEffects": "Sound Effects",
       "countryItemColors": "Country Item Colors",
       "editTheme": "Edit Theme",
       "createTheme": "Create Theme",
@@ -2275,7 +2266,7 @@
       },
       "soundEffects": {
         "title": "Sound Effects & Background Audio",
-        "content": "Inside the theme builder's Sound Effects section, attach audio clips to specific moments: the 12-point award, stage start, jury reveal, televote reveal, winner announcement, and a looped background track. Paste an https:// URL or upload a file directly (max 7 MB per file). Each sound supports an optional delay in seconds."
+        "content": "In the theme builder’s Sound tab, take a sound set to give the whole show its sounds, or choose a sound for each moment: the background music, the flag parade, the 12 points, the televote, the winner and more. The library has the sounds fans use most. You can also upload your own file (up to 5 MB) or link to one, and each sound can start with a delay."
       },
       "visualDetails": {
         "title": "Visual Details & Animations",
@@ -2605,25 +2596,14 @@
       "blurModalBackground": "Blur modal background",
       "overrideThemeFont": "Always use the same font",
       "interfaceFont": "Font",
-      "audioPreferences": "Audio preferences",
-      "themeSoundVolume": "Sound effects volume",
-      "themeSoundVolumeHint": "Applies to custom theme sound effects (not the simulation loop). Set to 0 to mute effects.",
-      "audioPreferencesHint": "The audio is available on custom themes only.",
-      "themeAmbienceVolume": "Simulation background music volume",
-      "themeAmbienceVolumeHint": "Volume for the looped simulation background only.",
-      "hideThemeSoundVolumeHud": "Hide floating volume button",
-      "hideThemeSoundVolumeHudHint": "You can still change volumes here in settings.",
-      "disableAllThemeAudio": "Disable all audio",
-      "disableAllThemeAudioHint": "Mutes sound effects and simulation background from custom themes.",
-      "themeSoundHudMuteToggle": "Mute or restore effects and ambience",
-      "themeSoundHudOpenControls": "Open volume controls",
-      "themeSoundHudCloseControls": "Close volume controls",
-      "themeSoundHudMuteAllShort": "Mute all",
-      "themeSoundHudRestoreShort": "Restore",
-      "themeSoundHudStopSfxShort": "Stop clips",
+      "themeSoundVolume": "Effects volume",
+      "themeAmbienceVolume": "Music volume",
       "playBackgroundVideos": "Play background videos",
       "displaySize": "Display size",
-      "languageChangeFailed": "Couldn’t change the language. Try again."
+      "languageChangeFailed": "Couldn’t change the language. Try again.",
+      "soundInCustomThemes": "Sound in custom themes",
+      "soundInOfficialThemes": "Sound in official themes",
+      "soundInOfficialThemesHint": "For the years that have sounds. They start silent."
     },
     "contest": {
       "enterContestName": "Enter contest name...",
@@ -5181,6 +5161,108 @@
         "name": "The regular",
         "why": "{contests, plural, one {# contest, and you saw it through.} other {# contests, steady all year.}}"
       }
+    }
+  },
+  "soundLibrary": {
+    "moments": {
+      "simulationBackground": "Background music",
+      "stageStart": "Stage start",
+      "flagParade": "Flag parade",
+      "voteIntro": "Vote intro",
+      "pointsAwarded": "Jury points",
+      "douzePoints": "12 points",
+      "newLeader": "New leader",
+      "juryVoteOver": "Jury vote over",
+      "televotePointsReveal": "Televote points",
+      "qualifierReveal": "Split screen",
+      "qualifierPicked": "Qualifier picked",
+      "stageComplete": "Semi-final over",
+      "finalReveal": "Final televote reveal",
+      "winner": "Winner"
+    },
+    "groups": {
+      "opening": "As the stage opens",
+      "voting": "During the vote",
+      "qualifiers": "Picking qualifiers",
+      "result": "The result"
+    },
+    "play": "Play {name}",
+    "use": "Use",
+    "undo": "Undo",
+    "undone": "Undone",
+    "noYear": "No year",
+    "playFailed": "This sound couldn’t be played.",
+    "offline": "Choosing from the sound library needs a connection.",
+    "delay": {
+      "label": "Delay",
+      "none": "No delay",
+      "value": "{seconds} s later",
+      "earlier": "Start earlier",
+      "later": "Start later"
+    },
+    "sets": {
+      "title": "Sound sets",
+      "hint": "One set gives the whole show its sounds.",
+      "replaces": "A set replaces every sound below.",
+      "used": "This theme uses the {set} set{count, plural, =0 {} one {, with # sound changed} other {, with # sounds changed}}.",
+      "change": "Change set",
+      "count": "{count, plural, one {# sound} other {# sounds}}",
+      "sounds": "Sounds in {set}",
+      "use": "Use {set}",
+      "all": "All {count} sets",
+      "added": "Sounds from {set} added",
+      "untitled": "Sound set"
+    },
+    "row": {
+      "choose": "Choose a sound for {moment}",
+      "change": "Change the sound for {moment}",
+      "chooseAnother": "Choose another",
+      "chooseAnotherFor": "Choose another sound for {moment}",
+      "noSound": "No sound"
+    },
+    "problems": {
+      "page": "This link opens a {site} page, not an audio file",
+      "file": "This file isn’t a sound that can play",
+      "gone": "The file no longer exists",
+      "link": "This link no longer opens an audio file",
+      "removed": "This sound was removed from the library",
+      "removedSinceOpened": "Some sounds have been removed from the library. Choose others, then save.",
+      "count": "{count, plural, one {# sound in this theme can’t play. Choose another for it.} other {# sounds in this theme can’t play. Choose others for them.}}"
+    },
+    "picker": {
+      "library": "Library",
+      "own": "Your own",
+      "inUse": "In use: {name}",
+      "isInUse": "In use",
+      "remove": "Remove",
+      "year": "Year",
+      "anyYear": "Any year",
+      "madeFor": "Made for",
+      "anyMoment": "Any moment",
+      "showAnyMoment": "Show any moment",
+      "count": "{count, plural, one {# sound, most used first} other {# sounds, most used first}}",
+      "usedBy": "{count, plural, one {Used by # fan} other {Used by # fans}}",
+      "fans": "{count, plural, one {# fan} other {# fans}}",
+      "use": "Use {name}",
+      "empty": "The library has no sounds yet.",
+      "emptyMoment": "No sounds for this moment yet."
+    },
+    "own": {
+      "uploaded": "Your own file",
+      "from": "From {site}",
+      "drop": "Drop an audio file here",
+      "choose": "Choose a file",
+      "formats": "MP3, OGG, WAV or WebM, up to {size} MB",
+      "link": "Or link to a file",
+      "linkHint": "The link must lead to the file itself, usually ending in .mp3.",
+      "linkChecking": "Checking the link…",
+      "linkPage": "That’s a {site} page, not an audio file, so it can’t play. Choose a sound from the library, or upload the file.",
+      "linkHttps": "Use a link that starts with https://",
+      "linkFailed": "That link doesn’t open an audio file.",
+      "pageLink": "A link opens a page, not an audio file. Choose another sound for it.",
+      "blocked": "This sound was removed from DouzePoints and can’t be used.",
+      "tooLarge": "The file is bigger than {size} MB.",
+      "unsupported": "This kind of file doesn’t work. Use MP3, OGG, WAV or WebM."
     }
   }
 }

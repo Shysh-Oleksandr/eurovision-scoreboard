@@ -11,6 +11,8 @@ import { useGeneralStore } from '../../state/generalStore';
 import { getHostingCountryLogo } from '../../theme/hosting';
 import Button from '../common/Button';
 
+import SoundButton from './columnLayout/SoundButton';
+
 import { LogoutIcon } from '@/assets/icons/LogoutIcon';
 import { RestartIcon } from '@/assets/icons/RestartIcon';
 import { ShareIcon } from '@/assets/icons/ShareIcon';
@@ -123,6 +125,7 @@ const SimulationHeaderComponent = ({ phaseTitle }: SimulationHeaderProps) => {
         </div>
 
         <div className="flex gap-2 xs:w-auto w-full">
+          <SoundButton size="md" />
           <Button
             onClick={() => {
               confirm({

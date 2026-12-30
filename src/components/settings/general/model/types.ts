@@ -12,7 +12,7 @@ export type IconType = React.ComponentType<{
 /** Environment flags used by env-based `when` predicates (NOT parent-toggle gating). */
 export interface SettingsEnv {
   fullscreenEnabled: boolean;
-  hasSimBg: boolean;
+  hasThemeMusic: boolean;
   isNativeApp: boolean;
   /** A mouse or trackpad is the main pointer (keyboard shortcuts). */
   hasFinePointer: boolean;
@@ -48,7 +48,9 @@ interface ItemBase {
 
 export interface SwitchItem extends ItemBase {
   kind: 'switch';
-  settingKey: BooleanSettingKey;
+  settingKey: BooleanSettingKey | 'officialThemeSound';
+  /** What the setting holds when it isn't plainly true and false. */
+  values?: { on: string | boolean; off: string | boolean };
   /** Runs after the user flips it (not when preferences load). */
   onChange?: (value: boolean) => void;
 }

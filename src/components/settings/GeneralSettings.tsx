@@ -18,7 +18,7 @@ import {
   GeneralSettingsCategoryId,
   useGeneralStore,
 } from '@/state/generalStore';
-import { customThemeHasSimulationBackground } from '@/theme/customThemeHasAudio';
+import { useThemeSoundState } from '@/theme/sound/source';
 
 const DEFAULT_CATEGORY_ID = CATEGORIES[0].id;
 
@@ -36,7 +36,7 @@ export const GeneralSettings: React.FC = () => {
   const [searchHighlight, setSearchHighlight] = useState<string | null>(null);
   const isMobile = useMediaQuery('(max-width: 720px)');
 
-  const customTheme = useGeneralStore((s) => s.customTheme);
+  const { hasMusic } = useThemeSoundState();
   const hasFinePointer = useHasFinePointer();
   const env = useMemo(
     () => ({
@@ -45,12 +45,12 @@ export const GeneralSettings: React.FC = () => {
         !IS_NATIVE_APP &&
         typeof document !== 'undefined' &&
         document.fullscreenEnabled,
-      hasSimBg: customThemeHasSimulationBackground(customTheme),
+      hasThemeMusic: hasMusic,
       isNativeApp: IS_NATIVE_APP,
       hasFinePointer,
       displaySizeSupported: isDisplaySizeSupported(),
     }),
-    [customTheme, hasFinePointer],
+    [hasMusic, hasFinePointer],
   );
 
   // Categories this device has (Keyboard shortcuts: website, mouse only).

@@ -61,7 +61,8 @@ The dropdown's list is portaled to the body, so `Popover` leaves presses on
    isn't moving, and for a 12 at least 3.2 s (longer when the theme slows its
    12 down), plus 0.4 s. After 12 s it opens anyway.
 2. **Up:** the board fades out, the rows come in, one light haptic. No points
-   sound: nothing is given.
+   sound: nothing is given. The stop before the televote has the theme's
+   `juryVoteOver` sound (docs/sound-library.md §4).
 3. **Gone:** during the vote after 3 s and 0.1 s a row. The stop waits.
 
 **How they go.** When their time is over (during the vote, and the stop in a

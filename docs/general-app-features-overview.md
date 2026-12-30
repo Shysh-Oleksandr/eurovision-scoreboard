@@ -98,7 +98,7 @@ avatar, name and followers count; "Sign in" when signed out).
   - Uppercase entry names toggle
   - Hover effect customization
   - Douze points animation, and **Customize animation** for each of them: its colours (the douze colours live here, not in Colors; flag colours; custom for ESC 2022), speed (0.5–2×), which parts play, hearts over the flag, and for ESC 2022 glow and veil strength and the veil's colour; every change replays on the preview — see `theme-animations-and-specifics.md` §10
-  - **Sound effects**: Custom sounds for point reveals with delay control
+  - **Sound effects**: Sounds for 14 moments from the sound library, an upload or a link, with delay control
   - **Simulation background audio**
   - Interface font + optional separate scoreboard font, from built-in fonts or the **font library** (upload your own WOFF2/WOFF/TTF/OTF, reuse across themes, add other users' public fonts) — see `custom-fonts-and-font-library.md`
   - Live preview with `ThemePreviewCountryItem`
@@ -243,8 +243,7 @@ Three tabs: **General**, **Odds** and **Relations**, in the libraries' frame: th
 - Override theme font + font selector
 - **Audio preferences**:
   - Disable all theme audio
-  - Hide sound volume HUD
-  - Theme sound volume (0-100%)
+  - Sound in custom themes, sound in official themes, effects and music volume (0-100%)
   - Theme ambience volume (0-100%)
 
 #### General Settings - Confirmations
@@ -276,8 +275,8 @@ Three tabs: **General**, **Odds** and **Relations**, in the libraries' frame: th
 ### 6. Effects (`components/effects/`)
 - **snow/**: winter effects (docs/winter-effects.md): `SnowfallAnimation` (falling snow on two canvases, behind and in front of modals), `SnowCap` (snow drawn on modal tops, the spokesperson column and show-forward buttons), the once-a-winter toast
 
-### 7. Floating UI (`components/floating/`)
-- **ThemeSoundVolumeHud**: Floating volume control that appears when custom theme sounds are active
+### 7. Sound (`theme/sound/`, docs/sound-library.md)
+- **SoundButton** (`simulation/columnLayout/`): the show's sound switch and volumes, next to Setup, when the theme has sound
 
 ### 8. State Stores Summary
 

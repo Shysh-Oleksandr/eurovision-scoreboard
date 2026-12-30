@@ -603,8 +603,9 @@ Google, including iPhone users who signed in with Apple. Details:
 - **Orientation:** not locked (portrait and landscape on phones, all four
   on iPad); the scoreboard uses the width in landscape.
 - **Audio:** Capacitor lets media play without a user gesture on both
-  platforms, so theme sounds and ambience behave as on desktop. iOS mutes
-  them with the silent switch (the WebView's default audio session).
+  platforms, so theme sounds and music behave as on desktop. iOS mutes
+  them with the silent switch (the WebView's default audio session), unlike
+  the website. Effects are kept on the device (docs/sound-library.md §6).
 - **Per-app language:** iOS lists the app's languages in Settings via
   `CFBundleLocalizations` (Info.plist), Android 13+ via
   `res/xml/locales_config.xml` (`android:localeConfig`). The choice reaches

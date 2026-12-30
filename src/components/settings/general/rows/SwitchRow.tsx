@@ -16,12 +16,13 @@ interface SwitchRowProps {
 
 export const SwitchRow: React.FC<SwitchRowProps> = ({ item, query }) => {
   const t = useTranslations();
-  const value = useGeneralStore((s) => s.settings[item.settingKey]) as boolean;
+  const { on, off } = item.values ?? { on: true, off: false };
+  const value = useGeneralStore((s) => s.settings[item.settingKey] === on);
   const setSettings = useGeneralStore((s) => s.setSettings);
 
   const label = t(item.labelKey ?? '');
   const toggle = () => {
-    setSettings({ [item.settingKey]: !value } as Partial<Settings>);
+    setSettings({ [item.settingKey]: value ? off : on } as Partial<Settings>);
     item.onChange?.(!value);
   };
 

@@ -19,6 +19,7 @@ import {
 } from '@/native/haptics';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { playSound, stopRevealSound, stopSound } from '@/theme/sound/player';
 
 /** After a loss's verdict, the leader's badge turns gold this much later. */
 const LOSS_FLASH_DELAY = 0.45;
@@ -112,6 +113,7 @@ export const useRevealAnimation = ({
       revealTimelineRef.current = null;
       heartbeatRef.current?.stop();
       heartbeatRef.current = null;
+      stopSound('finalReveal');
     };
   }, []);
 
@@ -350,10 +352,18 @@ export const useRevealAnimation = ({
       heartbeatRef.current?.stop();
       closenessRef.current = 0;
       heartbeatRef.current = createHapticHeartbeat(() => closenessRef.current);
-      tl.call(() => heartbeatRef.current?.start(), undefined, 0);
+      tl.call(
+        () => {
+          heartbeatRef.current?.start();
+          playSound('finalReveal');
+        },
+        undefined,
+        0,
+      );
       tl.call(
         () => {
           heartbeatRef.current?.stop();
+          stopRevealSound();
           playHaptic({ id: isWinner ? 'revealCross' : 'revealFall' });
         },
         undefined,

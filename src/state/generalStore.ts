@@ -191,8 +191,8 @@ const DEFAULT_SETTINGS: Settings = {
   blurModalBackground: false,
   themeSoundVolume: 100,
   themeAmbienceVolume: 100,
-  hideThemeSoundVolumeHud: false,
   disableAllThemeAudio: false,
+  officialThemeSound: 'ask',
   enableMinimalisticFlags: false,
   splitPointsSystem: false,
   allowMultiplePointsToSameEntry: false,
@@ -401,8 +401,10 @@ export interface Settings {
   blurModalBackground: boolean;
   themeSoundVolume: number;
   themeAmbienceVolume: number;
-  hideThemeSoundVolumeHud: boolean;
+  /** Sound in custom themes is off. The key is older than the switch. */
   disableAllThemeAudio: boolean;
+  /** Sound in official themes: silent until the fan answers the offer. */
+  officialThemeSound: 'ask' | 'on' | 'off';
   enableMinimalisticFlags: boolean;
   hideVotingHints: boolean;
   enableIconButtonTooltips: boolean;

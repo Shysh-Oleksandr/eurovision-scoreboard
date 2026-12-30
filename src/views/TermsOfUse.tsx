@@ -90,6 +90,12 @@ const TermsOfUse = () => (
         or your account; ask us and we remove your name from it.
       </li>
       <li>
+        Sounds in themes you make public can be copied into the sound library,
+        where any user can add them to their own themes. The library
+        doesn&apos;t name you, and a copy in it stays after you delete the theme
+        or your account.
+      </li>
+      <li>
         You must have the rights to everything you upload. Fonts in particular
         must have a licence that allows you to share and embed them.
       </li>

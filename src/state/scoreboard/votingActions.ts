@@ -16,7 +16,6 @@ import {
   getLastCountryCodeByPoints,
   getLastCountryIndexByPoints,
   getRemainingCountries,
-  getWinnerCountry,
   handleStageEnd,
   isVotingOver,
   stabilizeCountries,
@@ -751,7 +750,7 @@ export const createVotingActions: StateCreator<
         votingPointsItem.showDouzePoints,
         pointsSystem,
       );
-      notifyThemeSoundStageFinished(currentStage, winnerCountry);
+      notifyThemeSoundStageFinished(currentStage);
 
       set((s) => ({
         votingCountryIndex: nextVotingCountryIndex,
@@ -984,7 +983,7 @@ export const createVotingActions: StateCreator<
           state.predefinedVotes[currentStage.id],
         );
 
-      notifyThemeSoundStageFinished(currentStage, winnerCountry);
+      notifyThemeSoundStageFinished(currentStage);
 
       set({
         votingPointsIndex: 0,
@@ -1115,7 +1114,7 @@ export const createVotingActions: StateCreator<
       hapticTelevoteAward(votingPoints ?? 0, currentStage);
     }
     if (isVotingFinished) {
-      notifyThemeSoundStageFinished(currentStage, winnerCountry);
+      notifyThemeSoundStageFinished(currentStage);
     }
 
     set({
@@ -1424,7 +1423,7 @@ export const createVotingActions: StateCreator<
           state.predefinedVotes[currentStage.id],
         );
 
-      notifyThemeSoundStageFinished(currentStage, winnerCountry);
+      notifyThemeSoundStageFinished(currentStage);
 
       set({
         votingPointsIndex: 0,
@@ -1659,7 +1658,7 @@ export const createVotingActions: StateCreator<
           state.predefinedVotes[currentStage.id],
         );
 
-      notifyThemeSoundStageFinished(currentStage, winnerCountry);
+      notifyThemeSoundStageFinished(currentStage);
 
       set({
         votingPointsIndex: 0,
@@ -1774,7 +1773,7 @@ export const createVotingActions: StateCreator<
       state.predefinedVotes[currentStage.id],
     );
 
-    notifyThemeSoundStageFinished(currentStage, winnerCountry);
+    notifyThemeSoundStageFinished(currentStage);
 
     set({
       votingCountryIndex: -1,
@@ -2101,20 +2100,7 @@ export const createVotingActions: StateCreator<
             : stage,
         );
 
-        const stageCountries =
-          finalUpdatedEventStages.find((st) => st.id === currentStage.id)
-            ?.countries ?? [];
-        const winner = currentStage.isLastStage
-          ? getWinnerCountry(
-              stageCountries,
-              currentStage,
-              updatedPredefinedVotes,
-            )
-          : null;
-
-        queueMicrotask(() =>
-          notifyThemeSoundStageFinished(currentStage, winner),
-        );
+        queueMicrotask(() => notifyThemeSoundStageFinished(currentStage));
         // After the lock-in: everyone left didn't qualify.
         playHaptic({ id: 'nonQualifiers' }, { delayMs: 600 });
 
@@ -2251,16 +2237,7 @@ export const createVotingActions: StateCreator<
             : stage,
         );
 
-        const stageCountries =
-          finalUpdatedEventStages.find((st) => st.id === currentStage.id)
-            ?.countries ?? [];
-        const winner = currentStage.isLastStage
-          ? getWinnerCountry(stageCountries, currentStage, predefinedVotes)
-          : null;
-
-        queueMicrotask(() =>
-          notifyThemeSoundStageFinished(currentStage, winner),
-        );
+        queueMicrotask(() => notifyThemeSoundStageFinished(currentStage));
         // After the lock-in: everyone left didn't qualify.
         playHaptic({ id: 'nonQualifiers' }, { delayMs: 600 });
 

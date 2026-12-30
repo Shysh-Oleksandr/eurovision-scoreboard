@@ -676,6 +676,24 @@ the two fields side by side under them. Fields are 16px on phones so iOS
 doesn't zoom. Set all names outcomes, as in Odds: make up the empty ones,
 make up new ones for all, the real {year} songs, Clear all in red text.
 
+### Sounds (`src/soundLibrary/`, `custom-themes/sounds/`, `/admin/sounds`)
+
+- **A sound is a row:** a round play button on the left, its label ("12
+  points 2025"), its own waveform, its length, one action. Labels say little,
+  so the waveform (real peaks, never decoration) tells sounds apart; while it
+  plays, the accent runs through it. Pressing the row plays it, only the
+  button takes it. The waveform is the only one in the app.
+- **The Sound tab:** sets first, then the moments in the show's order, in flat
+  groups with a sentence-case heading. A moment's row opens the picker; an
+  empty one has a dashed circle with a plus. A sound that can't play says why
+  in words, with a warning sign in the accent and "Choose another".
+- **The picker** is the modal frame with Library / Your own. The sound in use
+  stands over the list, outlined in the accent, with its delay and Remove.
+- **The sound button** (`SoundButton`) sits next to Setup, or in the minimal
+  view's stripe, only when the theme has sound. Its panel is a popover: one
+  switch, one or two sliders. The one-time offer uses the same popover and
+  stays until it's answered.
+
 ### Stage editor (`EventStageModal`, `setup/event-stage/`)
 
 **Say where everyone goes, in places.** A stage ends as a ranking, so "Who

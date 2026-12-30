@@ -72,7 +72,7 @@ export const SYNCED_SETTINGS_KEYS = [
   'finalRevealStyle',
   // audio
   'disableAllThemeAudio',
-  'hideThemeSoundVolumeHud',
+  'officialThemeSound',
   'themeSoundVolume',
   'themeAmbienceVolume',
   // voting / reveal behavior (user habits, not contest-bound)

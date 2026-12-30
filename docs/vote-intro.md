@@ -51,8 +51,9 @@ version doesn't know means the default.
 
 ## 3. The sequence (`store.ts`)
 
-1. **Open** (`openVoteIntro`): takes the board (`takeBoard`), one light haptic,
-   no sound. The timer runs to the look's `exitMs`.
+1. **Open** (`openVoteIntro`): takes the board (`takeBoard`), one light haptic.
+   The theme's `voteIntro` sound follows the store (docs/sound-library.md
+   §4). The timer runs to the look's `exitMs`.
 2. **End** (`finish`): by itself, or on a tap, Space or Random
    (`skipVoteIntro`). `intro` goes to null with `outcome: 'done'`, and `onEnd`
    gives the turn back: with a list to follow at once, so it opens under the

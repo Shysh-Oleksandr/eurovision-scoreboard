@@ -1233,6 +1233,16 @@
       "show": "Mostrar los puntos del jurado",
       "theJury": "El jurado",
       "count": "{kind, select, jurors {{count, plural, one {# miembro del jurado} other {# miembros del jurado}}} countries {{count, plural, one {# jurado} other {# jurados}}} other {{count, plural, one {# votante} other {# votantes}}}}"
+    },
+    "sound": {
+      "title": "Sonido",
+      "isOn": "Sonido, activado",
+      "isOff": "Sonido, desactivado",
+      "effects": "Efectos",
+      "music": "Música",
+      "offer": "Este tema tiene sonido",
+      "turnOn": "Activar",
+      "noThanks": "No, gracias"
     }
   },
   "widgets": {
@@ -1668,27 +1678,8 @@
         "errorHttps": "Usa un enlace que empiece por https://",
         "errorInvalid": "Este enlace no se puede usar como imagen"
       },
-      "soundDouzePoints": "Animación de puntos Douze",
-      "soundStageStart": "Inicio de etapa",
-      "soundPointsAwarded": "Puntos del jurado asignados (no Douze)",
-      "soundTelevotePointsReveal": "Revelación de puntos del televoto",
-      "soundWinner": "Ganador de la Gran Final",
-      "soundStageComplete": "Etapa semi-finalizada",
-      "soundSimulationBackground": "Música de fondo de simulación (repetida)",
-      "soundQualifierReveal": "Revelación de candidatos en pantalla dividida",
-      "soundQualifierPicked": "Candidato seleccionado",
-      "soundUrl": "Pegar URL de audio",
-      "soundEffectsHint": "Pegar URLs de audio, o arrastrar y soltar/subir archivos de audio",
-      "soundUrlHttpsOnly": "URL debe empezar con https://",
-      "clearSound": "Eliminar sonido",
-      "invalidSoundFile": "Formato de audio no soportado. Usa MP3, OGG, WAV, o WebM.",
-      "soundFileTooLarge": "El archivo de audio debe ser de 7 MB o menor.",
-      "previewSound": "Vista previa",
-      "soundDelaySec": "Retraso (s)",
-      "previewSoundFailed": "No se pudo reproducir este audio. Comprueba la URL o el archivo.",
       "audioFilterLabel": "Sonido",
       "audioFilterWithAudio": "Con audio",
-      "soundEffects": "Efectos sonoros",
       "countryItemColors": "Colores de los países",
       "editTheme": "Editar tema",
       "createTheme": "Crear tema",
@@ -2275,7 +2266,7 @@
       },
       "soundEffects": {
         "title": "Efectos de sonido y audio de fondo",
-        "content": "En la sección Efectos de sonido del constructor de temas, adjunta clips de audio a momentos concretos: los 12 puntos, inicio de etapa, revelación del jurado, revelación del televoto, anuncio del ganador y una pista de fondo en bucle. Pega una URL https:// o sube un archivo directamente (máx. 7 MB por archivo). Cada sonido admite un retardo opcional en segundos."
+        "content": "En la pestaña Sonido del constructor de temas, un pack pone sonido a todo el show, o elige un sonido para cada momento: la música de fondo, el desfile de banderas, los 12 puntos, el televoto, el ganador y más. La biblioteca reúne los sonidos que más usan los fans. También puedes subir tu archivo (hasta 5 MB) o enlazarlo, y cada sonido puede empezar con retardo."
       },
       "visualDetails": {
         "title": "Detalles visuales y animaciones",
@@ -2605,25 +2596,14 @@
       "blurModalBackground": "Desenfocar fondo del modal",
       "overrideThemeFont": "Usar siempre la misma fuente",
       "interfaceFont": "Fuente",
-      "audioPreferences": "Preferencias de audio",
-      "themeSoundVolume": "Volumen de efectos sonoros",
-      "themeSoundVolumeHint": "Se aplica a los efectos sonoros de los temas personalizados (no a la música de fondo de la simulación). Establece en 0 para silenciar los efectos.",
-      "audioPreferencesHint": "El audio está disponible solo en temas personalizados.",
-      "themeAmbienceVolume": "Volumen de la música de fondo de la simulación",
-      "themeAmbienceVolumeHint": "Volumen para la música de fondo de la simulación repetida.",
-      "hideThemeSoundVolumeHud": "Ocultar botón de volumen flotante",
-      "hideThemeSoundVolumeHudHint": "Puedes cambiar los volúmenes aquí en las configuraciones.",
-      "disableAllThemeAudio": "Desactivar todos los audio",
-      "disableAllThemeAudioHint": "Silencia los efectos sonoros y la música de fondo de los temas personalizados.",
-      "themeSoundHudMuteToggle": "Silenciar o restaurar efectos y ambiente",
-      "themeSoundHudOpenControls": "Abrir controles de volumen",
-      "themeSoundHudCloseControls": "Cerrar controles de volumen",
-      "themeSoundHudMuteAllShort": "Silenciar todos",
-      "themeSoundHudRestoreShort": "Restaurar",
-      "themeSoundHudStopSfxShort": "Detener clips",
+      "themeSoundVolume": "Volumen de los efectos",
+      "themeAmbienceVolume": "Volumen de la música",
       "playBackgroundVideos": "Reproducir vídeos de fondo",
       "displaySize": "Tamaño de la interfaz",
-      "languageChangeFailed": "No se pudo cambiar el idioma. Inténtalo de nuevo."
+      "languageChangeFailed": "No se pudo cambiar el idioma. Inténtalo de nuevo.",
+      "soundInCustomThemes": "Sonido en temas personalizados",
+      "soundInOfficialThemes": "Sonido en temas oficiales",
+      "soundInOfficialThemesHint": "Para los años que tienen sonidos. Al principio están en silencio."
     },
     "contest": {
       "enterContestName": "Introduce el nombre del concurso...",
@@ -5181,6 +5161,108 @@
         "name": "Un clásico",
         "why": "{contests, plural, one {# concurso, y lo llevaste hasta el final.} other {# concursos, con constancia todo el año.}}"
       }
+    }
+  },
+  "soundLibrary": {
+    "moments": {
+      "simulationBackground": "Música de fondo",
+      "stageStart": "Inicio de la etapa",
+      "flagParade": "Desfile de banderas",
+      "voteIntro": "Intro antes del voto",
+      "pointsAwarded": "Puntos del jurado",
+      "douzePoints": "12 puntos",
+      "newLeader": "Nuevo líder",
+      "juryVoteOver": "Fin del voto del jurado",
+      "televotePointsReveal": "Puntos del televoto",
+      "qualifierReveal": "Pantalla dividida",
+      "qualifierPicked": "Clasificado elegido",
+      "stageComplete": "Fin de la semifinal",
+      "finalReveal": "Revelación final del televoto",
+      "winner": "Ganador"
+    },
+    "groups": {
+      "opening": "Al abrir la etapa",
+      "voting": "Durante la votación",
+      "qualifiers": "Elección de clasificados",
+      "result": "El resultado"
+    },
+    "play": "Escuchar {name}",
+    "use": "Usar",
+    "undo": "Deshacer",
+    "undone": "Deshecho",
+    "noYear": "Sin año",
+    "playFailed": "No se pudo reproducir este sonido.",
+    "offline": "La biblioteca de sonidos necesita conexión.",
+    "delay": {
+      "label": "Retardo",
+      "none": "Sin retardo",
+      "value": "{seconds} s después",
+      "earlier": "Empezar antes",
+      "later": "Empezar después"
+    },
+    "sets": {
+      "title": "Packs de sonidos",
+      "hint": "Un pack pone sonido a todo el show.",
+      "replaces": "Un pack sustituye todos los sonidos de abajo.",
+      "used": "Este tema usa el pack {set}{count, plural, =0 {} one {, con # sonido cambiado} other {, con # sonidos cambiados}}.",
+      "change": "Cambiar pack",
+      "count": "{count, plural, one {# sonido} other {# sonidos}}",
+      "sounds": "Sonidos del pack {set}",
+      "use": "Usar {set}",
+      "all": "Los {count} packs",
+      "added": "Sonidos del pack {set} añadidos",
+      "untitled": "Pack de sonidos"
+    },
+    "row": {
+      "choose": "Elegir un sonido: {moment}",
+      "change": "Cambiar el sonido: {moment}",
+      "chooseAnother": "Elegir otro",
+      "chooseAnotherFor": "Elegir otro sonido: {moment}",
+      "noSound": "Sin sonido"
+    },
+    "problems": {
+      "page": "Este enlace abre una página de {site}, no un archivo de audio",
+      "file": "Este archivo no se puede reproducir como sonido",
+      "gone": "El archivo ya no existe",
+      "link": "Este enlace ya no abre un archivo de audio",
+      "removed": "Este sonido se quitó de la biblioteca",
+      "removedSinceOpened": "Algunos sonidos se quitaron de la biblioteca. Elige otros y guarda.",
+      "count": "{count, plural, one {# sonido de este tema no se puede reproducir. Elige otro.} other {# sonidos de este tema no se pueden reproducir. Elige otros.}}"
+    },
+    "picker": {
+      "library": "Biblioteca",
+      "own": "El tuyo",
+      "inUse": "En uso: {name}",
+      "isInUse": "En uso",
+      "remove": "Quitar",
+      "year": "Año",
+      "anyYear": "Todos",
+      "madeFor": "Hecho para",
+      "anyMoment": "Cualquier momento",
+      "showAnyMoment": "Ver cualquier momento",
+      "count": "{count, plural, one {# sonido, los más usados primero} other {# sonidos, los más usados primero}}",
+      "usedBy": "{count, plural, one {Lo usa # fan} other {Lo usan # fans}}",
+      "fans": "{count, plural, one {# fan} other {# fans}}",
+      "use": "Usar {name}",
+      "empty": "La biblioteca aún no tiene sonidos.",
+      "emptyMoment": "Aún no hay sonidos para este momento."
+    },
+    "own": {
+      "uploaded": "Tu archivo",
+      "from": "De {site}",
+      "drop": "Suelta un archivo de audio aquí",
+      "choose": "Elegir un archivo",
+      "formats": "MP3, OGG, WAV o WebM, hasta {size} MB",
+      "link": "O enlaza un archivo",
+      "linkHint": "El enlace debe llevar al propio archivo, suele acabar en .mp3.",
+      "linkChecking": "Comprobando el enlace…",
+      "linkPage": "Es una página de {site}, no un archivo de audio, así que no se puede reproducir. Elige un sonido de la biblioteca o sube el archivo.",
+      "linkHttps": "Usa un enlace que empiece por https://",
+      "linkFailed": "Ese enlace no abre un archivo de audio.",
+      "pageLink": "Un enlace abre una página, no un archivo de audio. Elige otro sonido en su lugar.",
+      "blocked": "Este sonido se quitó de DouzePoints y no se puede usar.",
+      "tooLarge": "El archivo ocupa más de {size} MB.",
+      "unsupported": "Este tipo de archivo no sirve. Usa MP3, OGG, WAV o WebM."
     }
   }
 }
