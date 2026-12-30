@@ -27,6 +27,8 @@ type Props = {
    */
   rowMoves?: boolean;
   isThemePreview?: boolean;
+  /** Holds this moment (ms) instead of playing: a still. */
+  heldAtMs?: number;
 };
 
 /**
@@ -41,6 +43,7 @@ const DouzeRowOverlay: React.FC<Props> = ({
   entryColors,
   rowMoves = false,
   isThemePreview = false,
+  heldAtMs,
 }) => {
   const t = useTranslations('simulation');
   // One run per mount, with the spec it started with. The player restarts
@@ -82,6 +85,7 @@ const DouzeRowOverlay: React.FC<Props> = ({
       lite={isLowPerfDevice}
       entryColors={entryColors}
       rowMoves={movesRow}
+      heldAtMs={heldAtMs}
       pointsLabel={t('douzePoints', { count: pointsAmount })}
     />
   );

@@ -185,7 +185,7 @@ export const withColors = <T extends ColorDraft>(
 
 export interface DouzeColor {
   ref: string;
-  /** Under `visualDetails.douzeOptions.colorFields`, or a numbered custom one. */
+  /** Under `editor.animations.colorFields`, or a numbered custom one. */
   label: DouzeThemeColorField['label'] | 'custom' | 'veil';
   /** With `custom`: which, from 1; 0 when there's only one. */
   number?: number;

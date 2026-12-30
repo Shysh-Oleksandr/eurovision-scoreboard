@@ -1,9 +1,10 @@
 import { useTranslations } from 'next-intl';
-import React, { useId, useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useId, useMemo } from 'react';
 
 import { useThemeDraft } from '../draft/ThemeDraftProvider';
 import { usePreviewLook } from '../editor/PreviewLook';
 import SectionGroup from '../editor/SectionGroup';
+import { useSwappedScroll } from '../editor/useSwappedScroll';
 
 import AlsoUseFor from './AlsoUseFor';
 import {
@@ -66,30 +67,6 @@ const useUses = () => {
   };
 };
 
-/** The section's scroller, back where it was once the picker closes. */
-const useTableScroll = (isPickerOpen: boolean) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const offsetRef = useRef(0);
-  const wasOpenRef = useRef(isPickerOpen);
-
-  useLayoutEffect(() => {
-    const scroller = ref.current?.closest('.dp-te-section');
-
-    if (!scroller || wasOpenRef.current === isPickerOpen) return;
-
-    wasOpenRef.current = isPickerOpen;
-    scroller.scrollTop = isPickerOpen ? 0 : offsetRef.current;
-  }, [isPickerOpen]);
-
-  return {
-    ref,
-    keep: () => {
-      offsetRef.current =
-        ref.current?.closest('.dp-te-section')?.scrollTop ?? 0;
-    },
-  };
-};
-
 /**
  * The board's colours, in two ways: a colour changed everywhere it's used,
  * and one part at a time, picked in the table or on the preview.
@@ -104,7 +81,7 @@ const ColorsSection: React.FC<ColorsSectionProps> = ({
   const id = useId();
   const look = usePreviewLook();
   const usesOf = useUses();
-  const { ref, keep } = useTableScroll(!!target);
+  const { ref, keep } = useSwappedScroll(!!target);
   const options = useThemeDraft((d) => d.options);
   const douzeOptions = useThemeDraft((d) => d.douzeOptions);
   // The look's colours are throttled, as the preview's.

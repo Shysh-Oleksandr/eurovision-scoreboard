@@ -1663,18 +1663,12 @@
     },
     "themes": {
       "title": "Themes",
-      "copyToFields": "Copy to fields",
-      "copyToNFields": "Copy to {count} {count, plural, =1 {field} other {fields}}",
-      "searchFields": "Search fields...",
-      "noFieldsFound": "No fields found",
-      "editingColor": "Editing color",
       "portraitBackground": {
         "errorHttps": "Use a link that starts with https://",
         "errorInvalid": "This link can’t be used as an image"
       },
       "audioFilterLabel": "Audio",
       "audioFilterWithAudio": "With audio",
-      "countryItemColors": "Country Item Colors",
       "remixedFrom": "Remixed from <span>{name}</span>",
       "points": "{count, plural, =1 {point} other {points}}",
       "themeAppliedSuccessfully": "Theme \"{name}\" applied successfully!",
@@ -1724,77 +1718,6 @@
         "televoteActive": "Active",
         "televoteFinished": "Finished",
         "unqualified": "Unqualified"
-      },
-      "visualDetails": {
-        "usePointsCountUpAnimation": "Use points count-up animation",
-        "boardAnimation": "Board animation",
-        "douzePointsAnimation": "Douze points animation",
-        "boardAnimations": {
-          "flip": "Flip movement (default)",
-          "teleport": "Teleport movement (ESC 2025)"
-        },
-        "douzePointsAnimations": {
-          "parallelograms": "Parallelograms (ESC 2023)",
-          "heartsGrid": "Hearts grid (ESC 2025)",
-          "year2013": "Ice shatter (ESC 2013)",
-          "year2016": "Sparkle sweep (ESC 2016)",
-          "year2017": "Color fill (ESC 2017)",
-          "year2018": "Glitter fill (ESC 2018)",
-          "year2019": "Glow sweep (ESC 2019)",
-          "year2021": "Pop-out row (ESC 2021)",
-          "year2022": "Sound waves (ESC 2022)",
-          "year2023": "Circles and words (ESC 2023)",
-          "year2024": "Color wipe (ESC 2024)",
-          "year2026": "Gold sweep (ESC 2026)"
-        },
-        "douzeOptions": {
-          "title": "Customize animation",
-          "reset": "Reset",
-          "hint": "Every change plays on the preview.",
-          "colors": "Colors",
-          "colorSources": {
-            "original": "Original",
-            "flag": "Flag colors",
-            "theme": "Theme colors",
-            "custom": "Custom"
-          },
-          "customColor": "Color {number}",
-          "customColorOnly": "Color",
-          "colorFields": {
-            "hearts": "Hearts",
-            "name": "Country name",
-            "background": "Background",
-            "text": "Text",
-            "block1": "Block 1",
-            "block2": "Block 2",
-            "douze": "Douze color"
-          },
-          "themeColorsHint": "The 12 box and name colors come from the Colors step.",
-          "speed": "Speed",
-          "slower": "Slower",
-          "faster": "Faster",
-          "partsTitle": "Parts",
-          "parts": {
-            "glitch": "Flag glitch",
-            "sweeps": "Light sweeps",
-            "burst": "Light burst",
-            "waves": "Waves",
-            "flash": "12 box flash",
-            "wash": "Veil",
-            "name": "Country name",
-            "blocks": "Sweeping blocks",
-            "label": "Points text",
-            "flashText": "Flashing text",
-            "points": "Gold points",
-            "lines": "Light lines",
-            "sparkles": "Sparkles",
-            "halo": "Halo"
-          },
-          "coverFlag": "Hearts over the flag",
-          "glow": "Glow strength",
-          "wash": "Veil strength",
-          "veilColor": "Veil color"
-        }
       },
       "fonts": {
         "title": "Fonts",
@@ -2093,6 +2016,70 @@
             "strip": "points strip",
             "animation": "12 points animation"
           }
+        },
+        "animations": {
+          "title": "12 points",
+          "play": "Play",
+          "names": {
+            "parallelograms": "Parallelograms",
+            "heartsGrid": "Hearts grid",
+            "year2013": "Ice shatter",
+            "year2016": "Sparkle sweep",
+            "year2017": "Color fill",
+            "year2018": "Glitter fill",
+            "year2019": "Glow sweep",
+            "year2021": "Pop-out row",
+            "year2022": "Sound waves",
+            "year2023": "Circles and words",
+            "year2024": "Color wipe",
+            "year2026": "Gold sweep"
+          },
+          "reset": "Reset {name}",
+          "colors": "Colors",
+          "colorSources": {
+            "original": "Original",
+            "flag": "Flag colors",
+            "theme": "Theme colors",
+            "custom": "Custom"
+          },
+          "customColor": "Color {number}",
+          "customColorOnly": "Color",
+          "colorFields": {
+            "hearts": "Hearts",
+            "name": "Country name",
+            "background": "Background",
+            "text": "Text",
+            "block1": "Block 1",
+            "block2": "Block 2",
+            "douze": "Douze color"
+          },
+          "themeColorsHint": "The colors of the 12 box and the name are in Colors.",
+          "speed": "Speed",
+          "partsTitle": "Parts",
+          "parts": {
+            "glitch": "Flag glitch",
+            "sweeps": "Light sweeps",
+            "burst": "Light burst",
+            "waves": "Waves",
+            "flash": "12 box flash",
+            "wash": "Veil",
+            "name": "Country name",
+            "blocks": "Sweeping blocks",
+            "label": "Points text",
+            "flashText": "Flashing text",
+            "points": "Gold points",
+            "lines": "Light lines",
+            "sparkles": "Sparkles",
+            "halo": "Halo"
+          },
+          "coverFlag": "Hearts over the flag",
+          "glow": "Glow strength",
+          "wash": "Veil strength",
+          "veilColor": "Veil color",
+          "moves": "When a row moves up",
+          "flip": "It slides to its place",
+          "teleport": "It fades out and in again",
+          "countUp": "Totals count up"
         }
       }
     },

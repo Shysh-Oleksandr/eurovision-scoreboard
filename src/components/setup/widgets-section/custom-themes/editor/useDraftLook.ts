@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 
 import { activeDouzeOptions } from '../draft/model';
 import { useThemeDraft, useThemeDraftStore } from '../draft/ThemeDraftProvider';
@@ -56,7 +56,8 @@ export function LiveThemeColors(): null {
   );
   const overrides = useLiveOverrides();
 
-  useEffect(() => {
+  // Before the stills under it measure themselves: they read these colours.
+  useLayoutEffect(() => {
     applyCustomTheme(
       { ...PREVIEW_THEME, baseThemeYear, hue, shadeValue, overrides },
       true,

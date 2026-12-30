@@ -1663,18 +1663,12 @@
     },
     "themes": {
       "title": "Temi",
-      "copyToFields": "Copia nei campi",
-      "copyToNFields": "Copia in {count} {count, plural, =1 {campo} other {campi}}",
-      "searchFields": "Cerca campi...",
-      "noFieldsFound": "Nessun campo trovato",
-      "editingColor": "Modifica colore",
       "portraitBackground": {
         "errorHttps": "Usa un link che inizia con https://",
         "errorInvalid": "Questo link non può essere usato come immagine"
       },
       "audioFilterLabel": "Audio",
       "audioFilterWithAudio": "Con Audio",
-      "countryItemColors": "Colori elemento Paese",
       "remixedFrom": "Remix da <span>{name}</span>",
       "points": "{count, plural, =1 {punto} other {punti}}",
       "themeAppliedSuccessfully": "Tema \"{name}\" applicato con successo!",
@@ -1724,77 +1718,6 @@
         "televoteActive": "Attivo",
         "televoteFinished": "Completato",
         "unqualified": "Non qualificato"
-      },
-      "visualDetails": {
-        "usePointsCountUpAnimation": "Usa animazione punti contando",
-        "boardAnimation": "Animazione Tabella",
-        "douzePointsAnimation": "Animazione Punti Douze",
-        "boardAnimations": {
-          "flip": "Movimento Flip (default)",
-          "teleport": "Movimento Teleport (ESC 2025)"
-        },
-        "douzePointsAnimations": {
-          "parallelograms": "Parallelogrammi (ESC 2023)",
-          "heartsGrid": "Griglia di Corazioni (ESC 2025)",
-          "year2013": "Ghiaccio in frantumi (ESC 2013)",
-          "year2016": "Scia scintillante (ESC 2016)",
-          "year2017": "Riempimento di colore (ESC 2017)",
-          "year2018": "Riempimento glitter (ESC 2018)",
-          "year2019": "Scia luminosa (ESC 2019)",
-          "year2021": "Riga in rilievo (ESC 2021)",
-          "year2022": "Onde sonore (ESC 2022)",
-          "year2023": "Cerchi e parole (ESC 2023)",
-          "year2024": "Scia di colori (ESC 2024)",
-          "year2026": "Scia dorata (ESC 2026)"
-        },
-        "douzeOptions": {
-          "title": "Personalizza animazione",
-          "reset": "Ripristina",
-          "hint": "Ogni modifica viene riprodotta nell’anteprima.",
-          "colors": "Colori",
-          "colorSources": {
-            "original": "Originali",
-            "flag": "Colori della bandiera",
-            "theme": "Colori del tema",
-            "custom": "Personalizzati"
-          },
-          "customColor": "Colore {number}",
-          "customColorOnly": "Colore",
-          "colorFields": {
-            "hearts": "Cuori",
-            "name": "Nome del paese",
-            "background": "Sfondo",
-            "text": "Testo",
-            "block1": "Blocco 1",
-            "block2": "Blocco 2",
-            "douze": "Colore douze"
-          },
-          "themeColorsHint": "I colori del box del 12 e del nome vengono dal passaggio Colori.",
-          "speed": "Velocità",
-          "slower": "Più lento",
-          "faster": "Più veloce",
-          "partsTitle": "Parti",
-          "parts": {
-            "glitch": "Glitch della bandiera",
-            "sweeps": "Scie di luce",
-            "burst": "Esplosione di luce",
-            "waves": "Onde",
-            "flash": "Lampo del 12",
-            "wash": "Velo",
-            "name": "Nome del paese",
-            "blocks": "Blocchi in movimento",
-            "label": "Testo dei punti",
-            "flashText": "Testo lampeggiante",
-            "points": "Punti dorati",
-            "lines": "Linee di luce",
-            "sparkles": "Scintille",
-            "halo": "Alone"
-          },
-          "coverFlag": "Cuori sopra la bandiera",
-          "glow": "Intensità del bagliore",
-          "wash": "Intensità del velo",
-          "veilColor": "Colore del velo"
-        }
       },
       "fonts": {
         "title": "Font",
@@ -2093,6 +2016,70 @@
             "strip": "striscia dei punti",
             "animation": "animazione dei 12 punti"
           }
+        },
+        "animations": {
+          "title": "12 punti",
+          "play": "Riproduci",
+          "names": {
+            "parallelograms": "Parallelogrammi",
+            "heartsGrid": "Griglia di cuori",
+            "year2013": "Ghiaccio in frantumi",
+            "year2016": "Scia scintillante",
+            "year2017": "Riempimento di colore",
+            "year2018": "Riempimento glitter",
+            "year2019": "Scia luminosa",
+            "year2021": "Riga in rilievo",
+            "year2022": "Onde sonore",
+            "year2023": "Cerchi e parole",
+            "year2024": "Scia di colori",
+            "year2026": "Scia dorata"
+          },
+          "reset": "Ripristina {name}",
+          "colors": "Colori",
+          "colorSources": {
+            "original": "Originali",
+            "flag": "Colori della bandiera",
+            "theme": "Colori del tema",
+            "custom": "Personalizzati"
+          },
+          "customColor": "Colore {number}",
+          "customColorOnly": "Colore",
+          "colorFields": {
+            "hearts": "Cuori",
+            "name": "Nome del paese",
+            "background": "Sfondo",
+            "text": "Testo",
+            "block1": "Blocco 1",
+            "block2": "Blocco 2",
+            "douze": "Colore douze"
+          },
+          "themeColorsHint": "I colori del box del 12 e del nome sono in Colori.",
+          "speed": "Velocità",
+          "partsTitle": "Parti",
+          "parts": {
+            "glitch": "Glitch della bandiera",
+            "sweeps": "Scie di luce",
+            "burst": "Esplosione di luce",
+            "waves": "Onde",
+            "flash": "Lampo del 12",
+            "wash": "Velo",
+            "name": "Nome del paese",
+            "blocks": "Blocchi in movimento",
+            "label": "Testo dei punti",
+            "flashText": "Testo lampeggiante",
+            "points": "Punti dorati",
+            "lines": "Linee di luce",
+            "sparkles": "Scintille",
+            "halo": "Alone"
+          },
+          "coverFlag": "Cuori sopra la bandiera",
+          "glow": "Intensità del bagliore",
+          "wash": "Intensità del velo",
+          "veilColor": "Colore del velo",
+          "moves": "Quando una riga sale",
+          "flip": "Scivola al suo posto",
+          "teleport": "Svanisce e riappare",
+          "countUp": "I totali salgono contando"
         }
       }
     },

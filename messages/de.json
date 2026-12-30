@@ -1663,18 +1663,12 @@
     },
     "themes": {
       "title": "Themes",
-      "copyToFields": "In Felder kopieren",
-      "copyToNFields": "In {count} {count, plural, =1 {Feld} other {Felder}} kopieren",
-      "searchFields": "Felder suchen...",
-      "noFieldsFound": "Keine Felder gefunden",
-      "editingColor": "Farbe bearbeiten",
       "portraitBackground": {
         "errorHttps": "Verwende einen Link, der mit https:// beginnt",
         "errorInvalid": "Dieser Link kann nicht als Bild verwendet werden"
       },
       "audioFilterLabel": "Audio",
       "audioFilterWithAudio": "Mit Audio",
-      "countryItemColors": "Farben der Länderelemente",
       "remixedFrom": "Remix von <span>{name}</span>",
       "points": "{count, plural, =1 {Punkt} other {Punkte}}",
       "themeAppliedSuccessfully": "Theme „{name}“ erfolgreich angewendet!",
@@ -1724,77 +1718,6 @@
         "televoteActive": "Aktiv",
         "televoteFinished": "Abgeschlossen",
         "unqualified": "Nicht qualifiziert"
-      },
-      "visualDetails": {
-        "usePointsCountUpAnimation": "Punkte-Zähl-Animation verwenden",
-        "boardAnimation": "Board-Animation",
-        "douzePointsAnimation": "Douze-Punkte-Animation",
-        "boardAnimations": {
-          "flip": "Flip-Bewegung (Standard)",
-          "teleport": "Teleport-Bewegung (ESC 2025)"
-        },
-        "douzePointsAnimations": {
-          "parallelograms": "Parallelogramme (ESC 2023)",
-          "heartsGrid": "Herzen-Gitter (ESC 2025)",
-          "year2013": "Eissplitter (ESC 2013)",
-          "year2016": "Funkelwelle (ESC 2016)",
-          "year2017": "Farbfüllung (ESC 2017)",
-          "year2018": "Glitzerfüllung (ESC 2018)",
-          "year2019": "Leuchtwelle (ESC 2019)",
-          "year2021": "Hervortretende Zeile (ESC 2021)",
-          "year2022": "Schallwellen (ESC 2022)",
-          "year2023": "Kreise und Wörter (ESC 2023)",
-          "year2024": "Farbblende (ESC 2024)",
-          "year2026": "Goldwelle (ESC 2026)"
-        },
-        "douzeOptions": {
-          "title": "Animation anpassen",
-          "reset": "Zurücksetzen",
-          "hint": "Jede Änderung wird in der Vorschau abgespielt.",
-          "colors": "Farben",
-          "colorSources": {
-            "original": "Original",
-            "flag": "Flaggenfarben",
-            "theme": "Themenfarben",
-            "custom": "Eigene"
-          },
-          "customColor": "Farbe {number}",
-          "customColorOnly": "Farbe",
-          "colorFields": {
-            "hearts": "Herzen",
-            "name": "Ländername",
-            "background": "Hintergrund",
-            "text": "Text",
-            "block1": "Block 1",
-            "block2": "Block 2",
-            "douze": "Douze-Farbe"
-          },
-          "themeColorsHint": "Die Farben der 12er-Box und des Namens kommen aus dem Schritt Farben.",
-          "speed": "Tempo",
-          "slower": "Langsamer",
-          "faster": "Schneller",
-          "partsTitle": "Teile",
-          "parts": {
-            "glitch": "Flaggen-Glitch",
-            "sweeps": "Lichtstreifen",
-            "burst": "Lichtblitz",
-            "waves": "Wellen",
-            "flash": "Aufblitzen der 12",
-            "wash": "Schleier",
-            "name": "Ländername",
-            "blocks": "Gleitende Blöcke",
-            "label": "Punktetext",
-            "flashText": "Aufblitzender Text",
-            "points": "Goldene Punkte",
-            "lines": "Lichtlinien",
-            "sparkles": "Funkeln",
-            "halo": "Schein"
-          },
-          "coverFlag": "Herzen über der Flagge",
-          "glow": "Leuchtstärke",
-          "wash": "Schleierstärke",
-          "veilColor": "Schleierfarbe"
-        }
       },
       "fonts": {
         "title": "Schriften",
@@ -2093,6 +2016,70 @@
             "strip": "Punkteleiste",
             "animation": "12-Punkte-Animation"
           }
+        },
+        "animations": {
+          "title": "12 Punkte",
+          "play": "Abspielen",
+          "names": {
+            "parallelograms": "Parallelogramme",
+            "heartsGrid": "Herzen-Gitter",
+            "year2013": "Eissplitter",
+            "year2016": "Funkelwelle",
+            "year2017": "Farbfüllung",
+            "year2018": "Glitzerfüllung",
+            "year2019": "Leuchtwelle",
+            "year2021": "Hervortretende Zeile",
+            "year2022": "Schallwellen",
+            "year2023": "Kreise und Wörter",
+            "year2024": "Farbblende",
+            "year2026": "Goldwelle"
+          },
+          "reset": "{name} zurücksetzen",
+          "colors": "Farben",
+          "colorSources": {
+            "original": "Original",
+            "flag": "Flaggenfarben",
+            "theme": "Themenfarben",
+            "custom": "Eigene"
+          },
+          "customColor": "Farbe {number}",
+          "customColorOnly": "Farbe",
+          "colorFields": {
+            "hearts": "Herzen",
+            "name": "Ländername",
+            "background": "Hintergrund",
+            "text": "Text",
+            "block1": "Block 1",
+            "block2": "Block 2",
+            "douze": "Douze-Farbe"
+          },
+          "themeColorsHint": "Die Farben der 12er-Box und des Namens stehen unter Farben.",
+          "speed": "Tempo",
+          "partsTitle": "Teile",
+          "parts": {
+            "glitch": "Flaggen-Glitch",
+            "sweeps": "Lichtstreifen",
+            "burst": "Lichtblitz",
+            "waves": "Wellen",
+            "flash": "Aufblitzen der 12",
+            "wash": "Schleier",
+            "name": "Ländername",
+            "blocks": "Gleitende Blöcke",
+            "label": "Punktetext",
+            "flashText": "Aufblitzender Text",
+            "points": "Goldene Punkte",
+            "lines": "Lichtlinien",
+            "sparkles": "Funkeln",
+            "halo": "Schein"
+          },
+          "coverFlag": "Herzen über der Flagge",
+          "glow": "Leuchtstärke",
+          "wash": "Schleierstärke",
+          "veilColor": "Schleierfarbe",
+          "moves": "Wenn eine Zeile aufsteigt",
+          "flip": "Sie gleitet an ihren Platz",
+          "teleport": "Sie blendet aus und wieder ein",
+          "countUp": "Gesamtpunkte zählen hoch"
         }
       }
     },

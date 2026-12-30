@@ -1663,18 +1663,12 @@
     },
     "themes": {
       "title": "Теми",
-      "copyToFields": "Скопіювати в поля",
-      "copyToNFields": "Скопіювати в {count} {count, plural, =1 {поле} other {поля}}",
-      "searchFields": "Пошук полів...",
-      "noFieldsFound": "Полів не знайдено",
-      "editingColor": "Редагування кольору",
       "portraitBackground": {
         "errorHttps": "Використайте посилання, що починається з https://",
         "errorInvalid": "Це посилання не можна використати як зображення"
       },
       "audioFilterLabel": "Аудіо",
       "audioFilterWithAudio": "З аудіо",
-      "countryItemColors": "Кольори елемента країни",
       "remixedFrom": "Ремікс на основі <span>{name}</span>",
       "points": "{count, plural, =1 {бал} other {балів}}",
       "themeAppliedSuccessfully": "Тему \"{name}\" успішно застосовано!",
@@ -1724,77 +1718,6 @@
         "televoteActive": "Активна",
         "televoteFinished": "Завершена",
         "unqualified": "Некваліфікована"
-      },
-      "visualDetails": {
-        "usePointsCountUpAnimation": "Використовувати анімацію лічби балів",
-        "boardAnimation": "Анімація таблиці",
-        "douzePointsAnimation": "Анімація Douze Points",
-        "boardAnimations": {
-          "flip": "Анімація Flip (default)",
-          "teleport": "Анімація Teleport (ESC 2025)"
-        },
-        "douzePointsAnimations": {
-          "parallelograms": "Паралелограми (ESC 2023)",
-          "heartsGrid": "Серця (ESC 2025)",
-          "year2013": "Крижані уламки (ESC 2013)",
-          "year2016": "Іскристий слід (ESC 2016)",
-          "year2017": "Кольорова заливка (ESC 2017)",
-          "year2018": "Блискуча заливка (ESC 2018)",
-          "year2019": "Сяйливий слід (ESC 2019)",
-          "year2021": "Об’ємний рядок (ESC 2021)",
-          "year2022": "Звукові хвилі (ESC 2022)",
-          "year2023": "Кола і слова (ESC 2023)",
-          "year2024": "Кольоровий слід (ESC 2024)",
-          "year2026": "Золотий слід (ESC 2026)"
-        },
-        "douzeOptions": {
-          "title": "Налаштувати анімацію",
-          "reset": "Скинути",
-          "hint": "Кожна зміна відтворюється в попередньому перегляді.",
-          "colors": "Кольори",
-          "colorSources": {
-            "original": "Оригінальні",
-            "flag": "Кольори прапора",
-            "theme": "Кольори теми",
-            "custom": "Власні"
-          },
-          "customColor": "Колір {number}",
-          "customColorOnly": "Колір",
-          "colorFields": {
-            "hearts": "Серця",
-            "name": "Назва країни",
-            "background": "Тло",
-            "text": "Текст",
-            "block1": "Блок 1",
-            "block2": "Блок 2",
-            "douze": "Колір douze"
-          },
-          "themeColorsHint": "Кольори поля з дванадцяткою та назви беруться з кроку «Кольори».",
-          "speed": "Швидкість",
-          "slower": "Повільніше",
-          "faster": "Швидше",
-          "partsTitle": "Частини",
-          "parts": {
-            "glitch": "Глітч прапора",
-            "sweeps": "Світлові смуги",
-            "burst": "Спалах світла",
-            "waves": "Хвилі",
-            "flash": "Спалах дванадцятки",
-            "wash": "Вуаль",
-            "name": "Назва країни",
-            "blocks": "Рухомі блоки",
-            "label": "Текст балів",
-            "flashText": "Миготливий текст",
-            "points": "Золоті бали",
-            "lines": "Світлові лінії",
-            "sparkles": "Блискітки",
-            "halo": "Ореол"
-          },
-          "coverFlag": "Серця поверх прапора",
-          "glow": "Сила сяйва",
-          "wash": "Сила вуалі",
-          "veilColor": "Колір вуалі"
-        }
       },
       "fonts": {
         "title": "Шрифти",
@@ -2093,6 +2016,70 @@
             "strip": "смуга балів",
             "animation": "анімація 12 балів"
           }
+        },
+        "animations": {
+          "title": "12 балів",
+          "play": "Відтворити",
+          "names": {
+            "parallelograms": "Паралелограми",
+            "heartsGrid": "Серця",
+            "year2013": "Крижані уламки",
+            "year2016": "Іскристий слід",
+            "year2017": "Кольорова заливка",
+            "year2018": "Блискуча заливка",
+            "year2019": "Сяйливий слід",
+            "year2021": "Об’ємний рядок",
+            "year2022": "Звукові хвилі",
+            "year2023": "Кола і слова",
+            "year2024": "Кольоровий слід",
+            "year2026": "Золотий слід"
+          },
+          "reset": "Скинути: {name}",
+          "colors": "Кольори",
+          "colorSources": {
+            "original": "Оригінальні",
+            "flag": "Кольори прапора",
+            "theme": "Кольори теми",
+            "custom": "Власні"
+          },
+          "customColor": "Колір {number}",
+          "customColorOnly": "Колір",
+          "colorFields": {
+            "hearts": "Серця",
+            "name": "Назва країни",
+            "background": "Тло",
+            "text": "Текст",
+            "block1": "Блок 1",
+            "block2": "Блок 2",
+            "douze": "Колір douze"
+          },
+          "themeColorsHint": "Кольори поля з дванадцяткою та назви — у розділі «Кольори».",
+          "speed": "Швидкість",
+          "partsTitle": "Частини",
+          "parts": {
+            "glitch": "Глітч прапора",
+            "sweeps": "Світлові смуги",
+            "burst": "Спалах світла",
+            "waves": "Хвилі",
+            "flash": "Спалах дванадцятки",
+            "wash": "Вуаль",
+            "name": "Назва країни",
+            "blocks": "Рухомі блоки",
+            "label": "Текст балів",
+            "flashText": "Миготливий текст",
+            "points": "Золоті бали",
+            "lines": "Світлові лінії",
+            "sparkles": "Блискітки",
+            "halo": "Ореол"
+          },
+          "coverFlag": "Серця поверх прапора",
+          "glow": "Сила сяйва",
+          "wash": "Сила вуалі",
+          "veilColor": "Колір вуалі",
+          "moves": "Коли рядок піднімається",
+          "flip": "Він ковзає на своє місце",
+          "teleport": "Він зникає і з’являється знову",
+          "countUp": "Суми наростають поступово"
         }
       }
     },

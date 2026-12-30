@@ -47,7 +47,7 @@ export interface DouzeThemeColorField {
     | 'douzePointsText'
     | 'douzePointsBlock1'
     | 'douzePointsBlock2';
-  /** Label key under `widgets.themes.visualDetails.douzeOptions.colorFields`. */
+  /** Label key under `widgets.themes.editor.animations.colorFields`. */
   label: string;
   when: 'always' | 'notFlag' | 'theme';
   part?: string;

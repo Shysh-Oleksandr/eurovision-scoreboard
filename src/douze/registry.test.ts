@@ -10,6 +10,7 @@ import {
   getDouzeSpec,
 } from './registry';
 
+import { DOUZE_ANIMATIONS } from '@/components/setup/widgets-section/custom-themes/animations/douzeStills';
 import { SUPPORTED_LOCALES } from '@/i18n/catalog';
 import { DOUZE_POINTS_ANIMATION_MODES } from '@/theme/themeSpecifics';
 
@@ -160,22 +161,17 @@ describe('douze modes', () => {
     );
   });
 
-  it('are listed by the year they recreate, as the theme editor shows them', () => {
-    const labels = JSON.parse(
-      readFileSync(
-        path.join(__dirname, '..', '..', 'messages', 'en.json'),
-        'utf8',
-      ),
-    ).widgets.themes.visualDetails.douzePointsAnimations;
-    // "Color wipe (ESC 2024)" → 2024.
-    const years = DOUZE_POINTS_ANIMATION_MODES.map((mode) =>
-      Number(/(\d{4})\)$/.exec(labels[mode])?.[1]),
-    );
+  it('are listed by the year they recreate, newest first in the theme editor', () => {
+    const years = DOUZE_ANIMATIONS.map(({ year }) => year);
 
-    years.forEach((year, index) =>
-      expect(year, DOUZE_POINTS_ANIMATION_MODES[index]).toBeGreaterThan(0),
-    );
-    expect(years).toEqual([...years].sort((a, b) => a - b));
+    expect(DOUZE_ANIMATIONS).toHaveLength(DOUZE_POINTS_ANIMATION_MODES.length);
+    expect(years).toEqual([...years].sort((a, b) => b - a));
+    // Every still is inside its animation.
+    DOUZE_ANIMATIONS.forEach(({ mode, atMs }) => {
+      const spec = getDouzeSpec(mode);
+
+      if (spec) expect(atMs, mode).toBeLessThan(spec.durationMs);
+    });
   });
 
   it('have labels in every language (the theme editor lists them all)', () => {
@@ -185,8 +181,7 @@ describe('douze modes', () => {
       const messages = JSON.parse(
         readFileSync(path.join(messagesDir, `${locale}.json`), 'utf8'),
       );
-      const labels =
-        messages.widgets?.themes?.visualDetails?.douzePointsAnimations ?? {};
+      const labels = messages.widgets?.themes?.editor?.animations?.names ?? {};
 
       DOUZE_POINTS_ANIMATION_MODES.forEach((mode) =>
         expect(labels[mode], `${locale}: ${mode}`).toEqual(expect.any(String)),
@@ -194,7 +189,7 @@ describe('douze modes', () => {
 
       // The parts a custom theme can switch off (Customize animation).
       const partLabels =
-        messages.widgets?.themes?.visualDetails?.douzeOptions?.parts ?? {};
+        messages.widgets?.themes?.editor?.animations?.parts ?? {};
 
       DOUZE_POINTS_ANIMATION_MODES.forEach((mode) =>
         getDouzeOptionsSupport(mode)?.parts.forEach((part) =>
@@ -210,15 +205,14 @@ describe('douze modes', () => {
         )
       ) {
         expect(
-          messages.widgets?.themes?.visualDetails?.douzeOptions?.coverFlag,
+          messages.widgets?.themes?.editor?.animations?.coverFlag,
           `${locale}: coverFlag`,
         ).toEqual(expect.any(String));
       }
 
       // The theme colours each animation shows there.
       const colorLabels =
-        messages.widgets?.themes?.visualDetails?.douzeOptions?.colorFields ??
-        {};
+        messages.widgets?.themes?.editor?.animations?.colorFields ?? {};
 
       DOUZE_POINTS_ANIMATION_MODES.forEach((mode) =>
         getDouzeOptionsSupport(mode)?.themeColors.forEach(({ label }) =>

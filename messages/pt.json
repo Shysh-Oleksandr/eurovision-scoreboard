@@ -1663,18 +1663,12 @@
     },
     "themes": {
       "title": "Temas",
-      "copyToFields": "Copiar para campos",
-      "copyToNFields": "Copiar para {count} {count, plural, =1 {campo} other {campos}}",
-      "searchFields": "Pesquisar campos...",
-      "noFieldsFound": "Nenhum campo encontrado",
-      "editingColor": "A editar cor",
       "portraitBackground": {
         "errorHttps": "Use um link que comece por https://",
         "errorInvalid": "Este link não pode ser usado como imagem"
       },
       "audioFilterLabel": "Áudio",
       "audioFilterWithAudio": "Com áudio",
-      "countryItemColors": "Cores dos Itens de País",
       "remixedFrom": "Remix de <span>{name}</span>",
       "points": "{count, plural, =1 {ponto} other {pontos}}",
       "themeAppliedSuccessfully": "Tema \"{name}\" aplicado com sucesso!",
@@ -1724,77 +1718,6 @@
         "televoteActive": "Ativo",
         "televoteFinished": "Terminado",
         "unqualified": "Não qualificado"
-      },
-      "visualDetails": {
-        "usePointsCountUpAnimation": "Usar animação de contagem de pontos",
-        "boardAnimation": "Animação do painel",
-        "douzePointsAnimation": "Animação de douze points",
-        "boardAnimations": {
-          "flip": "Movimento de inversão (padrão)",
-          "teleport": "Movimento de teletransporte (ESC 2025)"
-        },
-        "douzePointsAnimations": {
-          "parallelograms": "Paralelogramos (ESC 2023)",
-          "heartsGrid": "Grelha de corações (ESC 2025)",
-          "year2013": "Gelo estilhaçado (ESC 2013)",
-          "year2016": "Varrimento cintilante (ESC 2016)",
-          "year2017": "Preenchimento de cor (ESC 2017)",
-          "year2018": "Preenchimento com brilhos (ESC 2018)",
-          "year2019": "Varrimento luminoso (ESC 2019)",
-          "year2021": "Linha em relevo (ESC 2021)",
-          "year2022": "Ondas sonoras (ESC 2022)",
-          "year2023": "Círculos e palavras (ESC 2023)",
-          "year2024": "Varrimento de cor (ESC 2024)",
-          "year2026": "Varrimento dourado (ESC 2026)"
-        },
-        "douzeOptions": {
-          "title": "Personalizar animação",
-          "reset": "Repor",
-          "hint": "Cada alteração é reproduzida na pré-visualização.",
-          "colors": "Cores",
-          "colorSources": {
-            "original": "Originais",
-            "flag": "Cores da bandeira",
-            "theme": "Cores do tema",
-            "custom": "Personalizadas"
-          },
-          "customColor": "Cor {number}",
-          "customColorOnly": "Cor",
-          "colorFields": {
-            "hearts": "Corações",
-            "name": "Nome do país",
-            "background": "Fundo",
-            "text": "Texto",
-            "block1": "Bloco 1",
-            "block2": "Bloco 2",
-            "douze": "Cor douze"
-          },
-          "themeColorsHint": "As cores da caixa do 12 e do nome vêm do passo Cores.",
-          "speed": "Velocidade",
-          "slower": "Mais lento",
-          "faster": "Mais rápido",
-          "partsTitle": "Partes",
-          "parts": {
-            "glitch": "Glitch da bandeira",
-            "sweeps": "Rastos de luz",
-            "burst": "Explosão de luz",
-            "waves": "Ondas",
-            "flash": "Clarão do 12",
-            "wash": "Véu",
-            "name": "Nome do país",
-            "blocks": "Blocos deslizantes",
-            "label": "Texto dos pontos",
-            "flashText": "Texto intermitente",
-            "points": "Pontos dourados",
-            "lines": "Linhas de luz",
-            "sparkles": "Brilhos",
-            "halo": "Halo"
-          },
-          "coverFlag": "Corações sobre a bandeira",
-          "glow": "Intensidade do brilho",
-          "wash": "Intensidade do véu",
-          "veilColor": "Cor do véu"
-        }
       },
       "fonts": {
         "title": "Fontes",
@@ -2093,6 +2016,70 @@
             "strip": "faixa de pontos",
             "animation": "animação dos 12 pontos"
           }
+        },
+        "animations": {
+          "title": "12 pontos",
+          "play": "Reproduzir",
+          "names": {
+            "parallelograms": "Paralelogramos",
+            "heartsGrid": "Grelha de corações",
+            "year2013": "Gelo estilhaçado",
+            "year2016": "Varrimento cintilante",
+            "year2017": "Preenchimento de cor",
+            "year2018": "Preenchimento com brilhos",
+            "year2019": "Varrimento luminoso",
+            "year2021": "Linha em relevo",
+            "year2022": "Ondas sonoras",
+            "year2023": "Círculos e palavras",
+            "year2024": "Varrimento de cor",
+            "year2026": "Varrimento dourado"
+          },
+          "reset": "Repor {name}",
+          "colors": "Cores",
+          "colorSources": {
+            "original": "Originais",
+            "flag": "Cores da bandeira",
+            "theme": "Cores do tema",
+            "custom": "Personalizadas"
+          },
+          "customColor": "Cor {number}",
+          "customColorOnly": "Cor",
+          "colorFields": {
+            "hearts": "Corações",
+            "name": "Nome do país",
+            "background": "Fundo",
+            "text": "Texto",
+            "block1": "Bloco 1",
+            "block2": "Bloco 2",
+            "douze": "Cor douze"
+          },
+          "themeColorsHint": "As cores da caixa do 12 e do nome estão em Cores.",
+          "speed": "Velocidade",
+          "partsTitle": "Partes",
+          "parts": {
+            "glitch": "Glitch da bandeira",
+            "sweeps": "Rastos de luz",
+            "burst": "Explosão de luz",
+            "waves": "Ondas",
+            "flash": "Clarão do 12",
+            "wash": "Véu",
+            "name": "Nome do país",
+            "blocks": "Blocos deslizantes",
+            "label": "Texto dos pontos",
+            "flashText": "Texto intermitente",
+            "points": "Pontos dourados",
+            "lines": "Linhas de luz",
+            "sparkles": "Brilhos",
+            "halo": "Halo"
+          },
+          "coverFlag": "Corações sobre a bandeira",
+          "glow": "Intensidade do brilho",
+          "wash": "Intensidade do véu",
+          "veilColor": "Cor do véu",
+          "moves": "Quando uma linha sobe",
+          "flip": "Desliza para o seu lugar",
+          "teleport": "Desaparece e volta a aparecer",
+          "countUp": "Os totais sobem a contar"
         }
       }
     },

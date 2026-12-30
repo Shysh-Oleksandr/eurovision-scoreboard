@@ -4,6 +4,7 @@ import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useMemo, useState } from 'react';
 
+import AnimationsSection from '../animations/AnimationsSection';
 import { type ColorTarget, pairOf, viewOf } from '../colors/boardColors';
 import ColorsSection from '../colors/ColorsSection';
 import { isDirty, type ThemeDraftMode } from '../draft/model';
@@ -21,7 +22,6 @@ import EditorPreview, { type PlayRequest } from '../preview/EditorPreview';
 import type { PreviewView } from '../preview/previewBoardRows';
 import SoundTab from '../sounds/SoundTab';
 
-import AnimationsSection from './AnimationsSection';
 import CloseDialog from './CloseDialog';
 import DetailsDialog from './DetailsDialog';
 import EditorNotice from './EditorNotice';
@@ -155,10 +155,9 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
       })),
     [t],
   );
-  // Every change to the animation plays it again, once the changes settle.
-  const replayDouze = useCallback(() => {
+  const playPoints = useCallback((points: number, delayMs = 0) => {
     setView('jury');
-    setPlay((last) => ({ id: (last?.id ?? 0) + 1, points: 12, delayMs: 350 }));
+    setPlay((last) => ({ id: (last?.id ?? 0) + 1, points, delayMs }));
   }, []);
 
   const preview =
@@ -298,7 +297,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
               />
             </EditorSectionPanel>
             <EditorSectionPanel isOpen={section === 'animations'}>
-              <AnimationsSection onDouzeChange={replayDouze} />
+              <AnimationsSection isPhone={!isWide} onPlay={playPoints} />
             </EditorSectionPanel>
             <EditorSectionPanel isOpen={section === 'sound'}>
               <SoundTab

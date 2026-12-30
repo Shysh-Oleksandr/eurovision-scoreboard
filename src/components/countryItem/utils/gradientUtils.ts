@@ -1,7 +1,8 @@
+import React from 'react';
+
 import { hslStringToHex } from '@/helpers/colorConversion';
 import { getThemeForYear } from '@/theme/themes';
 import { ThemeColors } from '@/theme/types';
-import React from 'react';
 
 /**
  * Map button background classes to override keys that may support gradients.
@@ -101,9 +102,11 @@ export function getSpecialBackgroundStyle(
 
   for (const cls of classes) {
     const key = BG_CLASS_TO_OVERRIDE_KEY[cls];
+
     if (!key) continue;
 
     const value = lookup[key];
+
     if (typeof value === 'string' && isSpecialBackgroundValue(value)) {
       return toSpecialBackgroundStyle(value);
     }
@@ -123,6 +126,7 @@ export function extractSolidColorFromColorValue(
   if (!colorValue || typeof colorValue !== 'string') return undefined;
 
   const value = colorValue.trim();
+
   if (!value) return undefined;
 
   const firstExplicitColorMatch = value.match(
@@ -146,24 +150,30 @@ const toOpaqueColorValue = (rawValue: string): string => {
   const rgbaMatch = value.match(
     /^rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*[\d.]+\s*\)$/i,
   );
+
   if (rgbaMatch) {
     const [, r, g, b] = rgbaMatch;
+
     return `rgb(${r}, ${g}, ${b})`;
   }
 
   const hslaMatch = value.match(
     /^hsla\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%\s*,\s*[\d.]+\s*\)$/i,
   );
+
   if (hslaMatch) {
     const [, h, s, l] = hslaMatch;
+
     return `hsl(${h}, ${s}%, ${l}%)`;
   }
 
   const hslAlphaTupleMatch = value.match(
     /^(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%\s+\d+(?:\.\d+)?$/,
   );
+
   if (hslAlphaTupleMatch) {
     const [, h, s, l] = hslAlphaTupleMatch;
+
     return `${h} ${s}% ${l}%`;
   }
 

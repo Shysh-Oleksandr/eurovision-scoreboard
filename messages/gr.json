@@ -1663,18 +1663,12 @@
     },
     "themes": {
       "title": "Θέματα",
-      "copyToFields": "Αντιγραφή στα πεδία",
-      "copyToNFields": "Αντιγραφή σε {count} {count, plural, =1 {πεδίο} other {πεδία}}",
-      "searchFields": "Αναζήτηση πεδίων...",
-      "noFieldsFound": "Δεν βρέθηκαν πεδία",
-      "editingColor": "Επεξεργασία χρώματος",
       "portraitBackground": {
         "errorHttps": "Χρησιμοποιήστε σύνδεσμο που ξεκινά με https://",
         "errorInvalid": "Αυτός ο σύνδεσμος δεν μπορεί να χρησιμοποιηθεί ως εικόνα"
       },
       "audioFilterLabel": "Ήχος",
       "audioFilterWithAudio": "Με ήχο",
-      "countryItemColors": "Χρώματα Χωρών",
       "remixedFrom": "Remix από <span>{name}</span>",
       "points": "{count, plural, =1 {βαθμός} other {βαθμοί}}",
       "themeAppliedSuccessfully": "Το θέμα \"{name}\" εφαρμόστηκε με επιτυχία!",
@@ -1724,77 +1718,6 @@
         "televoteActive": "Ενεργό",
         "televoteFinished": "Ολοκληρωμένο",
         "unqualified": "Μη Προκριθέν"
-      },
-      "visualDetails": {
-        "usePointsCountUpAnimation": "Χρήση κινήσεων υπολογισμού βαθμών",
-        "boardAnimation": "Κίνηση Πίνακα",
-        "douzePointsAnimation": "Κίνηση Douze Points",
-        "boardAnimations": {
-          "flip": "Κίνηση Flip (προεπιλογή)",
-          "teleport": "Κίνηση Teleport (ESC 2025)"
-        },
-        "douzePointsAnimations": {
-          "parallelograms": "Parallélogrammes (ESC 2023)",
-          "heartsGrid": "Κάδος Βαθμών Herzen (ESC 2025)",
-          "year2013": "Θρύψαλα πάγου (ESC 2013)",
-          "year2016": "Αστραφτερό σάρωμα (ESC 2016)",
-          "year2017": "Χρωματικό γέμισμα (ESC 2017)",
-          "year2018": "Γέμισμα με γκλίτερ (ESC 2018)",
-          "year2019": "Φωτεινό σάρωμα (ESC 2019)",
-          "year2021": "Αναδυόμενη γραμμή (ESC 2021)",
-          "year2022": "Ηχητικά κύματα (ESC 2022)",
-          "year2023": "Κύκλοι και λέξεις (ESC 2023)",
-          "year2024": "Χρωματικό σάρωμα (ESC 2024)",
-          "year2026": "Χρυσό σάρωμα (ESC 2026)"
-        },
-        "douzeOptions": {
-          "title": "Προσαρμογή κίνησης",
-          "reset": "Επαναφορά",
-          "hint": "Κάθε αλλαγή παίζει στην προεπισκόπηση.",
-          "colors": "Χρώματα",
-          "colorSources": {
-            "original": "Αρχικά",
-            "flag": "Χρώματα σημαίας",
-            "theme": "Χρώματα θέματος",
-            "custom": "Δικά σου"
-          },
-          "customColor": "Χρώμα {number}",
-          "customColorOnly": "Χρώμα",
-          "colorFields": {
-            "hearts": "Καρδιές",
-            "name": "Όνομα χώρας",
-            "background": "Φόντο",
-            "text": "Κείμενο",
-            "block1": "Μπλοκ 1",
-            "block2": "Μπλοκ 2",
-            "douze": "Χρώμα douze"
-          },
-          "themeColorsHint": "Τα χρώματα του κουτιού του 12 και του ονόματος έρχονται από το βήμα Χρώματα.",
-          "speed": "Ταχύτητα",
-          "slower": "Πιο αργά",
-          "faster": "Πιο γρήγορα",
-          "partsTitle": "Μέρη",
-          "parts": {
-            "glitch": "Glitch σημαίας",
-            "sweeps": "Σαρώσεις φωτός",
-            "burst": "Έκρηξη φωτός",
-            "waves": "Κύματα",
-            "flash": "Λάμψη του 12",
-            "wash": "Πέπλο",
-            "name": "Όνομα χώρας",
-            "blocks": "Κινούμενα μπλοκ",
-            "label": "Κείμενο βαθμών",
-            "flashText": "Κείμενο που αναβοσβήνει",
-            "points": "Χρυσοί βαθμοί",
-            "lines": "Γραμμές φωτός",
-            "sparkles": "Λάμψεις",
-            "halo": "Φωτοστέφανο"
-          },
-          "coverFlag": "Καρδιές πάνω από τη σημαία",
-          "glow": "Ένταση λάμψης",
-          "wash": "Ένταση πέπλου",
-          "veilColor": "Χρώμα πέπλου"
-        }
       },
       "fonts": {
         "title": "Γραμματοσειρές",
@@ -2093,6 +2016,70 @@
             "strip": "μπάρα βαθμών",
             "animation": "κίνηση των 12 βαθμών"
           }
+        },
+        "animations": {
+          "title": "12 βαθμοί",
+          "play": "Αναπαραγωγή",
+          "names": {
+            "parallelograms": "Παραλληλόγραμμα",
+            "heartsGrid": "Πλέγμα καρδιών",
+            "year2013": "Θρύψαλα πάγου",
+            "year2016": "Αστραφτερό σάρωμα",
+            "year2017": "Χρωματικό γέμισμα",
+            "year2018": "Γέμισμα με γκλίτερ",
+            "year2019": "Φωτεινό σάρωμα",
+            "year2021": "Αναδυόμενη γραμμή",
+            "year2022": "Ηχητικά κύματα",
+            "year2023": "Κύκλοι και λέξεις",
+            "year2024": "Χρωματικό σάρωμα",
+            "year2026": "Χρυσό σάρωμα"
+          },
+          "reset": "Επαναφορά: {name}",
+          "colors": "Χρώματα",
+          "colorSources": {
+            "original": "Αρχικά",
+            "flag": "Χρώματα σημαίας",
+            "theme": "Χρώματα θέματος",
+            "custom": "Προσαρμοσμένα"
+          },
+          "customColor": "Χρώμα {number}",
+          "customColorOnly": "Χρώμα",
+          "colorFields": {
+            "hearts": "Καρδιές",
+            "name": "Όνομα χώρας",
+            "background": "Φόντο",
+            "text": "Κείμενο",
+            "block1": "Μπλοκ 1",
+            "block2": "Μπλοκ 2",
+            "douze": "Χρώμα douze"
+          },
+          "themeColorsHint": "Τα χρώματα του κουτιού του 12 και του ονόματος είναι στα Χρώματα.",
+          "speed": "Ταχύτητα",
+          "partsTitle": "Μέρη",
+          "parts": {
+            "glitch": "Glitch σημαίας",
+            "sweeps": "Σαρώσεις φωτός",
+            "burst": "Έκρηξη φωτός",
+            "waves": "Κύματα",
+            "flash": "Λάμψη του 12",
+            "wash": "Πέπλο",
+            "name": "Όνομα χώρας",
+            "blocks": "Κινούμενα μπλοκ",
+            "label": "Κείμενο βαθμών",
+            "flashText": "Κείμενο που αναβοσβήνει",
+            "points": "Χρυσοί βαθμοί",
+            "lines": "Γραμμές φωτός",
+            "sparkles": "Λάμψεις",
+            "halo": "Φωτοστέφανο"
+          },
+          "coverFlag": "Καρδιές πάνω από τη σημαία",
+          "glow": "Ένταση λάμψης",
+          "wash": "Ένταση πέπλου",
+          "veilColor": "Χρώμα πέπλου",
+          "moves": "Όταν μια γραμμή ανεβαίνει",
+          "flip": "Γλιστρά στη θέση της",
+          "teleport": "Σβήνει και εμφανίζεται ξανά",
+          "countUp": "Τα σύνολα ανεβαίνουν μετρώντας"
         }
       }
     },

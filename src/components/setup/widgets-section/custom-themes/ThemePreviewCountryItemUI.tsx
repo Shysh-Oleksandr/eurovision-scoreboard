@@ -78,6 +78,8 @@ type ThemePreviewCountryItemUIProps = {
   isVotingCountry?: boolean;
   /** The 12 moves the row (`DouzeRowOverlay`). */
   rowMoves?: boolean;
+  /** The animation stands still at this moment instead of playing. */
+  douzeAtMs?: number;
 };
 
 const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
@@ -100,6 +102,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
   isLeader = false,
   isVotingCountry = false,
   rowMoves = false,
+  douzeAtMs,
 }) => {
   const enableMinimalisticFlags = useGeneralStore(
     (s) => s.settings.enableMinimalisticFlags,
@@ -136,6 +139,10 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
       douzeOptions ?? null,
     );
 
+  const isStill = douzeAtMs !== undefined;
+  const hasDouze = isStill || showDouzePointsAnimationHook;
+
+  // A still isn't played: no timeline gets its parts.
   const douzePointsRefs = showDouzePointsAnimationHook
     ? {
         containerRef: douzePointsContainerRef,
@@ -407,7 +414,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
         />
       )}
       renderDouzePointsAnimation={() =>
-        showDouzePointsAnimationHook ? (
+        hasDouze ? (
           <DouzePointsAnimation
             key={douzeRunId}
             refs={{
@@ -423,11 +430,12 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
             isThemePreview
             douzePointsAnimationModeOverride={douzePointsAnimationMode}
             douzeOptionsOverride={douzeOptions ?? null}
+            heldAtMs={douzeAtMs}
           />
         ) : null
       }
       renderOverlay={
-        showDouzePointsAnimationHook && getDouzeSpec(douzePointsAnimationMode)
+        hasDouze && getDouzeSpec(douzePointsAnimationMode)
           ? () => (
               <DouzeRowOverlay
                 key={douzeRunId}
@@ -436,6 +444,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
                 pointsAmount={lastPoints ?? 12}
                 rowMoves={rowMoves}
                 isThemePreview
+                heldAtMs={douzeAtMs}
               />
             )
           : undefined

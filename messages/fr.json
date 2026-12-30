@@ -1663,18 +1663,12 @@
     },
     "themes": {
       "title": "Thèmes",
-      "copyToFields": "Copier vers les champs",
-      "copyToNFields": "Copier vers {count} {count, plural, =1 {champ} other {champs}}",
-      "searchFields": "Rechercher des champs...",
-      "noFieldsFound": "Aucun champ trouvé",
-      "editingColor": "Modification de la couleur",
       "portraitBackground": {
         "errorHttps": "Utilisez un lien qui commence par https://",
         "errorInvalid": "Ce lien ne peut pas servir d’image"
       },
       "audioFilterLabel": "Son",
       "audioFilterWithAudio": "Avec son",
-      "countryItemColors": "Couleurs des éléments pays",
       "remixedFrom": "Remixé à partir de <span>{name}</span>",
       "points": "{count, plural, =1 {point} other {points}}",
       "themeAppliedSuccessfully": "Thème « {name} » appliqué avec succès !",
@@ -1724,77 +1718,6 @@
         "televoteActive": "Actif",
         "televoteFinished": "Terminé",
         "unqualified": "Non qualifié"
-      },
-      "visualDetails": {
-        "usePointsCountUpAnimation": "Utiliser l’animation de points comptant",
-        "boardAnimation": "Animation du tableau",
-        "douzePointsAnimation": "Animation des points Douze",
-        "boardAnimations": {
-          "flip": "Movement Flip (par défaut)",
-          "teleport": "Movement Téléport (ESC 2025)"
-        },
-        "douzePointsAnimations": {
-          "parallelograms": "Parallelogrammes (ESC 2023)",
-          "heartsGrid": "Grille de cœurs (ESC 2025)",
-          "year2013": "Éclats de glace (ESC 2013)",
-          "year2016": "Balayage étincelant (ESC 2016)",
-          "year2017": "Remplissage de couleur (ESC 2017)",
-          "year2018": "Remplissage pailleté (ESC 2018)",
-          "year2019": "Balayage lumineux (ESC 2019)",
-          "year2021": "Rangée en relief (ESC 2021)",
-          "year2022": "Ondes sonores (ESC 2022)",
-          "year2023": "Cercles et mots (ESC 2023)",
-          "year2024": "Balayage de couleurs (ESC 2024)",
-          "year2026": "Balayage doré (ESC 2026)"
-        },
-        "douzeOptions": {
-          "title": "Personnaliser l’animation",
-          "reset": "Réinitialiser",
-          "hint": "Chaque modification est jouée dans l’aperçu.",
-          "colors": "Couleurs",
-          "colorSources": {
-            "original": "D’origine",
-            "flag": "Couleurs du drapeau",
-            "theme": "Couleurs du thème",
-            "custom": "Personnalisées"
-          },
-          "customColor": "Couleur {number}",
-          "customColorOnly": "Couleur",
-          "colorFields": {
-            "hearts": "Cœurs",
-            "name": "Nom du pays",
-            "background": "Fond",
-            "text": "Texte",
-            "block1": "Bloc 1",
-            "block2": "Bloc 2",
-            "douze": "Couleur douze"
-          },
-          "themeColorsHint": "Les couleurs de la case du 12 et du nom viennent de l’étape Couleurs.",
-          "speed": "Vitesse",
-          "slower": "Plus lent",
-          "faster": "Plus rapide",
-          "partsTitle": "Éléments",
-          "parts": {
-            "glitch": "Glitch du drapeau",
-            "sweeps": "Balayages lumineux",
-            "burst": "Éclat de lumière",
-            "waves": "Ondes",
-            "flash": "Flash du 12",
-            "wash": "Voile",
-            "name": "Nom du pays",
-            "blocks": "Blocs glissants",
-            "label": "Texte des points",
-            "flashText": "Texte clignotant",
-            "points": "Points dorés",
-            "lines": "Lignes de lumière",
-            "sparkles": "Paillettes",
-            "halo": "Halo"
-          },
-          "coverFlag": "Cœurs sur le drapeau",
-          "glow": "Intensité de la lueur",
-          "wash": "Intensité du voile",
-          "veilColor": "Couleur du voile"
-        }
       },
       "fonts": {
         "title": "Polices",
@@ -2093,6 +2016,70 @@
             "strip": "bande des points",
             "animation": "animation des 12 points"
           }
+        },
+        "animations": {
+          "title": "12 points",
+          "play": "Lire",
+          "names": {
+            "parallelograms": "Parallélogrammes",
+            "heartsGrid": "Grille de cœurs",
+            "year2013": "Éclats de glace",
+            "year2016": "Balayage étincelant",
+            "year2017": "Remplissage de couleur",
+            "year2018": "Remplissage pailleté",
+            "year2019": "Balayage lumineux",
+            "year2021": "Ligne en relief",
+            "year2022": "Ondes sonores",
+            "year2023": "Cercles et mots",
+            "year2024": "Balayage de couleurs",
+            "year2026": "Balayage doré"
+          },
+          "reset": "Réinitialiser {name}",
+          "colors": "Couleurs",
+          "colorSources": {
+            "original": "D’origine",
+            "flag": "Couleurs du drapeau",
+            "theme": "Couleurs du thème",
+            "custom": "Personnalisées"
+          },
+          "customColor": "Couleur {number}",
+          "customColorOnly": "Couleur",
+          "colorFields": {
+            "hearts": "Cœurs",
+            "name": "Nom du pays",
+            "background": "Fond",
+            "text": "Texte",
+            "block1": "Bloc 1",
+            "block2": "Bloc 2",
+            "douze": "Couleur douze"
+          },
+          "themeColorsHint": "Les couleurs de la case du 12 et du nom se trouvent dans Couleurs.",
+          "speed": "Vitesse",
+          "partsTitle": "Éléments",
+          "parts": {
+            "glitch": "Glitch du drapeau",
+            "sweeps": "Balayages lumineux",
+            "burst": "Éclat de lumière",
+            "waves": "Ondes",
+            "flash": "Flash du 12",
+            "wash": "Voile",
+            "name": "Nom du pays",
+            "blocks": "Blocs glissants",
+            "label": "Texte des points",
+            "flashText": "Texte clignotant",
+            "points": "Points dorés",
+            "lines": "Lignes de lumière",
+            "sparkles": "Paillettes",
+            "halo": "Halo"
+          },
+          "coverFlag": "Cœurs sur le drapeau",
+          "glow": "Intensité de la lueur",
+          "wash": "Intensité du voile",
+          "veilColor": "Couleur du voile",
+          "moves": "Quand une ligne monte",
+          "flip": "Elle glisse jusqu’à sa place",
+          "teleport": "Elle disparaît puis réapparaît",
+          "countUp": "Les totaux défilent"
         }
       }
     },

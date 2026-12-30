@@ -6,22 +6,97 @@ import {
 } from '../preview/PreviewScene';
 import ThemePreviewCountryItemUI from '../ThemePreviewCountryItemUI';
 
-import type { ItemState } from '@/theme/types';
+import type { DouzeOptions } from '@/douze/options';
+import type { DouzePointsAnimationMode, ItemState } from '@/theme/types';
 
 /** The place number and the gap after it (`CountryPlaceNumber`, `lg`). */
 const NUMBER_WIDTH = 46;
 
+/** The part of the look a row is drawn from. */
+export type RowLook = Pick<
+  ThemePreviewLook,
+  | 'baseThemeYear'
+  | 'overrides'
+  | 'fonts'
+  | 'uppercaseEntryName'
+  | 'pointsContainerShape'
+  | 'lastPointsPosition'
+  | 'flagShape'
+  | 'roundedCountryContainer'
+>;
+
+/** The same object until the row would look different. */
+export const useRowLook = ({
+  baseThemeYear,
+  overrides,
+  fonts,
+  uppercaseEntryName,
+  pointsContainerShape,
+  lastPointsPosition,
+  flagShape,
+  roundedCountryContainer,
+}: RowLook): RowLook =>
+  useMemo(
+    () => ({
+      baseThemeYear,
+      overrides,
+      fonts,
+      uppercaseEntryName,
+      pointsContainerShape,
+      lastPointsPosition,
+      flagShape,
+      roundedCountryContainer,
+    }),
+    [
+      baseThemeYear,
+      overrides,
+      fonts,
+      uppercaseEntryName,
+      pointsContainerShape,
+      lastPointsPosition,
+      flagShape,
+      roundedCountryContainer,
+    ],
+  );
+
+/** How much smaller `width` px have to be drawn to fill the element. */
+export const useFittedScale = (
+  ref: React.RefObject<HTMLElement | null>,
+  width: number | null,
+): number | null => {
+  const [scale, setScale] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+
+    if (!width || !el) return undefined;
+
+    const read = () => {
+      if (el.clientWidth) setScale(el.clientWidth / width);
+    };
+    const observer = new ResizeObserver(read);
+
+    read();
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [ref, width]);
+
+  return scale;
+};
+
 interface RowPictureProps {
-  look: ThemePreviewLook;
+  look: RowLook;
   /** What this tile shows differently. */
-  change?: Partial<ThemePreviewLook>;
+  change?: Partial<RowLook>;
   /** The row's width in its own px. */
   width: number;
   /**
-   * `whole`: scaled so the row fits the tile. `start` / `end`: the row's
-   * beginning (without its number) or its points, cut off by the tile.
+   * `whole`: scaled so the row fits the tile; `row`: the same without its
+   * number. `start` / `end`: the row's beginning (without its number) or its
+   * points, cut off by the tile.
    */
-  show: 'whole' | 'start' | 'end';
+  show: 'whole' | 'row' | 'start' | 'end';
   /** For `start` and `end`. */
   zoom?: number;
   state?: ItemState;
@@ -29,8 +104,10 @@ interface RowPictureProps {
   lastPoints?: number | null;
   /** Over the flag, on its way back to it. */
   isHalfway?: boolean;
-  /** Next to the row (an animation's still). */
-  children?: React.ReactNode;
+  /** The 12 points animation it's in the middle of, and where. */
+  douze?: DouzePointsAnimationMode;
+  douzeOptions?: DouzeOptions | null;
+  douzeAtMs?: number;
 }
 
 /**
@@ -47,62 +124,56 @@ const RowPicture: React.FC<RowPictureProps> = ({
   points = 287,
   lastPoints = 12,
   isHalfway = false,
-  children,
+  douze,
+  douzeOptions = null,
+  douzeAtMs,
 }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [fitted, setFitted] = useState(zoom);
-  const scale = show === 'whole' ? fitted : zoom;
+  const ref = useRef<HTMLSpanElement>(null);
+  const isFitted = show === 'whole' || show === 'row';
+  const hasNumber = show === 'whole' || show === 'end';
+  /** `start` is cut by the tile, so its width needn't be exact. */
+  const fullWidth = show === 'row' ? width + NUMBER_WIDTH : width;
+  const scale = useFittedScale(ref, isFitted ? width : null) ?? zoom;
   const own = { ...look, ...change };
   const fontStyle = useMemo(() => previewFontStyle(look.fonts), [look.fonts]);
-
-  useLayoutEffect(() => {
-    const el = ref.current;
-
-    if (show !== 'whole' || !el) return undefined;
-
-    const read = () => {
-      if (el.clientWidth) setFitted(el.clientWidth / width);
-    };
-    const observer = new ResizeObserver(read);
-
-    read();
-    observer.observe(el);
-
-    return () => observer.disconnect();
-  }, [show, width]);
 
   return (
     <span
       ref={ref}
       aria-hidden
       className={`dp-te-pic is-${show} ${isHalfway ? 'is-halfway' : ''}`}
-      style={{ ...fontStyle, height: Math.ceil(35 * scale) + 4 }}
+      style={{ ...fontStyle, height: Math.ceil(35 * scale) + (douze ? 8 : 4) }}
     >
-      <span
-        className="dp-te-pic-row"
-        style={{
-          zoom: scale,
-          width,
-          marginLeft: show === 'start' ? -NUMBER_WIDTH : undefined,
-        }}
-      >
-        <ThemePreviewCountryItemUI
-          index={0}
-          state={state}
-          points={points}
-          lastPoints={lastPoints}
-          showDouzePointsAnimation={false}
-          baseThemeYear={own.baseThemeYear}
-          overrides={own.overrides}
-          uppercaseEntryName={own.uppercaseEntryName}
-          pointsContainerShape={own.pointsContainerShape}
-          lastPointsPosition={own.lastPointsPosition}
-          flagShape={own.flagShape}
-          usePointsCountUpAnimation={false}
-          roundedCountryContainer={own.roundedCountryContainer}
-          douzePointsAnimationMode={own.douzePointsAnimationMode}
-        />
-        {children}
+      <span className="dp-te-pic-row" style={{ zoom: scale, width }}>
+        {/* Inside the zoom: Safari takes a zoomed element's own margin as
+            it is, not smaller. */}
+        <span
+          className="block"
+          style={
+            hasNumber
+              ? undefined
+              : { marginLeft: -NUMBER_WIDTH, width: fullWidth }
+          }
+        >
+          <ThemePreviewCountryItemUI
+            index={0}
+            state={state}
+            points={points}
+            lastPoints={lastPoints}
+            showDouzePointsAnimation={false}
+            baseThemeYear={own.baseThemeYear}
+            overrides={own.overrides}
+            uppercaseEntryName={own.uppercaseEntryName}
+            pointsContainerShape={own.pointsContainerShape}
+            lastPointsPosition={own.lastPointsPosition}
+            flagShape={own.flagShape}
+            usePointsCountUpAnimation={false}
+            roundedCountryContainer={own.roundedCountryContainer}
+            douzePointsAnimationMode={douze}
+            douzeOptions={douzeOptions}
+            douzeAtMs={douzeAtMs}
+          />
+        </span>
       </span>
     </span>
   );

@@ -7089,6 +7089,151 @@ html .dp-toast-out {
     }
   }
 
+  /* Animations: the 12 points options under the tiles, the intro's stills. */
+  .dp-te-douze {
+    display: grid;
+    gap: 18px;
+    max-width: 560px;
+    margin-top: 18px;
+  }
+
+  .dp-te-sub-head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 20px;
+    margin-bottom: 8px;
+  }
+
+  .dp-te-sub-head > h4,
+  .dp-te-slider > label {
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .dp-te-swatch {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    min-height: 42px;
+    padding: 5px 14px 5px 9px;
+    background: var(--p-800);
+    border: 1px solid var(--hair-2);
+    border-radius: 11px;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: left;
+    transition: background 0.14s;
+  }
+
+  .dp-te-swatch:hover {
+    background: var(--p-750);
+  }
+
+  .dp-te-swatch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-te-swatch > i {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border: 1px solid rgb(255 255 255 / 40%);
+    border-radius: 8px;
+  }
+
+  .dp-te-slider {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+    align-items: baseline;
+  }
+
+  .dp-te-slider > output {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-70);
+  }
+
+  .dp-te-slider > input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 30px;
+    margin: 0;
+    background: transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .dp-te-slider > input::-webkit-slider-runnable-track {
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--accent) var(--at),
+      rgb(255 255 255 / 20%) var(--at)
+    );
+    border-radius: 2px;
+  }
+
+  .dp-te-slider > input::-moz-range-track {
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--accent) var(--at),
+      rgb(255 255 255 / 20%) var(--at)
+    );
+    border-radius: 2px;
+  }
+
+  .dp-te-slider > input::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+    appearance: none;
+  }
+
+  .dp-te-slider > input::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .dp-te-slider > input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  .dp-te-intro {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    background-position: center;
+    background-size: cover;
+    border-radius: 6px;
+    isolation: isolate;
+    pointer-events: none;
+  }
+
+  .dp-te-intro > .dp-vote-intro {
+    position: absolute;
+    z-index: auto;
+    display: block;
+    transform-origin: 0 0;
+    inset: 0 auto auto 0;
+  }
+
   /* Colors: the palette and the table of samples (colors/). */
   .dp-te-palette {
     display: flex;
@@ -7200,6 +7345,7 @@ html .dp-toast-out {
   }
 
   .dp-te-cell {
+    container: dp-te-cell / inline-size;
     position: relative;
     display: block;
     width: 100%;
@@ -7240,10 +7386,6 @@ html .dp-toast-out {
   .dp-te-sample.is-wide {
     justify-content: flex-start;
     padding: 0 12px;
-  }
-
-  .dp-te-cell {
-    container: dp-te-cell / inline-size;
   }
 
   .dp-te-sample-code {
@@ -12006,6 +12148,11 @@ html .dp-toast-out {
   /* A segmented choice whose labels don't fit one row (useFitStep). */
   .dp-share-seg[data-seg='stack'] {
     flex-direction: column;
+  }
+
+  .dp-share-seg[data-seg='pairs'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* `flex: 1` in a column sizes the options by their text, not their
