@@ -15,10 +15,10 @@ export function useKeyboardRoom(
 
   useEffect(() => {
     const viewport = window.visualViewport;
-    const overlay =
-      inside?.closest<HTMLElement>('[role="dialog"]')?.parentElement;
+    const dialog = inside?.closest<HTMLElement>('[role="dialog"]');
+    const overlay = dialog?.parentElement;
 
-    if (!active || !viewport || !overlay) {
+    if (!active || !viewport || !dialog || !overlay) {
       setOpen(false);
 
       return undefined;
@@ -30,6 +30,7 @@ export function useKeyboardRoom(
       overlay.style.top = '';
       overlay.style.bottom = '';
       overlay.style.height = '';
+      overlay.style.boxShadow = '';
     };
     const update = () => {
       if (window.innerWidth !== width) {
@@ -48,6 +49,11 @@ export function useKeyboardRoom(
         overlay.style.top = `${viewport.offsetTop}px`;
         overlay.style.bottom = 'auto';
         overlay.style.height = `${viewport.height}px`;
+        // iPhones count the bar over the keyboard as covered, but it's see
+        // through: the modal goes on behind it, not the library underneath.
+        overlay.style.boxShadow = `0 ${viewport.height / 2}px ${
+          getComputedStyle(dialog).backgroundColor
+        }`;
       } else {
         reset();
       }
