@@ -28,9 +28,10 @@ handed in by the caller, `manual` = rows in the document). A scoreboard can
 override that with rows of its own (`ScoreboardElement.data`, §9 "Own
 rows"), so one design can show several groups.
 
-A **template** is, for now, a function `settings → Design` (`templates/`).
-`templateFields` (dot paths exposed as a form) exist in the schema but are
-not used yet; Phase 3 turns them into user-publishable templates.
+A **starter** is a function `settings → Design` (`templates/`). Any published
+design can be filled in by other fans on its page: `templateFields` (dot paths
+exposed as a form), and for designs about countries the **Country field**
+(§9), which is worked out from the document when it opens.
 
 ## 2. Files
 
@@ -58,10 +59,18 @@ not used yet; Phase 3 turns them into user-publishable templates.
 | `model/drawFit.ts` | the draw element's columns and its one-row-height fit (pure, tested) |
 | `render/fitArea.ts` | `measureFitArea` / `useFitArea`: the space an auto-fit element (scoreboard, draw) has |
 | `templates/editor.ts` | built-in templates (Blank, Results, Running order, Participating countries, Qualifiers, Top 10, Announcement poster, Stats) with their `templateFields`, and `toEditableDesign` for "Open in editor" |
-| `templates/fields.ts` | template fields: candidates per element, control derivation, `applyTemplateField` (see §9) |
+| `templates/fields.ts` | what can be a field: candidates per element, control derivation, `applyTemplateField` (see §9) |
+| `templates/countryNames.ts`, `countryParts.ts` | the Country field: which texts, flags and pictures belong to an entry, and filling them (§9) |
+| `templates/formFields.ts` | a design's form: which fields, their names, their order |
+| `templates/autoNames.ts` | names nobody typed ("Text copy", "Untitled design"), in nine languages |
+| `templates/publishForm.ts`, `designKind.ts` | what publishing asks and stores; the 13 types and the suggested one |
 | `data/contestRows.ts` | saved-contest snapshot → ranked rows / stage list |
 | `cloud/publishDesign.ts` | publish pipeline: create/update, upload `asset:` images, rewrite refs, thumbnail |
-| `components/TemplateSheet.tsx`, `TemplateFieldsForm.tsx`, `DataSourceControl.tsx`, `ContestPicker.tsx` | the design sheet ("Use" / "Open" on any starter or cloud design) and its form controls |
+| `components/TemplateSheet.tsx` | a design's page (starters and cloud designs): the state of its form, Generate, the header and footer |
+| `page/` | the page's parts: `DesignForm` and its controls, `CountryButton` / `CountryList` / `CountriesField`, `useFillGroups` + `fillEntries` (what the open contest knows), `fillNote`, `DesignPicture` (a phone's shrinking band), `PictureTargets` (press, outline), `useKeyboardRoom`, `CountryTrial` (the publish dialog's test), `designPage.css` |
+| `components/DataSourceControl.tsx`, `ContestPicker.tsx` | the data source and contest pickers |
+| `render/textFit.ts` | changed texts shrink to fit their boxes (§9) |
+| `export/holdStill.ts`, `blankPicture.ts` | keep a node still while it's captured; is a thumbnail empty (§4, §9) |
 | `components/CloudDesignCards.tsx` | the cloud design card (12 points / save / report; owner: make public/private, unpublish), `CloudGrid`, `TwelvePointsMark`, `useDesignStatsLine` |
 | `components/DesignPost.tsx` | the design page's post (creator, description, 12 points, Save, ⋯, the reactions line) and More by |
 | `export/imageActions.ts` | download / Web Share / copy helpers shared by the editor and the sheet |
@@ -241,6 +250,15 @@ because it and `ElementView` are mutually recursive.
    a canvas's pixels until garbage collection and counts them against a
    page-wide limit on iOS. The apps' crash reports get `export:` crumbs
    (native-apps.md §14).
+
+**A node is held still while it's captured.** The preview's zoom is a
+`transform` React writes on the very node an export snapshots. When the window,
+a phone's keyboard or a sheet changed size meanwhile, the zoom came back and
+the picture was too large and cut off. `holdStill` takes off whatever is
+written during a capture and puts the newest zoom back at the end. Exports of
+one node run one after another (each changes the live node), a node that has
+left the page is refused (`NodeGoneError`), and elements that are still being
+fitted (`data-fit-pending`) are waited for, up to 3 s.
 
 This replaces the old five-attempt loop (two copies of it) that compared
 output sizes because it had no signal for a missing image. Results and
@@ -521,8 +539,8 @@ Duplicating copies `data` (JSON clone). `readsDesignData` /
 scoreboards with their own rows, so the canvas count, the Data panel's
 stage select and the `data` template field only appear while something
 reads the design's data. A scoreboard with own rows offers an
-`el.<id>.data` field (`kind: 'data'`; `TemplateFieldsForm` scopes its stage
-picker and takes the shipped manual rows from `baseDesign`). The editor's
+`el.<id>.data` field (`kind: 'data'`; `page/OtherControl.tsx` scopes its stage
+picker and keeps the shipped manual rows in reach). The editor's
 "contest you can't open" dialog still covers only the design's binding; a
 scoreboard's own inaccessible contest shows the note in its Data section.
 Stats and participants elements still read the design's data only.
@@ -530,17 +548,65 @@ Stats and participants elements still read the design's data only.
 renders every card against live data). The backend stores the document
 as-is; older bundles drop the unknown key and show the design's rows.
 
-**Template fields** (`templates/fields.ts`). A published design exposes a
-few properties as a short form. A field is `{ path, label }`; the control is
-derived from the target (`templateFieldCandidates`, `resolveTemplateField`,
-`applyTemplateField`): `el.<id>.text`, `.columns`, `.itemSize`, `.limit`,
-`.table`, `.voteType`, `.countryCode`, plus `data`, `canvas.size` and
-`canvas.bgOpacity`. `TemplateFieldsForm` renders it; the **design sheet**
-(`components/TemplateSheet.tsx`, handoff §3) shows the form (if the design
-has fields), the live preview, Generate → result card (2× PNG, Download /
-Share / Copy, retry with the other engine) and "Open in editor" — for
-someone else's design a remix (stamps `remixedFrom`, drops the fields), for
-your own a local copy that keeps `cloudId` so Publish updates the record.
+**Fields** (`templates/fields.ts`, `templates/formFields.ts`). A field is
+`{ path, label }`; its control is derived from the target
+(`templateFieldCandidates`, `applyTemplateField`): `el.<id>.text`, `.src`,
+`.countryCode`, `.columns`, `.itemSize`, `.limit`, `.table`, `.voteType`,
+`.data`, plus `data`, `canvas.size` and `canvas.bgOpacity`.
+
+`formFieldsOf(design)` decides what a design's page offers. It's worked out
+when the page opens and **never saved**:
+
+- `fieldsFinal` (published since January 2027): exactly `templateFields`, its
+  maker saw every field.
+- Older designs with fields: those, plus every flag and picture. They were off
+  by default, so their absence was never a choice. A text left out stays out.
+- None at all: texts, flags, pictures, and the data source when something
+  reads it.
+
+Order: photos, flags, texts from top to bottom of the picture, data, size, the
+rest. **Names:** a label nobody typed isn't shown (`isAutoElementName`: the
+default names in nine languages, anything ending in "copy", a text's own
+words). The field shows only its words, and once they're changed the maker's
+words become its caption. "Data source" and the like show in the reader's
+language. `autoNames.test.ts` holds these lists to `messages/`.
+
+**The Country field** (`templates/countryParts.ts`). A fan picks a country, and
+the flag, name, artist and song, number and points change together, also in
+designs published before it existed. Three kinds:
+
+- `one`: no board, and one or two flags of a single country, or one picture
+  that is a heart (by its file: ours or Wikimedia's) or stands beside a
+  country's name. A picture over more than half of the canvas is a background.
+- `several`: 2–7 flags, a field each, in reading order. Each fills its flag and
+  the nearest text that is exactly its name.
+- `list`: 8 or more, one list of countries that runs through the places.
+  Left-over places aren't drawn. Not with a participants element.
+
+What belongs to it is found by text: a country's name and nothing else (the
+app's, the contest's own, and `Intl.DisplayNames` in 20 languages, ignoring
+case, accents and punctuation), the name inside a sentence, "Artist – Song" on
+one line (not dates), a lone number of one or two digits, "N points". Left
+alone on purpose: a name split over two texts, a song or artist on its own.
+
+`fillCountry` keeps the maker's way of writing (capitals, dash, quotation
+marks, "06", "!"). What the contest doesn't know becomes an empty text, which
+isn't drawn. A heart that was a picture becomes our 2026 heart in its box. The
+design's own country gives back what was saved, to the pixel. Songs come from
+the open contest, number and points from the stage in view (the setup's final
+while nothing runs), **never from the sample contest**. A country whose contest
+gave it a picture as its flag goes in under a code of its own (`own-WW`),
+because a flag element ignores pictures for built-in codes.
+
+The rules were measured on all 728 public designs of December 2026: 193 about
+one country, with an exact name in 122 and a name among other words in 20.
+
+**Long texts** (`render/textFit.ts`). A text whose words were changed shrinks
+until no word breaks and it has no more lines than its box holds at the maker's
+size, down to half of it; then it wraps. `TextFitContext` turns this on, only
+for changed texts: everything else is drawn by the same code as ever and never
+measured. "Open in editor" gets the shown sizes.
+
 Built-ins (`templates/editor.ts`: results, running order, qualifiers, top
 10, announcement poster, stats) declare their fields and are validated in
 `templates/fields.test.ts`. Qualifiers, Top 10 and the poster carry
@@ -558,19 +624,46 @@ thumbnail|like|save|duplicate`. `isPublic: false` means *private*: only in
 the owner's gallery, still reachable by id/link (same model as themes and
 contests). Frontend: `api/designs.ts`, `types/design.ts`.
 
-**Publishing (one model, 2026-10-06).** There is no separate "template"
-object: every published design can be used and remixed, and fillable fields
-are an optional extra. **Publish design** (`editor/chrome/PublishDialog.tsx`,
-handoff §8): name, description, visibility (**Public** by default, listed in
-Community; **Private** keeps it to your gallery), and "Fillable fields ·
-optional" — the `defaultOn` candidates are pre-ticked and hidden behind "Edit
-fields", so publishing with zero configuration still yields a working form;
-designs that already carry hand-picked fields open the list. The form
-preview and a thumbnail sit on the right. `cloud/publishDesign.ts`
-creates/updates the record, uploads every `asset:` image to R2 and rewrites
-the cloud copy (the local draft keeps `asset:` refs), then uploads a JPEG
-thumbnail. The draft record remembers `cloudId` so later publishes update in
-place. Signed out → sign-in dialog.
+**Publishing.** There is no separate "template" object: every published
+design can be used and remixed. **Publish design** (`PublishDialog.tsx`) asks
+for a name, a type, who sees it (Public, in Community, or Private: only in the
+gallery and by link) and a description, then **what people can change**:
+Country with its parts, photos, texts, all on, each with a name. Rows, size and
+the like are behind "More options". Beside it `CountryTrial` shows the design
+with Bosnia & Herzegovina (only flag and name change) and says whether it fits;
+it never blocks.
+
+- A public design needs a real name (`isUntitled`, nine languages). Only the
+  app asks: older versions still publish untitled ones. One that's public
+  already keeps its name.
+- **Stored in the document** (`publishForm.ts`): `country`, the parts by
+  element id or `{ kind: 'off' }`, which wins over the rules above; its home
+  country follows the flag and name if they're edited later; and `fieldsFinal`.
+  `templateFields` also holds the flag and texts Country fills. Older versions
+  drop the first two and offer those one by one.
+- An update loads the record first, so its description, type and visibility
+  stay.
+- `cloud/publishDesign.ts` creates or updates the record, uploads every
+  `asset:` image to R2 and rewrites the cloud copy (the local draft keeps its
+  `asset:` refs), then uploads the thumbnail. The draft remembers `cloudId`.
+  Signed out → sign-in dialog.
+
+**Thumbnails** (`takeThumb`): 640 px JPEGs of the live node, taken **before any
+request**, because the editor may be closed while those run. One that comes out
+empty (`isBlankPicture`: under 25 of 255 between any two pixels) or in another
+shape is taken once more, then the old one stays (`export:thumb …` crumbs).
+Before December 2026 closing twice or resizing at the wrong moment left blank
+and cut-off ones. `yarn graphics:redraw-thumbs` finds and redraws them (the
+dev page `/dev/redraw-thumbs`), and the backend's
+`npm run repair:design-thumbs -- <folder>` uploads them after a look.
+
+**Types and picks.** `Design.kind` is one of 13 types (`designKind.ts`, the same
+list in the backend). `suggestKind` guesses it from the elements, then from
+words in fans' languages (right on 91% of the public designs); the maker can
+change it. Designs without one are listed, but under no type. `pickedAt` marks
+the owner's picks: `POST` / `DELETE /designs/:id/pick` (admins, public designs
+only), `GET /designs/public?picked=true`, newest pick first. A backend from
+before ignores the parameter, so the app only shows designs that have the date.
 
 **Published copies stay current.** Once a design has a `cloudId`, an explicit
 Save and closing the editor push the document to the record
@@ -613,8 +706,9 @@ draft ("Online only", published from another device), which opens its page,
 where Open in editor makes a local copy that keeps the cloud id. Unpublishing
 a draft's copy clears its `cloudId`. The account's designs come in two pages
 of 50 (the API's limit; an account holds 100). *Community* is every public
-design with search, sort, shape and Includes filters (`useCommunityList`,
-held by the modal). Times use the shared `hooks/useFormatItemTime.ts`:
+design with search, sort, type, shape and Includes filters (`useCommunityList`,
+held by the modal), under a row of the owner's picks (`PicksStrip`) while
+nothing is searched or filtered. Times use the shared `hooks/useFormatItemTime.ts`:
 relative under 24 h, then absolute. *Saved*: saved community
 designs. `?design=<id>` share links open the sheet over Community
 (`useShareLinks`). Profile feeds and the following feed show designs as
@@ -622,23 +716,27 @@ designs. `?design=<id>` share links open the sheet over Community
 `publicDesignsCount` and `savedDesignsCount`, and the Graphics widget shows
 "N designs · M public".
 
-**The design page (2026-12).** The design sheet is also a design's page:
-tapping a picture (Community, Saved, an online-only one in Yours, a profile) or opening a
-`?design=` link shows it. From 760px of sheet (a container query on
-`.gfx-tsheet`) it has two columns: the live preview in the design's own
-shape (`--pv-ar`) with the result card under it, and a 320px column with
-the post (`DesignPost.tsx`: creator via `UserInfo`, which opens the profile;
-the date, "Remixed from"; the description; **12 points**, Save and ⋯ with
-Share, Copy link and Report, or for your own design the visibility and
-Unpublish), then
-the fields as "Make it yours", then **More by** (`MoreByCreator`: the
-creator's six newest other public designs from `/profiles/:id/content?type=designs`,
-`useCreatorDesignsQuery`, and See all). Narrower, one column in the order
-picture, post, form, result, More by (the two wrappers are
-`display: contents` and their children carry `order`). A built-in starter
-shows its description where the post goes. The preview caption says whose
-rows a live-bound design shows ("with your contest" / "with sample
-results") when it reads the design's data.
+**A design's page.** Tapping a picture (Community, Saved, an online-only one in
+Yours, a profile) or opening a `?design=` link shows it (`TemplateSheet`). From
+840px of window two panes that scroll by themselves: the picture with the
+result card, the post (`DesignPost.tsx`: creator, date, "Remixed from", the
+description, **12 points**, Save and ⋯) and **More by** on the left, the form
+in a 364px column on the right. Narrower: picture, result, form, post, More by.
+
+- **The form's state** is the picked country (or the list of countries) plus a
+  map of typed values. The design shown is always the saved one with the
+  country filled in and the values on top, so nothing compounds, and Start
+  again is exactly the original. Picking again replaces what Country fills,
+  typed or not; other texts stay.
+- **Lists open in the form's place.** Esc and Android's Back go to the form.
+- **Pressing the picture** goes to the field (`PictureTargets`: buttons in the
+  stage's `overlay`, beside the exported node, so no outline is ever exported).
+- **Phones:** the picture sticks above the form and shrinks to 230px while
+  scrolling, 150px with the keyboard. Its place in the layout never changes: it
+  is only scaled. `useKeyboardRoom` gives the modal the visible part of the
+  screen, because iPhones move the page instead of resizing it.
+- The caption says whose rows a live-bound design shows ("with your contest" /
+  "with sample results").
 
 - **12 points** is the like, renamed on designs only (themes and contests
   keep the thumbs-up): the `likes` counter, `DesignLike` and `POST
@@ -785,4 +883,7 @@ What changed after the pre-release review in
 - Stats tables for saved-contest and manual sources (the inspector says so
   and offers "Switch to Live").
 
-Those are Phase 3 leftovers and Phase 4 in the plan.
+- Our own templates, sets (one design, a picture for every country) and a new
+  shell for the editor: each has its own spec to come (Graphics v2 §13).
+
+The first ones are Phase 3 leftovers and Phase 4 in the plan.
