@@ -1773,6 +1773,14 @@ html .dp-toast-out {
   height: 100%;
 }
 
+/* A design being exported (graphics/export/exportNode.ts, `holdForExport`):
+   its own size and no preview scale, over what the preview sets inline. */
+[data-exporting] {
+  width: var(--export-w) !important;
+  height: var(--export-h) !important;
+  transform: none !important;
+}
+
 @layer utilities {
   /* Webkit browsers */
   ::-webkit-scrollbar {
