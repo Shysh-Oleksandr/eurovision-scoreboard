@@ -1845,7 +1845,12 @@
         },
         "preview": {
           "stage": "Grand Final",
-          "give": "Give {count, plural, one {# point} other {# points}}"
+          "give": "Give {count, plural, one {# point} other {# points}}",
+          "short": {
+            "jury": "Jury",
+            "televote": "Televote",
+            "unqualified": "Not qualified"
+          }
         },
         "undo": "Undo",
         "redo": "Redo",
@@ -1855,7 +1860,7 @@
         "save": {
           "title": "Save theme",
           "detailsTitle": "Name and details",
-          "namePlaceholder": "Eurovision 2027",
+          "namePlaceholder": "For example, Eurovision 2027",
           "nameMissing": "Give the theme a name.",
           "optional": "Optional",
           "public": "Public",

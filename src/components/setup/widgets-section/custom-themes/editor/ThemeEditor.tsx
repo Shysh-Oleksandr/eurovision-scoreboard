@@ -54,6 +54,21 @@ import type { CustomTheme } from '@/types/customTheme';
 
 /** Below it the editor is a phone's: full screen, the sections in a dock. */
 const WIDE = '(min-width: 640px)';
+/** A phone on its side: Redo is in the menu there too. */
+const TALL = '(min-height: 521px)';
+
+/** The keyboard starts in the window, not in the library behind it. */
+function FocusWindow(): null {
+  useEffect(() => {
+    const box = document.querySelector<HTMLElement>('.dp-te-box');
+
+    if (!box || box.contains(document.activeElement)) return;
+    box.tabIndex = -1;
+    box.focus({ preventScroll: true });
+  }, []);
+
+  return null;
+}
 
 interface ThemeEditorProps {
   onClose: () => void;
@@ -76,6 +91,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({
 }) => {
   const t = useTranslations();
   const isWide = useMediaQuery(WIDE);
+  const isTall = useMediaQuery(TALL);
   const offline = useIsOffline();
   const store = useThemeDraftStore();
   const { edit, endGesture } = useDraftEdits();
@@ -243,7 +259,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({
       headerEnd={
         isFontScreenOpen ? undefined : (
           <HeaderActions
-            isPhone={!isWide}
+            isPhone={!isWide || !isTall}
             onSaveAsNew={
               saving.isExisting && !offline ? saving.openSaveAsNew : undefined
             }
@@ -283,6 +299,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({
       heightClassName="dp-te-content"
     >
       <LiveThemeColors />
+      <FocusWindow />
       <PreviewLookProvider onBackgroundVideoError={setFailedVideoUrl}>
         {/* A drag or a field's typing is one undo step: a new press, or
           leaving the field, starts the next. */}

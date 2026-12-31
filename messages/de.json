@@ -1845,7 +1845,12 @@
         },
         "preview": {
           "stage": "Finale",
-          "give": "{count, plural, one {# Punkt} other {# Punkte}} vergeben"
+          "give": "{count, plural, one {# Punkt} other {# Punkte}} vergeben",
+          "short": {
+            "jury": "Jury",
+            "televote": "Televote",
+            "unqualified": "Nicht weiter"
+          }
         },
         "undo": "Rückgängig",
         "redo": "Wiederholen",
@@ -1855,7 +1860,7 @@
         "save": {
           "title": "Theme speichern",
           "detailsTitle": "Name und Details",
-          "namePlaceholder": "Eurovision 2027",
+          "namePlaceholder": "Zum Beispiel Eurovision 2027",
           "nameMissing": "Gib dem Theme einen Namen.",
           "optional": "Optional",
           "public": "Öffentlich",

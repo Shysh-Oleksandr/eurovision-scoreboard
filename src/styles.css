@@ -6900,8 +6900,14 @@ html .dp-toast-out {
       max-width: none;
     }
 
+    .dp-te-media > small {
+      font-size: 12px;
+    }
+  }
+
+  @container dp-te-section (width < 560px) {
     .dp-te-medias {
-      grid-template-columns: minmax(0, 46fr) minmax(56px, 16fr) minmax(0, 33fr);
+      grid-template-columns: minmax(0, 46fr) minmax(62px, 16fr) minmax(0, 33fr);
       gap: 8px;
       max-width: none;
     }
@@ -6912,10 +6918,6 @@ html .dp-toast-out {
 
     .dp-te-media > b {
       font-size: 12.5px;
-    }
-
-    .dp-te-media > small {
-      font-size: 12px;
     }
   }
 
@@ -7250,7 +7252,7 @@ html .dp-toast-out {
     border: 1px solid rgb(255 255 255 / 30%);
     border-radius: 10px;
     background: repeating-conic-gradient(#6d6d6d 0 25%, #a2a2a2 0 50%) 0 0 /
-      12px 12px;
+      12px 12px padding-box;
     transition: transform 0.12s;
   }
 
@@ -7309,7 +7311,7 @@ html .dp-toast-out {
     font-weight: 700;
     line-height: 16px;
     color: var(--ink-70);
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
   }
 
   .dp-te-table > [role='row'] > .sr-only + .dp-te-col {
@@ -7489,6 +7491,19 @@ html .dp-toast-out {
     margin-top: 22px;
   }
 
+  /* The links go under the title when they don't fit beside it. */
+  .dp-te-also > .dp-te-group-head {
+    flex-wrap: wrap;
+  }
+
+  .dp-te-also > .dp-te-group-head > h3 {
+    flex: none;
+  }
+
+  .dp-te-box:focus {
+    outline: none;
+  }
+
   .dp-te-also-groups {
     display: flex;
     flex-wrap: wrap;
@@ -7568,7 +7583,8 @@ html .dp-toast-out {
     pointer-events: none;
   }
 
-  @media (width < 640px) {
+  /* By the section, not the screen: a tablet's is as narrow as a phone's. */
+  @container dp-te-section (width < 560px) {
     .dp-te-palette {
       gap: 5px;
     }
@@ -7701,6 +7717,11 @@ html .dp-toast-out {
   .dp-te-dialog > div:not(.dp-te-dialog-foot) {
     display: grid;
     gap: 12px;
+  }
+
+  .dp-te-dialog :is(input, textarea)::placeholder {
+    font-weight: 500;
+    color: var(--ink-55);
   }
 
   .dp-te-dialog h2 {
@@ -8020,7 +8041,18 @@ html .dp-toast-out {
     .dp-te-name {
       gap: 7px;
       padding: 0 4px;
-      font-size: 16.5px;
+      font-size: 15px;
+      line-height: 17px;
+      text-align: left;
+    }
+
+    /* Two lines before anything of it is cut. */
+    .dp-te-name > span {
+      display: -webkit-box;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
     }
 
     .dp-te-icon {
@@ -8047,8 +8079,13 @@ html .dp-toast-out {
     }
 
     .dp-te-save.dp-te-save {
-      padding-inline: 11px;
+      padding-inline: 10px;
       font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .dp-dock > button {
+      padding-inline: 1px;
     }
   }
 
@@ -8198,6 +8235,7 @@ html .dp-toast-out {
   .dp-preview-views[data-views='scroll'] [role='tablist'] {
     overflow-x: auto;
     scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
   }
 
   .dp-fonts-sort {
@@ -8365,6 +8403,7 @@ html .dp-toast-out {
 
   .dp-font-piece div {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 11px;
   }
@@ -8373,7 +8412,7 @@ html .dp-toast-out {
     display: inline-flex;
     flex: none;
     align-items: center;
-    max-width: 60%;
+    max-width: 100%;
     height: 38px;
     padding: 0 15px;
     overflow: hidden;
@@ -8664,8 +8703,21 @@ html .dp-toast-out {
     padding: 0 8px;
   }
 
-  .dp-preview-views:is([data-views='small'], [data-views='scroll'])
-    [role='tab'] {
+  .dp-preview-view-short {
+    display: none;
+  }
+
+  .dp-preview-views:is([data-views='short'], [data-views='scroll'])
+    .dp-preview-view-full {
+    display: none;
+  }
+
+  .dp-preview-views:is([data-views='short'], [data-views='scroll'])
+    .dp-preview-view-short {
+    display: inline;
+  }
+
+  .dp-preview-views:not([data-views='full']) [role='tab'] {
     padding: 0 5px;
     font-size: 12px;
   }

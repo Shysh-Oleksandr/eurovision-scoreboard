@@ -1845,7 +1845,12 @@
         },
         "preview": {
           "stage": "Μεγάλος Τελικός",
-          "give": "Δώστε {count, plural, one {# βαθμό} other {# βαθμούς}}"
+          "give": "Δώστε {count, plural, one {# βαθμό} other {# βαθμούς}}",
+          "short": {
+            "jury": "Επιτροπή",
+            "televote": "Τηλεψηφ.",
+            "unqualified": "Δεν πέρασε"
+          }
         },
         "undo": "Αναίρεση",
         "redo": "Επανάληψη",
@@ -1855,7 +1860,7 @@
         "save": {
           "title": "Αποθήκευση θέματος",
           "detailsTitle": "Όνομα και λεπτομέρειες",
-          "namePlaceholder": "Eurovision 2027",
+          "namePlaceholder": "Για παράδειγμα, Eurovision 2027",
           "nameMissing": "Δώστε ένα όνομα στο θέμα.",
           "optional": "Προαιρετικό",
           "public": "Δημόσιο",

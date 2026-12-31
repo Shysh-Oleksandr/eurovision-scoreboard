@@ -1845,7 +1845,12 @@
         },
         "preview": {
           "stage": "Wielki finał",
-          "give": "Przyznaj {count, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}"
+          "give": "Przyznaj {count, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}",
+          "short": {
+            "jury": "Jury",
+            "televote": "Televote",
+            "unqualified": "Bez awansu"
+          }
         },
         "undo": "Cofnij",
         "redo": "Ponów",
@@ -1855,7 +1860,7 @@
         "save": {
           "title": "Zapisz motyw",
           "detailsTitle": "Nazwa i szczegóły",
-          "namePlaceholder": "Eurovision 2027",
+          "namePlaceholder": "Na przykład Eurovision 2027",
           "nameMissing": "Nadaj motywowi nazwę.",
           "optional": "Opcjonalnie",
           "public": "Publiczny",

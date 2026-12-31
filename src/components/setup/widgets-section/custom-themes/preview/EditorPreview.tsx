@@ -34,15 +34,17 @@ import { useReducedMotion } from '@/components/yourYear/useReducedMotion';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { useAuthStore } from '@/state/useAuthStore';
 
+/** The Colors table's names, so a state is called one thing. */
 const VIEW_LABEL_KEY = {
-  jury: 'jury',
-  televote: 'televoteUnfinished',
-  unqualified: 'unqualified',
+  jury: 'groups.jury',
+  televote: 'groups.televote',
+  unqualified: 'states.notQualified',
 } as const satisfies Record<PreviewView, string>;
 
 const VIEWS_STEPS = [
   { views: 'full' },
   { views: 'small' },
+  { views: 'short' },
   { views: 'scroll' },
 ] as const;
 
@@ -118,6 +120,16 @@ const PreviewViews = React.memo(
     const ref = useRef<HTMLDivElement>(null);
     const step = useFitStep(ref, VIEWS_STEPS, WELL);
 
+    // Where they still don't fit they scroll: the open one is in sight.
+    useLayoutEffect(() => {
+      const well = ref.current?.querySelector('[role="tablist"]');
+      const open = well?.querySelector<HTMLElement>('[aria-selected="true"]');
+
+      if (!well || !open || well.scrollWidth <= well.clientWidth) return;
+      well.scrollLeft =
+        open.offsetLeft - (well.clientWidth - open.offsetWidth) / 2;
+    }, [view, step]);
+
     return (
       <>
         <span id={titleId} className="sr-only">
@@ -132,7 +144,16 @@ const PreviewViews = React.memo(
             className="flex"
             tabs={PREVIEW_VIEWS.map((value) => ({
               value,
-              label: t(`previewCountryItemStates.${VIEW_LABEL_KEY[value]}`),
+              label: (
+                <>
+                  <span className="dp-preview-view-full">
+                    {t(`editor.colors.${VIEW_LABEL_KEY[value]}`)}
+                  </span>
+                  <span className="dp-preview-view-short">
+                    {t(`editor.preview.short.${value}`)}
+                  </span>
+                </>
+              ),
             }))}
             value={view}
             onChange={onViewChange}

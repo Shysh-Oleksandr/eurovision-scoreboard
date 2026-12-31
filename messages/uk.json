@@ -1845,7 +1845,12 @@
         },
         "preview": {
           "stage": "Гранд-фінал",
-          "give": "Дати {count, plural, one {# бал} few {# бали} many {# балів} other {# бала}}"
+          "give": "Дати {count, plural, one {# бал} few {# бали} many {# балів} other {# бала}}",
+          "short": {
+            "jury": "Журі",
+            "televote": "Телеголос.",
+            "unqualified": "Не пройшов"
+          }
         },
         "undo": "Скасувати",
         "redo": "Повторити",
@@ -1855,7 +1860,7 @@
         "save": {
           "title": "Зберегти тему",
           "detailsTitle": "Назва й подробиці",
-          "namePlaceholder": "Eurovision 2027",
+          "namePlaceholder": "Наприклад, Eurovision 2027",
           "nameMissing": "Дайте темі назву.",
           "optional": "Необов’язково",
           "public": "Публічна",
@@ -1890,7 +1895,7 @@
           "baseThemeHint": "З неї береться все, чого ви не змінили: кольори, шрифти, форми й анімації.",
           "background": "Фон",
           "image": "Зображення",
-          "phones": "Телефони",
+          "phones": "Телефон",
           "video": "Відео",
           "from": "З {base}",
           "yours": "Ваше",
