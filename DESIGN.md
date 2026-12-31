@@ -353,6 +353,7 @@ modal") means the row below.
 | Trivia | `trivia.md` |
 | Your year | `your-year.md` |
 | What's new and Upcoming, Feedback | `whats-new.md` |
+| Error page, About, Privacy, Terms, admin pages | `pages.md` |
 | Winter effects | `winter-effects.md` |
 
 History has no file yet: see `.impeccable/surfaces/src-history.md` and

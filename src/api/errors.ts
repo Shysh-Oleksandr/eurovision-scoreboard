@@ -49,15 +49,6 @@ export type ErrorsResponse = {
   totalPages: number;
 };
 
-export function useCreateErrorMutation() {
-  return useMutation({
-    mutationFn: async (input: CreateErrorInput) => {
-      const { data } = await api.post('/errors', input);
-      return data as ErrorData;
-    },
-  });
-}
-
 export function useErrorsQuery(
   params: QueryErrorsParams,
   enabled: boolean = true,
