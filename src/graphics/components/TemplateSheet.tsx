@@ -183,12 +183,15 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const t = useTranslations('graphics.sheet');
   const tx = useTranslations('graphics.export');
   const tg = useTranslations('graphics.gallery');
+  const tl = useTranslations('widgets');
   const tc = useTranslations('common');
   const phone = !useMediaQuery('(min-width: 576px)');
   const user = useAuthStore((s) => s.user);
   const openEditor = useGraphicsStudioStore((s) => s.openEditor);
   const openSheet = useGraphicsStudioStore((s) => s.openSheet);
   const setGalleryOpen = useGraphicsStudioStore((s) => s.setGraphicsModalOpen);
+  const galleryOpen = useGraphicsStudioStore((s) => s.isGraphicsModalOpen);
+  const galleryTab = useGraphicsStudioStore((s) => s.galleryTab);
   const { mutate: reportDuplicate } = useReportDesignDuplicateMutation();
   // The form edits a map of field values; the design shown is always the
   // template with those values applied in order, so re-fitting the canvas
@@ -387,9 +390,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     });
   };
 
-  const backToCommunity = () => {
+  // Back to the place it was opened from; a link opens on Community.
+  const backTab = galleryOpen ? galleryTab : 'community';
+  const backToGallery = () => {
     onClose();
-    setGalleryOpen(true, 'community');
+    setGalleryOpen(true, backTab);
   };
 
   const editorButton = (
@@ -407,9 +412,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     <div className="gfx-tsheet-h">
       <div className="gfx-tsheet-ht">
         {request.layer !== 'profile' && (
-          <button type="button" className="gfx-back" onClick={backToCommunity}>
+          <button type="button" className="gfx-back" onClick={backToGallery}>
             <ChevronLeft className="size-4" />
-            {t('community')}
+            {backTab === 'community'
+              ? tl('community')
+              : tl(`library.${backTab}`)}
           </button>
         )}
         <div className="gfx-tsheet-tl">
@@ -593,6 +600,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
                   signedIn={!!user}
                   counts={counts}
                   onCounts={(patch) => setCounts((c) => ({ ...c, ...patch }))}
+                  onUnpublished={onClose}
                 />
               ) : source.kind === 'builtin' ? (
                 <p className="gfx-post-desc gfx-tsheet-post">

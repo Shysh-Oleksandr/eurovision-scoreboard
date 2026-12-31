@@ -1857,7 +1857,7 @@ button.gfx-chip:hover {
   color: var(--accent-ink);
 }
 
-/* ---------------- gallery (Graphics modal) ---------------- */
+/* ---------------- the design sheet, notices ---------------- */
 .gfx-gallery {
   display: flex;
   flex-direction: column;
@@ -1865,185 +1865,8 @@ button.gfx-chip:hover {
   padding: 4px 0;
 }
 
-.gfx-gallery-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
-}
-
-.gfx-gallery-act {
-  flex: none;
-  white-space: nowrap;
-}
-
-.gfx-gallery-act svg {
-  flex: none;
-}
-
 /* Fitted (useFitStep): the note beside Import and New blank design, else
    the note on its own row and the two buttons sharing the next one. */
-.gfx-gallery-head[data-layout='row'] {
-  flex-wrap: nowrap;
-}
-
-.gfx-gallery-head[data-layout='stack'] > .gfx-gallery-sub {
-  flex: 1 1 100%;
-}
-
-.gfx-gallery-head[data-layout='stack'] > .gfx-gallery-act {
-  flex: 1 1 auto;
-  justify-content: center;
-}
-
-.gfx-gallery-head[data-fit-measuring] > * {
-  flex: none;
-}
-
-.gfx-gallery-head[data-fit-measuring] > .gfx-gallery-sub {
-  white-space: nowrap;
-}
-
-.gfx-gsec-h {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.gfx-gsec-h h3 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-}
-
-.gfx-gsec-h span {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink-55);
-}
-
-.gfx-ggrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-}
-
-.gfx-gcard {
-  position: relative;
-  border-radius: 18px;
-  overflow: hidden;
-  background: linear-gradient(165deg, var(--p-800), var(--p-900));
-  border: 1px solid var(--hair);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(255 255 255 / 8%);
-  display: flex;
-  flex-direction: column;
-  transition: border-color 0.2s, transform 0.16s;
-}
-
-.gfx-gcard:hover {
-  border-color: var(--hair-2);
-  transform: translateY(-2px);
-}
-
-.gfx-gcard::before {
-  content: '';
-  height: 4px;
-  background: linear-gradient(90deg, var(--accent), transparent);
-  display: block;
-}
-
-.gfx-gcard.is-built::before {
-  background: linear-gradient(90deg, var(--gold), transparent);
-}
-
-.gfx-gcard.is-mine::before {
-  background: linear-gradient(90deg, var(--accent-2), transparent);
-}
-
-.gfx-gthumb-btn {
-  display: block;
-  width: 100%;
-  padding: 12px 12px 0;
-  text-align: left;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.gfx-gthumb {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  background-color: var(--stage-bg);
-  background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
-  background-size: 12px 12px;
-  overflow: hidden;
-  padding: 10px;
-}
-
-.gfx-gthumb .gfx-thumb {
-  background: transparent;
-  max-width: 100%;
-}
-
-.gfx-gbody {
-  padding: 12px 14px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  flex: 1;
-}
-
-.gfx-gtitle-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.gfx-gtitle-row h3 {
-  margin: 0;
-  flex: 1;
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  min-width: 0;
-}
-
-.gfx-gmeta {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.gfx-gtime {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-40);
-  margin-left: auto;
-}
-
-.gfx-gdesc {
-  margin: 0;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--ink-70);
-  text-wrap: pretty;
-}
-
-.gfx-gact {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  margin-top: auto;
-}
 
 .gfx-gempty {
   display: flex;
@@ -2085,11 +1908,262 @@ button.gfx-chip:hover {
   line-height: 1.45;
 }
 
-.gfx-gempty-a {
+/* ---------------- designs as pictures (DesignGrid, StarterStrip) ---------------- */
+
+/* Rows of one height, every picture in its own shape: the widths and heights
+   come from `justifyRows`, which counts with this column gap. */
+.gfx-tiles {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
-  justify-content: center;
+  gap: 18px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gfx-tile {
+  position: relative;
+  flex: none;
+  min-width: 0;
+}
+
+.gfx-tile-open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.gfx-tile-pic,
+.gfx-starter-pic {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 22%);
+}
+
+/* A line around the picture: a dark one would sink into the modal. */
+.gfx-tile-pic::after,
+.gfx-starter-pic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--hair);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+@media (hover: hover) {
+  button.gfx-tile-open:hover > .gfx-tile-pic::after,
+  .gfx-starter:hover > .gfx-starter-pic::after {
+    border-color: rgb(255 255 255 / 60%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 60%);
+  }
+}
+
+.gfx-tile-pic {
+  height: var(--pic-h);
+}
+
+.gfx-tile-pic > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gfx-tile-pic > .gfx-thumb,
+.gfx-tile-pic .gfx-thumb-inner,
+.gfx-starter-pic > .gfx-thumb,
+.gfx-starter-pic .gfx-thumb-inner {
+  background: none;
+  border-radius: 0;
+}
+
+.gfx-tile-broken {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink-70);
+}
+
+.gfx-tile-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gfx-tile[data-menu] .gfx-tile-name {
+  padding-right: 34px;
+}
+
+.gfx-tile-name,
+.gfx-starter-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.gfx-tile-name {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.gfx-tile-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-70);
+}
+
+.gfx-tile-by {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gfx-tile-12 {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.gfx-tile-12 .gfx-12 {
+  min-width: 22px;
+  height: 17px;
+  padding: 0 3px;
+  border-width: 1.3px;
+  border-radius: 5px;
+  font-size: 10.5px;
+}
+
+/* Who sees your design, then when it changed; each fact stays whole. */
+.gfx-tile-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  min-width: 0;
+}
+
+.gfx-tile-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gfx-tile-facts svg {
+  flex: none;
+}
+
+/* ⋯ beside the name: 44px to press, drawn as the dots alone. */
+.gfx-tile-more {
+  position: absolute;
+  top: calc(var(--pic-h) - 5px); /* level with the name's first line */
+  right: -10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--ink-70);
+  transition: color 0.15s;
+}
+
+.gfx-tile-more:hover,
+.gfx-tile-more[aria-expanded='true'] {
+  color: var(--ink);
+}
+
+/* A new design: a blank canvas and the starters, in one row that scrolls out
+   to the modal's edges when it's longer. */
+.gfx-starters {
+  display: flex;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--gfx-bleed, 14px));
+  padding: 2px var(--gfx-bleed, 14px) 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.gfx-starters::-webkit-scrollbar {
+  display: none;
+}
+
+@media (width >= 576px) {
+  .gfx-starters {
+    --gfx-bleed: 22px;
+  }
+}
+
+.gfx-starter {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 104px; /* room for the name under a tall picture */
+  border-radius: 8px;
+  text-align: left;
+}
+
+.gfx-starter-pic {
+  height: 112px; /* StarterStrip's HEIGHT */
+}
+
+/* As wide as the picture: a long name takes another line. */
+.gfx-starter-name {
+  width: 0;
+  min-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.gfx-starter-pic--blank {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  color: var(--ink-70);
+  background: none;
+}
+
+.gfx-starter-pic--blank::after {
+  border: 1.5px dashed rgb(255 255 255 / 45%);
+}
+
+.gfx-kept-here {
+  max-width: 68ch;
+  margin: 22px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink-70);
+  text-wrap: pretty;
 }
 
 /* ---------------- Phase 3: data panel contest picker ---------------- */
@@ -2263,19 +2337,6 @@ button.gfx-chip:hover {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--ink-55);
-}
-
-.gfx-remix {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-70);
-  background: rgb(255 255 255 / 7%);
-  border: 1px solid var(--hair);
 }
 
 .gfx-tsheet-sec {
@@ -2761,140 +2822,8 @@ button.gfx-chip:hover {
   }
 }
 
-/* ---------------- Phase 3: gallery filters + community cards ---------------- */
-.gfx-fchips {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-@media (width < 576px) {
-  .gfx-fchips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-}
-
-.gfx-fchips-ic {
-  color: var(--ink-40);
-  flex: none;
-  margin-right: 2px;
-}
-
-.gfx-fchips-sep {
-  width: 1px;
-  height: 20px;
-  background: var(--hair-2);
-  margin: 0 4px;
-  flex: none;
-}
-
-.gfx-fchip {
-  padding: 7px 13px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--ink-70);
-  background: rgb(255 255 255 / 6%);
-  border: 1px solid var(--hair);
-  white-space: nowrap;
-  transition: background 0.15s, color 0.15s;
-}
-
-.gfx-fchip:hover {
-  color: var(--ink);
-  background: rgb(255 255 255 / 10%);
-}
-
-.gfx-fchip.is-on {
-  color: var(--accent-ink, #fff);
-  background: linear-gradient(
-    135deg,
-    var(--accent),
-    color-mix(in oklch, var(--accent) 70%, var(--accent-2))
-  );
-  border-color: transparent;
-}
-
-.gfx-gsec {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.gfx-gcard.is-community::before {
-  background: linear-gradient(90deg, var(--accent), transparent);
-}
-
-.gfx-gthumb-img {
-  display: block;
-  max-width: 100%;
-  max-height: 150px;
-  border-radius: 4px;
-  object-fit: contain;
-}
-
-.gfx-gby {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.gfx-gby > :first-child {
-  flex: 1;
-  min-width: 0;
-}
-
-.gfx-cnt {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 40px;
-  padding: 0 11px;
-  border-radius: 12px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--ink-70);
-  background: rgb(255 255 255 / 6%);
-  border: 1px solid var(--hair);
-  transition: background 0.15s, color 0.15s;
-}
-
-.gfx-cnt:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.gfx-cnt:hover:not(:disabled) {
-  color: var(--ink);
-  background: rgb(255 255 255 / 10%);
-}
-
-.gfx-cnt.is-on {
-  color: var(--accent-2-soft);
-  border-color: color-mix(in oklch, var(--accent-2) 50%, transparent);
-  background: color-mix(in oklch, var(--accent-2) 16%, transparent);
-}
-
-.gfx-cnt--12.is-on {
-  color: var(--ink);
-  border-color: color-mix(in oklch, var(--accent) 55%, transparent);
-  background: rgb(255 255 255 / 6%);
-}
 
 /* How many fans used a design, at the end of the card's facts. */
-.gfx-gused {
-  margin-left: auto;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--ink-55);
-  white-space: nowrap;
-}
 
 .gfx-gempty.is-sm {
   padding: 22px 14px;
@@ -3173,128 +3102,6 @@ button.gfx-chip:hover {
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
-}
-
-.gfx-gstrip {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  padding: 2px 2px 8px;
-  margin: -2px -2px 0;
-  scrollbar-width: thin;
-}
-
-.gfx-gstrip > div {
-  flex: none;
-  scroll-snap-align: start;
-}
-
-.gfx-gtile {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 224px;
-  padding: 8px 8px 10px;
-  border-radius: 14px;
-  background: linear-gradient(165deg, var(--p-800), var(--p-900));
-  border: 1px solid var(--hair);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 28%);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.2s, transform 0.16s;
-}
-
-.gfx-gtile:hover {
-  border-color: var(--gold);
-  transform: translateY(-2px);
-}
-
-.gfx-gtile .gfx-gthumb {
-  padding: 6px;
-  border-radius: 9px;
-}
-
-.gfx-gtile-t {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0 2px;
-  min-width: 0;
-}
-
-.gfx-gtile-t b {
-  font-size: 13.5px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.gfx-gtile-t em {
-  font-style: normal;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-55);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.gfx-gby .gfx-gtime {
-  margin-left: auto;
-}
-
-.gfx-gallery-sub {
-  display: inline-flex;
-  flex: 1 1 auto;
-  min-width: 0;
-  align-items: flex-start;
-  gap: 5px;
-  line-height: 1.35;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-55);
-}
-
-.gfx-gallery-sub svg {
-  flex: none;
-  margin-top: 1px;
-}
-
-.gfx-gcard.is-unreadable::before {
-  background: linear-gradient(90deg, #e06b5a, transparent);
-}
-
-.gfx-gthumb--broken {
-  display: grid;
-  place-items: center;
-  height: 150px;
-  color: #e9a79c;
-  background: rgb(0 0 0 / 25%);
-}
-
-.gfx-gdesc--mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10.5px;
-  color: var(--ink-40);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gfx-prompt-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  text-align: left;
-  margin-top: 6px;
-}
-
-.gfx-prompt-form .gfx-dlg-row {
-  justify-content: center;
 }
 
 .gfx-editor.is-phone .gfx-viewport {

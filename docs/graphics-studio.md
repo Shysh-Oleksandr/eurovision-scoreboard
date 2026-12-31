@@ -580,20 +580,31 @@ Saved / Community (the libraries' places; store values `yours` / `saved` /
 to a bar at the bottom on phones, and also when it doesn't fit beside the
 title (`useFitStep`, Greek or German near 600px). It keeps its tree after
 the first open (`keepMounted`); each place mounts on its first visit and
-remembers its scroll (`useScrollMemory`, reset by a new page). *Yours*
-opens with a fitted toolbar: the "kept in this browser" note beside Import
-and New blank design, else above them. *Yours*: local drafts; a draft with a `cloudId` shows a
-Public / Private chip from `useMyDesignsQuery` (fallback "Published" when
-signed out) and its menu gains "Make private/public" and "Copy link"; below
-the drafts, "Published by you" lists cloud designs with no local draft
-(published from another browser) — "Open" makes a local copy that keeps
-the cloud id. *Community*: Starters (built-ins) and Community (every public
-design: search, sort, size and content filters; like / save / report; owner
-cards get make public/private + unpublish). Starters are a horizontal strip
-of compact tiles (`.gfx-gstrip` / `.gfx-gtile`) so Community starts right
-below. Card timestamps use the shared `hooks/useFormatItemTime.ts` (also used by
-theme and contest cards): relative under 24 h, then absolute; community cards show `createdAt`
-with `updatedAt` in the tooltip. *Saved*: saved community
+remembers its scroll (`useScrollMemory`, reset by a new page or filter).
+The three places are `YourDesigns`, `SavedDesigns` and `CommunityDesigns`
+in `widgets-section/graphics/`; how they look is in
+`docs/design/screens/graphics.md`.
+
+*Pictures.* All of them (and the profile feeds, through `CloudGrid`) draw
+designs with `DesignGrid`: `justifyRows` breaks the list into rows of one
+height, where the heights stay closest to the target over the whole list. A
+published design shows its thumbnail, a draft is drawn (`DesignThumb`); a
+content-sized design reports its real shape once measured (`onRatio`) and the
+rows are laid out again. Neither has actions of its own: 12 points, Save,
+Report and Follow are on the design's page.
+
+*Yours* starts with `StarterStrip` (Blank and the built-ins, drawn with the
+live contest), then one list, newest first, of three kinds of tile: a local
+draft (with a `cloudId`, Public / Private from `useMyDesignsQuery`, or
+"Published" while that isn't known: signed out, not loaded); a stored draft
+the schema rejects (Export and Delete only); and a cloud design with no local
+draft ("Online only", published from another device), which opens its page,
+where Open in editor makes a local copy that keeps the cloud id. Unpublishing
+a draft's copy clears its `cloudId`. The account's designs come in two pages
+of 50 (the API's limit; an account holds 100). *Community* is every public
+design with search, sort, shape and Includes filters (`useCommunityList`,
+held by the modal). Times use the shared `hooks/useFormatItemTime.ts`:
+relative under 24 h, then absolute. *Saved*: saved community
 designs. `?design=<id>` share links open the sheet over Community
 (`useShareLinks`). Profile feeds and the following feed show designs as
 "Designs"; the profile summary carries `designsCount`,
@@ -601,13 +612,14 @@ designs. `?design=<id>` share links open the sheet over Community
 "N designs · M public".
 
 **The design page (2026-12).** The design sheet is also a design's page:
-tapping a card (Community, Saved, Published by you, a profile) or opening a
+tapping a picture (Community, Saved, an online-only one in Yours, a profile) or opening a
 `?design=` link shows it. From 760px of sheet (a container query on
 `.gfx-tsheet`) it has two columns: the live preview in the design's own
 shape (`--pv-ar`) with the result card under it, and a 320px column with
 the post (`DesignPost.tsx`: creator via `UserInfo`, which opens the profile;
 the date, "Remixed from"; the description; **12 points**, Save and ⋯ with
-Share, Copy link and Report, or for your own design the visibility), then
+Share, Copy link and Report, or for your own design the visibility and
+Unpublish), then
 the fields as "Make it yours", then **More by** (`MoreByCreator`: the
 creator's six newest other public designs from `/profiles/:id/content?type=designs`,
 `useCreatorDesignsQuery`, and See all). Narrower, one column in the order
@@ -622,8 +634,8 @@ results") when it reads the design's data.
   /designs/:id/like` are unchanged. The mark is the number in a small box
   (`TwelvePointsMark`, `.gfx-12`), filled with the accent once given, with a
   short pop right after a tap (not on load, none with reduced motion).
-  Cards show it with the count; the page shows "Give 12 points" / "12 points
-  given". The sort chip "Most points" sorts by `likes`.
+  Pictures show it with the count, from the first 12 on; the page shows "Give 12 points" / "12 points
+  given". "Most points" in Sort by sorts by `likes`.
 - **Reactions as one line** (`useDesignStatsLine`): "34 gave 12 points,
   9 saved, 21 used it", zeros left out; nobody yet: "Be the first to give it
   12 points" (others) or "No 12 points yet" (yours). The page keeps its own
@@ -632,8 +644,8 @@ results") when it reads the design's data.
 - **Used** is `duplicatesCount`: a signed-in fan generating an image from
   someone else's design, or opening it in the editor, calls `POST
   /designs/:id/duplicate` once per page (the backend counts each fan once,
-  never the owner). Signed-out uses aren't counted. Cards show "21 used it"
-  at the end of their facts; "Most used" sorts by it.
+  never the owner). Signed-out uses aren't counted. Only the page
+  shows it; "Most used" sorts by it.
 - **Layers.** The sheet sits at z 1003, above the Graphics modal and under a
   fan's profile (`UserProfileModal`, z 1100), so the creator's profile opens
   over the page and closing it comes back. Opened from a profile

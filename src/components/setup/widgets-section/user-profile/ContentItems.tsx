@@ -103,12 +103,11 @@ const ContentItems: React.FC<ContentItemsProps> = ({
       {rows.map((row) => {
         if (row.kind === 'designs') {
           return (
-            <div
+            <CloudGrid
               key={`designs-${row.designs[0]._id}`}
-              className="gfx-gallery !p-0"
-            >
-              <CloudGrid designs={row.designs} onUse={useTemplate} />
-            </div>
+              designs={row.designs}
+              onUse={useTemplate}
+            />
           );
         }
 

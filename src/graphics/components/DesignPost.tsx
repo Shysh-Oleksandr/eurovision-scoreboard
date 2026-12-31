@@ -9,6 +9,7 @@ import {
   Lock,
   MoreHorizontal,
   Share2,
+  WifiOff,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useRef, useState } from 'react';
@@ -43,7 +44,7 @@ export interface DesignCounts {
 
 /**
  * The design page's post: who made it and when, the description, then
- * 12 points / Save / ⋯ (Share, Copy link, Report; your own: visibility) and
+ * 12 points / Save / ⋯ (Share, Copy link, Report; your own: visibility, Unpublish) and
  * the reactions as one plain line. Your own design shows the line without
  * the buttons: you can't give yourself 12 points.
  */
@@ -53,7 +54,9 @@ export const DesignPost: React.FC<{
   signedIn: boolean;
   counts: DesignCounts;
   onCounts: (patch: Partial<DesignCounts>) => void;
-}> = ({ record, own, signedIn, counts, onCounts }) => {
+  /** Your own design was unpublished: its page is gone. */
+  onUnpublished: () => void;
+}> = ({ record, own, signedIn, counts, onCounts, onUnpublished }) => {
   const t = useTranslations('graphics.gallery');
   const ts = useTranslations('graphics.sheet');
   const formatTime = useFormatItemTime();
@@ -111,6 +114,11 @@ export const DesignPost: React.FC<{
 
               if (updated) setIsPublic(updated.isPublic);
             },
+          },
+          {
+            label: t('unpublish'),
+            icon: <WifiOff className="size-4" />,
+            onClick: () => actions.unpublish(record, onUnpublished),
           },
         ] as AnchoredMenuEntry[])
       : ([

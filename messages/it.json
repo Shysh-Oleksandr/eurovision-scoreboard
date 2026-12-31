@@ -2773,25 +2773,14 @@
     },
     "gallery": {
       "title": "Grafiche",
-      "newBlank": "Nuovo design vuoto",
       "openInEditor": "Apri nell’editor",
       "duplicate": "Duplica",
       "rename": "Rinomina",
-      "delete": "Elimina",
       "more": "Altro",
-      "live": "Live",
-      "manual": "Manuale",
-      "nRows": "{count, plural, =1 {# riga} other {# righe}}",
       "builtIn": "Integrati",
-      "builtInSub": "Modelli curati da DouzePoints",
-      "use": "Usa",
-      "empty": {
-        "title": "Ancora nessun design",
-        "body": "Inizia da un modello, da un design della community o da una tela vuota. I design restano in questo browser."
-      },
       "renamePrompt": "Nome del design",
       "deleteTitle": "Eliminare «{name}»?",
-      "deleteBody": "Il design verrà rimosso da questo browser. L’operazione non può essere annullata.",
+      "deleteBody": "Il design verrà rimosso da questo dispositivo. L’operazione non può essere annullata.",
       "toast": {
         "duplicated": "Design duplicato",
         "deleted": "Design eliminato",
@@ -2840,7 +2829,6 @@
           "description": "Tutti i paesi del concorso, dalla A alla Z, con le bandiere a cuore, in verticale."
         }
       },
-      "savedContest": "Concorso salvato",
       "contentSized": "Adattato al contenuto",
       "published": "Pubblicato",
       "updatePublished": "Aggiorna la copia pubblicata",
@@ -2848,7 +2836,6 @@
       "copyLink": "Copia link",
       "share": "Condividi",
       "unpublish": "Annulla pubblicazione",
-      "nFields": "{count, plural, =1 {# campo} other {# campi}}",
       "scoreboard": "Tabellone",
       "stats": {
         "twelve": "{count, plural, =1 {# ha dato 12 punti} other {# hanno dato 12 punti}}",
@@ -2858,54 +2845,26 @@
         "first": "Ancora nessun 12: dagli tu i primi 12 punti"
       },
       "private": "Privato",
-      "remix": "Remix",
       "save": "Salva",
       "signInToReact": "Accedi per dare 12 punti e salvare i design.",
       "unpublishTitle": "Annullare la pubblicazione di «{name}»?",
-      "unpublishBody": "La copia pubblicata e il suo link smetteranno di funzionare per tutti. La tua bozza locale resta in questo browser.",
-      "searchDesigns": "Cerca design",
+      "unpublishBody": "La copia pubblicata e il suo link smetteranno di funzionare per tutti. Se ne hai una copia sul dispositivo, resta.",
       "sort": {
         "newest": "Più recenti",
         "used": "Più usati",
         "liked": "Più punti"
       },
       "sizes": {
-        "any": "Qualsiasi formato",
         "landscape": "Orizzontale",
         "portrait": "Verticale",
         "square": "Quadrato",
         "story": "Storia",
         "broadcast": "Broadcast"
       },
-      "hasScoreboard": "Con tabellone",
-      "hasStats": "Con statistiche",
-      "mine": "Pubblicati da te",
-      "mineSub": "Non in questo browser · aprine uno per crearne una copia locale",
-      "community": "Comunità",
-      "foundN": "{count, plural, =1 {# design trovato} other {# design trovati}}",
-      "communityError": {
-        "title": "Impossibile caricare i design della community",
-        "body": "Controlla la connessione e riprova."
-      },
-      "retry": "Riprova",
-      "noMatch": {
-        "title": "Nessun design della community corrisponde",
-        "body": "Prova un altro formato o cancella i filtri."
-      },
-      "noCommunity": {
-        "title": "Ancora nessun design della community",
-        "body": "Pubblica un design e apparirà qui per tutti."
-      },
-      "clearFilters": "Cancella filtri",
-      "savedSignIn": {
-        "title": "Accedi per salvare i design",
-        "body": "I design della community salvati vengono conservati nel tuo account."
-      },
-      "nothingSaved": {
-        "title": "Ancora niente di salvato",
-        "body": "Salva i design della community per ritrovarli qui."
-      },
-      "keptInBrowser": "I design restano in questo browser · esportane una copia per sicurezza",
+      "noMatch": "Nessun design corrisponde.",
+      "noCommunity": "Ancora nessun design della community. Pubblicane uno e apparirà qui per tutti.",
+      "savedSignIn": "Accedi per salvare i design della community e ritrovarli qui su ogni dispositivo.",
+      "nothingSaved": "Ancora niente di salvato. Salva i design della community per ritrovarli qui.",
       "exportJson": "Esporta (.json)",
       "importJson": "Importa",
       "renameTitle": "Rinomina design",
@@ -2914,20 +2873,30 @@
       "unreadable": {
         "body": "Questo design non può essere aperto da questa versione dell’app. Esportalo per conservarne una copia, oppure eliminalo."
       },
-      "starters": "Modelli",
       "open": "Apri",
       "public": "Pubblico",
       "makePublic": "Rendi pubblico",
       "makePrivate": "Rendi privato",
-      "communitySub": "Design pubblici di tutti · usali o fanne un remix",
-      "startersSub": "Punti di partenza integrati · curati da DouzePoints",
-      "updated": "Aggiornato {time}",
       "twelve": {
         "give": "Dai 12 punti",
         "given": "12 punti dati"
       },
       "moreBy": "Altro di {name}",
-      "seeAll": "Vedi tutti"
+      "seeAll": "Vedi tutti",
+      "moreFor": "Altro: {name}",
+      "startNew": "Inizia un nuovo design",
+      "startFromContest": "Inizia un design dal tuo contest",
+      "shape": "Forma",
+      "anyShape": "Qualsiasi forma",
+      "searchCommunity": "Cerca design della community",
+      "searchSaved": "Cerca nei salvati",
+      "searchYours": "Cerca nei tuoi design",
+      "nDesigns": "{count, plural, =1 {# design} other {# design}}",
+      "noneYet": "I tuoi design appariranno qui. Restano su questo dispositivo.",
+      "keptHere": "I tuoi design restano su questo dispositivo. Esportane uno dal suo menu per averne una copia altrove.",
+      "onlineOnly": "Solo online",
+      "copyName": "{name} (copia)",
+      "deleteBodyPublished": "Il design verrà rimosso da questo dispositivo. L’operazione non può essere annullata. La copia pubblicata resta online."
     },
     "editor": {
       "aria": "Editor del design",
@@ -3447,7 +3416,6 @@
       }
     },
     "sheet": {
-      "community": "Comunità",
       "close": "Chiudi",
       "inaccessible": "Questo design usa {name}, che non puoi aprire.",
       "showingLive": "Al suo posto viene mostrato il tuo tabellone live.",
