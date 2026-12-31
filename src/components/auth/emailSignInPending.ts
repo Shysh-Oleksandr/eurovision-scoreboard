@@ -1,4 +1,4 @@
-import type { EmailDialogMode } from '@/state/emailSignInStore';
+import type { SignInMode } from '@/state/signInStore';
 
 /**
  * The code request in flight, kept in localStorage so that reopening the
@@ -7,7 +7,7 @@ import type { EmailDialogMode } from '@/state/emailSignInStore';
  * Signing in and adding an address keep separate entries.
  */
 
-const STORAGE_KEYS: Record<EmailDialogMode, string> = {
+const STORAGE_KEYS: Record<SignInMode, string> = {
   signIn: 'email-sign-in-pending',
   link: 'email-link-pending',
 };
@@ -22,7 +22,7 @@ export interface PendingEmailSignIn {
 
 export function loadPendingEmailSignIn(
   now = Date.now(),
-  mode: EmailDialogMode = 'signIn',
+  mode: SignInMode = 'signIn',
 ): PendingEmailSignIn | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS[mode]);
@@ -48,7 +48,7 @@ export function loadPendingEmailSignIn(
 
 export function savePendingEmailSignIn(
   pending: PendingEmailSignIn,
-  mode: EmailDialogMode = 'signIn',
+  mode: SignInMode = 'signIn',
 ) {
   try {
     localStorage.setItem(STORAGE_KEYS[mode], JSON.stringify(pending));
@@ -57,7 +57,7 @@ export function savePendingEmailSignIn(
   }
 }
 
-export function clearPendingEmailSignIn(mode: EmailDialogMode = 'signIn') {
+export function clearPendingEmailSignIn(mode: SignInMode = 'signIn') {
   try {
     localStorage.removeItem(STORAGE_KEYS[mode]);
   } catch {

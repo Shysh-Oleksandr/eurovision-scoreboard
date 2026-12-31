@@ -244,7 +244,7 @@
       "continueAnyway": "Trotzdem fortfahren",
       "notQualified": "Nicht qualifiziert",
       "notParticipating": "Nicht teilnehmend",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Du musst eingeloggt sein, um eigene Beiträge zu erstellen und zu nutzen.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Mit einem Konto kannst du eigene Länder, Interpreten und Songs hinzufügen.",
       "searchCountries": "Länder suchen...",
       "countriesAmount": "{count, plural, =1 {Land} other {Länder}}",
       "entriesAmount": "{count, plural, =1 {Beitrag} other {Beiträge}}",
@@ -452,7 +452,6 @@
       "dropHalvesDescription": "Damit werden die kombinierten Wertungen direkt festgelegt, und die Jury- und Televote-Stimmen dahinter werden entfernt. Das kann nicht rückgängig gemacht werden."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Bitte melde dich an, um eigene Beiträge zu erstellen.",
       "entryNameIsRequired": "Der Beitragsname ist erforderlich.",
       "pleaseSignInToDeleteCustomEntries": "Bitte melde dich an, um benutzerdefinierte Beiträge zu löschen.",
       "presets": "Vorlagen",
@@ -554,8 +553,7 @@
       "suggestFor": "Echten Beitrag von {country} vorschlagen",
       "suggestTitle": "Echten Beitrag von {country} vorschlagen",
       "suggestDescription": "{artist} – {song}. Wird er ausgewählt, zeigen die {year}-Wettbewerbe der Fans diesen Act und dieses Lied für {country}, bis sie ihre eigenen eintragen. Dein Wettbewerb ändert sich nicht.",
-      "suggestSent": "Echter Beitrag von {country} vorgeschlagen.",
-      "signInToSuggest": "Melde dich an, um einen echten Beitrag vorzuschlagen."
+      "suggestSent": "Echter Beitrag von {country} vorgeschlagen."
     },
     "customEntryGroupModal": {
       "createGroup": "Gruppe erstellen",
@@ -1329,7 +1327,7 @@
         "changeTitle": "E-Mail-Adresse ändern",
         "linkEmailBody": "Wir schicken dir einen 6-stelligen Code, um zu bestätigen, dass die Adresse dir gehört. Danach kannst du dich auch mit ihr anmelden.",
         "changeEmailBody": "Wir schicken einen 6-stelligen Code an die neue Adresse. Danach gehen Anmeldecodes dorthin.",
-        "confirm": "Bestätigen",
+        "confirm": "Adresse speichern",
         "linkSuccess": "E-Mail-Adresse gespeichert. Du kannst dich jetzt damit anmelden."
       },
       "signInMethods": {
@@ -1365,12 +1363,23 @@
         }
       },
       "editProfile": "Profil bearbeiten",
-      "authDescription": "Authentifiziere dich, um ein Profil zu erstellen, eigene Länder zu nutzen und mehr.",
+      "signInDialog": {
+        "text": "Speichere deine Wettbewerbe, erstelle eigene Themes und Beiträge und hab sie auf jedem Gerät. Spielen kannst du jeden Wettbewerb auch ohne Konto.",
+        "titles": {
+          "contest": "Melde dich an, um deinen Wettbewerb zu speichern",
+          "entries": "Melde dich an, um eigene Beiträge hinzuzufügen",
+          "follow": "Melde dich an, um Fans zu folgen",
+          "react": "Melde dich an, um zu liken und zu speichern",
+          "song": "Melde dich an, um einen echten Beitrag vorzuschlagen",
+          "year": "Melde dich an, um dein Jahr zu sehen"
+        },
+        "back": "Zurück"
+      },
       "loggingOut": "Abmeldung...",
       "logout": "Abmelden",
       "areYouSureYouWantToLogout": "Abmelden?",
-      "error": "Anmeldung fehlgeschlagen",
-      "success": "Erfolgreich angemeldet",
+      "error": "Die Anmeldung hat nicht geklappt. Versuch es noch einmal.",
+      "success": "Du bist angemeldet.",
       "changePicture": "Bild ändern",
       "username": "Benutzername",
       "name": "Name",
@@ -1382,7 +1391,7 @@
       "followedUser": "Folgend erfolgreich!",
       "unfollowedUser": "Folgend erfolgreich!",
       "follow": "Folgen",
-      "signInToFollow": "Melde dich an, um zu folgen",
+      "noFollowers": "Noch keine Follower.",
       "followingCount": "Folgt {count}",
       "signIn": "Anmelden",
       "legalAgreement": "Wenn du fortfährst, stimmst du den <terms>Nutzungsbedingungen</terms> zu und bestätigst, dass du die <privacy>Datenschutzerklärung</privacy> gelesen hast.",
@@ -1482,7 +1491,6 @@
       "inProgress": "In Bearbeitung",
       "notStarted": "Noch nicht gestartet",
       "contestNameIsRequired": "Wettbewerb-Name ist erforderlich",
-      "pleaseSignInToSaveContests": "Bitte melde dich an, um Wettbewerbe zu speichern",
       "contestUpdatedSuccessfully": "Wettbewerb erfolgreich aktualisiert!",
       "contestCreatedSuccessfully": "Wettbewerb erfolgreich erstellt!",
       "failedToSaveContest": "Fehler beim Speichern des Wettbewerbs",

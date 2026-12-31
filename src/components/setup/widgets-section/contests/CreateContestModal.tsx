@@ -58,6 +58,7 @@ import { useEffectOnce } from '@/hooks/useEffectOnce';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { getChainDefaults } from '@/state/nextYearStore';
+import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { isCustomEntryCode } from '@/theme/hosting';
 import { Contest } from '@/types/contest';
@@ -315,7 +316,7 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
       return;
     }
     if (!user) {
-      toast.error(t('widgets.contests.pleaseSignInToSaveContests'));
+      openSignIn('contest');
 
       return;
     }

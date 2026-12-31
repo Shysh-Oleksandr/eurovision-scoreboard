@@ -112,6 +112,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
         isOpen={isFollowersModalOpen}
         onClose={() => setIsFollowersModalOpen(false)}
         userId={user._id}
+        count={followerCount}
       />
     </section>
   );

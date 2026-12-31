@@ -244,7 +244,7 @@
       "continueAnyway": "Continua comunque",
       "notQualified": "Non qualificato",
       "notParticipating": "Non partecipante",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Devi essere loggato per creare e usare voci personalizzate.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Con un account puoi aggiungere i tuoi paesi, artisti e canzoni.",
       "searchCountries": "Cerca paesi...",
       "countriesAmount": "{count, plural, =1 {paese} other {paesi}}",
       "entriesAmount": "{count, plural, =1 {voce} other {voci}}",
@@ -452,7 +452,6 @@
       "dropHalvesDescription": "Così le votazioni combinate vengono impostate direttamente, e i voti della giuria e del televoto dietro di esse vengono rimossi. L’operazione non può essere annullata."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Accedi per creare voci personalizzate.",
       "entryNameIsRequired": "Il nome della voce è obbligatorio.",
       "pleaseSignInToDeleteCustomEntries": "Accedi per eliminare voci personalizzate.",
       "presets": "Preset",
@@ -554,8 +553,7 @@
       "suggestFor": "Proponi il vero brano di {country}",
       "suggestTitle": "Proponi il vero brano di {country}",
       "suggestDescription": "{artist} – {song}. Se viene scelto, i concorsi {year} dei fan mostrano questo artista e questo brano per {country} finché non scrivono i loro. Il tuo concorso non cambia.",
-      "suggestSent": "Proposto il vero brano di {country}.",
-      "signInToSuggest": "Accedi per proporre un brano reale."
+      "suggestSent": "Proposto il vero brano di {country}."
     },
     "customEntryGroupModal": {
       "createGroup": "Crea Gruppo",
@@ -1329,7 +1327,7 @@
         "changeTitle": "Cambia il tuo indirizzo email",
         "linkEmailBody": "Ti invieremo un codice di 6 cifre per confermare che è tuo. Poi potrai accedere anche con questo indirizzo.",
         "changeEmailBody": "Invieremo un codice di 6 cifre al nuovo indirizzo. Dopo, i codici di accesso arriveranno lì.",
-        "confirm": "Conferma",
+        "confirm": "Salva indirizzo",
         "linkSuccess": "Indirizzo email salvato. Ora puoi accedere con questo indirizzo."
       },
       "signInMethods": {
@@ -1365,12 +1363,23 @@
         }
       },
       "editProfile": "Modifica profilo",
-      "authDescription": "Autenticati per poter creare un profilo, usare paesi personalizzati e altro.",
+      "signInDialog": {
+        "text": "Salva i tuoi concorsi, crea i tuoi temi e le tue voci e ritrovali su ogni dispositivo. Puoi giocare qualsiasi concorso senza account.",
+        "titles": {
+          "contest": "Accedi per salvare il tuo concorso",
+          "entries": "Accedi per aggiungere le tue voci",
+          "follow": "Accedi per seguire altri fan",
+          "react": "Accedi per mettere Mi piace e salvare",
+          "song": "Accedi per proporre un brano reale",
+          "year": "Accedi per vedere il tuo anno"
+        },
+        "back": "Indietro"
+      },
       "loggingOut": "Disconnessione in corso...",
       "logout": "Esci",
       "areYouSureYouWantToLogout": "Uscire?",
-      "error": "Accesso non riuscito",
-      "success": "Accesso effettuato con successo",
+      "error": "Accesso non riuscito. Riprova.",
+      "success": "Accesso effettuato.",
       "changePicture": "Cambia immagine",
       "username": "Nome utente",
       "name": "Nome",
@@ -1382,7 +1391,7 @@
       "followedUser": "Seguito con successo!",
       "unfollowedUser": "Seguito con successo!",
       "follow": "Segui",
-      "signInToFollow": "Accedi per seguire",
+      "noFollowers": "Ancora nessun seguace.",
       "followingCount": "{count} seguiti",
       "signIn": "Accedi",
       "legalAgreement": "Continuando, accetti i <terms>Termini di utilizzo</terms> e confermi di aver letto l’<privacy>Informativa sulla privacy</privacy>.",
@@ -1482,7 +1491,6 @@
       "inProgress": "In corso",
       "notStarted": "Non iniziato",
       "contestNameIsRequired": "Il nome del concorso è obbligatorio",
-      "pleaseSignInToSaveContests": "Per favore, accedi per salvare i concorsi",
       "contestUpdatedSuccessfully": "Concorso aggiornato con successo!",
       "contestCreatedSuccessfully": "Concorso creato con successo!",
       "failedToSaveContest": "Errore durante il salvataggio del concorso",

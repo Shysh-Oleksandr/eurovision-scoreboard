@@ -10,72 +10,84 @@ import { OfflineNotice } from '@/components/offline/OfflineNotice';
 import { PRIVACY_POLICY_URL, TERMS_OF_USE_URL } from '@/helpers/shareUrl';
 import { nativePlatform } from '@/native/platform';
 import { useIsOffline } from '@/state/connectivityStore';
-import { openEmailSignIn } from '@/state/emailSignInStore';
+import { openEmailSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
 type Props = {
-  /** Button size preset; omit for the legacy responsive size. */
-  size?: 'md';
+  /** In a dialog or a column: its whole width, the Terms line on the left. */
+  fill?: boolean;
+  /** Instead of opening the email steps in a dialog of their own. */
+  onEmail?: () => void;
 };
 
-const legalLinkClass = 'underline hover:text-white transition-colors';
+const legalLinkClass =
+  'underline decoration-white/45 underline-offset-[3px] transition-colors hover:text-white hover:decoration-white';
+
+const BUTTON_CLASS = 'w-full justify-center !px-11 !leading-[1.15]';
+/** The three marks in one column, the labels centred on the button. */
+const ICON_CLASS = 'absolute left-3.5 top-1/2 size-5 -translate-y-1/2';
 
 /**
  * "Continue with Google", "Continue with Apple" and "Continue with email".
  * Apple appears on the website and in the iOS app (App Store guideline 4.8),
  * not in the Android app. Its button follows Apple's white style for dark
  * backgrounds; the buttons stack at one width so Apple's is never the
- * smaller one (Apple's HIG). Email opens the code dialog
- * (`EmailSignInModal`). Signing in creates the account, so the Terms of Use
- * (which forbid objectionable content, App Store guideline 1.2) are agreed
- * to here. Offline, every sign-in would fail, so it says when it'll work
- * instead.
+ * smaller one (Apple's HIG). Signing in creates the account, so the Terms of
+ * Use (which forbid objectionable content, App Store guideline 1.2) are
+ * agreed to here. Offline, every sign-in would fail, so it says when it'll
+ * work instead.
+ *
+ * On a screen that is about an account (a library's Yours, fonts). Anywhere
+ * else call `openSignIn` (`SignInDialog`).
  */
-const SignInButtons = ({ size }: Props) => {
+const SignInButtons = ({ fill = false, onEmail = openEmailSignIn }: Props) => {
   const t = useTranslations('widgets.profile');
   const tOffline = useTranslations('offline');
   const { login, isSigningIn } = useAuthStore();
   const offline = useIsOffline();
-  const iconClass = size ? 'size-5 flex-none' : 'w-6 h-6 flex-none';
 
   if (offline) {
     return <OfflineNotice message={tOffline('signIn')} className="py-2" />;
   }
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="flex flex-col w-fit gap-2">
+    <div
+      className={`flex w-full flex-col gap-3.5 ${fill ? '' : 'max-w-[300px]'}`}
+    >
+      <div className="flex flex-col gap-2">
         <Button
           label={t('continueWithGoogle')}
-          Icon={<GoogleIcon className={iconClass} />}
-          variant="surface"
-          size={size}
-          className="w-full justify-center"
+          Icon={<GoogleIcon className={ICON_CLASS} />}
+          size="lg"
+          className={BUTTON_CLASS}
           onClick={() => login('google')}
           disabled={isSigningIn}
         />
         {nativePlatform() !== 'android' && (
           <Button
             label={t('continueWithApple')}
-            Icon={<AppleIcon className={iconClass} />}
+            Icon={<AppleIcon className={ICON_CLASS} />}
             variant="apple"
-            size={size}
-            className="w-full justify-center"
+            size="lg"
+            className={BUTTON_CLASS}
             onClick={() => login('apple')}
             disabled={isSigningIn}
           />
         )}
         <Button
           label={t('continueWithEmail')}
-          Icon={<Mail className={iconClass} />}
-          variant="surface"
-          size={size}
-          className="w-full justify-center"
-          onClick={openEmailSignIn}
+          Icon={<Mail className={ICON_CLASS} />}
+          size="lg"
+          className={BUTTON_CLASS}
+          onClick={onEmail}
           disabled={isSigningIn}
         />
       </div>
-      <p className="max-w-[300px] text-center text-xs leading-relaxed text-white/55">
+      <p
+        className={`text-[12px] font-semibold leading-[1.5] text-white/70 text-pretty ${
+          fill ? '' : 'text-center'
+        }`}
+      >
         {t.rich('legalAgreement', {
           terms: (chunks) => (
             <a

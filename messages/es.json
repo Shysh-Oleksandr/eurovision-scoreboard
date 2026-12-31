@@ -244,7 +244,7 @@
       "continueAnyway": "Continuar igualmente",
       "notQualified": "No clasificado",
       "notParticipating": "No participa",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Necesitas iniciar sesión para crear y usar entradas personalizadas.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Con una cuenta puedes añadir tus propios países, artistas y canciones.",
       "searchCountries": "Buscar países...",
       "countriesAmount": "{count, plural, =1 {país} other {países}}",
       "entriesAmount": "{count, plural, =1 {entrada} other {entradas}}",
@@ -452,7 +452,6 @@
       "dropHalvesDescription": "Así se fijan las votaciones combinadas directamente, y se eliminan los votos del jurado y del televoto que había detrás. Esta acción no se puede deshacer."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Inicia sesión para crear entradas personalizadas.",
       "entryNameIsRequired": "El nombre de la entrada es obligatorio.",
       "pleaseSignInToDeleteCustomEntries": "Inicia sesión para eliminar entradas personalizadas.",
       "presets": "Predefinidas",
@@ -554,8 +553,7 @@
       "suggestFor": "Proponer la participación real de {country}",
       "suggestTitle": "Proponer la participación real de {country}",
       "suggestDescription": "{artist} – {song}. Si se elige, los concursos de {year} de los fans mostrarán este artista y esta canción para {country} hasta que escriban los suyos. Tu concurso no cambia.",
-      "suggestSent": "Propuesta la participación real de {country}.",
-      "signInToSuggest": "Inicia sesión para proponer una participación real."
+      "suggestSent": "Propuesta la participación real de {country}."
     },
     "customEntryGroupModal": {
       "createGroup": "Crear grupo",
@@ -1329,7 +1327,7 @@
         "changeTitle": "Cambiar tu dirección de correo",
         "linkEmailBody": "Te enviaremos un código de 6 dígitos para confirmar que es tuya. Después también podrás iniciar sesión con esta dirección.",
         "changeEmailBody": "Enviaremos un código de 6 dígitos a la nueva dirección. Después, los códigos de inicio de sesión irán allí.",
-        "confirm": "Confirmar",
+        "confirm": "Guardar dirección",
         "linkSuccess": "Dirección guardada. Ya puedes iniciar sesión con ella."
       },
       "signInMethods": {
@@ -1365,12 +1363,23 @@
         }
       },
       "editProfile": "Editar perfil",
-      "authDescription": "Autentifícate para poder crear un perfil, usar países personalizados y más.",
+      "signInDialog": {
+        "text": "Guarda tus concursos, crea tus propios temas y entradas, y tenlos en todos tus dispositivos. Puedes jugar cualquier concurso sin cuenta.",
+        "titles": {
+          "contest": "Inicia sesión para guardar tu concurso",
+          "entries": "Inicia sesión para añadir tus propias entradas",
+          "follow": "Inicia sesión para seguir a otros fans",
+          "react": "Inicia sesión para dar me gusta y guardar",
+          "song": "Inicia sesión para proponer una participación real",
+          "year": "Inicia sesión para ver tu año"
+        },
+        "back": "Atrás"
+      },
       "loggingOut": "Cerrando sesión...",
       "logout": "Cerrar sesión",
       "areYouSureYouWantToLogout": "¿Cerrar sesión?",
-      "error": "Error al iniciar sesión",
-      "success": "Sesión iniciada correctamente",
+      "error": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+      "success": "Has iniciado sesión.",
       "changePicture": "Cambiar foto",
       "username": "Nombre de usuario",
       "name": "Nombre",
@@ -1382,7 +1391,7 @@
       "followedUser": "¡Seguido correctamente!",
       "unfollowedUser": "¡Seguido correctamente!",
       "follow": "Seguir",
-      "signInToFollow": "Inicia sesión para seguir",
+      "noFollowers": "Aún no hay seguidores.",
       "followingCount": "{count} siguiendo",
       "signIn": "Iniciar sesión",
       "legalAgreement": "Al continuar, aceptas las <terms>Condiciones de uso</terms> y confirmas que has leído la <privacy>Política de privacidad</privacy>.",
@@ -1482,7 +1491,6 @@
       "inProgress": "En progreso",
       "notStarted": "No iniciado",
       "contestNameIsRequired": "El nombre del concurso es obligatorio",
-      "pleaseSignInToSaveContests": "Por favor, inicia sesión para guardar concursos",
       "contestUpdatedSuccessfully": "Concurso actualizado correctamente!",
       "contestCreatedSuccessfully": "Concurso creado correctamente!",
       "failedToSaveContest": "Error al guardar el concurso",

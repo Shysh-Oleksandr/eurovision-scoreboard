@@ -244,7 +244,7 @@
       "continueAnyway": "Continuar mesmo assim",
       "notQualified": "Não Qualificado",
       "notParticipating": "Não Participa",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Precisa de ter sessão iniciada para criar e usar entradas personalizadas.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Com uma conta pode adicionar os seus próprios países, artistas e canções.",
       "searchCountries": "Pesquisar países...",
       "countriesAmount": "{count, plural, =1 {país} other {países}}",
       "entriesAmount": "{count, plural, =1 {entrada} other {entradas}}",
@@ -452,7 +452,6 @@
       "dropHalvesDescription": "Assim as votações combinadas são definidas diretamente, e os votos do júri e do televoto por trás delas são removidos. Esta ação não pode ser anulada."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Por favor, inicie sessão para criar entradas personalizadas.",
       "entryNameIsRequired": "O nome da entrada é obrigatório.",
       "pleaseSignInToDeleteCustomEntries": "Por favor, inicie sessão para eliminar entradas personalizadas.",
       "presets": "Predefinições",
@@ -554,8 +553,7 @@
       "suggestFor": "Propor a canção real de {country}",
       "suggestTitle": "Propor a canção real de {country}",
       "suggestDescription": "{artist} – {song}. Se for escolhida, os concursos {year} dos fãs mostram este artista e esta canção para {country} até escreverem os seus. O teu concurso não muda.",
-      "suggestSent": "Proposta a canção real de {country}.",
-      "signInToSuggest": "Inicia sessão para propor uma canção real."
+      "suggestSent": "Proposta a canção real de {country}."
     },
     "customEntryGroupModal": {
       "createGroup": "Criar Grupo",
@@ -1329,7 +1327,7 @@
         "changeTitle": "Alterar o seu endereço de email",
         "linkEmailBody": "Vamos enviar-lhe um código de 6 dígitos para confirmar que é seu. Depois, também poderá iniciar sessão com este endereço.",
         "changeEmailBody": "Vamos enviar um código de 6 dígitos para o novo endereço. Depois disso, os códigos de início de sessão passam a ir para lá.",
-        "confirm": "Confirmar",
+        "confirm": "Guardar endereço",
         "linkSuccess": "Endereço de email guardado. Já pode iniciar sessão com ele."
       },
       "signInMethods": {
@@ -1365,12 +1363,23 @@
         }
       },
       "editProfile": "Editar perfil",
-      "authDescription": "Autentique-se para poder criar um perfil, usar países personalizados e mais.",
+      "signInDialog": {
+        "text": "Guarde os seus concursos, crie os seus próprios temas e entradas e tenha-os em todos os dispositivos. Pode jogar qualquer concurso sem conta.",
+        "titles": {
+          "contest": "Inicie sessão para guardar o seu concurso",
+          "entries": "Inicie sessão para adicionar as suas entradas",
+          "follow": "Inicie sessão para seguir outros fãs",
+          "react": "Inicie sessão para gostar e guardar",
+          "song": "Inicie sessão para propor uma canção real",
+          "year": "Inicie sessão para ver o seu ano"
+        },
+        "back": "Voltar"
+      },
       "loggingOut": "A terminar sessão...",
       "logout": "Terminar Sessão",
       "areYouSureYouWantToLogout": "Terminar sessão?",
-      "error": "Falha no início de sessão",
-      "success": "Sessão iniciada com sucesso",
+      "error": "Não foi possível iniciar sessão. Tente novamente.",
+      "success": "Sessão iniciada.",
       "changePicture": "Alterar imagem",
       "username": "Nome de utilizador",
       "name": "Nome",
@@ -1380,7 +1389,7 @@
       "yourProfile": "O seu perfil",
       "following": "A seguir",
       "follow": "Seguir",
-      "signInToFollow": "Inicie sessão para seguir",
+      "noFollowers": "Ainda sem seguidores.",
       "followedUser": "Utilizador seguido!",
       "unfollowedUser": "Deixou de seguir o utilizador!",
       "followingCount": "{count} a seguir",
@@ -1482,7 +1491,6 @@
       "inProgress": "Em progresso",
       "notStarted": "Ainda não iniciado",
       "contestNameIsRequired": "O nome do concurso é obrigatório",
-      "pleaseSignInToSaveContests": "Por favor, inicie sessão para guardar concursos",
       "contestUpdatedSuccessfully": "Concurso atualizado com sucesso!",
       "contestCreatedSuccessfully": "Concurso criado com sucesso!",
       "failedToSaveContest": "Falha ao guardar concurso",

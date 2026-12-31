@@ -5,7 +5,7 @@ import React from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 
 import { queryClient } from '@/api/queryClient';
-import EmailSignInHost from '@/components/auth/EmailSignInHost';
+import SignInHost from '@/components/auth/SignInHost';
 import { ConfirmationProvider } from '@/components/common/ConfirmationProvider';
 import ReportDialogHost from '@/components/moderation/ReportDialogHost';
 import NextYearHost from '@/components/nextYear/NextYearHost';
@@ -22,7 +22,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <ConfirmationProvider>{children}</ConfirmationProvider>
       <YourYearHost />
       <ReportDialogHost />
-      <EmailSignInHost />
+      <SignInHost />
       <NextYearHost />
       <SoundSuggestionHost />
     </QueryClientProvider>
