@@ -91,6 +91,24 @@ describe('design model', () => {
     expect(getAtPath(design, 'elements.0.children.2.fontSize')).toBe(26);
   });
 
+  it('the share picture’s texts never widen it', () => {
+    const design = buildStatsDesign({
+      title: 'A contest with a very long name indeed 2023',
+      subtitle: 'Grand Final',
+      table: StatsTableType.SUMMARY,
+      showBackgroundImage: false,
+      measuredWidth: 680,
+    });
+    const texts: unknown[] = [];
+
+    walkElements(design.elements, (el) => {
+      if (el.type === 'text') texts.push(el);
+    });
+
+    expect(texts).toHaveLength(2);
+    texts.forEach((el) => expect(el).toHaveProperty('wrap', 'content'));
+  });
+
   it('the pictures that are no table say so apart from it', () => {
     const stats = (table: StatsTableType) =>
       getAtPath(

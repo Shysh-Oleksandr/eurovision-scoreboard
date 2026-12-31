@@ -28,6 +28,8 @@ const TextElement: React.FC<{ el: TextElementModel }> = ({ el }) => {
         marginTop: el.marginTop ? `${el.marginTop}px` : undefined,
         whiteSpace: 'pre-wrap',
         overflowWrap: 'anywhere',
+        // No "2023" alone on the title's second line.
+        textWrap: el.wrap === 'content' ? 'balance' : undefined,
         ...font.style,
       }}
     >

@@ -143,7 +143,12 @@ still pictures, with the same bars, swatches, codes, shading and words.
   the old tables unreadable. More picture than that takes the 70% text under
   4.5:1.
 - **Fixed widths**, no tables sized by their content: what's measured is what's
-  exported. A long name takes two lines, in Split a smaller size too.
+  exported. Only the picture sets the width: a long contest title wraps, in
+  balanced lines, and never widens it (`wrap: 'content'`). A long name takes
+  two lines, a long word a smaller size, never a split.
+- **Points with decimals or four digits** widen the picture and its number
+  columns (`data-long`). Check a split points system in the 2023 theme, whose
+  font runs wide.
 - **Votes** is the ring standing still (same `layoutRing`, `pillPoint`,
   `spokeGeometry`), the country's name as the headline. Share opens it on the
   country and direction in the window; the options can change both.

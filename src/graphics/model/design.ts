@@ -183,6 +183,11 @@ export const textElementSchema = z.object({
   fontSlot: fontSlotSchema.default('ui'),
   font: designFontSchema.optional(),
   marginTop: z.number().default(0),
+  /**
+   * In a content-sized design: takes the width the other elements give it and
+   * wraps there, instead of widening the picture when it's long.
+   */
+  wrap: z.literal('content').optional(),
 });
 
 export const imageElementSchema = z.object({

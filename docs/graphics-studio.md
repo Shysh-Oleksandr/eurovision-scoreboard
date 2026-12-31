@@ -276,6 +276,12 @@ minimum (it used to flash wide, then snap back).
 the copy snapdom lays out has its own `max-content`, which came out 12px
 narrower for Split and left a see-through strip down the picture's right side.
 
+**Texts don't set the width.** A text with `wrap: 'content'` adds nothing to
+the canvas's `max-content` and wraps at what the other elements give it. A
+title that was the widest thing left the table at the left of a wide picture,
+and its rounded width made it wrap in the exported copy only, pushing the logo
+out of the measured height.
+
 **Two looks.** A stats element with `look: 'window'` draws the pictures in
 `finalStats/image/` (docs/design/screens/stats.md, "Share images"). Without it
 (designs saved before 2026-12) it draws the tables they were made with
