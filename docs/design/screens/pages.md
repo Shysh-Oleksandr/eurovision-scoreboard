@@ -17,3 +17,17 @@ own theme, flat on `--p-950`, no card, no icon.
   a double tap can't reach it. It clears all of localStorage on purpose: it's
   the last way out of a crash that keeps coming back.
 - The error itself is folded, with Copy (the text and the device).
+
+## About, Privacy, Terms (`views/legal/LegalPage.tsx`)
+
+**Pages to read**, English only, on the website. One 700px column of 15px text
+on the flat page: no card, no lines under headings.
+
+- The app's icon and name on top lead home. No Back: the pages mostly open in a
+  tab of their own. The other two pages are linked at the end.
+- About is written for fans, as "I". Its "If you sign in" part also answers
+  Google's sign-in review (what the app does, the data it gets, Limited Use):
+  keep those facts when editing, in step with the privacy policy.
+- `/about` is the App Store's support URL, so Contact stays on it
+  (docs/store-submission.md). `#credits` is what the flags' licences ask for.
+- Restyling never touches the words of Privacy and Terms.

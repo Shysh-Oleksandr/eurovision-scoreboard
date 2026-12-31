@@ -12,7 +12,7 @@ import {
 } from './legal/LegalPage';
 
 const PrivacyPolicy = () => (
-  <LegalPage title="Privacy Policy" updated="December 24, 2026">
+  <LegalPage title="Privacy Policy" path="/privacy" updated="December 24, 2026">
     <p>
       This policy explains what information DouzePoints collects when you use
       the website at <A href="https://douzepoints.app">douzepoints.app</A> and

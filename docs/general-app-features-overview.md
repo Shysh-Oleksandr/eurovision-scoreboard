@@ -3,7 +3,7 @@
 | Route | View | Purpose |
 |-------|------|---------|
 | `/` (main) | `Main.tsx` | The single-page app core -- setup + simulation |
-| `/about` | `About.tsx` | Google OAuth2 disclosure, copyright, contact info |
+| `/about` | `About.tsx` | What it is, who makes it, what sign-in uses (Google's review reads it), credits, copyright, contact |
 | `/privacy` | `PrivacyPolicy.tsx` | Privacy policy page |
 | `/admin/errors` | Admin-only | Error monitoring dashboard |
 | `/api/image-proxy` | API route | Proxies images (for CORS) |
