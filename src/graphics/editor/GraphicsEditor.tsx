@@ -110,7 +110,8 @@ const GraphicsEditor: React.FC<Props> = ({ request, onClose }) => {
    * the cloud copy gets the new document and thumbnail, settings untouched.
    * Returns what happened so the caller can word its toast.
    */
-  const syncCloud = useCallback(async (): Promise<
+  const syncingRef = useRef<Promise<unknown> | null>(null);
+  const syncNow = useCallback(async (): Promise<
     'synced' | 'skipped' | 'failed'
   > => {
     const state = useEditorStore.getState();
@@ -132,7 +133,10 @@ const GraphicsEditor: React.FC<Props> = ({ request, onClose }) => {
 
         return 'skipped';
       }
-      state.markCloudSynced();
+      // An edit made while it was uploading still has to go up.
+      if (useEditorStore.getState().design === state.design) {
+        state.markCloudSynced();
+      }
 
       return 'synced';
     } catch (err: any) {
@@ -146,6 +150,19 @@ const GraphicsEditor: React.FC<Props> = ({ request, onClose }) => {
       return 'failed';
     }
   }, [user, save, t]);
+  // Save, then ×: the second sync waits, and has nothing left to do.
+  const syncCloud = useCallback(async () => {
+    // eslint-disable-next-line no-await-in-loop
+    while (syncingRef.current) await syncingRef.current;
+    const mine = syncNow();
+
+    syncingRef.current = mine;
+    try {
+      return await mine;
+    } finally {
+      if (syncingRef.current === mine) syncingRef.current = null;
+    }
+  }, [syncNow]);
 
   // Closing the tab with unsaved changes asks the browser's own confirm.
   useEffect(() => {
@@ -206,7 +223,7 @@ const GraphicsEditor: React.FC<Props> = ({ request, onClose }) => {
   // Every edited design autosaves, so closing just flushes the last edit
   // (and the published copy). Only a failed save asks what to do with the
   // changes. Resolves whether the editor is closing.
-  const requestClose = useCallback(async (): Promise<boolean> => {
+  const closeOnce = useCallback(async (): Promise<boolean> => {
     const { dirty } = useEditorStore.getState();
 
     if (dirty) {
@@ -225,6 +242,16 @@ const GraphicsEditor: React.FC<Props> = ({ request, onClose }) => {
 
     return true;
   }, [save, syncCloud, onClose, t]);
+  // Closing uploads the published copy first, which takes a moment: a second
+  // press on × joins the first instead of starting again.
+  const closingRef = useRef<Promise<boolean> | null>(null);
+  const requestClose = useCallback((): Promise<boolean> => {
+    closingRef.current ??= closeOnce().finally(() => {
+      closingRef.current = null;
+    });
+
+    return closingRef.current;
+  }, [closeOnce]);
   const requestCloseRef = useRef(requestClose);
 
   requestCloseRef.current = requestClose;
