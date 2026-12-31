@@ -1681,8 +1681,6 @@
       "noPublicThemesFoundMatchingYourSearch": "No public themes found matching your search.",
       "searchThemes": "Search themes...",
       "confirmRemoveSavedTheme": "Remove from saved themes?",
-      "confirmCloseCustomizeThemeTitle": "Close theme editor?",
-      "confirmCloseCustomizeThemeDescription": "Any unsaved changes will be lost.",
       "yourThemes": "Your Themes",
       "publicThemes": "Public Themes",
       "noThemesFoundMatchingYourSearch": "No themes found matching your search.",
@@ -1877,7 +1875,14 @@
         },
         "close": {
           "discard": "Discard",
-          "stay": "Keep editing"
+          "stay": "Keep editing",
+          "title": "Keep your changes?",
+          "text": "The draft stays on this device for 30 days and opens again with this theme.",
+          "textNew": "The draft stays on this device for 30 days and opens again with New theme.",
+          "textSignedOut": "Your changes aren’t saved.",
+          "noVideo": "The video you picked isn’t kept.",
+          "keep": "Keep draft",
+          "keepFailed": "This device couldn’t keep the draft. Save the theme or keep editing."
         },
         "backToBaseColor": "Back to {base}’s",
         "look": {
@@ -2080,6 +2085,12 @@
           "flip": "It slides to its place",
           "teleport": "It fades out and in again",
           "countUp": "Totals count up"
+        },
+        "draft": {
+          "from": "Your unsaved draft from {when}.",
+          "themeChanged": "The theme was saved again since.",
+          "noVideo": "The video you picked isn’t in it.",
+          "startOver": "Start over"
         }
       }
     },
@@ -5420,8 +5431,6 @@
     },
     "play": "Play {name}",
     "use": "Use",
-    "undo": "Undo",
-    "undone": "Undone",
     "noYear": "No year",
     "playFailed": "This sound couldn’t be played.",
     "offline": "Choosing from the sound library needs a connection.",
@@ -5442,7 +5451,6 @@
       "sounds": "Sounds in {set}",
       "use": "Use {set}",
       "all": "All {count} sets",
-      "added": "Sounds from {set} added",
       "untitled": "Sound set"
     },
     "row": {

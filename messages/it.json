@@ -1681,8 +1681,6 @@
       "noPublicThemesFoundMatchingYourSearch": "Nessun tema pubblico trovato corrispondente alla tua ricerca.",
       "searchThemes": "Cerca temi...",
       "confirmRemoveSavedTheme": "Rimuovere dai temi salvati?",
-      "confirmCloseCustomizeThemeTitle": "Chiudere l'editor del tema?",
-      "confirmCloseCustomizeThemeDescription": "Le modifiche non salvate andranno perse.",
       "yourThemes": "I tuoi Temi",
       "publicThemes": "Temi Pubblici",
       "noThemesFoundMatchingYourSearch": "Nessun tema trovato corrispondente alla tua ricerca.",
@@ -1877,7 +1875,14 @@
         },
         "close": {
           "discard": "Scarta",
-          "stay": "Continua"
+          "stay": "Continua",
+          "title": "Tenere le modifiche?",
+          "text": "La bozza resta su questo dispositivo per 30 giorni e si riapre con questo tema.",
+          "textNew": "La bozza resta su questo dispositivo per 30 giorni e si riapre con «Nuovo tema».",
+          "textSignedOut": "Le tue modifiche non sono salvate.",
+          "noVideo": "Il video che hai scelto non viene tenuto.",
+          "keep": "Tieni la bozza",
+          "keepFailed": "Questo dispositivo non ha potuto tenere la bozza. Salva il tema o continua a modificarlo."
         },
         "backToBaseColor": "Torna a {base}",
         "look": {
@@ -2080,6 +2085,12 @@
           "flip": "Scivola al suo posto",
           "teleport": "Svanisce e riappare",
           "countUp": "I totali salgono contando"
+        },
+        "draft": {
+          "from": "La tua bozza non salvata ({when}).",
+          "themeChanged": "Da allora il tema è stato salvato di nuovo.",
+          "noVideo": "Il video che avevi scelto non c’è.",
+          "startOver": "Ricomincia"
         }
       }
     },
@@ -5420,8 +5431,6 @@
     },
     "play": "Ascolta {name}",
     "use": "Usa",
-    "undo": "Annulla",
-    "undone": "Annullato",
     "noYear": "Senza anno",
     "playFailed": "Impossibile riprodurre questo suono.",
     "offline": "La libreria dei suoni richiede una connessione.",
@@ -5442,7 +5451,6 @@
       "sounds": "Suoni del set {set}",
       "use": "Usa {set}",
       "all": "Tutti i {count} set",
-      "added": "Suoni del set {set} aggiunti",
       "untitled": "Set di suoni"
     },
     "row": {

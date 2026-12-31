@@ -13,8 +13,11 @@ export const GRAPHICS_ASSETS_STORE_NAME = 'graphicsAssets';
 export const SEASONS_STORE_NAME = 'seasons';
 export const SEASON_CONTESTS_STORE_NAME = 'seasonContests';
 
+/** The theme editor's unsaved drafts (`custom-themes/draft/deviceDraft.ts`). */
+export const THEME_DRAFTS_STORE_NAME = 'themeDrafts';
+
 export const getDB = async () => {
-  return openDB(DB_NAME, 5, {
+  return openDB(DB_NAME, 6, {
     upgrade(db, oldVersion) {
       if (oldVersion < 2) {
         if (!db.objectStoreNames.contains(ASSETS_STORE_NAME)) {
@@ -51,6 +54,16 @@ export const getDB = async () => {
           store.createIndex('seasonId', 'seasonId');
         }
       }
+
+      if (oldVersion < 6) {
+        if (!db.objectStoreNames.contains(THEME_DRAFTS_STORE_NAME)) {
+          db.createObjectStore(THEME_DRAFTS_STORE_NAME, { keyPath: 'key' });
+        }
+      }
+    },
+    // A newer version of the app in another tab waits for this one to let go.
+    blocking(_current, _blocked, event) {
+      (event.target as IDBDatabase).close();
     },
   });
 };

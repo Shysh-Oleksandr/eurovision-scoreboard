@@ -2,7 +2,13 @@
 
 import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import AnimationsSection from '../animations/AnimationsSection';
 import { type ColorTarget, pairOf, viewOf } from '../colors/boardColors';
@@ -24,6 +30,7 @@ import SoundTab from '../sounds/SoundTab';
 
 import CloseDialog from './CloseDialog';
 import DetailsDialog from './DetailsDialog';
+import DraftNotice, { type RestoredDraft } from './DraftNotice';
 import EditorNotice from './EditorNotice';
 import EditorSectionPanel from './EditorSectionPanel';
 import HeaderActions from './HeaderActions';
@@ -32,6 +39,7 @@ import { PreviewLookProvider } from './PreviewLook';
 import RowsSection from './RowsSection';
 import { EDITOR_SECTIONS, type EditorSection } from './sections';
 import { useDraftEdits } from './useDraftEdits';
+import { useDraftKeeper } from './useDraftKeeper';
 import { LiveThemeColors } from './useDraftLook';
 import { useEditorKeys } from './useEditorKeys';
 import { useEditorSaving } from './useEditorSaving';
@@ -52,10 +60,20 @@ interface ThemeEditorProps {
   /** The theme being edited, or copied. */
   source?: CustomTheme;
   mode: ThemeDraftMode;
+  /** What its draft on the device belongs to until a save makes a theme. */
+  draftSubject: string;
+  /** The draft it opened with. */
+  restored: RestoredDraft | null;
 }
 
 /** The theme editor's window: the header, the open section and the preview. */
-const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
+const ThemeEditor: React.FC<ThemeEditorProps> = ({
+  onClose,
+  source,
+  mode,
+  draftSubject,
+  restored,
+}) => {
   const t = useTranslations();
   const isWide = useMediaQuery(WIDE);
   const offline = useIsOffline();
@@ -108,6 +126,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
   const isFontScreenOpen =
     section === 'fonts' && fontScreens.screen.name !== 'list';
 
+  const keeperRef = useRef<ReturnType<typeof useDraftKeeper> | null>(null);
   const saving = useEditorSaving({
     source,
     mode,
@@ -116,9 +135,18 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
       fontScreens.back();
       setSection(next);
     },
-    onSaved: onClose,
+    onSaved: () => {
+      keeperRef.current?.discard();
+      onClose();
+    },
   });
   const { isSaving, dialog, failed } = saving;
+  const keeper = useDraftKeeper(saving.themeId ?? draftSubject);
+
+  useEffect(() => {
+    keeperRef.current = keeper;
+  }, [keeper]);
+
   const isUnchangedCopy = useThemeDraft(
     (d) =>
       dialog?.kind === 'save' &&
@@ -133,8 +161,13 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
     const { draft, start } = store.getState();
 
     if (isSaving) return;
-    if (isDirty(draft, start)) setIsClosing(true);
-    else onClose();
+    if (isDirty(draft, start)) {
+      setIsClosing(true);
+
+      return;
+    }
+    keeper.discard();
+    onClose();
   };
 
   const { undo, redo } = useThemeDraftActions();
@@ -178,6 +211,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
         }
         sectionKey={section}
         play={play}
+        sounds={section === 'sound' ? sounds : undefined}
       />
     );
   // Phones: the font's own screens and the list of sounds take the room.
@@ -258,6 +292,9 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
           onBlurCapture={endGesture}
         >
           <div className="dp-te-controls">
+            {restored && !failed && (
+              <DraftNotice restored={restored} disabled={isSaving} />
+            )}
             {failed && (
               <EditorNotice
                 isProblem
@@ -335,7 +372,22 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({ onClose, source, mode }) => {
         />
       )}
       {isClosing && (
-        <CloseDialog onStay={() => setIsClosing(false)} onDiscard={onClose} />
+        <CloseDialog
+          isNew={!source && !saving.isExisting}
+          canKeep={keeper.canKeep}
+          onKeep={async () => {
+            const isKept = await keeper.keep();
+
+            if (isKept) onClose();
+
+            return isKept;
+          }}
+          onStay={() => setIsClosing(false)}
+          onDiscard={() => {
+            keeper.discard();
+            onClose();
+          }}
+        />
       )}
     </FramedModal>
   );

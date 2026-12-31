@@ -70,6 +70,8 @@ interface PreviewVoteOptions {
   douzeOptions: DouzeOptions | null;
   /** No animations: rows change places at once. */
   isStill: boolean;
+  /** Points were given (its sound). */
+  onGiven?: (points: number) => void;
 }
 
 /**
@@ -132,6 +134,7 @@ export function usePreviewVote(options: PreviewVoteOptions) {
         douzePointsAnimationMode,
         douzeOptions,
         isStill,
+        onGiven,
       } = optionsRef.current;
       const { given, order: standing, isDouze, isFading } = voteRef.current;
 
@@ -139,6 +142,7 @@ export function usePreviewVote(options: PreviewVoteOptions) {
       if (isFading || (points === 12 && isDouze)) return;
 
       cancel();
+      onGiven?.(points);
 
       const mine = rows.find((row) => row.isMine)!.code;
       const total = (given?.total ?? 0) + points;

@@ -1681,8 +1681,6 @@
       "noPublicThemesFoundMatchingYourSearch": "Aucun thème public ne correspond à votre recherche.",
       "searchThemes": "Rechercher des thèmes...",
       "confirmRemoveSavedTheme": "Supprimer des thèmes enregistrés?",
-      "confirmCloseCustomizeThemeTitle": "Fermer l'éditeur de thème ?",
-      "confirmCloseCustomizeThemeDescription": "Les modifications non enregistrées seront perdues.",
       "yourThemes": "Vos thèmes",
       "publicThemes": "Thèmes publics",
       "noThemesFoundMatchingYourSearch": "Aucun thème correspondant à votre recherche.",
@@ -1877,7 +1875,14 @@
         },
         "close": {
           "discard": "Abandonner",
-          "stay": "Continuer"
+          "stay": "Continuer",
+          "title": "Garder vos modifications ?",
+          "text": "Le brouillon reste 30 jours sur cet appareil et se rouvre avec ce thème.",
+          "textNew": "Le brouillon reste 30 jours sur cet appareil et se rouvre avec « Nouveau thème ».",
+          "textSignedOut": "Vos modifications ne sont pas enregistrées.",
+          "noVideo": "La vidéo choisie n’est pas gardée.",
+          "keep": "Garder le brouillon",
+          "keepFailed": "Cet appareil n’a pas pu garder le brouillon. Enregistrez le thème ou continuez."
         },
         "backToBaseColor": "Revenir à {base}",
         "look": {
@@ -2080,6 +2085,12 @@
           "flip": "Elle glisse jusqu’à sa place",
           "teleport": "Elle disparaît puis réapparaît",
           "countUp": "Les totaux défilent"
+        },
+        "draft": {
+          "from": "Votre brouillon non enregistré ({when}).",
+          "themeChanged": "Le thème a été réenregistré depuis.",
+          "noVideo": "La vidéo choisie n’y est pas.",
+          "startOver": "Recommencer"
         }
       }
     },
@@ -5420,8 +5431,6 @@
     },
     "play": "Écouter {name}",
     "use": "Choisir",
-    "undo": "Annuler",
-    "undone": "Annulé",
     "noYear": "Sans année",
     "playFailed": "Impossible de lire ce son.",
     "offline": "La bibliothèque de sons nécessite une connexion.",
@@ -5442,7 +5451,6 @@
       "sounds": "Sons du pack {set}",
       "use": "Choisir {set}",
       "all": "Les {count} packs",
-      "added": "Sons du pack {set} ajoutés",
       "untitled": "Pack de sons"
     },
     "row": {

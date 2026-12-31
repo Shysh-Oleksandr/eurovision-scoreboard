@@ -1681,8 +1681,6 @@
       "noPublicThemesFoundMatchingYourSearch": "No se han encontrado temas públicos que coincidan con tu búsqueda.",
       "searchThemes": "Buscar temas...",
       "confirmRemoveSavedTheme": "Eliminar del temas guardados?",
-      "confirmCloseCustomizeThemeTitle": "¿Cerrar el editor de temas?",
-      "confirmCloseCustomizeThemeDescription": "Se perderán los cambios no guardados.",
       "yourThemes": "Tus temas",
       "publicThemes": "Temas públicos",
       "noThemesFoundMatchingYourSearch": "No se han encontrado temas que coincidan con tu búsqueda.",
@@ -1877,7 +1875,14 @@
         },
         "close": {
           "discard": "Descartar",
-          "stay": "Seguir editando"
+          "stay": "Seguir editando",
+          "title": "¿Guardar tus cambios?",
+          "text": "El borrador se queda en este dispositivo 30 días y se abre de nuevo con este tema.",
+          "textNew": "El borrador se queda en este dispositivo 30 días y se abre de nuevo con «Nuevo tema».",
+          "textSignedOut": "Tus cambios no están guardados.",
+          "noVideo": "El vídeo que elegiste no se guarda.",
+          "keep": "Guardar borrador",
+          "keepFailed": "Este dispositivo no pudo guardar el borrador. Guarda el tema o sigue editando."
         },
         "backToBaseColor": "Volver al de {base}",
         "look": {
@@ -2080,6 +2085,12 @@
           "flip": "Se desliza a su puesto",
           "teleport": "Desaparece y vuelve a aparecer",
           "countUp": "Los totales suben contando"
+        },
+        "draft": {
+          "from": "Tu borrador sin guardar ({when}).",
+          "themeChanged": "El tema se ha guardado de nuevo desde entonces.",
+          "noVideo": "No incluye el vídeo que elegiste.",
+          "startOver": "Empezar de nuevo"
         }
       }
     },
@@ -5420,8 +5431,6 @@
     },
     "play": "Escuchar {name}",
     "use": "Usar",
-    "undo": "Deshacer",
-    "undone": "Deshecho",
     "noYear": "Sin año",
     "playFailed": "No se pudo reproducir este sonido.",
     "offline": "La biblioteca de sonidos necesita conexión.",
@@ -5442,7 +5451,6 @@
       "sounds": "Sonidos del pack {set}",
       "use": "Usar {set}",
       "all": "Los {count} packs",
-      "added": "Sonidos del pack {set} añadidos",
       "untitled": "Pack de sonidos"
     },
     "row": {

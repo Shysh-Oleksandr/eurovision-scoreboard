@@ -1681,8 +1681,6 @@
       "noPublicThemesFoundMatchingYourSearch": "Keine öffentlichen Themes gefunden.",
       "searchThemes": "Themes suchen...",
       "confirmRemoveSavedTheme": "Von gespeicherten Themes entfernen?",
-      "confirmCloseCustomizeThemeTitle": "Theme-Editor schließen?",
-      "confirmCloseCustomizeThemeDescription": "Nicht gespeicherte Änderungen gehen verloren.",
       "yourThemes": "Deine Themes",
       "publicThemes": "Öffentliche Themes",
       "noThemesFoundMatchingYourSearch": "Keine Themes gefunden.",
@@ -1877,7 +1875,14 @@
         },
         "close": {
           "discard": "Verwerfen",
-          "stay": "Weiter bearbeiten"
+          "stay": "Weiter bearbeiten",
+          "title": "Änderungen behalten?",
+          "text": "Der Entwurf bleibt 30 Tage auf diesem Gerät und öffnet sich wieder mit diesem Theme.",
+          "textNew": "Der Entwurf bleibt 30 Tage auf diesem Gerät und öffnet sich wieder über „Neues Theme“.",
+          "textSignedOut": "Deine Änderungen sind nicht gespeichert.",
+          "noVideo": "Das ausgewählte Video wird nicht behalten.",
+          "keep": "Entwurf behalten",
+          "keepFailed": "Dieses Gerät konnte den Entwurf nicht behalten. Speichere das Theme oder bearbeite es weiter."
         },
         "backToBaseColor": "Zurück zu {base}",
         "look": {
@@ -2080,6 +2085,12 @@
           "flip": "Sie gleitet an ihren Platz",
           "teleport": "Sie blendet aus und wieder ein",
           "countUp": "Gesamtpunkte zählen hoch"
+        },
+        "draft": {
+          "from": "Dein ungespeicherter Entwurf ({when}).",
+          "themeChanged": "Das Theme wurde seitdem erneut gespeichert.",
+          "noVideo": "Das ausgewählte Video ist nicht dabei.",
+          "startOver": "Neu anfangen"
         }
       }
     },
@@ -5420,8 +5431,6 @@
     },
     "play": "{name} abspielen",
     "use": "Nutzen",
-    "undo": "Rückgängig",
-    "undone": "Rückgängig gemacht",
     "noYear": "Ohne Jahr",
     "playFailed": "Dieser Sound konnte nicht abgespielt werden.",
     "offline": "Die Soundbibliothek braucht eine Verbindung.",
@@ -5442,7 +5451,6 @@
       "sounds": "Sounds im Set {set}",
       "use": "{set} nutzen",
       "all": "Alle {count} Sets",
-      "added": "Sounds aus {set} übernommen",
       "untitled": "Sound-Set"
     },
     "row": {

@@ -47,8 +47,10 @@ export function useSaveTheme(
   const progressRef = useRef<SaveProgress>(
     startSave(mode === 'edit' && source ? source : null),
   );
-  /** There's a theme on the server that Save goes on with. */
-  const [isExisting, setIsExisting] = useState(mode === 'edit');
+  /** The theme on the server that Save goes on with. */
+  const [themeId, setThemeId] = useState<string | null>(
+    mode === 'edit' && source ? source._id : null,
+  );
   const refreshFonts = useRefreshFontsAfterThemeSave();
   const { mutateAsync: create } = useCreateThemeMutation();
   const { mutateAsync: update } = useUpdateThemeMutation();
@@ -149,9 +151,16 @@ export function useSaveTheme(
       return { kind: 'failed', error };
     } finally {
       setIsSaving(false);
-      setIsExisting(!!progressRef.current.theme);
+      setThemeId(progressRef.current.theme?._id ?? null);
     }
   };
 
-  return { save, isSaving, isExisting, videoPercent, remixOf };
+  return {
+    save,
+    isSaving,
+    themeId,
+    isExisting: !!themeId,
+    videoPercent,
+    remixOf,
+  };
 }

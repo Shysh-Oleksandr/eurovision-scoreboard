@@ -13,6 +13,7 @@ import { findPart, targetAt } from '../colors/pickOnBoard';
 import { isColorSet } from '../colors/themeColors';
 import { editionName } from '../editor/editionName';
 import { usePreviewLook } from '../editor/PreviewLook';
+import type { SoundSlots } from '../sounds/soundSlots';
 
 import {
   PREVIEW_ROW_COUNT,
@@ -24,6 +25,7 @@ import {
 } from './previewBoardRows';
 import PreviewRow from './PreviewRow';
 import PreviewScene from './PreviewScene';
+import { usePreviewSounds } from './usePreviewSounds';
 import { PREVIEW_POINTS, usePreviewVote } from './usePreviewVote';
 
 import SegmentedTabs from '@/components/common/SegmentedTabs';
@@ -101,6 +103,8 @@ interface EditorPreviewProps {
   /** Another section: the board starts over. */
   sectionKey: string;
   play: PlayRequest | null;
+  /** The Sound section: points given play these. */
+  sounds?: SoundSlots;
 }
 
 /** Jury, Televote, Unqualified. On its own: it measures at every render. */
@@ -179,6 +183,7 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
   hasStripOnPhone,
   sectionKey,
   play,
+  sounds,
 }) => {
   const t = useTranslations('widgets.themes');
   const look = usePreviewLook();
@@ -219,6 +224,7 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
     () => shownCodes(view, rows, count),
     [view, rows, count],
   );
+  const playSound = usePreviewSounds(sounds);
   const { vote, give, reset } = usePreviewVote({
     rows,
     shown,
@@ -226,6 +232,7 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
     douzePointsAnimationMode: look.douzePointsAnimationMode,
     douzeOptions: look.douzeOptions,
     isStill,
+    onGiven: (points) => playSound(points, view),
   });
   const standing = useMemo(() => previewOrder(rows, 0), [rows]);
   const slots = (vote.order ?? standing).filter((code) => shown.has(code));

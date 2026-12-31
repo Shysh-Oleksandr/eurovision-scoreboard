@@ -7737,6 +7737,16 @@ html .dp-toast-out {
     line-height: 1.15;
   }
 
+  @media (width >= 640px) {
+    .dp-te-dialog-foot > button:nth-child(3),
+    .dp-te-dialog-foot > button:not(:nth-last-child(-n + 2)),
+    .dp-te-dialog-foot > button:not(:nth-last-child(-n + 2)) + button {
+      flex: none;
+      padding-inline: 14px;
+      white-space: nowrap;
+    }
+  }
+
   .dp-te-switch {
     display: flex;
     gap: 14px;
@@ -7822,8 +7832,17 @@ html .dp-toast-out {
       border-radius: 22px 22px 0 0;
     }
 
+    .dp-te-dialog-foot {
+      flex-wrap: wrap-reverse;
+    }
+
     .dp-te-dialog-foot > button {
       flex: 1;
+    }
+
+    /* Three of them: the main one over the other two. */
+    .dp-te-dialog-foot > button:nth-child(3) {
+      flex: 1 0 100%;
     }
   }
 

@@ -20,14 +20,13 @@ import type { ThemeSoundEventId } from '@/theme/themeSoundEvents';
 import type { LibrarySound, SoundLibraryResponse } from '@/types/soundLibrary';
 
 /*
- * The Sound tab: a set replaces every sound and Undo brings them back, a
+ * The Sound tab: a set replaces every sound (one step for the header's Undo), a
  * sound from the picker lands on its moment, page links are refused, and a
  * sound that can't play says why.
  */
 
 const mocks = vi.hoisted(() => ({
   library: undefined as unknown,
-  toastWithAction: vi.fn(),
   checkSound: vi.fn(),
 }));
 
@@ -38,9 +37,6 @@ vi.mock('@/api/soundLibrary', () => ({
     fetchStatus: 'idle',
     refetch: vi.fn(),
   }),
-}));
-vi.mock('@/components/common/ToastBody', () => ({
-  toastWithAction: mocks.toastWithAction,
 }));
 vi.mock('@/soundLibrary/checkSound', async (original) => ({
   ...(await original<typeof import('@/soundLibrary/checkSound')>()),
@@ -142,7 +138,7 @@ afterEach(() => {
 });
 
 describe('SoundTab', () => {
-  it('replaces every sound with a set, and brings them back', () => {
+  it('replaces every sound with a set', () => {
     const own = { url: 'https://example.com/flags.mp3', delayMs: 500 };
 
     render(<Editor initial={{ flagParade: own }} />);
@@ -156,12 +152,6 @@ describe('SoundTab', () => {
     ]);
     expect(screen.getByText('This theme uses the 2025 set.')).toBeVisible();
     expect(row('douzePoints').getByText('2025, 0:12')).toBeVisible();
-
-    const [[toast]] = mocks.toastWithAction.mock.calls;
-
-    expect(toast.message).toBe('Sounds from 2025 added');
-    React.act(() => toast.onAction());
-    expect(latest).toEqual({ flagParade: own });
   });
 
   it('puts a sound from the library on its moment and keeps the delay', () => {

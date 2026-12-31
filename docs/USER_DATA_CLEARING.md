@@ -48,6 +48,14 @@ The system uses a centralized approach to manage user-specific data:
    the next sign-in. `user.seasons` is a logout-cleared query key. See
    [seasons.md](seasons.md) §3.
 
+### Theme drafts
+
+The theme editor keeps unsaved themes on the device (IndexedDB `themeDrafts`,
+`custom-themes/draft/deviceDraft.ts`), each under its account's id. Signing
+out keeps them: they open only for the account that made them, and go after
+30 days. Deleting the account (`useAuthStore.deleteAccount`) deletes its
+drafts from this device.
+
 ## Adding New User-Specific Data
 
 When you add new user-owned data in the future, follow these steps:

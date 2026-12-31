@@ -1681,8 +1681,6 @@
       "noPublicThemesFoundMatchingYourSearch": "Nenhum tema público encontrado que corresponda à sua pesquisa.",
       "searchThemes": "Pesquisar temas...",
       "confirmRemoveSavedTheme": "Remover dos temas guardados?",
-      "confirmCloseCustomizeThemeTitle": "Fechar o editor de temas?",
-      "confirmCloseCustomizeThemeDescription": "As alterações não guardadas serão perdidas.",
       "yourThemes": "Os Seus Temas",
       "publicThemes": "Temas Públicos",
       "noThemesFoundMatchingYourSearch": "Nenhum tema encontrado que corresponda à sua pesquisa.",
@@ -1877,7 +1875,14 @@
         },
         "close": {
           "discard": "Descartar",
-          "stay": "Continuar"
+          "stay": "Continuar",
+          "title": "Manter as alterações?",
+          "text": "O rascunho fica neste dispositivo durante 30 dias e volta a abrir com este tema.",
+          "textNew": "O rascunho fica neste dispositivo durante 30 dias e volta a abrir com «Novo tema».",
+          "textSignedOut": "As suas alterações não estão guardadas.",
+          "noVideo": "O vídeo escolhido não é mantido.",
+          "keep": "Manter rascunho",
+          "keepFailed": "Este dispositivo não conseguiu manter o rascunho. Guarde o tema ou continue a editar."
         },
         "backToBaseColor": "Voltar a {base}",
         "look": {
@@ -2080,6 +2085,12 @@
           "flip": "Desliza para o seu lugar",
           "teleport": "Desaparece e volta a aparecer",
           "countUp": "Os totais sobem a contar"
+        },
+        "draft": {
+          "from": "O seu rascunho por guardar ({when}).",
+          "themeChanged": "O tema foi guardado de novo desde então.",
+          "noVideo": "Não inclui o vídeo que escolheu.",
+          "startOver": "Recomeçar"
         }
       }
     },
@@ -5420,8 +5431,6 @@
     },
     "play": "Ouvir {name}",
     "use": "Usar",
-    "undo": "Anular",
-    "undone": "Anulado",
     "noYear": "Sem ano",
     "playFailed": "Não foi possível reproduzir este som.",
     "offline": "A biblioteca de sons precisa de ligação.",
@@ -5442,7 +5451,6 @@
       "sounds": "Sons do conjunto {set}",
       "use": "Usar {set}",
       "all": "Todos os {count} conjuntos",
-      "added": "Sons do conjunto {set} adicionados",
       "untitled": "Conjunto de sons"
     },
     "row": {

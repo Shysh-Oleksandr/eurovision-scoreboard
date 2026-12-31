@@ -1681,8 +1681,6 @@
       "noPublicThemesFoundMatchingYourSearch": "Nie znaleziono publicznych motywów pasujących do wyszukiwania.",
       "searchThemes": "Szukaj motywów...",
       "confirmRemoveSavedTheme": "Usuń z zapisanych motywów?",
-      "confirmCloseCustomizeThemeTitle": "Zamknąć edytor motywu?",
-      "confirmCloseCustomizeThemeDescription": "Niezapisane zmiany zostaną utracone.",
       "yourThemes": "Twoje motywy",
       "publicThemes": "Publiczne motywy",
       "noThemesFoundMatchingYourSearch": "Nie znaleziono motywów pasujących do wyszukiwania.",
@@ -1877,7 +1875,14 @@
         },
         "close": {
           "discard": "Odrzuć",
-          "stay": "Edytuj dalej"
+          "stay": "Edytuj dalej",
+          "title": "Zachować zmiany?",
+          "text": "Szkic zostaje na tym urządzeniu przez 30 dni i otworzy się znowu z tym motywem.",
+          "textNew": "Szkic zostaje na tym urządzeniu przez 30 dni i otworzy się znowu przez „Nowy motyw”.",
+          "textSignedOut": "Twoje zmiany nie są zapisane.",
+          "noVideo": "Wybrany film nie zostanie zachowany.",
+          "keep": "Zachowaj szkic",
+          "keepFailed": "To urządzenie nie mogło zachować szkicu. Zapisz motyw albo edytuj dalej."
         },
         "backToBaseColor": "Wróć do {base}",
         "look": {
@@ -2080,6 +2085,12 @@
           "flip": "Przesuwa się na swoje miejsce",
           "teleport": "Znika i pojawia się znowu",
           "countUp": "Sumy naliczają się stopniowo"
+        },
+        "draft": {
+          "from": "Twój niezapisany szkic ({when}).",
+          "themeChanged": "Od tego czasu motyw zapisano ponownie.",
+          "noVideo": "Nie ma w nim wybranego filmu.",
+          "startOver": "Zacznij od nowa"
         }
       }
     },
@@ -5420,8 +5431,6 @@
     },
     "play": "Odtwórz: {name}",
     "use": "Użyj",
-    "undo": "Cofnij",
-    "undone": "Cofnięto",
     "noYear": "Bez roku",
     "playFailed": "Nie udało się odtworzyć tego dźwięku.",
     "offline": "Biblioteka dźwięków wymaga połączenia.",
@@ -5442,7 +5451,6 @@
       "sounds": "Dźwięki zestawu {set}",
       "use": "Użyj {set}",
       "all": "Wszystkie zestawy ({count})",
-      "added": "Dodano dźwięki z zestawu {set}",
       "untitled": "Zestaw dźwięków"
     },
     "row": {
