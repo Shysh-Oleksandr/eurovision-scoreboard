@@ -6586,34 +6586,51 @@ html .dp-toast-out {
      the arrows stepping through the states, the name opening them all as a
      menu. A quiet dark tint, readable over any background image; it firms
      up under the pointer. */
-  .dp-preview-state {
-    background: rgb(0 0 0 / 32%);
-    color: rgb(255 255 255 / 85%);
-    transition: background 0.14s;
+  .dp-card-scene {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    padding: 46px 14px 16px;
+    border: 0;
+    border-radius: 12px;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .dp-preview-state:hover,
-  .dp-preview-state:focus-within {
-    background: rgb(0 0 0 / 55%);
+  .dp-card-views {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 50;
+    display: flex;
+    max-width: calc(100% - 16px);
+    padding: 2px;
+    background: rgb(0 0 0 / 46%);
+    border-radius: 999px;
   }
 
-  .dp-preview-step,
-  .dp-preview-label {
+  .dp-card-views > button {
+    height: 26px;
+    min-width: 0;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgb(255 255 255 / 76%);
+    white-space: nowrap;
     transition: color 0.14s, background 0.14s;
   }
 
-  .dp-preview-step {
-    color: rgb(255 255 255 / 65%);
-  }
-
-  .dp-preview-step:hover,
-  .dp-preview-label:hover,
-  .dp-preview-label[aria-expanded='true'] {
+  .dp-card-views > button:hover {
     color: #fff;
   }
 
-  .dp-preview-step:focus-visible,
-  .dp-preview-label:focus-visible {
+  .dp-card-views > button[aria-selected='true'] {
+    background: rgb(255 255 255 / 20%);
+    color: #fff;
+  }
+
+  .dp-card-views > button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }

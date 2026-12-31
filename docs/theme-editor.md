@@ -89,6 +89,12 @@ part gets a ring: on the row or the value that was pressed, or, picked in the
 table, on the first that has it. In Sound the points play the draft's own sounds
 (`usePreviewSounds`). Fonts has a still board (`FontPreview`).
 
+**Theme cards** (`preview/ThemeCardPreview.tsx`, in Themes and shared links) show
+three of these rows with the same three views, without the points strip: the same
+countries on every card, yours the one a tap gives a 12. `PreviewRows` draws them
+for both. A list has ten cards, so keep this light: at 4x slowdown it scrolls at
+60 fps, and three rows cost about 80 ms more to show than one.
+
 ## 4. Colors
 
 `colors/boardColors.ts` is the one table: seven states of a row, four parts and

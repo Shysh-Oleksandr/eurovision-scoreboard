@@ -22,8 +22,14 @@ import {
   previewOrder,
   type PreviewView,
   shownCodes,
+  VIEW_LABEL_KEY,
 } from './previewBoardRows';
-import PreviewRow from './PreviewRow';
+import PreviewRows, {
+  MIN_ZOOM,
+  ROW_GAP,
+  ROW_STEP,
+  ROW_WIDTH,
+} from './PreviewRows';
 import PreviewScene from './PreviewScene';
 import { usePreviewSounds } from './usePreviewSounds';
 import { PREVIEW_POINTS, usePreviewVote } from './usePreviewVote';
@@ -34,13 +40,6 @@ import { useReducedMotion } from '@/components/yourYear/useReducedMotion';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { useAuthStore } from '@/state/useAuthStore';
 
-/** The Colors table's names, so a state is called one thing. */
-const VIEW_LABEL_KEY = {
-  jury: 'groups.jury',
-  televote: 'groups.televote',
-  unqualified: 'states.notQualified',
-} as const satisfies Record<PreviewView, string>;
-
 const VIEWS_STEPS = [
   { views: 'full' },
   { views: 'small' },
@@ -50,21 +49,12 @@ const VIEWS_STEPS = [
 
 const WELL = { targets: '[role="tablist"]' };
 
-/** A row and the gap under it, in the board's own px. */
-const ROW_STEP = 41;
-const ROW_GAP = 6;
 /** The points strip and the gap over it. */
 const STRIP_HEIGHT = 42;
 /** The scene's padding, title and contest name (desktop). */
 const TITLE_HEIGHT = 90;
 const BOTTOM_PADDING = 18;
-/**
- * The narrowest a row gets before the board is drawn smaller instead: a
- * board's column on a computer. Names are cut here only where they are there.
- */
-const ROW_WIDTH = 372;
 const PHONE_ZOOM = 0.86;
-const MIN_ZOOM = 0.66;
 const PHONE_ROWS = 3;
 
 /** A request to play points: a new `id` starts over and gives them. */
@@ -370,43 +360,17 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
         )}
         <div ref={boardRef}>
           <div ref={scaledRef} className="relative" style={{ zoom }}>
-            <div
-              className={`dp-te-rows ${picking ? 'is-picking' : ''}`}
+            <PreviewRows
+              look={look}
+              view={view}
+              rows={rows}
+              shown={shown}
+              vote={vote}
+              slots={slots}
+              places={places}
+              className={picking ? 'is-picking' : ''}
               onClick={picking && pickPart}
-              data-live={vote.given ? '' : undefined}
-              data-fading={vote.isFading ? '' : undefined}
-              style={{ height: slots.length * ROW_STEP - ROW_GAP }}
-            >
-              {rows.map((row) => {
-                if (!shown.has(row.code)) return null;
-
-                const { isMine = false } = row;
-
-                return (
-                  <div
-                    key={`${view}-${row.code}${isMine ? `-${vote.run}` : ''}`}
-                    className="dp-te-row"
-                    data-code={row.code}
-                    data-mine={isMine && vote.given ? '' : undefined}
-                    data-climb={isMine ? vote.climb ?? undefined : undefined}
-                    style={{
-                      transform: `translateY(${
-                        slots.indexOf(row.code) * ROW_STEP
-                      }px)`,
-                    }}
-                  >
-                    <PreviewRow
-                      look={look}
-                      row={row}
-                      place={places.indexOf(row.code)}
-                      given={isMine ? vote.given : null}
-                      isDouze={isMine && vote.isDouze}
-                      moves={isMine && vote.moves}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+            />
             {hasStrip && (
               <div data-strip="">
                 <VotingPointsInfo

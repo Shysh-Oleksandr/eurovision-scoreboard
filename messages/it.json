@@ -1710,13 +1710,6 @@
         "allThemes": "Tutti i temi",
         "newGroup": "Nuovo gruppo"
       },
-      "previewCountryItemStates": {
-        "jury": "Giuria",
-        "televoteUnfinished": "Televoto",
-        "televoteActive": "Attivo",
-        "televoteFinished": "Completato",
-        "unqualified": "Non qualificato"
-      },
       "fonts": {
         "title": "Font",
         "windowTitle": "Font",
@@ -1832,8 +1825,6 @@
       "noThemesYet": "I temi che crei compaiono qui.",
       "savedEmpty": "I temi che salvi dalla comunità compaiono qui.",
       "previewState": "Stato dell’anteprima",
-      "previousState": "Stato precedente",
-      "nextState": "Stato successivo",
       "editor": {
         "sections": {
           "look": "Aspetto",

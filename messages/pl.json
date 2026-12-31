@@ -1710,13 +1710,6 @@
         "allThemes": "Wszystkie motywy",
         "newGroup": "Nowa grupa"
       },
-      "previewCountryItemStates": {
-        "jury": "Jury",
-        "televoteUnfinished": "Televote",
-        "televoteActive": "Aktywne",
-        "televoteFinished": "Zakończone",
-        "unqualified": "Niezakwalifikowane"
-      },
       "fonts": {
         "title": "Czcionki",
         "windowTitle": "Czcionka",
@@ -1832,8 +1825,6 @@
       "noThemesYet": "Tu pojawią się motywy, które utworzysz.",
       "savedEmpty": "Tu pojawią się motywy zapisane ze społeczności.",
       "previewState": "Stan podglądu",
-      "previousState": "Poprzedni stan",
-      "nextState": "Następny stan",
       "editor": {
         "sections": {
           "look": "Wygląd",

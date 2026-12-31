@@ -11,11 +11,12 @@ import {
   Volume1,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 
 import { useHandleShare } from '../../hooks/useHandleShare';
 
-import ThemePreviewCountryItemCompact from './ThemePreviewCountryItemCompact';
+import type { ThemePreviewLook } from './preview/PreviewScene';
+import ThemeCardPreview from './preview/ThemeCardPreview';
 
 import { api } from '@/api/client';
 import { useToggleThemeQuickSelectMutation } from '@/api/quickSelect';
@@ -34,7 +35,6 @@ import OverflowMenu, {
   type OverflowMenuEntry,
 } from '@/components/common/OverflowMenu';
 import UserInfo from '@/components/common/UserInfo';
-import { douzeDurationScale } from '@/douze/options';
 import { buildShareUrl } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
@@ -46,6 +46,7 @@ import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openReportDialog } from '@/state/reportDialogStore';
 import { useAuthStore } from '@/state/useAuthStore';
+import { resolveThemeFonts } from '@/theme/fontResolution';
 import { resolveThemeSpecificsForCustomTheme } from '@/theme/themeSpecifics';
 import {
   getCssVarsForCustomTheme,
@@ -55,6 +56,8 @@ import {
 } from '@/theme/themeUtils';
 import { useCustomFontFaces } from '@/theme/useCustomFontFaces';
 import { CustomTheme } from '@/types/customTheme';
+
+const NO_OVERRIDES: Record<string, string> = {};
 
 interface ThemeListItemProps {
   theme: CustomTheme;
@@ -100,21 +103,6 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
     useToggleThemeQuickSelectMutation();
   const { confirm } = useConfirmation();
   const handleShare = useHandleShare();
-
-  const [points, setPoints] = useState(42);
-  const [lastPoints, setLastPoints] = useState<number | null>(12);
-  const [showDouzePointsAnimation, setShowDouzePointsAnimation] =
-    useState(false);
-
-  const handleAwardPoints = (value: number) => {
-    setLastPoints(value);
-    setPoints((prev) => prev + value);
-    setShowDouzePointsAnimation(true);
-    setTimeout(
-      () => setShowDouzePointsAnimation(false),
-      3000 * douzeDurationScale(themeSpecifics.douzeOptions),
-    );
-  };
 
   const handleQuickSelect = async () => {
     if (!user) return;
@@ -165,6 +153,21 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
   const themeSpecifics = useMemo(
     () => resolveThemeSpecificsForCustomTheme(theme),
     [theme],
+  );
+
+  const look = useMemo(
+    (): ThemePreviewLook => ({
+      ...themeSpecifics,
+      baseThemeYear: theme.baseThemeYear,
+      overrides: theme.overrides ?? NO_OVERRIDES,
+      fonts: resolveThemeFonts(theme),
+      backgroundImage: theme.backgroundImageUrl || null,
+      // Lists show the still, never a video.
+      backgroundVideo: null,
+      onBackgroundVideoError: () => {},
+      douzeOptions: themeSpecifics.douzeOptions ?? null,
+    }),
+    [theme, themeSpecifics],
   );
 
   const overflowItems = [
@@ -348,26 +351,7 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
         {/* Left: scoreboard preview */}
         <div className="flex flex-col gap-2 min-w-0">
-          <ThemePreviewCountryItemCompact
-            backgroundImage={theme.backgroundImageUrl || null}
-            overrides={theme.overrides || {}}
-            baseThemeYear={theme.baseThemeYear}
-            points={points}
-            lastPoints={lastPoints}
-            showDouzePointsAnimation={showDouzePointsAnimation}
-            onClick={() => handleAwardPoints(12)}
-            previewCountryCode={theme.creator?.country}
-            uppercaseEntryName={themeSpecifics.uppercaseEntryName}
-            pointsContainerShape={themeSpecifics.pointsContainerShape}
-            lastPointsPosition={themeSpecifics.lastPointsPosition}
-            flagShape={themeSpecifics.flagShape}
-            isJuryPointsPanelRounded={themeSpecifics.isJuryPointsPanelRounded}
-            juryActivePointsUnderline={themeSpecifics.juryActivePointsUnderline}
-            usePointsCountUpAnimation={themeSpecifics.usePointsCountUpAnimation}
-            roundedCountryContainer={themeSpecifics.roundedCountryContainer}
-            douzePointsAnimationMode={themeSpecifics.douzePointsAnimationMode}
-            douzeOptions={themeSpecifics.douzeOptions}
-          />
+          <ThemeCardPreview look={look} />
         </div>
 
         {/* Right: info + actions */}

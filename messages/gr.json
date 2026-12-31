@@ -1710,13 +1710,6 @@
         "allThemes": "Όλα τα θέματα",
         "newGroup": "Νέα ομάδα"
       },
-      "previewCountryItemStates": {
-        "jury": "Κριτική Επιτροπή",
-        "televoteUnfinished": "Τηλεψηφοφορία",
-        "televoteActive": "Ενεργό",
-        "televoteFinished": "Ολοκληρωμένο",
-        "unqualified": "Μη Προκριθέν"
-      },
       "fonts": {
         "title": "Γραμματοσειρές",
         "windowTitle": "Γραμματοσειρά",
@@ -1832,8 +1825,6 @@
       "noThemesYet": "Τα θέματα που δημιουργείτε εμφανίζονται εδώ.",
       "savedEmpty": "Τα θέματα που αποθηκεύετε από την κοινότητα εμφανίζονται εδώ.",
       "previewState": "Κατάσταση προεπισκόπησης",
-      "previousState": "Προηγούμενη κατάσταση",
-      "nextState": "Επόμενη κατάσταση",
       "editor": {
         "sections": {
           "look": "Εμφάνιση",

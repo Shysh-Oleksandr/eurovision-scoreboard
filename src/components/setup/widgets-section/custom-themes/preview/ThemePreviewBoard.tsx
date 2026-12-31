@@ -4,14 +4,11 @@ import { useFittedScale } from '../editor/RowPicture';
 
 import { previewBoardRows, shownCodes } from './previewBoardRows';
 import PreviewRow from './PreviewRow';
+import { MIN_ZOOM, ROW_WIDTH } from './PreviewRows';
 import PreviewScene, { type ThemePreviewLook } from './PreviewScene';
 
 import VotingPointsInfo from '@/components/controlsPanel/VotingPointsInfo';
 import { useAuthStore } from '@/state/useAuthStore';
-
-/** As `EditorPreview`: a narrower board is drawn smaller, not cut. */
-const ROW_WIDTH = 372;
-const MIN_ZOOM = 0.66;
 
 interface ThemePreviewBoardProps {
   look: ThemePreviewLook;

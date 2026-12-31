@@ -437,6 +437,9 @@ const WEBSITE_UPDATES: UpdateItem[] = [
       {
         text: 'Row, flag and points box shapes are pictures you tap, drawn with your theme’s own row',
       },
+      {
+        text: 'Theme cards show three rows of the scoreboard. Tap one to watch your country take the 12',
+      },
       { text: 'Hear a theme’s sounds with the points while you choose them' },
       {
         text: 'If a picture or a sound doesn’t upload, the theme is still saved and you can try again',

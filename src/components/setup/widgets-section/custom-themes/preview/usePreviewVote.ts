@@ -38,7 +38,7 @@ const START_OVER_MS = 220;
 
 type Climb = 'out' | 'jump' | 'in';
 
-interface PreviewVote {
+export interface PreviewVote {
   /** Bumped by every start over: your row is a new row, nothing counts back. */
   run: number;
   given: { total: number; last: number } | null;

@@ -1710,13 +1710,6 @@
         "allThemes": "Todos los temas",
         "newGroup": "Nuevo grupo"
       },
-      "previewCountryItemStates": {
-        "jury": "Jurado",
-        "televoteUnfinished": "Televoto",
-        "televoteActive": "Activo",
-        "televoteFinished": "Finalizado",
-        "unqualified": "No clasificado"
-      },
       "fonts": {
         "title": "Fuentes",
         "windowTitle": "Fuente",
@@ -1832,8 +1825,6 @@
       "noThemesYet": "Los temas que crees aparecerán aquí.",
       "savedEmpty": "Los temas que guardes de la comunidad aparecerán aquí.",
       "previewState": "Estado de la vista previa",
-      "previousState": "Estado anterior",
-      "nextState": "Estado siguiente",
       "editor": {
         "sections": {
           "look": "Apariencia",

@@ -286,7 +286,7 @@ File: `src/components/setup/widgets-section/custom-themes/ThemeListItem.tsx`
 - Computes `cssVars` via `getCssVarsForCustomTheme(theme)`.
 - Resolves animation- and shape-related specifics via:
   - `resolveThemeSpecificsForCustomTheme(theme)`
-- Passes resolved values into `ThemePreviewCountryItemCompact`:
+- Passes resolved values into `ThemeCardPreview` as its look:
   - `uppercaseEntryName`
   - `pointsContainerShape`
   - `flagShape`
@@ -299,7 +299,7 @@ This ensures preview and applied behavior match, even for old themes where field
 
 #### 8.2. The theme editor
 
-The editor, its preview and what it saves are in [theme-editor.md](theme-editor.md). It opens a theme through `resolveThemeSpecificsForCustomTheme` and sends only what differs from `resolveThemeSpecificsForBaseThemeYear`, with `null` to unset a field on update. Theme cards draw one row (`ThemePreviewCountryItemCompact`).
+The editor, its preview and what it saves are in [theme-editor.md](theme-editor.md). It opens a theme through `resolveThemeSpecificsForCustomTheme` and sends only what differs from `resolveThemeSpecificsForBaseThemeYear`, with `null` to unset a field on update. Theme cards draw three rows of the same preview (`ThemeCardPreview`).
 
 ---
 

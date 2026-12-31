@@ -14,6 +14,13 @@ export const PREVIEW_VIEWS: readonly PreviewView[] = [
   'unqualified',
 ];
 
+/** The Colors table's names, so a state is called one thing. */
+export const VIEW_LABEL_KEY = {
+  jury: 'groups.jury',
+  televote: 'groups.televote',
+  unqualified: 'states.notQualified',
+} as const satisfies Record<PreviewView, string>;
+
 export interface PreviewBoardRow {
   state: ItemState;
   /** Country code. */

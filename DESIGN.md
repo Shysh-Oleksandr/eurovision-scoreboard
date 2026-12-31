@@ -541,12 +541,11 @@ visit and keeps its search, sort and page.
   pill in the host panel. Load is the flat `cta`, like Apply. Your own
   items skip the creator row. Theme cards keep the theme's own surface and
   accent; contest cards are flat `--p-900`.
-- **A theme preview's state** (Jury, Televote, Active, Finished,
-  Unqualified) sits in the preview's top-left corner as a quiet tint, never
-  a row of five: ‹ › step through the states (round the end, the arrows
-  first so they stay put), the name opens them all as a menu. No
-  translation outgrows it, and the card loses a row. A tap on the row
-  still awards 12.
+- **A theme card shows three rows of the board** (`ThemeCardPreview`): got
+  points, waiting, voting. The countries are the same on every card, so only
+  the themes differ. The view (Jury, Televote, Not qualified) is a small dark
+  pill in the preview's top-left corner, in the app's font. A tap on the
+  preview gives your row a 12.
 - Counts drop the locale's no-break space ("21 903 теми"): Gotham draws it
   25em wide.
 
