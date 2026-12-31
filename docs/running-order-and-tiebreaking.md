@@ -126,7 +126,7 @@ The final stats modal has multiple sorts:
 Additional sorts inside tables were updated to match Eurovision-style expectations:
 
 - `statsRankings.ts` (`buildStageRankings`, the modal's Summary and Split views): by total with `compareTotal` (the board's order); jury/televote rankings use running order for ties (fallback to name). Independent of the Breakdown's Total / Jury / Televote switch.
-- `SummaryStats.tsx` (share image): jury/televote placement tie-break uses running order (fallback to name)
+- `SummaryStats.tsx` (graphics designs saved before 2026-12): jury/televote placement tie-break uses running order (fallback to name)
 - `SplitStats.tsx` (share image):
   - “Total” column uses the `compareTotal` prop (the stats modal and the graphics stats element pass it, the predefinition modal passes `buildCompareTotalFromVotes` for its matrix); without it, televote then running order
   - jury/televote columns use running order for ties (fallback to name)

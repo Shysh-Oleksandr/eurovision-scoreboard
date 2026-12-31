@@ -238,8 +238,14 @@ async function captureSnapdom(
   // snapdom captures the element as laid out: neutralise the preview scale
   // for the duration of the capture (the preview wrapper clips, no reflow).
   const prevTransform = node.style.transform;
+  // A content-sized node is measured before it gets here. In the copy that
+  // snapdom lays out, `max-content` can come out a few px narrower, and the
+  // rest of the picture stayed see-through (a strip down the right side).
+  const { width: prevWidth, height: prevHeight } = node.style;
 
   node.style.transform = 'none';
+  node.style.width = `${width}px`;
+  node.style.height = `${height}px`;
   try {
     let retries = 0;
     let capture = await run(false);
@@ -259,6 +265,8 @@ async function captureSnapdom(
     return { canvas, retries };
   } finally {
     node.style.transform = prevTransform;
+    node.style.width = prevWidth;
+    node.style.height = prevHeight;
   }
 }
 

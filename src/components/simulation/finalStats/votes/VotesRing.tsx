@@ -11,7 +11,7 @@ import React, {
   useState,
 } from 'react';
 
-import { layoutRing, RingLayout, RingSlot } from './ringLayout';
+import { layoutRing, pillPoint, RingSlot, spokeGeometry } from './ringLayout';
 import VotesCard from './VotesCard';
 import type { VotesDirection, VotesLink, VotesStageData } from './votesData';
 
@@ -29,9 +29,6 @@ const BASE = 150;
 
 /** Where an entering flag comes from: just outside its slot, or the middle. */
 const ARRIVE_FROM = 28;
-
-/** How far along its spoke (from the giver) the arrowhead sits. */
-const ARROW_AT = 0.62;
 
 type Target = {
   x: number;
@@ -65,63 +62,6 @@ const hitOutset = (d: number, pitch: number) => {
   const radius = Math.max(d / 2, Math.min(22, pitch / 2 - 1));
 
   return `${((radius - d / 2) * BASE) / d}px`;
-};
-
-/** How far outside the flag's rim the pills' centres sit. */
-const PILL_OUT = 6;
-
-/** The pills' angle either side of the outward normal: they never touch. */
-const pillSpread = (distance: number) =>
-  clamp(Math.asin(Math.min(1, 11 / distance)), 0.42, 1.2);
-
-/**
- * A pill's centre: just outside the flag, on its outer side, so it never
- * covers the flag's own number.
- */
-const pillPoint = (target: Target, which: 'jury' | 'televote') => {
-  const distance = target.d / 2 + PILL_OUT;
-  const spread = pillSpread(distance);
-  const angle =
-    (target.slot?.normal ?? 0) + (which === 'jury' ? -spread : spread);
-
-  return {
-    x: target.x + distance * Math.cos(angle),
-    y: target.y + distance * Math.sin(angle),
-  };
-};
-
-/**
- * A spoke from the giver to the one that got the points, stopping short of
- * both flags; the arrowhead sits at the receiving end.
- */
-const spokeGeometry = (
-  target: Target,
-  layout: RingLayout,
-  direction: VotesDirection,
-) => {
-  const dx = target.x - layout.cx;
-  const dy = target.y - layout.cy;
-  const distance = Math.hypot(dx, dy) || 1;
-  const ux = dx / distance;
-  const uy = dy / distance;
-  const hub = layout.center / 2 + 9;
-  const rim = target.d / 2 + 6;
-  const inner = { x: layout.cx + ux * hub, y: layout.cy + uy * hub };
-  const outer = { x: target.x - ux * rim, y: target.y - uy * rim };
-  const length = distance - hub - rim;
-
-  if (length < 10) return null;
-
-  const [from, to] = direction === 'received' ? [outer, inner] : [inner, outer];
-  const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
-  // The arrowhead rides past the middle of the spoke, where the spokes are
-  // far enough apart not to run into each other.
-  const arrow = {
-    x: from.x + (to.x - from.x) * ARROW_AT,
-    y: from.y + (to.y - from.y) * ARROW_AT,
-  };
-
-  return { from, to, length, angle, arrow };
 };
 
 interface VotesRingProps {

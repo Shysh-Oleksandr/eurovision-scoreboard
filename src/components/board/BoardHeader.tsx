@@ -16,18 +16,12 @@ type Props = {
   revealActive?: boolean;
   revealAnimationComplete?: boolean;
   onBackToScoreboard?: () => void;
-  /**
-   * Only the final reveal's teaser and "View scoreboard" (the column layout
-   * shows the hint, Random and the winner in its own panel).
-   */
-  revealOnly?: boolean;
 };
 
 const BoardHeader = ({
   revealActive,
   revealAnimationComplete,
   onBackToScoreboard,
-  revealOnly = false,
 }: Props): JSX.Element | null => {
   const t = useTranslations('simulation');
 
@@ -223,8 +217,6 @@ const BoardHeader = ({
   else if (isRevealRunning) displayText = null;
   else displayText = winnerText || votingText;
 
-  if (revealOnly && !isTeaserShown) displayText = null;
-
   const hasContent =
     winnerCountry || !isVotingOver || revealActive || revealAnimationComplete;
 
@@ -246,7 +238,7 @@ const BoardHeader = ({
           label={t('backToScoreboard')}
           onClick={onBackToScoreboard}
         />
-      ) : !isVotingOver && !revealOnly ? (
+      ) : !isVotingOver ? (
         <Button
           variant="tertiary"
           label={t('random')}

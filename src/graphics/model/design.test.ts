@@ -78,7 +78,6 @@ describe('design model', () => {
         title: 'Stats',
         table: StatsTableType.SPLIT,
         showBackgroundImage: true,
-        backgroundOpacity: 0.3,
         measuredWidth: 1000,
       }),
     );
@@ -88,8 +87,57 @@ describe('design model', () => {
       'theme-surface',
       'theme-bg',
     ]);
-    expect(getAtPath(design, 'elements.0.children.0.fontSize')).toBe(40);
-    expect(getAtPath(design, 'elements.0.children.2.fontSize')).toBe(22);
+    expect(getAtPath(design, 'elements.0.children.0.fontSize')).toBe(50);
+    expect(getAtPath(design, 'elements.0.children.2.fontSize')).toBe(26);
+  });
+
+  it('the pictures that are no table say so apart from it', () => {
+    const stats = (table: StatsTableType) =>
+      getAtPath(
+        parseDesign(
+          buildStatsDesign({
+            title: 'Stats',
+            subtitle: 'Grand Final',
+            table,
+            showBackgroundImage: false,
+            country: 'SE',
+            direction: 'given',
+            measuredWidth: 1000,
+          }),
+        ),
+        'elements.0.children.2',
+      );
+
+    // `table` keeps to the three values an older app knows.
+    expect(stats(StatsTableType.VOTES)).toMatchObject({
+      table: 'Summary',
+      view: 'Votes',
+      look: 'window',
+      country: 'SE',
+      direction: 'given',
+    });
+    expect(stats(StatsTableType.SPLIT)).toMatchObject({ table: 'Split' });
+    expect(stats(StatsTableType.SPLIT)).not.toHaveProperty('view');
+    expect(stats(StatsTableType.SPLIT)).not.toHaveProperty('country');
+  });
+
+  it('a stats table saved before the window look keeps having none', () => {
+    const design = parseDesign({
+      id: 'd',
+      name: 'n',
+      version: 1,
+      canvas: {
+        width: 400,
+        height: 400,
+        autoSize: true,
+        background: [{ kind: 'theme-surface', opacity: 1 }],
+      },
+      elements: [{ id: 's', type: 'stats', table: 'Split' }],
+      data: { source: 'live' },
+    });
+
+    expect(getAtPath(design, 'elements.0')).not.toHaveProperty('look');
+    expect(getAtPath(design, 'canvas.background.0')).not.toHaveProperty('tone');
   });
 
   it('fills defaults and rejects unknown element types', () => {

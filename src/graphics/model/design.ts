@@ -35,7 +35,16 @@ export const fillSchema = z.discriminatedUnion('kind', [
   /** The active theme's background image (or the user's custom one). */
   z.object({ kind: z.literal('theme-bg'), opacity }),
   /** The theme's primary surface gradient (as used by the stats image). */
-  z.object({ kind: z.literal('theme-surface'), opacity }),
+  z.object({
+    kind: z.literal('theme-surface'),
+    opacity,
+    /**
+     * `interface`: the flat dark surface the app's windows have, whatever the
+     * theme's own shade (white text reads on it in light themes too). Absent:
+     * the theme's gradient.
+     */
+    tone: z.literal('interface').optional(),
+  }),
 ]);
 export type Fill = z.infer<typeof fillSchema>;
 
@@ -261,6 +270,22 @@ export const statsElementSchema = z.object({
   table: z.enum(['Breakdown', 'Split', 'Summary']),
   /** Which points the table shows when the design computes its own stats. */
   voteType: z.enum(['Total', 'Jury', 'Televote']).default('Total'),
+  /**
+   * `window`: drawn like the stats window (2026-12). Absent on designs saved
+   * before it, which keep the tables they were made with.
+   */
+  look: z.literal('window').optional(),
+  /**
+   * With the `window` look: a picture that isn't one of the three tables.
+   * Apart from `table`, so an older app still opens the design (it draws the
+   * table instead).
+   */
+  view: z.enum(['TopPoints', 'Votes']).optional(),
+  /** Only the first places; absent = every entry. */
+  limit: z.number().int().positive().optional(),
+  /** Votes: the country in the middle (absent = the winner), and which way. */
+  country: z.string().optional(),
+  direction: z.enum(['received', 'given']).optional(),
 });
 
 export const brandingElementSchema = z.object({
