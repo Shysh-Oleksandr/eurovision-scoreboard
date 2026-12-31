@@ -17,7 +17,7 @@ The mechanics are in docs/graphics-studio.md §6.
 - **Options beside it, never in front of it.** From 1024px a 336px column
   next to the picture (the spokesperson column's idea); the well keeps its
   size when the format changes, the picture fits inside it. Below 1024px the
-  picture comes first, then the primary option (Format, or Table for stats)
+  picture comes first, then the primary option (Format, or Picture for stats)
   and one Customize row (title + what it holds, a chevron). Customize unfolds
   the rest in place and the picture stays pinned above it, smaller, so every
   change is visible.
@@ -26,7 +26,7 @@ The mechanics are in docs/graphics-studio.md §6.
   choices use the simulation's well (`dp-sim-seg`) and fall back to one per
   row when a label doesn't fit (`useFitStep`); Format shows each shape as an
   outline above its name. Text fields carry their name as a caption inside the
-  frame (16px values for iOS). On/off options are pressed buttons with a check
+  frame (16px values for iOS). Five options are three and two (`inThrees`). On/off options are pressed buttons with a check
   (`dp-share-toggle`); numbers are steppers. Pixel sizes and paddings belong
   to the graphics editor, reached by the last row. Show has Places, Points
   and Short names, plus Songs once a shown row has an artist and song (then

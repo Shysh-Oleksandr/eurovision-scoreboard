@@ -116,6 +116,7 @@ export function createElement(
       return {
         ...base('stats'),
         type: 'stats',
+        look: 'window',
         x: 60,
         y: 60,
         table: 'Summary',

@@ -121,7 +121,8 @@ Stage names are the user's own, so `getStageShortLabel`
 first letters and the number, in any language. In the share window it's
 Show → Next stage, off by default and exclusive with Points.
 
-`StatsElement` renders `StatsTable` / `SplitStats` / `SummaryStats` from the
+`StatsElement` renders `StatsImage` (or, without a `look`, the old
+`StatsTable` / `SplitStats` / `SummaryStats`: §5) from the
 `StatsSource` the stats modal passes to `DesignDataProvider`. The stats
 customisation store (border opacity, voting-country names) is still read by
 the tables themselves.
@@ -271,9 +272,19 @@ second ResizeObserver, so it tracks window resizes. Until a measurement has
 been stable for 150 ms the stage stays `visibility: hidden` and nothing is
 exported, so the user never sees the picture fitted to the pre-measurement
 minimum (it used to flash wide, then snap back).
+**The export pins the measured size** (`captureSnapdom` sets it on the node):
+the copy snapdom lays out has its own `max-content`, which came out 12px
+narrower for Split and left a see-through strip down the picture's right side.
+
+**Two looks.** A stats element with `look: 'window'` draws the pictures in
+`finalStats/image/` (docs/design/screens/stats.md, "Share images"). Without it
+(designs saved before 2026-12) it draws the tables they were made with
+(`SummaryStats`, `SplitStats`, `StatsTable`): don't change or delete those.
+`view` (`TopPoints`, `Votes`) is apart from `table`, so an older app opens such
+a design and draws its table. `limit`, `country` and `direction` are optional
+too. `theme-surface` with `tone: 'interface'` is the windows' flat surface.
 `buildStatsDesign` also needs the measured width for the title/branding
-font sizes (clamped 22–42 px and 16–22 px at 4 % / 2.5 % of width, as
-before), so `ShareStatsModal` keeps a `measuredWidth` state and rebuilds the
+font sizes (clamped 30–52 px and 18–26 px at 5 % / 2.8 % of width), so `ShareStatsModal` keeps a `measuredWidth` state and rebuilds the
 design when it changes by more than 10 px.
 
 ## 6. Share modals (simple mode)
@@ -297,8 +308,7 @@ image, Share, Copy image).
   image while it is current and exports a new one otherwise (Save says
   "Preparing…", a 2px accent line runs along the picture's top edge). An
   image is current while its `design` object and the modal's `contentKey`
-  (the rows behind the design, plus the stats store values the tables read:
-  grid lines, voter names) are the ones it was made from. `SharePicture`
+  (the rows behind the design) are the ones it was made from. `SharePicture`
   shows the exported `<img>` while it is current, so long-press save,
   right-click copy and drag-out work on it, and the live stage once it is
   stale. A failed opening export shows "Try again".
@@ -314,11 +324,12 @@ image, Share, Copy image).
   graphics editor's job ("Open in the graphics editor"). Every open starts
   from the stage's title, all countries and the auto layout; the format and
   the Show toggles carry over. A running order always shows every country.
-- **Stats** offer the Table switch when the caller passes `tableOptions` +
+- **Stats** offer the Picture switch when the caller passes `tableOptions` +
   `onTableChange` (the final-stats modal moves its own tab with it; voting
-  predefinition offers Breakdown only once there are votes), Background
-  picture Off / Faint (0.3) / Strong (0.65), Grid lines Faint (0.5) / Strong
-  (1, `borderOpacity`) and, for Breakdown, voter names.
+  predefinition offers Breakdown only once there are votes, and no 12 points
+  or Votes), Places All / Top 10 (`topOnly`, from 11 entries), a title and a
+  subtitle, the background picture on or off, and for Votes the country and
+  Received / Given.
 - **A window can do with less** (History's): without `moreOptions` there is
   no Customize, without `onOpenEditor` no editor row; `link` adds the shared
   page's URL with Copy link (`copyText`).

@@ -268,4 +268,7 @@ export enum StatsTableType {
   BREAKDOWN = 'Breakdown',
   SPLIT = 'Split',
   SUMMARY = 'Summary',
+  /** Share images only: who got the 12s, and one country's points. */
+  TOP_POINTS = 'TopPoints',
+  VOTES = 'Votes',
 }

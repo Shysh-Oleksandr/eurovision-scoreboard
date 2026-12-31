@@ -7,6 +7,7 @@ import React, {
   useState,
 } from 'react';
 
+import { buildMatrix, matrixShade } from './breakdownMatrix';
 import { buildStatsAccessors, StatsVoteType } from './statsAccessors';
 import StatsFlag, { EntryFlag, useFlagSettings } from './StatsFlag';
 import { stageHasSplit } from './statsRankings';
@@ -14,13 +15,7 @@ import { stageHasSplit } from './statsRankings';
 import { getShortCodes } from '@/data/countries/shortCodes';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useChosenShortCodes } from '@/hooks/useChosenShortCodes';
-import {
-  Country,
-  EventStage,
-  StageVotingMode,
-  StageVotingType,
-  VotingCountry,
-} from '@/models';
+import { Country, EventStage, StageVotingType, VotingCountry } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
 import type { StageVotes } from '@/state/scoreboard/types';
 
@@ -40,9 +35,6 @@ interface BreakdownViewProps {
 type Focus = { r: number | null; c: number | null };
 
 const NO_FOCUS: Focus = { r: null, c: null };
-
-/** The strongest shade (a 12, or 24 in Total) is white at this %. */
-const MAX_SHADE = 26;
 
 const toNumber = (value: string | number) =>
   typeof value === 'number' ? value : Number(value) || 0;
@@ -87,8 +79,7 @@ const BreakdownView = ({
     [rankedCountries, votersKey, chosenShortCodes],
   );
 
-  // Per-channel lookups for the readout ("jury 12, televote 8") and for the
-  // top value of a summed cell.
+  // Per-channel lookups for the readout ("jury 12, televote 8").
   const channels = useMemo(
     () => ({
       jury: buildStatsAccessors(stage, StageVotingType.JURY, votes),
@@ -98,44 +89,20 @@ const BreakdownView = ({
   );
 
   const hasSplit = stageHasSplit(stage, votes);
-  const isSummedTotal =
-    voteType === 'Total' &&
-    stage.votingMode === StageVotingMode.JURY_AND_TELEVOTE;
-
-  const matrix = useMemo(() => {
-    const values = rankedCountries.map((country) =>
-      voters.map((voter) =>
-        voter.code === country.code
-          ? 0
-          : toNumber(getCellPoints(country.code, voter.code)),
-      ),
-    );
-    const all = values.flat().filter((value) => value > 0);
-    const channelMax = (lookup: typeof getCellPoints) =>
-      Math.max(
-        0,
-        ...rankedCountries.flatMap((country) =>
-          voters.map((voter) =>
-            voter.code === country.code
-              ? 0
-              : toNumber(lookup(country.code, voter.code)),
-          ),
-        ),
-      );
-    // A summed cell's ceiling is a jury 12 plus a televote 12, whether or
-    // not anyone got both.
-    const top = isSummedTotal
-      ? channelMax(channels.jury.getCellPoints) +
-        channelMax(channels.televote.getCellPoints)
-      : Math.max(0, ...all);
-
-    return {
-      values,
-      top,
-      min: all.length ? Math.min(...all) : 0,
-    };
+  const matrix = useMemo(
+    () =>
+      buildMatrix({
+        stage,
+        voteType,
+        rankedCountries,
+        voters,
+        getCellPoints,
+        votes,
+      }),
+    // `voters` is rebuilt every render; its codes are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rankedCountries, votersKey, getCellPoints, isSummedTotal, channels]);
+    [stage, voteType, rankedCountries, votersKey, getCellPoints, votes],
+  );
 
   // --- Crosshair: classes toggled on the DOM, so 900 cells don't re-render
   // on every pointer move. The readout line is the only React update.
@@ -218,9 +185,6 @@ const BreakdownView = ({
   }, [matrix]);
 
   const { values, top, min } = matrix;
-
-  const shadeOf = (value: number) =>
-    top > 0 ? Math.round(MAX_SHADE * (value / top) ** 1.6 * 10) / 10 : 0;
 
   const table = useMemo(
     () => (
@@ -305,7 +269,9 @@ const BreakdownView = ({
                     }
                     style={
                       value > 0
-                        ? ({ '--shade': shadeOf(value) } as React.CSSProperties)
+                        ? ({
+                            '--shade': matrixShade(value, top),
+                          } as React.CSSProperties)
                         : undefined
                     }
                   >

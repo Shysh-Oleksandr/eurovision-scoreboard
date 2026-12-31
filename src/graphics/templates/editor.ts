@@ -553,10 +553,10 @@ const poster = (): Design => {
 
 const stats = (ctx: TemplateContext): Design => {
   const base = buildStatsDesign({
-    title: `${ctx.title} · ${ctx.subtitle}`,
+    title: ctx.title,
+    subtitle: ctx.subtitle,
     table: StatsTableType.BREAKDOWN,
     showBackgroundImage: true,
-    backgroundOpacity: 0.35,
     measuredWidth: 1000,
   });
 

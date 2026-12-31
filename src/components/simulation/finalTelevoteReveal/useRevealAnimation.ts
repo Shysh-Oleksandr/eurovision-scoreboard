@@ -25,6 +25,16 @@ import { playSound, stopRevealSound, stopSound } from '@/theme/sound/player';
 const LOSS_FLASH_DELAY = 0.45;
 
 /**
+ * With the winner's badge turning gold, the other card steps back: darker,
+ * not see-through, or the theme's picture shows behind its name.
+ */
+const LOSER_FILTER = 'brightness(0.6)';
+
+/** The theme's text colour on the winner's badge, as a colour GSAP can mix. */
+const textColorOf = (el: HTMLElement | null) =>
+  el ? getComputedStyle(el).color : '#000';
+
+/**
  * Owns every ref and the full GSAP choreography for the reveal panel:
  * the entrance timeline, the points-driven reveal timeline (phases 2a/2b),
  * and the effect that watches for the last country's televote points.
@@ -250,7 +260,16 @@ export const useRevealAnimation = ({
           )
           .to(
             leaderBadgePointsRef.current,
-            { color: '#000', duration: 0.25, ease: 'none' },
+            {
+              color: textColorOf(leaderBadgeGoldOverlayRef.current),
+              duration: 0.25,
+              ease: 'none',
+            },
+            '<',
+          )
+          .to(
+            lastCardRef.current,
+            { filter: LOSER_FILTER, duration: 0.5, ease: 'power2.out' },
             '<',
           );
       }
@@ -340,7 +359,16 @@ export const useRevealAnimation = ({
           )
           .to(
             lastBadgePointsRef.current,
-            { color: '#000', duration: 0.25, ease: 'none' },
+            {
+              color: textColorOf(lastBadgeGoldOverlayRef.current),
+              duration: 0.25,
+              ease: 'none',
+            },
+            '<',
+          )
+          .to(
+            leaderCardRef.current,
+            { filter: LOSER_FILTER, duration: 0.5, ease: 'power2.out' },
             '<',
           );
       }
@@ -386,6 +414,9 @@ export const useRevealAnimation = ({
   // Entrance animation — runs once on mount
   useGSAP(
     () => {
+      gsap.set([leaderCardRef.current, lastCardRef.current], {
+        filter: 'brightness(1)',
+      });
       gsap.set(leaderCardRef.current, { opacity: 0, x: -40 });
       gsap.set(leaderCardFlagRef.current, { opacity: 0, y: 14, scale: 0.88 });
       gsap.set(leaderCardTextRef.current, { opacity: 0, y: 10 });
@@ -397,7 +428,7 @@ export const useRevealAnimation = ({
         xPercent: -70,
         x: -16,
         yPercent: 50,
-        bottom: '3.5%',
+        bottom: `${BADGE_REST_PCT}%`,
       });
       gsap.set(leaderFlagRef.current, { scale: 0 });
       gsap.set(lastBadgeRef.current, {

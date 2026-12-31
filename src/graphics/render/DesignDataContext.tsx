@@ -59,6 +59,10 @@ export interface StatsSource {
   table?: StatsTableType;
   /** Table columns; absent = ask the countries store for the stage's voters. */
   votingCountries?: VotingCountry[];
+  /** The stage's ballots, for the pictures that read them (12 points, Votes). */
+  votes?: Partial<StageVotes> | null;
+  /** The stages around it: where a country that only votes here competes. */
+  stages?: readonly EventStage[];
 }
 
 export interface ContestAccessProblem {
