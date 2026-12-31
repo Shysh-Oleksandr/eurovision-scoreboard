@@ -3445,7 +3445,38 @@
       "photoFailed": "That picture couldn’t be opened. Try another one.",
       "flag": "Flag",
       "text": "Text",
-      "emptyText": "Empty text"
+      "emptyText": "Empty text",
+      "country": "Country",
+      "name": "Name",
+      "nameN": "Name {n}",
+      "number": "Number",
+      "points": "Points",
+      "artistAndSong": "Artist and song",
+      "none": "None",
+      "stillTheirs": "Still {name}’s photo. Add yours.",
+      "part": {
+        "flag": "flag",
+        "heart": "heart",
+        "name": "name",
+        "number": "number",
+        "points": "points",
+        "artist": "artist",
+        "song": "song"
+      },
+      "note": {
+        "fills": "Fills the {list}.",
+        "notInContest": "{name} isn’t in your contest, so the {list} {count, plural, =1 {is} other {are}} left out. You can type {count, plural, =1 {it} other {them}} in.",
+        "noPlace": "{name} isn’t in the running order, so the number is left out. You can type it in.",
+        "unknown": "Your contest has no {list} for {name} yet. You can type {count, plural, =1 {it} other {them}} in."
+      },
+      "list": {
+        "back": "Back",
+        "search": "Country, artist or song",
+        "contest": "{name}, your contest",
+        "own": "Your entries",
+        "all": "All countries",
+        "none": "No country, artist or song by that name."
+      }
     }
   },
   "moderation": {

@@ -31,13 +31,22 @@ import {
 import { Design, parseDesign } from '../model/design';
 import { countDesignDataReaders } from '../model/elements';
 import { newElementId } from '../model/serialize';
-import DesignForm from '../page/DesignForm';
+import DesignForm, { OneCountryField } from '../page/DesignForm';
 import DesignPicture from '../page/DesignPicture';
+import { findFillEntry } from '../page/fillEntries';
+import { useFillGroups } from '../page/useFillGroups';
 import { DesignDataProvider, useDesignData } from '../render/DesignDataContext';
 import {
   TemplateSheetRequest,
   useGraphicsStudioStore,
 } from '../state/graphicsStudioStore';
+import {
+  applyCountryFill,
+  countryPartsOf,
+  fillCountry,
+  FillEntry,
+  filledTexts,
+} from '../templates/countryParts';
 import { applyTemplateField } from '../templates/fields';
 import { formFieldsOf } from '../templates/formFields';
 
@@ -135,19 +144,62 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   // The form edits a map of field values; the design shown is always the
   // template with those values applied in order, so re-fitting the canvas
   // size never compounds (every change re-derives from the original).
+  // A picked country goes in first, so what's typed after it wins.
   const [values, setValues] = useState<Map<string, unknown>>(new Map());
+  const [picked, setPicked] = useState<FillEntry | null>(null);
+  const fill = useFillGroups();
+  const parts = useMemo(
+    () => countryPartsOf(request.design, fill.own),
+    [request.design, fill.own],
+  );
+  const oneCountry = parts?.kind === 'one' ? parts : null;
+  // Points and places follow the open contest while the page is open.
+  const entry = useMemo(
+    () => picked && (findFillEntry(fill.groups, picked.code) ?? picked),
+    [picked, fill.groups],
+  );
   const design = useMemo(() => {
     let out = request.design;
 
+    if (entry && oneCountry) {
+      out = applyCountryFill(
+        out,
+        fillCountry(out, oneCountry, entry, fill.own),
+      );
+    }
     values.forEach((value, path) => {
       out = applyTemplateField(out, path, value);
     });
 
     return out;
-  }, [request.design, values]);
+  }, [request.design, values, entry, oneCountry, fill.own]);
   const setField = useCallback((path: string, value: unknown) => {
     setValues((prev) => new Map(prev).set(path, value));
   }, []);
+  const country = useMemo<OneCountryField | undefined>(
+    () =>
+      oneCountry
+        ? {
+            parts: oneCountry,
+            picked: entry,
+            onPick: (next) => {
+              // The design's own country is what its maker saved.
+              setPicked(next.code === oneCountry.home.code ? null : next);
+              // A new country fills its texts again, typed ones too.
+              setValues((prev) => {
+                const kept = new Map(prev);
+
+                filledTexts(oneCountry).forEach((id) =>
+                  kept.delete(`el.${id}.text`),
+                );
+
+                return kept;
+              });
+            },
+          }
+        : undefined,
+    [oneCountry, entry],
+  );
   const themeName = useThemeName(design);
   const [result, setResult] = useState<Result>({ kind: 'idle' });
   const nodeRef = useRef<HTMLDivElement | null>(null);
@@ -171,6 +223,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
 
   useEffect(() => {
     setValues(new Map());
+    setPicked(null);
     setResult({ kind: 'idle' });
     setCounts(countsOf(cloud));
     usedReportedRef.current = false;
@@ -312,6 +365,8 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           id: newElementId('design'),
           name: cloud ? cloud.name : design.name,
           templateFields: undefined,
+          country: undefined,
+          fieldsFinal: undefined,
           remixedFrom: cloud
             ? {
                 designId: cloud._id,
@@ -506,13 +561,21 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       onSeeAll={seeAllByCreator}
     />
   );
-  const form = fields.length > 0 && (
+  const form = (fields.length > 0 || country) && (
     <DesignForm
+      // "More by" opens another design in place.
+      key={request.design.id}
       fields={fields}
+      base={request.design}
       design={design}
+      fill={fill}
+      country={country}
       onField={setField}
-      changed={values.size > 0}
-      onStartAgain={() => setValues(new Map())}
+      changed={values.size > 0 || !!picked}
+      onStartAgain={() => {
+        setValues(new Map());
+        setPicked(null);
+      }}
     />
   );
 

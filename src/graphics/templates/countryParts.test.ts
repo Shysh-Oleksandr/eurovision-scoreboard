@@ -544,6 +544,25 @@ describe('the maker’s choice', () => {
     ).toBeNull();
   });
 
+  it('follows the flag and the name changed in the editor since', () => {
+    const base = design([
+      flag('SE', { id: 'flag' }),
+      text('Sweden', { id: 'name' }),
+    ]);
+
+    expect(
+      countryPartsOf({
+        ...base,
+        country: {
+          kind: 'one',
+          home: { code: 'GR', name: 'Greece' },
+          flags: ['flag'],
+          names: ['name'],
+        },
+      }),
+    ).toMatchObject({ home: { code: 'SE', name: 'Sweden' } });
+  });
+
   it('isn’t added to documents without one', () => {
     const base = design([flag('GR'), text('Greece')]);
 

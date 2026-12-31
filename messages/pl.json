@@ -3445,7 +3445,38 @@
       "photoFailed": "Nie udało się otworzyć tego zdjęcia. Spróbuj z innym.",
       "flag": "Flaga",
       "text": "Tekst",
-      "emptyText": "Pusty tekst"
+      "emptyText": "Pusty tekst",
+      "country": "Kraj",
+      "name": "Nazwa",
+      "nameN": "Nazwa {n}",
+      "number": "Numer",
+      "points": "Punkty",
+      "artistAndSong": "Wykonawca i piosenka",
+      "none": "Puste",
+      "stillTheirs": "To jeszcze zdjęcie: {name}. Dodaj własne.",
+      "part": {
+        "flag": "flaga",
+        "heart": "serce",
+        "name": "nazwa",
+        "number": "numer",
+        "points": "punkty",
+        "artist": "wykonawca",
+        "song": "piosenka"
+      },
+      "note": {
+        "fills": "Wypełnia: {list}.",
+        "notInContest": "{name} nie bierze udziału w Twoim konkursie, więc brakuje: {list}. Możesz to wpisać.",
+        "noPlace": "{name} nie ma miejsca w kolejności startowej, więc brakuje numeru. Możesz go wpisać.",
+        "unknown": "Twój konkurs nie ma jeszcze danych dla {name}: {list}. Możesz to wpisać."
+      },
+      "list": {
+        "back": "Wstecz",
+        "search": "Kraj, wykonawca lub piosenka",
+        "contest": "{name}, Twój konkurs",
+        "own": "Twoje zgłoszenia",
+        "all": "Wszystkie kraje",
+        "none": "Nie ma kraju, wykonawcy ani piosenki o tej nazwie."
+      }
     }
   },
   "moderation": {

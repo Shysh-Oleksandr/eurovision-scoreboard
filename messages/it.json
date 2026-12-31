@@ -3445,7 +3445,38 @@
       "photoFailed": "Impossibile aprire l’immagine. Provane un’altra.",
       "flag": "Bandiera",
       "text": "Testo",
-      "emptyText": "Testo vuoto"
+      "emptyText": "Testo vuoto",
+      "country": "Paese",
+      "name": "Nome",
+      "nameN": "Nome {n}",
+      "number": "Numero",
+      "points": "Punti",
+      "artistAndSong": "Artista e canzone",
+      "none": "Vuoto",
+      "stillTheirs": "C’è ancora la foto di {name}. Aggiungi la tua.",
+      "part": {
+        "flag": "bandiera",
+        "heart": "cuore",
+        "name": "nome",
+        "number": "numero",
+        "points": "punti",
+        "artist": "artista",
+        "song": "canzone"
+      },
+      "note": {
+        "fills": "Compila: {list}.",
+        "notInContest": "{name} non è nel tuo concorso, quindi manca: {list}. Puoi scriverlo tu.",
+        "noPlace": "{name} non è nell’ordine di esibizione, quindi manca il numero. Puoi scriverlo tu.",
+        "unknown": "Il tuo concorso non ha ancora questo per {name}: {list}. Puoi scriverlo tu."
+      },
+      "list": {
+        "back": "Indietro",
+        "search": "Paese, artista o canzone",
+        "contest": "{name}, il tuo concorso",
+        "own": "Le tue partecipazioni",
+        "all": "Tutti i paesi",
+        "none": "Nessun paese, artista o canzone con questo nome."
+      }
     }
   },
   "moderation": {

@@ -1,42 +1,235 @@
 'use client';
 import { RotateCcw } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import React from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import React, {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
-import { Design } from '../model/design';
+import { Design, OneCountryParts } from '../model/design';
+import { findElement } from '../model/elements';
+import { FillEntry, filledTexts, isBackdrop } from '../templates/countryParts';
 import { getFieldValue } from '../templates/fields';
 import type { FormField } from '../templates/formFields';
 
+import CountryButton from './CountryButton';
+import CountryList from './CountryList';
+import { findFillEntry } from './fillEntries';
+import { fillNoteOf } from './fillNote';
+import { joinWords } from './joinWords';
 import OtherControl from './OtherControl';
 import PhotoControl from './PhotoControl';
 import TextControl from './TextControl';
+import type { FillData } from './useFillGroups';
 
 import Button from '@/components/common/Button';
-import CustomSelect from '@/components/common/customSelect/CustomSelect';
-import { useCountryOptions } from '@/graphics/editor/useEditorContext';
-import { getFlagPath } from '@/helpers/getFlagPath';
+import { FieldHint } from '@/components/common/Field';
+import { getCanonicalCountry } from '@/data/countries/entryOverrides';
+
+/** The Country field of a design about one country. */
+export interface OneCountryField {
+  parts: OneCountryParts;
+  /** Null while the maker's own country is shown. */
+  picked: FillEntry | null;
+  onPick: (entry: FillEntry) => void;
+}
 
 interface Props {
   fields: readonly FormField[];
-  /** The design with the form's changes. */
+  /** The design as its maker saved it, and with the form's changes. */
+  base: Design;
   design: Design;
+  fill: FillData;
+  country?: OneCountryField;
   onField: (path: string, value: unknown) => void;
   changed: boolean;
   onStartAgain: () => void;
 }
 
+/** The country list is open for the design's Country, or for one flag's field. */
+type ListFor = { kind: 'country' } | { kind: 'flag'; id: string };
+
+const textPath = (id: string) => `el.${id}.text`;
+const SCROLLER = '.gfx-page-pane, .gfx-page-scroll';
+
+/** The flag an element shows, as an entry of the list. */
+const entryOfFlag = (design: Design, id: string, fill: FillData): FillEntry => {
+  const el = findElement(design.elements, id)?.el;
+  const code = el?.type === 'flag' ? el.countryCode : 'WW';
+
+  return (
+    findFillEntry(fill.groups, code) ?? {
+      code,
+      name: getCanonicalCountry(code)?.name ?? '',
+      ...(el?.type === 'flag' && el.flag ? { flag: el.flag } : {}),
+    }
+  );
+};
+
 /** "Make it yours": everything about a design a fan can change here. */
 const DesignForm: React.FC<Props> = ({
   fields,
+  base,
   design,
+  fill,
+  country,
   onField,
   changed,
   onStartAgain,
 }) => {
   const t = useTranslations('graphics.page');
   const ts = useTranslations('graphics.sheet');
-  const countries = useCountryOptions();
-  const photos = fields.filter((f) => f.group === 'photo');
+  const locale = useLocale();
+  const noteId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [listFor, setListFor] = useState<ListFor | null>(null);
+  /** Where the form was, and what opened the list. */
+  const backTo = useRef<{ top: number; opener: string } | null>(null);
+
+  const filled = useMemo(
+    () => new Set(country ? filledTexts(country.parts) : []),
+    [country],
+  );
+  // What Country fills has its place under it, not one of its own.
+  const rest = useMemo(() => {
+    const taken = new Set([
+      ...filled,
+      ...(country?.parts.flags ?? []),
+      ...(country?.parts.picture ? [country.parts.picture] : []),
+    ]);
+
+    return fields.filter((f) => !taken.has(f.elementId ?? ''));
+  }, [fields, filled, country]);
+  const photos = rest.filter((f) => f.group === 'photo');
+
+  const open = (next: ListFor, opener: string) => {
+    const scroller = rootRef.current?.closest(SCROLLER);
+
+    backTo.current = { top: scroller?.scrollTop ?? 0, opener };
+    setListFor(next);
+  };
+  const close = useCallback(() => setListFor(null), []);
+
+  // Back in the form: where it was, with the focus on what opened the list.
+  useLayoutEffect(() => {
+    if (listFor || !backTo.current) return;
+    const { top, opener } = backTo.current;
+
+    backTo.current = null;
+    rootRef.current?.closest(SCROLLER)?.scrollTo({ top });
+    rootRef.current
+      ?.querySelector<HTMLElement>(`[data-field="${opener}"] button`)
+      ?.focus({ preventScroll: true });
+  }, [listFor]);
+
+  if (listFor) {
+    const current =
+      listFor.kind === 'country'
+        ? country?.picked?.code ?? country?.parts.home.code
+        : entryOfFlag(design, listFor.id, fill).code;
+
+    return (
+      <div ref={rootRef}>
+        <CountryList
+          groups={fill.groups}
+          contestName={fill.contestName}
+          current={current}
+          onBack={close}
+          onPick={(entry) => {
+            if (listFor.kind === 'country') country?.onPick(entry);
+            else {
+              onField(
+                `el.${listFor.id}.countryCode`,
+                entry.flagCode ?? entry.code,
+              );
+              onField(`el.${listFor.id}.flag`, entry.flag);
+            }
+            close();
+          }}
+        />
+      </div>
+    );
+  }
+
+  const textOf = (id: string, name?: string, placeholder?: string) => (
+    <div key={id} className="gfx-form-f" data-field={textPath(id)}>
+      <TextControl
+        field={{ name, saved: getFieldValue(base, textPath(id)) }}
+        value={String(getFieldValue(design, textPath(id)) ?? '')}
+        onValue={(v) => onField(textPath(id), v)}
+        placeholder={placeholder}
+      />
+    </div>
+  );
+
+  const countryField = () => {
+    if (!country) return null;
+    const { parts, picked } = country;
+    const [firstName, ...names] = parts.names ?? [];
+    const flag = findElement(base.elements, parts.flags?.[0] ?? '')?.el;
+    const home: FillEntry = {
+      ...parts.home,
+      ...(flag?.type === 'flag' &&
+      flag.flag &&
+      !getCanonicalCountry(flag.countryCode)
+        ? { flag: flag.flag }
+        : {}),
+    };
+    const entry = picked ?? home;
+    const note = fillNoteOf(parts, picked, {
+      inContest: !!fill.groups
+        .find((g) => g.id === 'contest')
+        ?.entries.some((e) => e.code === entry.code),
+      hasOrder: fill.hasOrder,
+    });
+    const list = joinWords(
+      note.parts.map((part) => t(`part.${part}`)),
+      locale,
+    );
+    const none = t('none');
+
+    return (
+      <div className="gfx-form-country">
+        <div className="gfx-form-f" data-field="country">
+          <span className="gfx-form-label" aria-hidden="true">
+            {t('country')}
+          </span>
+          <CountryButton
+            entry={entry}
+            label={t('country')}
+            describedBy={noteId}
+            onPress={() => open({ kind: 'country' }, 'country')}
+          />
+          <FieldHint id={noteId}>
+            {t(`note.${note.kind}`, {
+              name: entry.name,
+              list,
+              count: note.parts.length,
+            })}
+          </FieldHint>
+        </div>
+        {parts.number && firstName ? (
+          <div className="gfx-form-two">
+            {textOf(parts.number, t('number'), none)}
+            {textOf(firstName, t('name'), none)}
+          </div>
+        ) : (
+          <>
+            {parts.number && textOf(parts.number, t('number'), none)}
+            {firstName && textOf(firstName, t('name'), none)}
+          </>
+        )}
+        {names.map((id, i) => textOf(id, t('nameN', { n: i + 2 }), none))}
+        {(parts.nameIn ?? []).map((id) => textOf(id))}
+        {parts.pair && textOf(parts.pair, t('artistAndSong'), none)}
+        {parts.points && textOf(parts.points, t('points'), none)}
+      </div>
+    );
+  };
 
   const controlOf = (field: FormField) => {
     const value = getFieldValue(design, field.path);
@@ -53,27 +246,43 @@ const DesignForm: React.FC<Props> = ({
         );
       case 'photo': {
         const n = photos.indexOf(field) + 1;
+        const el = findElement(base.elements, field.elementId ?? '')?.el;
+        const isTheirs =
+          country?.picked &&
+          value === field.saved &&
+          el?.type === 'image' &&
+          !isBackdrop(el, base.canvas);
 
         return (
           <PhotoControl
             name={field.name ?? (n > 1 ? t('photoN', { n }) : t('photo'))}
             src={String(value ?? '')}
             onSrc={set}
+            note={
+              isTheirs
+                ? t('stillTheirs', { name: country.parts.home.name })
+                : undefined
+            }
           />
         );
       }
-      case 'flag':
+      case 'flag': {
+        const id = field.elementId ?? '';
+        const label = field.name ?? t('flag');
+
         return (
-          <CustomSelect
-            label={field.name ?? t('flag')}
-            options={countries.map((c) => ({
-              ...c,
-              imageUrl: getFlagPath(c.value),
-            }))}
-            value={String(value ?? '')}
-            onChange={set}
-          />
+          <>
+            <span className="gfx-form-label" aria-hidden="true">
+              {label}
+            </span>
+            <CountryButton
+              entry={entryOfFlag(design, id, fill)}
+              label={label}
+              onPress={() => open({ kind: 'flag', id }, field.path)}
+            />
+          </>
         );
+      }
       default:
         return (
           <OtherControl
@@ -87,35 +296,38 @@ const DesignForm: React.FC<Props> = ({
   };
 
   return (
-    <section className="gfx-form" aria-labelledby="gfx-form-h">
-      <div className="gfx-form-h">
-        <h3 id="gfx-form-h">{ts('makeItYours')}</h3>
-        {changed && (
-          <Button
-            variant="quiet"
-            size="sm"
-            Icon={<RotateCcw className="size-4" />}
-            onClick={onStartAgain}
-          >
-            {t('startAgain')}
-          </Button>
-        )}
-      </div>
-      {fields.map((field, i) => (
-        <div
-          key={field.path}
-          data-field={field.path}
-          // A little air where another kind of field begins.
-          className={
-            i > 0 && fields[i - 1].group !== field.group
-              ? 'gfx-form-f is-first'
-              : 'gfx-form-f'
-          }
-        >
-          {controlOf(field)}
+    <div ref={rootRef}>
+      <section className="gfx-form" aria-labelledby={`${noteId}-h`}>
+        <div className="gfx-form-h">
+          <h3 id={`${noteId}-h`}>{ts('makeItYours')}</h3>
+          {changed && (
+            <Button
+              variant="quiet"
+              size="sm"
+              Icon={<RotateCcw className="size-4" />}
+              onClick={onStartAgain}
+            >
+              {t('startAgain')}
+            </Button>
+          )}
         </div>
-      ))}
-    </section>
+        {countryField()}
+        {rest.map((field, i) => (
+          <div
+            key={field.path}
+            data-field={field.path}
+            // A little air where another kind of field begins.
+            className={
+              (i > 0 ? rest[i - 1].group !== field.group : !!country)
+                ? 'gfx-form-f is-first'
+                : 'gfx-form-f'
+            }
+          >
+            {controlOf(field)}
+          </div>
+        ))}
+      </section>
+    </div>
   );
 };
 

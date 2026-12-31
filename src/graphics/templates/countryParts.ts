@@ -10,7 +10,7 @@ import {
   TextElement,
   walkElements,
 } from '../model/design';
-import { mapElements } from '../model/elements';
+import { findElement, mapElements } from '../model/elements';
 
 import {
   countryOfNumberedText,
@@ -229,7 +229,7 @@ const homeOf = (
     code,
 });
 
-const isBackdrop = (el: ImageElement, canvas: DesignCanvas) =>
+export const isBackdrop = (el: ImageElement, canvas: DesignCanvas): boolean =>
   (el.w ?? canvas.width) * (el.h ?? canvas.height) >
   (canvas.width * canvas.height) / 2;
 
@@ -338,7 +338,7 @@ export function countryPartsOf(
   if (design.country) {
     return design.country.kind === 'off'
       ? null
-      : keepExisting(design, design.country);
+      : keepExisting(design, design.country, own);
   }
 
   return recogniseCountry(design, own);
@@ -364,10 +364,34 @@ export function recogniseCountry(
   return slots(leaves, flags, own);
 }
 
+/**
+ * The country the design shows now: its maker may have changed the flag and
+ * the name in the editor since the choice was stored.
+ */
+function homeNow(
+  design: Design,
+  parts: OneCountryParts,
+  own: readonly OwnName[],
+): OneCountryParts['home'] {
+  const flag = findElement(design.elements, parts.flags?.[0] ?? '')?.el;
+  const picture = findElement(design.elements, parts.picture ?? '')?.el;
+  const name = findElement(design.elements, parts.names?.[0] ?? '')?.el;
+  const text = name?.type === 'text' ? name.text : '';
+  const code =
+    (flag?.type === 'flag' && BUILT_IN.has(flag.countryCode)
+      ? flag.countryCode
+      : null) ??
+    (picture?.type === 'image' ? heartFileCountry(picture.src) : null) ??
+    countryOfText(text, own);
+
+  return code ? homeOf(code, own, text) : parts.home;
+}
+
 /** Drops parts whose elements are gone (edited since it was published). */
 function keepExisting(
   design: Design,
   parts: CountryParts,
+  own: readonly OwnName[],
 ): CountryParts | null {
   const ids = new Set<string>();
 
@@ -390,7 +414,7 @@ function keepExisting(
   const one = (id?: string) => (id && ids.has(id) ? id : undefined);
   const next: OneCountryParts = {
     kind: 'one',
-    home: parts.home,
+    home: homeNow(design, parts, own),
     flags: some(parts.flags),
     picture: one(parts.picture),
     names: some(parts.names),
