@@ -1071,6 +1071,7 @@
     },
     "finalReveal": {
       "currentLeader": "Líder actual",
+      "secondPlace": "2.º puesto",
       "needsPointsToWin": "Necesita <span>{count, plural, =1 {# pto.} other {# ptos.}}</span> para ganar",
       "receivedPointsFromPublic": "Recibió <span>{count, plural, =1 {# punto} other {# puntos}}</span> del público",
       "ladder": {

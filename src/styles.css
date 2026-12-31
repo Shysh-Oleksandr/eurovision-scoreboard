@@ -5197,6 +5197,389 @@ html .dp-toast-out {
     animation: dp-sim-tile-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
+  /* ---------- Final reveal, bar style (finalTelevoteReveal/) ----------
+     Two L-shaped cards in the colours of the countries' board rows meet
+     under the bar, which stands on them. The names sit below the bar, so the
+     points badges that travel along it never cover them. */
+  .dp-reveal {
+    --bar-w: 64px;
+    --names-h: 124px;
+    /* What a badge covers of the card beside it. */
+    --badge-in: 66px;
+    --gap: 3px;
+    --round: 6px;
+
+    position: relative;
+    height: 360px;
+    height: clamp(300px, 47svh, 420px);
+  }
+
+  .dp-reveal[data-rounded] {
+    --round: 22px;
+  }
+
+  /* No flags (every entry has the same one): the words take their room. */
+  .dp-reveal[data-words] {
+    --names-h: 148px;
+  }
+
+  .dp-reveal-card {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: calc(50% - var(--gap) / 2);
+    display: flex;
+    flex-direction: column;
+    /* The step for the bar, inside the card's own width. */
+    --step: calc(var(--bar-w) / 2 + var(--gap) / 2);
+  }
+
+  .dp-reveal-card[data-side='leader'] {
+    left: 0;
+    border-radius: var(--round) 0 0 var(--round);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--step)) 0,
+      calc(100% - var(--step)) calc(100% - var(--names-h)),
+      100% calc(100% - var(--names-h)),
+      100% 100%,
+      0 100%
+    );
+  }
+
+  .dp-reveal-card[data-side='last'] {
+    right: 0;
+    text-align: right;
+    border-radius: 0 var(--round) var(--round) 0;
+    clip-path: polygon(
+      var(--step) 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 calc(100% - var(--names-h)),
+      var(--step) calc(100% - var(--names-h))
+    );
+  }
+
+  .dp-reveal-flag {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    padding: 12px calc(var(--step) + var(--badge-in)) 0 12px;
+  }
+
+  .dp-reveal-card[data-side='last'] .dp-reveal-flag {
+    justify-content: flex-end;
+    padding: 12px 12px 0 calc(var(--step) + var(--badge-in));
+  }
+
+  .dp-reveal-flag > img {
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 3 / 2;
+    max-height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+    /* A white flag on a white row (Finland, 2026) keeps its edge. */
+    outline: 1px solid rgb(0 0 0 / 12%);
+    outline-offset: -1px;
+  }
+
+  .dp-reveal-text {
+    flex: none;
+    height: var(--names-h);
+    padding: 11px 12px 8px;
+    overflow: hidden;
+  }
+
+  .dp-reveal-name {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .dp-reveal-name[data-size='md'] {
+    font-size: 16.5px;
+  }
+
+  .dp-reveal-name[data-size='sm'] {
+    font-size: 14.5px;
+  }
+
+  .dp-reveal-name[data-size='xs'] {
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+
+  .dp-reveal-song {
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    opacity: 0.85;
+  }
+
+  .dp-reveal-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 8px;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .dp-reveal-card[data-side='last'] .dp-reveal-label {
+    justify-content: flex-end;
+  }
+
+  .dp-reveal-label strong {
+    font-weight: 800;
+  }
+
+  .dp-reveal-winner {
+    padding: 4px 9px 3px;
+    border-radius: calc(var(--round) / 2);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .dp-reveal[data-rounded] .dp-reveal-winner {
+    border-radius: 999px;
+  }
+
+  .dp-reveal-bar {
+    position: absolute;
+    top: 0;
+    bottom: calc(var(--names-h) + var(--gap));
+    left: calc(50% - var(--bar-w) / 2);
+    width: var(--bar-w);
+    background: rgb(0 0 0 / 50%);
+  }
+
+  .dp-reveal-track {
+    position: absolute;
+    inset: 0 var(--gap);
+    overflow: hidden;
+  }
+
+  .dp-reveal-level,
+  .dp-reveal-fill {
+    position: absolute;
+    inset: auto 0 0;
+  }
+
+  /* The fill's top edge, in its row's text colour: it shows over any level. */
+  .dp-reveal-fill::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    max-height: 100%;
+    background: currentcolor;
+  }
+
+  .dp-reveal-mark {
+    position: absolute;
+    inset: auto 0 70%;
+    height: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 1.5px rgb(0 0 0 / 75%);
+  }
+
+  .dp-reveal-badge {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 4px;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1;
+    /* The ring: in many themes the points' colour is the row's own. */
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentcolor 28%, transparent),
+      0 2px 8px rgb(0 0 0 / 35%);
+  }
+
+  .dp-reveal[data-rounded] .dp-reveal-badge {
+    border-radius: 999px;
+  }
+
+  .dp-reveal-badge[data-side='leader'] {
+    left: -16px;
+  }
+
+  .dp-reveal-badge[data-side='last'] {
+    right: -16px;
+  }
+
+  .dp-reveal-badge[data-side='leader'][data-flag] {
+    padding-right: 28px;
+  }
+
+  .dp-reveal-badge[data-side='last'][data-flag] {
+    padding-left: 28px;
+  }
+
+  .dp-reveal-badge > img {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    max-width: none;
+  }
+
+  .dp-reveal-badge[data-flag='plain'] > img {
+    width: 36px;
+    height: 24px;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+
+  .dp-reveal-badge[data-side='leader'] > img {
+    right: -17px;
+  }
+
+  .dp-reveal-badge[data-side='last'] > img {
+    left: -17px;
+  }
+
+  .dp-reveal-gold {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+  }
+
+  /* Its line is always there, so nothing below it moves. */
+  .dp-reveal-teaser {
+    margin-bottom: 10px;
+    font-size: 17px;
+    line-height: 1.25;
+    color: #fff;
+    text-shadow: 0 0 10px rgb(0 0 0 / 20%);
+    text-wrap: balance;
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .dp-reveal-teaser[data-shown] {
+    opacity: 1;
+  }
+
+  @media (min-width: 768px) {
+    .dp-reveal {
+      --bar-w: 84px;
+      --names-h: 104px;
+      --badge-in: 100px;
+
+      height: 430px;
+    }
+
+    .dp-reveal[data-words] {
+      --names-h: 172px;
+    }
+
+    .dp-reveal[data-words] .dp-reveal-name[data-size='lg'] {
+      font-size: 36px;
+    }
+
+    .dp-reveal[data-words] .dp-reveal-name[data-size='md'] {
+      font-size: 30px;
+    }
+
+    .dp-reveal[data-words] .dp-reveal-song {
+      margin-top: 4px;
+      font-size: 19px;
+    }
+
+    .dp-reveal-flag,
+    .dp-reveal-card[data-side='last'] .dp-reveal-flag {
+      padding-block: 18px 6px;
+    }
+
+    .dp-reveal-card[data-side='leader'] .dp-reveal-flag {
+      padding-left: 20px;
+    }
+
+    .dp-reveal-card[data-side='last'] .dp-reveal-flag {
+      padding-right: 20px;
+    }
+
+    .dp-reveal-text {
+      padding: 14px 20px;
+    }
+
+    .dp-reveal-name {
+      font-size: 27px;
+    }
+
+    .dp-reveal-name[data-size='md'] {
+      font-size: 23px;
+    }
+
+    .dp-reveal-name[data-size='sm'] {
+      font-size: 19px;
+    }
+
+    .dp-reveal-name[data-size='xs'] {
+      font-size: 16px;
+    }
+
+    .dp-reveal-song {
+      font-size: 15px;
+    }
+
+    .dp-reveal-label {
+      font-size: 14.5px;
+    }
+
+    .dp-reveal-badge {
+      height: 36px;
+      padding: 0 20px;
+      font-size: 20px;
+    }
+
+    .dp-reveal-badge[data-side='leader'][data-flag] {
+      padding-right: 38px;
+    }
+
+    .dp-reveal-badge[data-side='last'][data-flag] {
+      padding-left: 38px;
+    }
+
+    .dp-reveal-badge > img {
+      width: 58px;
+      height: 58px;
+    }
+
+    .dp-reveal-badge[data-flag='plain'] > img {
+      width: 48px;
+      height: 32px;
+    }
+
+    .dp-reveal-badge[data-side='leader'] > img {
+      right: -22px;
+    }
+
+    .dp-reveal-badge[data-side='last'] > img {
+      left: -22px;
+    }
+
+    .dp-reveal-teaser {
+      margin-bottom: 12px;
+      font-size: 22px;
+    }
+  }
+
   /* The televote reveal's waiting flags (WaitingFlagsMosaic): the rest glide
      into the new mosaic while the flag that got its points fades out. */
   .dp-sim-tile-glide {

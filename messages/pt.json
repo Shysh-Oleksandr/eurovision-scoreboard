@@ -1070,7 +1070,8 @@
       "continueTo": "Continuar para {nextPhase}"
     },
     "finalReveal": {
-      "currentLeader": "Líder Atual",
+      "currentLeader": "Líder atual",
+      "secondPlace": "2.º lugar",
       "needsPointsToWin": "Precisa de <span>{count, plural, =1 {# ponto} other {# pontos}}</span> para ganhar",
       "receivedPointsFromPublic": "Recebeu <span>{count, plural, =1 {# ponto} other {# pontos}}</span> do público",
       "ladder": {

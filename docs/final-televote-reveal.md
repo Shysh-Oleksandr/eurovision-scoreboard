@@ -17,24 +17,28 @@ received its televote score**, the normal board is swapped out for a full-width 
 panel:
 
 ```
-┌─────────────────────┬─────┬─────────────────────┐
-│   LEADER CARD       │ BAR │   LAST COUNTRY CARD  │
-│   [big flag]        │  ▓  │   [big flag]         │
-│   Country name      │  ▓  │   Country name       │
-│   "Current Leader"  │ ░░  │   "Needs X pts..."   │
-│        [343 🇮🇱]─────┤ ─── ├─────[🇧🇬 89]          │
-└─────────────────────┴─────┴─────────────────────┘
+┌──────────────────┬─────┬──────────────────┐
+│ ▇▇▇▇▇▇▇▇  [343 ♥]│░░░░░│                  │
+│ ▇▇▇▇▇▇▇▇         │░░░░░│[♥ 312]  ▇▇▇▇▇▇▇▇ │
+│ ▇▇▇▇▇▇▇▇         │▓▓▓▓▓│         ▇▇▇▇▇▇▇▇ │
+│                  └──┬──┘                  │
+│ ISRAEL              │            BULGARIA │
+│ Current leader      │     Needs 32 to win │
+└─────────────────────┴─────────────────────┘
 ```
 
 - **Left card** = the current leader (highest total among everyone except the last country).
 - **Right card** = the last country, which still needs its televote points.
-- **Center bar** = a vertical gauge. A semi-transparent **gradient bar** marks the leader's
-  level (the bar to beat); a solid **fill bar** rises as the last country's televote points
-  are revealed. A white **mark line** sits at the leader's level (70% of the bar height).
+- **The bar** between them has the leader's level in the leader's card colour (the bar to
+  beat) and the last country's points climbing over it in that card's colour. A white **mark
+  line** sits at the leader's level (70% of the bar height).
+- **Badges** (points + heart) travel along the bar's edges at each country's level.
 - Two outcomes:
-  - **No win** — the fill bar stops below the mark; the leader's badge gets a gold flash.
-  - **Win** — the fill bar surges past the mark, the leader reference drops, and the last
-    country's badge gets the gold flash.
+  - **No win** — the fill stops below the mark; the leader gets WINNER.
+  - **Win** — the fill surges past the mark, the leader's level drops, the last country gets
+    WINNER and the leader "2nd place".
+
+  The winner's badge takes the theme's 12 points colours and the other card darkens.
 
 After the animation, the panel **stays visible** until the user clicks **"View Scoreboard"**.
 Winner modal / confetti are deferred until the reveal animation finishes.
@@ -249,7 +253,7 @@ starts with the climb and stops at the result (docs/sound-library.md §4).
 
 - The count shows whole points only, `initial + floor(value × pointsNeeded)`. It passes the
   leader exactly as the fill reaches the mark, and a losing fill stops on its exact total.
-- The badge starts `BADGE_REST_PCT` (3.5%) above the empty bar and joins the top of the fill
+- The badge starts `BADGE_REST_PCT` (9%, clear of the names under the bar) above the empty bar and joins the top of the fill
   over the first fifth of the climb.
 
 ### Phase 2b — the outcome
@@ -260,28 +264,37 @@ The `revealOutcome` label marks the moment the result is certain.
   is longer than any beat, so until it ends the stop could still be a pause. At
   `revealOutcome`, the right card's label swaps from **"Needs X points to win"** to
   **"Received X points from the public"** (`receivedLabelPts` state) and `revealFall` plays.
-  0.45 s later, the **leader badge** gets the gold overlay flash + black text (the leader held
-  on), with `revealHold`.
+  0.45 s later, the **leader badge** fades to the 12 points colours and the other card darkens
+  (`LOSER_FILTER`), with `revealHold`.
 - **Win**: `revealOutcome` is the crossing, and the surge plays at once. The gradient bar
   lowers to the leader's *new* relative level, the leader badge + mark line drop with it, and
   the fill bar surges to 82% carrying the last badge up while the count finishes at the final
-  total. The label swaps 0.3 s after the crossing. 1 s after it, the **last badge** gets the
-  gold overlay flash + black text (the new winner).
+  total. The label swaps 0.3 s after the crossing. 1 s after it, the **last badge** fades to
+  the 12 points colours and the leader's card darkens.
 
 `onComplete` calls `onRevealComplete()` → `setIsRevealAnimationComplete(true)`. The panel
 kills the reveal timeline on unmount, so after an undo mid-reveal a stale timeline can't
-complete later. `fillBlendExclusion` (the fill's `mix-blend-exclusion` after a win) also
-waits for `receivedLabelPts`. The store already holds the final totals during the climb, so
-any re-render that reads them would show the result early.
+complete later. Everything the cards say about the outcome waits for `receivedLabelPts`: the
+store already holds the final totals during the climb, so anything that reads them would show
+the result early.
 
-### Important layout / stacking notes
+### Look and layout (`.dp-reveal-*` in `styles.css`)
 
-- The center **bar section has no `z-index`, no `backdrop-filter`, no transform/opacity** — any
-  of those would create a stacking context that traps the badges. Cards are `z-10`, badges are
-  `z-20` in the **outer** context so badges float above the cards while the card shadows still
-  sit above the bar.
-- Card inner-bottom corners are squared (leader `22px 22px 0 22px`, last `22px 22px 22px 0`)
-  so the rounded corners don't leave a visible gap against the bar.
+- **Colours are the theme's board rows'** (`useRevealBarStyles`): the leader's card and level
+  from `televoteFinished*`, the last country's from `televoteUnfinished*`, the badges from the
+  same rows' points boxes, the winner's badge from `douzePoints*`. The bar used to have colours
+  of its own and disappeared where one matched the background (JESC 2025). A line in the row's
+  text colour runs along the fill's top, and WINNER swaps its card's two colours, so both show
+  whatever the theme picks. A badge has a hairline ring, as its colour is often the card's.
+- **The names sit under the bar, not beside it** (`--names-h`), and flags stay at the outer
+  edge (`--badge-in` keeps the badges' width free), so a travelling badge never covers a name
+  or a flag. Each card is one element cut to an L with `clip-path`, so a gradient row runs on
+  through both parts. The badges are outside the cards, or the cut would take them too.
+- Fixed heights (`47svh` on phones), and the line for the teaser is always there: nothing moves
+  when the teaser comes or goes or a label changes.
+- **No flags** where every entry has the same one (`data-words`): the words get their room.
+- A long word gets a smaller name (`NAME_STEPS`), never a cut one. The fit is on the name
+  alone: the "Needs X" countdown would re-measure on every point.
 - The mark line's initial `bottom: '70%'` is set in `gsap.set` (not just CSS) so GSAP animates
   it in `%` units consistently in phase 2b.
 
@@ -302,6 +315,9 @@ jump during `fillDelay`.
 `BoardHeader` was extracted out of `Board` and is rendered by `Simulation.tsx` in the **left
 column** (above the reveal panel / board), so it is never stacked above the right-hand
 `ControlsPanel`. It receives `revealActive`, `revealAnimationComplete`, `onBackToScoreboard`.
+
+This is the classic layout. In the column layout the Bar draws the teaser itself
+(`withTeaser`), above its panel.
 
 - **During the reveal animation**: shows the teaser **"The winner of *Event Year* is…"**
   (`winnerRevealTeaser`); the Random button is hidden.
@@ -334,10 +350,8 @@ being recreated.
 
 ## Flags in the reveal
 
-Both large card flags and the small badge flags use **`getHostingCountryLogo`** (the heart-icon
-logo system), respecting `settings.shouldShowHeartFlagIcon`. When a country has a heart logo
-(`isExisting === true`) the image is sized square; otherwise the normal rectangular flag sizing
-is used. `handleFlagError` provides the standard flag fallback chain.
+The badges always have the heart (`getHostingCountryLogo`), or the plain flag for a country
+without one; the cards have the plain flag. `handleFlagError` is the fallback chain.
 
 ---
 
@@ -539,9 +553,8 @@ website only (never in the native apps).
 - The tags sit in an `overflow: hidden` mask whose bottom is the pill's top edge; hidden
   means pushed a little further than the mask so no hairline shows.
 - **No teaser.** `revealData.style` is fixed when the reveal starts (`Simulation.tsx`), so
-  the panel (`FinalReveal`) and the header always agree. For the ladder, `BoardStage`
-  doesn't render the `BoardHeader revealOnly` teaser, and `BoardHeader` (classic layout)
-  shows nothing while the reveal runs instead of "The winner of … is…": the ladder's own
+  the panel (`FinalReveal`) and the header always agree. For the ladder, `BoardHeader`
+  (classic layout) shows nothing while the reveal runs instead of "The winner of … is…": the ladder's own
   CURRENT LEADER / WINNER tags say it. The winner modal gating and the controls' folding
   are shared with the Bar style.
 - The ladder imports `planRevealPath` / `evaluateRevealPath` / `revealPathDuration` from

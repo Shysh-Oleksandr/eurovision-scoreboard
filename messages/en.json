@@ -1070,7 +1070,8 @@
       "continueTo": "Continue to {nextPhase}"
     },
     "finalReveal": {
-      "currentLeader": "Current Leader",
+      "currentLeader": "Current leader",
+      "secondPlace": "2nd place",
       "needsPointsToWin": "Needs <span>{count, plural, =1 {# point} other {# points}}</span> to win",
       "receivedPointsFromPublic": "Received <span>{count, plural, =1 {# point} other {# points}}</span> from the public",
       "ladder": {

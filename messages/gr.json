@@ -1070,7 +1070,8 @@
       "continueTo": "Συνέχεια στο {nextPhase}"
     },
     "finalReveal": {
-      "currentLeader": "Τρέχων Πρωτοπόρος",
+      "currentLeader": "Τρέχων πρωτοπόρος",
+      "secondPlace": "2η θέση",
       "needsPointsToWin": "Χρειάζεται <span>{count, plural, =1 {# βαθμό} other {# βαθμούς}}</span> για νίκη",
       "receivedPointsFromPublic": "Έλαβε <span>{count, plural, =1 {# βαθμό} other {# βαθμούς}}</span> από το κοινό",
       "ladder": {
