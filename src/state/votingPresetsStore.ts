@@ -29,7 +29,13 @@ export type DetailedPresetPayload = {
 
 export type TotalsPresetPayload = {
   votingMode: StageVotingMode;
+  /** Every country's totals. */
   rows: Record<string, { jury?: number; televote?: number; combined?: number }>;
+  /**
+   * The ones that were typed, when not all: the others follow them. Presets
+   * from before 2026-12-31 don't have it: all their numbers count as typed.
+   */
+  typed?: TotalsPresetPayload['rows'];
 };
 
 export type VotingPresetBase = {

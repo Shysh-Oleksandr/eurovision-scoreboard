@@ -1,31 +1,27 @@
 'use client';
 
 import {
-  AlertTriangle,
   Check,
+  CircleHelp,
   Columns2,
   Dices,
   Download,
   Eraser,
   FolderOpen,
-  HelpCircle,
   Image as ImageIcon,
-  LayoutGrid,
-  List,
   ListChecks,
   ListOrdered,
   MoreHorizontal,
   PencilLine,
-  RotateCcw,
   Save,
-  Share2,
+  Share,
   Shuffle,
-  Sparkles,
   Table,
+  Trash2,
   Trophy,
   Upload,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, {
   useCallback,
   useEffect,
@@ -34,6 +30,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import dynamic from 'next/dynamic';
 
@@ -43,40 +40,36 @@ import {
   isBallotComplete,
   nextFreePoint,
 } from './ballotEdits';
-import { TotalsPredefinitionView } from './TotalsPredefinitionView';
 import { useVotingPredefinition } from './useVotingPredefinition';
-import type { VoteSpreadsheetActionResult } from './useVotingPredefinition';
+import type {
+  VotesSnapshot,
+  VoteSpreadsheetActionResult,
+} from './useVotingPredefinition';
 import { useVotingPresetsFlow } from './useVotingPresetsFlow';
 import { VoteSpreadsheetFormatTooltipContent } from './VoteSpreadsheetButtons';
-import {
-  VotingBarButton,
-  VotingBarIconButton,
-  VotingSegmentedControl,
-} from './VotingBarControls';
-import {
-  VotingBarMenu,
-  VotingMenuLabel,
-  VotingMenuRow,
-  VotingMenuSeparator,
-} from './VotingBarMenu';
-import { VotingCallout } from './VotingCallout';
+import { VotingChangeLine } from './VotingChangeLine';
+import { VotingFooter } from './VotingFooter';
+import { VotingMenuButton } from './VotingMenuButton';
 import { type PointsChip, VotingPointsBar } from './VotingPointsBar';
-import {
-  VotingPredefinitionHeader,
-  type PredefinitionMode,
-} from './VotingPredefinitionHeader';
-import { VotingPredefinitionPresetModals } from './VotingPredefinitionPresetModals';
 import {
   type MatrixCell,
   VotingPredefinitionTable,
 } from './VotingPredefinitionTable';
+import {
+  VotingPresetNameDialog,
+  VotingPresetsDialog,
+} from './VotingPresetDialogs';
 import { VotingRankView } from './VotingRankView';
+import { VotingToolbar } from './VotingToolbar';
+import { type TotalsColumn, VotingTotalsView } from './VotingTotalsView';
 
 import { ArrowDown10 } from '@/assets/icons/ArrowDown10';
 import SortAZIcon from '@/assets/icons/SortAZIcon';
+import type { AnchoredMenuEntry } from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
-import Modal from '@/components/common/Modal/Modal';
-import { Tooltip } from '@/components/common/Tooltip';
+import Dialog from '@/components/common/Modal/Dialog';
+import FramedModal from '@/components/common/Modal/FramedModal';
+import Segmented from '@/components/common/Segmented';
 import { getShortCodes } from '@/data/countries/shortCodes';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
 import { toast } from '@/helpers/toast';
@@ -84,18 +77,19 @@ import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useChosenShortCodes } from '@/hooks/useChosenShortCodes';
 import { useConfirmation } from '@/hooks/useConfirmation';
-import { useConfirmModalClose } from '@/hooks/useConfirmModalClose';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
-import { EventStage, StageVotingType, StatsTableType } from '@/models';
+import { languageTag } from '@/i18n/catalog';
+import {
+  BaseCountry,
+  EventStage,
+  StageVotingType,
+  StatsTableType,
+} from '@/models';
 import { playHaptic } from '@/native/haptics';
 import { IS_NATIVE_APP } from '@/native/platform';
+import { useShortcut } from '@/shortcuts/registry';
 import { useGeneralStore } from '@/state/generalStore';
-import {
-  buildCountriesOverrideForPodium,
-  buildGetPoints,
-  buildRankedCountriesForManualTotals,
-} from '@/state/scoreboard/manualShareTotalsHelpers';
-import type { ManualShareTotalsRow } from '@/state/scoreboard/types';
+import type { TargetField } from '@/state/scoreboard/totalsToStageVotes';
 import {
   buildCompareTotalFromVotes,
   buildCountriesOverrideForPodiumFromVotes,
@@ -123,8 +117,7 @@ type VotingPredefinitionModalProps = {
 
 type CellKey = `${string}:${string}`; // participant:voter
 
-/** How many offending voters the "can't save yet" callout names before eliding. */
-const MAX_LISTED_INVALID_VOTERS = 6;
+type PredefinitionMode = 'detailed' | 'rank' | 'totals';
 
 /** How long a notice ("Moved 12 points from Norway") stays in the bar. */
 const NOTICE_MS = 5000;
@@ -144,16 +137,11 @@ const VotingPredefinitionModal = ({
   const [shareStatsOpen, setShareStatsOpen] = useState<StatsTableType | null>(
     null,
   );
-  const [localTotals, setLocalTotals] = useState<
-    Record<string, ManualShareTotalsRow>
-  >({});
   const [isTotalsSortByName, setIsTotalsSortByName] = useState(false);
-  const [showTotalsHelp, setShowTotalsHelp] = useState(true);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const contestName = useGeneralStore((s) => s.settings.contestName);
   const contestYear = useGeneralStore((s) => s.settings.contestYear);
-  const rankLayout = useGeneralStore((s) => s.settings.votingRankLayout);
-  const setSettings = useGeneralStore((s) => s.setSettings);
   const alwaysShowFullCountryNames = useGeneralStore(
     (s) => s.settings.alwaysShowFullCountryNames,
   );
@@ -163,10 +151,9 @@ const VotingPredefinitionModal = ({
     selectedType,
     setSelectedType,
     votes,
-    setVotes,
+    commitVotes,
     isSorting,
     setIsSorting,
-    totalBadgeLabel,
     isTotalOrCombinedVoteType,
     votingCountries,
     allVotingCountries,
@@ -180,8 +167,10 @@ const VotingPredefinitionModal = ({
     giveNext,
     clearBallot,
     fillVotesRandomly,
+    fillEveryVote,
     hasVotesInScope,
     activePointsSystem,
+    effectiveVotingMode,
     isCombinedVoting,
     combinedHasHalves,
     setCombinedByHand,
@@ -190,41 +179,34 @@ const VotingPredefinitionModal = ({
     getVoterValidity,
     getTotalPointsForCountry,
     getCellValue,
-    validateAllBeforeSave,
-    rankTarget,
-    rankOrder,
-    showRankPoints,
+    getProgress,
     getRankTotals,
-    enterRankMode,
-    reorderRank,
-    randomizeRankPoints,
-    randomizeRankOrder,
-    totalsStatus,
-    totalsAdjustments,
-    getTotalsChannelBudgets,
-    generateFromTotals,
-    markTotalsStale,
-    resetTotalsGeneration,
-    getTotalsFromVotes,
-    markTotalsSynced,
+    getRankOrder,
+    rankInOrder,
+    typedTotals,
+    getChannelTotals,
+    getTotalsBudgets,
+    setTotal,
+    clearTyped,
+    redrawTotals,
+    loadTotals,
+    lastChange,
+    takeSnapshot,
+    noteChange,
+    undoChange,
     pointsSystem,
     importVotesFromSpreadsheet,
     exportVotesToSpreadsheet,
   } = useVotingPredefinition({ stage });
 
   const t = useTranslations();
+  const tStats = useTranslations('simulation.finalStats');
   const tSetup = useTranslations('setup.votingPredefinition');
   const tSpreadsheet = useTranslations('setup.votingPredefinition.spreadsheet');
+  const locale = useLocale();
   const { confirm } = useConfirmation();
 
-  const { onClickOutside } = useConfirmModalClose({
-    onClose,
-    confirmKey: 'close-voting-predefinition',
-    title: tSetup('confirmCloseTitle'),
-    description: tSetup('confirmCloseDescription'),
-  });
-
-  // local-only state for matrix cell editing (must be before useVotingPresetsFlow)
+  // local-only state for matrix cell editing
   const [editing, setEditing] = React.useState<Record<CellKey, string>>({});
 
   const clearDetailedCellEditing = useCallback(() => {
@@ -448,14 +430,14 @@ const VotingPredefinitionModal = ({
   // --- Size: from `md`, the modal grows (up to the viewport) until the whole
   // matrix fits, measured; never smaller than its usual size. Kept while the
   // Rank and Totals tabs are open, so switching tabs doesn't resize it.
-  const modalRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const container = modalRef.current;
     const scroller = scrollerRef.current;
+    const container = scroller?.closest<HTMLElement>('.dp-frame-surface');
+    const body = scroller?.closest<HTMLElement>('.dp-vp');
 
-    if (!tableEl || !container || !scroller) return undefined;
+    if (!tableEl || !container || !scroller || !body) return undefined;
 
     const fit = () => {
       if (window.innerWidth < FIT_MIN_VIEWPORT) {
@@ -478,11 +460,9 @@ const VotingPredefinitionModal = ({
       // What the modal needs = its chrome around the scroll box + the table.
       const width =
         container.offsetWidth - scroller.clientWidth + naturalWidth + 2;
+      // The body's own height: the header and footer are outside it.
       const height =
-        container.offsetHeight -
-        scroller.clientHeight +
-        tableEl.offsetHeight +
-        2;
+        body.offsetHeight - scroller.clientHeight + tableEl.offsetHeight + 2;
 
       container.style.setProperty('--vp-w', `${Math.ceil(width)}px`);
       container.style.setProperty('--vp-h', `${Math.ceil(height)}px`);
@@ -512,10 +492,6 @@ const VotingPredefinitionModal = ({
                 count: result.appliedCells,
                 voters: result.invalidVoters.slice(0, 5).join(', '),
               }),
-            );
-          } else {
-            toast.success(
-              tSpreadsheet('importSuccess', { count: result.appliedCells }),
             );
           }
         } else {
@@ -574,15 +550,25 @@ const VotingPredefinitionModal = ({
 
   const handleImportSpreadsheet = useCallback(
     async (file: File) => {
+      const before = takeSnapshot();
       const result = await importVotesFromSpreadsheet(file);
 
       clearDetailedCellEditing();
+      if (result.ok) {
+        noteChange(
+          tSpreadsheet('importSuccess', { count: result.appliedCells }),
+          before,
+        );
+      }
       showSpreadsheetResultToast(result);
     },
     [
       clearDetailedCellEditing,
       importVotesFromSpreadsheet,
+      noteChange,
       showSpreadsheetResultToast,
+      tSpreadsheet,
+      takeSnapshot,
     ],
   );
 
@@ -652,71 +638,119 @@ const VotingPredefinitionModal = ({
     [activeMode, handleImportSpreadsheet, isSpreadsheetFile, tSpreadsheet],
   );
 
-  const {
-    openSavePresetCreate,
-    openLoadPresetModal,
-    savePresetModalProps,
-    loadPresetModalProps,
-  } = useVotingPresetsFlow({
-    stage,
+  // --- Changes that rewrite many votes: each leaves a line with Undo.
+  const leaveMatrix = () => {
+    setEditing({});
+    setSelected(null);
+    exitBallot();
+    showNotice(null);
+  };
+
+  /**
+   * Ranks, totals and presets set a combined stage's ballots directly, which
+   * drops the jury and televote behind them: the line says so.
+   */
+  const change = (
+    message: string,
+    run: () => void,
+    { key, dropsHalves = false }: { key?: string; dropsHalves?: boolean } = {},
+  ) => {
+    const before: VotesSnapshot = takeSnapshot();
+
+    run();
+    leaveMatrix();
+    noteChange(
+      dropsHalves && combinedHasHalves
+        ? `${message} ${tSetup('halvesGone')}`
+        : message,
+      before,
+      key ?? null,
+    );
+  };
+
+  const handleUndo = () => {
+    if (IS_NATIVE_APP) playHaptic({ id: 'undo' });
+    undoChange();
+    leaveMatrix();
+  };
+
+  const totalsColumnLabel: Record<TargetField, string> = {
+    jury: tStats('jury'),
+    televote: tStats('televote'),
+    combined: tStats('combined'),
+  };
+  const channelTotals = getChannelTotals();
+  const totalsColumns: TotalsColumn[] = getTotalsBudgets().map(
+    ({ field, maxFor }) => ({
+      field,
+      label: totalsColumnLabel[field],
+      totals: channelTotals[field] ?? null,
+      maxFor,
+    }),
+  );
+
+  const playedStage: EventStage = { ...stage, votingMode: effectiveVotingMode };
+  const presets = useVotingPresetsFlow({
+    stage: playedStage,
     contestName,
     contestYear,
     votingCountries: allVotingCountries,
     pointsSystem,
     votes,
-    setVotes,
-    localTotals,
-    setLocalTotals,
-    clearDetailedCellEditing,
+    getTotals: () => ({
+      rows: Object.fromEntries(
+        stage.countries.map(({ code }) => [
+          code,
+          Object.fromEntries(
+            totalsColumns.flatMap(({ field, totals }) =>
+              totals ? [[field, totals[code]]] : [],
+            ),
+          ),
+        ]),
+      ),
+      typed: typedTotals,
+    }),
+    onLoadVotes: (loaded, name) =>
+      change(
+        tSetup('changeLoaded', { name }),
+        () => {
+          commitVotes(loaded);
+          setIsSorting(true);
+        },
+        { dropsHalves: true },
+      ),
+    onLoadTotals: (rows, typed, name) => {
+      change(tSetup('changeLoaded', { name }), () => loadTotals(rows, typed), {
+        dropsHalves: true,
+      });
+      setActiveMode('totals');
+    },
   });
 
-  const handleTotalsCellChange = useCallback(
-    (
-      countryCode: string,
-      field: 'jury' | 'televote' | 'combined',
-      value: number | undefined,
-    ) => {
-      setLocalTotals((prev) => {
-        const nextRow = { ...(prev[countryCode] || {}) };
+  const handleTypeTotal = (
+    countryCode: string,
+    field: TargetField,
+    value: number | undefined,
+  ) => {
+    if (typedTotals[countryCode]?.[field] === value) return;
+    const { maxFor } = totalsColumns.find((column) => column.field === field)!;
 
-        // `undefined` means "blank" — drop the key entirely so the generator
-        // treats it as unpinned rather than as a pinned target of 0.
-        if (value === undefined) {
-          delete nextRow[field];
-        } else {
-          nextRow[field] = value;
-        }
+    change(
+      value === undefined
+        ? tSetup('changeFollows', { country: nameOf(countryCode) })
+        : tSetup('changeTotal', {
+            country:
+              totalsColumns.length > 1
+                ? `${nameOf(countryCode)}, ${totalsColumnLabel[field]}`
+                : nameOf(countryCode),
+            points: Math.min(value, maxFor(countryCode)),
+          }),
+      () => setTotal(countryCode, field, value),
+      { key: `${countryCode}:${field}`, dropsHalves: true },
+    );
+  };
 
-        const next = { ...prev };
-
-        if (Object.keys(nextRow).length === 0) {
-          delete next[countryCode];
-        } else {
-          next[countryCode] = nextRow;
-        }
-
-        return next;
-      });
-      markTotalsStale();
-    },
-    [markTotalsStale],
-  );
-
-  const totalsRankedCountries = useMemo(
-    () => buildRankedCountriesForManualTotals(stage, localTotals),
-    [stage, localTotals],
-  );
-  const totalsGetPoints = useMemo(
-    () => buildGetPoints(stage.votingMode, localTotals),
-    [stage.votingMode, localTotals],
-  );
-  const countriesOverrideForPodium = useMemo(
-    () => buildCountriesOverrideForPodium(stage, localTotals),
-    [stage, localTotals],
-  );
-
-  // The same three adapters, but sourced from the real per-voter matrix. Used by
-  // Detailed/Rank sharing, and always by the breakdown grid.
+  // What the share images read, from the votes themselves.
   const votesRankedCountries = useMemo(
     () => buildRankedCountriesFromVotes(stage, votes, stage.votingMode),
     [stage, votes],
@@ -750,45 +784,8 @@ const VotingPredefinitionModal = ({
     [votes],
   );
 
-  // Share sources follow what you're looking at: the typed totals on the Totals
-  // tab, the real matrix on Detailed/Rank. The breakdown always uses the matrix.
-  const isBreakdownShare = shareStatsOpen === StatsTableType.BREAKDOWN;
-  const useVotesShareSource = isBreakdownShare || activeMode !== 'totals';
-
-  const shareRankedCountries = useVotesShareSource
-    ? votesRankedCountries
-    : totalsRankedCountries;
-  const shareGetPoints = useVotesShareSource ? votesGetPoints : totalsGetPoints;
-  const sharePodiumCountries =
-    activeMode !== 'totals'
-      ? votesCountriesOverrideForPodium
-      : countriesOverrideForPodium;
-
   const shareTitleOverride = `${contestName} ${contestYear}`;
   const shareSubtitleOverride = stage.name;
-
-  // Entering the Totals tab mirrors whatever Detailed/Rank currently hold, so the
-  // three modes stay in sync. Skipped when un-generated edits are pending (they'd
-  // be silently discarded) or when the matrix is empty (seeding zeros would pin
-  // every country to 0).
-  const handleModeChange = useCallback(
-    (mode: PredefinitionMode) => {
-      if (
-        mode === 'totals' &&
-        activeMode !== 'totals' &&
-        totalsStatus !== 'stale'
-      ) {
-        const seeded = getTotalsFromVotes();
-
-        if (seeded) {
-          setLocalTotals(seeded);
-          markTotalsSynced();
-        }
-      }
-      setActiveMode(mode);
-    },
-    [activeMode, totalsStatus, getTotalsFromVotes, markTotalsSynced],
-  );
 
   // Higher points get a stronger accent wash, so the shape of a ballot is
   // readable at a glance without reading any number.
@@ -808,34 +805,28 @@ const VotingPredefinitionModal = ({
     [isTotalOrCombinedVoteType],
   );
 
-  // Save is gated, never allowed-then-erroring: on Detailed/Rank every ballot
-  // must be complete and valid; on Totals a fresh breakdown must exist.
-  const saveValidation = useMemo(
-    () => validateAllBeforeSave(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [votes, votingCountries, stage.votingMode],
-  );
+  const progress = getProgress();
 
-  const canSave =
-    activeMode === 'totals' ? totalsStatus === 'fresh' : saveValidation.ok;
+  const handleStart = () => {
+    // A number still being typed counts (⌘S works in fields).
+    if (document.activeElement instanceof HTMLElement) {
+      flushSync(() => (document.activeElement as HTMLElement).blur());
+    }
+    startRef.current();
+  };
+  const startRef = useRef(() => {});
 
-  const saveDisabledReason = !canSave
-    ? activeMode === 'totals'
-      ? totalsStatus === 'stale'
-        ? tSetup('totalsStaleHint')
-        : tSetup('totalsUngeneratedHint')
-      : tSetup('saveBlockedTooltip')
-    : undefined;
-
-  const handleSave = () => {
-    if (!canSave || !votes) return;
+  startRef.current = () => {
+    if (!votes || progress.total === 0 || progress.missing.length > 0) return;
     onClose();
-    toast.success(tSetup('toastVotesSaved'));
 
     setTimeout(() => {
       onSave(votes);
     }, 300);
   };
+
+  // ⌘S / Ctrl+S, as in the stage setup before this window.
+  useShortcut('startStage', handleStart, isOpen);
 
   useEffectOnce(onLoaded);
 
@@ -852,420 +843,306 @@ const VotingPredefinitionModal = ({
     ? '1-8, 10, 12'
     : displayPointsSystem.map((p: { value: number }) => p.value).join(', ');
 
-  const confirmReset = () => {
-    const isTotals = activeMode === 'totals';
+  const handleReset = () => change(tSetup('changeReset'), () => resetVotes());
 
-    confirm({
-      key: 'reset-voting-predefinition',
-      alwaysAsk: true,
-      title: isTotals ? tSetup('resetTotalsTitle') : tSetup('resetMatrixTitle'),
-      description: isTotals
-        ? tSetup('resetTotalsDescription')
-        : tSetup('resetMatrixDescription'),
-      confirmText: t('common.reset'),
-      onConfirm: () => {
-        if (isTotals) {
-          setLocalTotals({});
-          resetTotalsGeneration();
-          toast.success(tSetup('toastTotalsCleared'));
+  const handleClearTyped = () =>
+    change(tSetup('changeTypedCleared'), () => clearTyped());
 
-          return;
-        }
+  const handleRandomizeAll = () =>
+    change(tSetup('changeRandomized'), () => randomizeAll());
 
-        resetVotes();
-        setEditing({});
-        setSelected(null);
-        exitBallot();
-        showNotice(null);
-        toast.success(tSetup('toastMatrixCleared'));
-      },
-    });
-  };
+  const handleFill = () => {
+    const before = takeSnapshot();
 
-  /**
-   * Rank and Totals set a combined stage's ballots directly, which drops its
-   * halves: ask first when it has them.
-   */
-  const confirmDropHalves = (action: () => void) => {
-    if (!combinedHasHalves) {
-      action();
+    if (fillVotesRandomly() === 0) {
+      toast.info(tSetup('toastNothingToFill'));
 
       return;
     }
-
-    confirm({
-      key: 'combined-drop-halves',
-      title: tSetup('dropHalvesTitle'),
-      description: tSetup('dropHalvesDescription'),
-      confirmText: t('confirm.replace'),
-      onConfirm: action,
-    });
+    leaveMatrix();
+    noteChange(tSetup('changeFilled'), before);
   };
 
-  const handleRandomizeAll = () => {
-    randomizeAll();
-    setEditing({});
-    exitBallot();
-    showNotice(null);
-    toast.success(tSetup('toastVotesRandomized'));
+  /** Fills every channel, whichever is open (the footer's Fill the rest). */
+  const handleFillEverything = () => {
+    const before = takeSnapshot();
+
+    fillEveryVote();
+    leaveMatrix();
+    noteChange(tSetup('changeFilled'), before);
   };
 
-  const handleFillAll = () => {
-    const changed = fillVotesRandomly();
+  // --- The toolbar of each tab.
+  const channelLabel = (type: 'Total' | StageVotingType) =>
+    type === StageVotingType.JURY
+      ? tStats('jury')
+      : type === StageVotingType.TELEVOTE
+      ? tStats('televote')
+      : isCombinedVoting
+      ? tStats('combined')
+      : tStats('total');
 
-    setEditing({});
-    exitBallot();
-    showNotice(null);
-    if (changed > 0) toast.success(tSetup('toastVotesFilled'));
-    else toast.info(tSetup('toastNothingToFill'));
-  };
-
-  const sortToggle = (isByPoints: boolean, onToggle: () => void) => (
-    <VotingBarIconButton
-      label={isByPoints ? t('common.sortByName') : t('common.sortByPoints')}
-      onClick={onToggle}
-      icon={
-        isByPoints ? (
-          <SortAZIcon className="h-[18px] w-[18px]" />
-        ) : (
-          <ArrowDown10 className="h-[18px] w-[18px]" />
-        )
-      }
+  const channelSwitch = voteTypeOptions.length > 0 && (
+    <Segmented
+      ariaLabel={tSetup('channelSwitchLabel')}
+      value={selectedType}
+      onChange={setSelectedType}
+      options={(['Total', ...voteTypeOptions] as const).map((type) => ({
+        value: type,
+        label: channelLabel(type),
+      }))}
     />
   );
 
-  const contextualControls = (
-    <>
-      {activeMode === 'detailed' && (
+  const sortButton = (isByPoints: boolean, onToggle: () => void) => {
+    const label = isByPoints
+      ? t('common.sortByName')
+      : t('common.sortByPoints');
+
+    return (
+      <Button
+        variant="surface"
+        size="md"
+        className="dp-vp-icon flex-none"
+        title={label}
+        aria-label={label}
+        onClick={onToggle}
+        Icon={
+          isByPoints ? (
+            <SortAZIcon className="size-[18px]" />
+          ) : (
+            <ArrowDown10 className="size-[18px]" />
+          )
+        }
+      />
+    );
+  };
+
+  const randomizeButton = (onClick: () => void, label: string) => (
+    <Button
+      variant="surface"
+      size="md"
+      className="flex-none"
+      title={label}
+      aria-label={label}
+      onClick={onClick}
+      Icon={<Shuffle className="size-[17px]" />}
+    >
+      <span className="dp-vp-lbl">{label}</span>
+    </Button>
+  );
+
+  const detailedToolbar = (
+    <VotingToolbar
+      actions={
         <>
-          {voteTypeOptions.length > 0 && (
-            <VotingSegmentedControl
-              ariaLabel={tSetup('channelSwitchLabel')}
-              value={selectedType}
-              onChange={setSelectedType}
-              options={[
-                { value: 'Total' as const, label: totalBadgeLabel },
-                ...voteTypeOptions.map((type: StageVotingType) => ({
-                  value: type,
-                  label:
-                    type.charAt(0).toUpperCase() + type.slice(1).toLowerCase(),
-                })),
-              ]}
-            />
-          )}
-          {sortToggle(isSorting, () => setIsSorting(!isSorting))}
-          <VotingBarButton
-            variant="ghost"
-            className="dp-vp-reset"
-            onClick={confirmReset}
-            icon={<RotateCcw className="h-4 w-4" />}
-          >
-            {t('common.reset')}
-          </VotingBarButton>
+          {sortButton(isSorting, () => setIsSorting(!isSorting))}
           {/* With votes on the tab, Randomize asks what to keep: filling
               only what's missing is the common case once some ballots are
               typed in by hand. */}
           {hasVotesInScope() ? (
-            <VotingBarMenu
-              align="end"
-              panelClassName="min-w-[280px]"
-              renderTrigger={({ ref, onClick }) => (
-                <VotingBarButton
-                  ref={ref}
-                  variant="primary"
-                  collapsible
-                  onClick={onClick}
-                  icon={<Shuffle className="h-4 w-4" />}
-                >
-                  {t('common.randomize')}
-                </VotingBarButton>
-              )}
-            >
-              {(close) => (
-                <>
-                  <VotingMenuRow
-                    icon={<ListChecks className="h-[17px] w-[17px]" />}
-                    sub={tSetup('randomizeFillSub')}
-                    onClick={() => {
-                      close();
-                      handleFillAll();
-                    }}
-                  >
-                    {tSetup('randomizeFill')}
-                  </VotingMenuRow>
-                  <VotingMenuRow
-                    icon={<Shuffle className="h-[17px] w-[17px]" />}
-                    sub={tSetup('randomizeAllSub')}
-                    onClick={() => {
-                      close();
-                      handleRandomizeAll();
-                    }}
-                  >
-                    {tSetup('randomizeAll')}
-                  </VotingMenuRow>
-                </>
-              )}
-            </VotingBarMenu>
+            <VotingMenuButton
+              label={t('common.randomize')}
+              icon={<Shuffle className="size-[17px]" />}
+              items={[
+                {
+                  label: tSetup('randomizeFill'),
+                  description: tSetup('randomizeFillSub'),
+                  icon: <ListChecks className="size-[17px]" />,
+                  onClick: handleFill,
+                },
+                {
+                  label: tSetup('randomizeAll'),
+                  description: tSetup('randomizeAllSub'),
+                  icon: <Shuffle className="size-[17px]" />,
+                  onClick: handleRandomizeAll,
+                },
+              ]}
+            />
           ) : (
-            <VotingBarButton
-              variant="primary"
-              collapsible
-              onClick={handleRandomizeAll}
-              icon={<Shuffle className="h-4 w-4" />}
-            >
-              {t('common.randomize')}
-            </VotingBarButton>
+            randomizeButton(handleRandomizeAll, t('common.randomize'))
           )}
         </>
-      )}
+      }
+    >
+      {channelSwitch}
+    </VotingToolbar>
+  );
 
-      {activeMode === 'rank' && (
-        <>
-          <VotingBarIconButton
-            label={
-              rankLayout === 'list'
-                ? tSetup('layoutGrid')
-                : tSetup('layoutList')
-            }
-            onClick={() =>
-              setSettings({
-                votingRankLayout: rankLayout === 'list' ? 'grid' : 'list',
-              })
-            }
-            icon={
-              rankLayout === 'list' ? (
-                <LayoutGrid className="h-[18px] w-[18px]" />
-              ) : (
-                <List className="h-[18px] w-[18px]" />
-              )
-            }
-          />
-          <VotingBarButton
-            variant="ghost"
-            collapsible
-            onClick={() => {
-              randomizeRankOrder();
-              toast.success(tSetup('toastRankingRandomized'));
-            }}
-            icon={<Dices className="h-4 w-4" />}
-          >
-            {tSetup('randomizeRanking')}
-          </VotingBarButton>
-          <VotingBarButton
-            variant="primary"
-            collapsible
-            onClick={() =>
-              confirmDropHalves(() => {
-                randomizeRankPoints();
-                toast.success(tSetup('toastRankPointsGenerated'));
-              })
-            }
-            icon={<Sparkles className="h-4 w-4" />}
-          >
-            {tSetup('randomizePoints')}
-          </VotingBarButton>
-        </>
-      )}
+  // --- Rank.
+  const rankOrder = getRankOrder();
+  const rankToolbar = (
+    <VotingToolbar
+      actions={
+        <VotingMenuButton
+          label={t('common.randomize')}
+          icon={<Shuffle className="size-[17px]" />}
+          items={[
+            {
+              label: tSetup('rankNewOrder'),
+              description: tSetup('rankNewOrderSub'),
+              icon: <Shuffle className="size-[17px]" />,
+              onClick: () =>
+                change(tSetup('changeOrder'), () => randomizeAll()),
+            },
+            {
+              label: tSetup('rankNewPoints'),
+              description: tSetup('rankNewPointsSub'),
+              icon: <Dices className="size-[17px]" />,
+              onClick: () =>
+                change(tSetup('changePoints'), () => rankInOrder(rankOrder), {
+                  dropsHalves: true,
+                }),
+            },
+          ]}
+        />
+      }
+    >
+      {isCombinedVoting ? null : channelSwitch}
+    </VotingToolbar>
+  );
 
-      {activeMode === 'totals' && (
+  // --- Totals: what's left of each channel's points for the others.
+  // The 2026 theme's font draws a no-break space 25em wide (DESIGN.md).
+  const number = (value: number) =>
+    value.toLocaleString(languageTag(locale)).replace(/[\u00a0\u202f]/g, ' ');
+  const totalsBudgets = getTotalsBudgets().map(({ field, budget, maxFor }) => {
+    const asked = stage.countries.flatMap(({ code }) => {
+      const value = typedTotals[code]?.[field];
+
+      return value === undefined ? [] : [Math.min(value, maxFor(code))];
+    });
+    const sum = asked.reduce((total, value) => total + value, 0);
+
+    return {
+      field,
+      budget,
+      left: budget - sum,
+      sum,
+      isAllTyped: asked.length === stage.countries.length,
+    };
+  });
+  const mismatch = totalsBudgets.find(
+    ({ left, isAllTyped }) => isAllTyped && left !== 0,
+  );
+  const totalsToolbar = (
+    <VotingToolbar
+      actions={
         <>
-          {sortToggle(!isTotalsSortByName, () =>
+          {sortButton(!isTotalsSortByName, () =>
             setIsTotalsSortByName(!isTotalsSortByName),
           )}
-          <VotingBarIconButton
-            label={tSetup('totalsHelpLabel')}
-            onClick={() => setShowTotalsHelp((prev) => !prev)}
-            icon={<HelpCircle className="h-[18px] w-[18px]" />}
-          />
-        </>
-      )}
-    </>
-  );
-
-  const shareMenu = (
-    <VotingBarMenu
-      align="end"
-      panelClassName="min-w-[300px]"
-      renderTrigger={({ ref, onClick }) => (
-        <VotingBarButton
-          ref={ref}
-          collapsible
-          onClick={onClick}
-          icon={<Share2 className="h-4 w-4" />}
-        >
-          {t('common.share')}
-        </VotingBarButton>
-      )}
-    >
-      {(close) => (
-        <>
-          <VotingMenuLabel
-            hint={
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-white/55">
-                <Table className="h-3 w-3" />
-                {activeMode === 'totals'
-                  ? tSetup('shareSourceTotals')
-                  : tSetup('shareSourceMatrix')}
-              </span>
-            }
-          >
-            {tSetup('shareWhat')}
-          </VotingMenuLabel>
-          <VotingMenuRow
-            icon={<Trophy className="h-[17px] w-[17px]" />}
-            sub={tSetup('shareScoreboardSub')}
-            onClick={() => {
-              close();
-              setShareResultsOpen(true);
-            }}
-          >
-            {tSetup('shareScoreboardResults')}
-          </VotingMenuRow>
-          <VotingMenuRow
-            icon={<Columns2 className="h-[17px] w-[17px]" />}
-            sub={tSetup('shareSplitSub')}
-            onClick={() => {
-              close();
-              setShareStatsOpen(StatsTableType.SPLIT);
-            }}
-          >
-            {tSetup('shareSplit')}
-          </VotingMenuRow>
-          <VotingMenuRow
-            icon={<ImageIcon className="h-[17px] w-[17px]" />}
-            sub={tSetup('shareSummarySub')}
-            onClick={() => {
-              close();
-              setShareStatsOpen(StatsTableType.SUMMARY);
-            }}
-          >
-            {tSetup('shareSummary')}
-          </VotingMenuRow>
-          <VotingMenuRow
-            icon={<Table className="h-[17px] w-[17px]" />}
-            disabled={!hasAnyVotes}
-            sub={
-              hasAnyVotes
-                ? tSetup('shareBreakdownSub')
-                : tSetup('shareBreakdownEmpty')
-            }
-            onClick={() => {
-              close();
-              setShareStatsOpen(StatsTableType.BREAKDOWN);
-            }}
-          >
-            {tSetup('shareBreakdown')}
-          </VotingMenuRow>
-        </>
-      )}
-    </VotingBarMenu>
-  );
-
-  const overflowMenu = (
-    <VotingBarMenu
-      align="end"
-      renderTrigger={({ ref, onClick }) => (
-        <VotingBarIconButton
-          ref={ref}
-          onClick={onClick}
-          label={t('common.more')}
-          icon={<MoreHorizontal className="h-5 w-5" />}
-        />
-      )}
-    >
-      {(close) => (
-        <>
-          <VotingMenuLabel>{tSetup('presetsLabel')}</VotingMenuLabel>
-          <VotingMenuRow
-            icon={<Save className="h-[17px] w-[17px]" />}
-            onClick={() => {
-              close();
-              openSavePresetCreate(
-                activeMode === 'totals' ? 'totals' : 'detailed',
-              );
-            }}
-          >
-            {tSetup('presets.savePreset')}
-          </VotingMenuRow>
-          <VotingMenuRow
-            icon={<FolderOpen className="h-[17px] w-[17px]" />}
-            onClick={() => {
-              close();
-              openLoadPresetModal(
-                activeMode === 'totals' ? 'totals' : 'detailed',
-              );
-            }}
-          >
-            {tSetup('presets.loadPreset')}
-          </VotingMenuRow>
-
-          <VotingMenuSeparator />
-
-          {/* Spreadsheet import/export is website-only: files are awkward on a
-              phone and the apps have no native download/share for them. */}
-          {!IS_NATIVE_APP && (
-            <>
-              <VotingMenuLabel
-                hint={
-                  <Tooltip
-                    position="right"
-                    classNameIcon="!mt-0 !w-4 !h-4"
-                    className="!z-[99999]"
-                    content={
-                      <VoteSpreadsheetFormatTooltipContent
-                        withDragDrop={false}
-                      />
-                    }
-                  >
-                    <span className="sr-only">
-                      {tSpreadsheet('formatHelp')}
-                    </span>
-                  </Tooltip>
-                }
-              >
-                {tSetup('spreadsheetLabel')}
-              </VotingMenuLabel>
-              <VotingMenuRow
-                icon={<Upload className="h-[17px] w-[17px]" />}
-                sub=".xlsx"
-                onClick={() => {
-                  close();
-                  importInputRef.current?.click();
-                }}
-              >
-                {tSpreadsheet('import')}
-              </VotingMenuRow>
-              <VotingMenuRow
-                icon={<Download className="h-[17px] w-[17px]" />}
-                sub=".xlsx"
-                onClick={() => {
-                  close();
-                  handleExportSpreadsheet();
-                }}
-              >
-                {tSpreadsheet('export')}
-              </VotingMenuRow>
-
-              <VotingMenuSeparator />
-            </>
+          {randomizeButton(
+            () =>
+              change(tSetup('changeRedrawn'), () => redrawTotals(), {
+                dropsHalves: Object.keys(typedTotals).length > 0,
+              }),
+            Object.keys(typedTotals).length > 0
+              ? tSetup('randomizeRest')
+              : t('common.randomize'),
           )}
-
-          <VotingMenuRow
-            variant="danger"
-            icon={<RotateCcw className="h-[17px] w-[17px]" />}
-            onClick={() => {
-              close();
-              confirmReset();
-            }}
-          >
-            {activeMode === 'totals'
-              ? tSetup('resetTotalsTitle')
-              : tSetup('resetMatrixTitle')}
-          </VotingMenuRow>
         </>
-      )}
-    </VotingBarMenu>
+      }
+    >
+      <p className="dp-vp-left">
+        {totalsBudgets.map(({ field, left }) => (
+          <span key={field} data-over={left < 0}>
+            {tSetup(left < 0 ? 'pointsOver' : 'pointsLeft', {
+              channel: totalsColumnLabel[field],
+              points: number(Math.abs(left)),
+            })}
+          </span>
+        ))}
+      </p>
+    </VotingToolbar>
   );
+
+  // --- The header's two menus.
+  const shareItems: AnchoredMenuEntry[] = [
+    {
+      label: tSetup('shareScoreboardResults'),
+      description: tSetup('shareScoreboardSub'),
+      icon: <Trophy className="size-[17px]" />,
+      onClick: () => setShareResultsOpen(true),
+    },
+    {
+      label: tSetup('shareSplit'),
+      description: tSetup('shareSplitSub'),
+      icon: <Columns2 className="size-[17px]" />,
+      onClick: () => setShareStatsOpen(StatsTableType.SPLIT),
+    },
+    {
+      label: tSetup('shareSummary'),
+      description: tSetup('shareSummarySub'),
+      icon: <ImageIcon className="size-[17px]" />,
+      onClick: () => setShareStatsOpen(StatsTableType.SUMMARY),
+    },
+    {
+      label: tSetup('shareBreakdown'),
+      description: tSetup(
+        hasAnyVotes ? 'shareBreakdownSub' : 'shareBreakdownEmpty',
+      ),
+      icon: <Table className="size-[17px]" />,
+      disabled: !hasAnyVotes,
+      onClick: () => setShareStatsOpen(StatsTableType.BREAKDOWN),
+    },
+  ];
+
+  const hasTyped =
+    activeMode === 'totals' && Object.keys(typedTotals).length > 0;
+  const moreItems: AnchoredMenuEntry[] = [
+    { variant: 'header', label: tSetup('presetsLabel') },
+    {
+      label: tSetup('presets.savePreset'),
+      icon: <Save className="size-[17px]" />,
+      disabled: !hasAnyVotes,
+      onClick: () =>
+        presets.openSave(activeMode === 'totals' ? 'totals' : 'detailed'),
+    },
+    {
+      label: tSetup('presets.loadPreset'),
+      icon: <FolderOpen className="size-[17px]" />,
+      onClick: presets.openList,
+    },
+    'hr',
+    // Website only: files are awkward on a phone and the apps have no native
+    // download or share for them.
+    ...(IS_NATIVE_APP
+      ? []
+      : ([
+          { variant: 'header', label: tSetup('spreadsheetLabel') },
+          {
+            label: tSpreadsheet('import'),
+            icon: <Upload className="size-[17px]" />,
+            onClick: () => importInputRef.current?.click(),
+          },
+          {
+            label: tSpreadsheet('export'),
+            icon: <Download className="size-[17px]" />,
+            disabled: !hasAnyVotes,
+            onClick: () => void handleExportSpreadsheet(),
+          },
+          'hr',
+        ] as AnchoredMenuEntry[])),
+    {
+      label: tSetup('howItWorks'),
+      icon: <CircleHelp className="size-[17px]" />,
+      onClick: () => setIsHelpOpen(true),
+    },
+    hasTyped
+      ? {
+          label: tSetup('clearTyped'),
+          icon: <Eraser className="size-[17px]" />,
+          onClick: handleClearTyped,
+        }
+      : {
+          label: tSetup('removeVotes'),
+          icon: <Trash2 className="size-[17px]" />,
+          variant: 'danger',
+          disabled: !hasAnyVotes,
+          onClick: handleReset,
+        },
+  ];
 
   // --- What the points bar shows.
   const isEditable = !isTotalOrCombinedVoteType;
@@ -1512,89 +1389,59 @@ const VotingPredefinitionModal = ({
     };
   })();
 
-  // 37 voters worth of names would bury the instruction that follows, so the
-  // callout names the first few and counts the rest.
-  const invalidVoterNames = saveValidation.errors.map((e) => e.label);
-  const hiddenInvalidCount = Math.max(
-    0,
-    invalidVoterNames.length - MAX_LISTED_INVALID_VOTERS,
+  const changeLine = (hint?: string, problem?: string | null) => (
+    <VotingChangeLine
+      change={lastChange}
+      onUndo={handleUndo}
+      hint={hint}
+      problem={problem}
+    />
   );
-  const listedInvalidVoters =
-    invalidVoterNames.slice(0, MAX_LISTED_INVALID_VOTERS).join(', ') +
-    (hiddenInvalidCount > 0 ? `, +${hiddenInvalidCount}` : '');
 
   return (
     <>
-      <Modal
-        ref={modalRef}
+      <FramedModal
         isOpen={isOpen}
-        onClose={onClickOutside}
-        overlayClassName="!z-[1000]"
-        // Fixed-height shell: the header and footer are pinned and only the body
-        // between them scrolls. Full-bleed on phones, per the design. From
-        // `md` it grows to fit the matrix (`--vp-w` / `--vp-h`, measured).
-        containerClassName="!flex !flex-col !h-[min(max(720px,var(--vp-h,0px)),92vh)] md:!max-w-[min(max(56rem,var(--vp-w,0px)),100vw_-_5rem)] lg:!max-w-[min(max(64rem,var(--vp-w,0px)),100vw_-_5rem)]"
-        fullScreenOnPhone
-        contentClassName="!flex-1 !min-h-0 !px-4 sm:!px-5 !pt-0 !pb-1 text-white flex flex-col"
-        topContent={
-          <VotingPredefinitionHeader
-            modeTabs={modeTabs}
-            activeMode={activeMode}
-            onModeChange={handleModeChange}
-            contextualControls={contextualControls}
-            shareMenu={shareMenu}
-            overflowMenu={overflowMenu}
-            kicker={tSetup('kicker')}
-            title={stage.name}
-            titleAdornment={
-              activeMode === 'detailed' ? (
-                <VotingBarMenu
-                  panelClassName="max-w-[300px] min-w-0 p-3.5"
-                  renderTrigger={({ ref, onClick }) => (
-                    <button
-                      ref={ref}
-                      type="button"
-                      onClick={onClick}
-                      className="inline-flex h-[26px] items-center gap-[5px] rounded-lg px-2 text-[12.5px] font-bold text-white/55 transition-colors hover:bg-white/[0.06] hover:text-white"
-                    >
-                      <HelpCircle className="h-[15px] w-[15px]" />
-                      {tSetup('pointsSummary', { points: pointsSummary })}
-                    </button>
-                  )}
-                >
-                  <p className="text-[12.5px] font-medium leading-relaxed text-white/70 [&_b]:font-extrabold [&_b]:text-white">
-                    {tSetup.rich('detailedHelp', {
-                      points: pointsSummary,
-                      b: (chunks) => <b>{chunks}</b>,
-                    })}
-                  </p>
-                </VotingBarMenu>
-              ) : undefined
-            }
-          />
+        // The votes are kept: opening the window again brings them back.
+        onClose={onClose}
+        title={stage.name}
+        tabs={{
+          items: modeTabs,
+          value: activeMode,
+          onChange: setActiveMode,
+          placement: 'stack',
+        }}
+        headerEnd={
+          <>
+            <VotingMenuButton
+              iconOnly
+              label={t('common.share')}
+              icon={<Share className="size-[19px]" />}
+              items={shareItems}
+            />
+            <VotingMenuButton
+              iconOnly
+              label={t('common.more')}
+              icon={<MoreHorizontal className="size-[21px]" />}
+              items={moreItems}
+            />
+          </>
         }
-        bottomContent={
-          <div className="z-30 flex items-center gap-2.5 border-t border-white/10 bg-black/[0.18] px-3.5 pt-[10px] pb-[calc(10px+var(--modal-safe-bottom,0px))] sm:px-5">
-            <Button
-              variant="quiet"
-              size="lg"
-              className="px-[18px]"
-              onClick={onClose}
-            >
-              {t('common.close')}
-            </Button>
-            <Button
-              variant="cta"
-              size="lg"
-              className="flex-1 min-w-0 justify-center !uppercase !font-bold"
-              onClick={handleSave}
-              disabled={!canSave}
-              title={saveDisabledReason}
-              Icon={<Check className="size-[18px]" />}
-            >
-              {tSetup('saveVotes')}
-            </Button>
-          </div>
+        overlayClassName="!z-[1000]"
+        // It grows until the whole matrix shows (`--vp-w` / `--vp-h`,
+        // measured), and keeps that size on every tab.
+        widthClassName="2cols:!w-[min(max(1040px,var(--vp-w,0px)),100vw_-_5rem)] 2cols:!max-w-none 2cols:!mx-0"
+        heightClassName="2cols:!h-[min(max(580px,var(--vp-h,0px)),100dvh_-_200px)] 2cols:!max-h-none 2cols:!min-h-[300px]"
+        bodyScrolls={false}
+        footer={
+          <VotingFooter
+            stageName={stage.name}
+            progress={progress}
+            isEmpty={!hasAnyVotes}
+            onFill={handleFillEverything}
+            onClose={onClose}
+            onStart={handleStart}
+          />
         }
       >
         <input
@@ -1611,45 +1458,23 @@ const VotingPredefinitionModal = ({
         />
 
         <div
-          className="dp-vp relative flex min-h-0 flex-1 flex-col gap-3"
+          className="dp-vp relative flex min-h-0 flex-1 flex-col gap-3 px-3.5 pt-3 2cols:px-[22px] 2cols:pt-4"
           onDragOver={handleSpreadsheetDragOver}
           onDragLeave={handleSpreadsheetDragLeave}
           onDrop={handleSpreadsheetDrop}
         >
           {isSpreadsheetDragOver && activeMode === 'detailed' && (
-            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-white/40 bg-primary-900/80 backdrop-blur-sm">
+            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-white/40 bg-p-950/90">
               <p className="px-4 text-center text-sm font-medium text-white/90">
                 {tSpreadsheet('dropToImport')}
               </p>
             </div>
           )}
 
-          {/* With nothing entered yet every column is trivially incomplete, and
-              the empty dots already say so — the callout is for a matrix that
-              has been worked on and is still not savable. */}
-          {activeMode !== 'totals' &&
-            hasAnyVotes &&
-            invalidVoterNames.length > 0 && (
-              <VotingCallout
-                variant="warn"
-                icon={<AlertTriangle className="h-[18px] w-[18px]" />}
-              >
-                <span className="dp-vp-callout-long">
-                  {tSetup.rich('saveBlockedCallout', {
-                    voters: listedInvalidVoters,
-                    b: (chunks) => <b>{chunks}</b>,
-                  })}
-                </span>
-                <span className="dp-vp-callout-short">
-                  {tSetup('saveBlockedCalloutShort', {
-                    count: invalidVoterNames.length,
-                  })}
-                </span>
-              </VotingCallout>
-            )}
-
           {activeMode === 'detailed' && (
             <>
+              {detailedToolbar}
+              {changeLine()}
               <VotingPredefinitionTable
                 rankedCountries={rankedCountries as any}
                 votingCountries={votingCountries as any}
@@ -1689,44 +1514,53 @@ const VotingPredefinitionModal = ({
           )}
 
           {activeMode === 'rank' && (
-            <VotingRankView
-              countries={stage.countries as any}
-              orderedCodes={
-                rankOrder ?? (stage.countries as any[]).map((c) => c.code)
-              }
-              onReorder={(order) => confirmDropHalves(() => reorderRank(order))}
-              showPoints={showRankPoints}
-              totals={getRankTotals()}
-              rankTarget={rankTarget}
-              onEnter={enterRankMode}
-            />
+            <>
+              {rankToolbar}
+              {changeLine(tSetup('dragToRankHint'))}
+              <div className="dp-vp-list narrow-scrollbar">
+                <VotingRankView
+                  countries={stage.countries as BaseCountry[]}
+                  order={rankOrder}
+                  totals={getRankTotals()}
+                  onReorder={(order, code) =>
+                    change(
+                      tSetup('changeRank', {
+                        country: nameOf(code),
+                        place: order.indexOf(code) + 1,
+                      }),
+                      () => rankInOrder(order),
+                      { dropsHalves: true },
+                    )
+                  }
+                />
+              </div>
+            </>
           )}
 
           {activeMode === 'totals' && (
-            <TotalsPredefinitionView
-              stage={stage}
-              localTotals={localTotals}
-              onCellChange={handleTotalsCellChange}
-              sortByName={isTotalsSortByName}
-              budgets={getTotalsChannelBudgets()}
-              status={totalsStatus}
-              adjustments={totalsAdjustments}
-              showHelp={showTotalsHelp}
-              onDismissHelp={() => setShowTotalsHelp(false)}
-              onGenerate={() =>
-                confirmDropHalves(() => {
-                  const adjusted = generateFromTotals(localTotals).length;
-
-                  toast.success(
-                    adjusted > 0
-                      ? tSetup('toastBreakdownGeneratedAdjusted', {
-                          count: adjusted,
-                        })
-                      : tSetup('toastBreakdownGenerated'),
-                  );
-                })
-              }
-            />
+            <>
+              {totalsToolbar}
+              {changeLine(
+                tSetup('totalsHint'),
+                mismatch &&
+                  tSetup('totalsDontAddUp', {
+                    typed: number(mismatch.sum),
+                    budget: number(mismatch.budget),
+                  }),
+              )}
+              <div className="dp-vp-list narrow-scrollbar">
+                <VotingTotalsView
+                  countries={stage.countries as BaseCountry[]}
+                  codes={codes}
+                  showFullNames={alwaysShowFullCountryNames}
+                  columns={totalsColumns}
+                  typed={typedTotals}
+                  sortByName={isTotalsSortByName}
+                  hideNotes={!!mismatch}
+                  onType={handleTypeTotal}
+                />
+              </div>
+            </>
           )}
         </div>
 
@@ -1736,7 +1570,7 @@ const VotingPredefinitionModal = ({
               isOpen={shareResultsOpen}
               onClose={() => setShareResultsOpen(false)}
               onLoaded={() => {}}
-              countriesOverride={sharePodiumCountries}
+              countriesOverride={votesCountriesOverrideForPodium}
               titleOverride={shareTitleOverride}
               subtitleOverride={shareSubtitleOverride}
               stageName={stage.name}
@@ -1754,33 +1588,51 @@ const VotingPredefinitionModal = ({
                   ...(hasAnyVotes ? [StatsTableType.BREAKDOWN] : []),
                 ]}
                 onTableChange={setShareStatsOpen}
-                rankedCountries={shareRankedCountries}
-                compareTotal={
-                  useVotesShareSource ? votesCompareTotal : undefined
-                }
+                rankedCountries={votesRankedCountries}
+                compareTotal={votesCompareTotal}
                 selectedStageId={stage.id}
                 selectedVoteType="Total"
                 getCellPoints={votesGetCellPoints}
                 getCellClassName={getCellClassName}
-                getPoints={shareGetPoints}
+                getPoints={votesGetPoints}
                 selectedStage={stage}
-                // Typed totals carry no jury/televote split under COMBINED, so
-                // collapse those columns; the matrix source has real ones
-                // when the stage's ballots come from halves.
-                aggregateOnly={
-                  !useVotesShareSource ||
-                  (isCombinedVoting && !combinedHasHalves)
-                }
+                // Ballots set directly have no jury / televote split to show.
+                aggregateOnly={isCombinedVoting && !combinedHasHalves}
               />
             )}
           </>
         )}
-      </Modal>
+      </FramedModal>
 
-      <VotingPredefinitionPresetModals
-        saveProps={savePresetModalProps}
-        loadProps={loadPresetModalProps}
-      />
+      <Dialog
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
+        title={tSetup('howItWorks')}
+        overlayClassName="!z-[1002]"
+        width={520}
+      >
+        <div className="dp-vp-help">
+          <h3>{tSetup('detailedView')}</h3>
+          <p>
+            {tSetup.rich('detailedHelp', {
+              points: pointsSummary,
+              b: (chunks) => <b>{chunks}</b>,
+            })}
+          </p>
+          <h3>{tSetup('rankView')}</h3>
+          <p>{tSetup('rankHelp')}</p>
+          <h3>{tSetup('totalsView')}</h3>
+          <p>{tSetup('totalsHelp')}</p>
+          {!IS_NATIVE_APP && (
+            <>
+              <h3>{tSetup('spreadsheetLabel')}</h3>
+              <VoteSpreadsheetFormatTooltipContent />
+            </>
+          )}
+        </div>
+      </Dialog>
+      <VotingPresetsDialog {...presets.listProps} />
+      <VotingPresetNameDialog {...presets.nameProps} />
     </>
   );
 };

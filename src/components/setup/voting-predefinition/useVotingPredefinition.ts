@@ -28,6 +28,7 @@ import {
   deriveCombined,
   HalfChannel,
   hasHalves,
+  isCompleteBallot,
   isDirectCombined,
   isVoterInHalf,
   restAfterEdit,
@@ -43,11 +44,9 @@ import {
   totalsForChannels,
 } from '@/state/scoreboard/rankToStageVotes';
 import {
-  ChannelBudget,
   computeChannelBudget,
-  generateVotesForTargets,
+  fitVotesToTotals,
   resolveTargetChannels,
-  TargetAdjustment,
   TargetField,
 } from '@/state/scoreboard/totalsToStageVotes';
 import {
@@ -66,6 +65,38 @@ import {
   predefineStageVotes,
 } from '@/state/scoreboard/votesPredefinition';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+
+/** Totals: the typed numbers, and the votes the others' numbers come from. */
+type TotalsSession = {
+  /** The votes before anything was typed; clearing every number brings them back. */
+  base: Partial<StageVotes> | null;
+  /** `base` with its missing ballots drawn at random. */
+  full: Partial<StageVotes>;
+  typed: Record<string, ManualShareTotalsRow>;
+  /** A loaded preset's numbers, for the countries that weren't typed. */
+  shares?: Record<string, ManualShareTotalsRow>;
+  result: Partial<StageVotes> | null;
+};
+
+type RankSession = {
+  target: RankTarget;
+  order: string[];
+  result: Partial<StageVotes> | null;
+};
+
+export type VotesSnapshot = {
+  votes: Partial<StageVotes> | null;
+  rank: RankSession | null;
+  totals: TotalsSession | null;
+};
+
+type VotesChange = {
+  message: string;
+  key: string | null;
+  before: VotesSnapshot;
+};
+
+const MAX_UNDO = 30;
 
 type UseVotingPredefinitionArgs = {
   stage: Pick<
@@ -278,24 +309,67 @@ export const useVotingPredefinition = ({
   );
   const [isSorting, setIsSorting] = useState(false);
 
-  // Rank-view state (drag-to-rank mode of the Detailed tab). Kept here — not in
-  // the view component — so the ranking and reveal survive switching between the
-  // Numbers matrix and the Rank view (which mounts/unmounts the view component).
-  const [rankOrder, setRankOrder] = useState<string[] | null>(null);
-  const [showRankPoints, setShowRankPoints] = useState(false);
+  // Edits read and write through refs as well as state, so two edits in one
+  // tick (a commit on blur, then a pick) never work from a stale matrix.
+  const votesRef = useRef(votes);
 
-  // Totals-view state (type target totals -> generate a best-fit breakdown).
-  // 'ungenerated' -> no breakdown yet; 'fresh' -> breakdown matches the current
-  // inputs (Save allowed); 'stale' -> an input changed since generating.
-  const [totalsStatus, setTotalsStatus] = useState<
-    'ungenerated' | 'fresh' | 'stale'
-  >('ungenerated');
-  const [totalsAdjustments, setTotalsAdjustments] = useState<
-    TargetAdjustment[]
-  >([]);
-  const [totalsAchieved, setTotalsAchieved] = useState<Record<string, number>>(
-    {},
-  );
+  votesRef.current = votes;
+
+  const commitVotes = (next: Partial<StageVotes> | null) => {
+    votesRef.current = next;
+    setVotes(next);
+  };
+
+  // Rank and Totals each remember what they made of the votes, and it counts
+  // only while the votes are still those (`result`): a change anywhere else
+  // (a cell, a preset, Undo) starts them afresh from the votes themselves.
+  const [rank, setRankState] = useState<RankSession | null>(null);
+  const rankRef = useRef(rank);
+  const setRank = (next: RankSession | null) => {
+    rankRef.current = next;
+    setRankState(next);
+  };
+  const [totals, setTotalsState] = useState<TotalsSession | null>(null);
+  const totalsRef = useRef(totals);
+  const setTotals = (next: TotalsSession | null) => {
+    totalsRef.current = next;
+    setTotalsState(next);
+  };
+  /** Keeps the drawn votes the same while one number after another is typed. */
+  const [seed] = useState(() => Math.floor(Math.random() * 2 ** 31));
+
+  // --- Undo: each change that rewrites many votes keeps what it replaced.
+  const [changes, setChanges] = useState<VotesChange[]>([]);
+
+  const takeSnapshot = (): VotesSnapshot => ({
+    votes: votesRef.current,
+    rank: rankRef.current,
+    totals: totalsRef.current,
+  });
+
+  /** `key`: changes in a row with the same one (typing a number) are one step. */
+  const noteChange = (
+    message: string,
+    before: VotesSnapshot,
+    key: string | null = null,
+  ) =>
+    setChanges((prev) => {
+      const last = prev[prev.length - 1];
+
+      return key !== null && last?.key === key
+        ? [...prev.slice(0, -1), { ...last, message }]
+        : [...prev, { message, key, before }].slice(-MAX_UNDO);
+    });
+
+  const undoChange = () => {
+    const last = changes[changes.length - 1];
+
+    if (!last) return;
+    commitVotes(last.before.votes);
+    setRank(last.before.rank);
+    setTotals(last.before.totals);
+    setChanges(changes.slice(0, -1));
+  };
 
   const [lastStageId, setLastStageId] = useState<string | null>(stage.id);
   const [lastStageVotingMode, setLastStageVotingMode] =
@@ -497,103 +571,93 @@ export const useVotingPredefinition = ({
     return deriveCombinedVotes(next, [voterCode]);
   };
 
-  const randomizeAll = () => {
-    const effectiveTelevoteSystem = effectiveTelevotePointsSystem;
-
-    const isJuryOnly =
-      selectedType === StageVotingType.JURY && totalBadgeLabel === 'Total';
-    const isTelevoteOnly =
-      selectedType === StageVotingType.TELEVOTE && totalBadgeLabel === 'Total';
-
-    const modeToGenerate = isJuryOnly
-      ? StageVotingMode.JURY_ONLY
-      : isTelevoteOnly
-      ? StageVotingMode.TELEVOTE_ONLY
-      : effectiveVotingMode;
-
-    const generated = predefineStageVotes(
+  /** Every ballot of `mode` drawn at random by the engine. */
+  const drawVotes = (mode: StageVotingMode) =>
+    predefineStageVotes(
       stage.countries,
       votingCountries,
-      modeToGenerate,
+      mode,
       countryOdds,
       randomnessLevel,
       pointsSpread,
       pointsSystem,
-      effectiveTelevoteSystem,
+      effectiveTelevotePointsSystem,
       allowMultiplePointsToSameEntry,
       resolveDiaspora(diasporaSettings),
       voterChannels,
       combineBy,
     );
 
-    if (isJuryOnly) {
-      setVotes((prev) => ({
+  /** New votes on the open tab: one channel, or all of them on Total. */
+  const randomizeAll = () => {
+    const isSplit = totalBadgeLabel === 'Total';
+    const prev = votesRef.current;
+
+    if (isSplit && selectedType === StageVotingType.JURY) {
+      commitVotes({ ...prev, jury: drawVotes(StageVotingMode.JURY_ONLY).jury });
+    } else if (isSplit && selectedType === StageVotingType.TELEVOTE) {
+      commitVotes({
         ...prev,
-        ...(generated.jury ? { jury: generated.jury } : {}),
-      }));
-    } else if (isTelevoteOnly) {
-      setVotes((prev) => ({
-        ...prev,
-        ...(generated.televote ? { televote: generated.televote } : {}),
-      }));
+        televote: drawVotes(StageVotingMode.TELEVOTE_ONLY).televote,
+      });
     } else {
-      setVotes(generated);
+      commitVotes(drawVotes(effectiveVotingMode));
     }
 
     setIsSorting(true);
-
-    return generated;
-  };
-
-  const resetTotalsGeneration = () => {
-    setTotalsStatus('ungenerated');
-    setTotalsAdjustments([]);
-    setTotalsAchieved({});
   };
 
   const resetVotes = () => {
-    setVotes(null);
+    commitVotes(null);
     setSelectedType('Total');
     setIsSorting(false);
-    setRankOrder(null);
-    setShowRankPoints(false);
-    resetTotalsGeneration();
   };
 
   // Called when the modal's stage/voting-mode changes (e.g. advancing to the
   // next stage while the modal stays mounted). During a saved-contest replay we
   // reseed from the stored votes for the new stage rather than clearing.
   const reseedVotesForStage = () => {
-    const seed = getSeedVotes();
+    const saved = getSeedVotes();
 
-    setVotes(seed);
+    commitVotes(saved);
     setSelectedType('Total');
-    setIsSorting(!!seed);
-    setRankOrder(null);
-    setShowRankPoints(false);
-    resetTotalsGeneration();
+    setIsSorting(!!saved);
+    setRank(null);
+    setTotals(null);
+    setChanges([]);
   };
 
-  // Per-country aggregate total across the rank target's channels — the value
-  // shown on the right of each row once points are revealed.
-  const getRankTotals = (): Record<string, number> =>
-    totalsForChannels(votes || {}, rankChannels, stageCodes);
+  // --- Rank: the countries in the order they should finish.
 
-  // Derive a rank order from the current votes (highest total first); countries
-  // with equal totals keep the stage's running order (stable sort). With no
-  // votes yet this is simply the running order.
-  const seedRankOrder = (): string[] => {
-    const totals = getRankTotals();
+  /** Each country's total in what's being ranked (null: no votes there yet). */
+  const getRankTotals = (): Record<string, number> | null =>
+    rankChannels.some((channel) =>
+      Object.values(votesRef.current?.[channel] ?? {}).some(
+        (ballot) => ballot.length > 0,
+      ),
+    )
+      ? totalsForChannels(votesRef.current ?? {}, rankChannels, stageCodes)
+      : null;
 
-    return [...stage.countries]
-      .sort((a: any, b: any) => (totals[b.code] || 0) - (totals[a.code] || 0))
-      .map((c: any) => c.code);
+  /** The order just made, else the votes' own (the running order on a tie). */
+  const getRankOrder = (): string[] => {
+    const { current } = rankRef;
+
+    if (
+      current &&
+      current.target === rankTarget &&
+      current.result === votesRef.current
+    ) {
+      return current.order;
+    }
+
+    const byCode = getRankTotals() ?? {};
+
+    return [...stageCodes].sort((a, b) => (byCode[b] ?? 0) - (byCode[a] ?? 0));
   };
 
-  // Generate a points-consistent matrix for the current rank target from a drag
-  // order, writing only the target channels into `votes`. `reveal` shows the
-  // per-country totals on the rows.
-  const generateRankVotes = (order: string[], reveal: boolean) => {
+  /** New votes that finish in `order`, for the channels being ranked. */
+  const rankInOrder = (order: string[]) => {
     const { votes: generated } = generateRankConsistentVotes({
       orderedCodes: order,
       stageCountries: stage.countries,
@@ -608,208 +672,198 @@ export const useVotingPredefinition = ({
       allowMultiplePointsToSameEntry,
       combineBy,
     });
+    const prev = votesRef.current;
+    // A combined stage's ranking sets its ballots directly: no halves.
+    const next: Partial<StageVotes> = {
+      ...(isCombinedVoting ? withoutHalves(prev) : prev ?? {}),
+      ...generated,
+    };
 
-    setVotes((prev) => {
-      // A combined stage's ranking sets its ballots directly: no halves.
-      const next: Partial<StageVotes> = isCombinedVoting
-        ? withoutHalves(prev)
-        : prev
-        ? { ...prev }
-        : {};
+    commitVotes(next);
+    setRank({ target: rankTarget, order, result: next });
+    setIsSorting(true);
+  };
 
-      // Merge every channel the generator produced.
-      Object.keys(generated).forEach((ch) => {
-        (next as any)[ch] = (generated as any)[ch];
+  // --- Totals: typed numbers, the others follow (totalsToStageVotes.ts).
+
+  const targetChannels = resolveTargetChannels(
+    effectiveVotingMode,
+    pointsSystem,
+    effectiveTelevotePointsSystem,
+  );
+
+  /** What's typed, as long as the votes are still the ones it made. */
+  const getTotalsSession = (): TotalsSession | null =>
+    totalsRef.current && totalsRef.current.result === votesRef.current
+      ? totalsRef.current
+      : null;
+
+  /** `base` with every ballot the stage needs: the missing ones at random. */
+  const completeBase = (
+    base: Partial<StageVotes> | null,
+  ): Partial<StageVotes> => {
+    const known = new Set(stageCodes);
+    const channels = targetChannels.map(({ channel }) => channel);
+    // Entries and voters may have changed since these votes were made.
+    const clean: Partial<StageVotes> = { ...(base ?? {}) };
+
+    channels.forEach((channel) => {
+      const byVoter = clean[channel];
+
+      if (!byVoter) return;
+      clean[channel] = Object.fromEntries(
+        Object.entries(byVoter).map(([voter, ballot]) => [
+          voter,
+          ballot.every((vote) => known.has(vote.countryCode))
+            ? ballot
+            : ballot.filter((vote) => known.has(vote.countryCode)),
+        ]),
+      );
+    });
+
+    const full = completeStageVotes({
+      votes: clean,
+      channels,
+      stageCountries: stage.countries,
+      votingCountries,
+      votingMode: effectiveVotingMode,
+      countryOdds,
+      randomnessLevel,
+      pointsSpread,
+      juryPointsSystem: pointsSystem,
+      televotePointsSystem: effectiveTelevotePointsSystem,
+      allowMultiplePointsToSameEntry,
+      diaspora: resolveDiaspora(diasporaSettings),
+      voterChannels,
+      combineBy,
+    });
+
+    channels.forEach((channel) => {
+      const voters = filterVotersByChannel(
+        votingCountries,
+        channel,
+        voterChannels,
+      ).map((voter) => voter.code);
+
+      full[channel] = Object.fromEntries(
+        voters.flatMap((code) => {
+          const ballot = full[channel]?.[code];
+
+          return ballot ? [[code, ballot]] : [];
+        }),
+      );
+    });
+
+    return full;
+  };
+
+  const applyTotals = (session: Omit<TotalsSession, 'result'>) => {
+    const { base, full, typed, shares } = session;
+    let next = base;
+
+    if (Object.keys(typed).length > 0 || shares) {
+      const fitted = fitVotesToTotals({
+        targets: typed,
+        base: full,
+        channels: targetChannels,
+        codes: stageCodes,
+        weights: shares,
+        allowMultipleInJury: allowMultiplePointsToSameEntry,
+        seed,
       });
 
-      return next;
-    });
-    setIsSorting(true);
-    if (reveal) setShowRankPoints(true);
-  };
-
-  const targetChannelsEmpty = (): boolean =>
-    rankChannels.every((ch) => {
-      const byVoter = (votes as any)?.[ch];
-
-      return !byVoter || Object.keys(byVoter).length === 0;
-    });
-
-  // Entering the rank view (or switching the active badge): seed the order from
-  // the current votes. If the target has no votes yet, silently predefine a
-  // baseline so the contest is playable even if the user never clicks
-  // "Randomize points" — points stay hidden until they do.
-  const enterRankMode = () => {
-    const order = seedRankOrder();
-
-    setRankOrder(order);
-    // Halves typed in on a combined stage stay until the user ranks: a
-    // ranking sets the ballots directly and drops them.
-    if (targetChannelsEmpty() && !combinedHasHalves) {
-      generateRankVotes(order, false);
+      next = {
+        ...(isCombinedVoting ? withoutHalves(base) : base ?? {}),
+        ...fitted,
+      };
     }
+
+    commitVotes(next);
+    setTotals({ ...session, result: next });
+    setIsSorting(!!next);
   };
 
-  // Called on a drag reorder: the user redefined the intended order, so
-  // regenerate the target channels to match it (keeping the current reveal).
-  const reorderRank = (order: string[]) => {
-    setRankOrder(order);
-    generateRankVotes(order, showRankPoints);
+  const openTotalsSession = (): Omit<TotalsSession, 'result'> => {
+    const session = getTotalsSession();
+
+    if (session) return session;
+
+    const base = votesRef.current;
+
+    return { base, full: completeBase(base), typed: {} };
   };
 
-  // Called by the "Randomize points" button: re-roll the target channels for the
-  // current order and reveal the resulting totals.
-  const randomizeRankPoints = () => {
-    const order = rankOrder ?? seedRankOrder();
+  /** Types one total, or clears it (`undefined`): it follows the others again. */
+  const setTotal = (
+    countryCode: string,
+    field: TargetField,
+    value: number | undefined,
+  ) => {
+    const session = openTotalsSession();
+    const row: ManualShareTotalsRow = { ...session.typed[countryCode] };
 
-    if (!rankOrder) setRankOrder(order);
-    generateRankVotes(order, true);
+    if (value === undefined) delete row[field];
+    else row[field] = value;
+
+    const typed = { ...session.typed, [countryCode]: row };
+
+    if (Object.keys(row).length === 0) delete typed[countryCode];
+    applyTotals({ ...session, typed });
   };
 
-  // Called by the "Randomize ranking" button: run the standard odds-based engine
-  // (`randomizeAll`) so the new ranking reflects the countries' actual odds, then
-  // derive the rank order from the generated standings. The reveal state is left
-  // as-is so the ranking and points can be randomized independently.
-  const randomizeRankOrder = () => {
-    const generated = randomizeAll();
-    const totals = totalsForChannels(generated || {}, rankChannels, stageCodes);
-    const order = [...stage.countries]
-      .sort((a: any, b: any) => (totals[b.code] || 0) - (totals[a.code] || 0))
-      .map((c: any) => c.code);
+  /** Every number typed goes: the votes are again what they were before. */
+  const clearTyped = () => {
+    const session = getTotalsSession();
 
-    setRankOrder(order);
+    if (session) applyTotals({ ...session, typed: {} });
   };
 
-  // Per target channel (jury/televote for JURY_AND_TELEVOTE, one otherwise), the
-  // budget/feasibility numbers that drive the budget bar — cheap, no generation.
-  const getTotalsChannelBudgets = (): Array<{
-    channel: RankChannel;
-    field: TargetField;
-    budget: ChannelBudget;
-  }> => {
-    const { targetChannels } = resolveTargetChannels(
-      effectiveVotingMode,
-      pointsSystem,
-      effectiveTelevotePointsSystem,
+  /** New random numbers for every total that wasn't typed. */
+  const redrawTotals = () => {
+    const drawn = drawVotes(effectiveVotingMode);
+
+    applyTotals({
+      base: drawn,
+      full: drawn,
+      typed: getTotalsSession()?.typed ?? {},
+    });
+  };
+
+  /** A preset's totals. Without `typed`, every one counts as typed. */
+  const loadTotals = (
+    rows: Record<string, ManualShareTotalsRow>,
+    typed: Record<string, ManualShareTotalsRow> = rows,
+  ) => {
+    const base = votesRef.current;
+
+    applyTotals({ base, full: completeBase(base), typed, shares: rows });
+  };
+
+  /** Every country's total per channel, or null where there are no votes. */
+  const getChannelTotals = (): Partial<
+    Record<TargetField, Record<string, number> | null>
+  > =>
+    Object.fromEntries(
+      targetChannels.map(({ channel, field }) => [
+        field,
+        Object.values(votesRef.current?.[channel] ?? {}).some(
+          (ballot) => ballot.length > 0,
+        )
+          ? totalsForChannels(votesRef.current ?? {}, [channel], stageCodes)
+          : null,
+      ]),
     );
 
-    return targetChannels.map(({ channel, field, pointsSystem: ps }) => ({
-      channel,
-      field,
-      budget: computeChannelBudget(
-        channel,
-        ps,
+  const getTotalsBudgets = () =>
+    targetChannels.map((spec) => ({
+      field: spec.field,
+      ...computeChannelBudget(
+        spec,
         votingCountries,
         stage.countries.length,
         voterChannels,
       ),
     }));
-  };
-
-  // Generate a best-fit per-voter breakdown from the typed target totals and
-  // merge it into `votes`. Marks the breakdown "fresh" (Save allowed) and records
-  // the achieved totals + any adjustments (targets the ballot math couldn't hit).
-  const generateFromTotals = (
-    targets: Record<string, ManualShareTotalsRow>,
-  ) => {
-    const {
-      votes: generated,
-      achieved,
-      adjustments,
-    } = generateVotesForTargets({
-      targets,
-      stageCountries: stage.countries,
-      votingCountries,
-      voterChannels,
-      votingMode: effectiveVotingMode,
-      juryPointsSystem: pointsSystem,
-      televotePointsSystem: effectiveTelevotePointsSystem,
-      randomnessLevel,
-      pointsSpread,
-      allowMultiplePointsToSameEntry,
-    });
-
-    setVotes((prev) => {
-      // Typed totals set a combined stage's ballots directly: no halves.
-      const next: Partial<StageVotes> = isCombinedVoting
-        ? withoutHalves(prev)
-        : prev
-        ? { ...prev }
-        : {};
-
-      Object.keys(generated).forEach((ch) => {
-        (next as any)[ch] = (generated as any)[ch];
-      });
-
-      return next;
-    });
-    setIsSorting(true);
-    setTotalsAchieved(achieved);
-    setTotalsAdjustments(adjustments);
-    setTotalsStatus('fresh');
-
-    // Returned so the caller can report how many targets had to be adjusted.
-    return adjustments;
-  };
-
-  // Called when a target input changes after generating: the breakdown no longer
-  // reflects the inputs, so Save is disabled until the user regenerates.
-  const markTotalsStale = () => {
-    setTotalsStatus((s) => (s === 'fresh' ? 'stale' : s));
-  };
-
-  // Read the current matrix back out as per-channel totals, so entering the
-  // Totals view mirrors whatever Detailed/Rank produced. Returns null when the
-  // target channels are empty — seeding zeros would pin every country to 0.
-  const getTotalsFromVotes = (): Record<
-    string,
-    ManualShareTotalsRow
-  > | null => {
-    const { targetChannels } = resolveTargetChannels(
-      effectiveVotingMode,
-      pointsSystem,
-      effectiveTelevotePointsSystem,
-    );
-    const rows: Record<string, ManualShareTotalsRow> = {};
-    let hasAny = false;
-
-    targetChannels.forEach(({ channel, field }) => {
-      const byVoter = (votes as any)?.[channel];
-
-      if (!byVoter || Object.keys(byVoter).length === 0) return;
-
-      hasAny = true;
-
-      const channelTotals = totalsForChannels(
-        votes || {},
-        [channel],
-        stageCodes,
-      );
-
-      stageCodes.forEach((code) => {
-        rows[code] = {
-          ...(rows[code] || {}),
-          [field]: channelTotals[code] || 0,
-        };
-      });
-    });
-
-    return hasAny ? rows : null;
-  };
-
-  // The totals inputs now mirror the matrix exactly, so the breakdown is in sync
-  // (Save allowed) and there is nothing that was adjusted away from a target.
-  const markTotalsSynced = () => {
-    setTotalsStatus('fresh');
-    setTotalsAdjustments([]);
-    setTotalsAchieved({});
-  };
-
-  // Edits read and write through a ref as well as state, so two edits in one
-  // tick (a commit on blur, then a pick) never work from a stale matrix.
-  const votesRef = useRef(votes);
-
-  votesRef.current = votes;
 
   const activeSource = getActiveSource();
   /** The points of the channel being edited (the bar's chips). */
@@ -839,6 +893,15 @@ export const useVotingPredefinition = ({
     (activeSource && votesRef.current?.[activeSource]?.[voterCode]) || [];
 
   /**
+   * A change made by hand in the matrix. Undo would take it back along with
+   * the change before it, so it ends there.
+   */
+  const commitByHand = (next: Partial<StageVotes>) => {
+    commitVotes(next);
+    setChanges([]);
+  };
+
+  /**
    * Runs one ballot edit on the channel being edited and returns what
    * happened (null on the read-only Total tab).
    */
@@ -855,10 +918,7 @@ export const useVotingPredefinition = ({
 
     if (result.outcome.kind === 'unchanged') return result;
 
-    const next = withBallot(prev, source, voterCode, result.ballot);
-
-    votesRef.current = next;
-    setVotes(next);
+    commitByHand(withBallot(prev, source, voterCode, result.ballot));
 
     return result;
   };
@@ -923,10 +983,7 @@ export const useVotingPredefinition = ({
    * stay, and the Combined tab is edited itself from then on.
    */
   const setCombinedByHand = () => {
-    const next = withoutHalves(votesRef.current);
-
-    votesRef.current = next;
-    setVotes(next);
+    commitByHand(withoutHalves(votesRef.current));
     setSelectedType('Total');
   };
 
@@ -939,10 +996,7 @@ export const useVotingPredefinition = ({
     // A combined stage's half: the cleared songs keep their places in the
     // rest, and the voter has no combined ballot until the half is given.
     if (isCombinedVoting && source !== 'combined') {
-      const next = withBallot(prev, source, voterCode, []);
-
-      votesRef.current = next;
-      setVotes(next);
+      commitByHand(withBallot(prev, source, voterCode, []));
 
       return;
     }
@@ -951,10 +1005,7 @@ export const useVotingPredefinition = ({
 
     delete rest[voterCode];
 
-    const next = { ...prev, [source]: rest };
-
-    votesRef.current = next;
-    setVotes(next);
+    commitByHand({ ...prev, [source]: rest });
   };
 
   /** The channels the open tab shows: one, or all the mode uses on Total. */
@@ -983,8 +1034,10 @@ export const useVotingPredefinition = ({
    * `voterCode`'s) its missing points at random, keeping every point already
    * given. Returns how many ballots changed.
    */
-  const fillVotesRandomly = (voterCode?: string): number => {
-    const channels = getScopeChannels();
+  const fillVotesRandomly = (
+    voterCode?: string,
+    channels = getScopeChannels(),
+  ): number => {
     const prev = votesRef.current;
     const next = completeStageVotes({
       votes: prev,
@@ -1013,12 +1066,19 @@ export const useVotingPredefinition = ({
     );
 
     if (changed > 0) {
-      votesRef.current = next;
-      setVotes(next);
+      if (voterCode) commitByHand(next);
+      else commitVotes(next);
     }
 
     return changed;
   };
+
+  /** "Fill the rest" on every channel the stage needs, whichever is open. */
+  const fillEveryVote = () =>
+    fillVotesRandomly(
+      undefined,
+      channelsToValidate(effectiveVotingMode, votesRef.current),
+    );
 
   const getVoterValidity = (voterCode: string) => {
     const source = getActiveSource();
@@ -1221,6 +1281,35 @@ export const useVotingPredefinition = ({
     return { ok: errors.length === 0, errors } as const;
   };
 
+  /** The voters who gave everything they owe, and the names of the others. */
+  const getProgress = () => {
+    const channels = channelsToValidate(effectiveVotingMode, votes);
+    let total = 0;
+    const missing: string[] = [];
+
+    votingCountries.forEach((voter) => {
+      const owed = channels.filter((channel) =>
+        owesBallot(voter.code, channel, effectiveVotingMode, voterChannels),
+      );
+
+      if (owed.length === 0) return;
+      total += 1;
+      if (
+        owed.some(
+          (channel) =>
+            !isCompleteBallot(
+              votes?.[channel]?.[voter.code],
+              getPointsSystemForSource(channel),
+            ),
+        )
+      ) {
+        missing.push(voter.name);
+      }
+    });
+
+    return { total, complete: total - missing.length, missing };
+  };
+
   const importVotesFromSpreadsheet = useCallback(
     async (file: File): Promise<VoteSpreadsheetActionResult> => {
       // Combined stages never give several points to one entry.
@@ -1283,7 +1372,7 @@ export const useVotingPredefinition = ({
         );
       }
 
-      setVotes(nextVotes);
+      commitVotes(nextVotes);
       setIsSorting(true);
 
       return {
@@ -1400,10 +1489,11 @@ export const useVotingPredefinition = ({
     selectedType,
     setSelectedType,
     votes,
-    setVotes,
+    commitVotes,
     isSorting,
     setIsSorting,
     // derived
+    effectiveVotingMode,
     isCombinedVoting,
     isDirectCombinedStage,
     combinedHasHalves,
@@ -1425,6 +1515,7 @@ export const useVotingPredefinition = ({
     giveNext,
     clearBallot,
     fillVotesRandomly,
+    fillEveryVote,
     hasVotesInScope,
     setCombinedByHand,
     // editing
@@ -1438,29 +1529,25 @@ export const useVotingPredefinition = ({
     getTotalPointsForCountry,
     getCellValue,
     // rank view
-    rankTarget,
-    rankChannels,
-    rankOrder,
-    showRankPoints,
     getRankTotals,
-    enterRankMode,
-    reorderRank,
-    randomizeRankPoints,
-    randomizeRankOrder,
-    generateRankVotes,
-    seedRankOrder,
+    getRankOrder,
+    rankInOrder,
     // totals view
-    totalsStatus,
-    totalsAdjustments,
-    totalsAchieved,
-    getTotalsChannelBudgets,
-    generateFromTotals,
-    markTotalsStale,
-    resetTotalsGeneration,
-    getTotalsFromVotes,
-    markTotalsSynced,
+    typedTotals: getTotalsSession()?.typed ?? {},
+    getChannelTotals,
+    getTotalsBudgets,
+    setTotal,
+    clearTyped,
+    redrawTotals,
+    loadTotals,
+    // undo
+    lastChange: changes[changes.length - 1]?.message ?? null,
+    takeSnapshot,
+    noteChange,
+    undoChange,
     // validation
     validateAllBeforeSave,
+    getProgress,
     importVotesFromSpreadsheet,
     exportVotesToSpreadsheet,
   };

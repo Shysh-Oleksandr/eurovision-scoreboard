@@ -127,10 +127,11 @@ describe('useVotingPredefinition on a combined stage', () => {
       result.current.randomizeAll();
     });
     act(() => {
-      result.current.generateFromTotals({ C1: { combined: 40 } });
+      result.current.setTotal('C1', 'combined', 40);
     });
 
     expect(Object.keys(result.current.votes ?? {})).toEqual(['combined']);
+    expect(result.current.getChannelTotals().combined?.C1).toBe(40);
     expect(result.current.isDirectCombinedStage).toBe(true);
     expect(result.current.validateAllBeforeSave().ok).toBe(true);
   });

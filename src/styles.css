@@ -11617,68 +11617,391 @@ html .dp-toast-out {
     container: dp-vp / inline-size;
   }
 
-  /* Command bar steps (VotingPredefinitionHeader, useFitStep): one row; the
-     tab's own controls on a second row; then phones: tabs stretched, Reset
-     only in the ⋯ menu, Share and Randomize as icons. */
-  .dp-vp-head,
-  .dp-vp-head-tabs,
-  .dp-vp-head-ctx,
-  .dp-vp-head-end {
+  /* A tab's toolbar (VotingToolbar, useFitStep): what it shows on the left,
+     its actions on the right; then icons only; then the actions under it. */
+  .dp-vp-tools {
     display: flex;
+    flex: none;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
+    min-height: 40px;
   }
 
-  .dp-vp-head-tabs,
-  .dp-vp-head-ctx,
-  .dp-vp-head-end {
+  .dp-vp-tools-main {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dp-vp-tools-end {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .dp-vp-tools[data-fit-measuring] > .dp-vp-tools-main {
     flex: none;
   }
 
-  .dp-vp-head-tabs {
-    gap: 2px;
-    margin-right: auto;
+  .dp-vp-tools:not([data-tools='full']) .dp-vp-lbl {
+    display: none;
   }
 
-  .dp-vp-head:is([data-bar='two'], [data-bar='compact']) {
-    display: grid;
-    grid-template-areas: 'tabs end' 'ctx ctx';
-    grid-template-columns: minmax(0, 1fr) auto;
+  .dp-vp-tools[data-tools='tight'] .dp-vp-chevron {
+    display: none;
   }
 
-  .dp-vp-head:is([data-bar='two'], [data-bar='compact']) > .dp-vp-head-tabs {
-    grid-area: tabs;
-    justify-self: start;
-    margin-right: 0;
-  }
-
-  .dp-vp-head:is([data-bar='two'], [data-bar='compact']) > .dp-vp-head-ctx {
-    grid-area: ctx;
-  }
-
-  .dp-vp-head:is([data-bar='two'], [data-bar='compact']) > .dp-vp-head-end {
-    grid-area: end;
-  }
-
-  .dp-vp-head[data-bar='compact'] > .dp-vp-head-tabs {
-    justify-self: stretch;
-  }
-
-  .dp-vp-head[data-bar='compact'] > .dp-vp-head-tabs > :is(button) {
-    flex: 1;
+  .dp-vp-tools[data-tools='tight'] .dp-sim-seg > :is(button) {
     padding-inline: 8px;
   }
 
-  .dp-vp-head[data-bar='compact'] .dp-vp-head-ctx > [role='tablist'],
-  .dp-vp-head[data-bar='compact']
-    .dp-vp-head-ctx
-    > [role='tablist']
-    > :is(button) {
-    flex: 1;
+  .dp-vp-tools[data-tools='stacked'] {
+    flex-wrap: wrap;
   }
 
-  .dp-vp-head[data-bar='compact'] :is(.dp-vp-lbl, .dp-vp-reset) {
+  .dp-vp-icon {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+
+  .dp-frame-actions .dp-vp-icon {
+    width: 44px;
+    height: 44px;
+    color: var(--ink-70);
+  }
+
+  /* Totals: the points each channel has left for the countries without a
+     number of their own. */
+  .dp-vp-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-vp-left > * {
+    white-space: nowrap;
+  }
+
+  .dp-vp-left > [data-over='true'],
+  .dp-vp-warn {
+    color: color-mix(in oklch, #e6b23c 60%, white);
+  }
+
+  /* Help, or the last change with Undo (as in the stage setup). */
+  .dp-vp-line {
+    flex: none;
+    min-height: 19.5px;
+    margin: -2px 0 0;
+    color: var(--ink-70);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* Rank's and Totals' own scroll, out to the modal's edges. */
+  .dp-vp-list {
+    /* Positioned: it clips the labels for screen readers inside. */
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 0 -14px;
+    padding: 2px 14px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (width >= 576px) {
+    .dp-vp-list {
+      margin: 0 -22px;
+      padding: 2px 22px 24px;
+    }
+  }
+
+  /* The ring goes around the board's row, not the place beside it. */
+  .dp-vp-rank-row:focus-visible {
+    outline: none;
+  }
+
+  .dp-vp-rank-row:focus-visible .dp-ss-ro-board {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .dp-vp-rank-row.is-grabbed .dp-ss-ro-board {
+    box-shadow: 0 0 0 2px var(--accent), 0 10px 24px rgb(0 0 0 / 45%);
+  }
+
+  /* Totals: one table, or two side by side that read down. A number the
+     user typed is white and heavy; one that follows is the field's
+     placeholder, lighter in both. */
+  .dp-vp-totals {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(28px, 4cqw, 60px);
+  }
+
+  .dp-vp-totals table {
+    flex: 1 1 0;
+    min-width: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-vp-totals :is(th, td) {
+    padding: 4px 0 4px 8px;
+    border-bottom: 1px solid var(--hair);
+    text-align: right;
+  }
+
+  .dp-vp-totals tbody tr:last-child > :is(th, td) {
+    border-bottom: 0;
+  }
+
+  .dp-vp-totals thead :is(th) {
+    position: sticky;
+    top: -2px;
+    z-index: 1;
+    padding-bottom: 7px;
+    background: var(--p-950);
+    border-bottom-color: var(--hair-2);
+    color: var(--ink-70);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    vertical-align: bottom;
+  }
+
+  .dp-vp-totals thead .is-name {
+    padding-left: 32px;
+    text-align: left;
+  }
+
+  .dp-vp-totals tbody :is(th) {
+    width: 100%;
+    text-align: left;
+  }
+
+  .dp-vp-totals tbody tr:is(:hover, :focus-within) > :is(th, td) {
+    background: rgb(255 255 255 / 4%);
+  }
+
+  .dp-vp-totals .is-place {
+    min-width: 24px;
+    padding-left: 0;
+    color: var(--ink-70);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .dp-vp-totals .is-sum {
+    min-width: 48px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .dp-vp-total-name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .dp-vp-total-code {
     display: none;
+  }
+
+  .dp-vp-totals .has-note > :is(th, td) {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .dp-vp-totals .is-note > :is(td) {
+    padding: 1px 0 7px 33px;
+    color: color-mix(in oklch, #e6b23c 60%, white);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .dp-vp-total-field {
+    width: 68px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--hair);
+    border-radius: 9px;
+    background: rgb(0 0 0 / 22%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: right;
+    outline: none;
+    transition: border-color 0.14s;
+  }
+
+  .dp-vp-total-field::placeholder {
+    color: var(--ink-70);
+    font-weight: 500;
+    opacity: 1;
+  }
+
+  .dp-vp-total-field:hover {
+    border-color: var(--hair-2);
+  }
+
+  .dp-vp-total-field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  /* 16px, or iOS zooms the page when a field gets the focus. */
+  @media (pointer: coarse) {
+    .dp-vp-total-field {
+      width: 62px;
+      height: 44px;
+      padding: 0 8px;
+      font-size: 16px;
+    }
+  }
+
+  @container dp-vp (width < 420px) {
+    .dp-vp-totals:not([data-names='full']) .dp-vp-total-full {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .dp-vp-totals:not([data-names='full']) .dp-vp-total-code {
+      display: block;
+    }
+  }
+
+  /* Where the votes stand, beside Start (VotingFooter, useFitStep): with who
+     is missing, without the names, then on a line of its own over Start
+     (phones), where it goes once everything is complete. */
+  .dp-vp-foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .dp-vp-footbox {
+    flex: none;
+    padding: 10px 14px calc(10px + var(--modal-safe-bottom, 0px));
+  }
+
+  .dp-vp-status {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    color: var(--ink-70);
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .dp-vp-status > * {
+    flex: none;
+  }
+
+  .dp-vp-status > .dp-vp-status-names {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dp-vp-foot:not([data-foot='names']) .dp-vp-status-names {
+    display: none;
+  }
+
+  .dp-vp-foot[data-foot='stacked'] {
+    flex-wrap: wrap;
+  }
+
+  .dp-vp-foot[data-foot='stacked'] .dp-vp-status {
+    flex-basis: 100%;
+  }
+
+  .dp-vp-foot[data-foot='stacked'][data-ready='true'] .dp-vp-status {
+    display: none;
+  }
+
+  .dp-vp-foot[data-foot='stacked'] > .dp-ss-start {
+    flex: 1 1 0;
+  }
+
+  /* Undo and Fill the rest: words in a line, but a thumb's height to press. */
+  :is(.dp-vp-line, .dp-vp-status) > .dp-ss-undo {
+    position: relative;
+  }
+
+  :is(.dp-vp-line, .dp-vp-status) > .dp-ss-undo::after {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
+  }
+
+  .dp-vp-foot[data-fit-measuring] .dp-vp-status {
+    flex: none;
+  }
+
+  .dp-vp-foot[data-fit-measuring] .dp-vp-status-names {
+    flex: 0 0 150px;
+  }
+
+  .dp-vp-foot[data-fit-measuring] > .dp-ss-start {
+    flex: 0 0 240px;
+  }
+
+  @media (width >= 576px) {
+    .dp-vp-footbox {
+      padding-right: 20px;
+      padding-left: 20px;
+    }
+  }
+
+  .dp-vp-help {
+    color: var(--ink-70);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .dp-vp-help :is(h3) {
+    margin: 16px 0 3px;
+    color: var(--ink);
+    font-size: 14.5px;
+    font-weight: 800;
+  }
+
+  .dp-vp-help :is(h3):first-child {
+    margin-top: 0;
+  }
+
+  .dp-vp-help :is(b) {
+    color: var(--ink);
+    font-weight: 800;
   }
 
   /* Positioned, so it also clips the screen-reader-only labels inside
@@ -12018,24 +12341,9 @@ html .dp-toast-out {
     }
   }
 
-  /* "Can't save yet": the voters by name, or on phones just how many (the
-     dots on the columns say which). */
-  .dp-vp-callout-short {
-    display: none;
-  }
-
-  @container dp-vp (width < 560px) {
-    .dp-vp-callout-long {
-      display: none;
-    }
-
-    .dp-vp-callout-short {
-      display: inline;
-    }
-  }
-
   /* The points bar under the matrix. */
   .dp-vp-bar {
+    padding-bottom: 12px;
     display: flex;
     flex: none;
     flex-direction: column;

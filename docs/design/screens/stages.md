@@ -54,7 +54,8 @@ padding; always under it on phones), × to close. The footer reads the stage
 back ("15 entries, 17 voters", a hairline, the voting mode) beside a quiet
 Cancel, Quick result (a surface button whose menu names outcomes, This
 stage / The whole contest; one tap on the last stage; an icon on phones) and
-Start, the one filled button; phones keep Quick result's icon and Start. Closing asks
+Start, the one filled button ("Next: votes" with an arrow when predefined
+votes are on: that window comes first); phones keep Quick result's icon and Start. Closing asks
 first only when something differs from what the modal opened with (Undo back
 to the start counts as nothing). Each tab mounts on its first visit and
 scrolls on its own.

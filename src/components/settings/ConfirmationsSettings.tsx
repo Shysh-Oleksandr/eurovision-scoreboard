@@ -21,8 +21,6 @@ const LABELS = {
   'replay-real-show': 'realShow.menuItem',
   'close-post-setup': 'setup.eventStageModal.confirmCloseTitle',
   'close-entry-songs': 'setup.entrySongs.confirmCloseTitle',
-  'close-voting-predefinition': 'setup.votingPredefinition.confirmCloseTitle',
-  'combined-drop-halves': 'setup.votingPredefinition.dropHalvesTitle',
   'combined-set-by-hand': 'setup.votingPredefinition.setByHandTitle',
 } as const;
 
