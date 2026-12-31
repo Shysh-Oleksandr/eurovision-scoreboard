@@ -1773,6 +1773,14 @@ html .dp-toast-out {
   height: 100%;
 }
 
+/* A design being exported (graphics/export/exportNode.ts, `holdForExport`):
+   its own size and no preview scale, over what the preview sets inline. */
+[data-exporting] {
+  width: var(--export-w) !important;
+  height: var(--export-h) !important;
+  transform: none !important;
+}
+
 @layer utilities {
   /* Webkit browsers */
   ::-webkit-scrollbar {
@@ -12553,6 +12561,8 @@ html .dp-toast-out {
   .dp-simg {
     --votes-well: color-mix(in srgb, var(--p-950) 76%, #000);
 
+    /* In the editor another element can be the widest one. */
+    margin-inline: auto;
     color: #fff;
     font-variant-numeric: tabular-nums;
     line-height: 1.15;
@@ -12612,6 +12622,18 @@ html .dp-toast-out {
 
   .dp-simg-summary[data-split] .dp-simg-row {
     grid-template-columns: 30px minmax(0, 1fr) 62px 98px 98px;
+  }
+
+  .dp-simg-summary[data-long] {
+    width: 690px;
+  }
+
+  .dp-simg-summary[data-long] .dp-simg-row {
+    grid-template-columns: 30px minmax(0, 1fr) 92px;
+  }
+
+  .dp-simg-summary[data-split][data-long] .dp-simg-row {
+    grid-template-columns: 30px minmax(0, 1fr) 92px 116px 116px;
   }
 
   .dp-simg-summary[data-few] .dp-simg-row {
@@ -12688,6 +12710,10 @@ html .dp-toast-out {
     font-size: 32px;
   }
 
+  .dp-simg-summary[data-long] .dp-simg-row[data-first] .dp-simg-total {
+    font-size: 28px;
+  }
+
   /* Split */
   .dp-simg-split {
     display: grid;
@@ -12697,6 +12723,10 @@ html .dp-toast-out {
 
   .dp-simg-split[data-lists='3'] {
     grid-template-columns: repeat(3, 250px);
+  }
+
+  .dp-simg-split[data-lists='3'][data-long] {
+    grid-template-columns: repeat(3, 284px);
   }
 
   .dp-simg-list-head {
@@ -12737,6 +12767,14 @@ html .dp-toast-out {
     -webkit-line-clamp: 2;
   }
 
+  .dp-simg-line > .dp-simg-name[data-word='longest'] {
+    font-size: 17px;
+  }
+
+  .dp-simg-line[data-first] > .dp-simg-name[data-word='long'] {
+    font-size: 20px;
+  }
+
   .dp-simg-line > .dp-simg-name[data-long] {
     font-size: 16px;
   }
@@ -12759,12 +12797,12 @@ html .dp-toast-out {
   .dp-simg-top {
     display: grid;
     row-gap: 30px;
-    width: 660px;
+    width: 680px;
   }
 
   .dp-simg-top-row {
     display: grid;
-    grid-template-columns: 34px 200px minmax(0, 1fr);
+    grid-template-columns: 34px 190px minmax(0, 1fr);
     column-gap: 14px;
     align-items: center;
     min-height: 50px;
@@ -12791,7 +12829,7 @@ html .dp-toast-out {
 
   .dp-simg-givers {
     display: grid;
-    grid-template-columns: repeat(6, 62px);
+    grid-template-columns: repeat(6, 67px);
     gap: 7px 5px;
   }
 

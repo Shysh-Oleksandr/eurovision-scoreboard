@@ -4,7 +4,11 @@ import React from 'react';
 import { useFlagSettings } from '../StatsFlag';
 
 import { EntryImageFlag } from './ImageFlag';
-import { FEW_ENTRIES, useImageRankings } from './useImageRankings';
+import {
+  FEW_ENTRIES,
+  hasLongPoints,
+  useImageRankings,
+} from './useImageRankings';
 
 import type { StatsSource } from '@/graphics/render/DesignDataContext';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
@@ -12,6 +16,15 @@ import { Country } from '@/models';
 
 /** Past this many letters a name is set smaller, to stay in two lines. */
 const LONG_NAME = 22;
+
+/** A long word can't wrap ("Liechtenstein"): it's set smaller, never split. */
+const wordSize = (name: string) => {
+  const longest = Math.max(...name.split(/[\s-]+/).map((word) => word.length));
+
+  if (longest > 11) return 'longest';
+
+  return longest > 7 ? 'long' : undefined;
+};
 
 /** The three rankings side by side: the total's, the jury's, the televote's. */
 const SplitImage: React.FC<{ stats: StatsSource; limit?: number }> = ({
@@ -47,6 +60,7 @@ const SplitImage: React.FC<{ stats: StatsSource; limit?: number }> = ({
       className="dp-simg dp-simg-split"
       data-lists={lists.length}
       data-few={count <= FEW_ENTRIES || undefined}
+      data-long={hasLongPoints(stats, hasSplit) || undefined}
     >
       {lists.map(({ key, label, countries }) => (
         <div key={key} className="dp-simg-list">
@@ -75,6 +89,7 @@ const SplitImage: React.FC<{ stats: StatsSource; limit?: number }> = ({
               <span
                 className="dp-simg-name"
                 data-long={country.name.length > LONG_NAME || undefined}
+                data-word={wordSize(country.name)}
               >
                 {country.name}
               </span>

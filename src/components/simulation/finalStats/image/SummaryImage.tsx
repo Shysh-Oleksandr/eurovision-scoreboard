@@ -4,7 +4,11 @@ import React from 'react';
 import { useFlagSettings } from '../StatsFlag';
 
 import { EntryImageFlag } from './ImageFlag';
-import { FEW_ENTRIES, useImageRankings } from './useImageRankings';
+import {
+  FEW_ENTRIES,
+  hasLongPoints,
+  useImageRankings,
+} from './useImageRankings';
 
 import EntrySongText from '@/components/common/EntrySongText';
 import {
@@ -49,6 +53,7 @@ const SummaryImage: React.FC<{ stats: StatsSource; limit?: number }> = ({
       className="dp-simg dp-simg-summary"
       data-split={hasSplit || undefined}
       data-few={few || undefined}
+      data-long={hasLongPoints(stats, hasSplit) || undefined}
     >
       <div className="dp-simg-row dp-simg-head">
         <span />

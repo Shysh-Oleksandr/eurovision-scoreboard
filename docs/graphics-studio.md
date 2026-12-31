@@ -272,9 +272,19 @@ second ResizeObserver, so it tracks window resizes. Until a measurement has
 been stable for 150 ms the stage stays `visibility: hidden` and nothing is
 exported, so the user never sees the picture fitted to the pre-measurement
 minimum (it used to flash wide, then snap back).
-**The export pins the measured size** (`captureSnapdom` sets it on the node):
-the copy snapdom lays out has its own `max-content`, which came out 12px
-narrower for Split and left a see-through strip down the picture's right side.
+**The export holds the node's size and drops the preview's scale**
+(`holdForExport`), with a rule in `styles.css` on `[data-exporting]` rather
+than inline styles. The preview redraws whenever it wants (a window resized, a
+phone turned, a new measurement) and writes its inline scale again: a capture
+that met it halfway drew everything two or three times too big. The size is
+held because the copy snapdom lays out has its own `max-content`, which came
+out 12px narrower for Split and left a see-through strip on the right.
+
+**Texts don't set the width.** A text with `wrap: 'content'` adds nothing to
+the canvas's `max-content` and wraps at what the other elements give it. A
+title that was the widest thing left the table at the left of a wide picture,
+and its rounded width made it wrap in the exported copy only, pushing the logo
+out of the measured height.
 
 **Two looks.** A stats element with `look: 'window'` draws the pictures in
 `finalStats/image/` (docs/design/screens/stats.md, "Share images"). Without it

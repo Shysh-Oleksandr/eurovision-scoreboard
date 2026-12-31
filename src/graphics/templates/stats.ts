@@ -61,6 +61,8 @@ const text = (
   shadow: null,
   lineHeight: 1.1,
   fontSlot: 'ui',
+  // A long contest name takes a second line; the picture keeps its width.
+  wrap: 'content',
   x: 0,
   y: 0,
   rotation: 0,
