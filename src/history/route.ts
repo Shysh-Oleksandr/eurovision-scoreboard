@@ -20,8 +20,10 @@ import type { EditionSeries } from './editionsData';
  *                                  private, never indexed
  *   /history/yours/contest/<id>[/<code>], /countries, /country/<code>,
  *   /history/yours/records
+ *   /history/fan/<user id>[/…]     the same pages over another fan's public
+ *                                  contests (§14): never indexed
  */
-/** Pages of the fan's own contests (docs/history.md §13). */
+/** Pages of a fan's contests (docs/history.md §13). */
 export type YoursPage =
   | { page: 'front' }
   | { page: 'countries' }
@@ -32,7 +34,8 @@ export type YoursPage =
   | { page: 'contest'; id: string; entry?: string };
 
 export type HistoryRoute =
-  | ({ kind: 'yours' } & YoursPage)
+  /** `fan`: another fan's public contests, by their id; none: your own. */
+  | ({ kind: 'yours'; fan?: string } & YoursPage)
   | { kind: 'front'; series: EditionSeries }
   | {
       kind: 'country';
@@ -57,8 +60,8 @@ const YEAR = /^\d{4}$/;
 const ENTRY = /^[a-z]{2}(?:-[a-z]{2,3})?(?:-\d)?$/;
 const COUNTRY = /^[a-z]{2}(?:-[a-z]{2,3})?$/;
 
-/** Mongo ids. */
-const CONTEST_ID = /^[a-f0-9]{24}$/;
+/** Mongo ids: contests, fans. */
+const MONGO_ID = /^[a-f0-9]{24}$/;
 const CUSTOM_ENTRY = /^custom-[\w-]{1,80}$/;
 
 /** An entry of a fan's contest: a country's code in small letters, or a custom entry's as it is. */
@@ -85,7 +88,7 @@ const parseYours = (segments: string[]): HistoryRoute | null => {
 
     return code && entry === undefined ? { kind: 'yours', page, code } : null;
   }
-  if (page === 'contest' && value && CONTEST_ID.test(value)) {
+  if (page === 'contest' && value && MONGO_ID.test(value)) {
     if (entry === undefined) return { kind: 'yours', page, id: value };
     const code = yoursCodeOf(entry);
 
@@ -116,6 +119,12 @@ export const parseHistoryPath = (
   if (!segments.length) return { kind: 'front', series: 'esc' };
   // A custom entry's code keeps its case.
   if (series === 'yours') return parseYours(raw.slice(1));
+  if (series === 'fan') {
+    const [, fan] = segments;
+    const page = fan && MONGO_ID.test(fan) ? parseYours(raw.slice(2)) : null;
+
+    return page?.kind === 'yours' ? { ...page, fan } : null;
+  }
   if (series === 'countries') {
     return segments.length === 1 ? { kind: 'countries' } : null;
   }
@@ -158,7 +167,9 @@ export const parseHistoryPath = (
 /** The path for a route; the front page of Eurovision is plain `/history`. */
 export const historyPath = (route: HistoryRoute): string => {
   if (route.kind === 'yours') {
-    const yours = `${HISTORY_PATH}/yours`;
+    const yours = route.fan
+      ? `${HISTORY_PATH}/fan/${route.fan}`
+      : `${HISTORY_PATH}/yours`;
 
     if (route.page === 'front') return yours;
     if (route.page === 'country') {
@@ -197,6 +208,9 @@ export const historyPath = (route: HistoryRoute): string => {
 export const canonicalPair = (a: string, b: string): HistoryRoute =>
   a <= b ? { kind: 'pair', a, b } : { kind: 'pair', a: b, b: a };
 
-/** A page of the fan's own contests. */
-export const yoursPath = (page: YoursPage): string =>
-  historyPath({ kind: 'yours', ...page });
+/**
+ * A page of your own contests, or of another fan's. The pages themselves take
+ * it from `useYoursPath`, which knows whose they are.
+ */
+export const yoursPath = (page: YoursPage, fan?: string): string =>
+  historyPath({ kind: 'yours', ...page, ...(fan ? { fan } : {}) });

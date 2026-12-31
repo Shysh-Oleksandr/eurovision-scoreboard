@@ -21,8 +21,9 @@ the views move to a bar at the bottom.
   phones one row, the first stretching and the others dropping their
   labels when they don't fit (`dp-act-label`). Another fan: Follow is the
   one accent fill (a surface "Following" once followed; signed out it opens
-  the sign-in dialog), then Share profile and Entry
-  leaderboard; report and block sit in the ⋯ in the corner. Your own:
+  the sign-in dialog), then Share profile and
+  Results and records (their public contests in History, over this window:
+  Back returns here; `docs/history.md` §14); report and block sit in the ⋯ in the corner. Your own:
   Edit profile, Account, Share profile, all surface buttons, left-aligned
   in the column.
 - **Your profile / Following feed** are tabs in the segmented well, like

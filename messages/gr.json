@@ -1427,16 +1427,7 @@
     "foundNItems": "Βρέθηκαν {count} {count, plural, =1 {στοιχείο} other {στοιχεία}}",
     "userProfile": {
       "noContentFound": "Δεν βρέθηκε περιεχόμενο που να ταιριάζει με την αναζήτησή σας.",
-      "noFollowingContent": "Δεν υπάρχει περιεχόμενο από ανθρώπους που συνοδεύετε ακόμα. Συνοδεύστε ανθρώπους για να δείτε τα θέματά και τα διαγωνισμάτα τους εδώ.",
-      "entryLeaderboard": {
-        "buttonTitle": "Κατάταξη συμμετοχών",
-        "title": "Κατάταξη συμμετοχών του/της {name}",
-        "subtitle": "Κάντε κλικ σε μια γραμμή για να δείτε λεπτομερή αποτελέσματα από τους δημόσιους ολοκληρωμένους διαγωνισμούς αυτού του χρήστη.",
-        "noData": "Δεν υπάρχουν ακόμα δημόσιοι ολοκληρωμένοι διαγωνισμοί.",
-        "searchPlaceholder": "Αναζήτηση χωρών...",
-        "noEntriesMatch": "Καμία συμμετοχή δεν ταιριάζει με την αναζήτησή σας.",
-        "customEntryName": "Προσαρμοσμένη συμμετοχή"
-      }
+      "noFollowingContent": "Δεν υπάρχει περιεχόμενο από ανθρώπους που συνοδεύετε ακόμα. Συνοδεύστε ανθρώπους για να δείτε τα θέματά και τα διαγωνισμάτα τους εδώ."
     },
     "searchUsers": {
       "title": "Εύρεση χρηστών",
@@ -1508,53 +1499,11 @@
       "venue": "Τόπος",
       "hosts": "Παρουσιαστές",
       "entryStats": {
-        "participations": "Συμμετοχές",
-        "victories": "Νίκες",
-        "finals": "Τελικοί",
-        "nulPoints": "Μηδενικά σημεία",
-        "lastPlaces": "Τελευταίες θέσεις",
-        "bestResult": "Καλύτερο αποτέλεσμα",
-        "noParticipations": "Τέτοιο διαγωνισμα δεν υπάρχει ακόμα.",
-        "contest": "Διαγωνισμός",
-        "year": "Έτος",
-        "winner": "Νικητής",
-        "gfResult": "Γενικός τελικός",
-        "nonQualified": "Μη προκριθέντος",
-        "points": "σημεία",
-        "load": "Φόρτωση",
-        "failedToLoadStats": "Αποτυχία φόρτωσης των στατιστικών",
-        "noEntriesMatch": "Κανένα στοιχείο δεν ταιριάζει με την αναζήτησή σας.",
-        "customEntryName": "Προσαρμοσμένη συμμετοχή",
-        "qualRate": "Ποσ. πρόκρισης",
-        "qualStreak": "Σερί πρόκρισης",
-        "worstResult": "Χειρότερο αποτέλεσμα",
-        "averagePlace": "Μέση θέση",
-        "mostInARow": "Μεγαλύτερο σερί: {count}",
-        "mostNqsInARow": "Μεγαλύτερο σερί αποκλεισμών",
-        "resultsOverTime": "Αποτελέσματα στον χρόνο",
-        "nqShort": "NQ",
-        "placeOf": "#{rank} από {size}",
-        "allContestsTab": "Όλοι οι διαγωνισμοί",
-        "hostedTab": "Διοργανώσεις",
-        "homeWins": "{count, plural, =0 {Καμία νίκη εντός έδρας ακόμα} one {Μία νίκη εντός έδρας} other {# νίκες εντός έδρας}}",
-        "notCompeting": "Δεν συμμετείχε",
-        "preQualifiedCount": "{count} απευθείας στον τελικό",
-        "semisQualified": "{qualified} από {total, plural, one {# ημιτελικό} other {# ημιτελικούς}}",
-        "juryWins": "Νίκες επιτροπής",
-        "televoteWins": "Νίκες televoting",
-        "averageJuryPlace": "Μέση θέση επιτροπής",
-        "averageTelevotePlace": "Μέση θέση televoting",
-        "semiFinal": "Ημιτελικός",
-        "preQualified": "Απευθείας στον τελικό",
-        "semiPlaceOf": "{stage}: #{rank} από {size}",
-        "splitPlaces": "Επιτροπή #{jury}, televoting #{televote}"
+        "customEntryName": "Προσαρμοσμένη συμμετοχή"
       },
       "leaderboard": {
         "title": "Κατάταξη χωρών",
         "chartButtonTitle": "Κατάταξη χωρών",
-        "yearLabel": "Εύρος",
-        "globalOption": "Συνολικά (όλα τα έτη)",
-        "contestCount": "Με βάση {count} {count, plural, =1 {ολοκληρωμένο διαγωνισμό} other {ολοκληρωμένους διαγωνισμούς}}.",
         "country": "Χώρα",
         "wins": "Νίκες",
         "finals": "Τελικοί",
@@ -1567,11 +1516,26 @@
         "totalGfPoints": "Σύνολο βαθμών τελ.",
         "qualRate": "Ποσ. πρόκρ.",
         "qualStreak": "Σερί",
-        "computedAt": "Τελευταία ενημέρωση: {time}",
-        "failedToLoad": "Αποτυχία φόρτωσης κατάταξης",
-        "useYearButton": "Χρήση έτους {year}",
         "onlyEurovisionCountries": "Μόνο χώρες Eurovision",
-        "rank": "Τάξη"
+        "rank": "Τάξη",
+        "year": "Έτος",
+        "allYears": "Όλα τα έτη",
+        "showYear": "Διαγωνισμοί του {year}",
+        "search": "Αναζήτηση χώρας",
+        "contests": "Διαγωνισμοί",
+        "nothing": "Καμία χώρα δεν ταιριάζει με «{query}».",
+        "noContests": "Δεν υπάρχουν ακόμα ολοκληρωμένοι διαγωνισμοί του {year}.",
+        "leadAll": "Πιο συχνά νικά: {country}, {wins, number} από {count, plural, one {# ολοκληρωμένο διαγωνισμό} other {# ολοκληρωμένους διαγωνισμούς}}.",
+        "leadYear": "Πιο συχνά νικά: {country}, {wins, number} από {count, plural, one {# διαγωνισμό} other {# διαγωνισμούς}} του {year}.",
+        "levelAll": "Ισοπαλία στην κορυφή: {countries}, με {wins, plural, one {# νίκη} other {# νίκες}} η καθεμία σε {count, plural, one {# ολοκληρωμένο διαγωνισμό} other {# ολοκληρωμένους διαγωνισμούς}}.",
+        "levelYear": "Ισοπαλία στην κορυφή: {countries}, με {wins, plural, one {# νίκη} other {# νίκες}} η καθεμία σε {count, plural, one {# διαγωνισμό} other {# διαγωνισμούς}} του {year}.",
+        "realSame": "Κέρδισε και την πραγματική Eurovision.",
+        "realOther": "Νίκη στην πραγματική Eurovision: {country}.",
+        "about": "Μετρά όλους τους ολοκληρωμένους διαγωνισμούς στο DouzePoints.",
+        "updated": "Ενημέρωση: {time}.",
+        "winRateWhy": "Το ποσοστό μετρά νίκες ανά τελικό, για χώρες με τουλάχιστον {count, plural, one {# τελικό} other {# τελικούς}}.",
+        "countingYear": "Μέτρηση των διαγωνισμών του {year}…",
+        "countingAll": "Μέτρηση όλων των διαγωνισμών…"
       },
       "privateCount": "{count} ιδιωτικοί",
       "publicCount": "{count} δημόσιοι",
@@ -5167,11 +5131,42 @@
       },
       "waysIn": {
         "records": "Τα ρεκόρ σας",
-        "results": "Δείτε τα αποτελέσματα"
+        "results": "Δείτε τα αποτελέσματα",
+        "fan": "Αποτελέσματα και ρεκόρ"
       },
       "share": {
         "mine": "Οι διαγωνισμοί μου",
         "contests": "{count, plural, one {# διαγωνισμός} other {# διαγωνισμοί}}"
+      },
+      "fan": {
+        "title": "Διαγωνισμοί: {name}",
+        "footer": "Αποτελέσματα δημόσιων διαγωνισμών στο DouzePoints: {name}.",
+        "nothing": "Τίποτα σε αυτούς τους διαγωνισμούς δεν ταιριάζει με «{query}».",
+        "notYours": "Αυτός ο διαγωνισμός δεν είναι ανάμεσα στους δημόσιους ολοκληρωμένους ({name}).",
+        "toYours": "Δείτε τους διαγωνισμούς: {name}",
+        "publicIn": "Στην ομάδα {group}.",
+        "votesOffline": "Τα τραγούδια και οι ψήφοι χρειάζονται σύνδεση.",
+        "gone": "Δεν υπάρχει κάτι να δείτε εδώ.",
+        "empty": {
+          "title": "{name}: κανένας δημόσιος ολοκληρωμένος διαγωνισμός ακόμα."
+        },
+        "real": {
+          "lower": "{count, plural, one {# θέση χαμηλότερα από αυτόν τον διαγωνισμό} other {# θέσεις χαμηλότερα από αυτόν τον διαγωνισμό}}",
+          "higher": "{count, plural, one {# θέση ψηλότερα από αυτόν τον διαγωνισμό} other {# θέσεις ψηλότερα από αυτόν τον διαγωνισμό}}",
+          "same": "Η ίδια θέση με αυτόν τον διαγωνισμό"
+        },
+        "country": {
+          "own": "Συμμετοχή που έφτιαξε: {name}."
+        },
+        "countries": {
+          "summaryOwn": "{count, plural, one {# χώρα} other {# χώρες}} σε {contests, plural, one {# διαγωνισμό} other {# διαγωνισμούς}}, μαζί με τις συμμετοχές που έφτιαξε: {name}."
+        },
+        "records": {
+          "title": "Ρεκόρ: {name}"
+        },
+        "share": {
+          "mine": "Διαγωνισμοί: {name}"
+        }
       }
     }
   },

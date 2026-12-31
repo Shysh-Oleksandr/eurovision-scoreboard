@@ -15,12 +15,8 @@ import type {
   ContestState,
 } from '@/types/contest';
 import type { ContestSnapshot } from '@/types/contestSnapshot';
-import type { EntryStatsResponse } from '@/types/entryStats';
-import type { MyResultsResponse } from '@/types/myResults';
-import type {
-  MyLeaderboardResponse,
-  PublicLeaderboardResponse,
-} from '@/types/publicLeaderboard';
+import type { FanResultsResponse, MyResultsResponse } from '@/types/myResults';
+import type { PublicLeaderboardResponse } from '@/types/publicLeaderboard';
 
 export type CreateContestInput = {
   name: string;
@@ -298,6 +294,8 @@ export function usePublicLeaderboardQuery(opts: {
     },
     enabled: opts.enabled !== false,
     staleTime: 5 * 60_000,
+    // Another year: the table stays until its numbers are here.
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -370,45 +368,21 @@ export function useMyResultsQuery(enabled = true) {
   });
 }
 
-export function useUserLeaderboardQuery(
-  userId: string | null,
-  opts: { enabled?: boolean } = {},
-) {
-  const { enabled = true } = opts;
-
-  return useQuery<MyLeaderboardResponse>({
-    queryKey: queryKeys.public.userLeaderboard(userId ?? ''),
+/** Another fan's public finished contests: their pages in History. */
+export function useFanResultsQuery(userId: string | undefined) {
+  return useQuery<FanResultsResponse>({
+    queryKey: queryKeys.public.fanResults(userId ?? ''),
     queryFn: async () => {
-      const { data } = await api.get(`/contests/users/${userId}/leaderboard`);
+      const { data } = await api.get(`/contests/users/${userId}/results`);
 
-      return data as MyLeaderboardResponse;
+      return data as FanResultsResponse;
     },
-    enabled: !!userId && enabled,
+    enabled: !!userId,
     staleTime: 5 * 60_000,
     gcTime: 30 * 60_000,
-  });
-}
-
-export function useUserEntryStatsQuery(
-  userId: string | null,
-  entryCode: string | null,
-  opts: { enabled?: boolean } = {},
-) {
-  const { enabled = true } = opts;
-  const encoded = entryCode ? encodeURIComponent(entryCode) : '';
-
-  return useQuery<EntryStatsResponse>({
-    queryKey: queryKeys.public.userEntryStats(userId ?? '', entryCode || ''),
-    queryFn: async () => {
-      const { data } = await api.get(
-        `/contests/users/${userId}/entry-stats/${encoded}`,
-      );
-
-      return data as EntryStatsResponse;
-    },
-    enabled: !!userId && !!entryCode && enabled,
-    staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
+    // 404: nobody by that id, or a block between the two.
+    retry: (failures, error: any) =>
+      error?.response?.status !== 404 && failures < 2,
   });
 }
 

@@ -21,6 +21,8 @@ type HistoryState = {
   douzeEntryOver?: string;
   /** The stage an edition page opens on (On this day's shows). */
   douzeStage?: string;
+  /** Opened from a window above History's own layer (a fan's profile). */
+  douzeOnTop?: boolean;
 } | null;
 
 const stateNow = () => window.history.state as HistoryState;
@@ -39,12 +41,16 @@ export const pushHistoryPath = (
   path: string,
   over?: string,
   stage?: string,
+  onTop = false,
 ) => {
   if (path === window.location.pathname) return;
+  // Every page opened from there stays above that window.
+  const isOnTop = onTop || isHistoryOnTop();
 
   window.history.pushState(
     {
       douzeHistoryDepth: depthNow() + 1,
+      ...(isOnTop ? { douzeOnTop: true } : {}),
       ...(over ? { douzeEntryOver: over } : {}),
       ...(stage ? { douzeStage: stage } : {}),
     },
@@ -52,6 +58,10 @@ export const pushHistoryPath = (
     path,
   );
 };
+
+/** Whether History covers the window it was opened from (`openHistory`). */
+export const isHistoryOnTop = (): boolean =>
+  depthNow() > 0 && !!stateNow()?.douzeOnTop;
 
 /** The stage the current edition page was opened on, if one was asked for. */
 export const stageAskedFor = (): string | undefined =>
@@ -64,6 +74,7 @@ export const replaceHistoryPath = (path: string) => {
   window.history.replaceState(
     {
       douzeHistoryDepth: depthNow(),
+      ...(isHistoryOnTop() ? { douzeOnTop: true } : {}),
       ...(over ? { douzeEntryOver: over } : {}),
     },
     '',
@@ -80,8 +91,12 @@ export const closeHistoryEntry = (editionPath: string) => {
   else replaceHistoryPath(editionPath);
 };
 
-/** Opens History over the app, at the front page or any History path. */
-export const openHistory = (path = '/history') => pushHistoryPath(path);
+/**
+ * Opens History over the app, at the front page or any History path. `onTop`:
+ * from a fan's profile, which stays open under it for Back.
+ */
+export const openHistory = (path = '/history', { onTop = false } = {}) =>
+  pushHistoryPath(path, undefined, undefined, onTop);
 
 /**
  * Leaves History for the page it was opened from: back over every History

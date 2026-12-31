@@ -8,17 +8,22 @@ import HistoryLink from '../../components/HistoryLink';
 import { HistoryRow } from '../../components/HistoryRow';
 import HistorySearchField from '../../components/HistorySearchField';
 import SeriesTabs from '../../components/SeriesTabs';
-import { yoursPath } from '../../route';
 import { byDecade, contestTitle, yearSpan } from '../contests';
 import { searchYours, YoursSearchResult } from '../search';
 import { entryStats } from '../stats';
-import { useYours, useYoursText } from '../yoursContext';
+import {
+  useYours,
+  useYoursFan,
+  useYoursPath,
+  useYoursText,
+} from '../yoursContext';
 
 import ContestPicture from './ContestPicture';
 import EntryFlagImage from './EntryFlagImage';
 import { useOpenOnBoard } from './useOpenOnBoard';
 import YoursFilter from './YoursFilter';
 
+import UserAvatar from '@/components/common/UserAvatar';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useIsOffline } from '@/state/connectivityStore';
 import type { MyContestResult } from '@/types/myResults';
@@ -44,62 +49,84 @@ export const useYoursSummary = () => {
 
 /**
  * Yours' front page (docs/history.md §13): History's front page over the
- * fan's own finished contests.
+ * fan's own finished contests, or another fan's public ones (§14).
  */
 const YoursFront: React.FC<{
   query: string;
   onQuery: (query: string) => void;
 }> = ({ query, onQuery }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const { entries, namesOf } = useYours();
   const summary = useYoursSummary();
   const wide = useMediaQuery('(min-width: 576px)');
+  const fan = useYoursFan();
   const result = useMemo(
     () => searchYours(entries, query, namesOf),
     [entries, query, namesOf],
   );
 
-  return (
+  const controls = (
+    <div className="flex w-full min-w-0 gap-1.5 2cols:w-auto 2cols:flex-1 2cols:gap-2">
+      <YoursFilter className="flex-1 2cols:flex-none" />
+      <nav
+        aria-label={th('front.browse')}
+        className="flex flex-none gap-1.5 2cols:ml-auto 2cols:gap-2"
+      >
+        <HistoryLink
+          to={yoursPath({ page: 'countries' })}
+          className={browseLink}
+        >
+          <Flag
+            className="hidden size-4 text-[var(--accent)] 2cols:block"
+            aria-hidden
+          />
+          {th('countries.title')}
+        </HistoryLink>
+        <HistoryLink to={yoursPath({ page: 'records' })} className={browseLink}>
+          <Trophy
+            className="hidden size-4 text-[var(--accent)] 2cols:block"
+            aria-hidden
+          />
+          {th('records.title')}
+        </HistoryLink>
+      </nav>
+    </div>
+  );
+  const heading = (
     <>
-      <div className="flex flex-wrap items-center gap-2">
-        <SeriesTabs value="yours" />
-        <div className="flex w-full min-w-0 gap-1.5 2cols:w-auto 2cols:flex-1 2cols:gap-2">
-          <YoursFilter className="flex-1 2cols:flex-none" />
-          <nav
-            aria-label={th('front.browse')}
-            className="flex flex-none gap-1.5 2cols:ml-auto 2cols:gap-2"
-          >
-            <HistoryLink
-              to={yoursPath({ page: 'countries' })}
-              className={browseLink}
-            >
-              <Flag
-                className="hidden size-4 text-[var(--accent)] 2cols:block"
-                aria-hidden
-              />
-              {th('countries.title')}
-            </HistoryLink>
-            <HistoryLink
-              to={yoursPath({ page: 'records' })}
-              className={browseLink}
-            >
-              <Trophy
-                className="hidden size-4 text-[var(--accent)] 2cols:block"
-                aria-hidden
-              />
-              {th('records.title')}
-            </HistoryLink>
-          </nav>
-        </div>
-      </div>
-
-      <h2 className="mt-4 text-[22px] font-extrabold leading-[1.1] tracking-[-0.028em] 2cols:mt-5 2cols:text-[28px]">
+      <h2 className="text-[22px] font-extrabold leading-[1.1] tracking-[-0.028em] [overflow-wrap:anywhere] 2cols:text-[28px]">
         {t('title')}
       </h2>
       <p className="mt-1 text-[12.5px] font-semibold text-white/70 2cols:text-[13.5px]">
         {summary}
       </p>
+    </>
+  );
+
+  return (
+    <>
+      {fan ? (
+        <header className="flex flex-wrap items-center gap-x-3.5 gap-y-3.5">
+          <UserAvatar
+            user={fan}
+            className="size-12 flex-none rounded-full text-[20px] 2cols:size-14"
+          />
+          <div className="min-w-0 flex-1 2cols:mr-2.5 2cols:flex-none">
+            {heading}
+          </div>
+          {controls}
+        </header>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <SeriesTabs value="yours" />
+            {controls}
+          </div>
+          <div className="mt-4 2cols:mt-5">{heading}</div>
+        </>
+      )}
 
       <HistorySearchField
         query={query}
@@ -121,6 +148,7 @@ const YoursFront: React.FC<{
 
 /** The newest contest as a spread. */
 const Newest: React.FC<{ contest: MyContestResult }> = ({ contest }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const { entryOf } = useYours();
@@ -263,6 +291,7 @@ const Shelves: React.FC<{ contests: MyContestResult[] }> = ({ contests }) => {
 };
 
 const ContestTile: React.FC<{ contest: MyContestResult }> = ({ contest }) => {
+  const yoursPath = useYoursPath();
   const { entryOf } = useYours();
   const winner = entryOf(contest.winnerCode);
 
@@ -303,6 +332,7 @@ const SearchResults: React.FC<{
   result: YoursSearchResult;
   query: string;
 }> = ({ result, query }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const { entries, entryOf } = useYours();
