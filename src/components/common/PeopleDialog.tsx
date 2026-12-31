@@ -1,7 +1,7 @@
 'use client';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useRef } from 'react';
 
 import Dialog from './Modal/Dialog';
 import UserInfo from './UserInfo';
@@ -53,6 +53,7 @@ const PeopleDialog: React.FC<PeopleDialogProps> = ({
   pages,
 }) => {
   const t = useTranslations('common');
+  const fieldRef = useRef<HTMLInputElement>(null);
 
   return (
     <Dialog
@@ -62,6 +63,9 @@ const PeopleDialog: React.FC<PeopleDialogProps> = ({
       title={title}
       text={text}
       overlayClassName={overlayClassName}
+      // One height while searching: a shorter list would move the field away
+      // from under the fan typing in it. A small screen caps it.
+      bodyClassName={search ? 'h-[640px]' : ''}
     >
       <div className="flex min-h-[220px] flex-col gap-3">
         {search && (
@@ -71,6 +75,7 @@ const PeopleDialog: React.FC<PeopleDialogProps> = ({
               aria-hidden="true"
             />
             <input
+              ref={fieldRef}
               type="search"
               data-autofocus=""
               value={search.value}
@@ -78,8 +83,21 @@ const PeopleDialog: React.FC<PeopleDialogProps> = ({
               placeholder={search.placeholder}
               aria-label={search.placeholder || t('searchPlaceholder')}
               autoComplete="off"
-              className="w-full min-w-0 bg-transparent text-[16px] font-semibold text-white outline-none md:text-[14px]"
+              className="w-full min-w-0 bg-transparent text-[16px] font-semibold text-white outline-none md:text-[14px] [&::-webkit-search-cancel-button]:hidden"
             />
+            {search.value && (
+              <button
+                type="button"
+                onClick={() => {
+                  search.onChange('');
+                  fieldRef.current?.focus();
+                }}
+                aria-label={t('clear')}
+                className="-mr-2.5 grid size-[40px] flex-none place-items-center rounded-lg text-white/70 hover:text-white"
+              >
+                <X className="size-[18px]" aria-hidden="true" />
+              </button>
+            )}
           </label>
         )}
 
