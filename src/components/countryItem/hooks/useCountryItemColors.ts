@@ -66,7 +66,6 @@ export const useCountryItemColors = ({
   ]);
 
   let lastPointsBgClass: string;
-
   if (isUnqualified) {
     lastPointsBgClass =
       'bg-countryItem-unqualifiedLastPointsBg text-countryItem-unqualifiedLastPointsBg';
@@ -85,7 +84,6 @@ export const useCountryItemColors = ({
   }
 
   let lastPointsTextClass: string;
-
   if (isUnqualified) {
     lastPointsTextClass = 'text-countryItem-unqualifiedLastPointsText';
   } else if (isJuryVoting) {
