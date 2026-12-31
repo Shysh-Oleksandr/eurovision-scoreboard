@@ -181,6 +181,22 @@ export async function inlineResources(
 const nextFrame = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
+/** Longest wait for texts and boards that are still being fitted. */
+const FIT_TIMEOUT_MS = 3000;
+
+/** Elements that settle their own size say so (`data-fit-pending`). */
+async function waitForFit(node: HTMLElement): Promise<void> {
+  const until = performance.now() + FIT_TIMEOUT_MS;
+
+  while (
+    node.querySelector('[data-fit-pending]') &&
+    performance.now() < until
+  ) {
+    // eslint-disable-next-line no-await-in-loop
+    await nextFrame();
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Engines                                                             */
 /* ------------------------------------------------------------------ */
@@ -338,6 +354,7 @@ async function exportNow(
     }${capLevel ? ` cap${capLevel}` : ''}`,
   );
 
+  await waitForFit(node);
   const [restore, fonts] = await Promise.all([
     inlineResources(node, warnings),
     loadExportFonts(node, warnings),

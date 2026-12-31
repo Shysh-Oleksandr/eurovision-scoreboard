@@ -28,14 +28,15 @@ import {
   shareImage,
   slugify,
 } from '../export/imageActions';
-import { Design, parseDesign } from '../model/design';
-import { countDesignDataReaders } from '../model/elements';
+import { Design, parseDesign, walkElements } from '../model/design';
+import { countDesignDataReaders, mapElements } from '../model/elements';
 import { newElementId } from '../model/serialize';
 import DesignForm, { OneCountryField } from '../page/DesignForm';
 import DesignPicture from '../page/DesignPicture';
 import { findFillEntry } from '../page/fillEntries';
 import { useFillGroups } from '../page/useFillGroups';
 import { DesignDataProvider, useDesignData } from '../render/DesignDataContext';
+import { TextFitContext, TextFitResult } from '../render/textFit';
 import {
   TemplateSheetRequest,
   useGraphicsStudioStore,
@@ -203,6 +204,22 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const themeName = useThemeName(design);
   const [result, setResult] = useState<Result>({ kind: 'idle' });
   const nodeRef = useRef<HTMLDivElement | null>(null);
+  // Changed texts shrink to fit their boxes; the editor gets these sizes.
+  const fitsRef = useRef(new Map<string, number>());
+  const textFit = useMemo(() => {
+    const saved = new Map<string, string>();
+
+    walkElements(request.design.elements, (el) => {
+      if (el.type === 'text') saved.set(el.id, el.text);
+    });
+    fitsRef.current = new Map();
+
+    return {
+      saved,
+      onFit: (id: string, fit: TextFitResult) =>
+        void fitsRef.current.set(id, fit.size),
+    };
+  }, [request.design]);
   const resultRef = useRef<HTMLElement | null>(null);
   const measuredRef = useRef<{ width: number; height: number } | null>(null);
   const engineRef = useRef<ExportEngine>('snapdom');
@@ -356,12 +373,25 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   };
 
   const openInEditor = () => {
+    // Texts keep the size they're shown at.
+    const fitted: Design = {
+      ...design,
+      elements: mapElements(design.elements, (el) => {
+        const size = fitsRef.current.get(el.id);
+
+        return el.type === 'text' &&
+          size !== undefined &&
+          el.text !== textFit.saved.get(el.id)
+          ? { ...el, fontSize: size }
+          : el;
+      }),
+    };
     // Your own published design: a local copy that still points at the
     // cloud record, so Publish updates it. Anyone else's: a remix.
     const editable: Design = ownCloud
-      ? { ...design, id: newElementId('design'), name: cloud!.name }
+      ? { ...fitted, id: newElementId('design'), name: cloud!.name }
       : {
-          ...design,
+          ...fitted,
           id: newElementId('design'),
           name: cloud ? cloud.name : design.name,
           templateFields: undefined,
@@ -519,14 +549,16 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           )
         }
       />
-      <DesignPicture
-        design={design}
-        nodeRef={nodeRef}
-        frame={wide ? 'stage' : 'band'}
-        onMeasured={(size) => {
-          measuredRef.current = size;
-        }}
-      />
+      <TextFitContext.Provider value={textFit}>
+        <DesignPicture
+          design={design}
+          nodeRef={nodeRef}
+          frame={wide ? 'stage' : 'band'}
+          onMeasured={(size) => {
+            measuredRef.current = size;
+          }}
+        />
+      </TextFitContext.Provider>
     </>
   );
   const caption = (

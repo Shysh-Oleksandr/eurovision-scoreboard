@@ -45,7 +45,7 @@ const TextControl: React.FC<Props> = ({
   return lines > 1 ? (
     <TextAreaField {...shared} rows={Math.min(lines, 5)} />
   ) : (
-    <TextField {...shared} enterKeyHint="done" />
+    <TextField {...shared} enterKeyHint="done" inputClassName="text-ellipsis" />
   );
 };
 
