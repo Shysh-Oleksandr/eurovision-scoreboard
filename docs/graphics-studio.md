@@ -70,7 +70,7 @@ exposed as a form), and for designs about countries the **Country field**
 | `page/` | the page's parts: `DesignForm` and its controls, `CountryButton` / `CountryList` / `CountriesField`, `useFillGroups` + `fillEntries` (what the open contest knows), `fillNote`, `DesignPicture` (a phone's shrinking band), `PictureTargets` (press, outline), `useKeyboardRoom`, `CountryTrial` (the publish dialog's test), `designPage.css` |
 | `components/DataSourceControl.tsx`, `ContestPicker.tsx` | the data source and contest pickers |
 | `render/textFit.ts` | changed texts shrink to fit their boxes (§9) |
-| `export/holdStill.ts`, `blankPicture.ts` | keep a node still while it's captured; is a thumbnail empty (§4, §9) |
+| `export/blankPicture.ts` | is a thumbnail empty (§9) |
 | `components/CloudDesignCards.tsx` | the cloud design card (12 points / save / report; owner: make public/private, unpublish), `CloudGrid`, `TwelvePointsMark`, `useDesignStatsLine` |
 | `components/DesignPost.tsx` | the design page's post (creator, description, 12 points, Save, ⋯, the reactions line) and More by |
 | `export/imageActions.ts` | download / Web Share / copy helpers shared by the editor and the sheet |
@@ -254,8 +254,9 @@ because it and `ElementView` are mutually recursive.
 **A node is held still while it's captured.** The preview's zoom is a
 `transform` React writes on the very node an export snapshots. When the window,
 a phone's keyboard or a sheet changed size meanwhile, the zoom came back and
-the picture was too large and cut off. `holdStill` takes off whatever is
-written during a capture and puts the newest zoom back at the end. Exports of
+the picture was too large and cut off. `holdForExport` marks the node
+(`data-exporting`), and a rule in `styles.css` with `!important` keeps its
+design size and no zoom, whatever React writes. Exports of
 one node run one after another (each changes the live node), a node that has
 left the page is refused (`NodeGoneError`), and elements that are still being
 fitted (`data-fit-pending`) are waited for, up to 3 s.

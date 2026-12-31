@@ -11,58 +11,60 @@ const JUSTIFY = {
   right: 'flex-end',
 } as const;
 
-const textStyle = (
-  el: TextElementModel,
-  font: React.CSSProperties,
-): React.CSSProperties => ({
-  justifyContent: JUSTIFY[el.align],
-  fontSize: `${el.fontSize}px`,
-  fontWeight: el.fontWeight,
-  color: el.color,
-  textAlign: el.align,
-  textTransform: el.uppercase ? 'uppercase' : 'none',
-  textShadow: el.shadow ?? 'none',
-  lineHeight: el.lineHeight,
-  marginTop: el.marginTop ? `${el.marginTop}px` : undefined,
-  whiteSpace: 'pre-wrap',
-  overflowWrap: 'anywhere',
-  ...font,
-});
+interface TextBoxProps {
+  el: TextElementModel;
+  /** Set for a text that shrinks: drawn at this size, in design px. */
+  size?: number;
+  pending?: boolean;
+  boxRef?: React.RefObject<HTMLDivElement | null>;
+}
 
-/** A text whose words were changed on the design's page: it shrinks to fit. */
-const FittedText: React.FC<{ el: TextElementModel; saved: string }> = ({
-  el,
-  saved,
-}) => {
+const TextBox: React.FC<TextBoxProps> = ({ el, size, pending, boxRef }) => {
   const font = useElementFont(el.fontSlot, el.font);
-  const ref = useRef<HTMLDivElement>(null);
-  const { size, pending } = useTextFit(ref, el, saved);
 
   return (
     <div
-      ref={ref}
-      className={`relative flex items-center w-full ${font.className}`}
-      style={{ ...textStyle(el, font.style), fontSize: `${size}px` }}
+      ref={boxRef}
       data-fit-pending={pending ? '' : undefined}
+      className={`relative flex items-center w-full ${font.className}`}
+      style={{
+        justifyContent: JUSTIFY[el.align],
+        fontSize: `${size ?? el.fontSize}px`,
+        fontWeight: el.fontWeight,
+        color: el.color,
+        textAlign: el.align,
+        textTransform: el.uppercase ? 'uppercase' : 'none',
+        textShadow: el.shadow ?? 'none',
+        lineHeight: el.lineHeight,
+        marginTop: el.marginTop ? `${el.marginTop}px` : undefined,
+        whiteSpace: 'pre-wrap',
+        overflowWrap: 'anywhere',
+        ...font.style,
+      }}
     >
       <span>{el.text}</span>
     </div>
   );
 };
 
+/** A text whose words were changed on the design's page: it shrinks to fit. */
+const FittedText: React.FC<{ el: TextElementModel; saved: string }> = ({
+  el,
+  saved,
+}) => {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const fit = useTextFit(boxRef, el, saved);
+
+  return <TextBox el={el} boxRef={boxRef} {...fit} />;
+};
+
 const TextElement: React.FC<{ el: TextElementModel }> = ({ el }) => {
-  const font = useElementFont(el.fontSlot, el.font);
   const saved = useChangedText(el);
 
-  if (saved !== undefined) return <FittedText el={el} saved={saved} />;
-
-  return (
-    <div
-      className={`relative flex items-center w-full ${font.className}`}
-      style={textStyle(el, font.style)}
-    >
-      <span>{el.text}</span>
-    </div>
+  return saved === undefined ? (
+    <TextBox el={el} />
+  ) : (
+    <FittedText el={el} saved={saved} />
   );
 };
 

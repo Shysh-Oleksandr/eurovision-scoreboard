@@ -2,17 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isBlankPicture } from './blankPicture';
 import { exportNode, NodeGoneError } from './exportNode';
-import { holdStill } from './holdStill';
 
-/** What the engine saw on the node each time it looked. */
-const seen: string[] = [];
+/** Whether the engine found the node held, each time it looked. */
+const seen: boolean[] = [];
 let look: (node: HTMLElement) => Promise<void> = async () => {};
 
 vi.mock('@zumer/snapdom', () => ({
   snapdom: async (node: HTMLElement) => {
-    seen.push(node.style.transform);
+    seen.push(node.hasAttribute('data-exporting'));
     await look(node);
-    seen.push(node.style.transform);
+    seen.push(node.hasAttribute('data-exporting'));
 
     return {
       warnings: [],
@@ -55,7 +54,7 @@ describe('exportNode', () => {
     };
     await exportNode(node, { width: 100, height: 50 });
 
-    expect(seen).toEqual(['none', 'none']);
+    expect(seen).toEqual([true, true]);
     expect(node.style.transform).toBe('scale(0.4)');
     expect(node.style.width).toBe('');
   });
@@ -76,7 +75,7 @@ describe('exportNode', () => {
     ]);
 
     expect(most).toBe(1);
-    expect(seen).toEqual(['none', 'none', 'none', 'none']);
+    expect(seen).toEqual([true, true, true, true]);
     expect(node.style.transform).toBe('scale(0.5)');
   });
 
@@ -105,18 +104,6 @@ describe('exportNode', () => {
     await expect(
       exportNode(node, { width: 100, height: 50 }),
     ).rejects.toBeInstanceOf(NodeGoneError);
-  });
-});
-
-describe('holdStill', () => {
-  it('gives back what was there', () => {
-    node.style.width = 'max-content';
-    const release = holdStill(node, { width: 100, height: 50 });
-
-    expect(node.style.width).toBe('100px');
-    release();
-    expect(node.style.width).toBe('max-content');
-    expect(node.style.transform).toBe('scale(0.5)');
   });
 });
 

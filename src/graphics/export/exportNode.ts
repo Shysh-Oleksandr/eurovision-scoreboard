@@ -17,7 +17,6 @@
 
 import { ExportFontFace, loadExportFonts } from './exportFonts';
 import { cappedExportScale, readExportCapLevel } from './exportSize';
-import { holdStill } from './holdStill';
 
 import { loadImageDataUrl } from '@/helpers/imageDataUrl';
 import { noteCrumb } from '@/native/crashWatch/crumbs';
@@ -201,6 +200,33 @@ async function waitForFit(node: HTMLElement): Promise<void> {
 /* Engines                                                             */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Holds the node at its design size, without the preview's scale, for the
+ * length of a capture (the preview's wrapper clips it, nothing around it
+ * moves). A rule in `styles.css` does it (`[data-exporting]`, `!important`),
+ * not the node's own styles: the preview writes those again whenever it
+ * redraws (a window resized, a phone turned), and a capture that met the scale
+ * halfway drew everything two or three times too big.
+ *
+ * The size is held too: in the copy snapdom lays out, a content-sized node
+ * can come out a few px narrower, which left a see-through strip.
+ */
+export const holdForExport = (
+  node: HTMLElement,
+  width: number,
+  height: number,
+): (() => void) => {
+  node.style.setProperty('--export-w', `${width}px`);
+  node.style.setProperty('--export-h', `${height}px`);
+  node.setAttribute('data-exporting', '');
+
+  return () => {
+    node.removeAttribute('data-exporting');
+    node.style.removeProperty('--export-w');
+    node.style.removeProperty('--export-h');
+  };
+};
+
 interface Capture {
   canvas: HTMLCanvasElement;
   retries: number;
@@ -252,12 +278,7 @@ async function captureSnapdom(
       reconcile,
       invalidate,
     });
-  // snapdom captures the element as laid out: neutralise the preview scale
-  // for the duration of the capture (the preview wrapper clips, no reflow).
-  // A content-sized node is measured before it gets here. In the copy that
-  // snapdom lays out, `max-content` can come out a few px narrower, and the
-  // rest of the picture stayed see-through (a strip down the right side).
-  const release = holdStill(node, { width, height });
+  const release = holdForExport(node, width, height);
 
   try {
     let retries = 0;
