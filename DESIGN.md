@@ -352,7 +352,7 @@ modal") means the row below.
 | Calendar | `calendar.md` |
 | Trivia | `trivia.md` |
 | Your year | `your-year.md` |
-| What's new and Upcoming | `whats-new.md` |
+| What's new and Upcoming, Feedback | `whats-new.md` |
 | Winter effects | `winter-effects.md` |
 
 History has no file yet: see `.impeccable/surfaces/src-history.md` and

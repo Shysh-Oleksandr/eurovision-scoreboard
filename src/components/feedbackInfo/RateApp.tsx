@@ -16,21 +16,22 @@ const storesForThisApp = (): AppStore[] => {
 };
 
 /**
- * Feedback → a link to the store's review form, in the apps (where the
- * website has the donation card). Always there, unlike the system's rating
+ * Feedback → a link to the store's review form, in the apps. Always there, unlike the system's rating
  * prompt (src/native/review), which the stores throttle. A plain link with
  * no question before it, as both stores require.
  */
-const RateAppCard: React.FC = () => {
+const RateApp: React.FC = () => {
   const t = useTranslations('feedbackInfo');
 
   return (
-    <div className="border border-white/10 border-solid rounded-xl bg-primary-800/60 pt-[18px] px-5 pb-5">
-      <p className="font-bold mb-[11px]">{t('rateCardTitle')}</p>
-      <p className="text-white/70 text-base leading-[1.70] mb-[17px]">
+    <section className="mt-7">
+      <h3 className="text-[15px] font-extrabold leading-[1.3] tracking-[-0.01em]">
+        {t('rateCardTitle')}
+      </h3>
+      <p className="mt-1 max-w-[58ch] text-[14px] font-medium leading-[1.5] text-white/80 text-pretty">
         {t('rateCardText')}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         {storesForThisApp().map((store) => (
           <StoreLinkButton
             key={store}
@@ -40,8 +41,8 @@ const RateAppCard: React.FC = () => {
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 
-export default RateAppCard;
+export default RateApp;

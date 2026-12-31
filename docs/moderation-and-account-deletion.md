@@ -176,5 +176,4 @@ links, so these URLs never reopen the app.
 
 `SignInButtons` shows "By continuing, you agree to the Terms of Use…"
 under the buttons. That line is where users agree to the terms, because
-signing in creates the account. The Feedback modal links both pages. The
-Patreon card is hidden in the apps (App Store guideline 3.1.1).
+signing in creates the account. The Feedback modal links both pages.

@@ -1,4 +1,4 @@
-# Design: What's new and Upcoming
+# Design: What's new, Upcoming and Feedback
 
 DESIGN.md's rules come first. This file only has what's particular to these screens.
 
@@ -16,3 +16,17 @@ narrower, it's a line above. Either way it stays in view with its entry.
   (`openAt(category, settingId)`, `.dp-set-row`).
 - "New" beside the date, in the accent, for entries since the last visit;
   nothing on a first visit.
+
+## Feedback (`feedbackInfo/FeedbackPanel.tsx`)
+
+**A note from a person, then how to write to them.** No cards, no heart, no
+request for money (owner, 2026-12-31).
+
+- The developer's note comes first, at 16–17px, in their own words. Don't edit
+  or shorten it; a translation changes only with it.
+- The email address is on the button itself: it can be read and typed where no
+  mail app opens. GitHub comes second, since most fans have no account there.
+- Rate DouzePoints only in the apps.
+- About, Privacy and Terms are a quiet line of links under a hairline. About
+  has the credits that the flags' licences ask for, so its link stays.
+- The tabs' names are short enough for the phones' bottom bar at 320px.

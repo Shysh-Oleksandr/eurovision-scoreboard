@@ -1,4 +1,3 @@
-import { Heart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -6,18 +5,10 @@ import { useGeneralStore } from '../../state/generalStore';
 import FramedModal from '../common/Modal/FramedModal';
 
 import { LATEST_UPDATE_KEY, UPCOMING_FEATURES, WHATS_NEW } from './data';
-import RateAppCard from './RateAppCard';
+import FeedbackPanel from './FeedbackPanel';
 import type { UpdateSetting } from './types';
 import UpdateList from './UpdateList';
 
-import { FilledHeartIcon } from '@/assets/icons/FilledHeartIcon';
-import GitHubIcon from '@/assets/icons/GitHubIcon';
-import {
-  CREDITS_URL,
-  PRIVACY_POLICY_URL,
-  TERMS_OF_USE_URL,
-} from '@/helpers/shareUrl';
-import { IS_NATIVE_APP } from '@/native/platform';
 import { useSettingsModalStore } from '@/state/settingsModalStore';
 
 export type FeedbackTab = 'feedback' | 'whats-new' | 'upcoming';
@@ -45,9 +36,7 @@ const FeedbackModal = ({
    */
   withSettingLinks?: boolean;
 }) => {
-  // const locale = useLocale();
   const t = useTranslations('feedbackInfo');
-  const tCommon = useTranslations('common');
   const [activeTab, setActiveTab] = useState<FeedbackTab>(initialTab);
   // Before this visit counts as one: entries after it are marked New.
   const [seenBefore] = useState(
@@ -96,19 +85,6 @@ const FeedbackModal = ({
     { label: t('upcomingFeatures'), value: 'upcoming' as const },
   ];
 
-  // const translationIssueTemplate = `
-  //   Language: ${locale}
-
-  //   Wrong translation:
-  //   -
-
-  //   Correct translation:
-  //   -
-
-  //   Reason:
-  //   -
-  // `;
-
   return (
     <FramedModal
       isOpen={showModal}
@@ -126,115 +102,7 @@ const FeedbackModal = ({
       heightClassName="2cols:!h-[calc(100dvh-170px)] 2cols:!max-h-[640px] 2cols:!min-h-[420px]"
       renderPanel={(tab) => (
         <div className="text-base">
-          {tab === 'feedback' && (
-            <div className="lg:pt-2">
-              <p className="mb-2 font-medium">{t('foundBug')}</p>
-
-              <p className="mb-3">
-                {t('openIssueOnGitHub')}{' '}
-                <a
-                  href="https://github.com/Shysh-Oleksandr/eurovision-scoreboard/issues"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary-300 hover:text-primary-400 underline font-medium"
-                >
-                  <GitHubIcon className="w-5 h-5 inline-block mr-1 mb-1" />
-                  GitHub
-                </a>{' '}
-                {t('orEmailMe')}{' '}
-                <a
-                  href="mailto:sasha.shysh23@gmail.com"
-                  className="text-primary-300 hover:text-primary-400 underline font-medium"
-                >
-                  sasha.shysh23@gmail.com
-                </a>
-              </p>
-              {/* <div className="mb-3 sm:gap-3 gap-2 flex items-center">
-              <p>
-                {t.rich('gitHubDiscussions', {
-                  a: (chunks) => (
-                    <a
-                      href="https://github.com/Shysh-Oleksandr/eurovision-scoreboard/discussions"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary-300 hover:text-primary-400 underline font-medium"
-                    >
-                      {chunks}
-                    </a>
-                  ),
-                })}
-              </p>
-            </div> */}
-              <p className="mb-3 text-white/70 text-base">
-                <a
-                  href={PRIVACY_POLICY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary-300 hover:text-primary-400 underline font-medium"
-                >
-                  {tCommon('privacyPolicy')}
-                </a>
-                {' · '}
-                <a
-                  href={TERMS_OF_USE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary-300 hover:text-primary-400 underline font-medium"
-                >
-                  {tCommon('termsOfUse')}
-                </a>
-                {' · '}
-                <a
-                  href={CREDITS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary-300 hover:text-primary-400 underline font-medium"
-                >
-                  {tCommon('credits')}
-                </a>
-              </p>
-              {/* The apps leave out the donation card: an in-app donation link
-                counts as an unpaid digital purchase (App Store 3.1.1). They
-                link to the store's review form instead. */}
-              {IS_NATIVE_APP && (
-                <>
-                  <div className="h-px bg-white/10 my-5" />
-                  <RateAppCard />
-                </>
-              )}
-              {!IS_NATIVE_APP && (
-                <>
-                  {/* Divider */}
-                  <div className="h-px bg-white/10 my-5" />
-
-                  <div className="border border-white/10 border-solid rounded-xl bg-primary-800/60 pt-[18px] px-5 pb-5">
-                    <div className="flex items-center gap-2 mb-[11px]">
-                      <FilledHeartIcon className="w-6 h-6 flex-shrink-0 text-[#FF5E5B]" />
-                      <span className="font-bold">
-                        {t('donationCardTitle')}
-                      </span>
-                    </div>
-                    <p className="text-white/70 text-base leading-[1.70] mb-[7px]">
-                      {t('donationCardIntro')}
-                    </p>
-                    <p className="text-white/70 text-base leading-[1.70] mb-[17px]">
-                      {t('donationCardSupport')}
-                    </p>
-                    <a
-                      href="https://www.patreon.com/c/douzepoints"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-[9px] rounded-[9px] px-5 py-[10px] text-white text-[13px] font-bold tracking-[0.09em] uppercase whitespace-nowrap hover:opacity-[0.88] transition-opacity"
-                      style={{ backgroundColor: '#FF5E5B' }}
-                    >
-                      <Heart className="w-5 h-5" />
-                      {t('supportOnPatreon')}
-                    </a>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
+          {tab === 'feedback' && <FeedbackPanel />}
 
           {tab === 'whats-new' && (
             <UpdateList
