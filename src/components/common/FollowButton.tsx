@@ -12,26 +12,23 @@ import {
 } from '@/api/follows';
 import Button from '@/components/common/Button';
 import { toast } from '@/helpers/toast';
-import { cn } from '@/helpers/utils';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
 interface FollowButtonProps {
   userId: string;
   /**
-   * `block`: the profile's one filled button (46px, accent while not
-   * following, a surface button once following); `className` sizes it.
+   * `block`: the profile's one main button (the accent while not following).
+   * Elsewhere it's a small button that turns quiet once following.
    */
-  variant?: 'sm' | 'md' | 'block';
-  pill?: boolean;
+  variant?: 'small' | 'block';
   onFollowChange?: () => void;
   className?: string;
 }
 
 const FollowButton: React.FC<FollowButtonProps> = ({
   userId,
-  variant = 'md',
-  pill = false,
+  variant = 'small',
   onFollowChange,
   className = '',
 }) => {
@@ -68,129 +65,39 @@ const FollowButton: React.FC<FollowButtonProps> = ({
     }
   };
 
-  if (variant === 'block') {
-    const following = isAuthenticated && isFollowing;
-
-    return (
-      <div
-        onClick={(e) => e.stopPropagation()}
-        role="presentation"
-        className={className}
-      >
-        <Button
-          variant={following || !isAuthenticated ? 'surface' : 'cta'}
-          size="lg"
-          className="w-full justify-center"
-          onClick={isAuthenticated ? handleClick : undefined}
-          disabled={!isAuthenticated || isLoading || offline}
-          isLoading={isMutating}
-          Icon={
-            following ? (
-              <Check className="size-[18px] flex-none" />
-            ) : (
-              <Plus className="size-[18px] flex-none" />
-            )
-          }
-        >
-          {/* Signed out, the button itself says why it can't be pressed
-              (a title doesn't show on touch or on a disabled button). */}
-          {!isAuthenticated
-            ? t('widgets.profile.signInToFollow')
-            : following
-            ? t('widgets.profile.following')
-            : t('widgets.profile.follow')}
-        </Button>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    if (pill) {
-      return (
-        <button
-          type="button"
-          disabled
-          className="inline-flex items-center gap-2 rounded-full bg-white/[0.08] border border-white/[0.12] text-white/40 text-[12.5px] font-bold uppercase tracking-wide px-4 py-2 cursor-not-allowed"
-          title={t('widgets.profile.signInToFollow')}
-        >
-          <Plus className="w-5 h-5  flex-none" />
-          {t('widgets.profile.follow')}
-        </button>
-      );
-    }
-
-    return (
-      <Button
-        label={t('widgets.profile.follow')}
-        variant="tertiary"
-        disabled
-        title={t('widgets.profile.signInToFollow')}
-        className={
-          variant === 'sm' ? '!py-1.5 !px-2 !text-xs' : '!py-2 !px-3 !text-sm'
-        }
-      />
-    );
-  }
-
-  if (pill) {
-    return (
-      <div onClick={(e) => e.stopPropagation()} role="presentation">
-        <button
-          type="button"
-          onClick={handleClick}
-          disabled={isLoading || isMutating || offline}
-          className={`inline-flex items-center gap-2 rounded-full text-[12.5px] font-bold uppercase tracking-wide px-4 py-2 border transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-            isFollowing
-              ? 'bg-transparent border-white/[0.12] text-white/40 hover:text-white/60'
-              : 'bg-white/[0.08] border-white/[0.12] text-white/80 hover:bg-white/[0.14] hover:text-white'
-          }`}
-        >
-          {isFollowing ? (
-            <Check className="w-5 h-5 flex-none" />
-          ) : (
-            <Plus className="w-5 h-5  flex-none" />
-          )}
-          {isFollowing
-            ? t('widgets.profile.following')
-            : t('widgets.profile.follow')}
-        </button>
-      </div>
-    );
-  }
+  const isBlock = variant === 'block';
+  const following = isAuthenticated && isFollowing;
+  const Icon = following ? Check : Plus;
+  const look = following ? 'quiet' : 'surface';
 
   return (
-    <div onClick={(e) => e.stopPropagation()} role="presentation">
-      <Button
-        label={
-          isFollowing
-            ? t('widgets.profile.following')
-            : t('widgets.profile.follow')
-        }
-        variant={isFollowing ? 'primary' : 'tertiary'}
-        onClick={handleClick}
-        disabled={isLoading || isMutating || offline}
-        isLoading={isMutating}
-        className={cn(
-          '!gap-2 min-w-[80px] !py-2.5 !px-3',
-          variant === 'sm' ? '!text-xs' : '!text-sm',
-        )}
-        Icon={
-          isFollowing ? (
-            <Check
-              className={`${
-                variant === 'sm' ? 'w-4 h-4' : 'w-5 h-5'
-              } flex-none`}
-            />
-          ) : (
-            <Plus
-              className={`${
-                variant === 'sm' ? 'w-4 h-4' : 'w-5 h-5'
-              } flex-none`}
-            />
-          )
-        }
-      />
-    </div>
+    <Button
+      variant={
+        isBlock ? (following || !isAuthenticated ? 'surface' : 'cta') : look
+      }
+      size={isBlock ? 'lg' : 'sm'}
+      className={`justify-center ${
+        isBlock ? '' : `!gap-1.5 ${following ? '' : 'dp-act--soft'}`
+      } ${className}`}
+      onClick={handleClick}
+      disabled={!isAuthenticated || isLoading || offline}
+      isLoading={isMutating}
+      title={isAuthenticated ? undefined : t('widgets.profile.signInToFollow')}
+      Icon={
+        <Icon
+          className={`flex-none ${isBlock ? 'size-[18px]' : 'size-4'}`}
+          aria-hidden="true"
+        />
+      }
+    >
+      {/* Signed out, the profile's button itself says why it can't be pressed
+          (a title doesn't show on touch or on a disabled button). */}
+      {isBlock && !isAuthenticated
+        ? t('widgets.profile.signInToFollow')
+        : following
+        ? t('widgets.profile.following')
+        : t('widgets.profile.follow')}
+    </Button>
   );
 };
 

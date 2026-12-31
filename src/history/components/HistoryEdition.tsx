@@ -38,6 +38,7 @@ import { HistoryRow, PlaceBadge } from './HistoryRow';
 import { useElementWidth } from './useElementWidth';
 import { useStageLabel } from './useStageLabel';
 
+import Segmented from '@/components/common/Segmented';
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
@@ -257,7 +258,8 @@ const EditionView: React.FC<{
                 <span className="flex-1" />
                 {showGrid && gridChannels.length > 1 && (
                   <Segmented
-                    label={t('grid.channel')}
+                    className="flex-none"
+                    ariaLabel={t('grid.channel')}
                     value={activeGridChannel}
                     options={gridChannels.map((channel) => ({
                       value: channel,
@@ -268,7 +270,8 @@ const EditionView: React.FC<{
                 )}
                 {(canGrid || canFans) && (
                   <Segmented
-                    label={t('grid.view')}
+                    className="flex-none"
+                    ariaLabel={t('grid.view')}
                     value={showGrid ? 'grid' : showFans ? 'fans' : 'results'}
                     options={[
                       {
@@ -346,36 +349,6 @@ const EditionView: React.FC<{
     </>
   );
 };
-
-/** A segmented switch in the simulation's well (`dp-sim-seg`). */
-const Segmented: React.FC<{
-  label: string;
-  value: string;
-  options: { value: string; label: string; icon?: React.ReactNode }[];
-  onChange: (value: string) => void;
-}> = ({ label, value, options, onChange }) => (
-  <div
-    role="tablist"
-    aria-label={label}
-    className="dp-sim-seg flex flex-none gap-0.5 rounded-xl p-[3px]"
-  >
-    {options.map((option) => (
-      <button
-        key={option.value}
-        type="button"
-        role="tab"
-        aria-selected={option.value === value}
-        onClick={() => onChange(option.value)}
-        className={`${
-          option.value === value ? 'is-on' : 'text-white/70 hover:text-white'
-        } inline-flex h-[34px] items-center gap-1.5 whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-      >
-        {option.icon}
-        {option.label}
-      </button>
-    ))}
-  </div>
-);
 
 /** The results' columns on wide screens, by the number of channels (literal for Tailwind). */
 const COLUMNS = [

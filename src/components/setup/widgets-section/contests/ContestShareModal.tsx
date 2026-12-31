@@ -8,8 +8,7 @@ import { usePublicContestActions } from './hooks/usePublicContestActions';
 
 import { api } from '@/api/client';
 import { useContestsStateQuery } from '@/api/contests';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomCloseButton from '@/components/common/Modal/ModalBottomCloseButton';
+import SharedCardDialog from '@/components/common/Modal/SharedCardDialog';
 import { toast } from '@/helpers/toast';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -27,6 +26,7 @@ const ContestShareModal: React.FC<ContestShareModalProps> = ({
   onEdit,
 }) => {
   const t = useTranslations('widgets.contests');
+  const tCommon = useTranslations('common');
   const user = useAuthStore((state) => state.user);
   const activeContest = useGeneralStore((state) => state.activeContest);
   const setContestToLoad = useGeneralStore((state) => state.setContestToLoad);
@@ -55,14 +55,7 @@ const ContestShareModal: React.FC<ContestShareModalProps> = ({
   if (!contest) return null;
 
   return (
-    <Modal
-      isOpen
-      onClose={onClose}
-      containerClassName="!w-[min(100%,750px)]"
-      overlayClassName="!z-[1002]"
-      contentClassName="!p-4"
-      bottomContent={<ModalBottomCloseButton onClose={onClose} />}
-    >
+    <SharedCardDialog title={tCommon('contest')} onClose={onClose}>
       <ContestListItem
         contest={contest}
         variant="public"
@@ -77,7 +70,7 @@ const ContestShareModal: React.FC<ContestShareModalProps> = ({
           !!contestsState?.quickSelectedIds?.includes(contest._id)
         }
       />
-    </Modal>
+    </SharedCardDialog>
   );
 };
 

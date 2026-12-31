@@ -141,6 +141,7 @@ const RevealControls = ({
       <div className="flex gap-2 xs:flex-none">
         {isAwaitingFinish ? (
           <Button
+            variant="primary"
             label={
               hasTelevoteNext
                 ? t('juryScaleReveal.continueToTelevote')
@@ -159,6 +160,7 @@ const RevealControls = ({
               shortcut="random"
             />
             <Button
+              variant="primary"
               label={t('finishRandomly')}
               onClick={onFinishRandomly}
               shortcut="randomAll"

@@ -311,7 +311,7 @@ function AdminErrorsPage() {
           return (
             <div className="flex items-center gap-2">
               <Button
-                variant={error.isFixed ? 'secondary' : 'tertiary'}
+                variant="surface"
                 className="!px-3 w-20 !py-2 text-xs capitalize"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -325,7 +325,7 @@ function AdminErrorsPage() {
                 {error.isFixed ? 'Unfix' : 'Fix'}
               </Button>
               <Button
-                variant="destructive"
+                variant="danger"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (confirm('Are you sure you want to delete this error?')) {
@@ -398,7 +398,7 @@ function AdminErrorsPage() {
       <div className="max-w-7xl mx-auto">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-3xl font-bold">Error Dashboard</h1>
-          <Button variant="primary" onClick={() => router.push('/')}>
+          <Button variant="cta" onClick={() => router.push('/')}>
             Back to Scoreboard
           </Button>
         </div>
@@ -411,7 +411,7 @@ function AdminErrorsPage() {
             </div>
             <div className="flex items-center gap-2">
               <Button
-                variant="tertiary"
+                variant="surface"
                 onClick={() => handleBulkToggleFixed(true)}
                 disabled={
                   bulkUpdateMutation.isPending || bulkDeleteMutation.isPending
@@ -421,7 +421,7 @@ function AdminErrorsPage() {
                 Mark as Fixed
               </Button>
               <Button
-                variant="secondary"
+                variant="surface"
                 onClick={() => handleBulkToggleFixed(false)}
                 disabled={
                   bulkUpdateMutation.isPending || bulkDeleteMutation.isPending
@@ -431,7 +431,7 @@ function AdminErrorsPage() {
                 Mark as Unfixed
               </Button>
               <Button
-                variant="destructive"
+                variant="danger"
                 onClick={handleBulkDelete}
                 disabled={
                   bulkUpdateMutation.isPending || bulkDeleteMutation.isPending
@@ -536,7 +536,7 @@ function AdminErrorsPage() {
             isFixedFilter !== 'all') && (
             <div className="mt-4">
               <Button
-                variant="tertiary"
+                variant="surface"
                 onClick={() => {
                   setMessageFilter('');
                   setUserIdFilter('');
@@ -646,7 +646,7 @@ function AdminErrorsPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Button
-                      variant="tertiary"
+                      variant="surface"
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page === 1}
                       className="!px-4 !py-2"
@@ -657,7 +657,7 @@ function AdminErrorsPage() {
                       Page {page} of {data.totalPages}
                     </span>
                     <Button
-                      variant="tertiary"
+                      variant="surface"
                       onClick={() =>
                         setPage((p) => Math.min(data.totalPages, p + 1))
                       }
@@ -696,7 +696,7 @@ function AdminErrorsPage() {
             selectedError && (
               <div className="bg-primary-900/40 px-6 py-4 border-t border-primary-700/70 flex justify-end">
                 <Button
-                  variant="secondary"
+                  variant="surface"
                   onClick={() => setSelectedError(null)}
                 >
                   Close

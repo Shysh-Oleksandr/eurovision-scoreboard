@@ -91,7 +91,6 @@ export const LanguageSelector: React.FC = () => {
         getImageClassName={() => 'w-8 h-6'}
         label={t('language')}
         className="ml-1"
-        selectClassName="!shadow-none"
       />
     </div>
   );

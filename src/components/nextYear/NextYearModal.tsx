@@ -28,8 +28,8 @@ import Button from '@/components/common/Button';
 import CustomSelect, {
   type Option,
 } from '@/components/common/customSelect/CustomSelect';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
+import Dialog from '@/components/common/Modal/Dialog';
+import Segmented from '@/components/common/Segmented';
 import { showContestSavedToast } from '@/components/setup/widgets-section/contests/contestSavedToast';
 import {
   CheckRow,
@@ -44,7 +44,6 @@ import {
   parseContestYear,
   toastContestSaveError,
 } from '@/components/setup/widgets-section/contests/saveContest';
-import { Segmented } from '@/components/simulation/columnLayout/controls';
 import { LogoThumb } from '@/contestLogo/LogoField';
 import { copyOfLogo, scoreboardLogoOf } from '@/contestLogo/model';
 import { attachLogo, toastLogoProblem } from '@/contestLogo/saveLogo';
@@ -252,7 +251,6 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
   const [groupNameError, setGroupNameError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const dialogRef = useRef<HTMLDivElement>(null);
   const yearRef = useRef<HTMLInputElement>(null);
   const groupNameRef = useRef<HTMLInputElement>(null);
   // A group made before the save failed: Start again reuses it.
@@ -284,32 +282,6 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
       cancelled = true;
     };
   }, [isOpen, ownContestId, offline]);
-
-  // Focus moves into the dialog when it opens.
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const timeout = window.setTimeout(
-      () => dialogRef.current?.focus({ preventScroll: true }),
-      60,
-    );
-
-    return () => window.clearTimeout(timeout);
-  }, [isOpen]);
-
-  // Esc closes on the website (Android back goes through the Modal).
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) {
-        e.preventDefault();
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
 
   const planInput = useMemo(
     () =>
@@ -730,23 +702,6 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
     }
   };
 
-  // Enter in a one-line field starts (not in a select's search box).
-  const onFormKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement;
-
-    if (
-      e.key === 'Enter' &&
-      !e.nativeEvent.isComposing &&
-      target instanceof HTMLInputElement &&
-      !target.closest('[role="button"]')
-    ) {
-      e.preventDefault();
-      void handleStart();
-    }
-  };
-
-  const titleId = `${ids}-title`;
-  const summaryId = `${ids}-summary`;
   const yearId = `${ids}-year`;
   const groupNameId = `${ids}-group-name`;
 
@@ -760,507 +715,471 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
   const notSavedHint = tNext('notSavedHint', { next: nextLabel });
 
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      ref={dialogRef}
-      ariaLabelledBy={titleId}
-      ariaDescribedBy={summaryId}
-      containerClassName="dp-dialog !w-[min(calc(100%-1.5rem),480px)] md:!w-[min(calc(100%-3rem),900px)] !mx-0 !rounded-2xl"
-      contentClassName="!px-4 !pt-[18px] !pb-4 2cols:!px-[22px] 2cols:!pt-[22px] 2cols:!pb-5 md:!px-7"
       overlayClassName="!z-[1002]"
-      unstyledSurface
-      withBlur
-      bottomContent={
-        <ModalBottomContent
-          onClose={onClose}
-          onSave={() => void handleStart()}
-          isSaving={submitting}
-          saveButtonText={ctaLabel}
-          className="border-t border-[var(--hair)]"
-        />
-      }
+      wideWidth={900}
+      title={tNext('title')}
+      text={tNext('summary', {
+        winner: winner.name,
+        contest: thisLabel,
+        next: nextLabel,
+      })}
+      action={{
+        label: ctaLabel,
+        onClick: () => void handleStart(),
+        isLoading: submitting,
+      }}
     >
-      <div className="text-white" onKeyDown={onFormKeyDown}>
-        <h2
-          id={titleId}
-          className="m-0 text-[19px] font-extrabold leading-[1.25] tracking-[-.02em] text-balance"
-        >
-          {tNext('title')}
-        </h2>
-        <p
-          id={summaryId}
-          className="mt-1.5 text-[13px] font-semibold leading-[1.45] text-white/75 text-pretty"
-        >
-          {tNext('summary', {
-            winner: winner.name,
-            contest: thisLabel,
-            next: nextLabel,
-          })}
-        </p>
+      <div className="flex flex-col gap-2.5">
+        <div className="flex gap-2.5">
+          <CustomSelect
+            className="min-w-0 flex-1"
+            label={t('widgets.contests.hostingCountry')}
+            options={hostingCountryOptions.options}
+            groups={hostingCountryOptions.groups}
+            value={hostCode}
+            onChange={setHostCode}
+            id={`${ids}-host`}
+            getImageClassName={hostingOptionImageClassName}
+          />
+          <Field
+            label={t('common.year')}
+            htmlFor={yearId}
+            invalid={yearError}
+            className="w-[92px] flex-none"
+          >
+            <input
+              ref={yearRef}
+              id={yearId}
+              value={year}
+              onChange={(e) => {
+                const next = e.target.value.replace(/\D/g, '').slice(0, 4);
 
-        <div className="mt-4 flex flex-col gap-2.5">
-          <div className="flex gap-2.5">
-            <div className="dp-field flex min-w-0 flex-1 flex-col justify-center overflow-hidden rounded-xl">
-              <CustomSelect
-                variant="combo"
-                caption={t('widgets.contests.hostingCountry')}
-                ariaLabel={t('widgets.contests.hostingCountry')}
-                chevronOnPhone
-                options={hostingCountryOptions.options}
-                groups={hostingCountryOptions.groups}
-                value={hostCode}
-                onChange={setHostCode}
-                id={`${ids}-host`}
-                getImageClassName={hostingOptionImageClassName}
-              />
-            </div>
-            <Field
-              label={t('common.year')}
-              htmlFor={yearId}
-              invalid={yearError}
-              className="w-[92px] flex-none"
-            >
-              <input
-                ref={yearRef}
-                id={yearId}
-                value={year}
-                onChange={(e) => {
-                  const next = e.target.value.replace(/\D/g, '').slice(0, 4);
+                setYear(next);
+                if (yearError && parseContestYear(next) !== null)
+                  setYearError(false);
+              }}
+              inputMode="numeric"
+              autoComplete="off"
+              aria-invalid={yearError || undefined}
+              aria-describedby={yearError ? `${yearId}-error` : undefined}
+              className={`${INPUT_CLASS} tabular-nums`}
+            />
+          </Field>
+        </div>
+        {yearError && (
+          <FieldError id={`${yearId}-error`}>
+            {tDialog('yearInvalid')}
+          </FieldError>
+        )}
 
-                  setYear(next);
-                  if (yearError && parseContestYear(next) !== null)
-                    setYearError(false);
-                }}
-                inputMode="numeric"
-                autoComplete="off"
-                aria-invalid={yearError || undefined}
-                aria-describedby={yearError ? `${yearId}-error` : undefined}
-                className={`${INPUT_CLASS} tabular-nums`}
-              />
-            </Field>
-          </div>
-          {yearError && (
-            <FieldError id={`${yearId}-error`}>
-              {tDialog('yearInvalid')}
-            </FieldError>
-          )}
-
-          {/* One column on phones (what changes, who takes part, then, the
+        {/* One column on phones (what changes, who takes part, then, the
               save); two from md, so the wider dialog doesn't scroll. */}
-          <div className="flex flex-col gap-2.5 md:flex-row md:items-start md:gap-7">
-            <div className="contents md:flex md:min-w-0 md:flex-1 md:flex-col md:gap-2.5">
-              <section
-                aria-labelledby={`${ids}-changes`}
-                className="order-1 flex flex-col gap-1.5 pt-1.5 md:order-none"
-              >
-                <h3 id={`${ids}-changes`} className={SECTION_LABEL}>
-                  {tNext('changesTitle')}
-                </h3>
-                <ul className="flex flex-col gap-1.5">
-                  {plan.canChooseWinner && (
-                    <li>
-                      <CheckRow
-                        pressed={winnerPreQualifies}
-                        onChange={setWinnerPreQualifies}
-                        label={
-                          <>
-                            <SmallFlag country={winner} />
-                            {tNext('winnerPreQualifies', {
-                              country: winner.name,
-                            })}
-                          </>
-                        }
-                      />
-                    </li>
-                  )}
-                  {hostLines.map(({ code }) => {
-                    const entry = country(code);
-
-                    return entry ? (
-                      <ChangeLine key={code} country={entry}>
-                        {tNext('hostPreQualifies', { country: entry.name })}
-                      </ChangeLine>
-                    ) : null;
-                  })}
-                  {plan.canMovePreviousHost && previousHost && (
-                    <li>
-                      <CheckRow
-                        pressed={previousHostLeaves}
-                        onChange={setPreviousHostLeaves}
-                        label={
-                          <>
-                            <SmallFlag country={previousHost} />
-                            {tNext('previousHostToSemis', {
-                              country: previousHost.name,
-                            })}
-                          </>
-                        }
-                        hint={tNext('previousHostHint')}
-                      />
-                    </li>
-                  )}
-                  {plan.waitingCount > 0 && (
-                    <ChangeLine icon={<Dices className="size-4" />}>
-                      {tNext('toDraw', { count: plan.waitingCount })}
-                    </ChangeLine>
-                  )}
+        <div className="flex flex-col gap-2.5 md:flex-row md:items-start md:gap-7">
+          <div className="contents md:flex md:min-w-0 md:flex-1 md:flex-col md:gap-2.5">
+            <section
+              aria-labelledby={`${ids}-changes`}
+              className="order-1 flex flex-col gap-1.5 pt-1.5 md:order-none"
+            >
+              <h3 id={`${ids}-changes`} className={SECTION_LABEL}>
+                {tNext('changesTitle')}
+              </h3>
+              <ul className="flex flex-col gap-1.5">
+                {plan.canChooseWinner && (
                   <li>
                     <CheckRow
-                      pressed={newSongs}
-                      onChange={setNewSongs}
-                      label={tNext('newSongs')}
-                      hint={
-                        newSongs ? tNext('newSongsHint') : tNext('keepOddsHint')
+                      pressed={winnerPreQualifies}
+                      onChange={setWinnerPreQualifies}
+                      label={
+                        <>
+                          <SmallFlag country={winner} />
+                          {tNext('winnerPreQualifies', {
+                            country: winner.name,
+                          })}
+                        </>
                       }
                     />
-                    {newSongs && favourites.length > 0 && !showFavourites && (
-                      <div className="pl-[37px]">
-                        <button
-                          type="button"
-                          aria-expanded={false}
-                          aria-controls={`${ids}-favourites`}
-                          onClick={() => setShowFavourites(true)}
-                          className="-ml-1.5 flex min-h-[36px] items-center gap-1.5 rounded-lg px-1.5 text-[12.5px] font-bold text-white/75 transition-colors hover:bg-white/[.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                        >
-                          <Eye
-                            className="size-4 flex-none"
-                            aria-hidden="true"
-                          />
-                          {tNext('showFavourites')}
-                        </button>
-                      </div>
-                    )}
-                    {newSongs && favourites.length > 0 && showFavourites && (
-                      <div
-                        id={`${ids}-favourites`}
-                        className="flex items-center gap-2 pl-[37px] pr-1"
-                      >
-                        <p
-                          aria-live="polite"
-                          className="min-w-0 flex-1 text-[12.5px] font-semibold leading-[1.6] text-white/75 text-pretty"
-                        >
-                          {tNext('favourites')}{' '}
-                          {favourites.map((code, index) => {
-                            const entry = country(code);
-
-                            return entry ? (
-                              <React.Fragment key={code}>
-                                {index > 0 && ', '}
-                                <span className="inline-flex items-center gap-1.5 whitespace-nowrap align-middle font-bold text-white">
-                                  <SmallFlag country={entry} />
-                                  {entry.name}
-                                </span>
-                              </React.Fragment>
-                            ) : null;
-                          })}
-                        </p>
-                        <Button
-                          variant="surface"
-                          size="sm"
-                          className="!h-[34px] !w-[34px] flex-none justify-center"
-                          title={tNext('rerollOdds')}
-                          aria-label={tNext('rerollOdds')}
-                          Icon={<RefreshCw className="size-4" />}
-                          onClick={() => {
-                            playHaptic({ id: 'selection' });
-                            setOddsSeed(newOddsSeed());
-                          }}
-                        />
-                        <Button
-                          variant="surface"
-                          size="sm"
-                          className="!h-[34px] !w-[34px] flex-none justify-center"
-                          title={tNext('hideFavourites')}
-                          aria-label={tNext('hideFavourites')}
-                          Icon={<EyeOff className="size-4" />}
-                          onClick={() => setShowFavourites(false)}
-                        />
-                      </div>
-                    )}
                   </li>
-                  {setup.logo && (
-                    <li>
-                      <CheckRow
-                        pressed={keepsLogo}
-                        onChange={setKeepsLogo}
-                        label={
-                          <>
-                            <LogoThumb logo={setup.logo} />
-                            {t('contestLogo.lastYear')}
-                          </>
-                        }
-                        hint={
-                          keepsLogo
-                            ? tNext('lastLogoOn', { next: nextLabel })
-                            : tNext('lastLogoOff', { year: nextYear ?? '' })
-                        }
-                      />
-                    </li>
-                  )}
-                  {lineupUnchanged && (
-                    <ChangeLine icon={<Check className="size-4" />}>
-                      {tNext('lineupUnchanged')}
+                )}
+                {hostLines.map(({ code }) => {
+                  const entry = country(code);
+
+                  return entry ? (
+                    <ChangeLine key={code} country={entry}>
+                      {tNext('hostPreQualifies', { country: entry.name })}
                     </ChangeLine>
-                  )}
-                </ul>
-              </section>
-
-              {plan.drawAvailable && (
-                <div className="order-3 flex flex-col gap-1.5 pt-1 md:order-none">
-                  <p id={`${ids}-then`} className={SECTION_LABEL}>
-                    {tNext('then')}
-                  </p>
-                  <Segmented
-                    ariaLabel={tNext('then')}
-                    value={then}
-                    onChange={setThen}
-                    options={[
-                      {
-                        value: 'draw',
-                        label: tNext('thenDraw'),
-                        icon: <Dices className="size-[15px]" />,
-                      },
-                      {
-                        value: 'setup',
-                        label: tNext('thenSetup'),
-                        icon: <SlidersHorizontal className="size-[15px]" />,
-                      },
-                    ]}
+                  ) : null;
+                })}
+                {plan.canMovePreviousHost && previousHost && (
+                  <li>
+                    <CheckRow
+                      pressed={previousHostLeaves}
+                      onChange={setPreviousHostLeaves}
+                      label={
+                        <>
+                          <SmallFlag country={previousHost} />
+                          {tNext('previousHostToSemis', {
+                            country: previousHost.name,
+                          })}
+                        </>
+                      }
+                      hint={tNext('previousHostHint')}
+                    />
+                  </li>
+                )}
+                {plan.waitingCount > 0 && (
+                  <ChangeLine icon={<Dices className="size-4" />}>
+                    {tNext('toDraw', { count: plan.waitingCount })}
+                  </ChangeLine>
+                )}
+                <li>
+                  <CheckRow
+                    pressed={newSongs}
+                    onChange={setNewSongs}
+                    label={tNext('newSongs')}
+                    hint={
+                      newSongs ? tNext('newSongsHint') : tNext('keepOddsHint')
+                    }
                   />
-                  {then === 'setup' && (
-                    <p className="px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
-                      {tNext('thenSetupHint')}
-                    </p>
+                  {newSongs && favourites.length > 0 && !showFavourites && (
+                    <div className="pl-[37px]">
+                      <button
+                        type="button"
+                        aria-expanded={false}
+                        aria-controls={`${ids}-favourites`}
+                        onClick={() => setShowFavourites(true)}
+                        className="-ml-1.5 flex min-h-[36px] items-center gap-1.5 rounded-lg px-1.5 text-[12.5px] font-bold text-white/75 transition-colors hover:bg-white/[.06] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                      >
+                        <Eye className="size-4 flex-none" aria-hidden="true" />
+                        {tNext('showFavourites')}
+                      </button>
+                    </div>
                   )}
-                </div>
-              )}
-            </div>
-            <div className="contents md:flex md:min-w-0 md:flex-1 md:flex-col md:gap-2.5">
-              <section
-                aria-labelledby={`${ids}-participation`}
-                className="order-2 flex flex-col gap-1.5 pt-1.5 md:order-none"
-              >
-                <h3 id={`${ids}-participation`} className={SECTION_LABEL}>
-                  {tNext('participationTitle')}
-                </h3>
-                <CheckRow
-                  pressed={participationOn}
-                  onChange={setParticipationOn}
-                  label={tNext('participation')}
-                  hint={tNext('participationHint')}
-                />
-                {participationOn && (
-                  <div className="flex flex-col gap-1.5 pb-1 pl-[37px] pr-1">
-                    {changes.length === 0 ? (
-                      <p className="text-[12.5px] font-semibold leading-[1.6] text-white/75">
-                        {tNext('participationNone')}
-                      </p>
-                    ) : (
-                      <ul aria-live="polite" className="flex flex-col">
-                        {changes.map((change) => {
-                          const entry = country(change.code);
-                          const text = changeText(change);
+                  {newSongs && favourites.length > 0 && showFavourites && (
+                    <div
+                      id={`${ids}-favourites`}
+                      className="flex items-center gap-2 pl-[37px] pr-1"
+                    >
+                      <p
+                        aria-live="polite"
+                        className="min-w-0 flex-1 text-[12.5px] font-semibold leading-[1.6] text-white/75 text-pretty"
+                      >
+                        {tNext('favourites')}{' '}
+                        {favourites.map((code, index) => {
+                          const entry = country(code);
 
-                          return (
-                            <li
-                              key={change.code}
-                              className="flex min-h-[34px] items-center gap-2.5 text-[13.5px] font-bold leading-[1.3]"
-                            >
-                              {entry && <SmallFlag country={entry} />}
-                              <span className="min-w-0 flex-1 text-pretty">
-                                {text}
+                          return entry ? (
+                            <React.Fragment key={code}>
+                              {index > 0 && ', '}
+                              <span className="inline-flex items-center gap-1.5 whitespace-nowrap align-middle font-bold text-white">
+                                <SmallFlag country={entry} />
+                                {entry.name}
                               </span>
-                              <button
-                                type="button"
-                                aria-label={tNext('participationKeep', {
-                                  country: entry?.name ?? change.code,
-                                })}
-                                title={tNext('participationKeep', {
-                                  country: entry?.name ?? change.code,
-                                })}
-                                onClick={() => keepAsItIs(change)}
-                                className="grid size-8 flex-none place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                              >
-                                <X className="size-4" />
-                              </button>
-                            </li>
-                          );
+                            </React.Fragment>
+                          ) : null;
                         })}
-                      </ul>
-                    )}
-                    <div className="flex items-center gap-2">
-                      {addOptions && addOptions.length > 1 && (
-                        <div className="dp-field flex min-w-0 flex-1 flex-col justify-center overflow-hidden rounded-xl">
-                          <CustomSelect
-                            variant="combo"
-                            ariaLabel={tNext('participationAdd')}
-                            chevronOnPhone
-                            options={addOptions.flatMap((g) => g.options)}
-                            groups={addOptions}
-                            value=""
-                            onChange={addChange}
-                            id={`${ids}-participation-add`}
-                            getImageClassName={(_option, type) =>
-                              type === 'display'
-                                ? '!h-4 rounded-[2px]'
-                                : 'w-8 h-6'
-                            }
-                          />
-                        </div>
-                      )}
+                      </p>
                       <Button
                         variant="surface"
                         size="sm"
-                        className="!h-[46px] !w-[46px] flex-none justify-center"
-                        title={tNext('participationReroll')}
-                        aria-label={tNext('participationReroll')}
+                        className="!h-[34px] !w-[34px] flex-none justify-center"
+                        title={tNext('rerollOdds')}
+                        aria-label={tNext('rerollOdds')}
                         Icon={<RefreshCw className="size-4" />}
                         onClick={() => {
-                          playHaptic({ id: 'shuffle' });
-                          setKeptCodes([]);
-                          setParticipationSeed(newOddsSeed());
+                          playHaptic({ id: 'selection' });
+                          setOddsSeed(newOddsSeed());
                         }}
                       />
+                      <Button
+                        variant="surface"
+                        size="sm"
+                        className="!h-[34px] !w-[34px] flex-none justify-center"
+                        title={tNext('hideFavourites')}
+                        aria-label={tNext('hideFavourites')}
+                        Icon={<EyeOff className="size-4" />}
+                        onClick={() => setShowFavourites(false)}
+                      />
                     </div>
-                  </div>
-                )}
-              </section>
-              <section
-                aria-labelledby={`${ids}-save`}
-                className="order-4 mt-1 flex flex-col gap-2.5 border-t border-[var(--hair)] pt-3.5 md:order-none"
-              >
-                <h3 id={`${ids}-save`} className={SECTION_LABEL}>
-                  {thisLabel}
-                </h3>
-                {canSave ? (
-                  <>
+                  )}
+                </li>
+                {setup.logo && (
+                  <li>
                     <CheckRow
-                      pressed={save}
-                      onChange={setSave}
+                      pressed={keepsLogo}
+                      onChange={setKeepsLogo}
                       label={
-                        ownContest
-                          ? tNext('saveCheckOwn', { contest: thisLabel })
-                          : tNext('saveCheck', { contest: thisLabel })
+                        <>
+                          <LogoThumb logo={setup.logo} />
+                          {t('contestLogo.lastYear')}
+                        </>
                       }
                       hint={
-                        save
-                          ? ownContest
-                            ? tNext('saveHintOwn')
-                            : tNext('saveHint')
-                          : notSavedHint
+                        keepsLogo
+                          ? tNext('lastLogoOn', { next: nextLabel })
+                          : tNext('lastLogoOff', { year: nextYear ?? '' })
                       }
                     />
-                    {save && (
-                      <>
-                        <Segmented
-                          ariaLabel={tDialog('visibility')}
-                          value={isPublic ? 'public' : 'private'}
-                          onChange={(value) => setIsPublic(value === 'public')}
-                          options={[
-                            {
-                              value: 'private',
-                              label: t('widgets.private'),
-                              icon: <Lock className="size-[15px]" />,
-                            },
-                            {
-                              value: 'public',
-                              label: t('widgets.public'),
-                              icon: <Globe className="size-[15px]" />,
-                            },
-                          ]}
-                        />
-                        <div className="dp-field flex flex-col justify-center overflow-hidden rounded-xl">
-                          <CustomSelect
-                            variant="combo"
-                            caption={t('widgets.contests.groups.groupLabel')}
-                            ariaLabel={t('widgets.contests.groups.groupLabel')}
-                            chevronOnPhone
-                            withIndicator={false}
-                            options={groupOptions}
-                            value={groupValue}
-                            onChange={(value) => {
-                              setGroupChoice(value);
-                              if (value === NEW_GROUP) {
-                                window.setTimeout(
-                                  () => groupNameRef.current?.focus(),
-                                  60,
-                                );
-                              }
-                            }}
-                            id={`${ids}-group`}
-                          />
-                        </div>
-                        {groupValue === NEW_GROUP && (
-                          <>
-                            <Field
-                              label={tNext('newGroupName')}
-                              htmlFor={groupNameId}
-                              invalid={groupNameError}
-                            >
-                              <input
-                                ref={groupNameRef}
-                                id={groupNameId}
-                                value={newGroupName}
-                                onChange={(e) => {
-                                  setNewGroupName(e.target.value);
-                                  if (groupNameError && e.target.value.trim())
-                                    setGroupNameError(false);
-                                }}
-                                maxLength={100}
-                                autoComplete="off"
-                                placeholder={tNext('newGroupPlaceholder', {
-                                  name: setup.contestName,
-                                })}
-                                aria-invalid={groupNameError || undefined}
-                                aria-describedby={
-                                  groupNameError
-                                    ? `${groupNameId}-error`
-                                    : undefined
-                                }
-                                className={INPUT_CLASS}
-                              />
-                            </Field>
-                            {groupNameError && (
-                              <FieldError id={`${groupNameId}-error`}>
-                                {t('widgets.contests.groups.nameRequired')}
-                              </FieldError>
-                            )}
-                          </>
-                        )}
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <p className="flex items-start gap-2.5 px-1 text-[12.5px] font-semibold leading-[1.45] text-white/80 text-pretty">
-                    {user ? (
-                      <CloudOff
-                        className="mt-px size-4 flex-none"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <LogIn
-                        className="mt-px size-4 flex-none"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {user
-                      ? tNext('offlineHint', {
-                          contest: thisLabel,
-                          next: nextLabel,
-                        })
-                      : tNext('signInHint', {
-                          contest: thisLabel,
-                          next: nextLabel,
-                        })}
+                  </li>
+                )}
+                {lineupUnchanged && (
+                  <ChangeLine icon={<Check className="size-4" />}>
+                    {tNext('lineupUnchanged')}
+                  </ChangeLine>
+                )}
+              </ul>
+            </section>
+
+            {plan.drawAvailable && (
+              <div className="order-3 flex flex-col gap-1.5 pt-1 md:order-none">
+                <p id={`${ids}-then`} className={SECTION_LABEL}>
+                  {tNext('then')}
+                </p>
+                <Segmented
+                  size="lg"
+                  equal
+                  ariaLabel={tNext('then')}
+                  value={then}
+                  onChange={setThen}
+                  options={[
+                    {
+                      value: 'draw',
+                      label: tNext('thenDraw'),
+                      icon: <Dices className="size-[15px]" />,
+                    },
+                    {
+                      value: 'setup',
+                      label: tNext('thenSetup'),
+                      icon: <SlidersHorizontal className="size-[15px]" />,
+                    },
+                  ]}
+                />
+                {then === 'setup' && (
+                  <p className="px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
+                    {tNext('thenSetupHint')}
                   </p>
                 )}
-              </section>
-            </div>
+              </div>
+            )}
+          </div>
+          <div className="contents md:flex md:min-w-0 md:flex-1 md:flex-col md:gap-2.5">
+            <section
+              aria-labelledby={`${ids}-participation`}
+              className="order-2 flex flex-col gap-1.5 pt-1.5 md:order-none"
+            >
+              <h3 id={`${ids}-participation`} className={SECTION_LABEL}>
+                {tNext('participationTitle')}
+              </h3>
+              <CheckRow
+                pressed={participationOn}
+                onChange={setParticipationOn}
+                label={tNext('participation')}
+                hint={tNext('participationHint')}
+              />
+              {participationOn && (
+                <div className="flex flex-col gap-1.5 pb-1 pl-[37px] pr-1">
+                  {changes.length === 0 ? (
+                    <p className="text-[12.5px] font-semibold leading-[1.6] text-white/75">
+                      {tNext('participationNone')}
+                    </p>
+                  ) : (
+                    <ul aria-live="polite" className="flex flex-col">
+                      {changes.map((change) => {
+                        const entry = country(change.code);
+                        const text = changeText(change);
+
+                        return (
+                          <li
+                            key={change.code}
+                            className="flex min-h-[34px] items-center gap-2.5 text-[13.5px] font-bold leading-[1.3]"
+                          >
+                            {entry && <SmallFlag country={entry} />}
+                            <span className="min-w-0 flex-1 text-pretty">
+                              {text}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={tNext('participationKeep', {
+                                country: entry?.name ?? change.code,
+                              })}
+                              title={tNext('participationKeep', {
+                                country: entry?.name ?? change.code,
+                              })}
+                              onClick={() => keepAsItIs(change)}
+                              className="grid size-8 flex-none place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                            >
+                              <X className="size-4" />
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                  <div className="flex items-center gap-2">
+                    {addOptions && addOptions.length > 1 && (
+                      <CustomSelect
+                        className="min-w-0 flex-1"
+                        ariaLabel={tNext('participationAdd')}
+                        options={addOptions.flatMap((g) => g.options)}
+                        groups={addOptions}
+                        value=""
+                        onChange={addChange}
+                        id={`${ids}-participation-add`}
+                        getImageClassName={(_option, type) =>
+                          type === 'display' ? '!h-4 rounded-[2px]' : 'w-8 h-6'
+                        }
+                      />
+                    )}
+                    <Button
+                      variant="surface"
+                      size="sm"
+                      className="!h-[46px] !w-[46px] flex-none justify-center"
+                      title={tNext('participationReroll')}
+                      aria-label={tNext('participationReroll')}
+                      Icon={<RefreshCw className="size-4" />}
+                      onClick={() => {
+                        playHaptic({ id: 'shuffle' });
+                        setKeptCodes([]);
+                        setParticipationSeed(newOddsSeed());
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+            </section>
+            <section
+              aria-labelledby={`${ids}-save`}
+              className="order-4 mt-1 flex flex-col gap-2.5 border-t border-[var(--hair)] pt-3.5 md:order-none"
+            >
+              <h3 id={`${ids}-save`} className={SECTION_LABEL}>
+                {thisLabel}
+              </h3>
+              {canSave ? (
+                <>
+                  <CheckRow
+                    pressed={save}
+                    onChange={setSave}
+                    label={
+                      ownContest
+                        ? tNext('saveCheckOwn', { contest: thisLabel })
+                        : tNext('saveCheck', { contest: thisLabel })
+                    }
+                    hint={
+                      save
+                        ? ownContest
+                          ? tNext('saveHintOwn')
+                          : tNext('saveHint')
+                        : notSavedHint
+                    }
+                  />
+                  {save && (
+                    <>
+                      <Segmented
+                        size="lg"
+                        equal
+                        ariaLabel={tDialog('visibility')}
+                        value={isPublic ? 'public' : 'private'}
+                        onChange={(value) => setIsPublic(value === 'public')}
+                        options={[
+                          {
+                            value: 'private',
+                            label: t('widgets.private'),
+                            icon: <Lock className="size-[15px]" />,
+                          },
+                          {
+                            value: 'public',
+                            label: t('widgets.public'),
+                            icon: <Globe className="size-[15px]" />,
+                          },
+                        ]}
+                      />
+                      <CustomSelect
+                        label={t('widgets.contests.groups.groupLabel')}
+                        withIndicator={false}
+                        options={groupOptions}
+                        value={groupValue}
+                        onChange={(value) => {
+                          setGroupChoice(value);
+                          if (value === NEW_GROUP) {
+                            window.setTimeout(
+                              () => groupNameRef.current?.focus(),
+                              60,
+                            );
+                          }
+                        }}
+                        id={`${ids}-group`}
+                      />
+                      {groupValue === NEW_GROUP && (
+                        <>
+                          <Field
+                            label={tNext('newGroupName')}
+                            htmlFor={groupNameId}
+                            invalid={groupNameError}
+                          >
+                            <input
+                              ref={groupNameRef}
+                              id={groupNameId}
+                              value={newGroupName}
+                              onChange={(e) => {
+                                setNewGroupName(e.target.value);
+                                if (groupNameError && e.target.value.trim())
+                                  setGroupNameError(false);
+                              }}
+                              maxLength={100}
+                              autoComplete="off"
+                              placeholder={tNext('newGroupPlaceholder', {
+                                name: setup.contestName,
+                              })}
+                              aria-invalid={groupNameError || undefined}
+                              aria-describedby={
+                                groupNameError
+                                  ? `${groupNameId}-error`
+                                  : undefined
+                              }
+                              className={INPUT_CLASS}
+                            />
+                          </Field>
+                          {groupNameError && (
+                            <FieldError id={`${groupNameId}-error`}>
+                              {t('widgets.contests.groups.nameRequired')}
+                            </FieldError>
+                          )}
+                        </>
+                      )}
+                    </>
+                  )}
+                </>
+              ) : (
+                <p className="flex items-start gap-2.5 px-1 text-[12.5px] font-semibold leading-[1.45] text-white/80 text-pretty">
+                  {user ? (
+                    <CloudOff
+                      className="mt-px size-4 flex-none"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <LogIn
+                      className="mt-px size-4 flex-none"
+                      aria-hidden="true"
+                    />
+                  )}
+                  {user
+                    ? tNext('offlineHint', {
+                        contest: thisLabel,
+                        next: nextLabel,
+                      })
+                    : tNext('signInHint', {
+                        contest: thisLabel,
+                        next: nextLabel,
+                      })}
+                </p>
+              )}
+            </section>
           </div>
         </div>
       </div>
-    </Modal>
+    </Dialog>
   );
 };
 

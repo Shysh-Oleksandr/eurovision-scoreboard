@@ -110,7 +110,7 @@ const YourYearHubCard: React.FC = () => {
           onClick={() =>
             confirm({
               key: 'hide-your-year-card',
-              type: 'info',
+              alwaysAsk: true,
               title: t('hub.hideTitle', { year }),
               description: t('hub.hideBody', { year }),
               confirmText: t('hub.hide'),

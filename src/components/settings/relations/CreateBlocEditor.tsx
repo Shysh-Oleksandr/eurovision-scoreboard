@@ -149,18 +149,12 @@ export const CreateBlocEditor: React.FC<CreateBlocEditorProps> = ({
             })}
           </span>
         </div>
+        <Button variant="quiet" onClick={onClose} label={t('cancel')} />
         <Button
-          variant="tertiary"
-          onClick={onClose}
-          label={t('cancel')}
-          className="!py-2 !px-3.5 !text-[12.5px]"
-        />
-        <Button
-          variant="primary"
+          variant="cta"
           onClick={create}
           disabled={!ready}
           label={t('createBlocCta')}
-          className="!py-2 !px-3.5 !text-[12.5px]"
         />
       </div>
     </div>

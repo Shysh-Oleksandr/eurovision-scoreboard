@@ -490,7 +490,7 @@ const EventSetupModal = () => {
 
       confirm({
         key: 'setup-low-participants-warning',
-        type: 'alert',
+        alwaysAsk: true,
         title: validationResult.title,
         description: validationResult.description,
         // The fix first: the stage's own points, as many as it has entries.
@@ -505,7 +505,10 @@ const EventSetupModal = () => {
                 onSelect: () => proceed(openSetup),
               },
             }
-          : { onConfirm: () => proceed(openSetup) }),
+          : {
+              confirmText: t('setup.eventSetupModal.continueAnyway'),
+              onConfirm: () => proceed(openSetup),
+            }),
       });
 
       return;

@@ -9,7 +9,7 @@ import { enterDrawMode, leaveDrawMode, restoreSummary } from './drawMode';
 import { useDrawUiStore } from './drawUiStore';
 import { codesInDrawSemis } from './useAllocationDraw';
 
-import Modal from '@/components/common/Modal/Modal';
+import Dialog from '@/components/common/Modal/Dialog';
 import { toast } from '@/helpers/toast';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -82,95 +82,79 @@ const DrawModeDialogs: React.FC = () => {
 
   const content =
     dialog === 'enter' ? (
-      <>
-        <h3 className="m-0 text-[19px] font-extrabold tracking-[-.02em] leading-[1.25] text-pretty">
-          {t('enterTitle', { count: semiFinalists })}
-        </h3>
-        <p className="mt-[7px] mb-4 text-[13.5px] font-semibold text-white/70 leading-[1.45] text-pretty">
-          {t('enterDescription', {
-            stages: copy.listNames(semisWithCountries),
-            count: semisWithCountries.length,
-          })}
-        </p>
-        <div className="flex flex-col gap-2">
-          <Choice
-            primary
-            title={t('enterMove')}
-            description={t('enterMoveDescription', { count: semiFinalists })}
-            onClick={() => {
-              closeDialog();
-              const moved = enterDrawMode(true);
+      <div className="flex flex-col gap-2">
+        <Choice
+          primary
+          title={t('enterMove')}
+          description={t('enterMoveDescription', { count: semiFinalists })}
+          onClick={() => {
+            closeDialog();
+            const moved = enterDrawMode(true);
 
-              toast.success(t('toastMovedToDraw', { count: moved }));
-            }}
-          />
-          <Choice
-            title={t('enterKeep')}
-            description={t('enterKeepDescription')}
-            onClick={() => {
-              closeDialog();
-              enterDrawMode(false);
-              toast.success(t('toastDrawOn'));
-            }}
-          />
-        </div>
-      </>
+            toast.success(t('toastMovedToDraw', { count: moved }));
+          }}
+        />
+        <Choice
+          title={t('enterKeep')}
+          description={t('enterKeepDescription')}
+          onClick={() => {
+            closeDialog();
+            enterDrawMode(false);
+            toast.success(t('toastDrawOn'));
+          }}
+        />
+      </div>
     ) : (
-      <>
-        <h3 className="m-0 text-[19px] font-extrabold tracking-[-.02em] leading-[1.25] text-pretty">
-          {t('leaveTitle', { count: waiting })}
-        </h3>
-        <p className="mt-[7px] mb-4 text-[13.5px] font-semibold text-white/70 leading-[1.45] text-pretty">
-          {t('leaveDescription')}
-        </p>
-        <div className="flex flex-col gap-2">
-          <Choice
-            primary
-            title={t('leaveRestore')}
-            description={restoreDescription}
-            onClick={() => {
-              closeDialog();
-              leaveDrawMode('restore');
-              toast.success(t('toastRestored'));
-            }}
-          />
-          <Choice
-            title={t('leavePool')}
-            description={t('leavePoolDescription', {
-              contest: `${contestName} ${contestYear}`.trim(),
-            })}
-            onClick={() => {
-              closeDialog();
-              const moved = leaveDrawMode('pool');
+      <div className="flex flex-col gap-2">
+        <Choice
+          primary
+          title={t('leaveRestore')}
+          description={restoreDescription}
+          onClick={() => {
+            closeDialog();
+            leaveDrawMode('restore');
+            toast.success(t('toastRestored'));
+          }}
+        />
+        <Choice
+          title={t('leavePool')}
+          description={t('leavePoolDescription', {
+            contest: `${contestName} ${contestYear}`.trim(),
+          })}
+          onClick={() => {
+            closeDialog();
+            const moved = leaveDrawMode('pool');
 
-              toast.success(t('toastReturnedToPool', { count: moved }));
-            }}
-          />
-        </div>
-      </>
+            toast.success(t('toastReturnedToPool', { count: moved }));
+          }}
+        />
+      </div>
     );
 
   return (
-    <Modal
+    <Dialog
       isOpen={dialog !== null}
       onClose={closeDialog}
-      overlayClassName="!z-[1050] max-2cols:!items-end"
-      containerClassName="dp-dialog dp-sheet !w-[min(470px,calc(100%-1.5rem))] !mx-0 !rounded-2xl max-2cols:!w-full max-2cols:!max-w-none max-2cols:!rounded-b-none max-2cols:!rounded-t-[18px] max-2cols:pb-[var(--safe-bottom-bar)]"
-      contentClassName="!p-[22px] !py-[22px] max-2cols:!px-4 max-2cols:!pt-5 max-2cols:!pb-[18px]"
-      unstyledSurface
-      withBlur
+      overlayClassName="!z-[1050]"
+      title={
+        dialog === 'leave'
+          ? t('leaveTitle', { count: waiting })
+          : t('enterTitle', { count: semiFinalists })
+      }
+      text={
+        dialog === 'leave'
+          ? t('leaveDescription')
+          : t('enterDescription', {
+              stages: copy.listNames(semisWithCountries),
+              count: semisWithCountries.length,
+            })
+      }
+      cancel={{
+        label: dialog === 'leave' ? t('stayInDrawMode') : tCommon('cancel'),
+      }}
     >
-      <div role="alertdialog" aria-modal="true" className="text-white">
-        {dialog && content}
-        <button
-          type="button"
-          onClick={closeDialog}
-          className="mt-2.5 w-full h-11 rounded-xl text-[13.5px] font-extrabold text-white/70 hover:text-white hover:bg-white/[0.08]"
-        >
-          {dialog === 'leave' ? t('stayInDrawMode') : tCommon('cancel')}
-        </button>
-      </div>
-    </Modal>
+      {dialog && content}
+    </Dialog>
   );
 };
 

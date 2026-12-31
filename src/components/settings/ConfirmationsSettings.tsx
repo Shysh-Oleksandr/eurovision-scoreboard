@@ -6,39 +6,37 @@ import Button from '../common/Button';
 import { RestartIcon } from '@/assets/icons/RestartIcon';
 import { useConfirmationStore } from '@/state/confirmationStore';
 
+/**
+ * The questions with "Don't ask again" (`canStopAsking`), by their key.
+ * Deleting for good always asks, so an old tick for it isn't listed.
+ */
+const LABELS = {
+  'reset-contest': 'settings.confirmations.resetContest',
+  'manual-televote-warning': 'settings.confirmations.manualTelevoteWarning',
+  'change-contest-year': 'settings.confirmations.changeContestYear',
+  'grand-final-only-change': 'settings.confirmations.grandFinalOnlyChange',
+  'cancel-simulation': 'settings.confirmations.cancelSimulation',
+  'restart-simulation': 'settings.confirmations.restartSimulation',
+  logout: 'settings.confirmations.logout',
+  'replay-real-show': 'realShow.menuItem',
+  'close-post-setup': 'setup.eventStageModal.confirmCloseTitle',
+  'close-entry-songs': 'setup.entrySongs.confirmCloseTitle',
+  'close-voting-predefinition': 'setup.votingPredefinition.confirmCloseTitle',
+  'combined-drop-halves': 'setup.votingPredefinition.dropHalvesTitle',
+  'combined-set-by-hand': 'setup.votingPredefinition.setByHandTitle',
+} as const;
+
+type StoppedKey = keyof typeof LABELS;
+
 export const ConfirmationsSettings: React.FC = () => {
   const t = useTranslations('settings.confirmations');
+  const tLabel = useTranslations();
   const { preferences, resetConfirmation, resetAllConfirmations } =
     useConfirmationStore();
 
-  const confirmationKeys = Object.keys(preferences);
-
-  const getConfirmationLabel = (key: string) => {
-    // This could be expanded to provide human-readable labels for each confirmation type
-    const labels: Record<string, string> = {
-      'reset-contest': t('resetContest'),
-      'manual-televote-warning': t('manualTelevoteWarning'),
-      'reset-all-settings': t('resetAllSettings'),
-      'delete-custom-country': t('deleteCustomCountry'),
-      'save-imported-custom-entries': t('saveImportedCustomEntries'),
-      'change-contest-year': t('changeContestYear'),
-      'grand-final-only-change': t('grandFinalOnlyChange'),
-      'delete-theme': t('deleteTheme'),
-      'close-customize-theme': t('closeCustomizeTheme'),
-      'delete-stage': t('deleteStage'),
-      'delete-contest': t('deleteContest'),
-      'remove-saved-contest': t('removeSavedContest'),
-      'remove-saved-theme': t('removeSavedTheme'),
-      'cancel-simulation': t('cancelSimulation'),
-      'restart-simulation': t('restartSimulation'),
-      logout: t('logout'),
-    };
-
-    return (
-      labels[key] ||
-      key.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())
-    );
-  };
+  const confirmationKeys = (Object.keys(LABELS) as StoppedKey[]).filter(
+    (key) => preferences[key]?.dontShowAgain,
+  );
 
   if (confirmationKeys.length === 0) {
     return (
@@ -56,15 +54,14 @@ export const ConfirmationsSettings: React.FC = () => {
         {confirmationKeys.map((key) => (
           <div
             key={key}
-            className="flex items-center justify-between px-3 py-2 bg-gradient-to-bl from-[10%] from-primary-800 to-primary-700/60 rounded-lg"
+            className="flex items-center justify-between gap-3 rounded-xl bg-white/[.06] py-2 pl-3.5 pr-2"
           >
             <span className="text-white font-medium">
-              {getConfirmationLabel(key)}
+              {tLabel(LABELS[key])}
             </span>
             <Button
-              variant="destructive"
+              size="sm"
               onClick={() => resetConfirmation(key)}
-              className="!px-3 !py-2 !text-sm"
               Icon={<RestartIcon className="size-4" />}
             >
               {t('reset')}
@@ -76,7 +73,6 @@ export const ConfirmationsSettings: React.FC = () => {
       {confirmationKeys.length > 1 && (
         <div className="pt-3 border-solid border-t border-white/10">
           <Button
-            variant="destructive"
             onClick={resetAllConfirmations}
             className="w-full justify-center"
             Icon={<RestartIcon className="size-5" />}

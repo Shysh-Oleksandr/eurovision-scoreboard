@@ -27,6 +27,23 @@ a:active {
   outline: none;
 }
 
+/* The focus ring of every control reached from the keyboard. A part that
+   draws its own (a field's well, a menu's row) turns this one off. */
+:where(
+    button:not([tabindex='-1']),
+    a[href],
+    summary,
+    [role='button'],
+    [role='switch'],
+    [tabindex='0'],
+    input[type='range'],
+    input[type='checkbox'],
+    input[type='radio']
+  ):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 nav,
 footer,
 header,
@@ -1963,196 +1980,55 @@ html .dp-toast-out {
 .range-slider {
   -webkit-appearance: none;
   appearance: none;
+  display: block;
   width: 100%;
+  height: 28px;
+  border-radius: 9px;
+  background: transparent;
   cursor: pointer;
-  outline: none;
-  border-radius: 15px;
-  height: 7px;
+}
+
+.range-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9px;
   background: linear-gradient(
     to right,
-    theme('colors.primary-700') var(--progress, 0%),
-    theme('colors.primary-800') var(--progress, 0%)
+    var(--accent) var(--progress, 0%),
+    rgb(255 255 255 / 26%) var(--progress, 0%)
   );
+}
+
+.range-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 26%);
+}
+
+.range-slider::-moz-range-progress {
+  height: 6px;
+  border-radius: 9px;
+  background: var(--accent);
 }
 
 .range-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: 18px;
-  width: 18px;
-  background-color: theme('colors.primary-700');
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border: 0;
   border-radius: 50%;
-  border: none;
-  transition: 0.2s ease-in-out;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
 }
 
 .range-slider::-moz-range-thumb {
-  height: 18px;
-  width: 18px;
-  background-color: theme('colors.primary-700');
+  width: 22px;
+  height: 22px;
+  border: 0;
   border-radius: 50%;
-  border: none;
-  transition: 0.2s ease-in-out;
-}
-
-/* TODO: Add hover and focus styles */
-/* 
-.range-slider::-webkit-slider-thumb:hover {
-  box-shadow: 0 0 0 10px theme('colors.primary-700');
-}
-
-.range-slider:active::-webkit-slider-thumb {
-  box-shadow: 0 0 0 13px theme('colors.primary-700');
-}
-
-.range-slider:focus::-webkit-slider-thumb {
-  box-shadow: 0 0 0 13px theme('colors.primary-700');
-}
-
-.range-slider::-moz-range-thumb:hover {
-  box-shadow: 0 0 0 10px theme('colors.primary-700');
-}
-
-.range-slider:active::-moz-range-thumb {
-  box-shadow: 0 0 0 13px theme('colors.primary-700');
-}
-
-.range-slider:focus::-moz-range-thumb {
-  box-shadow: 0 0 0 13px theme('colors.primary-700');
-} */
-
-.checkbox-wrapper * {
-  box-sizing: border-box;
-}
-
-.checkbox-wrapper .cbx {
-  -webkit-user-select: none;
-  user-select: none;
-  cursor: pointer;
-  padding: 6px 8px;
-  border-radius: 6px;
-  overflow: hidden;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-}
-
-.checkbox-wrapper .cbx:not(:last-child) {
-  margin-right: 6px;
-}
-
-.checkbox-wrapper .cbx:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.checkbox-wrapper .cbx span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.checkbox-wrapper .cbx span:first-child {
-  position: relative;
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  transform: scale(1);
-  border: 1px solid #cccfdbb4;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 1px rgba(0, 16, 75, 0.05);
-  flex: none;
-}
-
-.checkbox-wrapper .cbx span:first-child svg {
-  position: absolute;
-  top: 3px;
-  left: 2px;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 16px;
-  stroke-dashoffset: 16px;
-  transition: all 0.3s ease;
-  transition-delay: 0.1s;
-  transform: translate3d(0, 0, 0);
-}
-
-.checkbox-wrapper .cbx span:last-child {
-  padding-left: 8px;
-  line-height: 18px;
-}
-
-.checkbox-wrapper .cbx:hover span:first-child {
-  border-color: theme('colors.primary-700');
-}
-
-/* Visually hidden but still focusable and announced (`visibility: hidden`
-   took it out of the tab order and the accessibility tree); the ring goes on
-   the drawn box. */
-.checkbox-wrapper .inp-cbx {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  pointer-events: none;
-}
-
-.checkbox-wrapper .inp-cbx:focus-visible + .cbx span:first-child {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.checkbox-wrapper .inp-cbx:checked + .cbx span:first-child {
-  background: theme('colors.primary-700');
-  border-color: theme('colors.primary-700');
-  animation: wave-4 0.4s ease;
-}
-
-.checkbox-wrapper .inp-cbx:checked + .cbx span:first-child svg {
-  stroke-dashoffset: 0;
-}
-
-.checkbox-wrapper .inline-svg {
-  position: absolute;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  user-select: none;
-}
-
-@media screen and (max-width: 640px) {
-  .checkbox-wrapper .cbx {
-    width: 100%;
-    display: flex;
-    align-items: center;
-  }
-}
-
-@-moz-keyframes wave-4 {
-  50% {
-    transform: scale(0.9);
-  }
-}
-
-@-webkit-keyframes wave-4 {
-  50% {
-    transform: scale(0.9);
-  }
-}
-
-@-o-keyframes wave-4 {
-  50% {
-    transform: scale(0.9);
-  }
-}
-
-@keyframes wave-4 {
-  50% {
-    transform: scale(0.9);
-  }
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
 }
 
 .dragged {
@@ -2738,8 +2614,7 @@ html .dp-toast-out {
  * Column simulation layout (the [data-cols] rules above): a relayout
  * (column count, row size, a window resize: BoardStage `useRelayoutFlags`)
  * snaps the rows into place: no row transitions, and Board skips FLIP
- * moves. Also how the phone fit measures rows at rest. After the
- * `.checkbox-wrapper *` rules (selector order).
+ * moves. Also how the phone fit measures rows at rest.
  */
 .dp-sim-board:is([data-relayout], [data-resizing])
   .container-wrapping-flipper
@@ -3104,12 +2979,10 @@ html .dp-toast-out {
 
   /* --- Filled action buttons --- */
   .dp-act {
-    background: linear-gradient(180deg, var(--p-750), var(--p-800));
+    background: var(--p-750);
     border: 1px solid var(--hair-2);
     color: var(--ink);
     letter-spacing: -0.01em;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%),
-      0 3px 10px rgb(0 0 0 / 30%);
     transition: transform 0.14s, filter 0.14s, border-color 0.14s,
       box-shadow 0.14s;
   }
@@ -3129,10 +3002,8 @@ html .dp-toast-out {
   }
 
   .dp-act--strong {
-    background: linear-gradient(180deg, var(--p-700), var(--p-750));
+    background: var(--p-700);
     border-color: rgb(255 255 255 / 24%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%),
-      0 4px 14px rgb(0 0 0 / 34%);
   }
 
   .dp-act--feedback {
@@ -3149,8 +3020,7 @@ html .dp-toast-out {
 
   .dp-act.is-on {
     border-color: var(--accent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%),
-      0 0 0 2px color-mix(in oklch, var(--accent) 34%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 34%, transparent);
   }
 
   /* The setup hub is flat: no drop shadows on its buttons. So are the
@@ -3158,6 +3028,17 @@ html .dp-toast-out {
   .dp-hub .dp-act:not(.is-on),
   .dp-flat .dp-act:not(.is-on) {
     box-shadow: none;
+  }
+
+  /* On a card in another theme's colours (a theme or contest in a list): a
+     fill that takes the card's own colour. */
+  .dp-act--soft {
+    background: rgb(255 255 255 / 9%);
+  }
+
+  .dp-act--soft:hover:not(:disabled) {
+    background: rgb(255 255 255 / 15%);
+    filter: none;
   }
 
   /* A text-weight action (Remove, Delete account): no fill until hovered,
@@ -3172,6 +3053,22 @@ html .dp-toast-out {
     background: rgb(255 255 255 / 8%);
     transform: none;
     filter: none;
+  }
+
+  /* The button that deletes for good, only in the dialog that asks. A fixed
+     red, like the toasts' error: 5.4:1 under white in every theme. */
+  .dp-danger {
+    background: #c22f43;
+    letter-spacing: -0.01em;
+    transition: filter 0.14s, transform 0.14s;
+  }
+
+  .dp-danger:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+
+  .dp-danger:active:not(:disabled) {
+    transform: scale(0.985);
   }
 
   /* Destructive and permanent (Delete account): the red is in the text
@@ -4383,10 +4280,182 @@ html .dp-toast-out {
     }
   }
 
+  /* --- The small dialog (common/Modal/Dialog.tsx): flat, the title and one
+     line at the top, the buttons at the bottom right. Phones get a sheet
+     from the bottom whose buttons share the width; the main one moves to a
+     line of its own above the others when they don't fit. --- */
   .dp-dialog {
-    background: linear-gradient(160deg, var(--p-800), var(--p-900));
+    width: min(calc(100% - 32px), var(--dialog-w));
+    max-width: none;
+    margin: 0;
+    background: var(--p-950);
     border: 1px solid var(--hair-2);
-    box-shadow: 0 24px 60px rgb(0 0 0 / 55%);
+    border-radius: 16px;
+  }
+
+  .dp-dialog-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 22px 22px 0;
+  }
+
+  .dp-dialog-words {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dp-dialog-title {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .dp-dialog-text {
+    margin-top: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 80%);
+    text-wrap: pretty;
+  }
+
+  .dp-dialog-close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: flex-start;
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px -10px 0;
+    border-radius: 12px;
+    color: var(--ink-70);
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-dialog-close:hover {
+    background: rgb(255 255 255 / 7%);
+    color: var(--ink);
+  }
+
+  .dp-dialog-body {
+    max-height: calc(100dvh - 32px - var(--dialog-chrome, 170px));
+    padding: 18px 22px 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dp-dialog-body[data-empty] {
+    padding: 0;
+  }
+
+  .dp-dialog-body[data-last] {
+    padding-bottom: 22px;
+  }
+
+  .dp-dialog-foot {
+    display: flex;
+    flex-wrap: wrap-reverse;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 18px 22px;
+  }
+
+  /* More content than fits: the line says it goes on under the buttons. */
+  .dp-dialog-body[data-scrolls] + .dp-dialog-foot,
+  .dp-dialog-body[data-scrolls] ~ .dp-dialog-foot {
+    border-top: 1px solid var(--hair);
+    padding-top: 12px;
+  }
+
+  .dp-dialog-foot > button {
+    justify-content: center;
+    max-width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding: 6px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .dp-dialog-foot > .dp-dialog-lead {
+    margin-right: auto;
+  }
+
+  @media (width >= 768px) {
+    .dp-dialog {
+      width: min(calc(100% - 48px), var(--dialog-w-wide, var(--dialog-w)));
+    }
+  }
+
+  @media (width >= 576px) {
+    .dp-dialog-foot > .dp-act--quiet.dp-dialog-lead {
+      margin-left: -12px;
+      padding-inline: 12px;
+    }
+  }
+
+  @media (width < 576px) {
+    .dp-dialog-overlay.dp-dialog-overlay {
+      align-items: flex-end;
+      padding-bottom: var(--keyboard-h, 0px);
+    }
+
+    .dp-dialog.dp-dialog {
+      width: 100%;
+      border-width: 1px 0 0;
+      border-radius: 22px 22px 0 0;
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+
+    .dp-dialog.dp-dialog[data-shown='false'] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+
+    .dp-dialog-head {
+      padding: 20px 16px 0;
+    }
+
+    .dp-dialog-body {
+      max-height: calc(
+        100dvh - var(--safe-top) - 24px - var(--dialog-chrome, 170px) -
+          var(--keyboard-h, 0px)
+      );
+      padding-inline: 16px;
+    }
+
+    .dp-dialog-body[data-last] {
+      padding-bottom: calc(18px + var(--safe-bottom-bar, 0px));
+    }
+
+    .dp-dialog-foot {
+      padding: 16px 16px calc(16px + var(--safe-bottom-bar, 0px));
+    }
+
+    .dp-dialog-foot > button {
+      flex: 1 1 auto;
+    }
+
+    .dp-dialog-foot > .dp-dialog-lead {
+      margin-right: 0;
+    }
+  }
+
+  @media (width < 576px) and (prefers-reduced-motion: reduce) {
+    .dp-dialog.dp-dialog {
+      transition: opacity 0.16s;
+    }
+
+    .dp-dialog.dp-dialog[data-shown='false'] {
+      opacity: 0;
+      transform: none;
+    }
   }
 
   /* --- Form fields in dp dialogs (the save contest dialog): a recessed well
@@ -4407,12 +4476,115 @@ html .dp-toast-out {
     outline-offset: 1px;
   }
 
-  .dp-field :focus {
+  .dp-field :focus,
+  .dp-field :focus-visible {
     outline: none;
+  }
+
+  /* The input is the well itself (components/Input.tsx). */
+  .dp-field--bare:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .dp-field--bare[aria-invalid='true'] {
+    border-color: var(--badge-red-ink);
   }
 
   .dp-field[data-invalid] {
     border-color: var(--badge-red-ink);
+  }
+
+  /* --- Switch, checkbox (common/Switch, ToggleButton, Checkbox) ---
+     On is the accent with its own ink on it, so a pale accent gets a dark
+     knob. Off is a dark well with a line around it: it shows on every
+     surface. */
+  .dp-switch {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 46px;
+    height: 28px;
+    border-radius: 99px;
+    background: rgb(0 0 0 / 30%);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 45%);
+    transition: background 0.16s, box-shadow 0.16s;
+  }
+
+  .dp-switch::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 85%);
+    transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1), background 0.16s;
+  }
+
+  [aria-checked='true'] > .dp-switch {
+    background: var(--accent);
+    box-shadow: none;
+  }
+
+  [aria-checked='true'] > .dp-switch::after {
+    background: var(--accent-ink);
+    transform: translateX(18px);
+  }
+
+  :disabled > .dp-switch {
+    opacity: 0.5;
+  }
+
+  .dp-tick {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .dp-tick.is-disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .dp-tick-box {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid rgb(255 255 255 / 55%);
+    border-radius: 6px;
+    color: transparent;
+    transition: background 0.13s, border-color 0.13s;
+  }
+
+  .dp-tick-box > svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .dp-tick:hover .dp-tick-box {
+    border-color: rgb(255 255 255 / 80%);
+  }
+
+  .dp-tick > :checked + .dp-tick-box {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .dp-tick > :focus-visible + .dp-tick-box {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   /* The Logo field (src/contestLogo/LogoField.tsx): the same well, but it
@@ -4426,7 +4598,8 @@ html .dp-toast-out {
   /* Tinted from the theme's hue (not a gray white-on-colour), 4.5:1+ on the
      well. */
   .dp-field input::placeholder,
-  .dp-field textarea::placeholder {
+  .dp-field textarea::placeholder,
+  .dp-field--bare::placeholder {
     color: color-mix(in oklch, white 62%, var(--p-700));
     font-weight: 600;
   }
@@ -7753,167 +7926,9 @@ html .dp-toast-out {
   }
 
   /* The editor's dialogs: Save theme, Name and details, × after a change. */
-  .dp-te-dialog.dp-te-dialog {
-    width: min(calc(100% - 32px), 480px);
-    max-width: none;
-    max-height: calc(100dvh - 32px);
-    padding: 22px 22px 18px;
-    overflow-y: auto;
-    background: var(--p-950);
-    border: 1px solid var(--hair-2);
-    border-radius: 16px;
-  }
-
-  .dp-te-dialog > div:not(.dp-te-dialog-foot) {
-    display: grid;
-    gap: 12px;
-  }
-
-  .dp-te-dialog :is(input, textarea)::placeholder {
-    font-weight: 500;
-    color: var(--ink-55);
-  }
-
-  .dp-te-dialog h2 {
-    font-size: 20px;
-    font-weight: 800;
-    line-height: 1.25;
-    letter-spacing: -0.022em;
-    text-wrap: balance;
-  }
-
-  .dp-te-dialog h2 + p {
-    margin: -6px 0 4px;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.5;
-    color: rgb(255 255 255 / 80%);
-    text-wrap: pretty;
-  }
-
-  .dp-te-dialog-foot {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    margin-top: 8px;
-  }
-
-  .dp-te-dialog-foot > button {
-    min-width: 0;
-    height: 44px;
-    padding-inline: 18px;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 800;
-    line-height: 1.15;
-  }
-
-  @media (width >= 640px) {
-    .dp-te-dialog-foot > button:nth-child(3),
-    .dp-te-dialog-foot > button:not(:nth-last-child(-n + 2)),
-    .dp-te-dialog-foot > button:not(:nth-last-child(-n + 2)) + button {
-      flex: none;
-      padding-inline: 14px;
-      white-space: nowrap;
-    }
-  }
-
-  .dp-te-switch {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-    width: 100%;
-    padding: 3px 0;
-    border-radius: 8px;
-    text-align: left;
-  }
-
-  .dp-te-switch > span {
-    flex: 1;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 20px;
-  }
-
-  .dp-te-switch small {
-    display: block;
-    margin-top: 2px;
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 1.45;
-    color: var(--ink-70);
-    text-wrap: pretty;
-  }
-
-  .dp-te-switch > i {
-    position: relative;
-    flex: none;
-    width: 44px;
-    height: 26px;
-    border-radius: 13px;
-    background: rgb(255 255 255 / 20%);
-    transition: background 0.16s;
-  }
-
-  .dp-te-switch > i::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #fff;
-    transition: transform 0.16s;
-  }
-
-  .dp-te-switch[aria-checked='true'] > i {
-    background: var(--accent);
-  }
-
-  .dp-te-switch[aria-checked='true'] > i::after {
-    background: var(--accent-ink);
-    transform: translateX(18px);
-  }
-
-  .dp-te-switch:disabled > i {
-    opacity: 0.45;
-  }
-
-  .dp-te-switch:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-
   @media (width < 640px) {
     .dp-te-notice {
       padding: 12px 16px 0;
-    }
-
-    /* A sheet, within reach of the thumb. */
-    .dp-te-dialog-overlay.dp-te-dialog-overlay {
-      align-items: flex-end;
-    }
-
-    .dp-te-dialog.dp-te-dialog {
-      width: 100%;
-      max-height: calc(100dvh - var(--safe-top) - 24px);
-      padding: 20px 16px calc(16px + var(--safe-bottom-bar, 0px));
-      border-width: 1px 0 0;
-      border-radius: 22px 22px 0 0;
-    }
-
-    .dp-te-dialog-foot {
-      flex-wrap: wrap-reverse;
-    }
-
-    .dp-te-dialog-foot > button {
-      flex: 1;
-    }
-
-    /* Three of them: the main one over the other two. */
-    .dp-te-dialog-foot > button:nth-child(3) {
-      flex: 1 0 100%;
     }
   }
 
@@ -8602,74 +8617,6 @@ html .dp-toast-out {
     color: var(--badge-red-ink);
   }
 
-  .dp-font-switch {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-    width: 100%;
-    margin-top: 18px;
-    border-radius: 8px;
-    text-align: left;
-  }
-
-  .dp-font-switch b {
-    display: block;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.35;
-    color: #fff;
-  }
-
-  .dp-font-switch small {
-    display: block;
-    max-width: 60ch;
-    margin-top: 3px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.5;
-    color: var(--ink-70);
-  }
-
-  .dp-font-knob {
-    position: relative;
-    flex: none;
-    width: 44px;
-    height: 26px;
-    background: rgb(255 255 255 / 16%);
-    border-radius: 13px;
-    transition: background 0.16s;
-  }
-
-  .dp-font-knob::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 20px;
-    height: 20px;
-    background: #fff;
-    border-radius: 50%;
-    transition: transform 0.16s, background 0.16s;
-  }
-
-  .dp-font-switch[aria-checked='true'] .dp-font-knob {
-    background: var(--accent);
-  }
-
-  .dp-font-switch[aria-checked='true'] .dp-font-knob::after {
-    background: var(--accent-ink);
-    transform: translateX(18px);
-  }
-
-  .dp-font-switch:disabled {
-    opacity: 0.5;
-  }
-
-  .dp-font-switch:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-  }
-
   /* Upload font, and the list while files are dragged over it. */
   .dp-font-drop {
     display: flex;
@@ -8846,10 +8793,6 @@ html .dp-toast-out {
     flex: 1;
   }
 
-  .dp-odds-seg-btn {
-    height: 40px;
-  }
-
   .dp-odds-setall {
     height: 46px;
   }
@@ -9011,10 +8954,6 @@ html .dp-toast-out {
        odds, then the sliders under a hairline. */
     .dp-odds-toprow {
       display: contents;
-    }
-
-    .dp-odds-seg-btn {
-      height: 36px;
     }
 
     .dp-odds-msg {

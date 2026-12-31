@@ -169,7 +169,7 @@ const SwapSounds: React.FC<{ officialId: string }> = ({ officialId }) => {
         isBusy={isSending}
         onAction={() => input && void send(input)}
       >
-        <div className={`mt-3.5 ${SOUND_LIST_CLASS}`}>
+        <div className={SOUND_LIST_CLASS}>
           {moments.map((moment) => {
             const { source, words } = soundAt(moment);
             const isChanged = !!changes[moment];

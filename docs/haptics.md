@@ -141,9 +141,9 @@ Outside the simulation:
 | `curtainUp` | `startEvent`, `continueToNextPhase` (eventActions), with the board's rise-in | 2 |
 | `drawPot`, `drawPick`, `drawChip`, `drawFlight` | `useDrawCeremony` step timelines, durations divided by the draw speed; "Draw next" skips a reveal's cues and plays one short landing | 1, 1, 0, 1 |
 | `drawDone` | the ceremony's `finish` (last reveal, Skip to result, Instant result) | 2 |
-| `selection` | `Tabs`, `RelSegmented`, the studio's `Seg`, the voting predefinition's points bar (a picked value) and whole-vote taps | 0 |
+| `selection` | `Tabs`, `Segmented`, `SegmentedTabs`, the studio's `Seg`, the voting predefinition's points bar (a picked value) and whole-vote taps | 0 |
 | `sliderTick` (firmer at the ends and detents) | `RangeSlider`, `DivergingSlider` (0 is a detent), the studio's `RangeField`, via `useSliderHaptics`: every step, or every 5% past 40 steps | 0 |
-| `toggle` (on: a knock and a catch; off: one softer knock) | `ToggleButton`, settings `SwitchRow` row clicks, `Checkbox`, the studio's `Toggle` | 0 |
+| `toggle` (on: a knock and a catch; off: one softer knock) | `ToggleButton`, `SwitchRow`, settings row clicks, `Checkbox`, the studio's `Toggle` | 0 |
 | `snap` | the studio's `useGestures`: a new snap guide, straight rotation, each 15° stop with Shift; the results so far as they come up (docs/results-so-far.md); the qualifiers as they come up (docs/qualifiers-screen.md); the intro before a vote as it starts (docs/vote-intro.md); the flag parade as it starts, not per card (docs/flag-parade.md) | 0 |
 | `success`, `warning`, `error` | every toast of that type (`toast-root.tsx`, `toast.onChange`), unless another cue played within 300 ms before or 80 ms after it (the action already had its own cue: a drop that moved a country) | 1 |
 | `warning` | `useConfirmation` opening an alert or danger dialog | 1 |
@@ -221,5 +221,5 @@ above were checked against the DOM.
 ## 8. Not covered
 
 - One-off segmented controls and switches that don't use the shared
-  components (`Tabs`, `RelSegmented`, `ToggleButton`, `Checkbox`, the
+  components (`Tabs`, `Segmented`, `ToggleButton`, `Checkbox`, the
   studio's controls) are silent; route new ones through those.

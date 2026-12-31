@@ -41,7 +41,7 @@ export function useFontActions({
     // The confirmation doubles as the licence consent.
     confirm({
       key: 'publish-font',
-      type: 'info',
+      alwaysAsk: true,
       title: t('publishTitle'),
       description: t('publishDescription'),
       confirmText: t('share'),

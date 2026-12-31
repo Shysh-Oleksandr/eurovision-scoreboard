@@ -14,24 +14,37 @@ import {
   useShortcutHint,
 } from '@/shortcuts/hints';
 
+/**
+ * The look before the redesign (gradient, capitals). Only for the classic
+ * simulation layout, which stays as it is: don't use these anywhere else.
+ */
+type ClassicVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive';
+
+const isClassic = (variant: string): variant is ClassicVariant =>
+  /^(primary|secondary|tertiary|destructive)$/.test(variant);
+
 type Props = {
   label?: string;
+  type?: 'button' | 'submit';
   className?: string;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  /**
+   * - `cta`: the one main action of a screen.
+   * - `surface` (default), `surfaceStrong`: every other action.
+   * - `quiet`: rare ones, no fill until hovered (add `dp-act--danger` for
+   *   red words: Remove, Delete).
+   * - `danger`: the button that deletes for good, in its confirmation only.
+   * - `apple`: Sign in with Apple.
+   */
   variant?:
-    | 'primary'
-    | 'secondary'
-    | 'tertiary'
-    | 'destructive'
     | 'cta'
     | 'surface'
     | 'surfaceStrong'
-    | 'ghost'
-    | 'apple';
-  /**
-   * Fixed-height presets from the design system (34 / 40 / 46 / 54px). Omit
-   * for the legacy responsive padding.
-   */
+    | 'quiet'
+    | 'danger'
+    | 'apple'
+    | ClassicVariant;
+  /** 34 / 40 / 46 / 50px, `md` by default (the classic looks have their own). */
   size?: 'sm' | 'md' | 'lg' | 'xl';
   title?: string;
   children?: ReactNode;
@@ -70,8 +83,9 @@ const ButtonBase = ({
   label,
   className = '',
   onClick,
-  variant = 'primary',
-  size,
+  type = 'button',
+  variant = 'surface',
+  size = isClassic(variant) ? undefined : 'md',
   children,
   title,
   disabled,
@@ -93,7 +107,7 @@ const ButtonBase = ({
   // Design-system presets: fixed height, 12px radius, 800 weight.
   const sizeClasses = {
     sm: 'h-[34px] [--dp-btn-h:34px] px-3 text-[12.5px] font-extrabold rounded-[9px] leading-none',
-    md: 'h-10 [--dp-btn-h:40px] px-3 text-[13px] font-extrabold rounded-xl leading-none',
+    md: 'h-[40px] [--dp-btn-h:40px] px-3 text-[13px] font-extrabold rounded-xl leading-none',
     lg: 'h-[46px] [--dp-btn-h:46px] px-3.5 text-[13.5px] font-extrabold rounded-xl leading-none',
     xl: 'h-[50px] [--dp-btn-h:50px] px-5 text-base font-extrabold rounded-xl leading-none',
   };
@@ -109,8 +123,8 @@ const ButtonBase = ({
     cta: 'dp-cta normal-case',
     surface: 'dp-act text-white normal-case',
     surfaceStrong: 'dp-act dp-act--strong text-white normal-case',
-    ghost:
-      'bg-white/[0.07] border border-hair text-white hover:bg-white/[0.13] tracking-[.04em] !shadow-none',
+    quiet: 'dp-act dp-act--quiet text-white normal-case',
+    danger: 'dp-danger text-white normal-case',
     // Sign in with Apple, Apple's white style for dark backgrounds.
     apple: 'bg-white text-black hover:bg-white/85 normal-case',
   };
@@ -141,6 +155,9 @@ const ButtonBase = ({
 
   const button = (
     <button
+      // The rule can't see that this is one of the two.
+      // eslint-disable-next-line react/button-has-type
+      type={type}
       className={`${baseClasses} ${
         size ? sizeClasses[size] : legacySizeClasses
       } ${variantClasses[variant]} ${Icon ? 'flex items-center gap-2' : ''} ${

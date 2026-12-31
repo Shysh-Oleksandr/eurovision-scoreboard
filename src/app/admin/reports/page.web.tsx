@@ -106,6 +106,7 @@ function AdminReportsPage() {
           : item.targetType === 'year-recap'
           ? 'Makes the recap private and drops its AI text. The owner can show it again, with template text only. Closes its reports.'
           : 'Deletes the item and its uploads, and closes its reports.',
+      confirmText: item.targetType === 'profile' ? 'Delete account' : 'Remove',
       onConfirm: () => run(remove.mutateAsync(item), 'Removed'),
     });
 
@@ -120,6 +121,7 @@ function AdminReportsPage() {
       title: `Delete the account ${userLabel(owner)}?`,
       description:
         'Removes the user from the service with all of their content. This cannot be undone.',
+      confirmText: 'Delete account',
       onConfirm: () =>
         run(deleteUser.mutateAsync(owner._id), 'Account deleted'),
     });
@@ -149,7 +151,7 @@ function AdminReportsPage() {
             {(['open', 'resolved'] as const).map((value) => (
               <Button
                 key={value}
-                variant={status === value ? 'cta' : 'tertiary'}
+                variant={status === value ? 'cta' : 'surface'}
                 size="md"
                 onClick={() => {
                   setStatus(value);
@@ -263,7 +265,7 @@ function AdminReportsPage() {
                     {status === 'open' && (
                       <>
                         <Button
-                          variant="tertiary"
+                          variant="surface"
                           size="md"
                           disabled={isActing}
                           onClick={() =>
@@ -273,7 +275,7 @@ function AdminReportsPage() {
                           Dismiss
                         </Button>
                         <Button
-                          variant="destructive"
+                          variant="danger"
                           size="md"
                           disabled={isActing}
                           onClick={() => onRemove(item)}
@@ -286,7 +288,7 @@ function AdminReportsPage() {
                         </Button>
                         {item.targetType !== 'profile' && item.owner && (
                           <Button
-                            variant="destructive"
+                            variant="danger"
                             size="md"
                             disabled={isActing}
                             onClick={() => onDeleteOwner(item)}
@@ -306,7 +308,7 @@ function AdminReportsPage() {
         {data && data.totalPages > 1 && (
           <div className="flex items-center gap-3">
             <Button
-              variant="tertiary"
+              variant="surface"
               size="md"
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
@@ -317,7 +319,7 @@ function AdminReportsPage() {
               Page {data.page} of {data.totalPages}
             </span>
             <Button
-              variant="tertiary"
+              variant="surface"
               size="md"
               disabled={page >= data.totalPages}
               onClick={() => setPage((p) => p + 1)}

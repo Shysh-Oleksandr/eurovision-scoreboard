@@ -17,7 +17,7 @@ interface ModalBottomContentProps {
   saveButtonDisabled?: boolean;
   /** Shows its key on the save button (the caller registers it). */
   saveButtonShortcut?: ShortcutId;
-  /** Replaces the bar's default surface (`bg-primary-900`). */
+  /** On top of the bar's hairline. */
   className?: string;
 }
 
@@ -31,7 +31,7 @@ const ModalBottomContent: React.FC<ModalBottomContentProps> = ({
   saveButtonIcon,
   saveButtonDisabled,
   saveButtonShortcut,
-  className = 'bg-primary-900',
+  className = 'border-t border-hair',
 }) => {
   const t = useTranslations('common');
 
@@ -41,8 +41,10 @@ const ModalBottomContent: React.FC<ModalBottomContentProps> = ({
     >
       {onDelete && (
         <Button
-          variant="destructive"
+          variant="quiet"
           size="lg"
+          className="dp-act--danger -ml-2"
+          aria-label={t('delete')}
           onClick={onDelete}
           Icon={<Trash2 className="size-[18px]" />}
         >
@@ -51,7 +53,7 @@ const ModalBottomContent: React.FC<ModalBottomContentProps> = ({
       )}
       <div className="flex flex-1 min-w-0 justify-end gap-2.5">
         <Button
-          variant="ghost"
+          variant="quiet"
           size="lg"
           className="px-[18px]"
           onClick={onClose}

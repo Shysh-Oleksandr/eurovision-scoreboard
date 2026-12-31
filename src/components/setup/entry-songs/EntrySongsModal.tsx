@@ -130,6 +130,7 @@ const EntrySongsModal: React.FC = () => {
   const contestYear = useGeneralStore((state) => state.settings.contestYear);
   const contestType = useGeneralStore((state) => state.settings.contestType);
   const tSuggest = useTranslations('lineupLibrary.suggest');
+  const tKeep = useTranslations('confirm');
   const user = useAuthStore((state) => state.user);
   const offline = useIsOffline();
   const { confirm } = useConfirmation();
@@ -398,7 +399,7 @@ const EntrySongsModal: React.FC = () => {
     }
     confirm({
       key: 'suggest-real-entry',
-      type: 'info',
+      alwaysAsk: true,
       title: t('suggestTitle', { country: country.name }),
       description: t('suggestDescription', {
         artist: row.artist,
@@ -406,6 +407,7 @@ const EntrySongsModal: React.FC = () => {
         country: country.name,
         year,
       }),
+      confirmText: tKeep('suggest'),
       onConfirm: async () => {
         try {
           await suggestEntry.mutateAsync({
@@ -695,7 +697,6 @@ const EntrySongsModal: React.FC = () => {
         placement="bottom-end"
         className="min-w-[300px] max-w-[min(360px,calc(100vw-16px))]"
         ariaLabel={t('setAll')}
-        plainHeaders
       />
     </FramedModal>
   );

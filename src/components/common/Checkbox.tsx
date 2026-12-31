@@ -1,14 +1,7 @@
+import { Check } from 'lucide-react';
 import React from 'react';
 
 import { playHaptic } from '@/native/haptics';
-
-/** Wraps a checkbox's onChange with the switch haptic (native apps). */
-const withToggleHaptic =
-  (onChange?: React.ChangeEventHandler<HTMLInputElement>) =>
-  (event: React.ChangeEvent<HTMLInputElement>) => {
-    playHaptic({ id: 'toggle', on: event.target.checked });
-    onChange?.(event);
-  };
 
 type CheckboxProps = {
   id: string;
@@ -16,69 +9,32 @@ type CheckboxProps = {
   labelClassName?: string;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'>;
 
+/** A box to tick with its words; both take the press. */
 export const Checkbox = ({
   id,
   label,
   className = '',
   labelClassName = '',
+  onChange,
   ...rest
-}: CheckboxProps) => {
-  const checkSymbolId = `check-${id}`;
-
-  return (
-    <div className={`checkbox-wrapper ${className}`}>
-      <input
-        className="inp-cbx"
-        id={id}
-        type="checkbox"
-        {...rest}
-        onChange={withToggleHaptic(rest.onChange)}
-      />
-      <label className={`cbx ${labelClassName}`} htmlFor={id}>
-        <span>
-          <svg width="12px" height="10px">
-            <use xlinkHref={`#${checkSymbolId}`} />
-          </svg>
-        </span>
-        <span className="text-base font-medium">{label}</span>
-      </label>
-      <svg className="inline-svg">
-        <symbol id={checkSymbolId} viewBox="0 0 12 10">
-          <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
-        </symbol>
-      </svg>
-    </div>
-  );
-};
-
-export const CheckboxButton = ({
-  id,
-  className = '',
-  ...rest
-}: Omit<CheckboxProps, 'label' | 'labelClassName'>) => {
-  const checkSymbolId = `check-${id}`;
-
-  return (
-    <div className={`checkbox-wrapper ${className}`}>
-      <input
-        className="inp-cbx"
-        id={id}
-        type="checkbox"
-        {...rest}
-        onChange={withToggleHaptic(rest.onChange)}
-      />
-      <label className="cbx !mr-1 !p-1" htmlFor={id}>
-        <span>
-          <svg width="12px" height="10px">
-            <use xlinkHref={`#${checkSymbolId}`} />
-          </svg>
-        </span>
-      </label>
-      <svg className="inline-svg">
-        <symbol id={checkSymbolId} viewBox="0 0 12 10">
-          <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
-        </symbol>
-      </svg>
-    </div>
-  );
-};
+}: CheckboxProps) => (
+  <label
+    htmlFor={id}
+    className={`dp-tick ${rest.disabled ? 'is-disabled' : ''} ${className}`}
+  >
+    <input
+      {...rest}
+      id={id}
+      type="checkbox"
+      className="sr-only"
+      onChange={(event) => {
+        playHaptic({ id: 'toggle', on: event.target.checked });
+        onChange?.(event);
+      }}
+    />
+    <span aria-hidden="true" className="dp-tick-box">
+      <Check strokeWidth={3.4} />
+    </span>
+    <span className={labelClassName}>{label}</span>
+  </label>
+);

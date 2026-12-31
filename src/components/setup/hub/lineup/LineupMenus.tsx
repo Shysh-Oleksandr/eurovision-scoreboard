@@ -301,6 +301,7 @@ const LineupMenus: React.FC<LineupMenusProps> = ({ isSignedIn }) => {
                 'settings.confirmations.deleteCustomEntriesDescription',
                 { count: customIds.length },
               ),
+              confirmText: t('common.delete'),
               onConfirm: async () => {
                 await bulkDeleteCustomEntries(customIds);
                 useSetupUiStore.getState().clearSelection();
@@ -342,7 +343,6 @@ const LineupMenus: React.FC<LineupMenusProps> = ({ isSignedIn }) => {
       items={items}
       placement={activeMenu?.kind === 'tray' ? 'top-start' : 'bottom-start'}
       ariaLabel={t('setup.eventSetupModal.moveTo')}
-      plainHeaders
     />
   );
 };

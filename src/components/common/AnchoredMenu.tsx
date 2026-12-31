@@ -42,10 +42,17 @@ export interface AnchoredMenuNote {
   text?: string;
 }
 
+/** Numbers with an icon each (likes, saves), read only. */
+export interface AnchoredMenuStats {
+  variant: 'stats';
+  stats: { id: string; icon?: React.ReactNode; value: string | number }[];
+}
+
 export type AnchoredMenuEntry =
   | AnchoredMenuItem
   | AnchoredMenuHeader
   | AnchoredMenuNote
+  | AnchoredMenuStats
   | 'hr';
 
 export type AnchoredMenuPlacement =
@@ -63,8 +70,6 @@ interface AnchoredMenuProps {
   minWidth?: number;
   ariaLabel?: string;
   className?: string;
-  /** Section headers in sentence case at a readable size instead of tracked caps. */
-  plainHeaders?: boolean;
 }
 
 const MENU_GAP = 6;
@@ -77,6 +82,9 @@ const isHeader = (entry: AnchoredMenuEntry): entry is AnchoredMenuHeader =>
 
 const isNote = (entry: AnchoredMenuEntry): entry is AnchoredMenuNote =>
   typeof entry === 'object' && entry.variant === 'note';
+
+const isStats = (entry: AnchoredMenuEntry): entry is AnchoredMenuStats =>
+  typeof entry === 'object' && entry.variant === 'stats';
 
 const getEnabledItems = (menu: HTMLElement | null): HTMLElement[] =>
   menu
@@ -92,7 +100,6 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
   minWidth,
   ariaLabel,
   className,
-  plainHeaders = false,
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
   const dataTheme = useSurfaceTheme();
@@ -304,7 +311,7 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
       tabIndex={-1}
       style={menuStyle}
       onKeyDown={handleKeyDown}
-      className={`dp-menu p-1.5 rounded-xl min-w-[212px] shadow-[0_18px_44px_rgba(0,0,0,.6)] border border-white/[0.16] outline-none ${
+      className={`dp-menu p-1.5 rounded-xl min-w-[212px] outline-none ${
         className ?? ''
       }`}
     >
@@ -343,13 +350,29 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
             <div
               key={keyFor(`header:${entry.label}`)}
               role="presentation"
-              className={`px-2.5 pt-2 pb-1 select-none ${
-                plainHeaders
-                  ? 'text-[12.5px] font-bold text-white/75'
-                  : 'text-[10px] font-extrabold uppercase tracking-[.14em] text-white/40'
-              }`}
+              className="select-none px-2.5 pb-1 pt-2 text-[12.5px] font-bold text-white/75"
             >
               {entry.label}
+            </div>
+          );
+        }
+
+        if (isStats(entry)) {
+          return (
+            <div
+              key="stats"
+              role="presentation"
+              className="flex select-none items-center gap-4 px-2.5 py-2 text-[13px] font-semibold text-white/70"
+            >
+              {entry.stats.map((stat) => (
+                <span
+                  key={stat.id}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  {stat.icon && <span className="flex-none">{stat.icon}</span>}
+                  <span className="tabular-nums">{stat.value}</span>
+                </span>
+              ))}
             </div>
           );
         }
@@ -365,29 +388,25 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
             tabIndex={-1}
             aria-disabled={entry.disabled || undefined}
             onClick={() => handleItemClick(entry)}
-            className={`flex items-center gap-2.5 w-full text-left text-[13px] font-bold px-2.5 py-2 rounded-lg transition-colors outline-none focus-visible:bg-white/[0.09] ${
+            className={`flex items-center gap-2.5 min-h-[38px] w-full text-left text-[13px] font-bold px-2.5 py-2 rounded-lg transition-colors outline-none focus-visible:bg-white/[0.09] ${
               isDanger
-                ? 'text-red-300 hover:bg-red-500/30 hover:text-white'
-                : 'text-white/70 hover:bg-white/[0.09] hover:text-white'
+                ? 'text-[color:var(--badge-red-ink)] hover:bg-white/[0.09]'
+                : 'text-white/80 hover:bg-white/[0.09] hover:text-white'
             } ${
               entry.disabled
-                ? 'opacity-45 cursor-not-allowed hover:bg-transparent hover:text-white/70'
+                ? 'opacity-45 cursor-not-allowed hover:bg-transparent hover:text-white/80'
                 : ''
             }`}
           >
             {entry.icon && (
-              <span
-                className={`flex-none ${
-                  isDanger ? 'text-red-300' : 'text-white/55'
-                }`}
-              >
+              <span className={`flex-none ${isDanger ? '' : 'text-white/70'}`}>
                 {entry.icon}
               </span>
             )}
             <span className="min-w-0 flex-1 flex flex-col gap-px">
               <span className="truncate">{entry.label}</span>
               {entry.description && (
-                <span className="text-[11.5px] font-semibold text-white/55 whitespace-normal">
+                <span className="max-w-[260px] whitespace-normal text-[12px] font-semibold text-white/70">
                   {entry.description}
                 </span>
               )}

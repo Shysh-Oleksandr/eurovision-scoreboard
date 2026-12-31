@@ -1,9 +1,9 @@
-import { Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 
-import Button from '@/components/common/Button';
-import Modal from '@/components/common/Modal/Modal';
+import { TextField } from '@/components/common/Field';
+import Dialog from '@/components/common/Modal/Dialog';
+import { useConfirmation } from '@/hooks/useConfirmation';
 import { useGeneralStore } from '@/state/generalStore';
 import { DiasporaCustomGroup } from '@/state/scoreboard/diaspora';
 
@@ -23,6 +23,8 @@ export const CustomGroupEditModal: React.FC<CustomGroupEditModalProps> = ({
   onClose,
 }) => {
   const t = useTranslations('settings.relations');
+  const tConfirm = useTranslations('settings.confirmations');
+  const { confirm } = useConfirmation();
   const updateGroup = useGeneralStore((s) => s.updateDiasporaCustomGroup);
   const removeGroup = useGeneralStore((s) => s.removeDiasporaCustomGroup);
 
@@ -40,55 +42,40 @@ export const CustomGroupEditModal: React.FC<CustomGroupEditModalProps> = ({
     onClose();
   };
 
-  const remove = () => {
-    removeGroup(group.id);
-    onClose();
-  };
+  const remove = () =>
+    confirm({
+      key: 'delete-bloc',
+      type: 'danger',
+      title: tConfirm('deleteItem', { name: group.name }),
+      description: tConfirm('actionCannotBeUndone'),
+      confirmText: t('deleteBloc'),
+      onConfirm: () => {
+        removeGroup(group.id);
+        onClose();
+      },
+    });
 
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      containerClassName="!max-w-md"
-      contentClassName="!p-5"
       overlayClassName="!z-[1002]"
+      title={t('editBloc')}
+      action={{
+        label: t('save'),
+        onClick: save,
+        disabled: name.trim().length === 0,
+      }}
+      lead={{ label: t('deleteBloc'), onClick: remove, tone: 'danger' }}
     >
-      <div className="relations-tab">
-        <div className="mb-4 text-[15px] font-extrabold text-white">
-          {t('editBloc')}
-        </div>
-
-        <div className="mb-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-white/40">
-          {t('blocName')}
-        </div>
-        <input
-          autoFocus
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') save();
-          }}
-          placeholder={t('blocNamePlaceholder')}
-          className="h-10 w-full rounded-lg border border-white/10 bg-black/30 px-3 text-[14px] font-bold text-white outline-none placeholder:text-white/40"
-        />
-
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <Button
-            variant="destructive"
-            onClick={remove}
-            Icon={<Trash2 size={17} />}
-            label={t('deleteBloc')}
-            className="!py-2 !px-3.5 !text-[12.5px]"
-          />
-          <Button
-            variant="primary"
-            onClick={save}
-            disabled={name.trim().length === 0}
-            label={t('save')}
-            className="!py-2 !px-4 !text-[12.5px]"
-          />
-        </div>
-      </div>
-    </Modal>
+      <TextField
+        data-autofocus=""
+        label={t('blocName')}
+        value={name}
+        onValue={setName}
+        placeholder={t('blocNamePlaceholder')}
+        autoComplete="off"
+      />
+    </Dialog>
   );
 };

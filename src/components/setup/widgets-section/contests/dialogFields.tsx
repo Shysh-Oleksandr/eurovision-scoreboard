@@ -9,37 +9,8 @@ import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { getHostingCountryLogo, isCustomEntryCode } from '@/theme/hosting';
 
-/**
- * Form parts shared by the contest dialogs (save / edit details, Next year):
- * fields drawn as recessed wells with their name as a caption inside.
- */
-export const Field = ({
-  label,
-  htmlFor,
-  invalid,
-  className = '',
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  invalid?: boolean;
-  className?: string;
-  children: React.ReactNode;
-}) => (
-  <label
-    htmlFor={htmlFor}
-    data-invalid={invalid || undefined}
-    className={`dp-field flex flex-col justify-center gap-[3px] min-h-[48px] rounded-xl px-3 py-1.5 cursor-text ${className}`}
-  >
-    <span className="text-[12px] font-semibold leading-none text-white/75">
-      {label}
-    </span>
-    {children}
-  </label>
-);
-
-export const INPUT_CLASS =
-  'w-full min-w-0 bg-transparent p-0 border-0 outline-none text-[16px] md:text-[14.5px] font-bold leading-[1.3] text-white';
+/** Shared with every other form (`common/Field`). */
+export { Field, FieldError, INPUT_CLASS } from '@/components/common/Field';
 
 /** An on/off choice drawn as a row with a check, and what it means under it. */
 export const CheckRow = ({
@@ -83,22 +54,6 @@ export const CheckRow = ({
       )}
     </span>
   </button>
-);
-
-export const FieldError = ({
-  id,
-  children,
-}: {
-  id: string;
-  children: string;
-}) => (
-  <p
-    id={id}
-    role="alert"
-    className="-mt-1 px-1 text-[12.5px] font-bold text-[var(--badge-red-ink)]"
-  >
-    {children}
-  </p>
 );
 
 /**

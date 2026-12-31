@@ -90,6 +90,7 @@ const TelevoteInput = () => {
           onChange={handleInputChange}
         />
         <Button
+          variant="primary"
           label={
             revealTelevoteLowestToHighest
               ? t('common.save')

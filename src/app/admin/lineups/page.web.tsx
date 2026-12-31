@@ -161,6 +161,7 @@ const OfficialTab = () => {
         kind === 'lineup'
           ? 'Deletes the official lineup, every version. The suggestions chosen for it become not chosen; the ones it closed go back to the queue. Contests fans already opened from it keep their copy.'
           : 'Deletes the official entry. Setups of that year show the edition’s song again. The suggestion chosen for it becomes not chosen; the ones it closed go back to the queue.',
+      confirmText: 'Remove from library',
       onConfirm: async () => {
         try {
           await remove.mutateAsync({ kind, id });

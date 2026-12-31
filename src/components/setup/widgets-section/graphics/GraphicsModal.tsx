@@ -654,6 +654,8 @@ const GraphicsModal: React.FC<Props> = ({ isOpen, onClose, onLoaded }) => {
       title: t('deleteTitle', { name: record.name }),
       description: t('deleteBody'),
       type: 'danger',
+      confirmText: tl('common.delete'),
+      cancelText: tl('confirm.keep'),
       onConfirm: async () => {
         await deleteDesignRecord(record.id);
         bumpDrafts();
@@ -695,6 +697,8 @@ const GraphicsModal: React.FC<Props> = ({ isOpen, onClose, onLoaded }) => {
       title: t('deleteTitle', { name: record.name }),
       description: t('deleteBody'),
       type: 'danger',
+      confirmText: tl('common.delete'),
+      cancelText: tl('confirm.keep'),
       onConfirm: async () => {
         await deleteDesignRecord(record.id);
         bumpDrafts();

@@ -69,7 +69,11 @@ const VotingButtons = () => {
     <div className="w-full pt-1 lg:pb-4 pb-3 rounded-md rounded-t-none">
       {isJuryVoting ? (
         <div className="lg:px-4 px-3">
-          <Button label={t('voteRandomly')} onClick={voteRandomlyJury} />
+          <Button
+            variant="primary"
+            label={t('voteRandomly')}
+            onClick={voteRandomlyJury}
+          />
           {/* TODO: maybe move it to CountryInfo on mobile */}
         </div>
       ) : (
@@ -79,6 +83,7 @@ const VotingButtons = () => {
       <div className="w-full bg-white/15 h-[1px] lg:my-4 my-3"></div>
       <div className="lg:px-4 px-3">
         <Button
+          variant="primary"
           label={t('finishRandomly')}
           onClick={finishRandomly}
           className="w-full"

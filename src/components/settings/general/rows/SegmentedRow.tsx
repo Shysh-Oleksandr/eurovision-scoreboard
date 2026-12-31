@@ -5,7 +5,7 @@ import { SegmentedItem } from '../model/types';
 
 import { InlineTip } from './InlineTip';
 
-import { Segmented } from '@/components/simulation/columnLayout/controls';
+import Segmented from '@/components/common/Segmented';
 import { Settings, useGeneralStore } from '@/state/generalStore';
 
 interface SegmentedRowProps {
@@ -31,6 +31,8 @@ export const SegmentedRow: React.FC<SegmentedRowProps> = ({ item }) => {
         <p className="mb-2 text-[12.5px] text-white/50">{t(item.descKey)}</p>
       )}
       <Segmented
+        size="lg"
+        equal
         ariaLabel={label}
         value={value}
         options={item.options.map((option) => ({

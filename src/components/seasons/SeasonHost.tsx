@@ -3,8 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 
-import SeasonDialog from './SeasonDialog';
-
+import Dialog from '@/components/common/Modal/Dialog';
 import { toast } from '@/helpers/toast';
 import { languageTag } from '@/i18n/catalog';
 import {
@@ -176,21 +175,22 @@ const SeasonHost: React.FC = () => {
     : null;
 
   return (
-    <SeasonDialog
+    <Dialog
+      overlayClassName="!z-[1110]"
       isOpen={!!conflict}
       onClose={() => undefined}
       title={t('conflict.title')}
-      subtitle={
+      text={
         conflictName && savedThere
           ? t('conflict.savedThere', { name: conflictName, time: savedThere })
           : undefined
       }
-      quiet={{
+      cancel={{
         label: t('conflict.keepMine'),
         onClick: () => void choose('mine'),
         disabled: !!resolving,
       }}
-      cta={{
+      action={{
         label: t('conflict.loadNewer'),
         onClick: () => void choose('newer'),
         isLoading: resolving === 'newer',
@@ -200,7 +200,7 @@ const SeasonHost: React.FC = () => {
       <p className="text-[13.5px] font-semibold leading-[1.5] text-white/80">
         {t('conflict.body')}
       </p>
-    </SeasonDialog>
+    </Dialog>
   );
 };
 

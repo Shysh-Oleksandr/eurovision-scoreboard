@@ -30,7 +30,8 @@ export function useBlockActions() {
         key: 'block-user',
         title: t('blockConfirmTitle', { name }),
         description: t('blockConfirmDescription'),
-        type: 'danger',
+        alwaysAsk: true,
+        confirmText: t('blockUser'),
         onConfirm: async () => {
           try {
             await block(user._id);

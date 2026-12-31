@@ -52,6 +52,7 @@ const countLandingPoints = (state: ScoreboardState) =>
  */
 export const useSimulationActions = () => {
   const t = useTranslations('simulation.header');
+  const tConfirm = useTranslations('confirm');
   const { confirm } = useConfirmation();
 
   const setEventSetupModalOpen = useCountriesStore(
@@ -137,12 +138,15 @@ export const useSimulationActions = () => {
   const cancel = useCallback(() => {
     confirm({
       key: 'cancel-simulation',
-      title: t('cancelSimulationConfirmation'),
+      title: tConfirm('endShowTitle'),
+      description: tConfirm('endShowText'),
+      confirmText: tConfirm('endShow'),
+      cancelText: tConfirm('keepGoing'),
       onConfirm: () => {
         leaveEvent();
       },
     });
-  }, [confirm, leaveEvent, t]);
+  }, [confirm, leaveEvent, tConfirm]);
 
   const openSetup = useCallback(
     () => setEventSetupModalOpen(true),
@@ -156,9 +160,11 @@ export const useSimulationActions = () => {
       key: 'restart-simulation',
       title: t('restartConfirmation'),
       description: t('restartConfirmationDescription'),
+      confirmText: t('restart'),
+      cancelText: tConfirm('keepGoing'),
       onConfirm: triggerRestartEvent,
     });
-  }, [confirm, t, triggerRestartEvent]);
+  }, [confirm, t, tConfirm, triggerRestartEvent]);
 
   return {
     canUndo,

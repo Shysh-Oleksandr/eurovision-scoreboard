@@ -3,11 +3,9 @@ import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 
 import { useMyProfileSummaryQuery } from '@/api/profiles';
-import { UserIcon } from '@/assets/icons/UserIcon';
-import { isGoogleAvatarUrl } from '@/helpers/isGoogleAvatarUrl';
+import UserAvatar from '@/components/common/UserAvatar';
 import { useAuthStore } from '@/state/useAuthStore';
 
 const ProfileModal = dynamic(
@@ -42,22 +40,7 @@ const ProfileButton: React.FC<Props> = ({ className = '' }) => {
           setOpen(true);
         }}
       >
-        {user ? (
-          <Image
-            src={user.avatarUrl || '/img/ProfileAvatarPlaceholder.png'}
-            alt=""
-            width={34}
-            height={34}
-            unoptimized={isGoogleAvatarUrl(user.avatarUrl)}
-            onError={(e) => {
-              e.currentTarget.src = '/img/ProfileAvatarPlaceholder.png';
-            }}
-          />
-        ) : (
-          <span className="dp-profile-ph" aria-hidden="true">
-            <UserIcon className="size-[18px]" />
-          </span>
-        )}
+        <UserAvatar user={user} className="" />
         <span className="dp-profile-txt">
           <b>{user ? user.name || user.username : t('signIn')}</b>
           {user && summary && (

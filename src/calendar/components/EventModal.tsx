@@ -174,6 +174,7 @@ const EventView: React.FC<{ event: CalendarEvent; onClose: () => void }> = ({
       title: t('view.deleteTitle'),
       description: t('view.deleteText'),
       type: 'danger',
+      confirmText: t('view.delete'),
       onConfirm: async () => {
         await deleteMutation.mutateAsync(event._id);
         toast.success(t('view.deleted'));
@@ -434,7 +435,6 @@ const EventView: React.FC<{ event: CalendarEvent; onClose: () => void }> = ({
             items={menuItems}
             placement="top-end"
             minWidth={220}
-            plainHeaders
           />
         </div>
       </div>

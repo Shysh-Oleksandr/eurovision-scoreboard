@@ -66,12 +66,11 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
       {label && (
         <label
           htmlFor={id}
-          className="block text-sm font-medium text-white/70 mb-1"
+          className="flex items-baseline gap-3 text-[14px] font-bold text-white"
         >
-          {label}
-          {displayValue && ': '}
+          <span className="min-w-0 flex-1">{label}</span>
           {displayValue && (
-            <span className="text-white/90 font-semibold text-base">
+            <span className="tabular-nums">
               {formatValue ? formatValue(internalValue) : internalValue}
             </span>
           )}
@@ -91,7 +90,7 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
         />
       </div>
       {(minLabel || maxLabel) && (
-        <div className="flex justify-between text-sm text-white/60 mt-1">
+        <div className="flex justify-between gap-3 text-[12px] font-semibold text-white/75">
           {minLabel && <span>{minLabel}</span>}
           {maxLabel && <span>{maxLabel}</span>}
         </div>

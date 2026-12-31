@@ -875,7 +875,6 @@ const VotersTab: React.FC<VotersTabProps> = ({
         placement="bottom-end"
         className="min-w-[300px] max-w-[min(360px,calc(100vw-16px))]"
         ariaLabel={t('setVoters')}
-        plainHeaders
       />
     </div>
   );

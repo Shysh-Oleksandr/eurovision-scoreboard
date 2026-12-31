@@ -857,11 +857,12 @@ const VotingPredefinitionModal = ({
 
     confirm({
       key: 'reset-voting-predefinition',
-      type: 'danger',
+      alwaysAsk: true,
       title: isTotals ? tSetup('resetTotalsTitle') : tSetup('resetMatrixTitle'),
       description: isTotals
         ? tSetup('resetTotalsDescription')
         : tSetup('resetMatrixDescription'),
+      confirmText: t('common.reset'),
       onConfirm: () => {
         if (isTotals) {
           setLocalTotals({});
@@ -894,9 +895,9 @@ const VotingPredefinitionModal = ({
 
     confirm({
       key: 'combined-drop-halves',
-      type: 'alert',
       title: tSetup('dropHalvesTitle'),
       description: tSetup('dropHalvesDescription'),
+      confirmText: t('confirm.replace'),
       onConfirm: action,
     });
   };
@@ -1329,9 +1330,9 @@ const VotingPredefinitionModal = ({
   const handleSetByHand = () =>
     confirm({
       key: 'combined-set-by-hand',
-      type: 'alert',
       title: tSetup('setByHandTitle'),
       description: tSetup('setByHandDescription'),
+      confirmText: tSetup('setByHand'),
       onConfirm: () => {
         setCombinedByHand();
         setEditing({});
@@ -1575,7 +1576,7 @@ const VotingPredefinitionModal = ({
         bottomContent={
           <div className="z-30 flex items-center gap-2.5 border-t border-white/10 bg-black/[0.18] px-3.5 pt-[10px] pb-[calc(10px+var(--modal-safe-bottom,0px))] sm:px-5">
             <Button
-              variant="ghost"
+              variant="quiet"
               size="lg"
               className="px-[18px]"
               onClick={onClose}

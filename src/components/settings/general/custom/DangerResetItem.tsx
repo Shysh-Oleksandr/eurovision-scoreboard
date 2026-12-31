@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React from 'react';
 
 import { RestartIcon } from '@/assets/icons/RestartIcon';
 import { TriangleAlertIcon } from '@/assets/icons/TriangleAlertIcon';
@@ -9,24 +9,19 @@ import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useGeneralStore } from '@/state/generalStore';
 
-/**
- * The "Reset all settings" danger zone — a two-step (arm → confirm) affordance
- * that then runs the existing reset-all flow (which itself shows the app's
- * confirmation dialog when not suppressed, and a success toast).
- */
+/** "Reset all settings", with the app's confirmation before it. */
 export const DangerResetItem: React.FC = () => {
   const t = useTranslations('settings');
-  const tCommon = useTranslations('common');
   const resetAllSettings = useGeneralStore((s) => s.resetAllSettings);
   const { confirm } = useConfirmation();
-  const [armed, setArmed] = useState(false);
 
   const doReset = () => {
-    setArmed(false);
     confirm({
       key: 'reset-all-settings',
+      alwaysAsk: true,
       title: t('confirmations.resetAllSettings'),
       description: t('confirmations.resetAllSettingsDescription'),
+      confirmText: t('general.resetAllSettings'),
       onConfirm: () => {
         resetAllSettings();
         toast.success(t('confirmations.resetAllSettingsSuccess'));
@@ -46,34 +41,14 @@ export const DangerResetItem: React.FC = () => {
             {t('confirmations.resetAllSettingsDescription')}
           </p>
         </div>
-        {armed ? (
-          <div className="flex gap-2 max-sm:w-full">
-            <Button
-              variant="destructive"
-              className="justify-center max-sm:flex-1"
-              onClick={doReset}
-              Icon={<RestartIcon className="size-4" />}
-            >
-              {t('general2.danger.confirm')}
-            </Button>
-            <Button
-              variant="secondary"
-              className="justify-center max-sm:flex-1"
-              onClick={() => setArmed(false)}
-            >
-              {tCommon('cancel')}
-            </Button>
-          </div>
-        ) : (
-          <Button
-            variant="destructive"
-            className="justify-center max-sm:w-full"
-            onClick={() => setArmed(true)}
-            Icon={<RestartIcon className="size-4" />}
-          >
-            {t('general.resetAllSettings')}
-          </Button>
-        )}
+        <Button
+          variant="quiet"
+          className="dp-act--danger justify-center max-sm:w-full"
+          onClick={doReset}
+          Icon={<RestartIcon className="size-4" />}
+        >
+          {t('general.resetAllSettings')}
+        </Button>
       </div>
     </div>
   );

@@ -71,11 +71,11 @@ export const PointsSystemHeader: React.FC<PointsSystemHeaderProps> = ({
             {!isDefaultSystem && (
               <Button
                 onClick={onReset}
-                className="!p-2.5"
+                variant="quiet"
                 aria-label={tCommon('restart')}
                 title={tCommon('restart')}
               >
-                <RestartIcon className="w-5 h-5" />
+                <RestartIcon className="size-5" />
               </Button>
             )}
             <Select

@@ -4,7 +4,7 @@
 
 ## Platform
 
-adaptive
+web
 
 ## Users
 
@@ -31,7 +31,7 @@ What a neighboring scoreboard simulator can't truthfully claim:
 ## Operating Context
 
 - One page does the work: the Event Setup modal opens at launch (a new fan's first launch opens the start screen instead: a real contest ready to start, or their own), then the simulation (board, controls, presentation mode that auto-plays the reveal). There is no persistent navigation; everything else opens as a modal.
-- The website (Cloudflare Workers) and the iOS/Android apps (Capacitor static export) share one design language. Native behavior (haptics, back button, safe areas, share sheet) is behavior, not a separate visual style.
+- The website (Cloudflare Workers) and the iOS/Android apps (Capacitor static export) share one design language. Native behavior (haptics, back button, safe areas, share sheet) is behavior, not a separate visual style. So the platform above is `web` on purpose, even though `ios/` and `android/` are in the repo: don't change it to `adaptive`.
 - Results leave the app as PNG images (scoreboard, stats, running order, custom graphics) and share links.
 - Feature inventory: `docs/general-app-features-overview.md`.
 

@@ -10,8 +10,6 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import StatsSegmented from '../StatsSegmented';
-
 import { useStatusText } from './useStatusText';
 import {
   buildVotesStageData,
@@ -23,6 +21,7 @@ import VotesPicker, { VotesPickerOrder } from './VotesPicker';
 import VotesRing from './VotesRing';
 
 import EntrySongText from '@/components/common/EntrySongText';
+import Segmented from '@/components/common/Segmented';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useEntrySong } from '@/hooks/useEntrySongs';
@@ -299,7 +298,8 @@ const VotesView: React.FC<VotesViewProps> = ({
               </p>
             )}
           </div>
-          <StatsSegmented
+          <Segmented
+            size="sm"
             value={direction}
             options={[
               {

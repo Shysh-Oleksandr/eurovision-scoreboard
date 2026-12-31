@@ -47,11 +47,11 @@ const SplitSectionHeader: React.FC<{
         {!isDefault && (
           <Button
             onClick={onReset}
-            className="!p-2.5"
+            variant="quiet"
             aria-label={t('restart')}
             title={t('restart')}
           >
-            <RestartIcon className="w-5 h-5" />
+            <RestartIcon className="size-5" />
           </Button>
         )}
         <Select

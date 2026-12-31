@@ -11,8 +11,7 @@ import ChoiceRow from '@/components/common/ChoiceRow';
 import CustomSelect, {
   Option,
 } from '@/components/common/customSelect/CustomSelect';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
+import Dialog from '@/components/common/Modal/Dialog';
 import { useReplayRealShow } from '@/components/setup/hooks/useReplayRealShow';
 import type { Year } from '@/config';
 import { CONTEST_TYPE_NAMES } from '@/data/contestTypes';
@@ -165,8 +164,6 @@ const WhatIfModal: React.FC = () => {
     true,
     shouldUse2026WhiteHeartFlags,
   );
-  const titleId = `${ids}-title`;
-  const summaryId = `${ids}-summary`;
 
   const voteChoices: { value: Votes; title: string; hint: string }[] = [
     { value: 'both', title: t('both'), hint: t('bothHint') },
@@ -175,158 +172,130 @@ const WhatIfModal: React.FC = () => {
   ];
 
   return (
-    <Modal
+    <Dialog
       isOpen
       onClose={close}
-      ariaLabelledBy={titleId}
-      ariaDescribedBy={options ? summaryId : undefined}
-      containerClassName="dp-dialog !w-[min(calc(100%-1.5rem),480px)] !mx-0 !rounded-2xl"
-      contentClassName="dp-flat !px-4 !pt-[18px] !pb-3 2cols:!px-[22px] 2cols:!pt-[22px] 2cols:!pb-4"
       overlayClassName="!z-[1110]"
-      unstyledSurface
-      withBlur
-      bottomContent={
-        <ModalBottomContent
-          onClose={close}
-          onSave={start}
-          saveButtonDisabled={!canStart}
-          saveButtonText={t('start')}
-          saveButtonIcon={<PlayIcon className="size-[19px]" />}
-          className="border-t border-[var(--hair)]"
+      picture={
+        <Image
+          src={logo}
+          alt=""
+          className={`flex-none rounded-sm object-cover ${
+            isExisting ? 'size-11' : 'w-11 h-[33px]'
+          }`}
+          width={44}
+          height={44}
+          unoptimized
         />
       }
+      title={t('title')}
+      text={
+        options
+          ? t('summary', {
+              contest: `${CONTEST_TYPE_NAMES.esc} ${year}`,
+              count: options.finalists,
+            })
+          : undefined
+      }
+      action={{
+        label: t('start'),
+        onClick: start,
+        icon: <PlayIcon className="size-[19px]" />,
+        disabled: !canStart,
+      }}
     >
-      <div className="text-white">
-        <div className="flex items-center gap-3">
-          <Image
-            src={logo}
-            alt=""
-            className={`flex-none rounded-sm object-cover ${
-              isExisting ? 'size-11' : 'w-11 h-[33px]'
-            }`}
-            width={44}
-            height={44}
-            unoptimized
-          />
-          <div className="min-w-0">
-            <h2
-              id={titleId}
-              className="m-0 text-[19px] font-extrabold tracking-[-.02em] leading-[1.25] text-balance"
-            >
-              {t('title')}
-            </h2>
-            {options && (
-              <p
-                id={summaryId}
-                className="mt-0.5 text-[13px] font-semibold leading-[1.45] text-white/75 text-pretty"
-              >
-                {t('summary', {
-                  contest: `${CONTEST_TYPE_NAMES.esc} ${year}`,
-                  count: options.finalists,
-                })}
-              </p>
-            )}
-          </div>
-        </div>
+      {failed && (
+        <p className="text-[14px] font-semibold leading-[1.45] text-white/85">
+          {t('loadFailed')}
+        </p>
+      )}
 
-        {failed && (
-          <p className="mt-5 text-[13px] font-semibold leading-[1.45] text-white/85">
-            {t('loadFailed')}
-          </p>
-        )}
-
-        {options && (
-          <div className="mt-5 flex flex-col gap-4">
-            {options.channels && (
-              <fieldset>
-                <legend className="mb-2 text-[14px] font-extrabold">
-                  {t('votesLegend')}
-                </legend>
-                <div className="flex flex-col gap-2">
-                  {voteChoices.map((choice) => (
-                    <ChoiceRow
-                      key={choice.value}
-                      type="radio"
-                      name={`${ids}-votes`}
-                      checked={votes === choice.value}
-                      onChange={() => {
-                        playHaptic({ id: 'selection' });
-                        setVotes(choice.value);
-                      }}
-                      title={choice.title}
-                      hint={choice.hint}
-                    />
-                  ))}
-                </div>
-              </fieldset>
-            )}
-
-            {options.restOfWorld && (
-              <ChoiceRow
-                type="checkbox"
-                checked={withoutRestOfWorld && votes !== 'jury'}
-                disabled={votes === 'jury'}
-                onChange={() => {
-                  playHaptic({ id: 'toggle', on: !withoutRestOfWorld });
-                  setWithoutRestOfWorld((on) => !on);
-                }}
-                title={t('restOfWorld')}
-                hint={
-                  votes === 'jury'
-                    ? t('restOfWorldJuryHint')
-                    : t('restOfWorldHint')
-                }
-              />
-            )}
-
-            <div className="dp-field flex flex-col justify-center overflow-hidden rounded-xl">
-              <CustomSelect
-                variant="combo"
-                caption={t('withoutCaption')}
-                ariaLabel={t('withoutCaption')}
-                chevronOnPhone
-                options={voterOptions}
-                value=""
-                onChange={leaveOut}
-                id={`${ids}-without`}
-                getImageClassName={flagClassName}
-              />
-            </div>
-            {leftOut.length > 0 && (
-              <ul
-                aria-label={t('withoutCaption')}
-                className="-mt-2 grid grid-cols-1 gap-2 2cols:grid-cols-2"
-              >
-                {leftOut.map((code) => (
-                  <li
-                    key={code}
-                    className="flex h-[40px] min-w-0 items-center gap-2.5 rounded-[10px] bg-white/[.06] pl-2.5 pr-1"
-                  >
-                    <img
-                      src={getFlagPath(countryByCode.get(code) ?? code)}
-                      alt=""
-                      className="h-[18px] w-[27px] flex-none rounded-[3px] object-cover"
-                    />
-                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold">
-                      {nameOf(code)}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={t('countAgain', { country: nameOf(code) })}
-                      title={t('countAgain', { country: nameOf(code) })}
-                      onClick={() => countAgain(code)}
-                      className="grid size-8 flex-none place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                    >
-                      <X className="size-4" />
-                    </button>
-                  </li>
+      {options && (
+        <div className="flex flex-col gap-4">
+          {options.channels && (
+            <fieldset>
+              <legend className="mb-2 text-[14px] font-extrabold">
+                {t('votesLegend')}
+              </legend>
+              <div className="flex flex-col gap-2">
+                {voteChoices.map((choice) => (
+                  <ChoiceRow
+                    key={choice.value}
+                    type="radio"
+                    name={`${ids}-votes`}
+                    checked={votes === choice.value}
+                    onChange={() => {
+                      playHaptic({ id: 'selection' });
+                      setVotes(choice.value);
+                    }}
+                    title={choice.title}
+                    hint={choice.hint}
+                  />
                 ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </div>
-    </Modal>
+              </div>
+            </fieldset>
+          )}
+
+          {options.restOfWorld && (
+            <ChoiceRow
+              type="checkbox"
+              checked={withoutRestOfWorld && votes !== 'jury'}
+              disabled={votes === 'jury'}
+              onChange={() => {
+                playHaptic({ id: 'toggle', on: !withoutRestOfWorld });
+                setWithoutRestOfWorld((on) => !on);
+              }}
+              title={t('restOfWorld')}
+              hint={
+                votes === 'jury'
+                  ? t('restOfWorldJuryHint')
+                  : t('restOfWorldHint')
+              }
+            />
+          )}
+
+          <CustomSelect
+            label={t('withoutCaption')}
+            options={voterOptions}
+            value=""
+            onChange={leaveOut}
+            id={`${ids}-without`}
+            getImageClassName={flagClassName}
+          />
+          {leftOut.length > 0 && (
+            <ul
+              aria-label={t('withoutCaption')}
+              className="-mt-2 grid grid-cols-1 gap-2 2cols:grid-cols-2"
+            >
+              {leftOut.map((code) => (
+                <li
+                  key={code}
+                  className="flex h-[40px] min-w-0 items-center gap-2.5 rounded-[10px] bg-white/[.06] pl-2.5 pr-1"
+                >
+                  <img
+                    src={getFlagPath(countryByCode.get(code) ?? code)}
+                    alt=""
+                    className="h-[18px] w-[27px] flex-none rounded-[3px] object-cover"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold">
+                    {nameOf(code)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={t('countAgain', { country: nameOf(code) })}
+                    title={t('countAgain', { country: nameOf(code) })}
+                    onClick={() => countAgain(code)}
+                    className="grid size-8 flex-none place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </Dialog>
   );
 };
 

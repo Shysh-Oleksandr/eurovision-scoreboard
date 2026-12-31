@@ -12,6 +12,7 @@ import { VoterInfo } from './useVoterInfo';
 import { useBoardScreensStore } from '@/boardScreens/store';
 import Button from '@/components/common/Button';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
+import Segmented from '@/components/common/Segmented';
 import {
   MAX_SPEED_SECONDS,
   MIN_SPEED_SECONDS,
@@ -19,7 +20,6 @@ import {
 import { canPlayByHand } from '@/flagParade/rules';
 import { FLAG_PARADE_OPTIONS, FlagParade } from '@/flagParade/settings';
 import { skipFlagParade } from '@/flagParade/store';
-import { playHaptic } from '@/native/haptics';
 import { RESULTS_SO_FAR_OPTIONS, ResultsSoFar } from '@/resultsSoFar/moments';
 import { endResults } from '@/resultsSoFar/store';
 import type { ShortcutId } from '@/shortcuts/actions';
@@ -28,75 +28,6 @@ import { JuryPointsReveal, useGeneralStore } from '@/state/generalStore';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { VOTE_INTRO_OPTIONS, VoteIntro } from '@/voteIntro/looks';
-
-// ---------------------------------------------------------------------------
-// Segmented control
-
-interface SegmentedProps<T extends string> {
-  value: T;
-  /** `icon`: drawn before the label (decorative; the label names it). */
-  options: { value: T; label: string; icon?: React.ReactNode }[];
-  onChange: (value: T) => void;
-  ariaLabel: string;
-  /** Shown but not changeable (the reason goes in a hint beside it). */
-  disabled?: boolean;
-  /** Labels may take two lines (three long ones in a narrow panel). */
-  wrap?: boolean;
-}
-
-export function Segmented<T extends string>({
-  value,
-  options,
-  onChange,
-  ariaLabel,
-  disabled = false,
-  wrap = false,
-}: SegmentedProps<T>) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      aria-disabled={disabled || undefined}
-      className={`dp-sim-seg flex gap-0.5 rounded-[11px] p-[3px] ${
-        disabled ? 'opacity-55' : ''
-      }`}
-    >
-      {options.map((option) => {
-        const isOn = option.value === value;
-
-        return (
-          <button
-            key={option.value}
-            type="button"
-            role="radio"
-            aria-checked={isOn}
-            disabled={disabled}
-            onClick={() => {
-              if (!isOn) playHaptic({ id: 'selection' });
-              onChange(option.value);
-            }}
-            className={`${
-              isOn ? 'is-on' : 'text-white/70 hover:text-white'
-            } h-11 min-h-[44px] min-w-0 flex-1 rounded-lg ${
-              wrap ? 'px-1 leading-[1.15]' : 'truncate px-2'
-            } text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-          >
-            {option.icon ? (
-              <span className="flex items-center justify-center gap-1.5 min-w-0">
-                <span aria-hidden="true" className="flex flex-none">
-                  {option.icon}
-                </span>
-                <span className="truncate">{option.label}</span>
-              </span>
-            ) : (
-              option.label
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Progress through the round
@@ -239,6 +170,8 @@ export const PresentationOptions = ({
             {t('view.juryPoints')}
           </span>
           <Segmented<JuryPointsReveal>
+            size="lg"
+            equal
             wrap
             ariaLabel={t('view.juryPoints')}
             value={juryPointsReveal}

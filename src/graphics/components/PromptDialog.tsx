@@ -64,7 +64,7 @@ const PromptDialog: React.FC<Props> = ({
           />
         </Field>
         <div className="gfx-dlg-row">
-          <Button variant="cta" size="md" disabled={!trimmed}>
+          <Button type="submit" variant="cta" size="md" disabled={!trimmed}>
             {confirmLabel}
           </Button>
           <Button variant="surface" size="md" onClick={onClose}>

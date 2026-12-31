@@ -92,7 +92,7 @@ const GuideModal = ({
   }));
 
   const renderTab = (tab: GuideTab) => (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col">
       {TAB_SECTIONS[tab].map((key) => (
         <CollapsibleSection
           key={key}

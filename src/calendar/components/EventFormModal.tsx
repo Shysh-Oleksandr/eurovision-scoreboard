@@ -29,6 +29,7 @@ import { useUploadEntryFlagMutation } from '@/api/entryFlags';
 import Button from '@/components/common/Button';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import Modal from '@/components/common/Modal/Modal';
+import Segmented from '@/components/common/Segmented';
 import { toast } from '@/helpers/toast';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useImageUpload } from '@/hooks/useImageUpload';
@@ -518,6 +519,8 @@ const EventForm: React.FC<{
             {t('kind')}
           </p>
           <Segmented
+            equal
+            ariaLabel={t('kind')}
             value={draft.kind}
             options={[
               { value: 'real', label: t('real') },
@@ -555,9 +558,7 @@ const EventForm: React.FC<{
                   value={draft.flagCode}
                   onChange={pickFlag}
                   id="calendar-event-flag"
-                  caption={t('flag')}
-                  variant="combo"
-                  selectClassName="dp-field !h-[58px] rounded-xl"
+                  label={t('flag')}
                   className="w-full"
                   getImageClassName={(option) =>
                     option.isExisting ? 'w-7 h-7 !object-contain' : 'w-7 h-5'
@@ -609,9 +610,7 @@ const EventForm: React.FC<{
                   })
                 }
                 id="calendar-event-country"
-                caption={t('country')}
-                variant="combo"
-                selectClassName="dp-field !h-[58px] rounded-xl"
+                label={t('country')}
                 className="w-full"
                 getImageClassName={(option) =>
                   option.isExisting ? 'w-7 h-7 !object-contain' : 'w-7 h-5'
@@ -671,10 +670,8 @@ const EventForm: React.FC<{
               set({ timeZone });
             }}
             id="calendar-event-zone"
-            caption={t('timeZone')}
+            label={t('timeZone')}
             withIndicator={false}
-            variant="combo"
-            selectClassName="dp-field !h-[58px] rounded-xl"
             className="w-full"
           />
           <p className="mt-1.5 text-[12.5px] font-semibold text-white/55">
@@ -747,10 +744,8 @@ const EventForm: React.FC<{
                 value={draft.contestId}
                 onChange={(contestId) => set({ contestId })}
                 id="calendar-event-lineup"
-                caption={t('lineup')}
+                label={t('lineup')}
                 withIndicator={false}
-                variant="combo"
-                selectClassName="dp-field !h-[58px] rounded-xl"
                 className="w-full"
               />
               <p className="mt-1.5 text-[12.5px] font-semibold text-white/55">
@@ -765,6 +760,8 @@ const EventForm: React.FC<{
             {t('visibility')}
           </p>
           <Segmented
+            equal
+            ariaLabel={t('visibility')}
             value={draft.isPublic ? 'public' : 'private'}
             options={[
               { value: 'public', label: t('public') },
@@ -839,31 +836,6 @@ const Check: React.FC<{
     />
     {label}
   </label>
-);
-
-const Segmented: React.FC<{
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-}> = ({ value, options, onChange }) => (
-  <div role="radiogroup" className="dp-sim-seg flex gap-0.5 rounded-xl p-[3px]">
-    {options.map((option) => (
-      <button
-        key={option.value}
-        type="button"
-        role="radio"
-        aria-checked={option.value === value}
-        onClick={() => onChange(option.value)}
-        className={`h-[38px] min-w-0 flex-1 truncate rounded-[9px] px-3 text-[13.5px] font-bold transition-colors ${
-          option.value === value
-            ? 'is-on text-white'
-            : 'text-white/70 hover:text-white'
-        }`}
-      >
-        {option.label}
-      </button>
-    ))}
-  </div>
 );
 
 export default EventFormModal;

@@ -201,7 +201,6 @@ export const GlobalLeaderboardModal: React.FC<GlobalLeaderboardModalProps> = ({
             <span className="shrink-0">{t('yearLabel')}</span>
             <CustomSelect
               id="leaderboard-year-scope"
-              label=""
               className="w-full sm:w-[180px] sm:max-w-[180px]"
               options={yearSelectOptions}
               value={selected === 'global' ? 'global' : String(selected)}
@@ -224,8 +223,7 @@ export const GlobalLeaderboardModal: React.FC<GlobalLeaderboardModalProps> = ({
                 return (
                   <div className="px-3 py-2">
                     <Button
-                      variant="tertiary"
-                      className="w-full !py-2.5 justify-center text-base"
+                      className="w-full justify-center"
                       onClick={() => {
                         setSelected(n);
                         close();

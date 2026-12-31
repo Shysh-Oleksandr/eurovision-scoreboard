@@ -191,7 +191,7 @@ const QualificationResultsModal = () => {
       bottomContent={
         <div className="flex items-center gap-2.5 bg-primary-900 px-3.5 pt-[10px] pb-[calc(10px+var(--modal-safe-bottom,0px))] 2cols:px-5 z-30">
           <Button
-            variant="ghost"
+            variant="surface"
             size="lg"
             className="px-[18px]"
             onClick={handleTriggerClose}

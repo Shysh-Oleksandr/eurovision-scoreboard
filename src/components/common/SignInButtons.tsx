@@ -48,9 +48,9 @@ const SignInButtons = ({ size }: Props) => {
         <Button
           label={t('continueWithGoogle')}
           Icon={<GoogleIcon className={iconClass} />}
-          variant="tertiary"
+          variant="surface"
           size={size}
-          className="normal-case w-full justify-center"
+          className="w-full justify-center"
           onClick={() => login('google')}
           disabled={isSigningIn}
         />
@@ -68,9 +68,9 @@ const SignInButtons = ({ size }: Props) => {
         <Button
           label={t('continueWithEmail')}
           Icon={<Mail className={iconClass} />}
-          variant="tertiary"
+          variant="surface"
           size={size}
-          className="normal-case w-full justify-center"
+          className="w-full justify-center"
           onClick={openEmailSignIn}
           disabled={isSigningIn}
         />

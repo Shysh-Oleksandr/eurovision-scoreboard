@@ -11,10 +11,10 @@ import { GroupCard } from './relations/GroupCard';
 import { MasterBlock } from './relations/MasterBlock';
 import { OverrideRow } from './relations/OverrideRow';
 import { PairListCard } from './relations/PairListCard';
-import { RelSegmented } from './relations/RelSegmented';
 
 import Button from '@/components/common/Button';
 import { Option } from '@/components/common/customSelect/CustomSelect';
+import Segmented from '@/components/common/Segmented';
 import { cn } from '@/helpers/utils';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -98,12 +98,22 @@ const RelationsSettings: React.FC<RelationsSettingsProps> = ({ onLoaded }) => {
           <SectionHeader
             sub={lens === 'blocs' ? t('blocsSub') : undefined}
             right={
-              <RelSegmented<Lens>
+              <Segmented<Lens>
+                size="sm"
+                ariaLabel={t('lensByCountry')}
                 value={lens}
                 onChange={setLens}
                 options={[
-                  { value: 'blocs', label: t('lensBlocs'), Icon: Users },
-                  { value: 'country', label: t('lensByCountry'), Icon: Flag },
+                  {
+                    value: 'blocs',
+                    label: t('lensBlocs'),
+                    icon: <Users size={15} />,
+                  },
+                  {
+                    value: 'country',
+                    label: t('lensByCountry'),
+                    icon: <Flag size={15} />,
+                  },
                 ]}
               />
             }
@@ -205,6 +215,7 @@ const RelationsSettings: React.FC<RelationsSettingsProps> = ({ onLoaded }) => {
           <SectionHeader
             right={
               <Button
+                size="sm"
                 onClick={() => setShowAdd((s) => !s)}
                 label={t('addPair')}
                 Icon={
@@ -216,7 +227,6 @@ const RelationsSettings: React.FC<RelationsSettingsProps> = ({ onLoaded }) => {
                     )}
                   />
                 }
-                className="!h-8 !px-3 !text-[12.5px]"
               />
             }
           >

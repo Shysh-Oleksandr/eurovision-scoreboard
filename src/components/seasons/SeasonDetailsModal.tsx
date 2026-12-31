@@ -4,11 +4,12 @@ import { Globe, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useId, useRef, useState } from 'react';
 
-import SeasonDialog from './SeasonDialog';
 import { useSeasonUiStore } from './seasonUiStore';
 
 import { UploadIcon } from '@/assets/icons/UploadIcon';
 import Button from '@/components/common/Button';
+import Dialog from '@/components/common/Modal/Dialog';
+import Segmented from '@/components/common/Segmented';
 import { toastWithAction } from '@/components/common/ToastBody';
 import {
   Field,
@@ -16,7 +17,6 @@ import {
   INPUT_CLASS,
 } from '@/components/setup/widgets-section/contests/dialogFields';
 import { parseContestYear } from '@/components/setup/widgets-section/contests/saveContest';
-import { Segmented } from '@/components/simulation/columnLayout/controls';
 import { buildShareUrl } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
 import {
@@ -143,13 +143,13 @@ const SeasonDetailsModal: React.FC = () => {
   };
 
   return (
-    <SeasonDialog
+    <Dialog
+      overlayClassName="!z-[1110]"
       isOpen={isOpen}
       onClose={close}
       title={t('title')}
-      subtitle={t('subtitle')}
-      quiet={{ label: tc('cancel'), onClick: close }}
-      cta={{
+      text={t('subtitle')}
+      action={{
         label: t('save'),
         onClick: () => void save(),
         disabled: !canSave,
@@ -220,6 +220,8 @@ const SeasonDetailsModal: React.FC = () => {
 
         <div className="mt-1">
           <Segmented
+            size="lg"
+            equal
             ariaLabel={t('visibility')}
             value={isPublic ? 'public' : 'private'}
             onChange={(value) => setIsPublic(value === 'public')}
@@ -329,7 +331,7 @@ const SeasonDetailsModal: React.FC = () => {
           ) : null}
         </div>
       </form>
-    </SeasonDialog>
+    </Dialog>
   );
 };
 

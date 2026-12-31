@@ -3,12 +3,14 @@
 The redesigned simulation view ("spokesperson column"). It replaces the stacked
 Controls / Presentation panels and the icon header of the classic layout. It is
 the default since 2026-11-14; the classic layout still ships behind a
-setting ("Use the classic simulation layout") until it is deleted.
+setting ("Use the classic simulation layout"), and it stays: some fans asked
+to keep it (owner, 2026-12-31).
 
-**The classic layout is deprecated.** New features, fixes and redesigns
+**The classic layout is only maintained.** New features, fixes and redesigns
 target the column layout only. Changes don't have to bring the classic
 layout along or match it; it only has to keep working (no crash, the vote
-still runs). The setting's hint tells users so.
+still runs). So don't delete it, and before removing a shared part or a
+`Button` variant, check that the classic layout doesn't use it.
 
 Code: `src/components/simulation/columnLayout/`. Design brief and direction:
 `.impeccable/surfaces/src-components-simulation-simulation-tsx.md`; approved
@@ -38,10 +40,10 @@ confetti are shared. The qualification modal is the classic layout's alone:
 here the qualifiers take the board's place (docs/qualifiers-screen.md), and
 while picking them the column shows them.
 
-When the classic layout goes, delete the classic branch, the setting (and
-its sync key and translations), the `?simLayout` switch, `ControlsPanel`,
-`PresentationPanel`, `PhaseActions` and `SimulationHeader` (once nothing
-else uses them), and `juryScaleReveal/` except `useRevealColumns`.
+Only the classic layout draws `ControlsPanel`, `PresentationPanel`,
+`PhaseActions`, `SimulationHeader`, `PickQualifiersSimulation`,
+`QualificationBoard`, `QualifiedCountriesList`, `SplitScreenQualifierModal`,
+`QualificationResultsModal`, and `juryScaleReveal/` except `useRevealColumns`.
 
 ## 2. Structure
 

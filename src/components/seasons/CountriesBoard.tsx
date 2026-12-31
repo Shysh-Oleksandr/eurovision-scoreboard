@@ -15,7 +15,6 @@ import {
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import SeasonDialog from './SeasonDialog';
 import { openAddNationalFinal, useSeasonUiStore } from './seasonUiStore';
 
 import {
@@ -27,6 +26,7 @@ import AnchoredMenu, {
 } from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
 import ChoiceRow from '@/components/common/ChoiceRow';
+import Dialog from '@/components/common/Modal/Dialog';
 import FramedModal from '@/components/common/Modal/FramedModal';
 import { BoardCap, BoardFlag } from '@/components/setup/hub/lineup/CountryTile';
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
@@ -817,7 +817,6 @@ const TypeEntryDialog: React.FC<{
   onClose: () => void;
 }> = ({ season, code, name, current, onClose }) => {
   const t = useTranslations('seasons.board');
-  const tc = useTranslations('common');
   const ids = useId();
   const [artist, setArtist] = useState('');
   const [song, setSong] = useState('');
@@ -870,16 +869,16 @@ const TypeEntryDialog: React.FC<{
   };
 
   return (
-    <SeasonDialog
+    <Dialog
+      overlayClassName="!z-[1110]"
       isOpen={!!code}
       onClose={close}
       title={t('typeTitle', { country: name })}
-      subtitle={t('typeSubtitle', {
+      text={t('typeSubtitle', {
         country: name,
         contest: main ? contestTitle(main) : season.name,
       })}
-      quiet={{ label: tc('cancel'), onClick: close }}
-      cta={{
+      action={{
         label: t('save'),
         onClick: () => void save(),
         disabled: !canSave,
@@ -910,7 +909,7 @@ const TypeEntryDialog: React.FC<{
           />
         </Field>
       </div>
-    </SeasonDialog>
+    </Dialog>
   );
 };
 
@@ -928,7 +927,6 @@ const SelectionDialog: React.FC<{
   onClose: () => void;
 }> = ({ season, code, name, onClose }) => {
   const t = useTranslations('seasons.board');
-  const tc = useTranslations('common');
   const ids = useId();
   const country = code ? season.countries[code] : undefined;
   const final = finalOf(season, country);
@@ -994,12 +992,12 @@ const SelectionDialog: React.FC<{
   ];
 
   return (
-    <SeasonDialog
+    <Dialog
+      overlayClassName="!z-[1110]"
       isOpen={!!code && !!country}
       onClose={close}
       title={t('howPicks', { country: name })}
-      quiet={{ label: tc('cancel'), onClick: close }}
-      cta={{
+      action={{
         label: goesToSetUp ? t('selection.setUp') : t('save'),
         onClick: () => void apply(),
         disabled: unchanged,
@@ -1019,7 +1017,7 @@ const SelectionDialog: React.FC<{
           />
         ))}
       </div>
-    </SeasonDialog>
+    </Dialog>
   );
 };
 
@@ -1031,7 +1029,6 @@ const SendAnotherDialog: React.FC<{
   onClose: () => void;
 }> = ({ season, code, name, onClose }) => {
   const t = useTranslations('seasons.board');
-  const tc = useTranslations('common');
   const ids = useId();
   const country = code ? season.countries[code] : undefined;
   const final = finalOf(season, country);
@@ -1084,17 +1081,17 @@ const SendAnotherDialog: React.FC<{
   };
 
   return (
-    <SeasonDialog
+    <Dialog
+      overlayClassName="!z-[1110]"
       isOpen={!!code && !!final}
       onClose={close}
       title={t('sendTitle')}
-      subtitle={
+      text={
         final
           ? t('sendSubtitle', { final: final.name, country: name })
           : undefined
       }
-      quiet={{ label: tc('cancel'), onClick: close }}
-      cta={{
+      action={{
         label: t('send'),
         onClick: () => void send(),
         disabled: !picked,
@@ -1114,7 +1111,7 @@ const SendAnotherDialog: React.FC<{
           />
         ))}
       </div>
-    </SeasonDialog>
+    </Dialog>
   );
 };
 

@@ -48,6 +48,7 @@ export const useOpenOfficialLineup = () => {
         key: 'change-contest-year',
         title: t('settings.confirmations.changeContest'),
         description: t('settings.confirmations.changeContestDescription'),
+        confirmText: t('settings.confirmations.changeContestYear'),
         onConfirm: () => void open(),
       });
     },

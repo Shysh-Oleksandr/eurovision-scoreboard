@@ -3,10 +3,10 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef } from 'react';
 
 import StatsFlag, { useFlagSettings } from '../StatsFlag';
-import StatsSegmented from '../StatsSegmented';
 
 import type { VotesCountry } from './votesData';
 
+import Segmented from '@/components/common/Segmented';
 import { BoardCap, BoardFlag } from '@/components/setup/hub/lineup/CountryTile';
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
@@ -63,7 +63,8 @@ const VotesPicker: React.FC<VotesPickerProps> = ({
     <div className="dp-votes-picker narrow-scrollbar">
       <div className="dp-votes-picker-head">
         <p className="dp-votes-picker-title">{t('pickTitle')}</p>
-        <StatsSegmented
+        <Segmented
+          size="sm"
           value={order}
           options={[
             { value: 'result', label: t('orderResult') },

@@ -207,9 +207,18 @@ a fine pointer. The settings model's env has `hasFinePointer`.
   state lives in that store, and `EventSetupModal` renders the modal outside
   the setup modal.
 
-## 5. Dialogs and Enter
+## 5. Dialogs: Enter and Esc
 
 `ConfirmationModal` confirms on Enter (capture phase, ahead of any field
 underneath), except for `type: 'danger'`. A keyboard-focused button or
 checkbox keeps its own Enter. That makes R then Enter a restart, and lets
 the manual-televote warning confirm with Enter from the points field.
+In any other `Dialog`, Enter in a field presses its main button, unless that
+deletes.
+
+Esc closes the innermost modal, as a press outside it does. `Modal` registers
+with `useBackHandler(…, { closesOnEscape: true })`; one listener notes which
+layer is on top as the key goes down and runs it if nothing took the key.
+Menus, select lists and sheets register too, without `closesOnEscape`: they
+close themselves, and the modal under them stays. A component inside a modal
+that uses Esc for itself (a search it clears) calls `preventDefault()`.

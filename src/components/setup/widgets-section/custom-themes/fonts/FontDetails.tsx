@@ -23,6 +23,7 @@ import AnchoredMenu, {
   type AnchoredMenuEntry,
 } from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
+import { SwitchRow } from '@/components/common/Switch';
 import { parseAxiosError, toastAxiosError } from '@/helpers/parseAxiosError';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useFontFilesValidation } from '@/hooks/useFontFilesValidation';
@@ -61,20 +62,14 @@ export const ShareSwitch: React.FC<ShareSwitchProps> = ({
   const t = useTranslations('widgets.themes.fonts');
 
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={isOn}
+    <SwitchRow
+      className="mt-[14px]"
+      label={t('share')}
+      hint={t('shareHint')}
+      isOn={isOn}
       disabled={disabled}
-      onClick={() => onChange(!isOn)}
-      className="dp-font-switch"
-    >
-      <span className="min-w-0 flex-1">
-        <b>{t('share')}</b>
-        <small>{t('shareHint')}</small>
-      </span>
-      <i aria-hidden className="dp-font-knob" />
-    </button>
+      onChange={onChange}
+    />
   );
 };
 

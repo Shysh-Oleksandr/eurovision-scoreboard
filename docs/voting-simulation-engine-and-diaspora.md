@@ -219,7 +219,7 @@ Components in `src/components/settings/relations/`:
   `RelFlag`, `AddPairEditor` (two searchable country pickers), `countryMeta` (code→name/flag,
   **including custom entries**).
 
-**Phase 2 components** (shipped, see §9): `RelSegmented` (the compact Blocs | By-country and
+**Phase 2 components** (shipped, see §9): `Segmented` (the compact Blocs | By-country and
 Votes given | got switcher), `CustomGroupCard` (a user bloc — CUSTOM badge, enable toggle,
 Rename / Add-member / Delete, generated member-pair sliders), `CreateBlocEditor` (name + members +
 default-affinity draft), `CountryLens` (the by-country view — flag rail + favors/snubs lists driven
@@ -363,7 +363,7 @@ settings plus other global app/UX preferences. The **section-keyed** blob is
 
 A secondary read/tune view over the *same* data, filtered to one country.
 
-- A **segmented switcher** (`RelSegmented`: Blocs | By country) sits in the browse-area header
+- A **segmented switcher** (`Segmented`: Blocs | By country) sits in the browse-area header
   (Blocs stays default); the Curated + Your-pairs sections stay unchanged below in both modes.
 - `CountryLens`: a searchable flag rail of every country that appears in any relationship (sorted by
   relationship count); a country header (favors/snubs counts + a "Votes given | Votes got" segmented

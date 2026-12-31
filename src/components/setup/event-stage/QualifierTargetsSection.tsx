@@ -11,12 +11,12 @@ import {
 } from './qualifierPlaces';
 
 import { DragGripIcon } from '@/assets/icons/DragGripIcon';
+import Segmented from '@/components/common/Segmented';
 import {
   SortableItem,
   SortableKnob,
   SortableList,
 } from '@/components/common/sort/SortableList';
-import { Segmented } from '@/components/simulation/columnLayout/controls';
 import { languageTag } from '@/i18n/catalog';
 import { EventStage, QualifierTarget } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
@@ -764,6 +764,8 @@ const QualifierTargetsSection: React.FC<{
 
       <div className="mt-2.5">
         <Segmented<QualifyMode>
+          size="lg"
+          equal
           ariaLabel={t('qualifyBy')}
           value={isRankBasedMode ? 'places' : 'count'}
           onChange={handleModeChange}

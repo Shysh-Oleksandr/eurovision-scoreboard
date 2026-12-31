@@ -216,7 +216,7 @@ const ContestCard: React.FC<ContestCardProps> = ({
       key: 'reset-contest',
       title: t('widgets.contests.confirmResetContestTitle'),
       description: t('widgets.contests.confirmResetContestDescription'),
-      type: 'info',
+      confirmText: t('settings.confirmations.resetContest'),
       onConfirm: async () => {
         const { data } = await api.get(
           `/contests/${activeContest._id}/snapshot`,

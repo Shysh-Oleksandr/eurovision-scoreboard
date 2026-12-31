@@ -180,9 +180,10 @@ const ContestEntryModal: React.FC = () => {
     if (!editing) return;
     confirm({
       key: 'remove-contest-entry',
-      type: 'danger',
+      alwaysAsk: true,
       title: t('removeTitle', { name: editing.name }),
       description: t('removeBody'),
+      confirmText: t('remove'),
       onConfirm: () => {
         removeContestEntry(editing.code);
         close();

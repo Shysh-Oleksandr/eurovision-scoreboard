@@ -5,8 +5,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { countryName } from './countryMeta';
 import { DivergingSlider } from './DivergingSlider';
 import { RelFlag } from './RelFlag';
-import { RelSegmented } from './RelSegmented';
 
+import Segmented from '@/components/common/Segmented';
 import { cn } from '@/helpers/utils';
 import { useGeneralStore } from '@/state/generalStore';
 import {
@@ -231,10 +231,13 @@ export const CountryLens: React.FC<CountryLensProps> = ({ diaspora }) => {
             })}
           </div>
         </div>
-        <RelSegmented<Direction>
+        <Segmented<Direction>
+          size="sm"
+          equal
+          ariaLabel={t('votesGiven')}
           value={dir}
           onChange={setDir}
-          className="grid w-full grid-cols-2 2cols:inline-flex 2cols:w-auto"
+          className="w-full 2cols:w-auto"
           options={[
             { value: 'out', label: t('votesGiven') },
             { value: 'inc', label: t('votesGot') },

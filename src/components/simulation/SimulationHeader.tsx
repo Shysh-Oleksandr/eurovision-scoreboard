@@ -34,6 +34,7 @@ interface SimulationHeaderProps {
 
 const SimulationHeaderComponent = ({ phaseTitle }: SimulationHeaderProps) => {
   const t = useTranslations('simulation.header');
+  const tConfirm = useTranslations('confirm');
   const showHostingCountryLogo = useGeneralStore(
     (state) => state.settings.showHostingCountryLogo,
   );
@@ -130,7 +131,10 @@ const SimulationHeaderComponent = ({ phaseTitle }: SimulationHeaderProps) => {
             onClick={() => {
               confirm({
                 key: 'cancel-simulation',
-                title: t('cancelSimulationConfirmation'),
+                title: tConfirm('endShowTitle'),
+                description: tConfirm('endShowText'),
+                confirmText: tConfirm('endShow'),
+                cancelText: tConfirm('keepGoing'),
                 onConfirm: () => {
                   leaveEvent();
                 },
@@ -175,6 +179,7 @@ const SimulationHeaderComponent = ({ phaseTitle }: SimulationHeaderProps) => {
             title={t('share')}
           />
           <Button
+            variant="primary"
             onClick={() => setEventSetupModalOpen(true)}
             Icon={<SlidersIcon className="w-[24px] h-[24px]" />}
             aria-label={t('setup')}

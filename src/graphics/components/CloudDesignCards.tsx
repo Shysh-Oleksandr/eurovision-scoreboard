@@ -404,7 +404,8 @@ export const useCommunityActions = () => {
         key: 'unpublish-graphics-design',
         title: t('unpublishTitle', { name: record.name }),
         description: t('unpublishBody'),
-        type: 'danger',
+        alwaysAsk: true,
+        confirmText: t('unpublish'),
         onConfirm: async () => {
           await remove(record._id);
           toast.success(t('toast.unpublished'));

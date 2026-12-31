@@ -42,16 +42,16 @@ const ChoiceRow = ({
     {type === 'radio' ? (
       <span
         aria-hidden="true"
-        className="dp-load-radio size-[18px] flex-none rounded-full"
+        className="dp-load-radio size-[20px] flex-none rounded-full"
       />
     ) : (
       <span
         aria-hidden="true"
-        className={`dp-check grid size-[18px] flex-none place-items-center rounded-[5px] ${
+        className={`dp-check grid size-[20px] flex-none place-items-center rounded-[6px] ${
           checked ? 'is-on' : ''
         }`}
       >
-        <Check className="size-3" strokeWidth={3} />
+        <Check className="size-[13px]" strokeWidth={3.4} />
       </span>
     )}
     <span className="min-w-0 flex-1">

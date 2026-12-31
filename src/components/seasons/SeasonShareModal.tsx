@@ -6,8 +6,7 @@ import React, { useEffect } from 'react';
 import SeasonCard from './SeasonCard';
 import { useSeasonUiStore } from './seasonUiStore';
 
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomCloseButton from '@/components/common/Modal/ModalBottomCloseButton';
+import SharedCardDialog from '@/components/common/Modal/SharedCardDialog';
 import { toast } from '@/helpers/toast';
 import {
   useSeasonQuery,
@@ -21,6 +20,7 @@ import {
  */
 const SeasonShareModal: React.FC = () => {
   const t = useTranslations('seasons.library');
+  const tSeason = useTranslations('seasons');
   const seasonId = useSeasonUiStore((state) => state.sharedSeasonId);
   const { data: season, isError } = useSeasonQuery(seasonId);
   const { data: state } = useSeasonsStateQuery(season ? [season._id] : []);
@@ -38,14 +38,7 @@ const SeasonShareModal: React.FC = () => {
   if (!seasonId || !season) return null;
 
   return (
-    <Modal
-      isOpen
-      onClose={close}
-      containerClassName="!w-[min(100%,750px)]"
-      overlayClassName="!z-[1002]"
-      contentClassName="!p-4"
-      bottomContent={<ModalBottomCloseButton onClose={close} />}
-    >
+    <SharedCardDialog title={tSeason('caption')} onClose={close}>
       <SeasonCard
         season={season}
         likedByMe={!!state?.likedIds.includes(season._id)}
@@ -53,7 +46,7 @@ const SeasonShareModal: React.FC = () => {
         onLike={(id) => like.mutate(id)}
         onSave={(id) => save.mutate(id)}
       />
-    </Modal>
+    </SharedCardDialog>
   );
 };
 

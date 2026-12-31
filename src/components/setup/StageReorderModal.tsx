@@ -48,6 +48,7 @@ const StageReorderModal: React.FC<StageReorderModalProps> = ({
   const t = useTranslations('setup.eventSetupModal');
   const tStage = useTranslations('setup.eventStageModal');
   const tSettings = useTranslations('settings.confirmations');
+  const tKeep = useTranslations('confirm');
   const { confirm } = useConfirmation();
   const boardRow = useBoardRowLook();
 
@@ -114,6 +115,8 @@ const StageReorderModal: React.FC<StageReorderModalProps> = ({
       type: 'danger',
       title: tSettings('deleteItem', { name: stage.name }),
       description: tSettings('actionCannotBeUndone'),
+      confirmText: tSettings('deleteStage'),
+      cancelText: tKeep('keep'),
       onConfirm: () => {
         setLastMove(null);
         onDelete(stage.id);

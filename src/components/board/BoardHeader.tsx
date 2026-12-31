@@ -241,7 +241,11 @@ const BoardHeader = ({
         {displayText}
       </h3>
       {revealAnimationComplete ? (
-        <Button label={t('backToScoreboard')} onClick={onBackToScoreboard} />
+        <Button
+          variant="primary"
+          label={t('backToScoreboard')}
+          onClick={onBackToScoreboard}
+        />
       ) : !isVotingOver && !revealOnly ? (
         <Button
           variant="tertiary"

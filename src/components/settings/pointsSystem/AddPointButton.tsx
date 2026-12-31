@@ -45,11 +45,11 @@ export const AddPointButton: React.FC<AddPointButtonProps> = ({ onAdd }) => {
       ) : (
         <Button
           onClick={() => setIsAdding(true)}
-          className="h-full !py-1 !px-4 lg:!px-5 w-full flex justify-center"
+          className="flex !h-[35px] w-full items-center justify-center"
           title={t('addPoint')}
           aria-label={t('addPoint')}
         >
-          <PlusIcon className="w-7 h-7" />
+          <PlusIcon className="size-5" />
         </Button>
       )}
     </div>

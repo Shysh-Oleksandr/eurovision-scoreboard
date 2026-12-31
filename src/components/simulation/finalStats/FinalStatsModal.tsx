@@ -18,7 +18,6 @@ import { buildScoreTable } from './scoreTableData';
 import ScoreTableView from './ScoreTableView';
 import SplitView, { SplitList } from './SplitView';
 import { buildStageRankings } from './statsRankings';
-import StatsSegmented from './StatsSegmented';
 import StatsStagePicker from './StatsStagePicker';
 import SummaryView from './SummaryView';
 import { buildTopPointsData } from './topPointsData';
@@ -33,6 +32,7 @@ import VotingDataView, { VotingDataShow } from './votingData/VotingDataView';
 
 import { ShareIcon } from '@/assets/icons/ShareIcon';
 import Button from '@/components/common/Button';
+import Segmented from '@/components/common/Segmented';
 import {
   buildExportSectionsForStageVotes,
   downloadVoteSpreadsheet,
@@ -603,7 +603,8 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
               />
               {activeTab === FinalStatsTab.BREAKDOWN &&
                 voteTypeOptions.length > 0 && (
-                  <StatsSegmented
+                  <Segmented
+                    size="sm"
                     value={selectedVoteType}
                     options={channelOptions}
                     onChange={setSelectedVoteType}
@@ -612,7 +613,8 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
                   />
                 )}
               {activeTab === FinalStatsTab.SPLIT && rankings.hasSplit && (
-                <StatsSegmented
+                <Segmented
+                  size="sm"
                   value={splitList}
                   options={[
                     { value: 'total', label: t('total') },
@@ -625,7 +627,8 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
                 />
               )}
               {activeTab === FinalStatsTab.TOP_POINTS && (
-                <StatsSegmented
+                <Segmented
+                  size="sm"
                   value={topMode}
                   options={[
                     {
@@ -641,7 +644,8 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
               )}
               {activeTab === FinalStatsTab.TOP_POINTS &&
                 (topPoints?.lists.length ?? 0) > 1 && (
-                  <StatsSegmented
+                  <Segmented
+                    size="sm"
                     value={topList}
                     options={[
                       { value: 'jury', label: t('jury') },
@@ -674,7 +678,8 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
               )}
               {activeTab === FinalStatsTab.VOTING_DATA &&
                 showVotingDataSwitch && (
-                  <StatsSegmented
+                  <Segmented
+                    size="sm"
                     value={votingDataShow}
                     options={[
                       { value: 'jury', label: t('jury') },

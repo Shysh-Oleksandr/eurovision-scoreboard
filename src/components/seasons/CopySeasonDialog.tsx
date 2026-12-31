@@ -3,10 +3,10 @@
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useId, useState } from 'react';
 
-import SeasonDialog from './SeasonDialog';
 import { useSeasonUiStore } from './seasonUiStore';
 
 import ChoiceRow from '@/components/common/ChoiceRow';
+import Dialog from '@/components/common/Modal/Dialog';
 import { toast } from '@/helpers/toast';
 import { copyPublicSeason } from '@/seasons/seasonActions';
 import { useGeneralStore } from '@/state/generalStore';
@@ -19,7 +19,6 @@ import { useGeneralStore } from '@/state/generalStore';
  */
 const CopySeasonDialog: React.FC = () => {
   const t = useTranslations('seasons.copy');
-  const tc = useTranslations('common');
   const request = useSeasonUiStore((state) => state.copy);
   const ids = useId();
   const [keep, setKeep] = useState(false);
@@ -53,17 +52,17 @@ const CopySeasonDialog: React.FC = () => {
   };
 
   return (
-    <SeasonDialog
+    <Dialog
+      overlayClassName="!z-[1110]"
       isOpen={!!request}
       onClose={close}
       title={t('title')}
-      subtitle={
+      text={
         request?.username
           ? t('subtitle', { season: request.name, user: request.username })
           : request?.name
       }
-      quiet={{ label: tc('cancel'), onClick: close }}
-      cta={{
+      action={{
         label: t('cta'),
         onClick: () => void copy(),
         isLoading: busy,
@@ -91,7 +90,7 @@ const CopySeasonDialog: React.FC = () => {
       <p className="mt-3 text-[12.5px] font-semibold leading-[1.45] text-white/65 text-pretty">
         {t('where')}
       </p>
-    </SeasonDialog>
+    </Dialog>
   );
 };
 

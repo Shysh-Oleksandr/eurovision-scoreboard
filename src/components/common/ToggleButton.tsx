@@ -10,31 +10,25 @@ type ToggleButtonProps = {
   className?: string;
 };
 
+/** The switch alone, for a row with a layout of its own (else `SwitchRow`). */
 export const ToggleButton = ({
   isActive,
   onToggle,
   label,
   className = '',
-}: ToggleButtonProps) => {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={isActive}
-      aria-label={label}
-      onClick={() => {
-        playHaptic({ id: 'toggle', on: !isActive });
-        onToggle();
-      }}
-      className={`relative inline-flex h-[23px] w-12 items-center rounded-full transition-colors focus:outline-none hover:bg-primary-700/70 ${
-        isActive ? 'bg-primary-700' : 'bg-primary-800'
-      } ${className}`}
-    >
-      <span
-        className={`inline-block h-[18px] w-[18px] transform rounded-full bg-white shadow-sm transition-transform ${
-          isActive ? 'translate-x-[21px]' : 'translate-x-[3px]'
-        }`}
-      />
-    </button>
-  );
-};
+}: ToggleButtonProps) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={isActive}
+    aria-label={label}
+    onClick={() => {
+      playHaptic({ id: 'toggle', on: !isActive });
+      onToggle();
+    }}
+    // The press reaches past the drawn switch, to 44px.
+    className={`relative flex-none rounded-full after:absolute after:-inset-[8px] after:content-[''] ${className}`}
+  >
+    <span aria-hidden="true" className="dp-switch" />
+  </button>
+);

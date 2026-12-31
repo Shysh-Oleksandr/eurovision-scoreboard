@@ -226,7 +226,8 @@ yarn cap:dev ios --lan          # real iPhone on the same Wi-Fi
   `AnchoredMenu`, `OverflowMenu`, `VotingBarMenu`, the editor's `Dialog`
   and popovers already do; a custom overlay that doesn't is skipped and back
   closes whatever is under it. An overlay that must not close registers a
-  no-op (as `Modal` does without `onClose`). See §8. On every platform the
+  no-op (as `Modal` does without `onClose`). See §8. On the website the same
+  layers decide what Esc closes (docs/keyboard-shortcuts.md §5). On every platform the
   same call also pauses keyboard shortcuts while the overlay is open; pass
   `{ blocksShortcuts: false }` for layers that are controls, not overlays
   (docs/keyboard-shortcuts.md §2).

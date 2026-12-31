@@ -92,6 +92,7 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
 }) => {
   const t = useTranslations('setup.eventStageModal');
   const tSetup = useTranslations('setup.stageSetup');
+  const tConfirm = useTranslations('confirm');
   const { confirm } = useConfirmation();
   const baseId = useId();
   const titleId = `${baseId}-title`;
@@ -285,9 +286,10 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
     }
     confirm({
       key: 'close-post-setup',
-      type: 'alert',
       title: t('confirmCloseTitle'),
       description: t('confirmCloseDescription'),
+      confirmText: tConfirm('closeUnsaved'),
+      cancelText: tConfirm('keepEditing'),
       onConfirm: onClose,
     });
   };

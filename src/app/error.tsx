@@ -247,7 +247,7 @@ export default function Error({
                     {t('error.error')}:
                   </h3>
                   <Button
-                    variant="tertiary"
+                    variant="surface"
                     onClick={() => {
                       navigator.clipboard.writeText(messageToShare);
                     }}
@@ -298,8 +298,9 @@ export default function Error({
 
                 <div className="flex justify-center items-center gap-4">
                   <Button
+                    variant="cta"
+                    size="lg"
                     onClick={() => window.location.reload()}
-                    className="!px-8 !py-3 text-base font-semibold bg-primary-700 hover:bg-primary-600 border border-white/10 shadow-lg hover:shadow-xl transition-all duration-500 transform hover:scale-105"
                   >
                     {t('error.reloadPage')}
                   </Button>
@@ -309,8 +310,8 @@ export default function Error({
                       window.location.reload();
                       localStorage.clear();
                     }}
-                    variant="destructive"
-                    className="!px-8 !py-3 text-base font-semibold bg-primary-700 hover:bg-primary-600 border border-white/10 shadow-lg hover:shadow-xl transition-all duration-500 transform hover:scale-105"
+                    variant="danger"
+                    size="lg"
                   >
                     {t('error.resetApplication')}
                   </Button>

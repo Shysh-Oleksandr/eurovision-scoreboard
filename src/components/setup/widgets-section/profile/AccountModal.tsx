@@ -8,7 +8,7 @@ import SignInMethodsSection from './SignInMethodsSection';
 
 import { LogoutIcon } from '@/assets/icons/LogoutIcon';
 import Button from '@/components/common/Button';
-import Modal from '@/components/common/Modal/Modal';
+import Dialog from '@/components/common/Modal/Dialog';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
@@ -50,6 +50,7 @@ const AccountModal: React.FC<AccountModalProps> = ({
     confirm({
       key: 'logout',
       title: t('widgets.profile.areYouSureYouWantToLogout'),
+      confirmText: t('widgets.profile.logout'),
       onConfirm: async () => {
         setBusy('logout');
         try {
@@ -68,6 +69,7 @@ const AccountModal: React.FC<AccountModalProps> = ({
       type: 'danger',
       title: t('moderation.deleteAccountConfirmTitle'),
       description: t('moderation.deleteAccountConfirmDescription'),
+      confirmText: t('moderation.deleteAccount'),
       onConfirm: async () => {
         setBusy('delete');
         try {
@@ -88,39 +90,19 @@ const AccountModal: React.FC<AccountModalProps> = ({
   const isBusy = !!busy || isAuthBusy;
 
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      containerClassName="!w-[min(100%,500px)]"
-      contentClassName="text-white narrow-scrollbar dp-flat"
-      overlayClassName="!z-[1001]"
-      fullScreenOnPhone
-      bottomContent={
-        <div className="flex items-center gap-2.5 bg-primary-900 px-3.5 pt-[10px] pb-[calc(10px+var(--modal-safe-bottom,0px))] 2cols:px-5 z-30">
-          <Button
-            variant="ghost"
-            size="lg"
-            className="px-[18px]"
-            Icon={<LogoutIcon className="size-[18px] flex-none" />}
-            onClick={handleLogout}
-            isLoading={busy === 'logout'}
-            disabled={isBusy}
-          >
-            {t('widgets.profile.logout')}
-          </Button>
-          <Button
-            variant="ghost"
-            size="lg"
-            className="flex-1 min-w-0 justify-center"
-            onClick={onClose}
-          >
-            {t('common.close')}
-          </Button>
-        </div>
-      }
+      title={t('moderation.account')}
+      hasClose
+      lead={{
+        label: t('widgets.profile.logout'),
+        onClick: handleLogout,
+        icon: <LogoutIcon className="size-[18px] flex-none" />,
+        isLoading: busy === 'logout',
+        disabled: isBusy,
+      }}
     >
-      <h3 className="text-2xl font-bold mb-5">{t('moderation.account')}</h3>
-
       <SignInMethodsSection isOpen={isOpen} className="space-y-4" />
 
       <section className="mt-6 pt-5 border-t border-white/10">
@@ -166,7 +148,7 @@ const AccountModal: React.FC<AccountModalProps> = ({
           onClose={() => setIsBlockedUsersOpen(false)}
         />
       )}
-    </Modal>
+    </Dialog>
   );
 };
 

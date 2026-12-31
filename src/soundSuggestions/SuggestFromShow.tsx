@@ -71,7 +71,7 @@ const SuggestFromShow: React.FC<{ officialId: string }> = ({ officialId }) => {
       <div
         role="radiogroup"
         aria-label={t('show.title', { theme })}
-        className="mt-3.5 flex flex-col gap-2"
+        className="flex flex-col gap-2"
       >
         <ChoiceRow
           type="radio"

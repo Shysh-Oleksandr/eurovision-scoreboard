@@ -5,7 +5,6 @@ import React, { useEffect, useId, useMemo, useState } from 'react';
 
 import Image from 'next/image';
 
-import SeasonDialog from './SeasonDialog';
 import { useSeasonUiStore } from './seasonUiStore';
 
 import {
@@ -14,6 +13,7 @@ import {
 } from '@/api/lineupLibrary';
 import Button from '@/components/common/Button';
 import ChoiceRow from '@/components/common/ChoiceRow';
+import Dialog from '@/components/common/Modal/Dialog';
 import {
   Field,
   INPUT_CLASS,
@@ -80,7 +80,6 @@ const CountryMark: React.FC<{
  */
 const AddNationalFinalDialog: React.FC = () => {
   const t = useTranslations('seasons.addFinal');
-  const tc = useTranslations('common');
   const request = useSeasonUiStore((state) => state.addFinal);
   const season = useSeasonStore((state) => state.season);
   const getAllCountries = useCountriesStore((state) => state.getAllCountries);
@@ -274,13 +273,13 @@ const AddNationalFinalDialog: React.FC = () => {
   const picked = options.find((o) => o.value === code);
 
   return (
-    <SeasonDialog
+    <Dialog
+      overlayClassName="!z-[1110]"
       isOpen={!!request}
       onClose={close}
       title={t('title')}
-      subtitle={t('subtitle', { season: season.name })}
-      quiet={{ label: tc('cancel'), onClick: close }}
-      cta={{
+      text={t('subtitle', { season: season.name })}
+      action={{
         label: t('create'),
         onClick: () => void create(),
         disabled:
@@ -464,7 +463,7 @@ const AddNationalFinalDialog: React.FC = () => {
           </Field>
         )}
       </div>
-    </SeasonDialog>
+    </Dialog>
   );
 };
 

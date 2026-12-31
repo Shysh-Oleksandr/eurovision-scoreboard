@@ -156,6 +156,7 @@ export const useContestField = () => {
           key: 'change-contest-year',
           title: t('settings.confirmations.changeContest'),
           description: t('settings.confirmations.changeContestDescription'),
+          confirmText: t('settings.confirmations.changeContestYear'),
           onConfirm: proceed,
         });
       };
@@ -236,6 +237,7 @@ export const useContestField = () => {
           ? 'setup.eventSetupModal.confirmNotGFOnlyDescription'
           : 'setup.eventSetupModal.confirmGFOnlyDescription',
       ),
+      confirmText: t('common.continue'),
       onConfirm: () => {
         handleYearChange(getContestKey(year, contestType), true);
       },

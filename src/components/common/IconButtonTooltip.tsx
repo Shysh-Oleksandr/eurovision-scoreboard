@@ -132,7 +132,7 @@ const IconButtonTooltip = ({ content, children, className = '' }: Props) => {
             ref={tooltipRef}
             data-theme={dataTheme}
             role="tooltip"
-            className={`pointer-events-none whitespace-nowrap rounded px-2 py-1 text-xs font-medium normal-case tracking-normal text-white/90 bg-black bg-gradient-to-t from-primary-900/60 to-primary-800/50 shadow-md transition-all duration-200 ease-out ${
+            className={`pointer-events-none dp-menu whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12.5px] font-bold normal-case tracking-normal text-white transition-all duration-200 ease-out ${
               isVisible
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-0 translate-y-1'

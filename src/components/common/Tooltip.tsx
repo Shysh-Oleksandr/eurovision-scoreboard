@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { InfoIcon } from '@/assets/icons/InfoIcon';
@@ -24,6 +24,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
   withInfoIcon = true,
   classNameIcon = '',
 }) => {
+  const id = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [tooltipStyle, setTooltipStyle] = useState<React.CSSProperties>({});
   const isTouchDevice = useTouchDevice();
@@ -45,27 +46,20 @@ export const Tooltip: React.FC<TooltipProps> = ({
         let left: number;
 
         // Calculate top position (below the trigger)
-        const top = triggerRect.bottom + window.scrollY + 8; // 8px margin
+        const top = triggerRect.bottom + 8; // 8px margin
 
         // Calculate left position based on position prop
         switch (position) {
           case 'left':
-            left = triggerRect.right + window.scrollX - triggerRect.width;
+            ({ left } = triggerRect);
             break;
           case 'right':
-            left =
-              triggerRect.left +
-              window.scrollX -
-              tooltipRect.width +
-              triggerRect.width;
+            left = triggerRect.right - tooltipRect.width;
             break;
           case 'center':
           default:
             left =
-              triggerRect.left +
-              window.scrollX +
-              triggerRect.width / 2 -
-              tooltipRect.width / 2;
+              triggerRect.left + triggerRect.width / 2 - tooltipRect.width / 2;
             break;
         }
 
@@ -119,9 +113,21 @@ export const Tooltip: React.FC<TooltipProps> = ({
         {withInfoIcon ? (
           <div className="flex items-center gap-1">
             {children}
-            <InfoIcon
-              className={`w-[20px] h-[20px] mt-[0.18rem] text-white/60 cursor-pointer ${classNameIcon}`}
-            />
+            {/* A stop for Tab: the text shows on focus as it does on hover. */}
+            <span
+              role="note"
+              tabIndex={0}
+              aria-describedby={isOpen ? id : undefined}
+              onFocus={(e) => {
+                if (e.currentTarget.matches(':focus-visible')) setIsOpen(true);
+              }}
+              onBlur={() => setIsOpen(false)}
+              className="flex rounded-full"
+            >
+              <InfoIcon
+                className={`w-[20px] h-[20px] mt-[0.18rem] text-white/70 cursor-pointer ${classNameIcon}`}
+              />
+            </span>
           </div>
         ) : (
           children
@@ -131,7 +137,9 @@ export const Tooltip: React.FC<TooltipProps> = ({
         createPortal(
           <div
             ref={tooltipRef}
-            className={`bg-primary-900 bg-gradient-to-tl from-primary-900 to-primary-800/70 text-white text-sm rounded-md px-3 py-2 w-[min(300px,80vw)] shadow-xl ${className}`}
+            id={id}
+            role="tooltip"
+            className={`dp-menu w-[min(300px,80vw)] rounded-xl px-3 py-2.5 text-[13px] font-semibold leading-[1.45] text-white ${className}`}
             style={tooltipStyle}
             data-theme={dataTheme}
           >

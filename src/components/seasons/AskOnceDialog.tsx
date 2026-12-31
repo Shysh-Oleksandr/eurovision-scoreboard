@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import React, { useRef, useState } from 'react';
 
-import SeasonDialog from './SeasonDialog';
 import { useSeasonUiStore } from './seasonUiStore';
 
+import Dialog from '@/components/common/Modal/Dialog';
 import { toast } from '@/helpers/toast';
 import {
   contestTitle,
@@ -96,11 +96,12 @@ const AskOnceDialog: React.FC = () => {
   };
 
   return (
-    <SeasonDialog
+    <Dialog
+      overlayClassName="!z-[1110]"
       isOpen
       onClose={close}
       title={t('title', { count: seasonFacts(season).unfinishedFinals.length })}
-      subtitle={
+      text={
         firstStage && main
           ? t('subtitle', {
               contest: contestTitle(main),
@@ -108,7 +109,7 @@ const AskOnceDialog: React.FC = () => {
             })
           : undefined
       }
-      quiet={
+      cancel={
         busy
           ? {
               label: tBoard('stop'),
@@ -118,7 +119,7 @@ const AskOnceDialog: React.FC = () => {
             }
           : { label: t('startAnyway'), onClick: startAnyway }
       }
-      cta={{
+      action={{
         label: progress
           ? tBoard('progress', { done: progress.done, total: progress.total })
           : t('getResults'),
@@ -165,7 +166,7 @@ const AskOnceDialog: React.FC = () => {
       <p className="mt-3.5 text-[13px] font-semibold leading-[1.5] text-white/75">
         {t('body', { contest: main ? contestTitle(main) : season.name })}
       </p>
-    </SeasonDialog>
+    </Dialog>
   );
 };
 

@@ -141,7 +141,8 @@ const SplitScreenQualifierModal = () => {
     <Modal
       isOpen={isOpen && enableSplitScreenQualifierRevealMode}
       onClose={closeSplitScreenQualifierModal}
-      containerClassName="!w-[min(100%,1000px)] !bg-none !bg-transparent !rounded-none"
+      unstyledSurface
+      containerClassName="!w-[min(100%,1000px)] !rounded-none"
       contentClassName="!p-0"
       withBlur
       shouldBlur

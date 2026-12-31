@@ -132,6 +132,8 @@ type VotingPresetsState = {
       Partial<VotingPresetBase>,
   ) => void;
   deleteTotalsPreset: (id: string) => void;
+  /** Undo of a delete: the preset as it was. */
+  restorePreset: (preset: DetailedVotingPreset | TotalsVotingPreset) => void;
 };
 
 export const useVotingPresetsStore = create<VotingPresetsState>()(
@@ -169,6 +171,14 @@ export const useVotingPresetsStore = create<VotingPresetsState>()(
               : p,
           ),
         }));
+      },
+
+      restorePreset: (preset) => {
+        set((s) =>
+          preset.kind === 'detailed'
+            ? { detailedPresets: [...s.detailedPresets, preset] }
+            : { totalsPresets: [...s.totalsPresets, preset] },
+        );
       },
 
       deleteDetailedPreset: (id) => {

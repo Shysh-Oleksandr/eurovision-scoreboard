@@ -11,12 +11,11 @@ import {
   useUpdateProfileMutation,
   useUploadProfileAvatarMutation,
 } from '@/api/profiles';
-import { UserIcon } from '@/assets/icons/UserIcon';
 import Button from '@/components/common/Button';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
-import { InputField } from '@/components/common/InputField';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
+import { FieldHint, TextField } from '@/components/common/Field';
+import Dialog from '@/components/common/Modal/Dialog';
+import UserAvatar from '@/components/common/UserAvatar';
 import { DEFAULT_HOSTING_COUNTRY_CODE } from '@/data/data';
 import { isGoogleAvatarUrl } from '@/helpers/isGoogleAvatarUrl';
 import { toast } from '@/helpers/toast';
@@ -300,24 +299,17 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
   const nameField = register('name');
 
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      containerClassName="!w-[min(100%,500px)]"
-      contentClassName="text-white narrow-scrollbar dp-flat"
-      overlayClassName="!z-[1001]"
-      fullScreenOnPhone
-      bottomContent={
-        <ModalBottomContent
-          onClose={onClose}
-          onSave={onSave}
-          isSaving={isSaving}
-          saveButtonDisabled={!hasChanges}
-        />
-      }
+      title={t('editProfile')}
+      action={{
+        label: tCommon('save'),
+        onClick: () => void onSave(),
+        disabled: !hasChanges,
+        isLoading: isSaving,
+      }}
     >
-      <h3 className="text-2xl font-bold mb-5">{t('editProfile')}</h3>
-
       <div className="flex items-center gap-4 mb-6">
         <button
           type="button"
@@ -335,9 +327,10 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
               onError={() => setBrokenAvatarUrl(displayAvatarUrl)}
             />
           ) : (
-            <span className="dp-profile-ph" aria-hidden="true">
-              <UserIcon className="size-8" />
-            </span>
+            <UserAvatar
+              user={user ? { ...user, avatarUrl: null } : null}
+              className=""
+            />
           )}
         </button>
         <div className="min-w-0 flex-1">
@@ -376,26 +369,25 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
         }}
         onKeyDown={onFormKeyDown}
       >
-        <InputField
+        <TextField
           label={tCommon('name')}
           id="name"
           ref={nameField.ref}
-          inputProps={{ ...nameField, autoComplete: 'nickname' }}
-          errors={formState.errors}
+          field={nameField}
+          autoComplete="nickname"
+          error={formState.errors.name?.message}
           hint={t('nameHint')}
         />
-        <InputField
+        <TextField
           label={t('username')}
           id="username"
           ref={usernameField.ref}
-          inputProps={{
-            ...usernameField,
-            autoComplete: 'username',
-            autoCapitalize: 'none',
-            autoCorrect: 'off',
-            spellCheck: false,
-          }}
-          errors={formState.errors}
+          field={usernameField}
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          error={formState.errors.username?.message}
           hint={t('usernameHint')}
           prefix="@"
         />
@@ -411,12 +403,10 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
             option.isExisting ? 'w-8 h-8 !object-contain' : 'w-8 h-6'
           }
           label={tCommon('country')}
-          labelClassName="!text-base font-medium mb-2 inline-block"
-          selectClassName="!shadow-none"
         />
-        <p className="text-white/60 text-sm leading-snug">{t('countryHint')}</p>
+        <FieldHint>{t('countryHint')}</FieldHint>
       </div>
-    </Modal>
+    </Dialog>
   );
 };
 

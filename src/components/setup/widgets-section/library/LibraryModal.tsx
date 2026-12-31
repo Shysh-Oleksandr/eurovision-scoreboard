@@ -2,10 +2,10 @@
 
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { Activity, useId, useRef, useState } from 'react';
+import React, { Activity, useId, useState } from 'react';
 
 import Modal from '@/components/common/Modal/Modal';
-import { playHaptic } from '@/native/haptics';
+import SegmentedTabs from '@/components/common/SegmentedTabs';
 
 export type LibraryPlace = 'yours' | 'saved' | 'community';
 
@@ -53,11 +53,11 @@ const LibraryModal: React.FC<LibraryModalProps> = ({
 
   if (!visited.includes(place)) setVisited([...visited, place]);
 
-  const labels: Record<LibraryPlace, string> = {
-    yours: t('widgets.library.yours'),
-    saved: t('widgets.library.saved'),
-    community: t('widgets.community'),
-  };
+  const tabs = [
+    { value: 'yours', label: t('widgets.library.yours') },
+    { value: 'saved', label: t('widgets.library.saved') },
+    { value: 'community', label: t('widgets.community') },
+  ] as const;
 
   const tabId = (p: LibraryPlace) => `${baseId}-tab-${p}`;
   const panelId = (p: LibraryPlace) => `${baseId}-panel-${p}`;
@@ -81,10 +81,10 @@ const LibraryModal: React.FC<LibraryModalProps> = ({
           >
             {title}
           </h2>
-          <PlaceTabs
+          <SegmentedTabs
             className="hidden 2cols:flex"
-            place={place}
-            labels={labels}
+            tabs={tabs}
+            value={place}
             onChange={onPlaceChange}
             tabId={tabId}
             panelId={panelId}
@@ -102,13 +102,14 @@ const LibraryModal: React.FC<LibraryModalProps> = ({
       }
       bottomContent={
         <div className="dp-lib-foot flex-none px-3 pb-[calc(10px+var(--modal-safe-bottom,0px))] pt-2.5 2cols:hidden">
-          <PlaceTabs
+          <SegmentedTabs
             className="flex"
-            place={place}
-            labels={labels}
+            tabs={tabs}
+            value={place}
             onChange={onPlaceChange}
             ariaLabelledBy={titleId}
             large
+            fill
           />
         </div>
       }
@@ -130,103 +131,6 @@ const LibraryModal: React.FC<LibraryModalProps> = ({
         </div>
       ))}
     </Modal>
-  );
-};
-
-interface PlaceTabsProps {
-  place: LibraryPlace;
-  labels: Record<LibraryPlace, string>;
-  onChange: (place: LibraryPlace) => void;
-  ariaLabelledBy: string;
-  /** The header's tabs carry the ids the panels point at. */
-  tabId?: (place: LibraryPlace) => string;
-  panelId?: (place: LibraryPlace) => string;
-  /** Phones' bar: 44px segments that share its width. */
-  large?: boolean;
-  className?: string;
-}
-
-/**
- * The places as the simulation's segmented well (`dp-sim-seg`): tabs, with
- * the arrow keys, Home and End moving between them.
- */
-const PlaceTabs: React.FC<PlaceTabsProps> = ({
-  place,
-  labels,
-  onChange,
-  ariaLabelledBy,
-  tabId,
-  panelId,
-  large = false,
-  className = '',
-}) => {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  const select = (next: LibraryPlace, focus = false) => {
-    if (next !== place) {
-      playHaptic({ id: 'selection' });
-      onChange(next);
-    }
-    if (focus) refs.current[LIBRARY_PLACES.indexOf(next)]?.focus();
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    const index = LIBRARY_PLACES.indexOf(place);
-    const last = LIBRARY_PLACES.length - 1;
-    const target =
-      e.key === 'ArrowRight'
-        ? index === last
-          ? 0
-          : index + 1
-        : e.key === 'ArrowLeft'
-        ? index === 0
-          ? last
-          : index - 1
-        : e.key === 'Home'
-        ? 0
-        : e.key === 'End'
-        ? last
-        : null;
-
-    if (target === null) return;
-    e.preventDefault();
-    select(LIBRARY_PLACES[target], true);
-  };
-
-  return (
-    <div
-      role="tablist"
-      aria-labelledby={ariaLabelledBy}
-      onKeyDown={onKeyDown}
-      className={`dp-sim-seg min-w-0 gap-0.5 rounded-xl p-[3px] ${className}`}
-    >
-      {LIBRARY_PLACES.map((p, i) => {
-        const on = p === place;
-
-        return (
-          <button
-            key={p}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={tabId?.(p)}
-            aria-controls={panelId?.(p)}
-            aria-selected={on}
-            tabIndex={on ? 0 : -1}
-            onClick={() => select(p)}
-            className={`${on ? 'is-on' : 'text-white/70 hover:text-white'} ${
-              large
-                ? 'h-11 min-w-0 flex-auto px-2.5 text-[14px]'
-                : 'h-[36px] px-4 text-[13.5px]'
-            } truncate whitespace-nowrap rounded-[9px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-          >
-            {labels[p]}
-          </button>
-        );
-      })}
-    </div>
   );
 };
 

@@ -1,14 +1,11 @@
 'use client';
-import { Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 
 import { JurorMark } from './JurorMark';
 
-import Button from '@/components/common/Button';
-import Modal from '@/components/common/Modal/Modal';
-import { Input } from '@/components/Input';
-import EntryActionBar from '@/components/setup/custom-entry/EntryActionBar';
+import { TextField } from '@/components/common/Field';
+import Dialog from '@/components/common/Modal/Dialog';
 import type { Juror } from '@/models';
 import {
   jurorAsVoter,
@@ -90,101 +87,46 @@ const EditJurorDialog: React.FC<EditJurorDialogProps> = ({
   };
 
   return (
-    <Modal
+    <Dialog
       isOpen={!!juror}
       onClose={onClose}
       // Above the stage setup it opens from (`PostSetupModal`, 1002).
       overlayClassName="!z-[1003]"
-      containerClassName="!w-[min(100%,460px)]"
-      contentClassName="text-white narrow-scrollbar dp-flat"
-      fullScreenOnPhone
-      ariaLabelledBy="editJuror-title"
-      bottomContent={
-        <EntryActionBar
-          leading={
-            <Button
-              variant="surface"
-              size="lg"
-              className="dp-act--quiet dp-act--danger -ml-2.5"
-              Icon={<Trash2 className="size-[18px]" />}
-              onClick={onRemove}
-              aria-label={t('remove')}
-            >
-              <span className="dp-entry-bar-label">{t('remove')}</span>
-            </Button>
-          }
-          onCancel={onClose}
-          onSave={save}
-          isSaving={false}
-          saveDisabled={!hasChanges || badLink}
-        />
-      }
+      picture={<JurorMark juror={jurorAsVoter(next)} size={48} />}
+      title={t('title')}
+      text={t('intro')}
+      action={{
+        label: tCommon('save'),
+        onClick: save,
+        disabled: !hasChanges || badLink,
+      }}
+      lead={{ label: t('remove'), onClick: onRemove, tone: 'danger' }}
     >
-      <form
-        className="flex flex-col"
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          save();
-        }}
-      >
-        <h2 id="editJuror-title" className="mb-1.5 text-2xl font-bold">
-          {t('title')}
-        </h2>
-        <p className="mb-5 text-balance text-sm leading-snug text-white/70">
-          {t('intro')}
-        </p>
-
-        <div className="mb-6 flex items-center gap-3">
-          <JurorMark juror={jurorAsVoter(next)} size={56} />
-          <span className="min-w-0 truncate text-[17px] font-extrabold">
-            {next.name}
-          </span>
-        </div>
-
-        <label htmlFor="editJuror-name" className="mb-2 font-medium text-white">
-          {tCommon('name')}
-        </label>
-        <Input
+      <div className="flex flex-col gap-3">
+        <TextField
           id="editJuror-name"
-          type="text"
+          label={tCommon('name')}
           value={name}
           maxLength={MAX_JUROR_NAME}
-          onChange={(e) => setName(e.target.value)}
+          onValue={setName}
           placeholder={shown.name}
           autoComplete="off"
-          className="h-12"
         />
-
-        <label
-          htmlFor="editJuror-picture"
-          className="mb-2 mt-6 font-medium text-white"
-        >
-          {t('picture')}
-        </label>
-        <Input
+        <TextField
           id="editJuror-picture"
+          label={t('picture')}
           type="url"
           inputMode="url"
           value={picture}
           maxLength={MAX_JUROR_PICTURE}
-          onChange={(e) => setPicture(e.target.value)}
+          onValue={setPicture}
           placeholder="https://"
           autoComplete="off"
-          aria-describedby="editJuror-picture-hint"
-          aria-invalid={badLink || undefined}
-          className="h-12"
+          hint={t('pictureHint')}
+          error={badLink && t('pictureInvalid')}
         />
-        <span
-          id="editJuror-picture-hint"
-          className={`mt-2 text-balance text-sm leading-snug ${
-            badLink ? 'text-[color:var(--badge-red-ink)]' : 'text-white/60'
-          }`}
-        >
-          {badLink ? t('pictureInvalid') : t('pictureHint')}
-        </span>
-      </form>
-    </Modal>
+      </div>
+    </Dialog>
   );
 };
 

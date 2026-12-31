@@ -1,123 +1,64 @@
-import React, { useEffect, useState } from 'react';
-
-import { ArrowIcon } from '../../assets/icons/ArrowIcon';
+import { ChevronDown } from 'lucide-react';
+import React, { useId, useState } from 'react';
 
 interface CollapsibleSectionProps {
   title: string;
   children?: React.ReactNode;
-  isExpanded?: boolean;
-  onToggle?: () => void;
   onExpand?: () => void;
   defaultExpanded?: boolean;
-  extraContent?: React.ReactNode;
-  headerClassName?: string;
-  titleClassName?: string;
-  contentClassName?: string;
-  overflowClassName?: string;
-  extraContentClassName?: string;
-  isChildSection?: boolean;
+  ref?: React.Ref<HTMLDivElement>;
 }
 
-export const CollapsibleSection: React.FC<
-  CollapsibleSectionProps & { ref?: React.Ref<HTMLDivElement> }
-> = ({
-  children,
+/** A title that opens its text, one hairline between two of them. */
+export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   title,
-  isExpanded: controlledIsExpanded,
-  onToggle,
+  children,
   onExpand,
   defaultExpanded = false,
   ref,
-  extraContent,
-  headerClassName = '',
-  titleClassName = '',
-  contentClassName = '',
-  overflowClassName = '',
-  extraContentClassName = '',
-  isChildSection = false,
 }) => {
-  const [internalIsExpanded, setInternalIsExpanded] = useState(defaultExpanded);
+  const id = useId();
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [hasBeenOpened, setHasBeenOpened] = useState(defaultExpanded);
 
-  const isControlled = controlledIsExpanded !== undefined;
-  const isExpanded = isControlled ? controlledIsExpanded! : internalIsExpanded;
-
-  useEffect(() => {
-    if (isExpanded) {
+  const toggle = () => {
+    if (!isExpanded) {
       setHasBeenOpened(true);
-    }
-  }, [isExpanded]);
-
-  const handleToggle = () => {
-    if (onToggle) {
-      onToggle();
-
-      return;
-    }
-
-    const nextExpanded = !isExpanded;
-
-    setInternalIsExpanded(nextExpanded);
-    if (nextExpanded) {
       onExpand?.();
     }
+    setIsExpanded(!isExpanded);
   };
 
   return (
-    <div
-      ref={ref}
-      className={`rounded-lg ${
-        isChildSection
-          ? 'bg-gradient-to-bl bg-primary-900 from-primary-800 to-primary-700/50'
-          : 'bg-gradient-to-tl bg-primary-800 from-primary-900 to-primary-800'
-      }`}
-    >
+    <div ref={ref} className="border-b border-hair last:border-b-0">
+      <h3>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-expanded={isExpanded}
+          aria-controls={id}
+          className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-lg py-2 text-left text-[15px] font-extrabold leading-[1.3] tracking-[-.01em] text-white"
+        >
+          {title}
+          <ChevronDown
+            className={`size-[18px] flex-none text-white/70 transition-transform duration-200 ${
+              isExpanded ? 'rotate-180' : ''
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+      </h3>
       <div
-        className={`flex flex-wrap justify-between items-center cursor-pointer sm:p-4 p-3 sm:pl-3 pl-2 gap-1 ${
-          headerClassName ?? ''
-        }`}
-        onClick={handleToggle}
-      >
-        <div className="flex items-center sm:gap-2.5 gap-1.5">
-          <span
-            className={`transition-transform duration-[400ms] transform ${
-              isExpanded ? 'rotate-90' : ''
-            }`}
-          >
-            <ArrowIcon className="text-white w-7 h-7" />
-          </span>
-          <h3
-            className={`text-base sm:text-lg font-semibold text-white ${
-              titleClassName ?? ''
-            }`}
-          >
-            {title}
-          </h3>
-        </div>
-        {extraContent && (
-          <div
-            className={`flex items-center gap-2 ml-auto ${
-              extraContentClassName ?? ''
-            }`}
-          >
-            {extraContent}
-          </div>
-        )}
-      </div>
-
-      <div
-        className={`grid transition-all duration-[400ms] ${
+        id={id}
+        inert={!isExpanded}
+        className={`grid transition-[grid-template-rows,opacity] duration-200 ${
           isExpanded
             ? 'grid-rows-[1fr] opacity-100'
             : 'grid-rows-[0fr] opacity-0'
         }`}
       >
-        <div className={`overflow-hidden ${overflowClassName ?? ''}`}>
-          <div
-            className={`p-4 pt-3 border-t border-primary-800 border-solid ${contentClassName}`}
-          >
-            {hasBeenOpened && children}
-          </div>
+        <div className="overflow-hidden">
+          <div className="pb-4">{hasBeenOpened && children}</div>
         </div>
       </div>
     </div>

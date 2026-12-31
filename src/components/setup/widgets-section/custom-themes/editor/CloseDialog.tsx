@@ -3,9 +3,7 @@ import React, { useState } from 'react';
 
 import { useThemeDraft } from '../draft/ThemeDraftProvider';
 
-import EditorDialog from './EditorDialog';
-
-import Button from '@/components/common/Button';
+import Dialog from '@/components/common/Modal/Dialog';
 import { toast } from '@/helpers/toast';
 
 interface CloseDialogProps {
@@ -39,7 +37,10 @@ const CloseDialog: React.FC<CloseDialogProps> = ({
   };
 
   return (
-    <EditorDialog
+    <Dialog
+      isOpen
+      onClose={onStay}
+      overlayClassName="!z-[1003]"
       title={t('title')}
       text={
         canKeep
@@ -48,34 +49,16 @@ const CloseDialog: React.FC<CloseDialogProps> = ({
               .join(' ')
           : t('textSignedOut')
       }
-      onClose={onStay}
-      footer={
-        <>
-          <Button
-            variant="surface"
-            className="dp-act--quiet dp-act--danger"
-            onClick={onDiscard}
-          >
-            {t('discard')}
-          </Button>
-          <Button
-            variant={canKeep ? 'surface' : 'cta'}
-            className={canKeep ? 'dp-act--quiet' : '!uppercase'}
-            onClick={onStay}
-          >
-            {t('stay')}
-          </Button>
-          {canKeep && (
-            <Button
-              variant="cta"
-              className="!uppercase"
-              isLoading={isKeeping}
-              onClick={() => void keep()}
-            >
-              {t('keep')}
-            </Button>
-          )}
-        </>
+      lead={{ label: t('discard'), onClick: onDiscard, tone: 'danger' }}
+      cancel={canKeep ? { label: t('stay') } : null}
+      action={
+        canKeep
+          ? {
+              label: t('keep'),
+              onClick: () => void keep(),
+              isLoading: isKeeping,
+            }
+          : { label: t('stay'), onClick: onStay }
       }
     />
   );

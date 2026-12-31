@@ -202,8 +202,10 @@ export const useTelevoteEntry = () => {
     if (revealTelevoteLowestToHighest) {
       confirm({
         key: 'manual-televote-warning',
+        once: true,
         title: t('simulation.confirmWarningTitle'),
         description: t('simulation.manualTelevotePointsWarning'),
+        confirmText: t('simulation.giveManualPoints'),
         onConfirm: () => {
           setCurrentRevealTelevotePoints(votingPoints);
         },
@@ -222,8 +224,10 @@ export const useTelevoteEntry = () => {
 
     confirm({
       key: 'manual-televote-warning',
+      once: true,
       title: t('simulation.confirmWarningTitle'),
       description: t('simulation.manualTelevotePointsWarning'),
+      confirmText: t('simulation.giveManualPoints'),
       onConfirm: () => {
         vote();
       },

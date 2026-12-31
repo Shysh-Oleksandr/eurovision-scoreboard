@@ -267,6 +267,8 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
                 }),
                 description: t('settings.confirmations.actionCannotBeUndone'),
                 type: 'danger',
+                confirmText: t('settings.confirmations.deleteTheme'),
+                cancelText: t('confirm.keep'),
                 onConfirm: () => onDelete(theme._id),
               });
             },

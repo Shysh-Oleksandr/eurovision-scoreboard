@@ -12,7 +12,9 @@ import { createPortal } from 'react-dom';
 
 import { ModalSnowCap } from '@/components/effects/snow/ModalSnowCap';
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useModalFocus } from '@/hooks/useModalFocus';
 import { useScrollMemory } from '@/hooks/useScrollMemory';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { hideSplashWhenPainted } from '@/native/splash';
@@ -57,7 +59,7 @@ interface ModalProps {
   withBlur?: boolean;
   shouldBlur?: boolean;
   fixedHeight?: boolean;
-  /** Skip the default primary gradient so the caller paints its own surface. */
+  /** Skip the default flat surface so the caller paints its own. */
   unstyledSurface?: boolean;
   /**
    * Below the `2cols` breakpoint, fill the whole screen edge to edge (see
@@ -78,9 +80,8 @@ interface ModalProps {
    */
   rememberScroll?: boolean;
   /**
-   * Marks the box as a modal dialog for assistive tech (`role="dialog"`,
-   * `aria-modal`), named by this element id (usually the title). The box is
-   * then focusable (`tabIndex=-1`) so the caller can move focus into it.
+   * The element that names the dialog for assistive tech (usually the
+   * title). Without it, the first heading inside does.
    */
   ariaLabelledBy?: string;
   ariaDescribedBy?: string;
@@ -90,6 +91,14 @@ interface ModalProps {
    * place in the tree.
    */
   snowSeed?: string;
+  /**
+   * `dialog`: the small dialog's box (`Dialog`, `.dp-dialog`): its own size
+   * and surface, the content unwrapped, a sheet from the bottom on phones.
+   */
+  variant?: 'modal' | 'dialog';
+  containerStyle?: React.CSSProperties;
+  /** Focus goes here on close when what opened the modal is gone by then. */
+  returnFocusTo?: () => HTMLElement | null | undefined;
   ref?: React.RefObject<HTMLDivElement | null>;
 }
 
@@ -116,7 +125,12 @@ const Modal: React.FC<ModalProps> = ({
   ariaLabelledBy,
   ariaDescribedBy,
   snowSeed,
+  variant = 'modal',
+  containerStyle,
+  returnFocusTo,
 }) => {
+  const isDialog = variant === 'dialog';
+  const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
   const treeId = useId();
   const inheritedDataTheme = useSurfaceTheme();
   const dataTheme = ownDataTheme ?? inheritedDataTheme;
@@ -136,10 +150,18 @@ const Modal: React.FC<ModalProps> = ({
   const [hasBeenMounted, setHasBeenMounted] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const scrollMemoryRef = useScrollMemory(isMounted);
+  const overlayRef = isDialog
+    ? setOverlay
+    : keepMounted && rememberScroll
+    ? scrollMemoryRef
+    : undefined;
 
   // Android back closes the modal like a backdrop tap; one without `onClose`
   // swallows the press so it can't close whatever is underneath.
-  useBackHandler(isActive, () => onClose?.());
+  // Esc does the same on the website.
+  useBackHandler(isActive, () => onClose?.(), { closesOnEscape: true });
+  useModalFocus({ isOpen, isActive, panel, returnFocusTo });
+  useKeyboardHeight(overlay, isDialog && isActive);
   // The theme's background video pauses under any open modal.
   useCoversBackgroundVideo(isActive);
 
@@ -204,7 +226,7 @@ const Modal: React.FC<ModalProps> = ({
 
   const modalContent = (
     <div
-      ref={keepMounted && rememberScroll ? scrollMemoryRef : undefined}
+      ref={overlayRef}
       className={`fixed inset-0 flex items-center justify-center pl-[var(--safe-left)] pr-[var(--safe-right)] z-[100] transition-colors duration-[200ms] ${
         isActive
           ? `bg-black bg-opacity-60 ${
@@ -213,7 +235,7 @@ const Modal: React.FC<ModalProps> = ({
                 : ''
             }`
           : 'bg-opacity-0'
-      } ${overlayClassName}`}
+      } ${isDialog ? 'dp-dialog-overlay' : ''} ${overlayClassName}`}
       onClick={isActive ? onClose : undefined}
       style={{ pointerEvents: isActive ? 'auto' : 'none' }}
       // Counted by the crash watch (`readContext`): trees kept after a close.
@@ -223,11 +245,17 @@ const Modal: React.FC<ModalProps> = ({
     >
       <div
         data-theme={dataTheme}
+        data-shown={isActive}
+        style={containerStyle}
         className={`text-white ${
-          unstyledSurface
-            ? ''
-            : 'bg-primary-950 bg-gradient-to-bl from-primary-950 to-primary-900'
-        } rounded-lg lg:max-w-5xl md:max-w-4xl md:mx-10 xs:mx-6 mx-3 w-full overflow-hidden transition-all duration-[200ms] ${
+          isDialog
+            ? 'dp-dialog dp-flat'
+            : `${
+                unstyledSurface
+                  ? 'rounded-lg'
+                  : 'dp-flat rounded-2xl border border-hair-2 bg-p-950'
+              } lg:max-w-5xl md:max-w-4xl md:mx-10 xs:mx-6 mx-3 w-full`
+        } overflow-hidden transition-all duration-[200ms] ${
           isActive ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         } ${
           fullScreenOnPhone
@@ -237,23 +265,27 @@ const Modal: React.FC<ModalProps> = ({
         } ${containerClassName}`}
         onClick={(e) => e.stopPropagation()}
         ref={panelRef}
-        role={ariaLabelledBy ? 'dialog' : undefined}
-        aria-modal={ariaLabelledBy ? true : undefined}
+        role="dialog"
+        aria-modal
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
         // No outline class here: the global `:focus { outline: none }` hides
         // the ring, and an `outline-*` class would make the box's
         // `transition-all` flash a white ring on every focus change inside.
-        tabIndex={ariaLabelledBy ? -1 : undefined}
+        tabIndex={-1}
       >
         {topContent}
-        <div
-          className={`overflow-y-auto md:p-6 xs:p-5 p-3 py-5 narrow-scrollbar ${modalHeightStyle} ${
-            fullScreenOnPhone ? FULL_SCREEN_CONTENT : ''
-          } ${contentClassName}`}
-        >
-          {children}
-        </div>
+        {isDialog ? (
+          children
+        ) : (
+          <div
+            className={`overflow-y-auto md:p-6 xs:p-5 p-3 py-5 narrow-scrollbar ${modalHeightStyle} ${
+              fullScreenOnPhone ? FULL_SCREEN_CONTENT : ''
+            } ${contentClassName}`}
+          >
+            {children}
+          </div>
+        )}
         {bottomContent}
       </div>
       <ModalSnowCap

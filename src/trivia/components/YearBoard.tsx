@@ -279,7 +279,7 @@ const YearBoard: React.FC<YearBoardProps> = ({
                 </Button>
               )}
               <Button
-                variant="ghost"
+                variant="surface"
                 size="lg"
                 className="justify-center normal-case"
                 onClick={() =>
@@ -292,7 +292,7 @@ const YearBoard: React.FC<YearBoardProps> = ({
                 {tHistory('waysIn.see')}
               </Button>
               <Button
-                variant="ghost"
+                variant="surface"
                 size="lg"
                 className="justify-center normal-case"
                 onClick={onBack}

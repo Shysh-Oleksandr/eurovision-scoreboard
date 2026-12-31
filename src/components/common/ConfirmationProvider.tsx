@@ -18,19 +18,10 @@ export const ConfirmationProvider: React.FC<ConfirmationProviderProps> = ({
       {children}
       {currentConfirmation && (
         <ConfirmationModal
-          isOpen={!!currentConfirmation}
+          confirmation={currentConfirmation}
           onClose={handleCancel}
           onConfirm={handleConfirm}
-          title={currentConfirmation.title}
-          description={currentConfirmation.description}
-          confirmationKey={currentConfirmation.key}
-          type={currentConfirmation.type}
-          dataTheme={currentConfirmation.dataTheme}
-          confirmText={currentConfirmation.confirmText}
-          secondaryText={currentConfirmation.secondaryAction?.text}
-          onSecondary={
-            currentConfirmation.secondaryAction ? handleSecondary : undefined
-          }
+          onSecondary={handleSecondary}
         />
       )}
     </>

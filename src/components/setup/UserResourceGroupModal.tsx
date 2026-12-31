@@ -1,8 +1,8 @@
+import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 
-import Modal from '../common/Modal/Modal';
-import ModalBottomContent from '../common/Modal/ModalBottomContent';
-import { Input } from '../Input';
+import { TextField } from '../common/Field';
+import Dialog from '../common/Modal/Dialog';
 
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
@@ -47,6 +47,7 @@ const UserResourceGroupModal: React.FC<UserResourceGroupModalProps> = ({
   onUpdate,
   onDelete,
 }) => {
+  const t = useTranslations('common');
   const isEditMode = !!groupToEdit;
   const [name, setName] = useState('');
   // Shown under the field after a save without a name.
@@ -95,6 +96,7 @@ const UserResourceGroupModal: React.FC<UserResourceGroupModalProps> = ({
       type: 'danger',
       title: confirmDeleteTitle,
       description: confirmDeleteDescription,
+      confirmText: t('delete'),
       onConfirm: async () => {
         try {
           await onDelete(groupToEdit._id);
@@ -110,54 +112,35 @@ const UserResourceGroupModal: React.FC<UserResourceGroupModalProps> = ({
   };
 
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      overlayClassName="!z-[1001]"
-      containerClassName="!w-[min(100%,500px)]"
-      withBlur
-      bottomContent={
-        <ModalBottomContent
-          onClose={onClose}
-          onSave={handleSave}
-          onDelete={isEditMode ? handleDelete : undefined}
-          isSaving={isSaving}
-        />
+      title={isEditMode ? labels.editTitle : labels.createTitle}
+      action={{
+        label: t(isEditMode ? 'save' : 'create'),
+        onClick: () => void handleSave(),
+        isLoading: isSaving,
+      }}
+      lead={
+        isEditMode
+          ? { label: t('delete'), onClick: handleDelete, tone: 'danger' }
+          : undefined
       }
     >
-      <div className="flex flex-col gap-4 p-2">
-        <h2 className="text-xl font-bold text-white">
-          {isEditMode ? labels.editTitle : labels.createTitle}
-        </h2>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="resource-group-name" className="text-white">
-            {labels.nameLabel}
-          </label>
-          <Input
-            id="resource-group-name"
-            type="text"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              setNameError(false);
-            }}
-            placeholder={labels.namePlaceholder}
-            aria-invalid={nameError || undefined}
-            aria-describedby={
-              nameError ? 'resource-group-name-error' : undefined
-            }
-          />
-          {nameError && (
-            <span
-              id="resource-group-name-error"
-              className="text-red-400 text-sm"
-            >
-              {labels.nameRequired}
-            </span>
-          )}
-        </div>
-      </div>
-    </Modal>
+      <TextField
+        id="resource-group-name"
+        data-autofocus=""
+        label={labels.nameLabel}
+        value={name}
+        onValue={(value) => {
+          setName(value);
+          setNameError(false);
+        }}
+        placeholder={labels.namePlaceholder}
+        autoComplete="off"
+        error={nameError && labels.nameRequired}
+      />
+    </Dialog>
   );
 };
 

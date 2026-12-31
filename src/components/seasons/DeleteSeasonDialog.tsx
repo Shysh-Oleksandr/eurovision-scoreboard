@@ -3,10 +3,10 @@
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 
-import SeasonDialog from './SeasonDialog';
 import { useSeasonUiStore } from './seasonUiStore';
 
 import ChoiceRow from '@/components/common/ChoiceRow';
+import Dialog from '@/components/common/Modal/Dialog';
 import { toast } from '@/helpers/toast';
 import { deleteSeason } from '@/seasons/seasonActions';
 import { contestTitle } from '@/seasons/seasonFacts';
@@ -19,7 +19,6 @@ import { useSeasonStore } from '@/seasons/seasonStore';
  */
 const DeleteSeasonDialog: React.FC = () => {
   const t = useTranslations('seasons.delete');
-  const tc = useTranslations('common');
   const seasonId = useSeasonUiStore((state) => state.deleteSeasonId);
   const open = useSeasonStore((state) => state.season);
   const all = useAllMySeasons();
@@ -57,31 +56,32 @@ const DeleteSeasonDialog: React.FC = () => {
   };
 
   return (
-    <SeasonDialog
+    <Dialog
+      overlayClassName="!z-[1110]"
       isOpen={!!seasonId}
       onClose={close}
       title={t('title', { season: season.name })}
-      subtitle={t('contests', { count: finals + 1, finals, main: mainName })}
-      quiet={{ label: tc('cancel'), onClick: close }}
-      cta={{
+      text={
+        <>
+          {t('contests', { count: finals + 1, finals, main: mainName })}{' '}
+          {t('body')}
+        </>
+      }
+      action={{
         label: t('cta', { count }),
         onClick: () => void confirm(),
         isLoading: busy,
+        tone: 'danger',
       }}
     >
-      <p className="text-[13.5px] font-semibold leading-[1.5] text-white/80">
-        {t('body')}
-      </p>
-      <div className="mt-3">
-        <ChoiceRow
-          type="checkbox"
-          checked={keepMain}
-          onChange={() => setKeepMain((v) => !v)}
-          title={t('keepMain', { main: mainName })}
-          hint={t('keepMainHint')}
-        />
-      </div>
-    </SeasonDialog>
+      <ChoiceRow
+        type="checkbox"
+        checked={keepMain}
+        onChange={() => setKeepMain((v) => !v)}
+        title={t('keepMain', { main: mainName })}
+        hint={t('keepMainHint')}
+      />
+    </Dialog>
   );
 };
 

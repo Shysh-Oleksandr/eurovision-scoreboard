@@ -6,14 +6,13 @@ import {
   useToggleLikeThemeMutation,
   useToggleSaveThemeMutation,
 } from '@/api/themes';
+import { toastWithAction } from '@/components/common/ToastBody';
 import { toast } from '@/helpers/toast';
-import { useConfirmation } from '@/hooks/useConfirmation';
 
 export function usePublicThemeActions() {
   const t = useTranslations();
   const { mutateAsync: toggleLike } = useToggleLikeThemeMutation();
   const { mutateAsync: toggleSave } = useToggleSaveThemeMutation();
-  const { confirm } = useConfirmation();
   const handleApply = useApplyCustomTheme();
 
   const handleLike = async (id: string) => {
@@ -27,32 +26,17 @@ export function usePublicThemeActions() {
 
   const handleSave = async (id: string, savedByMe: boolean) => {
     try {
-      if (savedByMe) {
-        confirm({
-          key: 'remove-saved-theme',
-          title: t('widgets.themes.confirmRemoveSavedTheme'),
-          onConfirm: async () => {
-            const res = await toggleSave(id);
+      const res = await toggleSave(id);
 
-            toast.success(
-              t(
-                res.saved
-                  ? 'widgets.themes.themeSavedSuccessfully'
-                  : 'widgets.themes.themeRemovedFromSaved',
-              ),
-            );
-          },
+      if (!savedByMe) {
+        toast.success(t('widgets.themes.themeSavedSuccessfully'));
+      } else if (!res.saved) {
+        toastWithAction({
+          message: t('confirm.savedThemeRemoved'),
+          action: t('confirm.undo'),
+          doneLabel: t('confirm.undone'),
+          onAction: () => toggleSave(id),
         });
-      } else {
-        const res = await toggleSave(id);
-
-        toast.success(
-          t(
-            res.saved
-              ? 'widgets.themes.themeSavedSuccessfully'
-              : 'widgets.themes.themeRemovedFromSaved',
-          ),
-        );
       }
     } catch (error: any) {
       toast.error(error?.response?.data?.message || t('common.didntGoThrough'));

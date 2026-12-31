@@ -107,6 +107,8 @@ const EventStageModal: React.FC<EventStageModalProps> = ({
         name: eventStageToEdit.name,
       }),
       description: t('settings.confirmations.actionCannotBeUndone'),
+      confirmText: t('settings.confirmations.deleteStage'),
+      cancelText: t('confirm.keep'),
       onConfirm: () => {
         onDelete(eventStageToEdit.id);
         handleTriggerClose();

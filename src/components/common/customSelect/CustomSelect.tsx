@@ -1,15 +1,19 @@
 'use client';
-import { ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 
-import { ArrowIcon } from '../../../assets/icons/ArrowIcon';
-import { Year } from '../../../config';
-import { themes } from '../../../theme/themes';
-
 import { getFlagPath } from '@/helpers/getFlagPath';
-import { useDebounce } from '@/hooks/useDebounce';
+import { useBackHandler } from '@/hooks/useBackHandler';
 import { useTouchDevice } from '@/hooks/useTouchDevice';
 import { useSurfaceTheme } from '@/theme/surfaceTheme';
 
@@ -24,513 +28,164 @@ export type Option = {
 };
 
 export type OptionGroup = {
+  /** A group without a name (a "Choose…" line first) has no header. */
   label: string;
   options: Option[];
 };
 
-/** Rendered at the bottom of the desktop dropdown; use `close()` after applying a custom value. */
-export type CustomSelectDropdownFooterRender = (ctx: {
-  close: () => void;
-}) => React.ReactNode;
-
-/** When the search filter matches no options, render this instead of “no options” if non-null. */
+/** When the search matches no options, render this instead of “no options” if non-null. */
 export type CustomSelectEmptyFilterContent = (ctx: {
   searchText: string;
   close: () => void;
 }) => React.ReactNode | null;
 
-type CustomSelectProps = {
+interface CustomSelectProps {
   options: Option[];
-  groups?: { label: string; options: Option[] }[]; // optional grouped options
+  groups?: OptionGroup[];
   value: string;
   onChange: (value: string) => void;
-  className?: string;
   id?: string;
+  /** Its name, inside the field above the value. */
   label?: string;
-  getImageClassName?: (option: Option, type: 'display' | 'select') => string;
-  selectClassName?: string;
-  labelClassName?: string;
-  customThemeColor?: string;
+  /** Its name for assistive tech when nothing on screen says it. */
+  ariaLabel?: string;
+  /** Flags or colours before the names (default true). */
   withIndicator?: boolean;
-  /** Pinned below the scrollable option list (desktop). On touch, shown below the native select. */
-  dropdownFooter?: CustomSelectDropdownFooterRender | React.ReactNode;
-  /** When the search yields no matches, optional replacement (e.g. “use this year” button). Return null to show default “no options”. */
+  getImageClassName?: (option: Option, type: 'display' | 'select') => string;
   emptyFilterContent?: CustomSelectEmptyFilterContent;
   /**
-   * `combo`: borderless 46px trigger for the Event Setup header combos
-   * (the parent `ComboField` paints the surface and label).
+   * `field` (default) draws its own well; `bare` leaves it to the parent
+   * (several controls in one `.dp-field`).
    */
-  variant?: 'default' | 'combo';
-  /** `combo` only: a small line above the value inside the trigger. */
-  caption?: React.ReactNode;
-  /** `combo` only: the trigger's text for the selected option (default: its label). */
-  getDisplayLabel?: (option: Option) => string;
-  /**
-   * `combo` with a `caption` hides its chevron on phones (the setup header is
-   * tight); form fields that have the room keep it.
-   */
-  chevronOnPhone?: boolean;
-  /**
-   * The field's name for assistive tech when no visible `label` is rendered
-   * (a `combo` names itself with its caption on desktop; the native select
-   * on touch devices needs this).
-   */
-  ariaLabel?: string;
+  surface?: 'field' | 'bare';
+  className?: string;
+}
+
+/** Shorter lists are read faster than searched. */
+const SEARCH_FROM = 9;
+const LIST_MAX_HEIGHT = 340;
+const LIST_MIN_WIDTH = 220;
+const GAP = 6;
+const MARGIN = 8;
+
+const onImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  e.currentTarget.src = getFlagPath('ww');
 };
 
-const COMBO_TRIGGER_CLASSES =
-  'h-[46px] w-full flex items-center gap-2 px-3 cursor-pointer text-[14.5px] font-extrabold tracking-[-.01em] text-white hover:bg-white/5 transition-colors';
-
-const getThemeColor = (year: string) => {
-  const theme = themes[year as Year];
-
-  return theme ? theme.colors.primary[700] : '#FFFFFF'; // Default color
-};
-
-const SelectDisplay: React.FC<{
-  value: string;
-  options: Option[];
-  getImageClassName?: (option: Option, type: 'display' | 'select') => string;
-  selectClassName?: string;
-  customThemeColor?: string;
-  withIndicator?: boolean;
-  variant?: 'default' | 'combo';
-  caption?: React.ReactNode;
-  getDisplayLabel?: (option: Option) => string;
-  chevronOnPhone?: boolean;
-}> = ({
-  value,
-  options,
-  getImageClassName,
-  selectClassName,
-  customThemeColor,
-  withIndicator = true,
-  variant = 'default',
-  caption,
-  getDisplayLabel,
-  chevronOnPhone = false,
-}) => {
-  const selectedOption = options.find((option) => option.value === value);
-
-  if (variant === 'combo') {
+const Indicator: React.FC<{
+  option: Option;
+  className: string;
+}> = ({ option, className }) => {
+  if (option.imageUrl) {
     return (
-      <div className={`${COMBO_TRIGGER_CLASSES} ${selectClassName ?? ''}`}>
-        {withIndicator &&
-          !selectedOption?.noIndicator &&
-          (selectedOption?.imageUrl ? (
-            <img
-              loading="lazy"
-              src={selectedOption.imageUrl}
-              // The option's name follows as text.
-              alt=""
-              className={`w-6 h-6 flex-none object-cover ${
-                getImageClassName?.(selectedOption, 'display') ?? ''
-              }`}
-              width={24}
-              height={24}
-              onError={(e) => {
-                e.currentTarget.src = getFlagPath('ww');
-              }}
-            />
-          ) : (
-            <span
-              className="dp-swatch w-[22px] h-[22px] rounded-full flex-none"
-              style={{
-                backgroundColor:
-                  customThemeColor ??
-                  getThemeColor(selectedOption?.value ?? ''),
-              }}
-            ></span>
-          ))}
-        {caption ? (
-          <span className="min-w-0 flex flex-col gap-[3px] leading-none">
-            <span className="truncate text-[12px] font-semibold tracking-normal text-white/75">
-              {caption}
-            </span>
-            <span className="truncate">
-              {selectedOption &&
-                (getDisplayLabel?.(selectedOption) ?? selectedOption.label)}
-            </span>
-          </span>
-        ) : (
-          <span className="truncate min-w-0">{selectedOption?.label}</span>
-        )}
-        <ChevronDown
-          className={`ml-auto size-4 flex-none text-white/40 ${
-            caption && !chevronOnPhone ? 'hidden 2cols:block' : ''
-          }`}
-        />
-      </div>
+      <img
+        loading="lazy"
+        src={option.imageUrl}
+        // The option's name follows as text.
+        alt=""
+        className={`size-[24px] flex-none object-cover ${className}`}
+        width={24}
+        height={24}
+        onError={onImageError}
+      />
     );
   }
+  if (!option.color) return null;
 
   return (
-    <div
-      className={`select h-12 lg:!text-base !text-sm lg:px-5 sm:px-4 px-3 lg:py-3 !pl-2 py-[10px] w-full flex items-center justify-between cursor-pointer ${selectClassName}`}
-    >
-      <div className="flex items-center truncate mr-8">
-        {withIndicator &&
-          !selectedOption?.noIndicator &&
-          (selectedOption?.imageUrl ? (
-            <img
-              loading="lazy"
-              src={selectedOption.imageUrl}
-              alt={selectedOption.label}
-              className={`w-6 h-6 mr-2 object-cover ${
-                getImageClassName?.(selectedOption, 'display') ?? ''
-              }`}
-              width={24}
-              height={24}
-              onError={(e) => {
-                e.currentTarget.src = getFlagPath('ww');
-              }}
-            />
-          ) : (
-            <span
-              className="w-4 h-4 rounded-full mr-2.5 mb-0.5 flex-none"
-              style={{
-                backgroundColor:
-                  customThemeColor ??
-                  getThemeColor(selectedOption?.value ?? ''),
-              }}
-            ></span>
-          ))}
-        {selectedOption?.label}
-      </div>
-      <ArrowIcon
-        className={`text-white w-7 h-7 rotate-90 absolute lg:right-2.5 sm:right-2 right-1`}
-      />
-    </div>
+    <span
+      aria-hidden="true"
+      className="dp-swatch size-[18px] flex-none rounded-full"
+      style={{ backgroundColor: option.color }}
+    />
   );
 };
 
-const SelectLabel: React.FC<{
-  label?: string;
-  id?: string;
-  /** Only the touch branch renders an element with `id` to point at. */
-  forTouchSelect?: boolean;
-  className?: string;
-}> = ({ label, id, forTouchSelect, className }) => {
-  if (!label) return null;
-
-  return (
-    <label
-      id={id ? `${id}-label` : undefined}
-      htmlFor={forTouchSelect ? id : undefined}
-      className={`text-xs text-white ${className}`}
-    >
-      {label}
-    </label>
-  );
-};
-
-const SelectContainer: React.FC<{
-  children: React.ReactNode;
-  className?: string;
-}> = ({ children, className = '' }) => {
-  return (
-    <div className={`relative sm:min-w-[130px] min-w-[110px] ${className}`}>
-      {children}
-    </div>
-  );
-};
-
+/**
+ * A select in a form: the name over the value in a field's well, and our own
+ * list with flags, groups and a search when it's long. Touch screens open
+ * the system's picker instead. In a toolbar use `CaptionSelect`.
+ */
 const CustomSelect: React.FC<CustomSelectProps> = ({
   options,
   groups,
   value,
   onChange,
-  className = '',
-  id,
+  id: ownId,
   label,
-  getImageClassName,
-  selectClassName,
-  labelClassName,
-  customThemeColor,
-  withIndicator = true,
-  dropdownFooter,
-  emptyFilterContent,
-  variant = 'default',
-  caption,
-  getDisplayLabel,
-  chevronOnPhone,
   ariaLabel,
+  withIndicator = true,
+  getImageClassName,
+  emptyFilterContent,
+  surface = 'field',
+  className = '',
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const isCombo = variant === 'combo';
-  const selectRef = useRef<HTMLDivElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
+  const treeId = useId();
+  const id = ownId ?? treeId;
   const isTouchDevice = useTouchDevice();
-  const dataTheme = useSurfaceTheme();
-  const [searchText, setSearchText] = useState('');
-  const debouncedSearch = useDebounce(searchText, 200);
-  const initialSelectedLabelRef = useRef<string>('');
-  const selectionChangedRef = useRef<boolean>(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const t = useTranslations('common');
+  const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const all = useMemo(
+    () => (groups?.length ? groups.flatMap((g) => g.options) : options),
+    [groups, options],
+  );
+  const selected = all.find((option) => option.value === value);
+  const well = surface === 'field' ? 'dp-field rounded-xl' : '';
+  const name = label ?? ariaLabel;
 
-  useEffect(() => {
-    const handlePointerDownOutside = (event: PointerEvent) => {
-      const targetNode = event.target as Node;
-      const clickedInsideSelect = !!(
-        selectRef.current && selectRef.current.contains(targetNode)
-      );
-      const clickedInsideDropdown = !!(
-        dropdownRef.current && dropdownRef.current.contains(targetNode)
-      );
-
-      if (!clickedInsideSelect && !clickedInsideDropdown) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener('pointerdown', handlePointerDownOutside);
-
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDownOutside);
-    };
+  const close = useCallback((restoreFocus = true) => {
+    setIsOpen(false);
+    if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
   }, []);
 
-  // Position the dropdown using a portal so it is not clipped by parent overflow
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const updatePosition = () => {
-      if (!selectRef.current) return;
-      const rect = selectRef.current.getBoundingClientRect();
-
-      setDropdownStyle({
-        position: 'fixed',
-        top: rect.bottom + 4, // mt-1 spacing
-        left: rect.left,
-        width: Math.max(rect.width, 250),
-        zIndex: 10000,
-      });
-    };
-
-    updatePosition();
-    window.addEventListener('scroll', updatePosition, true);
-    window.addEventListener('resize', updatePosition);
-
-    return () => {
-      window.removeEventListener('scroll', updatePosition, true);
-      window.removeEventListener('resize', updatePosition);
-    };
-  }, [isOpen]);
-
-  // Initialize search and focus input when opening
-  useEffect(() => {
-    if (isOpen) {
-      const selectedOption = options.find((option) => option.value === value);
-      const label = selectedOption?.label ?? '';
-
-      initialSelectedLabelRef.current = label;
-      selectionChangedRef.current = false;
-      setSearchText('');
-
-      // Focus the input on open
-      requestAnimationFrame(() => {
-        searchInputRef.current?.focus();
-      });
-    } else {
-      setSearchText('');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
-
-  const handleOptionClick = (optionValue: string) => {
-    onChange(optionValue);
-    selectionChangedRef.current = true;
-    setIsOpen(false);
-  };
-
-  const closeDropdown = () => setIsOpen(false);
-
-  const renderDropdownFooter = () => {
-    if (dropdownFooter === undefined || dropdownFooter === null) return null;
-
-    return typeof dropdownFooter === 'function'
-      ? (dropdownFooter as CustomSelectDropdownFooterRender)({
-          close: closeDropdown,
-        })
-      : dropdownFooter;
-  };
-
-  const filteredOptions = useMemo(() => {
-    const q = debouncedSearch.trim().toLowerCase();
-
-    if (groups && groups.length > 0) {
-      const mapped: OptionGroup[] = groups.map((g) => ({
-        label: g.label,
-        options: q
-          ? g.options.filter((o) => o.label.toLowerCase().includes(q))
-          : g.options,
-      }));
-
-      return mapped;
-    }
-
-    if (!q) return options;
-
-    return (options || []).filter((o) => o.label.toLowerCase().includes(q));
-  }, [options, groups, debouncedSearch]);
-
-  const renderEmptyFilterFallback = () => {
-    if (!emptyFilterContent) {
-      return <div className="px-3 py-4 text-white/70">{t('noOptions')}</div>;
-    }
-
-    const node = emptyFilterContent({
-      searchText: debouncedSearch.trim(),
-      close: closeDropdown,
-    });
-
-    if (node !== null && node !== undefined) return node;
-
-    return <div className="px-3 py-4 text-white/70">{t('noOptions')}</div>;
-  };
-
-  const renderDropdownOptionsList = () => {
-    const hasGroups = !!(groups && groups.length > 0);
-
-    if (hasGroups) {
-      const grouped = filteredOptions as OptionGroup[];
-      const nonEmptyGroups = grouped.filter((g) => g.options.length > 0);
-
-      if (nonEmptyGroups.length === 0) {
-        return renderEmptyFilterFallback();
-      }
-
-      return (
-        <div className="py-1">
-          {nonEmptyGroups.map((group) => (
-            <div key={group.label}>
-              {/* A group without a name (a "Choose…" line first) has no header. */}
-              {group.label && (
-                <div className="px-3 py-1 text-xs uppercase tracking-wider text-white/70">
-                  {group.label}
-                </div>
-              )}
-              <ul>
-                {group.options.map((option) => (
-                  <li
-                    key={option.value}
-                    className={`px-3 py-2 text-base truncate text-white cursor-pointer transition-colors duration-300 hover:bg-primary-800 flex items-center ${
-                      option.value === value ? 'bg-primary-800' : ''
-                    }`}
-                    onMouseDown={(e) => {
-                      e.stopPropagation();
-                      handleOptionClick(option.value);
-                    }}
-                  >
-                    {withIndicator &&
-                      (option.imageUrl ? (
-                        <img
-                          loading="lazy"
-                          src={option.imageUrl}
-                          alt={option.label}
-                          className={`w-5 h-5 mr-3 object-cover ${
-                            getImageClassName?.(option, 'select') ?? ''
-                          }`}
-                          width={20}
-                          height={20}
-                          onError={(e) => {
-                            e.currentTarget.src = getFlagPath('ww');
-                          }}
-                        />
-                      ) : (
-                        <span
-                          className="w-4 h-4 rounded-full mr-3 flex-none"
-                          style={{
-                            backgroundColor:
-                              option.color ?? getThemeColor(option.value),
-                          }}
-                        ></span>
-                      ))}
-                    {option.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      );
-    }
-
-    const flat = filteredOptions as Option[];
-
-    if (flat.length === 0) {
-      return renderEmptyFilterFallback();
-    }
-
-    return (
-      <ul className="py-1">
-        {flat.map((option) => (
-          <li
-            key={option.value}
-            className={`px-3 py-2 text-base truncate text-white cursor-pointer transition-colors duration-300 hover:bg-primary-800 flex items-center ${
-              option.value === value ? 'bg-primary-800' : ''
-            }`}
-            onMouseDown={(e) => {
-              e.stopPropagation();
-              handleOptionClick(option.value);
-            }}
-          >
-            {withIndicator &&
-              (option.imageUrl ? (
-                <img
-                  loading="lazy"
-                  src={option.imageUrl}
-                  alt={option.label}
-                  className={`w-5 h-5 mr-3 object-cover ${
-                    getImageClassName?.(option, 'display') ?? ''
-                  }`}
-                  width={20}
-                  height={20}
-                  onError={(e) => {
-                    e.currentTarget.src = getFlagPath('ww');
-                  }}
-                />
-              ) : (
-                <span
-                  className="w-4 h-4 rounded-full mr-3 flex-none"
-                  style={{
-                    backgroundColor:
-                      option.color ?? getThemeColor(option.value),
-                  }}
-                ></span>
-              ))}
-            {option.label}
-          </li>
-        ))}
-      </ul>
-    );
-  };
-
-  const renderTouchSelect = () => (
-    <div className="flex flex-col gap-2">
-      <SelectContainer className={`${isCombo ? '!min-w-0' : ''} ${className}`}>
-        <SelectDisplay
-          value={value}
-          options={groups ? groups.flatMap((g) => g.options) : options}
-          getImageClassName={getImageClassName}
-          selectClassName={selectClassName}
-          customThemeColor={customThemeColor}
-          withIndicator={withIndicator}
-          variant={variant}
-          caption={caption}
-          getDisplayLabel={getDisplayLabel}
-          chevronOnPhone={chevronOnPhone}
+  const face = (
+    <>
+      {withIndicator && selected && !selected.noIndicator && (
+        <Indicator
+          option={selected}
+          className={getImageClassName?.(selected, 'display') ?? ''}
         />
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+        {label && (
+          <span
+            id={`${id}-name`}
+            className="truncate text-[12px] font-semibold leading-[1.15] text-white/75"
+          >
+            {label}
+          </span>
+        )}
+        <span
+          id={`${id}-value`}
+          className="truncate text-[14.5px] font-bold leading-[1.3] tracking-[-.01em]"
+        >
+          {selected?.label}
+        </span>
+      </span>
+      <ChevronDown
+        className="size-4 flex-none text-white/70"
+        aria-hidden="true"
+      />
+    </>
+  );
+  const faceClass = `flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-white ${
+    label ? 'min-h-[52px]' : 'min-h-[44px]'
+  }`;
+
+  if (isTouchDevice) {
+    return (
+      <div className={`relative min-w-0 ${well} ${className}`}>
+        <div className={faceClass} aria-hidden="true">
+          {face}
+        </div>
         <select
+          id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="absolute top-0 left-0 w-full h-full opacity-0"
-          aria-label={ariaLabel ?? label}
-          id={id}
+          aria-label={name}
+          className="absolute inset-0 size-full cursor-pointer opacity-0"
         >
-          {groups
+          {groups?.length
             ? groups.map((group) => (
                 <optgroup key={group.label} label={group.label}>
                   {group.options.map((option) => (
@@ -546,159 +201,338 @@ const CustomSelect: React.FC<CustomSelectProps> = ({
                 </option>
               ))}
         </select>
-      </SelectContainer>
-      {dropdownFooter ? (
-        <div className="rounded-md border border-primary-700 bg-primary-900/80 p-2 sm:min-w-[200px]">
-          {typeof dropdownFooter === 'function'
-            ? (dropdownFooter as CustomSelectDropdownFooterRender)({
-                close: () => {},
-              })
-            : dropdownFooter}
-        </div>
-      ) : null}
-    </div>
-  );
-
-  const renderDesktopSelect = () => (
-    <SelectContainer
-      className={`${isCombo ? '!min-w-0' : 'z-30'} ${className}`}
-    >
-      <div
-        ref={selectRef}
-        onMouseDown={(e) => {
-          e.stopPropagation();
-
-          const target = e.target as HTMLElement;
-
-          if (isOpen && (target.tagName === 'INPUT' || target.closest('input')))
-            return;
-
-          setIsOpen((prev) => !prev);
-        }}
-        className="relative"
-        role="button"
-        tabIndex={0}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        // Named by the label above plus its own text (the selected option).
-        id={id && label ? `${id}-trigger` : undefined}
-        aria-labelledby={id && label ? `${id}-label ${id}-trigger` : undefined}
-        aria-label={
-          !label && !isCombo && ariaLabel
-            ? `${ariaLabel}, ${
-                (groups ? groups.flatMap((g) => g.options) : options).find(
-                  (option) => option.value === value,
-                )?.label ?? ''
-              }`
-            : undefined
-        }
-        onKeyDown={(e) => {
-          // Esc closes the list, not the dialog around it.
-          if (e.key === 'Escape' && isOpen) {
-            e.preventDefault();
-            e.stopPropagation();
-            setIsOpen(false);
-            selectRef.current?.focus();
-
-            return;
-          }
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setIsOpen((prev) => !prev);
-          }
-        }}
-      >
-        {isOpen ? (
-          // While open, show an input in place of the display so users can search immediately.
-          <div
-            className={
-              isCombo
-                ? COMBO_TRIGGER_CLASSES
-                : 'select h-12 lg:!text-base !text-sm lg:px-5 sm:px-4 px-3 lg:py-3 !pl-2 py-[10px] w-full flex items-center justify-between'
-            }
-          >
-            <div className="flex items-center w-full">
-              <input
-                ref={searchInputRef}
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                onBlur={() => {
-                  // If no selection was made, restore the previous label
-                  if (!selectionChangedRef.current) {
-                    setSearchText(initialSelectedLabelRef.current);
-                  }
-                }}
-                placeholder={t('searchPlaceholder')}
-                className="w-full bg-transparent outline-none text-white placeholder:text-white/70"
-              />
-            </div>
-            {isCombo ? (
-              <ChevronDown className="ml-auto size-4 flex-none text-white/40" />
-            ) : (
-              <ArrowIcon
-                className={`text-white w-7 h-7 rotate-90 absolute lg:right-2.5 sm:right-2 right-1`}
-              />
-            )}
-          </div>
-        ) : (
-          <SelectDisplay
-            value={value}
-            options={groups ? groups.flatMap((g) => g.options) : options}
-            getImageClassName={getImageClassName}
-            selectClassName={selectClassName}
-            customThemeColor={customThemeColor}
-            withIndicator={withIndicator}
-            variant={variant}
-            caption={caption}
-            getDisplayLabel={getDisplayLabel}
-            chevronOnPhone={chevronOnPhone}
-          />
-        )}
-        {isOpen &&
-          createPortal(
-            <>
-              <div
-                ref={dropdownRef}
-                data-select-list=""
-                style={dropdownStyle}
-                className={`bg-[var(--p-800)]/95 backdrop-blur-sm rounded-[12px] border border-[var(--hair)] shadow-[var(--shadow-menu)] bg-primary-800/60 ${
-                  dropdownFooter
-                    ? 'flex flex-col max-h-[min(300px,calc(100vh-120px))] overflow-hidden'
-                    : 'max-h-[300px] overflow-y-auto'
-                }`}
-                onMouseDown={(e) => e.stopPropagation()}
-                data-theme={dataTheme}
-              >
-                {dropdownFooter ? (
-                  <>
-                    <div className="min-h-0 flex-1 overflow-y-auto">
-                      {renderDropdownOptionsList()}
-                    </div>
-                    <div className="shrink-0 border-t border-primary-800/80 bg-primary-900/95">
-                      {renderDropdownFooter()}
-                    </div>
-                  </>
-                ) : (
-                  renderDropdownOptionsList()
-                )}
-              </div>
-            </>,
-            document.body,
-          )}
       </div>
-    </SelectContainer>
-  );
+    );
+  }
 
   return (
-    <div className="flex flex-col">
-      <SelectLabel
-        label={label}
+    <div className={`min-w-0 ${well} ${className}`}>
+      <button
+        ref={triggerRef}
         id={id}
-        forTouchSelect={isTouchDevice}
-        className={labelClassName}
-      />
-      {isTouchDevice ? renderTouchSelect() : renderDesktopSelect()}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? `${id}-list` : undefined}
+        aria-label={
+          !label && ariaLabel
+            ? `${ariaLabel}, ${selected?.label ?? ''}`
+            : undefined
+        }
+        aria-labelledby={label ? `${id}-name ${id}-value` : undefined}
+        onClick={() => setIsOpen((open) => !open)}
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          e.preventDefault();
+          setIsOpen(true);
+        }}
+        className={`${faceClass} rounded-[inherit]`}
+      >
+        {face}
+      </button>
+      {isOpen && (
+        <SelectList
+          id={`${id}-list`}
+          name={name}
+          anchorRef={triggerRef}
+          groups={groups?.length ? groups : [{ label: '', options }]}
+          count={all.length}
+          value={value}
+          withIndicator={withIndicator}
+          getImageClassName={getImageClassName}
+          emptyFilterContent={emptyFilterContent}
+          onPick={(next) => {
+            onChange(next);
+            close();
+          }}
+          onClose={close}
+        />
+      )}
     </div>
+  );
+};
+
+interface SelectListProps
+  extends Pick<
+    CustomSelectProps,
+    'withIndicator' | 'getImageClassName' | 'emptyFilterContent' | 'value'
+  > {
+  id: string;
+  name?: string;
+  anchorRef: React.RefObject<HTMLElement | null>;
+  groups: OptionGroup[];
+  count: number;
+  onPick: (value: string) => void;
+  onClose: (restoreFocus?: boolean) => void;
+}
+
+const SelectList: React.FC<SelectListProps> = ({
+  id,
+  name,
+  anchorRef,
+  groups,
+  count,
+  value,
+  withIndicator,
+  getImageClassName,
+  emptyFilterContent,
+  onPick,
+  onClose,
+}) => {
+  const t = useTranslations('common');
+  const dataTheme = useSurfaceTheme();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState<string | undefined>(value);
+  const [style, setStyle] = useState<React.CSSProperties>({
+    visibility: 'hidden',
+  });
+  const isSearchable = count >= SEARCH_FROM || !!emptyFilterContent;
+  const optionId = (optionValue: string) => `${id}-${optionValue}`;
+
+  useBackHandler(true, () => onClose());
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+
+    return groups
+      .map((group) => ({
+        ...group,
+        options: q
+          ? group.options.filter((o) => o.label.toLowerCase().includes(q))
+          : group.options,
+      }))
+      .filter((group) => group.options.length > 0);
+  }, [groups, query]);
+  const flat = useMemo(() => shown.flatMap((g) => g.options), [shown]);
+  // A search puts the first match under Enter.
+  const current = flat.some((o) => o.value === active)
+    ? active
+    : flat[0]?.value;
+
+  const place = useCallback(() => {
+    const anchor = anchorRef.current;
+    const field = anchor?.closest('.dp-field') ?? anchor;
+
+    if (!field) return;
+    const rect = field.getBoundingClientRect();
+    const below = window.innerHeight - rect.bottom - GAP - MARGIN;
+    const above = rect.top - GAP - MARGIN;
+    const wanted = Math.min(LIST_MAX_HEIGHT, boxRef.current?.scrollHeight ?? 0);
+    const opensUp = below < wanted && above > below;
+    const width = Math.max(rect.width, LIST_MIN_WIDTH);
+
+    setStyle({
+      position: 'fixed',
+      zIndex: 10000,
+      left: Math.max(
+        MARGIN,
+        Math.min(rect.left, window.innerWidth - width - MARGIN),
+      ),
+      width,
+      maxHeight: Math.min(LIST_MAX_HEIGHT, opensUp ? above : below),
+      ...(opensUp
+        ? { bottom: window.innerHeight - rect.top + GAP }
+        : { top: rect.bottom + GAP }),
+    });
+  }, [anchorRef]);
+
+  useLayoutEffect(() => {
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
+  }, [place]);
+
+  useEffect(() => {
+    const target = searchRef.current ?? listRef.current;
+
+    // Placed by now, but maybe not painted: a hidden box can't take focus.
+    if (boxRef.current) boxRef.current.style.visibility = 'visible';
+    target?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+
+      if (
+        !boxRef.current?.contains(target) &&
+        !anchorRef.current?.contains(target)
+      ) {
+        onClose(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', onPointerDown, true);
+
+    return () =>
+      document.removeEventListener('pointerdown', onPointerDown, true);
+  }, [anchorRef, onClose]);
+
+  // The active row stays in sight.
+  useEffect(() => {
+    if (current === undefined) return;
+    listRef.current
+      ?.querySelector('[data-active]')
+      ?.scrollIntoView?.({ block: 'nearest' });
+    // Again once the list has its height.
+  }, [current, style.maxHeight]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return;
+    const index = flat.findIndex((o) => o.value === current);
+    const go = (to: number) => {
+      e.preventDefault();
+      if (flat.length > 0) {
+        setActive(flat[(to + flat.length) % flat.length].value);
+      }
+    };
+
+    // The keys are the list's: Esc closes it, not the dialog around it.
+    e.stopPropagation();
+    if (e.key === 'ArrowDown') go(index + 1);
+    else if (e.key === 'ArrowUp') go(index - 1);
+    else if (e.key === 'Home' && !isSearchable) go(0);
+    else if (e.key === 'End' && !isSearchable) go(flat.length - 1);
+    else if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'Enter' || (e.key === ' ' && !isSearchable)) {
+      // A button of its own (an answer to an empty search) takes the key.
+      if ((e.target as Element).closest('button')) return;
+      e.preventDefault();
+      if (current !== undefined) onPick(current);
+    } else if (!isSearchable && e.key.length === 1) {
+      // A letter goes to the next name that starts with it.
+      const letter = e.key.toLowerCase();
+      const next = [...flat.slice(index + 1), ...flat.slice(0, index + 1)].find(
+        (o) => o.label.toLowerCase().startsWith(letter),
+      );
+
+      if (next) setActive(next.value);
+    }
+  };
+
+  const listProps = {
+    'aria-activedescendant':
+      current === undefined ? undefined : optionId(current),
+  };
+
+  return createPortal(
+    // Keys come from the search or the list inside.
+    <div
+      ref={boxRef}
+      data-select-list=""
+      data-theme={dataTheme}
+      style={style}
+      onKeyDown={onKeyDown}
+      className="dp-menu flex flex-col overflow-hidden rounded-xl text-white"
+    >
+      {isSearchable && (
+        <label className="flex h-[44px] flex-none items-center gap-2.5 border-b border-hair px-3">
+          <Search
+            className="size-[17px] flex-none text-white/70"
+            aria-hidden="true"
+          />
+          <input
+            ref={searchRef}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActive(undefined);
+            }}
+            role="combobox"
+            aria-expanded
+            aria-controls={id}
+            aria-autocomplete="list"
+            aria-label={t('searchPlaceholder')}
+            placeholder={t('searchPlaceholder')}
+            autoComplete="off"
+            className="w-full min-w-0 bg-transparent text-[14px] font-semibold outline-none placeholder:text-white/70 focus-visible:outline-none"
+            {...listProps}
+          />
+        </label>
+      )}
+      <div
+        ref={listRef}
+        id={id}
+        role="listbox"
+        aria-label={name}
+        tabIndex={isSearchable ? -1 : 0}
+        className="narrow-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 outline-none focus-visible:outline-none"
+        {...(!isSearchable && listProps)}
+      >
+        {flat.length === 0
+          ? emptyFilterContent?.({
+              searchText: query.trim(),
+              close: onClose,
+            }) ?? (
+              <p className="px-2.5 py-3 text-[13.5px] font-semibold text-white/75">
+                {t('noOptions')}
+              </p>
+            )
+          : shown.map((group) => (
+              <div
+                key={group.label}
+                role={group.label ? 'group' : 'presentation'}
+                aria-label={group.label || undefined}
+              >
+                {group.label && (
+                  <div
+                    aria-hidden="true"
+                    className="px-2.5 pb-1 pt-2 text-[12.5px] font-bold text-white/75"
+                  >
+                    {group.label}
+                  </div>
+                )}
+                {group.options.map((option) => (
+                  // Its keys are the list's (`aria-activedescendant`).
+                  <div
+                    key={option.value}
+                    id={optionId(option.value)}
+                    role="option"
+                    tabIndex={-1}
+                    aria-selected={option.value === value}
+                    data-active={option.value === current ? '' : undefined}
+                    onPointerMove={() => setActive(option.value)}
+                    onClick={() => onPick(option.value)}
+                    className={`flex min-h-[38px] cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] font-bold leading-[1.3] ${
+                      option.value === current ? 'bg-white/[.09]' : ''
+                    }`}
+                  >
+                    {withIndicator && !option.noIndicator && (
+                      <Indicator
+                        option={option}
+                        className={getImageClassName?.(option, 'select') ?? ''}
+                      />
+                    )}
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      {option.label}
+                    </span>
+                    {option.value === value && (
+                      <Check
+                        className="size-4 flex-none text-accent"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            ))}
+      </div>
+    </div>,
+    document.body,
   );
 };
 

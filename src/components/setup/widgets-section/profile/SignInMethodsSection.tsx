@@ -97,9 +97,10 @@ const SignInMethodsSection: React.FC<{
 
     confirm({
       key: 'remove-sign-in-method',
-      type: 'danger',
+      alwaysAsk: true,
       title: t('removeTitle'),
       description,
+      confirmText: t('remove'),
       onConfirm: async () => {
         setBusy(row.method);
         try {

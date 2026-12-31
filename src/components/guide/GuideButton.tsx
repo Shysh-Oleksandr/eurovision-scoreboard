@@ -35,10 +35,10 @@ const GuideButton = ({ variant = 'default' }: GuideButtonProps) => {
       ) : (
         <Button
           onClick={() => setShowModal(true)}
-          className="!p-3 group"
+          className="group"
           aria-label={t('title')}
           title={t('title')}
-          variant="tertiary"
+          variant="surface"
         >
           <BookOpen className="w-6 h-6 group-hover:scale-110 transition-transform duration-500 ease-in-out" />
         </Button>

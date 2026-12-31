@@ -72,13 +72,13 @@ The same frontend ships to iOS/Android via Capacitor 8 as a static export (`NATI
 
 ### Docs
 
-**UI work:** read `DESIGN.md` (package root) first. It holds the visual rules every screen follows (theme-derived colours only, flat surfaces, board-row country tiles, sentence case, layouts fitted by measuring with `useFitStep`, the AI-design tells to avoid) and is the reference for redesigning the rest of the app. `PRODUCT.md` says who the users are.
+**UI work:** read `DESIGN.md` (package root) first. It holds the visual rules every screen follows (theme-derived colours only, flat surfaces, board-row country tiles, sentence case, layouts fitted by measuring with `useFitStep`, the AI-design tells to avoid) and the shared parts, and is the reference for redesigning the rest of the app. What belongs to one screen is in `docs/design/screens/` (DESIGN.md has the index): read the file of the screen you're changing, and write new screen rules there, not in DESIGN.md. `PRODUCT.md` says who the users are.
 
 Read `docs/` before touching non-obvious subsystems:
 - `general-app-features-overview.md`
 - `final-televote-reveal.md`
 - `jury-scale-reveal.md` — the opt-in JESC 2024 jury presentation (scale countdown, then spokespersons): the cursor and its traps, points by hand, and its board in the column layout (`columnLayout/scale/`, `mode="scale"`: bars as the theme's rows on end, the steady scale, the fit, the track's colour)
-- `simulation-column-layout.md` — the redesigned simulation view, the default since 2026-11-14 (the old one is behind the "Use the classic simulation layout" setting and **deprecated**: new work targets the column layout only, the classic one just has to keep working): spokesperson column / phone sheet / floating stripe, show mode and minimal view, the board's zoom-to-fit (and the FLIP rect patch it needs), phone column fit, `BoardLayoutContext`, shared hooks (`usePresentationLoop`, `useTelevoteEntry`)
+- `simulation-column-layout.md` — the redesigned simulation view, the default since 2026-11-14 (the old one is behind the "Use the classic simulation layout" setting and **only maintained**: it stays because some fans prefer it, new work targets the column layout only, the classic one just has to keep working): spokesperson column / phone sheet / floating stripe, show mode and minimal view, the board's zoom-to-fit (and the FLIP rect patch it needs), phone column fit, `BoardLayoutContext`, shared hooks (`usePresentationLoop`, `useTelevoteEntry`)
 - `running-order-and-tiebreaking.md`
 - `contests-leaderboard-and-entry-stats.md`
 - `theme-animations-and-specifics.md`

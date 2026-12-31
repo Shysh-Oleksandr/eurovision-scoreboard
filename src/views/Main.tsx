@@ -64,8 +64,10 @@ const Main = () => {
         !eventSetupModalOpen && (
           <div className="flex justify-center flex-1 items-center h-full">
             <Button
+              variant="cta"
+              size="xl"
               onClick={() => setEventSetupModalOpen(true)}
-              Icon={<SlidersIcon className="w-8 h-8" />}
+              Icon={<SlidersIcon className="size-6" />}
               aria-label="Setup"
               title="Setup"
               label="Open Setup"

@@ -97,22 +97,17 @@ const SuggestThemeSounds: React.FC<{
       isBusy={isSending}
       onAction={() => input && void send(input)}
     >
-      <div className="dp-field mt-4 flex min-w-0 flex-col justify-center overflow-hidden rounded-xl">
-        <CustomSelect
-          variant="combo"
-          caption={t('theme.official')}
-          ariaLabel={t('theme.official')}
-          chevronOnPhone
-          options={OPTIONS}
-          groups={LABELLED_GROUPS}
-          value={themeId}
-          onChange={(value) => {
-            stopSoundPreview();
-            setThemeId(value);
-          }}
-          id="suggest-official-theme"
-        />
-      </div>
+      <CustomSelect
+        label={t('theme.official')}
+        options={OPTIONS}
+        groups={LABELLED_GROUPS}
+        value={themeId}
+        onChange={(value) => {
+          stopSoundPreview();
+          setThemeId(value);
+        }}
+        id="suggest-official-theme"
+      />
       {themeId ? (
         <NowLine themeId={themeId} />
       ) : (

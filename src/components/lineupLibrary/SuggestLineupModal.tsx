@@ -1,5 +1,4 @@
 'use client';
-import { Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useId, useMemo, useState } from 'react';
 
@@ -17,8 +16,7 @@ import {
 import { queryKeys } from '@/api/queryKeys';
 import ChoiceRow from '@/components/common/ChoiceRow';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
+import Dialog from '@/components/common/Modal/Dialog';
 import EntryRowPreview from '@/components/setup/custom-entry/EntryRowPreview';
 import {
   Field,
@@ -166,79 +164,53 @@ const SuggestLineupModal = ({ request }: { request: SuggestLineupRequest }) => {
     }
   };
 
-  const titleId = `${ids}-title`;
   const heart = countryCode ? getHostingLogoByCountryCode(countryCode) : '';
 
   return (
-    <Modal
+    <Dialog
       isOpen
       onClose={closeSuggestLineup}
-      ariaLabelledBy={titleId}
-      containerClassName="dp-dialog !w-[min(calc(100%-1.5rem),480px)] !mx-0 !rounded-2xl"
-      contentClassName="dp-flat !px-4 !pt-[18px] !pb-3 2cols:!px-[22px] 2cols:!pt-[22px] 2cols:!pb-4"
       overlayClassName="!z-[1110]"
-      unstyledSurface
-      withBlur
-      bottomContent={
-        <ModalBottomContent
-          onClose={closeSuggestLineup}
-          onSave={() => void send()}
-          isSaving={suggest.isPending}
-          saveButtonDisabled={!valid || offline || !user}
-          saveButtonText={
-            offline
-              ? tOffline('needsConnection')
-              : updateOf
-              ? t('ctaUpdate')
-              : t('cta')
-          }
-          saveButtonIcon={<Send className="size-5" />}
-          className="border-t border-[var(--hair)]"
+      picture={
+        <img
+          src={heart || getFlagPath('ww')}
+          alt=""
+          className="size-11 flex-none object-contain"
         />
       }
+      title={t('title')}
+      text={
+        preview
+          ? t('facts', {
+              name: request.name,
+              stages: preview.stages,
+              entries: preview.entries,
+            })
+          : request.name
+      }
+      action={{
+        label: offline
+          ? tOffline('needsConnection')
+          : updateOf
+          ? t('ctaUpdate')
+          : t('cta'),
+        onClick: () => void send(),
+        disabled: !valid || offline || !user,
+        isLoading: suggest.isPending,
+      }}
     >
-      <div className="flex flex-col gap-3 text-white">
-        <div className="flex items-center gap-3">
-          <img
-            src={heart || getFlagPath('ww')}
-            alt=""
-            className="size-11 flex-none object-contain"
-          />
-          <div className="min-w-0">
-            <h2
-              id={titleId}
-              className="m-0 text-[19px] font-extrabold leading-[1.25] tracking-[-.02em] text-balance"
-            >
-              {t('title')}
-            </h2>
-            <p className="mt-0.5 text-[13px] font-semibold leading-[1.45] text-white/75">
-              {preview
-                ? t('facts', {
-                    name: request.name,
-                    stages: preview.stages,
-                    entries: preview.entries,
-                  })
-                : request.name}
-            </p>
-          </div>
-        </div>
-
-        <div className="dp-field flex min-w-0 flex-col justify-center overflow-hidden rounded-xl">
-          <CustomSelect
-            variant="combo"
-            caption={t('country')}
-            ariaLabel={t('country')}
-            chevronOnPhone
-            options={countryOptions}
-            value={countryCode}
-            onChange={(value) => {
-              setCountryCode(value);
-              setUpdateOf(undefined);
-            }}
-            id={`${ids}-country`}
-            getImageClassName={hostingOptionImageClassName}
-          />
-        </div>
+      <div className="flex flex-col gap-3">
+        <CustomSelect
+          label={t('country')}
+          options={countryOptions}
+          value={countryCode}
+          onChange={(value) => {
+            setCountryCode(value);
+            setUpdateOf(undefined);
+          }}
+          id={`${ids}-country`}
+          getImageClassName={hostingOptionImageClassName}
+        />
         <div className="flex gap-2.5">
           <Field
             label={t('finalName')}
@@ -382,7 +354,7 @@ const SuggestLineupModal = ({ request }: { request: SuggestLineupRequest }) => {
           {t('consent')}
         </p>
       </div>
-    </Modal>
+    </Dialog>
   );
 };
 

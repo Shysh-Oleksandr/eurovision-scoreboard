@@ -118,12 +118,11 @@ export const AddPairEditor: React.FC<AddPairEditorProps> = ({
           )}
         </div>
         <Button
-          variant="primary"
+          variant="cta"
           onClick={add}
           disabled={!ready}
           Icon={<Plus size={20} />}
           label={t('addPair')}
-          className="!py-2"
         />
       </div>
 

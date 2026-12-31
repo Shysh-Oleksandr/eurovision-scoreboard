@@ -1,13 +1,13 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { usePublicThemeActions } from './hooks/usePublicThemeActions';
 import ThemeListItem from './ThemeListItem';
 
 import { useThemesStateQuery } from '@/api/themes';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomCloseButton from '@/components/common/Modal/ModalBottomCloseButton';
+import SharedCardDialog from '@/components/common/Modal/SharedCardDialog';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import type { CustomTheme } from '@/types/customTheme';
@@ -25,6 +25,7 @@ const ThemeShareModal: React.FC<ThemeShareModalProps> = ({
   onDuplicate,
   onEdit,
 }) => {
+  const t = useTranslations('common');
   const user = useAuthStore((state) => state.user);
   const customTheme = useGeneralStore((state) => state.customTheme);
 
@@ -37,14 +38,7 @@ const ThemeShareModal: React.FC<ThemeShareModalProps> = ({
   if (!theme) return null;
 
   return (
-    <Modal
-      isOpen
-      onClose={onClose}
-      containerClassName="!w-[min(100%,750px)]"
-      overlayClassName="!z-[1002]"
-      contentClassName="!p-4"
-      bottomContent={<ModalBottomCloseButton onClose={onClose} />}
-    >
+    <SharedCardDialog title={t('theme')} onClose={onClose}>
       <ThemeListItem
         theme={theme}
         variant="public"
@@ -58,7 +52,7 @@ const ThemeShareModal: React.FC<ThemeShareModalProps> = ({
         savedByMe={!!themeState?.savedIds?.includes(theme._id)}
         quickSelectedByMe={!!themeState?.quickSelectedIds?.includes(theme._id)}
       />
-    </Modal>
+    </SharedCardDialog>
   );
 };
 

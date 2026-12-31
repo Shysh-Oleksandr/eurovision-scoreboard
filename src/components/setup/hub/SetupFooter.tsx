@@ -89,7 +89,7 @@ const SetupFooter = ({
       >
         {canClose && (
           <Button
-            variant="ghost"
+            variant="surface"
             size="xl"
             className="dp-setup-foot-close flex-none px-[22px] text-[13.5px]"
             onClick={onClose}

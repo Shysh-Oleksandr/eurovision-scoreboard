@@ -311,6 +311,8 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
                 }),
                 description: t('settings.confirmations.actionCannotBeUndone'),
                 type: 'danger',
+                confirmText: t('settings.confirmations.deleteContest'),
+                cancelText: t('confirm.keep'),
                 onConfirm: () => onDelete(contest._id),
               });
             },

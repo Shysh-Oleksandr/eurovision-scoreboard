@@ -84,6 +84,7 @@ const QualificationBoard = ({
             <div className="flex gap-2 items-center ml-auto">
               {enableSplitScreenQualifierRevealMode && (
                 <Button
+                  variant="primary"
                   Icon={<Columns3 className="w-6 h-6" />}
                   className="!px-3 !py-2.5"
                   onClick={openSplitScreenQualifierModal}

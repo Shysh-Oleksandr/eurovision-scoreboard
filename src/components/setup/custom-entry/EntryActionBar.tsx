@@ -43,7 +43,7 @@ const EntryActionBar: React.FC<EntryActionBarProps> = ({
         {leading && <div className="dp-entry-bar-lead">{leading}</div>}
         <div className="dp-entry-bar-main">
           <Button
-            variant="ghost"
+            variant="quiet"
             size="lg"
             className="dp-entry-bar-btn px-[18px]"
             onClick={onCancel}

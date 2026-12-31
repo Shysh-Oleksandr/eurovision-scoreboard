@@ -461,8 +461,7 @@ const CountryStatsModal: React.FC<CountryStatsModalProps> = ({
                           </td>
                           <td className="py-2 pr-0">
                             <Button
-                              variant="tertiary"
-                              className="!py-2 !px-2 !text-xs"
+                              size="sm"
                               Icon={<TrophyIcon className="size-4" />}
                               onClick={() => handleLoadContest(row.contestId)}
                             >

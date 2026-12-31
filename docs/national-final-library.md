@@ -152,7 +152,7 @@ compressed like contest snapshots). Routes under `/lineups`:
   official / Not chosen; an Entries tab as a table.
   An **Official** tab lists every official lineup and entry with **Remove
   official** (`DELETE /lineups/admin/official/lineups|entries/:id`, a
-  danger confirmation without "Don't show this again"): the copy goes
+  danger confirmation, so it always asks): the copy goes
   (every version), the suggestions chosen for it become not chosen, the
   ones it closed as another-chosen go back to the queue, pending updates of
   it become suggestions of a new final. Contests fans opened from it keep

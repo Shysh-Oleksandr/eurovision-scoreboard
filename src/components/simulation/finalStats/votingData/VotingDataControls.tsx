@@ -146,7 +146,6 @@ export const VotingDataVoterPicker = ({
         onClose={() => setOpen(false)}
         placement="bottom-start"
         ariaLabel={t('country')}
-        plainHeaders
         minWidth={240}
         className="max-h-[min(440px,60vh)] overflow-y-auto narrow-scrollbar"
         items={items}

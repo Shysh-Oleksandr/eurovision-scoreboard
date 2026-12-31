@@ -26,7 +26,6 @@ import SignInButtons from '@/components/common/SignInButtons';
 import { useGetCategoryLabel } from '@/components/setup/hooks/useGetCategoryLabel';
 import { collapsibleRows } from '@/helpers/collapsibleRows';
 import { toast } from '@/helpers/toast';
-import { useConfirmation } from '@/hooks/useConfirmation';
 import { useOpenNationalFinalCountry } from '@/seasons/seasonStore';
 import { openContestEntryEditor } from '@/state/contestEntryEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
@@ -46,51 +45,41 @@ const ImportedNotice: React.FC<{
   const t = useTranslations('setup.eventSetupModal');
   const tEntries = useTranslations('contestEntries');
   const { byCode } = useLineupModelContext();
-  const { confirm } = useConfirmation();
   const bulkCreateMutation = useBulkCreateCustomEntriesMutation();
 
   const handleSave = () => {
-    confirm({
-      key: 'save-imported-custom-entries',
-      title: t('areYouSureYouWantToSaveImportedEntries', {
-        count: codes.length,
-      }),
-      description: t('areYouSureYouWantToSaveImportedEntriesDescription'),
-      onConfirm: () => {
-        const entries = codes
-          .map((code) => byCode.get(code))
-          .filter((c): c is NonNullable<typeof c> => !!c)
-          .map((country) => ({
-            name: country.name,
-            flagUrl: country.flag!,
-            ...(country.shortCode ? { shortCode: country.shortCode } : {}),
-            ...(country.colors?.length ? { colors: country.colors } : {}),
-          }));
+    const entries = codes
+      .map((code) => byCode.get(code))
+      .filter((c): c is NonNullable<typeof c> => !!c)
+      .map((country) => ({
+        name: country.name,
+        flagUrl: country.flag!,
+        ...(country.shortCode ? { shortCode: country.shortCode } : {}),
+        ...(country.colors?.length ? { colors: country.colors } : {}),
+      }));
 
-        bulkCreateMutation.mutate(
-          { entries },
-          {
-            onSuccess: () => {
-              toast.success(
-                t('customEntriesSavedSuccessfully', { count: entries.length }),
-              );
-              const { importedCustomEntries, setImportedCustomEntries } =
-                useGeneralStore.getState();
+    bulkCreateMutation.mutate(
+      { entries },
+      {
+        onSuccess: () => {
+          toast.success(
+            t('customEntriesSavedSuccessfully', { count: entries.length }),
+          );
+          const { importedCustomEntries, setImportedCustomEntries } =
+            useGeneralStore.getState();
 
-              setImportedCustomEntries(
-                importedCustomEntries.filter(
-                  (entry) => !entries.some((c) => c.name === entry.name),
-                ),
-              );
-            },
-            onError: (error) => {
-              console.error('Failed to save custom entries:', error);
-              toast.error(t('failedToSaveCustomEntries'));
-            },
-          },
-        );
+          setImportedCustomEntries(
+            importedCustomEntries.filter(
+              (entry) => !entries.some((c) => c.name === entry.name),
+            ),
+          );
+        },
+        onError: (error) => {
+          console.error('Failed to save custom entries:', error);
+          toast.error(t('failedToSaveCustomEntries'));
+        },
       },
-    });
+    );
   };
 
   // A national final's entries stay in it (ADR 0002): no bulk copy into

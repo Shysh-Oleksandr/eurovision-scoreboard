@@ -120,6 +120,7 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
   const t = useTranslations('setup.customCountryModal');
   const tCommon = useTranslations('common');
   const tConfirm = useTranslations('settings.confirmations');
+  const tKeep = useTranslations('confirm');
   const { confirm } = useConfirmation();
 
   const isEditMode = !!countryToEdit;
@@ -403,6 +404,8 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
       type: 'danger',
       title: tConfirm('deleteItem', { name: countryToEdit.name }),
       description: tConfirm('actionCannotBeUndone'),
+      confirmText: tConfirm('deleteCustomCountry'),
+      cancelText: tKeep('keep'),
       onConfirm: async () => {
         const entryId = getCustomEntryId(countryToEdit.code);
 
@@ -761,8 +764,6 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
             label={t('group')}
             id="entry-group-select"
             withIndicator={false}
-            selectClassName="!shadow-none"
-            labelClassName="!text-base font-medium mb-2 inline-block"
           />
         </div>
       </div>

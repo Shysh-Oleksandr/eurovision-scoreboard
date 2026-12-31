@@ -3,9 +3,8 @@
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 
-import { InputField } from '@/components/common/InputField';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
+import { TextField } from '@/components/common/Field';
+import Dialog from '@/components/common/Modal/Dialog';
 
 export type SaveVotingPresetModalMode = 'create' | 'edit';
 
@@ -20,8 +19,6 @@ type SaveVotingPresetModalProps = {
   onConfirm: (trimmedName: string) => void;
 };
 
-const INPUT_ID = 'voting-preset-name';
-
 export const SaveVotingPresetModal: React.FC<SaveVotingPresetModalProps> = ({
   isOpen,
   onClose,
@@ -31,6 +28,7 @@ export const SaveVotingPresetModal: React.FC<SaveVotingPresetModalProps> = ({
   onConfirm,
 }) => {
   const t = useTranslations('setup.votingPredefinition.presets');
+  const tCommon = useTranslations('common');
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -60,45 +58,27 @@ export const SaveVotingPresetModal: React.FC<SaveVotingPresetModalProps> = ({
   };
 
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen}
       onClose={onClose}
       overlayClassName="!z-[1002]"
-      contentClassName="!px-4 text-white flex flex-col gap-4 py-4"
-      containerClassName="!w-[min(92%,420px)]"
-      bottomContent={
-        <ModalBottomContent
-          onClose={onClose}
-          onSave={handleSave}
-          saveButtonLabel="save"
-        />
-      }
+      title={title}
+      action={{ label: tCommon('save'), onClick: handleSave }}
     >
-      <h2 className="text-xl font-semibold">{title}</h2>
-      <InputField
-        id={INPUT_ID}
+      <TextField
+        id="voting-preset-name"
+        data-autofocus=""
         label={t('presetName')}
         placeholder={t('presetNamePlaceholder')}
-        errors={
-          error
-            ? ({
-                [INPUT_ID]: { type: 'required', message: error },
-              } as any)
-            : undefined
-        }
-        inputProps={{
-          value: name,
-          onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-            setName(e.target.value);
-            if (error) setError(null);
-          },
-          onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
-            if (e.key === 'Enter') handleSave();
-          },
-          autoComplete: 'off',
+        value={name}
+        onValue={(value) => {
+          setName(value);
+          setError(null);
         }}
+        autoComplete="off"
+        error={error}
       />
-    </Modal>
+    </Dialog>
   );
 };
 

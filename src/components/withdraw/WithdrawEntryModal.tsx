@@ -7,10 +7,9 @@ import ChoiceRow from '@/components/common/ChoiceRow';
 import CustomSelect, {
   type Option,
 } from '@/components/common/customSelect/CustomSelect';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
+import Dialog from '@/components/common/Modal/Dialog';
+import Segmented from '@/components/common/Segmented';
 import { toastWithAction } from '@/components/common/ToastBody';
-import { Segmented } from '@/components/simulation/columnLayout/controls';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { toast } from '@/helpers/toast';
 import type { EventStage, WithdrawalLabel } from '@/models';
@@ -157,148 +156,124 @@ const WithdrawEntryModal: React.FC = () => {
     });
   };
 
-  const titleId = `${ids}-title`;
-
   return (
-    <Modal
+    <Dialog
       isOpen
       onClose={close}
-      ariaLabelledBy={titleId}
-      containerClassName="dp-dialog !w-[min(calc(100%-1.5rem),480px)] !mx-0 !rounded-2xl"
-      contentClassName="dp-flat !px-4 !pt-[18px] !pb-3 2cols:!px-[22px] 2cols:!pt-[22px] 2cols:!pb-4"
       overlayClassName="!z-[1110]"
-      unstyledSurface
-      withBlur
-      bottomContent={
-        <ModalBottomContent
-          onClose={close}
-          onSave={confirm}
-          saveButtonDisabled={!canConfirm}
-          saveButtonText={t(
-            label === 'disqualified' ? 'confirmDisqualify' : 'confirmWithdraw',
-          )}
-          className="border-t border-[var(--hair)]"
-        />
-      }
+      title={t('title')}
+      text={board.stages.length > 0 ? t('summary') : t('nothing')}
+      action={{
+        label: t(
+          label === 'disqualified' ? 'confirmDisqualify' : 'confirmWithdraw',
+        ),
+        onClick: confirm,
+        disabled: !canConfirm,
+      }}
     >
-      <div className="text-white">
-        <h2
-          id={titleId}
-          className="m-0 text-[19px] font-extrabold leading-[1.25] tracking-[-.02em] text-balance"
-        >
-          {t('title')}
-        </h2>
-        <p className="mt-1.5 text-[13px] font-semibold leading-[1.45] text-white/75 text-pretty">
-          {board.stages.length > 0 ? t('summary') : t('nothing')}
-        </p>
+      {board.stages.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <CustomSelect
+            label={t('entryCaption')}
+            options={options}
+            groups={groups}
+            value={picked}
+            onChange={(value) => {
+              setPicked(value);
+              setReplace(true);
+            }}
+            id={`${ids}-entry`}
+            getImageClassName={flagClassName}
+          />
 
-        {board.stages.length > 0 && (
-          <div className="mt-4 flex flex-col gap-4">
-            <div className="dp-field flex flex-col justify-center overflow-hidden rounded-xl">
-              <CustomSelect
-                variant="combo"
-                caption={t('entryCaption')}
-                ariaLabel={t('entryCaption')}
-                chevronOnPhone
-                options={options}
-                groups={groups}
-                value={picked}
-                onChange={(value) => {
-                  setPicked(value);
-                  setReplace(true);
-                }}
-                id={`${ids}-entry`}
-                getImageClassName={flagClassName}
-              />
-            </div>
-
-            {stage && entry && (
-              <>
-                <fieldset>
-                  <legend className="mb-2 text-[14px] font-extrabold">
-                    {t('placeLegend', { stage: stage.name })}
-                  </legend>
-                  <div className="flex flex-col gap-2">
-                    {nextInLine ? (
-                      <ChoiceRow
-                        type="radio"
-                        name={`${ids}-place`}
-                        checked={replaces}
-                        onChange={() => {
-                          playHaptic({ id: 'selection' });
-                          setReplace(true);
-                        }}
-                        title={t('nextInLine', {
-                          country: nextInLine.country.name,
-                        })}
-                        hint={t('nextInLineHint', {
-                          place: nextInLine.place,
-                          stage: nextInLine.from.name,
-                        })}
-                      />
-                    ) : (
-                      <p className="px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
-                        {qualifiedFrom
-                          ? t('noOneLeft', { stage: qualifiedFrom.name })
-                          : t('notFromAStage', { stage: stage.name })}
-                      </p>
-                    )}
+          {stage && entry && (
+            <>
+              <fieldset>
+                <legend className="mb-2 text-[14px] font-extrabold">
+                  {t('placeLegend', { stage: stage.name })}
+                </legend>
+                <div className="flex flex-col gap-2">
+                  {nextInLine ? (
                     <ChoiceRow
                       type="radio"
                       name={`${ids}-place`}
-                      checked={!replaces}
-                      disabled={!canLeaveEmpty}
+                      checked={replaces}
                       onChange={() => {
                         playHaptic({ id: 'selection' });
-                        setReplace(false);
+                        setReplace(true);
                       }}
-                      title={t('leaveEmpty')}
-                      hint={
-                        canLeaveEmpty
-                          ? t('leaveEmptyHint', {
-                              count: stage.countries.length - 1,
-                              stage: stage.name,
-                            })
-                          : t('leaveEmptyTooFew')
-                      }
+                      title={t('nextInLine', {
+                        country: nextInLine.country.name,
+                      })}
+                      hint={t('nextInLineHint', {
+                        place: nextInLine.place,
+                        stage: nextInLine.from.name,
+                      })}
                     />
-                  </div>
-                </fieldset>
-
-                <div className="flex flex-col gap-2">
-                  <p
-                    id={`${ids}-label`}
-                    className="text-[14px] font-extrabold leading-[1.3]"
-                  >
-                    {t('shownAs')}
-                  </p>
-                  <Segmented
-                    ariaLabel={t('shownAs')}
-                    value={label}
-                    onChange={setLabel}
-                    options={[
-                      { value: 'withdrawn', label: t('withdrawn') },
-                      { value: 'disqualified', label: t('disqualified') },
-                    ]}
+                  ) : (
+                    <p className="px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
+                      {qualifiedFrom
+                        ? t('noOneLeft', { stage: qualifiedFrom.name })
+                        : t('notFromAStage', { stage: stage.name })}
+                    </p>
+                  )}
+                  <ChoiceRow
+                    type="radio"
+                    name={`${ids}-place`}
+                    checked={!replaces}
+                    disabled={!canLeaveEmpty}
+                    onChange={() => {
+                      playHaptic({ id: 'selection' });
+                      setReplace(false);
+                    }}
+                    title={t('leaveEmpty')}
+                    hint={
+                      canLeaveEmpty
+                        ? t('leaveEmptyHint', {
+                            count: stage.countries.length - 1,
+                            stage: stage.name,
+                          })
+                        : t('leaveEmptyTooFew')
+                    }
                   />
                 </div>
+              </fieldset>
 
-                <ChoiceRow
-                  type="checkbox"
-                  checked={votes}
-                  onChange={() => {
-                    playHaptic({ id: 'toggle', on: !votes });
-                    setVotes((on) => !on);
-                  }}
-                  title={t('stillVotes', { country: entry.name })}
-                  hint={t('stillVotesHint', { stage: stage.name })}
+              <div className="flex flex-col gap-2">
+                <p
+                  id={`${ids}-label`}
+                  className="text-[14px] font-extrabold leading-[1.3]"
+                >
+                  {t('shownAs')}
+                </p>
+                <Segmented
+                  size="lg"
+                  equal
+                  ariaLabel={t('shownAs')}
+                  value={label}
+                  onChange={setLabel}
+                  options={[
+                    { value: 'withdrawn', label: t('withdrawn') },
+                    { value: 'disqualified', label: t('disqualified') },
+                  ]}
                 />
-              </>
-            )}
-          </div>
-        )}
-      </div>
-    </Modal>
+              </div>
+
+              <ChoiceRow
+                type="checkbox"
+                checked={votes}
+                onChange={() => {
+                  playHaptic({ id: 'toggle', on: !votes });
+                  setVotes((on) => !on);
+                }}
+                title={t('stillVotes', { country: entry.name })}
+                hint={t('stillVotesHint', { stage: stage.name })}
+              />
+            </>
+          )}
+        </div>
+      )}
+    </Dialog>
   );
 };
 

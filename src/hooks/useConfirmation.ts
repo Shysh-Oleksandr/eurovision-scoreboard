@@ -7,13 +7,25 @@ import { useSurfaceTheme } from '@/theme/surfaceTheme';
 
 export interface ConfirmationOptions {
   key: string;
+  /** What will happen, as a question ("End this show?"). */
   title: string;
+  /** What is lost, and what stays. */
   description?: string;
-  type?: 'alert' | 'info' | 'danger';
+  /**
+   * `danger`: deletes for good. A red button, Enter doesn't press it, and it
+   * always asks.
+   */
+  type?: 'danger';
+  /** Ask every time: no "Don't ask again". `danger` always does. */
+  alwaysAsk?: boolean;
+  /** Ask only the first time on this device (something to know, not to weigh). */
+  once?: boolean;
   onConfirm: () => Promise<void> | void;
-  /** The confirm button's words (default: Confirm). */
-  confirmText?: string;
-  /** A second way on, as a quieter button above the bar. */
+  /** The confirm button names the action ("Delete contest"), never Confirm. */
+  confirmText: string;
+  /** The way back (default Cancel), where Cancel could mean either choice. */
+  cancelText?: string;
+  /** A second way on, between Cancel and the main button. */
   secondaryAction?: { text: string; onSelect: () => void };
   /**
    * The theme to draw in; defaults to the theme of the modal that asks. The
@@ -21,6 +33,10 @@ export interface ConfirmationOptions {
    */
   dataTheme?: string;
 }
+
+/** Offers "Don't ask again", and a yes to it counts. */
+export const canStopAsking = ({ type, alwaysAsk }: ConfirmationOptions) =>
+  type !== 'danger' && !alwaysAsk;
 
 interface ConfirmationState {
   currentConfirmation: ConfirmationOptions | null;
@@ -42,9 +58,9 @@ const useConfirmationStoreInternal = create<ConfirmationState>((set, get) => ({
   confirm: (options: ConfirmationOptions) => {
     const { shouldShowConfirmation } = useConfirmationStore.getState();
 
-    if (shouldShowConfirmation(options.key)) {
-      // A destructive or cautionary dialog is felt as it opens.
-      if (options.type !== 'info') playHaptic({ id: 'warning' });
+    if (!canStopAsking(options) || shouldShowConfirmation(options.key)) {
+      // A destructive dialog is felt as it opens.
+      if (options.type === 'danger') playHaptic({ id: 'warning' });
       get().setCurrentConfirmation(options);
 
       return false; // Modal will be shown
@@ -67,7 +83,7 @@ const useConfirmationStoreInternal = create<ConfirmationState>((set, get) => ({
       const { key } = currentConfirmation;
 
       // Update the preference if "don't show again" was checked
-      if (dontShowAgainChecked) {
+      if (dontShowAgainChecked || currentConfirmation.once) {
         setDontShowAgain(key, true);
       }
 

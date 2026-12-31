@@ -7,8 +7,7 @@ import Image from 'next/image';
 import FollowersModal from './FollowersModal';
 
 import { useFollowingStatusQuery } from '@/api/follows';
-import { UserIcon } from '@/assets/icons/UserIcon';
-import { isGoogleAvatarUrl } from '@/helpers/isGoogleAvatarUrl';
+import UserAvatar from '@/components/common/UserAvatar';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { languageTag } from '@/i18n/catalog';
 import { useGeneralStore } from '@/state/generalStore';
@@ -41,7 +40,6 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
   children,
 }) => {
   const [isFollowersModalOpen, setIsFollowersModalOpen] = useState(false);
-  const [avatarFailed, setAvatarFailed] = useState(false);
   const t = useTranslations('widgets.profile');
   const locale = useLocale();
   const { data: followStatus } = useFollowingStatusQuery(user._id);
@@ -64,8 +62,6 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
       })
     : null;
 
-  const showAvatar = !!user.avatarUrl && !avatarFailed;
-
   return (
     <section
       className={`dp-profile-id text-white ${corner ? 'has-corner' : ''}`}
@@ -73,21 +69,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
       {corner && <div className="dp-profile-corner">{corner}</div>}
 
       <div className="dp-profile-who">
-        {showAvatar ? (
-          <Image
-            src={user.avatarUrl!}
-            alt=""
-            className="dp-profile-av"
-            width={88}
-            height={88}
-            unoptimized={isGoogleAvatarUrl(user.avatarUrl)}
-            onError={() => setAvatarFailed(true)}
-          />
-        ) : (
-          <span className="dp-profile-av dp-profile-ph" aria-hidden="true">
-            <UserIcon className="w-[42%] h-[42%]" />
-          </span>
-        )}
+        <UserAvatar user={user} className="dp-profile-av" />
         <div className="min-w-0">
           <h2 className="dp-profile-name">
             {user.name || user.username || 'Anonymous'}

@@ -81,7 +81,7 @@ export function useContestSave({
 
         confirm({
           key: 'save-over-finished-year',
-          type: 'alert',
+          alwaysAsk: true,
           title: t('widgets.contests.saveDialog.otherYearTitle', {
             year: String(parseContestYear(contestYear)),
           }),

@@ -1,6 +1,5 @@
 'use client';
 
-import { Mail, MailCheck, Send } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -17,9 +16,9 @@ import {
   requestEmailCode,
 } from '@/api/emailSignIn';
 import { requestLinkEmailCode, verifyLinkEmailCode } from '@/api/signInMethods';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
-import { Input } from '@/components/Input';
+import Button from '@/components/common/Button';
+import { TextField } from '@/components/common/Field';
+import Dialog from '@/components/common/Modal/Dialog';
 import { toast } from '@/helpers/toast';
 import { useEmailSignInStore } from '@/state/emailSignInStore';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -27,9 +26,6 @@ import { useAuthStore } from '@/state/useAuthStore';
 const CODE_LENGTH = 6;
 
 type Step = 'email' | 'code';
-
-const linkButtonClass =
-  'font-semibold underline underline-offset-2 text-white/85 hover:text-white transition-colors disabled:no-underline disabled:text-white/45 disabled:cursor-default';
 
 /**
  * Passwordless sign-in (docs/email-sign-in.md): an email address, then the
@@ -230,188 +226,132 @@ const EmailSignInModal: React.FC = () => {
 
   const secondsToResend = Math.max(0, Math.ceil((resendAt - now) / 1000));
 
+  const title =
+    step === 'code'
+      ? t('codeTitle')
+      : !isLink
+      ? t('title')
+      : hasEmail
+      ? t('changeTitle')
+      : t('linkTitle');
+
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen}
-      onClose={isBusy ? undefined : close}
+      onClose={() => {
+        if (!isBusy) close();
+      }}
       // Above every modal that shows the sign-in buttons (reports sit at 1110).
       overlayClassName="!z-[1120]"
-      containerClassName="!w-[min(100%,440px)]"
-      withBlur
-      bottomContent={
-        <ModalBottomContent
-          onClose={close}
-          onSave={() => (step === 'email' ? sendCode(false) : verify(code))}
-          isSaving={isBusy}
-          saveButtonText={
-            step === 'email'
-              ? t('sendCode')
-              : isLink
-              ? t('confirm')
-              : t('signIn')
-          }
-          saveButtonIcon={
-            step === 'email' ? <Send className="size-[18px]" /> : undefined
-          }
-          saveButtonDisabled={step === 'code' && code.length !== CODE_LENGTH}
-        />
-      }
-    >
-      <div className="space-y-4">
-        <div className="flex items-start gap-3">
-          <span className="flex-none flex items-center justify-center size-11 rounded-full bg-white/10 text-white">
-            {step === 'email' ? (
-              <Mail className="size-5" />
-            ) : (
-              <MailCheck className="size-5" />
-            )}
-          </span>
-          <div className="min-w-0">
-            <h3 className="text-xl font-bold leading-tight">
-              {step === 'code'
-                ? t('codeTitle')
-                : !isLink
-                ? t('title')
+      width={440}
+      title={title}
+      text={
+        step === 'email'
+          ? t(
+              !isLink
+                ? 'emailBody'
                 : hasEmail
-                ? t('changeTitle')
-                : t('linkTitle')}
-            </h3>
-            <p className="text-white/70 text-sm mt-1 leading-relaxed break-words">
-              {step === 'email'
-                ? t(
-                    !isLink
-                      ? 'emailBody'
-                      : hasEmail
-                      ? 'changeEmailBody'
-                      : 'linkEmailBody',
-                  )
-                : t.rich('codeBody', {
-                    email,
-                    b: (chunks) => (
-                      <strong className="text-white font-semibold">
-                        {chunks}
-                      </strong>
-                    ),
-                  })}
-            </p>
-          </div>
-        </div>
-
+                ? 'changeEmailBody'
+                : 'linkEmailBody',
+            )
+          : t.rich('codeBody', {
+              email,
+              b: (chunks) => <strong className="text-white">{chunks}</strong>,
+            })
+      }
+      action={{
+        label:
+          step === 'email'
+            ? t('sendCode')
+            : isLink
+            ? t('confirm')
+            : t('signIn'),
+        onClick: () => void (step === 'email' ? sendCode(false) : verify(code)),
+        isLoading: isBusy,
+        disabled: step === 'code' && code.length !== CODE_LENGTH,
+      }}
+    >
+      {/* A form for the browser's autofill; Enter is the dialog's. */}
+      <form
+        noValidate
+        onSubmit={(e) => e.preventDefault()}
+        className="flex flex-col gap-3"
+      >
         {step === 'email' ? (
-          <form
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              void sendCode(false);
+          <TextField
+            key="email"
+            ref={emailRef}
+            id="email-sign-in-email"
+            label={t('emailLabel')}
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="send"
+            maxLength={254}
+            placeholder={t('emailPlaceholder')}
+            value={email}
+            onValue={(value) => {
+              setEmail(value);
+              setError(null);
             }}
-            className="flex flex-col gap-2"
-          >
-            <label
-              htmlFor="email-sign-in-email"
-              className="text-white font-medium text-sm"
-            >
-              {t('emailLabel')}
-            </label>
-            <Input
-              ref={emailRef}
-              id="email-sign-in-email"
-              name="email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="send"
-              maxLength={254}
-              placeholder={t('emailPlaceholder')}
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setError(null);
-              }}
-              // Not `disabled`: that drops focus, closing the phone keyboard.
-              readOnly={isBusy}
-              aria-invalid={!!error || undefined}
-              aria-describedby={error ? 'email-sign-in-error' : undefined}
-              className="h-12"
-            />
-          </form>
+            // Not `disabled`: that drops focus, closing the phone keyboard.
+            readOnly={isBusy}
+            error={error}
+          />
         ) : (
-          <form
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              void verify(code);
-            }}
-            className="flex flex-col gap-2"
-          >
-            <label
-              htmlFor="email-sign-in-code"
-              className="text-white font-medium text-sm"
-            >
-              {t('codeLabel')}
-            </label>
-            <input
+          <>
+            <TextField
+              key="code"
               ref={codeRef}
               id="email-sign-in-code"
+              label={t('codeLabel')}
               name="one-time-code"
-              type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]*"
               enterKeyHint="go"
               maxLength={CODE_LENGTH + 4}
-              placeholder="••••••"
               value={code}
-              onChange={(e) => onCodeChange(e.target.value)}
+              onValue={onCodeChange}
               readOnly={isBusy}
-              aria-invalid={!!error || undefined}
-              aria-describedby={error ? 'email-sign-in-error' : undefined}
-              className="w-full h-14 rounded-[10px] bg-primary-900 bg-gradient-to-bl from-[10%] from-primary-900 to-primary-800/60 border-solid border-transparent border-b-2 hover:bg-primary-800 focus:bg-primary-800 focus:border-white transition-colors duration-300 text-white text-center text-[26px] font-bold tabular-nums tracking-[0.45em] pl-[0.45em] placeholder:text-white/30"
+              error={error}
+              hint={t('spamHint')}
+              inputClassName="!text-[24px] tabular-nums !tracking-[0.3em]"
             />
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
-              <button
-                type="button"
-                className={linkButtonClass}
+            <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+              <Button
+                variant="quiet"
+                size="sm"
+                className="-ml-3"
                 onClick={() => void sendCode(true)}
                 disabled={isBusy || secondsToResend > 0}
               >
                 {secondsToResend > 0
                   ? t('resendIn', { seconds: secondsToResend })
                   : t('resend')}
-              </button>
-              <button
-                type="button"
-                className={linkButtonClass}
+              </Button>
+              <Button
+                variant="quiet"
+                size="sm"
                 onClick={changeEmail}
                 disabled={isBusy}
               >
                 {t('changeEmail')}
-              </button>
+              </Button>
             </div>
-            <p className="text-white/55 text-xs leading-relaxed">
-              {t('spamHint')}
-            </p>
-          </form>
-        )}
-
-        {error && (
-          <p
-            id="email-sign-in-error"
-            role="alert"
-            className="text-red-300 text-sm leading-relaxed"
-          >
-            {error}
-          </p>
+          </>
         )}
         {notice && !error && (
-          <p role="status" className="text-emerald-300 text-sm">
+          <p role="status" className="px-0.5 text-[13px] font-bold">
             {notice}
           </p>
         )}
-      </div>
-    </Modal>
+      </form>
+    </Dialog>
   );
 };
 

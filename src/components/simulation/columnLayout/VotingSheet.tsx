@@ -9,7 +9,6 @@ import {
   ContinueToTelevoteButton,
   JuryTogetherButton,
   PresentationOptions,
-  Segmented,
   SkipParadeButton,
 } from './controls';
 import CrossfadeFlag from './CrossfadeFlag';
@@ -30,6 +29,7 @@ import {
 import { ThemePointsStrip, VotingHint } from './VotingColumn';
 
 import Button from '@/components/common/Button';
+import Segmented from '@/components/common/Segmented';
 import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 
@@ -162,6 +162,8 @@ export const BoardColumnsSetting = () => {
         {t('columns')}
       </span>
       <Segmented<PhoneBoardColumns>
+        size="lg"
+        equal
         ariaLabel={t('columns')}
         value={phoneColumns}
         options={[

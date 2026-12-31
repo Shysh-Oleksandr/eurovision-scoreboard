@@ -12,11 +12,11 @@ import {
   oddsKey,
 } from './odds/oddsFormat';
 import OddsRankList from './odds/OddsRankList';
-import OddsSegmented from './odds/OddsSegmented';
 import OddsSlider from './odds/OddsSlider';
 import OddsTable from './odds/OddsTable';
 import { OddsController } from './useGlobalOddsController';
 
+import Segmented from '@/components/common/Segmented';
 import { useHasFinePointer } from '@/hooks/useHasFinePointer';
 import { BaseCountry } from '@/models';
 import { playHaptic } from '@/native/haptics';
@@ -369,7 +369,8 @@ const OddsSettings: React.FC<OddsSettingsProps> = ({
           )}
 
           <div className="dp-odds-toprow">
-            <OddsSegmented<OddsView>
+            <Segmented<OddsView>
+              equal
               className="dp-odds-view"
               ariaLabel={t('settings.odds.viewLabel')}
               value={view}
@@ -403,7 +404,8 @@ const OddsSettings: React.FC<OddsSettingsProps> = ({
           </div>
 
           {view === 'rank' && (
-            <OddsSegmented<OddsChannel>
+            <Segmented<OddsChannel>
+              equal
               className="dp-odds-chan"
               ariaLabel={t('settings.odds.rankChannel')}
               value={channel}
@@ -545,7 +547,6 @@ const OddsSettings: React.FC<OddsSettingsProps> = ({
         placement="bottom-end"
         className="min-w-[288px]"
         ariaLabel={t('settings.odds.setAll')}
-        plainHeaders
       />
     </div>
   );

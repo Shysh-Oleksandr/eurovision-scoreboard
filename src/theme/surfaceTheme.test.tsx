@@ -35,7 +35,12 @@ const Content = () => {
       />
       <button
         onClick={() =>
-          confirm({ key: 'k', title: 'Delete it?', onConfirm: () => {} })
+          confirm({
+            key: 'k',
+            title: 'Delete it?',
+            confirmText: 'Delete for good',
+            onConfirm: () => {},
+          })
         }
       >
         Delete

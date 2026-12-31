@@ -824,7 +824,7 @@ const RoadPuzzle: React.FC<{
             </div>
             {hasEditionHistory(answer.year) && (
               <Button
-                variant="ghost"
+                variant="surface"
                 size="lg"
                 className="justify-center normal-case"
                 onClick={() => {
@@ -837,7 +837,7 @@ const RoadPuzzle: React.FC<{
               </Button>
             )}
             <Button
-              variant="ghost"
+              variant="surface"
               size="lg"
               className="justify-center normal-case"
               onClick={() =>

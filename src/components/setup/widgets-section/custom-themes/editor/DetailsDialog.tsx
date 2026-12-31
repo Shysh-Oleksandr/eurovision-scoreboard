@@ -3,57 +3,21 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import type { ThemeDraft } from '../draft/model';
 
-import EditorDialog from './EditorDialog';
-
 import { useThemeGroupsQuery } from '@/api/themes';
-import Button from '@/components/common/Button';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
+import Dialog from '@/components/common/Modal/Dialog';
+import { SwitchRow } from '@/components/common/Switch';
 import {
   Field,
   FieldError,
   INPUT_CLASS,
 } from '@/components/setup/widgets-section/contests/dialogFields';
-import { playHaptic } from '@/native/haptics';
 import { useAuthStore } from '@/state/useAuthStore';
 
 export type ThemeDetails = Pick<
   ThemeDraft,
   'name' | 'description' | 'groupId' | 'isPublic'
 >;
-
-interface SwitchRowProps {
-  label: string;
-  hint?: string;
-  isOn: boolean;
-  disabled?: boolean;
-  onChange: (isOn: boolean) => void;
-}
-
-const SwitchRow: React.FC<SwitchRowProps> = ({
-  label,
-  hint,
-  isOn,
-  disabled,
-  onChange,
-}) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={isOn}
-    disabled={disabled}
-    onClick={() => {
-      playHaptic({ id: 'toggle', on: !isOn });
-      onChange(!isOn);
-    }}
-    className="dp-te-switch"
-  >
-    <span>
-      {label}
-      {hint && <small>{hint}</small>}
-    </span>
-    <i aria-hidden />
-  </button>
-);
 
 interface DetailsDialogProps {
   details: ThemeDetails;
@@ -132,97 +96,81 @@ const DetailsDialog: React.FC<DetailsDialogProps> = ({
   };
 
   return (
-    <EditorDialog
-      title={t(isSave ? 'editor.save.title' : 'editor.save.detailsTitle')}
+    <Dialog
+      isOpen
       onClose={onClose}
-      footer={
-        <>
-          <Button variant="surface" className="dp-act--quiet" onClick={onClose}>
-            {tc('cancel')}
-          </Button>
-          <Button
-            variant="cta"
-            className="!uppercase"
-            onClick={submit}
-            isLoading={isSaving}
-            disabled={isSave && isOffline}
-          >
-            {isSave ? t('editor.save.title') : tc('done')}
-          </Button>
-        </>
-      }
+      overlayClassName="!z-[1003]"
+      title={t(isSave ? 'editor.save.title' : 'editor.save.detailsTitle')}
+      action={{
+        label: isSave ? t('editor.save.title') : tc('done'),
+        onClick: submit,
+        disabled: isSave && isOffline,
+        isLoading: isSaving,
+      }}
     >
-      <Field label={tc('name')} htmlFor={`${id}-name`} invalid={isNameWrong}>
-        <input
-          ref={nameRef}
-          id={`${id}-name`}
-          value={form.name}
-          onChange={(e) => {
-            change({ name: e.target.value });
-            if (e.target.value.trim()) setIsNameWrong(false);
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
-            e.preventDefault();
-            submit();
-          }}
-          autoComplete="off"
-          enterKeyHint={isSave ? 'done' : 'next'}
-          placeholder={t('editor.save.namePlaceholder')}
-          aria-invalid={isNameWrong || undefined}
-          aria-describedby={isNameWrong ? `${id}-name-error` : undefined}
-          className={INPUT_CLASS}
-        />
-      </Field>
-      {isNameWrong && (
-        <FieldError id={`${id}-name-error`}>
-          {t('editor.save.nameMissing')}
-        </FieldError>
-      )}
-      <Field label={tc('description')} htmlFor={`${id}-description`}>
-        <textarea
-          id={`${id}-description`}
-          value={form.description}
-          onChange={(e) => change({ description: e.target.value })}
-          rows={2}
-          placeholder={t('editor.save.optional')}
-          className={`${INPUT_CLASS} resize-none !leading-5 py-0.5`}
-        />
-      </Field>
-      {groups.length > 0 && (
-        <div className="dp-field flex flex-col justify-center overflow-hidden rounded-xl">
+      <div className="flex flex-col gap-3">
+        <Field label={tc('name')} htmlFor={`${id}-name`} invalid={isNameWrong}>
+          <input
+            ref={nameRef}
+            id={`${id}-name`}
+            value={form.name}
+            onChange={(e) => {
+              change({ name: e.target.value });
+              if (e.target.value.trim()) setIsNameWrong(false);
+            }}
+            autoComplete="off"
+            enterKeyHint={isSave ? 'done' : 'next'}
+            placeholder={t('editor.save.namePlaceholder')}
+            aria-invalid={isNameWrong || undefined}
+            aria-describedby={isNameWrong ? `${id}-name-error` : undefined}
+            className={INPUT_CLASS}
+          />
+        </Field>
+        {isNameWrong && (
+          <FieldError id={`${id}-name-error`}>
+            {t('editor.save.nameMissing')}
+          </FieldError>
+        )}
+        <Field label={tc('description')} htmlFor={`${id}-description`}>
+          <textarea
+            id={`${id}-description`}
+            value={form.description}
+            onChange={(e) => change({ description: e.target.value })}
+            rows={2}
+            placeholder={t('editor.save.optional')}
+            className={`${INPUT_CLASS} resize-none !leading-5 py-0.5`}
+          />
+        </Field>
+        {groups.length > 0 && (
           <CustomSelect
-            variant="combo"
-            caption={t('groups.groupLabel')}
-            ariaLabel={t('groups.groupLabel')}
-            chevronOnPhone
+            label={t('groups.groupLabel')}
             withIndicator={false}
             options={groupOptions}
             value={form.groupId}
             onChange={(groupId) => change({ groupId })}
             id={`${id}-group`}
           />
-        </div>
-      )}
-      <SwitchRow
-        label={t('editor.save.public')}
-        hint={t(
-          isUnchangedCopy
-            ? 'editor.save.unchangedCopy'
-            : 'editor.save.publicHint',
         )}
-        isOn={isPublic}
-        disabled={isUnchangedCopy}
-        onChange={(next) => change({ isPublic: next })}
-      />
-      {isSave && (
         <SwitchRow
-          label={t('editor.save.apply')}
-          isOn={apply}
-          onChange={setApply}
+          label={t('editor.save.public')}
+          hint={t(
+            isUnchangedCopy
+              ? 'editor.save.unchangedCopy'
+              : 'editor.save.publicHint',
+          )}
+          isOn={isPublic}
+          disabled={isUnchangedCopy}
+          onChange={(next) => change({ isPublic: next })}
         />
-      )}
-    </EditorDialog>
+        {isSave && (
+          <SwitchRow
+            label={t('editor.save.apply')}
+            isOn={apply}
+            onChange={setApply}
+          />
+        )}
+      </div>
+    </Dialog>
   );
 };
 

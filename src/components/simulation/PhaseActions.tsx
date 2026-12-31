@@ -108,6 +108,7 @@ export const PhaseActions = ({ onBackToScoreboard }: PhaseActionsProps) => {
 
         {isSFAndGFEventOver && !isAnotherStageDisplayed && (
           <Button
+            variant="primary"
             onClick={() => {
               toggleShowAllParticipants();
               onBackToScoreboard?.();
@@ -157,6 +158,7 @@ export const PhaseActions = ({ onBackToScoreboard }: PhaseActionsProps) => {
         )}
         {isVotingOver && !isLastStage && (
           <Button
+            variant="primary"
             onClick={handleContinue}
             snowCap="classic-continue"
             animatedBorder

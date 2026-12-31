@@ -58,6 +58,7 @@ export const useReplayRealShow = () => {
         description: t(
           replacesOwnShow ? 'confirmShowDescription' : 'confirmDescription',
         ),
+        confirmText: t('menuItem'),
         onConfirm: () => {
           void start(show);
         },

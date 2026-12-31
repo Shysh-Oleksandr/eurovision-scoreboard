@@ -1,6 +1,6 @@
 import { ChevronRight, CloudOff, Globe, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 
 import { showContestSavedToast } from './contestSavedToast';
 import {
@@ -25,10 +25,9 @@ import {
 } from '@/api/contests';
 import ChoiceRow from '@/components/common/ChoiceRow';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
-import Modal from '@/components/common/Modal/Modal';
-import ModalBottomContent from '@/components/common/Modal/ModalBottomContent';
+import Dialog from '@/components/common/Modal/Dialog';
+import Segmented from '@/components/common/Segmented';
 import { openSuggestLineup } from '@/components/lineupLibrary/suggestLineupStore';
-import { Segmented } from '@/components/simulation/columnLayout/controls';
 import BannerField, { type BannerValue } from '@/contestLogo/BannerField';
 import LogoField from '@/contestLogo/LogoField';
 import {
@@ -217,7 +216,6 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
   const [yearError, setYearError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const dialogRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const yearRef = useRef<HTMLInputElement>(null);
 
@@ -236,39 +234,6 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
       : groupChoice;
 
   useEffectOnce(onLoaded);
-
-  // Focus moves into the dialog when it opens and back where it was after.
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const returnTo = document.activeElement as HTMLElement | null;
-    const timeout = window.setTimeout(
-      () => dialogRef.current?.focus({ preventScroll: true }),
-      60,
-    );
-
-    return () => {
-      window.clearTimeout(timeout);
-      const target = returnTo?.isConnected ? returnTo : returnFocusTo?.();
-
-      target?.focus?.({ preventScroll: true });
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
-
-  // Esc closes on the website (Android back goes through the Modal).
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) {
-        e.preventDefault();
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
 
   // Another contest's details: its custom-entry host may not be loaded here.
   const [savedHost] = useState(() =>
@@ -487,313 +452,262 @@ const CreateContestModal: React.FC<CreateContestModalProps> = ({
     }
   };
 
-  // Enter in a one-line field saves (not in the description, and not in a
-  // select's search box, which uses Enter itself).
-  const onFormKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement;
-
-    if (
-      e.key === 'Enter' &&
-      !e.nativeEvent.isComposing &&
-      target instanceof HTMLInputElement &&
-      target.type !== 'file' &&
-      !target.closest('[role="button"]')
-    ) {
-      e.preventDefault();
-      void handleSave();
-    }
-  };
-
-  const titleId = `${ids}-title`;
-  const summaryId = `${ids}-summary`;
   const nameId = `${ids}-name`;
   const yearId = `${ids}-year`;
   const moreId = `${ids}-more`;
 
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      ref={dialogRef}
-      ariaLabelledBy={titleId}
-      ariaDescribedBy={summaryId}
-      containerClassName="dp-dialog !w-[min(calc(100%-1.5rem),480px)] !mx-0 !rounded-2xl"
-      contentClassName="!px-4 !pt-[18px] !pb-4 2cols:!px-[22px] 2cols:!pt-[22px] 2cols:!pb-5"
+      returnFocusTo={returnFocusTo}
       overlayClassName={overlayClassName}
-      unstyledSurface
-      withBlur
-      bottomContent={
-        <ModalBottomContent
-          onClose={onClose}
-          onSave={() => void handleSave()}
-          isSaving={submitting}
-          saveButtonDisabled={offline || logoBusy}
-          saveButtonText={saveLabel}
-          className="border-t border-[var(--hair)]"
-        />
-      }
+      title={title}
+      text={summary}
+      action={{
+        label: saveLabel,
+        onClick: () => void handleSave(),
+        disabled: offline || logoBusy,
+        isLoading: submitting,
+      }}
     >
-      <div className="text-white" onKeyDown={onFormKeyDown}>
-        <h2
-          id={titleId}
-          className="m-0 text-[19px] font-extrabold tracking-[-.02em] leading-[1.25] text-balance"
-        >
-          {title}
-        </h2>
-        <p
-          id={summaryId}
-          className="mt-1.5 text-[13px] font-semibold leading-[1.45] text-white/75 text-pretty"
-        >
-          {summary}
+      {offline && (
+        <p className="mb-3 flex items-center gap-2 text-[12.5px] font-bold text-white/85">
+          <CloudOff className="size-4 flex-none" aria-hidden="true" />
+          {t('offline.needsConnection')}
         </p>
-        {offline && (
-          <p className="mt-2 flex items-center gap-2 text-[12.5px] font-bold text-white/85">
-            <CloudOff className="size-4 flex-none" aria-hidden="true" />
-            {t('offline.needsConnection')}
-          </p>
+      )}
+
+      <div className="flex flex-col gap-2.5">
+        <Field label={tDialog('name')} htmlFor={nameId} invalid={nameError}>
+          <input
+            ref={nameRef}
+            id={nameId}
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (nameError && e.target.value.trim()) setNameError(false);
+            }}
+            maxLength={120}
+            autoComplete="off"
+            placeholder={t('widgets.contests.enterContestName')}
+            aria-invalid={nameError || undefined}
+            aria-describedby={nameError ? `${nameId}-error` : undefined}
+            className={INPUT_CLASS}
+          />
+        </Field>
+        {nameError && (
+          <FieldError id={`${nameId}-error`}>
+            {t('widgets.contests.contestNameIsRequired')}
+          </FieldError>
         )}
 
-        <div className="mt-4 flex flex-col gap-2.5">
-          <Field label={tDialog('name')} htmlFor={nameId} invalid={nameError}>
+        <div className="flex gap-2.5">
+          <CustomSelect
+            className="flex-1"
+            label={t('widgets.contests.hostingCountry')}
+            options={hostingCountryOptions.options}
+            groups={hostingCountryOptions.groups}
+            value={hostingCountryCode}
+            onChange={setHostingCountryCode}
+            id={`${ids}-host`}
+            getImageClassName={hostingOptionImageClassName}
+          />
+          <Field
+            label={t('common.year')}
+            htmlFor={yearId}
+            invalid={yearError}
+            className="w-[92px] flex-none"
+          >
             <input
-              ref={nameRef}
-              id={nameId}
-              value={name}
+              ref={yearRef}
+              id={yearId}
+              value={year}
               onChange={(e) => {
-                setName(e.target.value);
-                if (nameError && e.target.value.trim()) setNameError(false);
+                const next = e.target.value.replace(/\D/g, '').slice(0, 4);
+
+                setYear(next);
+                if (yearError && parseContestYear(next) !== null)
+                  setYearError(false);
               }}
-              maxLength={120}
+              inputMode="numeric"
               autoComplete="off"
-              placeholder={t('widgets.contests.enterContestName')}
-              aria-invalid={nameError || undefined}
-              aria-describedby={nameError ? `${nameId}-error` : undefined}
-              className={INPUT_CLASS}
+              aria-invalid={yearError || undefined}
+              aria-describedby={yearError ? `${yearId}-error` : undefined}
+              className={`${INPUT_CLASS} tabular-nums`}
             />
           </Field>
-          {nameError && (
-            <FieldError id={`${nameId}-error`}>
-              {t('widgets.contests.contestNameIsRequired')}
-            </FieldError>
-          )}
+        </div>
+        {yearError && (
+          <FieldError id={`${yearId}-error`}>
+            {tDialog('yearInvalid')}
+          </FieldError>
+        )}
 
-          <div className="flex gap-2.5">
-            <div className="dp-field flex flex-col justify-center flex-1 min-w-0 rounded-xl overflow-hidden">
-              <CustomSelect
-                variant="combo"
-                caption={t('widgets.contests.hostingCountry')}
-                ariaLabel={t('widgets.contests.hostingCountry')}
-                chevronOnPhone
-                options={hostingCountryOptions.options}
-                groups={hostingCountryOptions.groups}
-                value={hostingCountryCode}
-                onChange={setHostingCountryCode}
-                id={`${ids}-host`}
-                getImageClassName={hostingOptionImageClassName}
-              />
-            </div>
-            <Field
-              label={t('common.year')}
-              htmlFor={yearId}
-              invalid={yearError}
-              className="w-[92px] flex-none"
-            >
-              <input
-                ref={yearRef}
-                id={yearId}
-                value={year}
-                onChange={(e) => {
-                  const next = e.target.value.replace(/\D/g, '').slice(0, 4);
+        <LogoField
+          value={logo}
+          onChange={setLogo}
+          contestLabel={`${name} ${year}`.trim()}
+          hostCode={hostingCountryCode}
+          lastYear={setup.lastYearLogo}
+          autoFocus={focusLogo}
+          onBusyChange={setLogoBusy}
+        />
 
-                  setYear(next);
-                  if (yearError && parseContestYear(next) !== null)
-                    setYearError(false);
-                }}
-                inputMode="numeric"
-                autoComplete="off"
-                aria-invalid={yearError || undefined}
-                aria-describedby={yearError ? `${yearId}-error` : undefined}
-                className={`${INPUT_CLASS} tabular-nums`}
-              />
-            </Field>
-          </div>
-          {yearError && (
-            <FieldError id={`${yearId}-error`}>
-              {tDialog('yearInvalid')}
-            </FieldError>
-          )}
-
-          <LogoField
-            value={logo}
-            onChange={setLogo}
-            contestLabel={`${name} ${year}`.trim()}
-            hostCode={hostingCountryCode}
-            lastYear={setup.lastYearLogo}
-            autoFocus={focusLogo}
-            onBusyChange={setLogoBusy}
-          />
-
-          {/* A season's contest is as public as its season (seasons spec §12). */}
-          {!(kind === 'details' && contest?.seasonId) && (
-            <div className="mt-1">
-              <Segmented
-                ariaLabel={tDialog('visibility')}
-                value={isPublic ? 'public' : 'private'}
-                onChange={(value) => setIsPublic(value === 'public')}
-                options={[
-                  {
-                    value: 'private',
-                    label: t('widgets.private'),
-                    icon: <Lock className="size-[15px]" />,
-                  },
-                  {
-                    value: 'public',
-                    label: t('widgets.public'),
-                    icon: <Globe className="size-[15px]" />,
-                  },
-                ]}
-              />
-              <p className="mt-1.5 px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
-                {isPublic ? tDialog('publicHint') : tDialog('privateHint')}
-              </p>
-            </div>
-          )}
-
+        {/* A season's contest is as public as its season (seasons spec §12). */}
+        {!(kind === 'details' && contest?.seasonId) && (
           <div className="mt-1">
             <Segmented
-              ariaLabel={tDialog('kind')}
-              value={contestKind}
-              onChange={(value) =>
-                setContestKind(value as 'real' | 'fictional')
-              }
+              size="lg"
+              equal
+              ariaLabel={tDialog('visibility')}
+              value={isPublic ? 'public' : 'private'}
+              onChange={(value) => setIsPublic(value === 'public')}
               options={[
-                { value: 'real', label: tDialog('kindReal') },
-                { value: 'fictional', label: tDialog('kindFictional') },
+                {
+                  value: 'private',
+                  label: t('widgets.private'),
+                  icon: <Lock className="size-[15px]" />,
+                },
+                {
+                  value: 'public',
+                  label: t('widgets.public'),
+                  icon: <Globe className="size-[15px]" />,
+                },
               ]}
             />
             <p className="mt-1.5 px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
-              {tDialog('kindHint')}
+              {isPublic ? tDialog('publicHint') : tDialog('privateHint')}
             </p>
           </div>
+        )}
 
-          {canSuggest && (
-            <ChoiceRow
-              type="checkbox"
-              checked={suggestAfterSave}
-              onChange={() => setSuggestAfterSave((on) => !on)}
-              title={t('lineupLibrary.suggest.menuItem')}
-              hint={t('lineupLibrary.suggest.saveDialogHint')}
+        <div className="mt-1">
+          <Segmented
+            size="lg"
+            equal
+            ariaLabel={tDialog('kind')}
+            value={contestKind}
+            onChange={(value) => setContestKind(value as 'real' | 'fictional')}
+            options={[
+              { value: 'real', label: tDialog('kindReal') },
+              { value: 'fictional', label: tDialog('kindFictional') },
+            ]}
+          />
+          <p className="mt-1.5 px-1 text-[12.5px] font-semibold leading-[1.4] text-white/75 text-pretty">
+            {tDialog('kindHint')}
+          </p>
+        </div>
+
+        {canSuggest && (
+          <ChoiceRow
+            type="checkbox"
+            checked={suggestAfterSave}
+            onChange={() => setSuggestAfterSave((on) => !on)}
+            title={t('lineupLibrary.suggest.menuItem')}
+            hint={t('lineupLibrary.suggest.saveDialogHint')}
+          />
+        )}
+
+        {showGroup && (
+          <CustomSelect
+            label={t('widgets.contests.groups.groupLabel')}
+            withIndicator={false}
+            options={groupOptions}
+            value={groupId}
+            onChange={setGroupId}
+            id={`${ids}-group`}
+          />
+        )}
+
+        <div>
+          <button
+            type="button"
+            aria-expanded={showMore}
+            aria-controls={moreId}
+            onClick={() => setShowMore((open) => !open)}
+            className="flex items-center gap-2 min-h-[44px] -mx-1 px-1 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <ChevronRight
+              aria-hidden="true"
+              className={`size-[18px] flex-none text-white/75 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+                showMore ? 'rotate-90' : ''
+              }`}
             />
-          )}
-
-          {showGroup && (
-            <div className="dp-field flex flex-col justify-center rounded-xl overflow-hidden">
-              <CustomSelect
-                variant="combo"
-                caption={t('widgets.contests.groups.groupLabel')}
-                ariaLabel={t('widgets.contests.groups.groupLabel')}
-                chevronOnPhone
-                withIndicator={false}
-                options={groupOptions}
-                value={groupId}
-                onChange={setGroupId}
-                id={`${ids}-group`}
-              />
-            </div>
-          )}
-
-          <div>
-            <button
-              type="button"
-              aria-expanded={showMore}
-              aria-controls={moreId}
-              onClick={() => setShowMore((open) => !open)}
-              className="flex items-center gap-2 min-h-[44px] -mx-1 px-1 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <ChevronRight
-                aria-hidden="true"
-                className={`size-[18px] flex-none text-white/75 transition-transform duration-300 ease-out motion-reduce:transition-none ${
-                  showMore ? 'rotate-90' : ''
-                }`}
-              />
-              <span className="text-[13.5px] font-extrabold">
-                {tDialog('moreDetails')}
-              </span>
-              <span
-                aria-hidden={showMore || undefined}
-                className={`min-w-0 truncate text-[12.5px] font-semibold text-white/75 transition-opacity duration-300 motion-reduce:transition-none ${
-                  showMore ? 'opacity-0' : 'opacity-100'
-                }`}
-              >
-                {tDialog('moreDetailsHint')}
-              </span>
-            </button>
-
-            {/* Slides open like the old collapsible: the row's height goes
-                from 0fr to 1fr while it fades in. Kept mounted, and inert
-                while closed so its fields are out of the tab order. */}
-            <div
-              id={moreId}
-              inert={!showMore}
-              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
-                showMore
-                  ? 'grid-rows-[1fr] opacity-100'
-                  : 'grid-rows-[0fr] opacity-0'
+            <span className="text-[13.5px] font-extrabold">
+              {tDialog('moreDetails')}
+            </span>
+            <span
+              aria-hidden={showMore || undefined}
+              className={`min-w-0 truncate text-[12.5px] font-semibold text-white/75 transition-opacity duration-300 motion-reduce:transition-none ${
+                showMore ? 'opacity-0' : 'opacity-100'
               }`}
             >
-              {/* Side padding keeps the fields' focus rings unclipped. */}
-              <div className="min-h-0 overflow-hidden -mx-1 px-1">
-                <div className="flex flex-col gap-2.5 pt-1.5 pb-1">
-                  <Field
-                    label={t('common.description')}
-                    htmlFor={`${ids}-desc`}
-                  >
-                    <textarea
-                      id={`${ids}-desc`}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      maxLength={800}
-                      rows={2}
-                      placeholder={tDialog('descriptionPlaceholder')}
-                      className={`${INPUT_CLASS} resize-none !leading-5 py-0.5`}
-                    />
-                  </Field>
-                  <Field
-                    label={t('widgets.contests.venue')}
-                    htmlFor={`${ids}-venue`}
-                  >
-                    <input
-                      id={`${ids}-venue`}
-                      value={venue}
-                      onChange={(e) => setVenue(e.target.value)}
-                      maxLength={100}
-                      autoComplete="off"
-                      placeholder={tDialog('venuePlaceholder')}
-                      className={INPUT_CLASS}
-                    />
-                  </Field>
-                  <Field
-                    label={t('widgets.contests.hosts')}
-                    htmlFor={`${ids}-hosts`}
-                  >
-                    <input
-                      id={`${ids}-hosts`}
-                      value={hosts}
-                      onChange={(e) => setHosts(e.target.value)}
-                      maxLength={100}
-                      autoComplete="off"
-                      placeholder={tDialog('hostsPlaceholder')}
-                      className={INPUT_CLASS}
-                    />
-                  </Field>
-                  <BannerField value={banner} onChange={setBanner} />
-                </div>
+              {tDialog('moreDetailsHint')}
+            </span>
+          </button>
+
+          {/* Slides open like the old collapsible: the row's height goes
+                from 0fr to 1fr while it fades in. Kept mounted, and inert
+                while closed so its fields are out of the tab order. */}
+          <div
+            id={moreId}
+            inert={!showMore}
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+              showMore
+                ? 'grid-rows-[1fr] opacity-100'
+                : 'grid-rows-[0fr] opacity-0'
+            }`}
+          >
+            {/* Side padding keeps the fields' focus rings unclipped. */}
+            <div className="min-h-0 overflow-hidden -mx-1 px-1">
+              <div className="flex flex-col gap-2.5 pt-1.5 pb-1">
+                <Field label={t('common.description')} htmlFor={`${ids}-desc`}>
+                  <textarea
+                    id={`${ids}-desc`}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    maxLength={800}
+                    rows={2}
+                    placeholder={tDialog('descriptionPlaceholder')}
+                    className={`${INPUT_CLASS} resize-none !leading-5 py-0.5`}
+                  />
+                </Field>
+                <Field
+                  label={t('widgets.contests.venue')}
+                  htmlFor={`${ids}-venue`}
+                >
+                  <input
+                    id={`${ids}-venue`}
+                    value={venue}
+                    onChange={(e) => setVenue(e.target.value)}
+                    maxLength={100}
+                    autoComplete="off"
+                    placeholder={tDialog('venuePlaceholder')}
+                    className={INPUT_CLASS}
+                  />
+                </Field>
+                <Field
+                  label={t('widgets.contests.hosts')}
+                  htmlFor={`${ids}-hosts`}
+                >
+                  <input
+                    id={`${ids}-hosts`}
+                    value={hosts}
+                    onChange={(e) => setHosts(e.target.value)}
+                    maxLength={100}
+                    autoComplete="off"
+                    placeholder={tDialog('hostsPlaceholder')}
+                    className={INPUT_CLASS}
+                  />
+                </Field>
+                <BannerField value={banner} onChange={setBanner} />
               </div>
             </div>
           </div>
         </div>
       </div>
-    </Modal>
+    </Dialog>
   );
 };
 
