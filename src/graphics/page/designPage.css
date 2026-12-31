@@ -812,3 +812,206 @@
     height: 44px;
   }
 }
+
+/* ---------------- Publish design (editor/chrome/PublishDialog.tsx) ---------------- */
+.gfx-page-foot.is-end {
+  justify-content: flex-end;
+}
+
+.gfx-pub {
+  display: block;
+  padding: 0;
+}
+
+.gfx-pub h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.gfx-pub-main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  padding: 16px 14px;
+}
+
+.gfx-pub-side {
+  padding: 16px 14px;
+  border-top: 1px solid var(--hair);
+}
+
+.gfx-pub-f {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gfx-pub-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.gfx-pub-rows {
+  margin-top: 6px;
+}
+
+.gfx-pub-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 10px;
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+.gfx-pub-row + .gfx-pub-row {
+  border-top: 1px solid var(--hair);
+}
+
+/* The name's box is where the words of the tick would be. */
+.gfx-pub-name {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  border-bottom: 1px dashed rgb(255 255 255 / 34%);
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  text-overflow: ellipsis;
+}
+
+.gfx-pub-name:hover {
+  border-bottom-color: rgb(255 255 255 / 60%);
+}
+
+.gfx-pub-name:focus {
+  outline: none;
+  border-bottom: 1px solid var(--accent);
+  box-shadow: 0 1px 0 var(--accent);
+}
+
+.gfx-pub-name:disabled {
+  border-color: transparent;
+  color: var(--ink-55);
+}
+
+.gfx-pub-row .dp-tick {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.gfx-pub-parts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0 6px 32px;
+}
+
+.gfx-pub-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 6%);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-70);
+}
+
+.gfx-pub-part.is-on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: #fff;
+}
+
+.gfx-pub-more {
+  margin-left: -10px;
+  align-self: flex-start;
+}
+
+.gfx-pub-go {
+  flex: 1;
+}
+
+.gfx-pub-cancel {
+  display: none !important;
+}
+
+.gfx-trial {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gfx-trial h3 {
+  margin-bottom: -6px;
+}
+
+.gfx-trial-say {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.gfx-trial-say.is-bad {
+  color: var(--badge-red-ink);
+}
+
+@media (width >= 576px) {
+  .gfx-pub-cancel {
+    display: inline-flex !important;
+    align-items: center;
+  }
+
+  .gfx-pub-go {
+    flex: none;
+    min-width: 170px;
+  }
+}
+
+@media (width >= 768px) {
+  .gfx-pub-name {
+    font-size: 14px;
+  }
+
+  .gfx-pub-part {
+    height: 34px;
+  }
+
+  .gfx-pub-row {
+    min-height: 40px;
+  }
+}
+
+/* Side by side; each scrolls by itself, so the picture stays in view. */
+@media (width >= 840px) {
+  .gfx-pub {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    max-height: calc(100dvh - 48px - 140px);
+  }
+
+  .gfx-pub-main {
+    padding: 20px;
+    overflow: hidden auto;
+  }
+
+  .gfx-pub-side {
+    padding: 20px;
+    border-top: 0;
+    border-left: 1px solid var(--hair);
+  }
+}

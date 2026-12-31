@@ -3408,19 +3408,9 @@
       "close": "Cerrar",
       "name": "Nombre",
       "description": "Descripción",
-      "visibility": "Visibilidad",
       "public": "Público",
       "private": "Privado",
-      "fillableFields": "Campos editables",
-      "nSelected": "{count} seleccionados",
-      "exposedHint": "Quienes usen tu diseño pueden cambiar solo estos campos en un formulario breve antes de generar; todo lo demás se queda como lo diseñaste. Los valores por defecto ya funcionan, así que no tienes que configurar nada.",
-      "fieldLabel": "Etiqueta del campo",
       "willShowRemix": "Mostrará «Remix de {name}».",
-      "whatPeopleSee": "Lo que verán los demás",
-      "noFields": {
-        "title": "Aún no hay campos",
-        "body": "Marca campos a la izquierda para crear el formulario. Sin ninguno, solo se podrá generar la imagen tal cual o abrirla en el editor."
-      },
       "cancel": "Cancelar",
       "publish": "Publicar",
       "update": "Guardar cambios",
@@ -3430,10 +3420,29 @@
         "failed": "Error al publicar",
         "missingAsset": "Una imagen de este diseño ya no está en este navegador. Reemplázala y vuelve a publicar."
       },
-      "visibilityHint": "Los diseños públicos aparecen en Comunidad para que todos los usen y hagan remix. Los privados solo se muestran en tu galería; cualquiera con el enlace puede abrirlos.",
-      "optional": "opcional",
-      "editFields": "Editar campos",
-      "hideFields": "Ocultar campos"
+      "type": "Tipo",
+      "whoSees": "Quién lo ve",
+      "typeHint": "El tipo se deduce de lo que hay en el diseño. Los fans filtran Comunidad por él.",
+      "privateHint": "Solo en tu galería. Quien tenga el enlace puede abrirlo.",
+      "nameNeeded": "Ponle un nombre que se pueda encontrar. Solo los diseños privados pueden seguir como «Diseño sin título».",
+      "canChange": "Lo que se puede cambiar",
+      "canChangeHint": "Lo demás se queda como lo hiciste.",
+      "countries": "Países",
+      "fieldName": "Nombre del campo «{name}»",
+      "moreOptions": "Más opciones",
+      "loadFailed": "No se pudo cargar lo publicado. Cierra y vuelve a intentarlo.",
+      "yourDesign": "Tu diseño",
+      "trial": {
+        "title": "Pruébalo con otro país",
+        "hint": "Un nombre largo muestra si todo sigue cabiendo.",
+        "hintSong": "Un nombre largo muestra si todo sigue cabiendo. Aquí el número y la canción siguen siendo los tuyos.",
+        "mine": "Este es tu diseño tal como lo hiciste.",
+        "fits": "Cabe todo.",
+        "smaller": "Cabe todo. El nombre se hizo más pequeño.",
+        "fails": "El nombre no cabe. Haz su cuadro más ancho.",
+        "showMine": "Ver el mío",
+        "again": "Probar con {name}"
+      }
     },
     "page": {
       "by": "de {name}",
@@ -3487,7 +3496,23 @@
         "add": "Añadir",
         "remove": "Quitar {name}",
         "notShown": "No se ven"
-      }
+      },
+      "heart": "Corazón"
+    },
+    "kinds": {
+      "country-news": "Noticias de un país",
+      "participants": "Participantes",
+      "voting-recap": "Resumen de la votación",
+      "contest-card": "Tarjeta del concurso",
+      "winner": "Ganador",
+      "results": "Resultados",
+      "running-order": "Orden, sorteo, clasificados",
+      "song-card": "Tarjeta de la canción",
+      "ranking": "Ranking",
+      "people": "Artistas y presentadores",
+      "stats": "Estadísticas",
+      "vote-screen": "La votación en pantalla",
+      "other": "Otros"
     }
   },
   "moderation": {

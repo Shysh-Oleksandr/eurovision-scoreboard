@@ -9,6 +9,7 @@ import { api } from './client';
 import { queryKeys } from './queryKeys';
 
 import type { Design } from '@/graphics/model/design';
+import type { DesignKind } from '@/graphics/templates/designKind';
 import type {
   CloudDesign,
   DesignListResponse,
@@ -35,6 +36,7 @@ export interface CreateDesignInput {
   description?: string;
   isPublic?: boolean;
   design: Design;
+  kind?: DesignKind;
   /** Source design `_id` when this was remixed from another design (provenance). */
   remixedFrom?: string;
 }
@@ -44,6 +46,7 @@ export interface UpdateDesignInput {
   description?: string;
   isPublic?: boolean;
   design?: Design;
+  kind?: DesignKind;
 }
 
 const buildQuery = (params: Omit<DesignsQueryParams, 'enabled'>) => {

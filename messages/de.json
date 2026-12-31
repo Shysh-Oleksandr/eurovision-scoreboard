@@ -3408,19 +3408,9 @@
       "close": "Schließen",
       "name": "Name",
       "description": "Beschreibung",
-      "visibility": "Sichtbarkeit",
       "public": "Öffentlich",
       "private": "Privat",
-      "fillableFields": "Ausfüllbare Felder",
-      "nSelected": "{count} ausgewählt",
-      "exposedHint": "Wer dein Design verwendet, kann vor dem Erzeugen nur diese Felder in einem kurzen Formular ändern; alles andere bleibt so, wie du es gestaltet hast. Die Standardwerte funktionieren bereits, du musst also nichts einrichten.",
-      "fieldLabel": "Feldbezeichnung",
       "willShowRemix": "Zeigt „Remix von {name}“ an.",
-      "whatPeopleSee": "Was andere sehen",
-      "noFields": {
-        "title": "Noch keine Felder",
-        "body": "Hake links Felder an, um das Formular zu erstellen. Ohne Felder kann man das Bild nur unverändert erzeugen oder im Editor öffnen."
-      },
       "cancel": "Abbrechen",
       "publish": "Veröffentlichen",
       "update": "Änderungen speichern",
@@ -3430,10 +3420,29 @@
         "failed": "Veröffentlichen fehlgeschlagen",
         "missingAsset": "Ein Bild in diesem Design ist nicht mehr in diesem Browser. Ersetze es und veröffentliche erneut."
       },
-      "visibilityHint": "Öffentliche Designs sind unter Community für alle gelistet, zum Verwenden und Remixen. Private erscheinen nur in deiner Galerie; jeder mit dem Link kann sie trotzdem öffnen.",
-      "optional": "optional",
-      "editFields": "Felder bearbeiten",
-      "hideFields": "Felder ausblenden"
+      "type": "Art",
+      "whoSees": "Wer es sieht",
+      "typeHint": "Die Art ist aus dem Inhalt geraten. Fans filtern die Community danach.",
+      "privateHint": "Nur in deiner Galerie. Mit dem Link kann es trotzdem jeder öffnen.",
+      "nameNeeded": "Gib ihm einen Namen, den man finden kann. Nur private Designs dürfen „Unbenanntes Design“ bleiben.",
+      "canChange": "Was andere ändern können",
+      "canChangeHint": "Alles andere bleibt, wie du es gemacht hast.",
+      "countries": "Länder",
+      "fieldName": "Name des Felds „{name}“",
+      "moreOptions": "Weitere Optionen",
+      "loadFailed": "Der veröffentlichte Stand ließ sich nicht laden. Schließ das Fenster und versuch es noch einmal.",
+      "yourDesign": "Dein Design",
+      "trial": {
+        "title": "Probier es mit einem anderen Land",
+        "hint": "Ein langer Name zeigt, ob noch alles passt.",
+        "hintSong": "Ein langer Name zeigt, ob noch alles passt. Nummer und Song bleiben hier deine.",
+        "mine": "Das ist dein Design, wie du es gemacht hast.",
+        "fits": "Alles passt.",
+        "smaller": "Alles passt. Der Name wurde verkleinert.",
+        "fails": "Der Name passt nicht. Mach sein Feld breiter.",
+        "showMine": "Mein eigenes zeigen",
+        "again": "Mit {name} probieren"
+      }
     },
     "page": {
       "by": "von {name}",
@@ -3487,7 +3496,23 @@
         "add": "Hinzufügen",
         "remove": "{name} entfernen",
         "notShown": "Nicht zu sehen"
-      }
+      },
+      "heart": "Herz"
+    },
+    "kinds": {
+      "country-news": "Neues aus einem Land",
+      "participants": "Teilnehmer",
+      "voting-recap": "Schnelldurchlauf",
+      "contest-card": "Wettbewerbskarte",
+      "winner": "Sieger",
+      "results": "Ergebnisse",
+      "running-order": "Startreihenfolge, Auslosung, Qualifizierte",
+      "song-card": "Songkarte",
+      "ranking": "Rangliste",
+      "people": "Künstler und Moderation",
+      "stats": "Statistik",
+      "vote-screen": "Die Abstimmung im Bild",
+      "other": "Anderes"
     }
   },
   "moderation": {

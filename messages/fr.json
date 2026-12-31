@@ -3408,19 +3408,9 @@
       "close": "Fermer",
       "name": "Nom",
       "description": "Description",
-      "visibility": "Visibilité",
       "public": "Public",
       "private": "Privé",
-      "fillableFields": "Champs modifiables",
-      "nSelected": "Sélectionnés : {count}",
-      "exposedHint": "Les personnes qui utilisent votre design peuvent modifier uniquement ces champs dans un court formulaire avant de générer l’image ; tout le reste reste tel que vous l’avez conçu. Les valeurs par défaut fonctionnent déjà, vous n’avez rien à configurer.",
-      "fieldLabel": "Libellé du champ",
       "willShowRemix": "Affichera « Remixé à partir de {name} ».",
-      "whatPeopleSee": "Ce que les gens verront",
-      "noFields": {
-        "title": "Aucun champ pour le moment",
-        "body": "Cochez des champs à gauche pour créer le formulaire. Sans champ, on peut seulement générer l’image telle quelle ou l’ouvrir dans l’éditeur."
-      },
       "cancel": "Annuler",
       "publish": "Publier",
       "update": "Enregistrer les modifications",
@@ -3430,10 +3420,29 @@
         "failed": "Échec de la publication",
         "missingAsset": "Une image de ce design n’est plus dans ce navigateur. Remplacez-la et publiez à nouveau."
       },
-      "visibilityHint": "Les designs publics sont listés dans Communauté pour que tout le monde puisse les utiliser et les remixer. Les designs privés n’apparaissent que dans votre galerie ; toute personne disposant du lien peut tout de même les ouvrir.",
-      "optional": "facultatif",
-      "editFields": "Modifier les champs",
-      "hideFields": "Masquer les champs"
+      "type": "Type",
+      "whoSees": "Qui le voit",
+      "typeHint": "Le type est deviné d’après le contenu. Les fans filtrent la Communauté avec.",
+      "privateHint": "Seulement dans votre galerie. Toute personne ayant le lien peut l’ouvrir.",
+      "nameNeeded": "Donnez-lui un nom qu’on peut trouver. Seuls les designs privés peuvent rester « Design sans titre ».",
+      "canChange": "Ce qu’on peut changer",
+      "canChangeHint": "Le reste demeure tel que vous l’avez fait.",
+      "countries": "Pays",
+      "fieldName": "Nom du champ « {name} »",
+      "moreOptions": "Plus d’options",
+      "loadFailed": "Impossible de charger la version publiée. Fermez et réessayez.",
+      "yourDesign": "Votre design",
+      "trial": {
+        "title": "Essayez avec un autre pays",
+        "hint": "Un nom long montre si tout tient encore.",
+        "hintSong": "Un nom long montre si tout tient encore. Le numéro et la chanson restent les vôtres ici.",
+        "mine": "Voici votre design tel que vous l’avez fait.",
+        "fits": "Tout tient.",
+        "smaller": "Tout tient. Le nom a été réduit.",
+        "fails": "Le nom ne tient pas. Élargissez son cadre.",
+        "showMine": "Voir le mien",
+        "again": "Essayer avec {name}"
+      }
     },
     "page": {
       "by": "par {name}",
@@ -3487,7 +3496,23 @@
         "add": "Ajouter",
         "remove": "Retirer {name}",
         "notShown": "Non affichés"
-      }
+      },
+      "heart": "Cœur"
+    },
+    "kinds": {
+      "country-news": "Actu d’un pays",
+      "participants": "Participants",
+      "voting-recap": "Récap du vote",
+      "contest-card": "Carte du concours",
+      "winner": "Vainqueur",
+      "results": "Résultats",
+      "running-order": "Ordre de passage, tirage, qualifiés",
+      "song-card": "Carte de la chanson",
+      "ranking": "Classement",
+      "people": "Artistes et présentateurs",
+      "stats": "Statistiques",
+      "vote-screen": "Le vote à l’écran",
+      "other": "Autre"
     }
   },
   "moderation": {

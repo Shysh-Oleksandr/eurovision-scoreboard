@@ -1,45 +1,55 @@
 'use client';
-import {
-  ChevronDown,
-  ChevronUp,
-  Link2,
-  ListChecks,
-  Maximize,
-  Upload,
-  X,
-} from 'lucide-react';
+import { Check, Link2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { MissingAssetError, publishDesign } from '../../cloud/publishDesign';
-import DesignThumb from '../../components/DesignThumb';
-import TemplateFieldsForm from '../../components/TemplateFieldsForm';
-import { Design, TemplateField } from '../../model/design';
-import { DesignDataProvider } from '../../render/DesignDataContext';
+import { CountryParts, Design } from '../../model/design';
+import { findElement } from '../../model/elements';
+import CountryTrial from '../../page/CountryTrial';
+import { useFillGroups } from '../../page/useFillGroups';
+import { isUntitled } from '../../templates/autoNames';
 import {
-  FieldCandidate,
-  resolveTemplateField,
-  templateFieldCandidates,
-} from '../../templates/fields';
+  DESIGN_KINDS,
+  DesignKind,
+  suggestKind,
+} from '../../templates/designKind';
+import { templateFieldCandidates } from '../../templates/fields';
+import type { FormField } from '../../templates/formFields';
+import {
+  elementsOf,
+  partsFound,
+  publishedForm,
+  PublishSeed,
+  publishSeed,
+  withoutParts,
+} from '../../templates/publishForm';
 import { useEditorStore } from '../editorStore';
-import { TYPE_ICONS } from '../inspector/Inspector';
-import {
-  Field,
-  Hint,
-  IconButton,
-  Seg,
-  TextArea,
-  TextInput,
-} from '../ui/controls';
+import { IconButton } from '../ui/controls';
 
-import { Dialog } from './EditorDialogs';
-
-import { useInvalidateDesigns } from '@/api/designs';
+import { fetchDesignById, useInvalidateDesigns } from '@/api/designs';
 import Button from '@/components/common/Button';
+import { Checkbox } from '@/components/common/Checkbox';
+import CustomSelect from '@/components/common/customSelect/CustomSelect';
+import {
+  FieldError,
+  FieldHint,
+  TextAreaField,
+  TextField,
+} from '@/components/common/Field';
+import Modal from '@/components/common/Modal/Modal';
+import { getCanonicalCountry } from '@/data/countries/entryOverrides';
 import { toast } from '@/helpers/toast';
 import type { CloudDesign } from '@/types/design';
 
-type Visibility = 'public' | 'private';
+import '@/graphics/page/designPage.css';
 
 interface Props {
   open: boolean;
@@ -48,108 +58,193 @@ interface Props {
   onPublished: (record: CloudDesign) => void;
 }
 
+/** Mounted while it's open, so it always starts from the design as it is. */
+const PublishDialog: React.FC<Props> = ({ open, ...props }) =>
+  open ? <OpenDialog {...props} /> : null;
+
+/** The countries of several flags, named for their buttons. */
+const slotName = (design: Design, flag: string) => {
+  const el = findElement(design.elements, flag)?.el;
+
+  return el?.type === 'flag'
+    ? getCanonicalCountry(el.countryCode)?.name ?? ''
+    : '';
+};
+
+const PART_LABEL = {
+  flag: 'flag',
+  name: 'name',
+  number: 'number',
+  pair: 'artistAndSong',
+  points: 'points',
+} as const;
+
 /**
- * "Publish design" (handoff §8): name, description, visibility (public is
- * the default and lists the design in Explore; private keeps it to the
- * owner's gallery), and the optional fillable fields — pre-ticked defaults
- * behind a collapsed "Edit fields" row, as checkbox cards grouped by element
- * (ticked fields get a label input). On the right, the form people will see
- * plus a thumbnail.
+ * "Publish design": what it's called and who sees it, what people can change,
+ * and how it looks with another country, tried before anyone else does. The
+ * choices are stored in the design (templates/publishForm.ts).
  */
-const PublishDialog: React.FC<Props> = ({
-  open,
+const OpenDialog: React.FC<Omit<Props, 'open'>> = ({
   designNodeRef,
   onClose,
   onPublished,
 }) => {
   const t = useTranslations('graphics.publish');
+  const tp = useTranslations('graphics.page');
   const tf = useTranslations('graphics.fields');
-  const ti = useTranslations('graphics.inspector');
+  const tk = useTranslations('graphics.kinds');
+  const tc = useTranslations('common');
+  const id = useId();
   const design = useEditorStore((s) => s.design);
   const cloudId = useEditorStore((s) => s.cloudId);
-  const setTemplateFields = useEditorStore((s) => s.setTemplateFields);
+  const setPublishedForm = useEditorStore((s) => s.setPublishedForm);
   const setCloudId = useEditorStore((s) => s.setCloudId);
   const invalidate = useInvalidateDesigns();
-
-  const groups = useMemo(() => templateFieldCandidates(design), [design]);
-  const defaultLabel = (c: FieldCandidate) =>
-    c.labelKey ? tf(c.labelKey) : c.elementLabel ?? c.path;
+  const fill = useFillGroups();
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState(design.name);
   const [description, setDescription] = useState('');
-  const [visibility, setVisibility] = useState<Visibility>('public');
-  const [ticked, setTicked] = useState<Set<string>>(new Set());
-  const [labels, setLabels] = useState<Record<string, string>>({});
+  const [isPublic, setIsPublic] = useState(true);
+  /** Null follows the suggestion; picking one sticks. */
+  const [kind, setKind] = useState<DesignKind | null>(null);
+  const [nameError, setNameError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [fieldsOpen, setFieldsOpen] = useState(false);
-  const [preview, setPreview] = useState<Design>(design);
+  const [showMore, setShowMore] = useState(false);
+  const suggested = useMemo(() => suggestKind(design, name), [design, name]);
 
-  // Seed from the design's published fields, else the defaults.
+  // An update starts from what's published, or saving would drop it.
+  const [record, setRecord] = useState<CloudDesign | null>(null);
+  const [loading, setLoading] = useState<'yes' | 'no' | 'failed'>(
+    cloudId ? 'yes' : 'no',
+  );
+
   useEffect(() => {
-    if (!open) return;
-    const existing = design.templateFields;
-    const all = groups.flatMap((g) => g.items);
-    const seed = existing?.length
-      ? existing.filter((f) => all.some((c) => c.path === f.path))
-      : all
-          .filter((c) => c.defaultOn)
-          .map((c) => ({
-            path: c.path,
-            label: defaultLabel(c),
-          }));
+    if (!cloudId) return undefined;
+    let left = false;
 
-    setName(design.name);
-    // Designs that already carry hand-picked fields open the editor; new
-    // ones keep the defaults behind "Edit fields".
-    setFieldsOpen(!!existing?.length);
-    setTicked(new Set(seed.map((f) => f.path)));
-    setLabels(Object.fromEntries(seed.map((f) => [f.path, f.label])));
-    setPreview(design);
-    // Runs on open only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+    fetchDesignById(cloudId).then(
+      (found) => {
+        if (left) return;
+        setRecord(found);
+        setDescription(found.description ?? '');
+        setIsPublic(found.isPublic);
+        if (found.kind) setKind(found.kind);
+        setLoading('no');
+      },
+      (err) => {
+        if (left) return;
+        // Unpublished elsewhere meanwhile: it's published afresh.
+        setLoading(err?.response?.status === 404 ? 'no' : 'failed');
+      },
+    );
 
-  const fields: TemplateField[] = useMemo(
-    () =>
-      groups
-        .flatMap((g) => g.items)
-        .filter((c) => ticked.has(c.path))
-        .map((c) => ({
-          path: c.path,
-          label: labels[c.path] || defaultLabel(c),
-        })),
+    return () => {
+      left = true;
+    };
+    // As the dialog opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [groups, ticked, labels],
+  }, []);
+
+  const [seed, setSeed] = useState<PublishSeed>(() =>
+    publishSeed(design, fill.own),
   );
-  const previewFields = useMemo(
-    () =>
-      fields
-        .map((f) => resolveTemplateField(preview, f))
-        .filter((f): f is NonNullable<typeof f> => !!f),
-    [fields, preview],
+  const [names, setNames] = useState<Record<string, string>>({});
+  const { parts, countryOn, off, fields, on } = seed;
+  const active = useMemo<CountryParts | null>(
+    () => (parts && countryOn ? withoutParts(parts, off) : null),
+    [parts, countryOn, off],
   );
 
-  if (!open) return null;
+  const candidates = useMemo(
+    () =>
+      new Map(
+        templateFieldCandidates(design)
+          .flatMap((g) => g.items)
+          .map((c) => [c.path, c]),
+      ),
+    [design],
+  );
+  const own = useMemo(() => {
+    const taken = new Set(parts && countryOn ? elementsOf(parts) : []);
 
-  const toggle = (c: FieldCandidate) =>
-    setTicked((prev) => {
-      const next = new Set(prev);
+    return fields.filter((f) => !taken.has(f.elementId ?? ''));
+  }, [fields, parts, countryOn]);
+  const photos = own.filter((f) => f.group === 'photo');
 
-      if (next.has(c.path)) next.delete(c.path);
-      else next.add(c.path);
+  /** What the field is called while its maker hasn't said. */
+  const defaultName = (field: FormField): string => {
+    if (field.name) return field.name;
+    if (field.labelKey) return tf(field.labelKey);
+    if (field.group === 'photo') {
+      const n = photos.indexOf(field) + 1;
 
-      return next;
-    });
+      return n > 1 ? tp('photoN', { n }) : tp('photo');
+    }
+    if (field.group === 'flag') return tp('flag');
+
+    return (
+      String(field.saved ?? '')
+        .replace(/\s+/g, ' ')
+        .trim() || tp('text')
+    );
+  };
+  /** Only a name somebody typed is stored as one (autoNames.ts). */
+  const labelOf = (field: FormField): string => {
+    const typed = names[field.path]?.trim();
+
+    if (typed && typed !== defaultName(field)) return typed;
+    if (field.name) return field.name;
+
+    return (
+      candidates.get(field.path)?.elementLabel ??
+      (field.labelKey ? tf(field.labelKey) : 'Text')
+    );
+  };
+
+  const toggle = (set: ReadonlySet<string>, key: string) => {
+    const next = new Set(set);
+
+    if (!next.delete(key)) next.add(key);
+
+    return next;
+  };
+  // What few people need (rows, size…) waits behind one press.
+  const extra = own.filter(
+    (f) => !candidates.get(f.path)?.defaultOn && !on.has(f.path),
+  );
+  const [keptOpen] = useState(() => new Set<string>());
+  const main = own.filter((f) => {
+    const isMain = !extra.includes(f) || keptOpen.has(f.path);
+
+    // Unticking one doesn't make it jump away.
+    if (isMain) keptOpen.add(f.path);
+
+    return isMain;
+  });
+
+  // One that's public without a name already stays as it is.
+  const needsName =
+    isPublic &&
+    isUntitled(name) &&
+    !(record?.isPublic && record.name === name.trim());
 
   const publish = async () => {
-    if (!name.trim()) return;
+    if (needsName || !name.trim()) {
+      setNameError(true);
+      nameRef.current?.focus();
+
+      return;
+    }
     setBusy(true);
     try {
-      const record = await publishDesign({
-        design: { ...design, templateFields: fields },
+      const form = publishedForm(seed, labelOf);
+      const published = await publishDesign({
+        design: { ...design, ...form },
         name: name.trim(),
         description: description.trim(),
-        isPublic: visibility === 'public',
+        isPublic,
+        kind: kind ?? suggested,
         cloudId,
         remixedFrom: design.remixedFrom?.designId,
         node: designNodeRef.current,
@@ -158,14 +253,12 @@ const PublishDialog: React.FC<Props> = ({
         onCreated: setCloudId,
       });
 
-      // Only a successful publish changes the draft's fields.
-      setTemplateFields(fields);
-      setCloudId(record._id);
+      // Only a successful publish changes the draft's form.
+      setPublishedForm(form);
+      setCloudId(published._id);
       invalidate();
-      toast.success(
-        visibility === 'public' ? t('toast.published') : t('toast.private'),
-      );
-      onPublished(record);
+      toast.success(isPublic ? t('toast.published') : t('toast.private'));
+      onPublished(published);
       onClose();
     } catch (err: any) {
       console.error('Publish failed', err);
@@ -179,153 +272,220 @@ const PublishDialog: React.FC<Props> = ({
     }
   };
 
-  return (
-    <Dialog onClose={busy ? undefined : onClose} wide ariaLabelledBy="gfx-pt">
-      <div className="gfx-dlg-h">
-        <h3 id="gfx-pt">{t('title')}</h3>
-        <IconButton size="sm" label={t('close')} onClick={onClose}>
-          <X className="size-[15px]" />
-        </IconButton>
+  const countryRow = parts && (
+    <div className="gfx-pub-row">
+      <Checkbox
+        id={`${id}-country`}
+        label={parts.kind === 'one' ? tp('country') : t('countries')}
+        checked={countryOn}
+        onChange={() => setSeed((s) => ({ ...s, countryOn: !s.countryOn }))}
+      />
+      {countryOn && parts.kind !== 'list' && (
+        <div className="gfx-pub-parts">
+          {(parts.kind === 'one'
+            ? partsFound(parts).map((part) => ({
+                key: part as string,
+                label:
+                  part === 'flag' && parts.picture
+                    ? tp('heart')
+                    : tp(PART_LABEL[part]),
+              }))
+            : parts.slots.map(({ flag }, i) => ({
+                key: String(i),
+                label: slotName(design, flag) || tp('countryN', { n: i + 1 }),
+              }))
+          ).map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              className={`gfx-pub-part${off.has(key) ? '' : ' is-on'}`}
+              aria-pressed={!off.has(key)}
+              onClick={() =>
+                setSeed((s) => ({ ...s, off: toggle(s.off, key) }))
+              }
+            >
+              {!off.has(key) && (
+                <Check aria-hidden="true" className="size-3.5" />
+              )}
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const fieldRow = (field: FormField) => {
+    const isOn = on.has(field.path);
+    const title = defaultName(field);
+
+    return (
+      <div key={field.path} className="gfx-pub-row">
+        <Checkbox
+          id={`${id}-${field.path}`}
+          label={title}
+          labelClassName="sr-only"
+          checked={isOn}
+          onChange={() =>
+            setSeed((s) => ({ ...s, on: toggle(s.on, field.path) }))
+          }
+        />
+        <input
+          type="text"
+          className="gfx-pub-name"
+          value={names[field.path] ?? title}
+          disabled={!isOn}
+          maxLength={80}
+          aria-label={t('fieldName', { name: title })}
+          onChange={(e) =>
+            setNames((n) => ({ ...n, [field.path]: e.target.value }))
+          }
+          onBlur={() => {
+            // Emptied: back to its own name.
+            if (names[field.path] !== undefined && !names[field.path].trim()) {
+              setNames((n) =>
+                Object.fromEntries(
+                  Object.entries(n).filter(([path]) => path !== field.path),
+                ),
+              );
+            }
+          }}
+        />
       </div>
-      <div className="gfx-pub-grid">
-        <div className="gfx-pub-form">
-          <Field label={t('name')}>
-            <TextInput value={name} onValue={setName} maxLength={100} />
-          </Field>
-          <div className="gfx-f2 gfx-pub-row">
-            <Field label={t('description')}>
-              <TextArea
-                value={description}
-                onValue={setDescription}
-                rows={2}
-                maxLength={500}
+    );
+  };
+
+  const setNameValue = useCallback((next: string) => {
+    setName(next);
+    setNameError(false);
+  }, []);
+  const ready = loading === 'no';
+
+  return (
+    <Modal
+      isOpen
+      openDelay={0}
+      onClose={busy ? () => {} : onClose}
+      fullScreenOnPhone
+      ariaLabelledBy={`${id}-t`}
+      containerClassName="!max-w-[980px] 2cols:flex 2cols:flex-col 2cols:max-h-[calc(100dvh-48px)]"
+      contentClassName="text-white !p-0 2cols:flex-1 2cols:min-h-0 2cols:!h-auto 2cols:!max-h-none md:!max-h-none"
+      overlayClassName="!z-[1010]"
+      topContent={
+        <div className="gfx-page-h">
+          <div className="gfx-page-t">
+            <h2 id={`${id}-t`}>{t('title')}</h2>
+          </div>
+          <IconButton label={t('close')} onClick={onClose}>
+            <X className="size-[18px]" />
+          </IconButton>
+        </div>
+      }
+      bottomContent={
+        <div className="gfx-page-foot is-end">
+          <Button
+            variant="quiet"
+            size="xl"
+            className="gfx-pub-cancel"
+            disabled={busy}
+            onClick={onClose}
+          >
+            {t('cancel')}
+          </Button>
+          <Button
+            variant="cta"
+            size="xl"
+            className="gfx-pub-go justify-center"
+            isLoading={busy}
+            disabled={!ready}
+            onClick={publish}
+          >
+            {cloudId ? t('update') : t('publish')}
+          </Button>
+        </div>
+      }
+    >
+      <div className="gfx-pub gfx-gallery">
+        <div className="gfx-pub-main">
+          <div className="gfx-pub-f">
+            <TextField
+              ref={nameRef}
+              label={t('name')}
+              value={name}
+              onValue={setNameValue}
+              maxLength={100}
+              autoComplete="off"
+              error={nameError ? t('nameNeeded') : undefined}
+            />
+            <div className="gfx-pub-two">
+              <CustomSelect
+                label={t('type')}
+                withIndicator={false}
+                options={DESIGN_KINDS.map((k) => ({
+                  value: k,
+                  label: tk(k),
+                }))}
+                value={kind ?? suggested}
+                onChange={(k) => setKind(k as DesignKind)}
               />
-            </Field>
-            <Field label={t('visibility')}>
-              <Seg<Visibility>
-                value={visibility}
-                onChange={setVisibility}
+              <CustomSelect
+                label={t('whoSees')}
+                withIndicator={false}
                 options={[
                   { value: 'public', label: t('public') },
                   { value: 'private', label: t('private') },
                 ]}
+                value={isPublic ? 'public' : 'private'}
+                onChange={(v) => {
+                  setIsPublic(v === 'public');
+                  setNameError(false);
+                }}
               />
-            </Field>
+            </div>
+            <FieldHint>{isPublic ? t('typeHint') : t('privateHint')}</FieldHint>
+            <TextAreaField
+              label={t('description')}
+              value={description}
+              onValue={setDescription}
+              rows={description.length > 60 ? 3 : 1}
+              maxLength={500}
+              placeholder={tc('optional')}
+            />
+            {loading === 'failed' && (
+              <FieldError id={`${id}-load`}>{t('loadFailed')}</FieldError>
+            )}
           </div>
-          <Hint icon>{t('visibilityHint')}</Hint>
-          <div className="gfx-pub-fields">
-            <div className="gfx-pub-fields-h">
-              <span className="gfx-field-label">
-                {t('fillableFields')}
-                <em>
-                  {t('optional')} · {t('nSelected', { count: ticked.size })}
-                </em>
-              </span>
-              <button
-                type="button"
-                className="gfx-link gfx-pub-toggle"
-                aria-expanded={fieldsOpen}
-                onClick={() => setFieldsOpen((v) => !v)}
+          <section aria-labelledby={`${id}-change`}>
+            <h3 id={`${id}-change`}>{t('canChange')}</h3>
+            <FieldHint>{t('canChangeHint')}</FieldHint>
+            <div className="gfx-pub-rows">
+              {countryRow}
+              {main.map(fieldRow)}
+              {showMore && extra.filter((f) => !main.includes(f)).map(fieldRow)}
+            </div>
+            {!showMore && extra.some((f) => !main.includes(f)) && (
+              <Button
+                variant="quiet"
+                size="sm"
+                className="gfx-pub-more"
+                onClick={() => setShowMore(true)}
               >
-                {fieldsOpen ? t('hideFields') : t('editFields')}
-                {fieldsOpen ? (
-                  <ChevronUp className="size-[14px]" />
-                ) : (
-                  <ChevronDown className="size-[14px]" />
-                )}
-              </button>
-            </div>
-            <p className="gfx-hint">{t('exposedHint')}</p>
-            <div className="gfx-pub-groups" hidden={!fieldsOpen}>
-              {groups.map((g) => (
-                <div className="gfx-pub-group" key={g.id}>
-                  <span className="gfx-pg-h">
-                    {g.type === 'canvas' ? (
-                      <Maximize className="size-[13px]" />
-                    ) : (
-                      TYPE_ICONS[g.type]
-                    )}
-                    {g.type === 'canvas' ? ti('canvasLabel') : g.name}
-                  </span>
-                  {g.items.map((c) => {
-                    const on = ticked.has(c.path);
-
-                    return (
-                      <div className="gfx-pub-item" key={c.path}>
-                        <label className="gfx-cb">
-                          <input
-                            type="checkbox"
-                            checked={on}
-                            onChange={() => toggle(c)}
-                          />
-                          <span>{defaultLabel(c)}</span>
-                        </label>
-                        {on && (
-                          <TextInput
-                            value={labels[c.path] ?? defaultLabel(c)}
-                            aria-label={t('fieldLabel')}
-                            onValue={(v) =>
-                              setLabels((prev) => ({ ...prev, [c.path]: v }))
-                            }
-                          />
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
+                {t('moreOptions')}
+              </Button>
+            )}
+          </section>
           {design.remixedFrom && (
-            <p className="gfx-hint">
-              <Link2 className="size-[13px] inline-block mr-1 -mt-px" />
+            <p className="gfx-page-dim">
+              <Link2 className="mr-1 -mt-px inline-block size-[13px]" />
               {t('willShowRemix', { name: design.remixedFrom.name })}
             </p>
           )}
         </div>
-        <div className="gfx-pub-pv">
-          <span className="gfx-field-label">{t('whatPeopleSee')}</span>
-          <div className="gfx-pub-pv-box">
-            <DesignDataProvider binding={preview.data}>
-              {previewFields.length ? (
-                <TemplateFieldsForm
-                  design={preview}
-                  onChange={setPreview}
-                  fields={previewFields}
-                  compact
-                />
-              ) : (
-                <div className="gfx-gempty is-sm">
-                  <span className="gfx-gempty-ic">
-                    <ListChecks className="size-5" />
-                  </span>
-                  <h3>{t('noFields.title')}</h3>
-                  <p>{t('noFields.body')}</p>
-                </div>
-              )}
-              <div className="gfx-pub-pv-img">
-                <DesignThumb design={preview} width={300} height={170} />
-              </div>
-            </DesignDataProvider>
-          </div>
+        <div className="gfx-pub-side gfx-page-pane narrow-scrollbar">
+          <CountryTrial design={design} parts={active} fill={fill} />
         </div>
       </div>
-      <div className="gfx-dlg-row is-end">
-        <button type="button" className="gfx-dlg-cancel" onClick={onClose}>
-          {t('cancel')}
-        </button>
-        <Button
-          variant="cta"
-          size="md"
-          isLoading={busy}
-          disabled={!name.trim()}
-          Icon={<Upload className="size-4" />}
-          onClick={publish}
-        >
-          {cloudId ? t('update') : t('publish')}
-        </Button>
-      </div>
-    </Dialog>
+    </Modal>
   );
 };
 

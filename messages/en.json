@@ -3408,19 +3408,9 @@
       "close": "Close",
       "name": "Name",
       "description": "Description",
-      "visibility": "Visibility",
       "public": "Public",
       "private": "Private",
-      "fillableFields": "Fillable fields",
-      "nSelected": "{count} selected",
-      "exposedHint": "People using your design can change just these in a short form before generating; everything else stays as you designed it. The defaults already work, so there is nothing you have to set up.",
-      "fieldLabel": "Field label",
       "willShowRemix": "Will show “Remixed from {name}”.",
-      "whatPeopleSee": "What people will see",
-      "noFields": {
-        "title": "No fields yet",
-        "body": "Tick fields on the left to build the form. With none, people can only generate the image as is or open it in the editor."
-      },
       "cancel": "Cancel",
       "publish": "Publish",
       "update": "Save changes",
@@ -3430,10 +3420,29 @@
         "failed": "Publishing failed",
         "missingAsset": "An image in this design is no longer in this browser. Replace it and publish again."
       },
-      "visibilityHint": "Public designs are listed in Community for everyone to use and remix. Private ones show only in your gallery; anyone with the link can still open them.",
-      "optional": "optional",
-      "editFields": "Edit fields",
-      "hideFields": "Hide fields"
+      "type": "Type",
+      "whoSees": "Who sees it",
+      "typeHint": "The type is a guess from what’s in the design. Fans filter Community by it.",
+      "privateHint": "Only in your gallery. Anyone with the link can still open it.",
+      "nameNeeded": "Give it a name people can find. Only private designs can stay “Untitled design”.",
+      "canChange": "What people can change",
+      "canChangeHint": "Everything else stays the way you made it.",
+      "countries": "Countries",
+      "fieldName": "Name of the field “{name}”",
+      "moreOptions": "More options",
+      "loadFailed": "Couldn’t load what’s published now. Close this and try again.",
+      "yourDesign": "Your design",
+      "trial": {
+        "title": "Try it with another country",
+        "hint": "A long name shows whether everything still fits.",
+        "hintSong": "A long name shows whether everything still fits. The number and song stay yours here.",
+        "mine": "This is your design as you made it.",
+        "fits": "Everything fits.",
+        "smaller": "Everything fits. The name was made smaller.",
+        "fails": "The name doesn’t fit. Make its box wider.",
+        "showMine": "Show my own",
+        "again": "Try it with {name}"
+      }
     },
     "page": {
       "by": "by {name}",
@@ -3487,7 +3496,23 @@
         "add": "Add",
         "remove": "Remove {name}",
         "notShown": "Not shown"
-      }
+      },
+      "heart": "Heart"
+    },
+    "kinds": {
+      "country-news": "Country’s news",
+      "participants": "Participants",
+      "voting-recap": "Voting recap",
+      "contest-card": "Contest card",
+      "winner": "Winner",
+      "results": "Results",
+      "running-order": "Running order, draw, qualifiers",
+      "song-card": "Song title card",
+      "ranking": "Ranking",
+      "people": "Artists and hosts",
+      "stats": "Statistics",
+      "vote-screen": "The vote on screen",
+      "other": "Other"
     }
   },
   "moderation": {

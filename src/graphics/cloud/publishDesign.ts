@@ -4,6 +4,7 @@ import { exportNode, ExportResult } from '../export/exportNode';
 import { dataUrlToBlob } from '../export/imageActions';
 import { localAssetIds, rewriteAssetRefs } from '../model/assetRefs';
 import { Design, walkElements } from '../model/design';
+import type { DesignKind } from '../templates/designKind';
 
 import {
   createDesign,
@@ -20,6 +21,7 @@ export interface PublishOptions {
   description: string;
   /** Public = listed in Community; otherwise unlisted (link only). */
   isPublic: boolean;
+  kind: DesignKind;
   /** Update this cloud record instead of creating one. */
   cloudId: string | null;
   /** Source template id for provenance (first publish only). */
@@ -209,6 +211,7 @@ export async function publishDesign(
     name,
     description,
     isPublic,
+    kind,
     cloudId,
     remixedFrom,
     node,
@@ -225,6 +228,7 @@ export async function publishDesign(
     name,
     description,
     isPublic: needsRewrite ? false : isPublic,
+    kind,
     design: named,
   };
   let record: CloudDesign | null = null;

@@ -3408,19 +3408,9 @@
       "close": "Zamknij",
       "name": "Nazwa",
       "description": "Opis",
-      "visibility": "Widoczność",
       "public": "Publiczny",
       "private": "Prywatny",
-      "fillableFields": "Pola do wypełnienia",
-      "nSelected": "Wybrano: {count}",
-      "exposedHint": "Osoby korzystające z Twojego projektu mogą zmienić tylko te pola w krótkim formularzu przed wygenerowaniem obrazu; wszystko inne pozostaje zgodne z Twoim projektem. Wartości domyślne już działają, więc nie musisz niczego ustawiać.",
-      "fieldLabel": "Etykieta pola",
       "willShowRemix": "Wyświetli się „Remiks na podstawie {name}”.",
-      "whatPeopleSee": "Co zobaczą inni",
-      "noFields": {
-        "title": "Brak pól",
-        "body": "Zaznacz pola po lewej, aby zbudować formularz. Bez nich inni mogą tylko wygenerować obraz w obecnej postaci lub otworzyć go w edytorze."
-      },
       "cancel": "Anuluj",
       "publish": "Opublikuj",
       "update": "Zapisz zmiany",
@@ -3430,10 +3420,29 @@
         "failed": "Publikacja nie powiodła się",
         "missingAsset": "Obrazu z tego projektu nie ma już w tej przeglądarce. Zastąp go i opublikuj ponownie."
       },
-      "visibilityHint": "Projekty publiczne są widoczne w zakładce Społeczność, aby każdy mógł ich używać i je remiksować. Prywatne pojawiają się tylko w Twojej galerii; każdy z linkiem nadal może je otworzyć.",
-      "optional": "opcjonalnie",
-      "editFields": "Edytuj pola",
-      "hideFields": "Ukryj pola"
+      "type": "Rodzaj",
+      "whoSees": "Kto to widzi",
+      "typeHint": "Rodzaj jest zgadywany z zawartości. Fani filtrują po nim Społeczność.",
+      "privateHint": "Tylko w Twojej galerii. Kto ma link, może otworzyć.",
+      "nameNeeded": "Nadaj nazwę, którą da się znaleźć. Tylko prywatne projekty mogą zostać „Projektem bez nazwy”.",
+      "canChange": "Co inni mogą zmienić",
+      "canChangeHint": "Reszta zostaje tak, jak ją zrobiono.",
+      "countries": "Kraje",
+      "fieldName": "Nazwa pola „{name}”",
+      "moreOptions": "Więcej opcji",
+      "loadFailed": "Nie udało się wczytać opublikowanej wersji. Zamknij i spróbuj ponownie.",
+      "yourDesign": "Twój projekt",
+      "trial": {
+        "title": "Wypróbuj z innym krajem",
+        "hint": "Długa nazwa pokaże, czy wszystko się mieści.",
+        "hintSong": "Długa nazwa pokaże, czy wszystko się mieści. Numer i piosenka pozostają tu Twoje.",
+        "mine": "To Twój projekt w oryginale.",
+        "fits": "Wszystko się mieści.",
+        "smaller": "Wszystko się mieści. Nazwa została zmniejszona.",
+        "fails": "Nazwa się nie mieści. Poszerz jej ramkę.",
+        "showMine": "Pokaż mój",
+        "again": "Wypróbuj: {name}"
+      }
     },
     "page": {
       "by": "autor: {name}",
@@ -3487,7 +3496,23 @@
         "add": "Dodaj",
         "remove": "Usuń: {name}",
         "notShown": "Niewidoczne"
-      }
+      },
+      "heart": "Serce"
+    },
+    "kinds": {
+      "country-news": "Wieści z kraju",
+      "participants": "Uczestnicy",
+      "voting-recap": "Skrót głosowania",
+      "contest-card": "Karta konkursu",
+      "winner": "Zwycięzca",
+      "results": "Wyniki",
+      "running-order": "Kolejność, losowanie, finaliści",
+      "song-card": "Karta piosenki",
+      "ranking": "Ranking",
+      "people": "Artyści i prowadzący",
+      "stats": "Statystyki",
+      "vote-screen": "Głosowanie na ekranie",
+      "other": "Inne"
     }
   },
   "moderation": {
