@@ -41,7 +41,13 @@ const PreviewRow: React.FC<PreviewRowProps> = ({
     overrides={look.overrides}
     uppercaseEntryName={look.uppercaseEntryName}
     pointsContainerShape={look.pointsContainerShape}
-    lastPointsPosition={look.lastPointsPosition}
+    // The other rows' last points stay over the flag: they're there to be
+    // looked at, and pressed in Colors. Yours shows how the flag comes back.
+    lastPointsPosition={
+      look.lastPointsPosition === 'flagFlip' && !given
+        ? 'flag'
+        : look.lastPointsPosition
+    }
     flagShape={look.flagShape}
     usePointsCountUpAnimation={look.usePointsCountUpAnimation}
     roundedCountryContainer={look.roundedCountryContainer}

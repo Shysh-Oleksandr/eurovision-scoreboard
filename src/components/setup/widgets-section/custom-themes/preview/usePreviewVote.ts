@@ -28,9 +28,13 @@ const SLIDE_MS = 600;
 /** It fades out; then the others close up, and it fades in at its place. */
 const FADE_OUT_MS = 300;
 const FADE_IN_MS = 400;
-/** Then the board stands for a while, and starts over. */
-const REST_MS = 4000;
+/**
+ * Then the points stay. Given more after this, a row that's first already
+ * starts over from its place, or there would be no climb to see.
+ */
+const REST_MS = 1500;
 const RESET_FADE_MS = 180;
+const START_OVER_MS = 220;
 
 type Climb = 'out' | 'jump' | 'in';
 
@@ -90,12 +94,13 @@ const getMoveDelay = (
     : getDouzeMoveDelayMs(mode, options, board);
 
 /**
- * The preview's own small vote: points for your row, its climb with the
- * theme's board movement, and the way back to the start.
+ * The preview's own small vote: points for your row, which stay, and its climb
+ * with the theme's board movement.
  */
 export function usePreviewVote(options: PreviewVoteOptions) {
   const [vote, setVote] = useState<PreviewVote>({ ...START, run: 0 });
   const timers = useRef<number[]>([]);
+  const isRestedRef = useRef(false);
   const optionsRef = useRef(options);
   const voteRef = useRef(vote);
 
@@ -112,12 +117,15 @@ export function usePreviewVote(options: PreviewVoteOptions) {
 
   useEffect(() => cancel, [cancel]);
 
+  const giveRef = useRef<(points: number) => void>(() => {});
+
   const patch = (change: Partial<PreviewVote>) =>
     setVote((current) => ({ ...current, ...change }));
 
   /** Back to the start, at once. */
   const reset = useCallback(() => {
     cancel();
+    isRestedRef.current = false;
     setVote((current) =>
       current.given || current.isFading
         ? { ...START, run: current.run + 1 }
@@ -142,13 +150,30 @@ export function usePreviewVote(options: PreviewVoteOptions) {
       if (isFading || (points === 12 && isDouze)) return;
 
       cancel();
-      onGiven?.(points);
 
       const mine = rows.find((row) => row.isMine)!.code;
-      const total = (given?.total ?? 0) + points;
-      const order = previewOrder(rows, total);
       const slot = (codes: readonly string[]) =>
         codes.filter((code) => shown.has(code)).indexOf(mine);
+      const startsOver =
+        isRestedRef.current && !!standing && slot(standing) === 0;
+
+      isRestedRef.current = false;
+
+      if (startsOver) {
+        patch({ isFading: true });
+        later(isStill ? 0 : RESET_FADE_MS, () => {
+          setVote(({ run }) => ({ ...START, run: run + 1 }));
+          // Once it stands at its old place again.
+          later(START_OVER_MS, () => giveRef.current(points));
+        });
+
+        return;
+      }
+
+      onGiven?.(points);
+
+      const total = (given?.total ?? 0) + points;
+      const order = previewOrder(rows, total);
       const moves = slot(order) !== slot(standing ?? previewOrder(rows, 0));
       const hasDouze = points === 12 && !isStill;
       const slides = boardAnimationMode === 'flip';
@@ -195,14 +220,14 @@ export function usePreviewVote(options: PreviewVoteOptions) {
         settled = Math.max(settled, up);
       }
 
-      later(settled + REST_MS, () => patch({ isFading: true }));
-      later(settled + REST_MS + (isStill ? 0 : RESET_FADE_MS), () => {
-        timers.current = [];
-        setVote(({ run }) => ({ ...START, run: run + 1 }));
+      later(settled + REST_MS, () => {
+        isRestedRef.current = true;
       });
     },
     [cancel, later],
   );
+
+  giveRef.current = give;
 
   return { vote, give, reset };
 }

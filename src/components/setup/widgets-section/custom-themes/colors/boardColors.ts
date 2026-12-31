@@ -221,8 +221,16 @@ export type ColorTarget =
       part: ColorPart;
       /** 0: the background, 1: the text. */
       channel: 0 | 1;
+      /** The row it was pressed on; none from the table. */
+      code?: string;
     }
-  | { kind: 'extra'; id: ColorExtraId; channel: 0 | 1 }
+  | {
+      kind: 'extra';
+      id: ColorExtraId;
+      channel: 0 | 1;
+      /** The strip's value it was pressed on. */
+      points?: number;
+    }
   /** A colour of the palette, with everything that had it when it was picked. */
   | { kind: 'palette'; refs: readonly string[] };
 

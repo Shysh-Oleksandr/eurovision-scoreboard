@@ -75,13 +75,18 @@ points strip. **Never redraw them, only size them:** below a board column's widt
 they're scaled, so a name is cut only where the board would cut it.
 
 `previewBoardRows.ts` has the rows of the three views as data. `usePreviewVote`
-is a small vote of its own: points go to the viewer's row, a 12 plays the
-animation, the row moves the way the theme moves rows, and the board starts
-over. On a fading board an animation that would play after the move plays before
-it here, so a tap shows it at once.
+is a small vote of its own: points go to the viewer's row and stay, a 12 plays
+the animation, and the row moves the way the theme moves rows. Once a row that
+came first has rested, more points start it over from its place, so there's a
+climb to see again. On a fading board an animation that would play after the
+move plays before it here, so a tap shows it at once.
+
+Last points are always in sight. With "Over the flag, then the flag comes back"
+the other rows keep their box; only the viewer's own shows the flag coming back.
 
 In Colors a tap picks a part instead (`colors/pickOnBoard.ts`), and the picked
-part gets a ring. In Sound the points play the draft's own sounds
+part gets a ring: on the row or the value that was pressed, or, picked in the
+table, on the first that has it. In Sound the points play the draft's own sounds
 (`usePreviewSounds`). Fonts has a still board (`FontPreview`).
 
 ## 4. Colors

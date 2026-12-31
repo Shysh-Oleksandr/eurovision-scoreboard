@@ -1,4 +1,5 @@
 import type { PreviewBoardRow } from '../preview/previewBoardRows';
+import { PREVIEW_POINTS } from '../preview/usePreviewVote';
 
 import {
   COLOR_STATES,
@@ -75,6 +76,7 @@ export const targetAt = (
     state: ownerOf(colorStateOf(row), part),
     part,
     channel: 0,
+    code: row.code,
   };
 };
 
@@ -95,15 +97,25 @@ interface PartOnBoard {
   after?: Element | null;
 }
 
-/** Where the picked part is on the preview; the first row that has it. */
+/**
+ * Where the picked part is on the preview: on the row (or the value) that was
+ * pressed, else, picked in the table, on the first that has it.
+ */
 export const findPart = (
   board: Element,
   target: ColorTarget,
   rows: readonly PreviewBoardRow[],
-  firstCode: string,
-  /** First place has colours of its own for its number. */
-  hasFirstColors: boolean,
-  nextValue: number,
+  {
+    firstCode,
+    hasFirstColors,
+    nextValue,
+  }: {
+    firstCode: string;
+    /** First place has colours of its own for its number. */
+    hasFirstColors: boolean;
+    /** Which value of the strip is lit. */
+    nextValue: number;
+  },
 ): PartOnBoard | null => {
   const rowOf = (code: string) => board.querySelector(`[data-code="${code}"]`);
 
@@ -126,18 +138,22 @@ export const findPart = (
     }
 
     const values = board.querySelectorAll('[data-strip] > div > div');
-    // The middle of the others: clear of the lit one and of the edge.
-    const element = values[target.id === 'stripNext' ? nextValue : 4];
+    const pressed = PREVIEW_POINTS.indexOf(target.points ?? 0);
+    // Not pressed: the middle of the others, clear of the lit one.
+    const other = pressed >= 0 && pressed !== nextValue ? pressed : 4;
+    const element = values[target.id === 'stripNext' ? nextValue : other];
 
     return element ? { element } : null;
   }
 
-  const { state, part } = target;
-  const candidates = rows.filter(
-    (row) =>
-      ownerOf(colorStateOf(row), part) === state &&
-      !(part === 'place' && hasFirstColors && row.code === firstCode),
-  );
+  const { state, part, code: pressed } = target;
+  const candidates = rows
+    .filter(
+      (row) =>
+        ownerOf(colorStateOf(row), part) === state &&
+        !(part === 'place' && hasFirstColors && row.code === firstCode),
+    )
+    .sort((a, b) => Number(b.code === pressed) - Number(a.code === pressed));
 
   for (const { code } of candidates) {
     const row = rowOf(code);

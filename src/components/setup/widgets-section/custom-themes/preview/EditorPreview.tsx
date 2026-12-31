@@ -193,7 +193,7 @@ const fitBoard = (
 /**
  * The theme editor's preview: a slice of the real screen in the edited
  * theme. The points under it are given to the viewer's own row, which climbs
- * the way the theme moves its rows; after a while the board starts over.
+ * the way the theme moves its rows, and keeps them.
  */
 const EditorPreview: React.FC<EditorPreviewProps> = ({
   isPhone,
@@ -281,7 +281,11 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
     const part =
       board &&
       target &&
-      findPart(board, target, rows, firstCode, hasFirstColors, vote.next);
+      findPart(board, target, rows, {
+        firstCode,
+        hasFirstColors,
+        nextValue: vote.next,
+      });
 
     if (!part) {
       setRing(null);
@@ -422,6 +426,7 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
                                 ? 'stripNext'
                                 : 'stripOthers',
                             channel: 0,
+                            points,
                           })
                       : canGive
                       ? give
