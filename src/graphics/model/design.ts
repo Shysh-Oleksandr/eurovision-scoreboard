@@ -550,6 +550,46 @@ export const templateFieldSchema = z.object({
 export type TemplateField = z.infer<typeof templateFieldSchema>;
 
 /**
+ * What the Country field fills (templates/countryParts.ts): element ids, by
+ * what each one shows. Worked out when a design opens; stored only when its
+ * maker confirmed it while publishing.
+ */
+export const oneCountryPartsSchema = z.object({
+  kind: z.literal('one'),
+  /** The country the maker saved. */
+  home: z.object({ code: z.string().min(1), name: z.string() }),
+  flags: z.array(z.string()).optional(),
+  /** A picture that is that country's heart. */
+  picture: z.string().optional(),
+  /** Texts that are the name and nothing else. */
+  names: z.array(z.string()).optional(),
+  /** Texts with the name among other words. */
+  nameIn: z.array(z.string()).optional(),
+  /** "Artist – Song". */
+  pair: z.string().optional(),
+  /** Its place in the running order. */
+  number: z.string().optional(),
+  points: z.string().optional(),
+});
+export type OneCountryParts = z.infer<typeof oneCountryPartsSchema>;
+
+/** Several flags: a field each (`several`), or one list from eight on. */
+export const slotCountryPartsSchema = z.object({
+  kind: z.enum(['several', 'list']),
+  /** In reading order: a flag, and the text with its country's name. */
+  slots: z.array(z.object({ flag: z.string(), name: z.string().optional() })),
+});
+export type SlotCountryParts = z.infer<typeof slotCountryPartsSchema>;
+export type CountryParts = OneCountryParts | SlotCountryParts;
+
+export const countryChoiceSchema = z.union([
+  oneCountryPartsSchema,
+  slotCountryPartsSchema,
+  /** The maker switched the field off. */
+  z.object({ kind: z.literal('off') }),
+]);
+
+/**
  * The theme a design renders in. Saved with the document so the design
  * looks the same later, whatever theme the app is on: a built-in year
  * (`2026`, `JESC-2024`) or a snapshot of a custom theme (its palette,
@@ -592,6 +632,17 @@ export const designSchema = z.object({
   data: dataBindingSchema,
   theme: designThemeSchema.optional(),
   templateFields: z.array(templateFieldSchema).optional(),
+  /**
+   * The Country field as its maker left it; absent = worked out on opening.
+   * Older app versions drop this and `fieldsFinal`.
+   */
+  country: countryChoiceSchema.optional(),
+  /**
+   * `templateFields` is the whole form: the maker saw every field when
+   * publishing. Absent = flags and pictures are offered too, because they
+   * used to be off by default (templates/formFields.ts).
+   */
+  fieldsFinal: z.literal(true).optional(),
   remixedFrom: remixSourceSchema.optional(),
 });
 
