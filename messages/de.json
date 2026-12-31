@@ -3475,7 +3475,18 @@
         "contest": "{name}, dein Wettbewerb",
         "own": "Deine Beiträge",
         "all": "Alle Länder",
-        "none": "Kein Land, Künstler oder Song mit diesem Namen."
+        "none": "Kein Land, Künstler oder Song mit diesem Namen.",
+        "done": "Fertig"
+      },
+      "countryN": "Land {n}",
+      "countries": {
+        "label": "Länder, {count} von {places, plural, =1 {# Platz} other {# Plätzen}}",
+        "over": "{count, plural, =1 {# Land} other {# Länder}}, {places, plural, =1 {# Platz} other {# Plätze}}. {over, plural, =1 {Das letzte ist} other {Die letzten # sind}} nicht zu sehen.",
+        "fill": "Aus meinem Wettbewerb",
+        "filled": "{count, plural, =1 {# Land} other {# Länder}} eingesetzt.",
+        "add": "Hinzufügen",
+        "remove": "{name} entfernen",
+        "notShown": "Nicht zu sehen"
       }
     }
   },

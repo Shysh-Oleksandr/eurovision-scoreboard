@@ -26,6 +26,8 @@ interface Props {
   current?: string;
   onPick: (entry: FillEntry) => void;
   onBack: () => void;
+  /** Several can be picked: these are; a press adds or takes away. */
+  selected?: ReadonlySet<string>;
 }
 
 /** "Loreen – Tattoo", or the one that's known. */
@@ -43,6 +45,7 @@ const CountryList: React.FC<Props> = ({
   current,
   onPick,
   onBack,
+  selected,
 }) => {
   const t = useTranslations('graphics.page');
   const id = useId();
@@ -57,6 +60,8 @@ const CountryList: React.FC<Props> = ({
   const activeCode = flat.some((e) => e.code === active)
     ? active
     : flat[0]?.code;
+  const isPicked = (code: string) =>
+    selected ? selected.has(code) : code === current;
   const optionId = (code: string) => `${id}-${code}`;
 
   useBackHandler(true, onBack, { closesOnEscape: true });
@@ -66,6 +71,7 @@ const CountryList: React.FC<Props> = ({
     listRef.current
       ?.querySelector('[aria-selected="true"]')
       ?.scrollIntoView({ block: 'center' });
+    // Once, as it opens.
   }, []);
 
   // A finger scrolls first: the keyboard would cover half of the list.
@@ -111,7 +117,7 @@ const CountryList: React.FC<Props> = ({
       <div className="gfx-lands-top">
         <button type="button" className="gfx-back" onClick={onBack}>
           <ChevronLeft className="size-4" />
-          {t('list.back')}
+          {selected ? t('list.done') : t('list.back')}
         </button>
         <label className="dp-field gfx-lands-search">
           <Search aria-hidden="true" className="size-[18px] flex-none" />
@@ -145,6 +151,7 @@ const CountryList: React.FC<Props> = ({
         ref={listRef}
         id={`${id}-list`}
         role="listbox"
+        aria-multiselectable={selected ? true : undefined}
         aria-label={t('country')}
         tabIndex={-1}
         className="gfx-lands-rows"
@@ -167,7 +174,7 @@ const CountryList: React.FC<Props> = ({
                   key={entry.code}
                   id={optionId(entry.code)}
                   role="option"
-                  aria-selected={entry.code === current}
+                  aria-selected={isPicked(entry.code)}
                   data-active={entry.code === activeCode || undefined}
                   className="gfx-lands-row"
                   onClick={() => onPick(entry)}
@@ -187,7 +194,7 @@ const CountryList: React.FC<Props> = ({
                     <b>{entry.name}</b>
                     {line && <small>{line}</small>}
                   </span>
-                  {entry.code === current && (
+                  {isPicked(entry.code) && (
                     <Check aria-hidden="true" className="size-[18px]" />
                   )}
                 </div>

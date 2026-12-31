@@ -3475,7 +3475,18 @@
         "contest": "{name}, Twój konkurs",
         "own": "Twoje zgłoszenia",
         "all": "Wszystkie kraje",
-        "none": "Nie ma kraju, wykonawcy ani piosenki o tej nazwie."
+        "none": "Nie ma kraju, wykonawcy ani piosenki o tej nazwie.",
+        "done": "Gotowe"
+      },
+      "countryN": "Kraj {n}",
+      "countries": {
+        "label": "Kraje, {count} z {places, plural, one {# miejsca} few {# miejsc} many {# miejsc} other {# miejsca}}",
+        "over": "{count, plural, one {# kraj} few {# kraje} many {# krajów} other {# kraju}}, {places, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}. {over, plural, one {Ostatniego nie widać} few {Ostatnich # nie widać} many {Ostatnich # nie widać} other {Ostatnich # nie widać}}.",
+        "fill": "Z mojego konkursu",
+        "filled": "{count, plural, one {Wstawiono # kraj} few {Wstawiono # kraje} many {Wstawiono # krajów} other {Wstawiono # kraju}}.",
+        "add": "Dodaj",
+        "remove": "Usuń: {name}",
+        "notShown": "Niewidoczne"
       }
     }
   },

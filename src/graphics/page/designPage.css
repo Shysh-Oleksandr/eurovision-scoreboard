@@ -580,6 +580,10 @@
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
+[aria-multiselectable] .gfx-lands-row[aria-selected='true'] {
+  box-shadow: none;
+}
+
 /* Where the arrow keys are, when that isn't the picked one. */
 .gfx-lands:has(:focus-visible) .gfx-lands-row[data-active] {
   outline: 2px solid var(--accent-soft);
@@ -649,5 +653,162 @@
 @media (prefers-reduced-motion: reduce) {
   .gfx-ctry {
     transition: none;
+  }
+}
+
+/* ---------------- Several flags ---------------- */
+.gfx-form-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gfx-form-slot .gfx-form-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.gfx-form-slot + .gfx-form-slot {
+  margin-top: 8px;
+}
+
+.gfx-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gfx-slots > p {
+  margin: 0;
+}
+
+.gfx-slots-over {
+  padding: 10px 14px;
+  border: 1px solid var(--hair-2);
+  border-radius: 12px;
+  background: var(--p-900);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.gfx-slots-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gfx-slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gfx-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 2px 0 6px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 6%);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink, #fff);
+  user-select: none;
+}
+
+.gfx-slot-n {
+  width: 20px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-70);
+}
+
+.gfx-slot > img {
+  flex: none;
+  width: 32px;
+  height: 22px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.gfx-slot-t {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gfx-slot-b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--ink-70);
+}
+
+.gfx-slot-b:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.gfx-slot-knob {
+  flex: none;
+  touch-action: none;
+}
+
+.gfx-slot-b + .gfx-slot-knob {
+  margin-left: -8px;
+}
+
+.gfx-slot-grip {
+  cursor: grab;
+  touch-action: none;
+}
+
+.gfx-slot.is-grabbed {
+  outline: 2px solid var(--accent);
+}
+
+/* Past the last place: kept, but not in the picture. */
+.gfx-slot.is-over > * {
+  opacity: 0.62;
+}
+
+.gfx-slot[data-first-over] {
+  margin-top: 32px;
+}
+
+.gfx-slot[data-first-over]::before {
+  content: attr(data-first-over);
+  position: absolute;
+  top: -24px;
+  left: 2px;
+  font-size: 12.5px;
+  color: var(--ink-70);
+}
+
+/* Drawn on the body while it's dragged, above the page. */
+.gfx-slot-dragged {
+  z-index: 1300 !important;
+  border-radius: 9px;
+  background: var(--p-800);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
+}
+
+@media (width < 576px) {
+  .gfx-slot {
+    height: 44px;
+  }
+
+  .gfx-slot-b {
+    width: 44px;
+    height: 44px;
   }
 }

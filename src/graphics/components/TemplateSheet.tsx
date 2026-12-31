@@ -31,9 +31,11 @@ import {
 import { Design, parseDesign, walkElements } from '../model/design';
 import { countDesignDataReaders, mapElements } from '../model/elements';
 import { newElementId } from '../model/serialize';
+import { SlotEntry, toSlotEntry } from '../page/CountriesField';
 import DesignForm, {
   DesignFormHandle,
   OneCountryField,
+  SlotCountryField,
 } from '../page/DesignForm';
 import DesignPicture from '../page/DesignPicture';
 import { findFillEntry } from '../page/fillEntries';
@@ -53,6 +55,8 @@ import {
   fillCountry,
   FillEntry,
   filledTexts,
+  fillSlots,
+  savedCountries,
 } from '../templates/countryParts';
 import { applyTemplateField } from '../templates/fields';
 import { formFieldsOf } from '../templates/formFields';
@@ -160,6 +164,15 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     [request.design, fill.own],
   );
   const oneCountry = parts?.kind === 'one' ? parts : null;
+  const slotParts = parts && parts.kind !== 'one' ? parts : null;
+  const savedSlots = useMemo(
+    () =>
+      slotParts
+        ? savedCountries(request.design, slotParts, fill.own).map(toSlotEntry)
+        : [],
+    [request.design, slotParts, fill.own],
+  );
+  const [slotEntries, setSlotEntries] = useState<SlotEntry[] | null>(null);
   // Points and places follow the open contest while the page is open.
   const entry = useMemo(
     () => picked && (findFillEntry(fill.groups, picked.code) ?? picked),
@@ -174,12 +187,23 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
         fillCountry(out, oneCountry, entry, fill.own),
       );
     }
+    if (slotEntries && slotParts) {
+      out = applyCountryFill(out, fillSlots(out, slotParts, slotEntries));
+    }
     values.forEach((value, path) => {
       out = applyTemplateField(out, path, value);
     });
 
     return out;
-  }, [request.design, values, entry, oneCountry, fill.own]);
+  }, [
+    request.design,
+    values,
+    entry,
+    oneCountry,
+    slotEntries,
+    slotParts,
+    fill.own,
+  ]);
   const setField = useCallback((path: string, value: unknown) => {
     setValues((prev) => new Map(prev).set(path, value));
   }, []);
@@ -207,6 +231,30 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
         : undefined,
     [oneCountry, entry],
   );
+  const slots = useMemo<SlotCountryField | undefined>(() => {
+    if (!slotParts) return undefined;
+    const entries = slotEntries ?? savedSlots;
+
+    return {
+      parts: slotParts,
+      entries,
+      onChange: (next) => {
+        setSlotEntries(next);
+        // A place that got another country gets its name too.
+        setValues((prev) => {
+          const kept = new Map(prev);
+
+          slotParts.slots.forEach(({ name }, i) => {
+            if (name && next[i]?.uid !== entries[i]?.uid) {
+              kept.delete(`el.${name}.text`);
+            }
+          });
+
+          return kept;
+        });
+      },
+    };
+  }, [slotParts, slotEntries, savedSlots]);
   const themeName = useThemeName(design);
   const [result, setResult] = useState<Result>({ kind: 'idle' });
   const nodeRef = useRef<HTMLDivElement | null>(null);
@@ -265,6 +313,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   useEffect(() => {
     setValues(new Map());
     setPicked(null);
+    setSlotEntries(null);
     setResult({ kind: 'idle' });
     setCounts(countsOf(cloud));
     usedReportedRef.current = false;
@@ -563,13 +612,13 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
 
   const targets = useMemo(
     () =>
-      pictureTargets(design, fields, country, {
+      pictureTargets(design, fields, country, slots, {
         country: tp('country'),
         flag: tp('flag'),
         photo: tp('photo'),
         text: tp('text'),
       }),
-    [design, fields, country, tp],
+    [design, fields, country, slots, tp],
   );
   const inaccessible = (
     <InaccessibleNote
@@ -638,7 +687,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       onSeeAll={seeAllByCreator}
     />
   );
-  const form = (fields.length > 0 || country) && (
+  const form = (fields.length > 0 || country || slots) && (
     <DesignForm
       // "More by" opens another design in place.
       key={request.design.id}
@@ -647,13 +696,15 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       design={design}
       fill={fill}
       country={country}
+      slots={slots}
       onField={setField}
       handleRef={formRef}
       onFocusField={setFocusedField}
-      changed={values.size > 0 || !!picked}
+      changed={values.size > 0 || !!picked || !!slotEntries}
       onStartAgain={() => {
         setValues(new Map());
         setPicked(null);
+        setSlotEntries(null);
       }}
     />
   );

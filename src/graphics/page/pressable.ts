@@ -2,7 +2,7 @@ import { Design, walkElements } from '../model/design';
 import { filledTexts } from '../templates/countryParts';
 import type { FormField } from '../templates/formFields';
 
-import type { OneCountryField } from './DesignForm';
+import type { OneCountryField, SlotCountryField } from './DesignForm';
 import type { PictureTarget } from './PictureTargets';
 
 /** The words a target is called by, in the page's language. */
@@ -21,6 +21,7 @@ export function pictureTargets(
   design: Design,
   fields: readonly FormField[],
   country: OneCountryField | undefined,
+  slots: SlotCountryField | undefined,
   names: TargetNames,
 ): PictureTarget[] {
   const fieldOf = new Map<string, string>();
@@ -38,6 +39,12 @@ export function pictureTargets(
     );
     filledTexts(parts).forEach((id) => fieldOf.set(id, `el.${id}.text`));
   }
+  slots?.parts.slots.forEach(({ flag, name }, i) => {
+    const isList = slots.parts.kind === 'list';
+
+    fieldOf.set(flag, isList ? 'countries' : `country-${i}`);
+    if (name) fieldOf.set(name, isList ? 'countries' : `el.${name}.text`);
+  });
   const targets: PictureTarget[] = [];
 
   walkElements(design.elements, (el) => {
@@ -50,7 +57,7 @@ export function pictureTargets(
       label:
         el.type === 'text'
           ? el.text.trim() || names.text
-          : field === 'country'
+          : field.startsWith('countr')
           ? names.country
           : el.type === 'flag'
           ? names.flag

@@ -3475,7 +3475,18 @@
         "contest": "{name}, your contest",
         "own": "Your entries",
         "all": "All countries",
-        "none": "No country, artist or song by that name."
+        "none": "No country, artist or song by that name.",
+        "done": "Done"
+      },
+      "countryN": "Country {n}",
+      "countries": {
+        "label": "Countries, {count} of {places, plural, =1 {# place} other {# places}}",
+        "over": "{count, plural, =1 {# country} other {# countries}}, {places, plural, =1 {# place} other {# places}}. The last {over, plural, =1 {one isn’t} other {# aren’t}} shown.",
+        "fill": "Fill from my contest",
+        "filled": "{count, plural, =1 {# country} other {# countries}} filled in.",
+        "add": "Add",
+        "remove": "Remove {name}",
+        "notShown": "Not shown"
       }
     }
   },

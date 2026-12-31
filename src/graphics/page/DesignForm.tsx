@@ -12,12 +12,13 @@ import React, {
 } from 'react';
 import { flushSync } from 'react-dom';
 
-import { Design, OneCountryParts } from '../model/design';
+import { Design, OneCountryParts, SlotCountryParts } from '../model/design';
 import { findElement } from '../model/elements';
 import { FillEntry, filledTexts, isBackdrop } from '../templates/countryParts';
 import { getFieldValue } from '../templates/fields';
 import type { FormField } from '../templates/formFields';
 
+import CountriesField, { SlotEntry, toSlotEntry } from './CountriesField';
 import CountryButton from './CountryButton';
 import CountryList from './CountryList';
 import { findFillEntry } from './fillEntries';
@@ -40,6 +41,13 @@ export interface OneCountryField {
   onPick: (entry: FillEntry) => void;
 }
 
+/** The countries of a design with several flags, in reading order. */
+export interface SlotCountryField {
+  parts: SlotCountryParts;
+  entries: readonly SlotEntry[];
+  onChange: (entries: SlotEntry[]) => void;
+}
+
 interface Props {
   fields: readonly FormField[];
   /** The design as its maker saved it, and with the form's changes. */
@@ -47,6 +55,7 @@ interface Props {
   design: Design;
   fill: FillData;
   country?: OneCountryField;
+  slots?: SlotCountryField;
   onField: (path: string, value: unknown) => void;
   changed: boolean;
   onStartAgain: () => void;
@@ -61,7 +70,13 @@ export interface DesignFormHandle {
 }
 
 /** The country list is open for the design's Country, or for one flag's field. */
-type ListFor = { kind: 'country' } | { kind: 'flag'; id: string };
+type ListFor =
+  | { kind: 'country' }
+  | { kind: 'flag'; id: string }
+  /** One of several flags' own field. */
+  | { kind: 'slot'; index: number }
+  /** Add, for the list of countries. */
+  | { kind: 'add' };
 
 const textPath = (id: string) => `el.${id}.text`;
 const scrollBehavior = (): ScrollBehavior =>
@@ -91,6 +106,7 @@ const DesignForm: React.FC<Props> = ({
   design,
   fill,
   country,
+  slots,
   onField,
   changed,
   onStartAgain,
@@ -116,16 +132,20 @@ const DesignForm: React.FC<Props> = ({
       ...filled,
       ...(country?.parts.flags ?? []),
       ...(country?.parts.picture ? [country.parts.picture] : []),
+      ...(slots?.parts.slots.flatMap(({ flag, name }) => [flag, name ?? '']) ??
+        []),
     ]);
 
     return fields.filter((f) => !taken.has(f.elementId ?? ''));
-  }, [fields, filled, country]);
+  }, [fields, filled, country, slots]);
   const photos = rest.filter((f) => f.group === 'photo');
 
   const open = (next: ListFor, opener: string) => {
     const scroller = rootRef.current?.closest(SCROLLER);
 
     backTo.current = { top: scroller?.scrollTop ?? 0, opener };
+    // Gone with the form, without a blur.
+    onFocusField?.(null);
     setListFor(next);
   };
   const close = useCallback(() => setListFor(null), []);
@@ -161,34 +181,76 @@ const DesignForm: React.FC<Props> = ({
     },
   }));
 
-  const fieldOf = (e: React.FocusEvent) =>
-    (e.target as HTMLElement).closest<HTMLElement>('[data-field]')?.dataset
-      .field ?? null;
+  const fieldOf = (e: React.FocusEvent) => {
+    const field = (e.target as HTMLElement).closest<HTMLElement>('[data-field]')
+      ?.dataset.field;
+
+    // The list of countries is about every flag: outlining all says nothing.
+    return field && field !== 'countries' ? field : null;
+  };
+
+  const listProps = (
+    to: ListFor,
+  ): Omit<
+    React.ComponentProps<typeof CountryList>,
+    'groups' | 'contestName' | 'onBack'
+  > => {
+    switch (to.kind) {
+      case 'country':
+        return {
+          current: country?.picked?.code ?? country?.parts.home.code,
+          onPick: (entry) => {
+            country?.onPick(entry);
+            close();
+          },
+        };
+      case 'slot':
+        return {
+          current: slots?.entries[to.index]?.code,
+          onPick: (entry) => {
+            slots?.onChange(
+              slots.entries.map((e, i) =>
+                i === to.index ? toSlotEntry(entry) : e,
+              ),
+            );
+            close();
+          },
+        };
+      case 'add':
+        return {
+          selected: new Set(slots?.entries.map((e) => e.code)),
+          onPick: (entry) => {
+            if (!slots) return;
+            const left = slots.entries.filter((e) => e.code !== entry.code);
+
+            slots.onChange(
+              left.length < slots.entries.length
+                ? left
+                : [...slots.entries, toSlotEntry(entry)],
+            );
+          },
+        };
+      case 'flag':
+      default:
+        return {
+          current: entryOfFlag(design, to.id, fill).code,
+          onPick: (entry) => {
+            onField(`el.${to.id}.countryCode`, entry.flagCode ?? entry.code);
+            onField(`el.${to.id}.flag`, entry.flag);
+            close();
+          },
+        };
+    }
+  };
 
   if (listFor) {
-    const current =
-      listFor.kind === 'country'
-        ? country?.picked?.code ?? country?.parts.home.code
-        : entryOfFlag(design, listFor.id, fill).code;
-
     return (
       <div ref={rootRef}>
         <CountryList
           groups={fill.groups}
           contestName={fill.contestName}
-          current={current}
           onBack={close}
-          onPick={(entry) => {
-            if (listFor.kind === 'country') country?.onPick(entry);
-            else {
-              onField(
-                `el.${listFor.id}.countryCode`,
-                entry.flagCode ?? entry.code,
-              );
-              onField(`el.${listFor.id}.flag`, entry.flag);
-            }
-            close();
-          }}
+          {...listProps(listFor)}
         />
       </div>
     );
@@ -266,6 +328,51 @@ const DesignForm: React.FC<Props> = ({
         {(parts.nameIn ?? []).map((id) => textOf(id))}
         {parts.pair && textOf(parts.pair, t('artistAndSong'), none)}
         {parts.points && textOf(parts.points, t('points'), none)}
+      </div>
+    );
+  };
+
+  const slotFields = () => {
+    if (!slots) return null;
+    const { parts, entries, onChange } = slots;
+
+    if (parts.kind === 'list') {
+      return (
+        <div className="gfx-form-country" data-field="countries">
+          <CountriesField
+            entries={entries}
+            places={parts.slots.length}
+            onChange={onChange}
+            contest={fill.groups.find((g) => g.id === 'contest')?.entries ?? []}
+            onAdd={() => open({ kind: 'add' }, 'countries')}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div className="gfx-form-country">
+        {parts.slots.map(({ flag, name }, i) => {
+          const label = t('countryN', { n: i + 1 });
+
+          return entries[i] ? (
+            <div key={flag} className="gfx-form-slot">
+              <div data-field={`country-${i}`}>
+                <span className="gfx-form-label" aria-hidden="true">
+                  {label}
+                </span>
+                <CountryButton
+                  entry={entries[i]}
+                  label={label}
+                  onPress={() =>
+                    open({ kind: 'slot', index: i }, `country-${i}`)
+                  }
+                />
+              </div>
+              {name && textOf(name, t('name'), t('none'))}
+            </div>
+          ) : null;
+        })}
       </div>
     );
   };
@@ -356,13 +463,14 @@ const DesignForm: React.FC<Props> = ({
           )}
         </div>
         {countryField()}
+        {slotFields()}
         {rest.map((field, i) => (
           <div
             key={field.path}
             data-field={field.path}
             // A little air where another kind of field begins.
             className={
-              (i > 0 ? rest[i - 1].group !== field.group : !!country)
+              (i > 0 ? rest[i - 1].group !== field.group : !!(country || slots))
                 ? 'gfx-form-f is-first'
                 : 'gfx-form-f'
             }
