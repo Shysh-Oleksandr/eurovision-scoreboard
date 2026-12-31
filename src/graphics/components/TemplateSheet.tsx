@@ -31,10 +31,16 @@ import {
 import { Design, parseDesign, walkElements } from '../model/design';
 import { countDesignDataReaders, mapElements } from '../model/elements';
 import { newElementId } from '../model/serialize';
-import DesignForm, { OneCountryField } from '../page/DesignForm';
+import DesignForm, {
+  DesignFormHandle,
+  OneCountryField,
+} from '../page/DesignForm';
 import DesignPicture from '../page/DesignPicture';
 import { findFillEntry } from '../page/fillEntries';
+import PictureTargets from '../page/PictureTargets';
+import { pictureTargets } from '../page/pressable';
 import { useFillGroups } from '../page/useFillGroups';
+import { useKeyboardRoom } from '../page/useKeyboardRoom';
 import { DesignDataProvider, useDesignData } from '../render/DesignDataContext';
 import { TextFitContext, TextFitResult } from '../render/textFit';
 import {
@@ -237,6 +243,24 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const usedReportedRef = useRef(false);
   const markUsedRef = useRef<() => void>(() => {});
   const topRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<DesignFormHandle>(null);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
+  // A phone's keyboard takes the footer's place and most of the picture's.
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+  const holdScroller = useCallback((node: HTMLDivElement | null) => {
+    topRef.current = node;
+    setScroller(node);
+  }, []);
+  const typing = useKeyboardRoom(scroller, !wide);
+
+  // The field being typed in stays between the picture and the keyboard.
+  useEffect(() => {
+    if (!typing) return;
+    topRef.current
+      ?.querySelector(':focus')
+      ?.closest('[data-field]')
+      ?.scrollIntoView({ block: 'center' });
+  }, [typing, focusedField]);
 
   useEffect(() => {
     setValues(new Map());
@@ -537,29 +561,50 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       </section>
     ) : null;
 
+  const targets = useMemo(
+    () =>
+      pictureTargets(design, fields, country, {
+        country: tp('country'),
+        flag: tp('flag'),
+        photo: tp('photo'),
+        text: tp('text'),
+      }),
+    [design, fields, country, tp],
+  );
+  const inaccessible = (
+    <InaccessibleNote
+      onManual={() =>
+        setField(
+          'data',
+          request.design.data.source === 'manual'
+            ? request.design.data
+            : { source: 'manual', rows: [] },
+        )
+      }
+    />
+  );
   const picture = (
-    <>
-      <InaccessibleNote
-        onManual={() =>
-          setField(
-            'data',
-            request.design.data.source === 'manual'
-              ? request.design.data
-              : { source: 'manual', rows: [] },
-          )
-        }
+    <TextFitContext.Provider value={textFit}>
+      <DesignPicture
+        design={design}
+        nodeRef={nodeRef}
+        frame={wide ? 'stage' : 'band'}
+        scroller={scroller}
+        typing={typing}
+        layer={(zoom) => (
+          <PictureTargets
+            nodeRef={nodeRef}
+            zoom={zoom}
+            targets={targets}
+            focused={focusedField}
+            onPress={(field) => formRef.current?.focusField(field)}
+          />
+        )}
+        onMeasured={(size) => {
+          measuredRef.current = size;
+        }}
       />
-      <TextFitContext.Provider value={textFit}>
-        <DesignPicture
-          design={design}
-          nodeRef={nodeRef}
-          frame={wide ? 'stage' : 'band'}
-          onMeasured={(size) => {
-            measuredRef.current = size;
-          }}
-        />
-      </TextFitContext.Provider>
-    </>
+    </TextFitContext.Provider>
   );
   const caption = (
     <p className="gfx-page-dim">
@@ -603,6 +648,8 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       fill={fill}
       country={country}
       onField={setField}
+      handleRef={formRef}
+      onFocusField={setFocusedField}
       changed={values.size > 0 || !!picked}
       onStartAgain={() => {
         setValues(new Map());
@@ -623,41 +670,43 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       overlayClassName={request.layer === 'profile' ? '!z-[1105]' : '!z-[1003]'}
       topContent={header}
       bottomContent={
-        <div className="gfx-page-foot">
-          {!phone && (
+        typing ? undefined : (
+          <div className="gfx-page-foot">
+            {!phone && (
+              <Button
+                variant="surface"
+                size="xl"
+                Icon={<PencilLine className="size-4" />}
+                onClick={openInEditor}
+              >
+                {t('openInEditor')}
+              </Button>
+            )}
             <Button
-              variant="surface"
+              variant="cta"
               size="xl"
-              Icon={<PencilLine className="size-4" />}
-              onClick={openInEditor}
+              className="flex-1 justify-center"
+              disabled={result.kind === 'busy'}
+              Icon={
+                result.kind === 'done' ? (
+                  <RotateCcw className="size-[18px]" />
+                ) : undefined
+              }
+              onClick={() => generate()}
             >
-              {t('openInEditor')}
+              {result.kind === 'done' ? t('generateAgain') : t('generate')}
             </Button>
-          )}
-          <Button
-            variant="cta"
-            size="xl"
-            className="flex-1 justify-center"
-            disabled={result.kind === 'busy'}
-            Icon={
-              result.kind === 'done' ? (
-                <RotateCcw className="size-[18px]" />
-              ) : undefined
-            }
-            onClick={() => generate()}
-          >
-            {result.kind === 'done' ? t('generateAgain') : t('generate')}
-          </Button>
-          {phone && (
-            <Button
-              variant="surface"
-              size="xl"
-              title={t('openInEditor')}
-              Icon={<PencilLine className="size-[18px]" />}
-              onClick={openInEditor}
-            />
-          )}
-        </div>
+            {phone && (
+              <Button
+                variant="surface"
+                size="xl"
+                title={t('openInEditor')}
+                Icon={<PencilLine className="size-[18px]" />}
+                onClick={openInEditor}
+              />
+            )}
+          </div>
+        )
       }
     >
       <DesignDataProvider binding={design.data}>
@@ -665,6 +714,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           {wide ? (
             <>
               <div className="gfx-page-pane narrow-scrollbar" ref={topRef}>
+                {inaccessible}
                 {picture}
                 {caption}
                 {resultCard}
@@ -674,9 +724,10 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
               <div className="gfx-page-pane narrow-scrollbar">{form}</div>
             </>
           ) : (
-            <div className="gfx-page-scroll" ref={topRef}>
+            <div className="gfx-page-scroll" ref={holdScroller}>
               {picture}
               <div className="gfx-page-body">
+                {inaccessible}
                 {resultCard}
                 {form}
                 <div className="gfx-page-about">

@@ -107,7 +107,9 @@
 }
 
 .gfx-page-scroll {
+  position: relative;
   height: 100%;
+  scroll-padding-top: calc(var(--gfx-pic-h, 0px) + 12px);
   overflow: hidden auto;
   overscroll-behavior: contain;
 }
@@ -117,6 +119,11 @@
   flex-direction: column;
   gap: 24px;
   padding: 14px 14px 24px;
+}
+
+/* Any field can get between the picture and the keyboard, the last one too. */
+.gfx-page-scroll.is-typing .gfx-page-body {
+  padding-bottom: 50vh;
 }
 
 @media (width >= 576px) {
@@ -162,13 +169,92 @@
   border-radius: 14px;
 }
 
-.gfx-pic--band {
-  border-bottom: 1px solid var(--hair-2);
+/* A phone's picture (DesignPicture): it sticks with its lower part in view,
+   the pin keeps the picture at the top of that, and scrolling only scales
+   it. `clip-path` and not `overflow`, which would end the pin's stickiness. */
+.gfx-band {
+  position: relative;
+  z-index: 3;
+  clip-path: inset(0);
+  background: var(--stage-bg) radial-gradient(var(--stage-dot) 1px, transparent 1px)
+    0 0 / 14px 14px;
+  box-shadow: inset 0 -1px 0 var(--hair-2);
 }
 
-.gfx-page-scroll > .gfx-note {
-  margin: 14px;
-  width: auto;
+.gfx-band.is-staying {
+  position: sticky;
+}
+
+.gfx-band-pin {
+  position: sticky;
+  top: 0;
+  height: 0;
+}
+
+.gfx-band-pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: top center;
+}
+
+.gfx-band-pic > * {
+  flex: none;
+}
+
+/* ---------------- Press the picture, see the field ---------------- */
+.gfx-targets {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gfx-target {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gfx-target:focus-visible {
+  outline: none;
+}
+
+/* 2px on screen however small a phone's picture gets, light inside and dark
+   outside, so it shows on every background. */
+.gfx-target > span {
+  --px: calc(1px / var(--gfx-shrink, 1));
+
+  position: absolute;
+  margin: calc(-4 * var(--px));
+  padding: calc(4 * var(--px));
+  box-sizing: content-box;
+  border-radius: calc(5 * var(--px));
+  pointer-events: none;
+  opacity: 0;
+}
+
+.gfx-target:hover > span {
+  opacity: 0.6;
+  box-shadow: inset 0 0 0 calc(2 * var(--px)) #fff;
+}
+
+.gfx-target.is-on > span,
+.gfx-target:focus-visible > span {
+  opacity: 1;
+  box-shadow: inset 0 0 0 calc(2 * var(--px)) var(--accent),
+    0 0 0 calc(1.5 * var(--px)) rgb(0 0 0 / 80%);
+}
+
+@media (hover: none) {
+  .gfx-target:not(.is-on):hover > span {
+    opacity: 0;
+  }
 }
 
 /* ---------------- the form ---------------- */
@@ -544,7 +630,12 @@
   color: rgb(255 255 255 / 80%);
 }
 
-/* On phones the list has the rest of the page. */
+/* On phones the list has the rest of the page, long enough for the picture
+   to stay small whatever the search leaves. */
+.gfx-page-scroll .gfx-lands-rows {
+  min-height: 100dvh;
+}
+
 .gfx-page-body:has(.gfx-lands) > :not(:has(.gfx-lands)) {
   display: none;
 }

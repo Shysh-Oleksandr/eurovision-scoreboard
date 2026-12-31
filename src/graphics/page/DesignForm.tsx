@@ -4,11 +4,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import React, {
   useCallback,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import { Design, OneCountryParts } from '../model/design';
 import { findElement } from '../model/elements';
@@ -48,12 +50,24 @@ interface Props {
   onField: (path: string, value: unknown) => void;
   changed: boolean;
   onStartAgain: () => void;
+  /** Which field has the focus (`data-field`), for the picture's outline. */
+  onFocusField?: (field: string | null) => void;
+  /** Lets the picture put the focus into a field. */
+  handleRef?: React.Ref<DesignFormHandle>;
+}
+
+export interface DesignFormHandle {
+  focusField: (field: string) => void;
 }
 
 /** The country list is open for the design's Country, or for one flag's field. */
 type ListFor = { kind: 'country' } | { kind: 'flag'; id: string };
 
 const textPath = (id: string) => `el.${id}.text`;
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto'
+    : 'smooth';
 const SCROLLER = '.gfx-page-pane, .gfx-page-scroll';
 
 /** The flag an element shows, as an entry of the list. */
@@ -80,6 +94,8 @@ const DesignForm: React.FC<Props> = ({
   onField,
   changed,
   onStartAgain,
+  onFocusField,
+  handleRef,
 }) => {
   const t = useTranslations('graphics.page');
   const ts = useTranslations('graphics.sheet');
@@ -125,6 +141,29 @@ const DesignForm: React.FC<Props> = ({
       ?.querySelector<HTMLElement>(`[data-field="${opener}"] button`)
       ?.focus({ preventScroll: true });
   }, [listFor]);
+
+  useImperativeHandle(handleRef, () => ({
+    focusField: (field) => {
+      // Within the press itself, or a phone opens no keyboard.
+      flushSync(() => {
+        backTo.current = null;
+        setListFor(null);
+      });
+      const place = rootRef.current?.querySelector<HTMLElement>(
+        `[data-field="${CSS.escape(field)}"]`,
+      );
+      const control = place?.querySelector<HTMLElement>(
+        'input:not([type="file"]), textarea, button',
+      );
+
+      control?.focus({ preventScroll: true });
+      place?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+    },
+  }));
+
+  const fieldOf = (e: React.FocusEvent) =>
+    (e.target as HTMLElement).closest<HTMLElement>('[data-field]')?.dataset
+      .field ?? null;
 
   if (listFor) {
     const current =
@@ -297,7 +336,12 @@ const DesignForm: React.FC<Props> = ({
 
   return (
     <div ref={rootRef}>
-      <section className="gfx-form" aria-labelledby={`${noteId}-h`}>
+      <section
+        className="gfx-form"
+        aria-labelledby={`${noteId}-h`}
+        onFocus={(e) => onFocusField?.(fieldOf(e))}
+        onBlur={() => onFocusField?.(null)}
+      >
         <div className="gfx-form-h">
           <h3 id={`${noteId}-h`}>{ts('makeItYours')}</h3>
           {changed && (
