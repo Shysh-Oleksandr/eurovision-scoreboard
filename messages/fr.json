@@ -244,7 +244,7 @@
       "continueAnyway": "Continuer quand même",
       "notQualified": "Non qualifié",
       "notParticipating": "Ne participe pas",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Vous devez être connecté pour créer et utiliser des entrées personnalisées.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Avec un compte, vous pouvez ajouter vos propres pays, artistes et chansons.",
       "searchCountries": "Rechercher des pays...",
       "countriesAmount": "{count, plural, =1 {pays} other {pays}}",
       "entriesAmount": "{count, plural, =1 {entrée} other {entrées}}",
@@ -452,7 +452,6 @@
       "dropHalvesDescription": "Les votes combinés sont alors fixés directement, et les votes du jury et du télévote derrière eux sont supprimés. Cette action est irréversible."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Veuillez vous connecter pour créer des entrées personnalisées.",
       "entryNameIsRequired": "Le nom de l’entrée est requis.",
       "pleaseSignInToDeleteCustomEntries": "Veuillez vous connecter pour supprimer des entrées personnalisées.",
       "presets": "Préréglages",
@@ -554,8 +553,7 @@
       "suggestFor": "Proposer la vraie chanson de {country}",
       "suggestTitle": "Proposer la vraie chanson de {country}",
       "suggestDescription": "{artist} – {song}. Si elle est choisie, les concours {year} des fans affichent cet artiste et cette chanson pour {country} jusqu’à ce qu’ils saisissent les leurs. Ton concours ne change pas.",
-      "suggestSent": "Vraie chanson de {country} proposée.",
-      "signInToSuggest": "Connecte-toi pour proposer une vraie participation."
+      "suggestSent": "Vraie chanson de {country} proposée."
     },
     "customEntryGroupModal": {
       "createGroup": "Créer un groupe",
@@ -1330,7 +1328,7 @@
         "changeTitle": "Changer d’adresse e-mail",
         "linkEmailBody": "Nous vous enverrons un code à 6 chiffres pour confirmer qu’elle est à vous. Vous pourrez ensuite vous connecter aussi avec cette adresse.",
         "changeEmailBody": "Nous enverrons un code à 6 chiffres à la nouvelle adresse. Ensuite, les codes de connexion y seront envoyés.",
-        "confirm": "Confirmer",
+        "confirm": "Enregistrer l’adresse",
         "linkSuccess": "Adresse e-mail enregistrée. Vous pouvez maintenant vous connecter avec."
       },
       "signInMethods": {
@@ -1366,12 +1364,23 @@
         }
       },
       "editProfile": "Modifier le profil",
-      "authDescription": "Authentifiez-vous pour pouvoir créer un profil, utiliser des pays personnalisés et plus encore.",
+      "signInDialog": {
+        "text": "Enregistrez vos concours, créez vos propres thèmes et entrées, et retrouvez-les sur tous vos appareils. Vous pouvez jouer tous les concours sans compte.",
+        "titles": {
+          "contest": "Connectez-vous pour enregistrer votre concours",
+          "entries": "Connectez-vous pour ajouter vos propres entrées",
+          "follow": "Connectez-vous pour suivre des fans",
+          "react": "Connectez-vous pour aimer et enregistrer",
+          "song": "Connectez-vous pour proposer une vraie participation",
+          "year": "Connectez-vous pour voir votre année"
+        },
+        "back": "Retour"
+      },
       "loggingOut": "Déconnexion...",
       "logout": "Se déconnecter",
       "areYouSureYouWantToLogout": "Se déconnecter ?",
-      "error": "Échec de la connexion",
-      "success": "Connecté avec succès",
+      "error": "La connexion a échoué. Réessayez.",
+      "success": "Connexion réussie.",
       "changePicture": "Changer l’image",
       "username": "Nom d’utilisateur",
       "name": "Nom",
@@ -1383,7 +1392,7 @@
       "followedUser": "Suivi avec succès !",
       "unfollowedUser": "Suivi avec succès !",
       "follow": "Suivre",
-      "signInToFollow": "Connectez-vous pour suivre",
+      "noFollowers": "Pas encore d’abonnés.",
       "followingCount": "{count} abonnements",
       "signIn": "Se connecter",
       "legalAgreement": "En continuant, vous acceptez les <terms>Conditions d’utilisation</terms> et confirmez avoir lu la <privacy>Politique de confidentialité</privacy>.",
@@ -1483,7 +1492,6 @@
       "inProgress": "En cours",
       "notStarted": "Non commencé",
       "contestNameIsRequired": "Le nom du concours est requis",
-      "pleaseSignInToSaveContests": "Veuillez vous connecter pour enregistrer des concours",
       "contestUpdatedSuccessfully": "Concours mis à jour avec succès !",
       "contestCreatedSuccessfully": "Concours créé avec succès !",
       "failedToSaveContest": "Erreur lors de l’enregistrement du concours",
@@ -2769,25 +2777,14 @@
     },
     "gallery": {
       "title": "Visuels",
-      "newBlank": "Nouveau design vierge",
       "openInEditor": "Ouvrir dans l’éditeur",
       "duplicate": "Dupliquer",
       "rename": "Renommer",
-      "delete": "Supprimer",
       "more": "Plus",
-      "live": "En direct",
-      "manual": "Manuel",
-      "nRows": "{count, plural, =1 {# ligne} other {# lignes}}",
       "builtIn": "Intégrés",
-      "builtInSub": "Modèles maintenus par DouzePoints",
-      "use": "Utiliser",
-      "empty": {
-        "title": "Aucun design pour le moment",
-        "body": "Partez d’un modèle, d’un design de la communauté ou d’un canevas vierge. Les designs sont conservés dans ce navigateur."
-      },
       "renamePrompt": "Nom du design",
       "deleteTitle": "Supprimer « {name} » ?",
-      "deleteBody": "Cela retire le design de ce navigateur. Cette action est irréversible.",
+      "deleteBody": "Cela retire le design de cet appareil. Cette action est irréversible.",
       "toast": {
         "duplicated": "Design dupliqué",
         "deleted": "Design supprimé",
@@ -2836,7 +2833,6 @@
           "description": "Tous les pays du concours, de A à Z, avec les drapeaux en cœur, au format portrait."
         }
       },
-      "savedContest": "Concours enregistré",
       "contentSized": "Ajusté au contenu",
       "published": "Publié",
       "updatePublished": "Mettre à jour la copie publiée",
@@ -2844,7 +2840,6 @@
       "copyLink": "Copier le lien",
       "share": "Partager",
       "unpublish": "Dépublier",
-      "nFields": "{count, plural, =1 {# champ} other {# champs}}",
       "scoreboard": "Tableau de scores",
       "stats": {
         "twelve": "{count, plural, =1 {# a donné 12 points} other {# ont donné 12 points}}",
@@ -2854,54 +2849,26 @@
         "first": "Pas encore de 12 points : donnez-lui les premiers"
       },
       "private": "Privé",
-      "remix": "Remix",
       "save": "Enregistrer",
       "signInToReact": "Connectez-vous pour donner 12 points et enregistrer des designs.",
       "unpublishTitle": "Dépublier « {name} » ?",
-      "unpublishBody": "La copie publiée et son lien cessent de fonctionner pour tout le monde. Votre brouillon local reste dans ce navigateur.",
-      "searchDesigns": "Rechercher des designs",
+      "unpublishBody": "La copie publiée et son lien cessent de fonctionner pour tout le monde. Si vous en avez une copie sur votre appareil, elle reste.",
       "sort": {
         "newest": "Plus récents",
         "used": "Plus utilisés",
         "liked": "Plus de points"
       },
       "sizes": {
-        "any": "Toutes tailles",
         "landscape": "Paysage",
         "portrait": "Portrait",
         "square": "Carré",
         "story": "Story",
         "broadcast": "Diffusion"
       },
-      "hasScoreboard": "Avec tableau de scores",
-      "hasStats": "Avec statistiques",
-      "mine": "Publiés par vous",
-      "mineSub": "Absents de ce navigateur · ouvrez-en un pour en faire une copie locale",
-      "community": "Communauté",
-      "foundN": "{count, plural, =1 {# design trouvé} other {# designs trouvés}}",
-      "communityError": {
-        "title": "Impossible de charger les designs de la communauté",
-        "body": "Vérifiez votre connexion et réessayez."
-      },
-      "retry": "Réessayer",
-      "noMatch": {
-        "title": "Aucun design de la communauté ne correspond",
-        "body": "Essayez une autre taille ou effacez les filtres."
-      },
-      "noCommunity": {
-        "title": "Aucun design de la communauté pour le moment",
-        "body": "Publiez un design et il apparaîtra ici pour tout le monde."
-      },
-      "clearFilters": "Effacer les filtres",
-      "savedSignIn": {
-        "title": "Connectez-vous pour enregistrer des designs",
-        "body": "Les designs de la communauté enregistrés sont conservés avec votre compte."
-      },
-      "nothingSaved": {
-        "title": "Rien d’enregistré pour le moment",
-        "body": "Enregistrez des designs de la communauté pour les retrouver ici."
-      },
-      "keptInBrowser": "Les designs sont conservés dans ce navigateur · exportez une copie pour la mettre en sûreté",
+      "noMatch": "Aucun design ne correspond.",
+      "noCommunity": "Aucun design de la communauté pour le moment. Publiez-en un et il apparaîtra ici pour tout le monde.",
+      "savedSignIn": "Connectez-vous pour enregistrer des designs de la communauté et les retrouver ici sur tous vos appareils.",
+      "nothingSaved": "Rien d’enregistré pour le moment. Enregistrez des designs de la communauté pour les retrouver ici.",
       "exportJson": "Exporter (.json)",
       "importJson": "Importer",
       "renameTitle": "Renommer le design",
@@ -2910,20 +2877,30 @@
       "unreadable": {
         "body": "Ce design ne peut pas être ouvert par cette version de l’application. Exportez-le pour en garder une copie, ou supprimez-le."
       },
-      "starters": "Modèles",
       "open": "Ouvrir",
       "public": "Public",
       "makePublic": "Rendre public",
       "makePrivate": "Rendre privé",
-      "communitySub": "Designs publics de tous · utilisez ou remixez-en n’importe lequel",
-      "startersSub": "Points de départ intégrés · maintenus par DouzePoints",
-      "updated": "Mis à jour {time}",
       "twelve": {
         "give": "Donner 12 points",
         "given": "12 points donnés"
       },
       "moreBy": "Plus de {name}",
-      "seeAll": "Tout voir"
+      "seeAll": "Tout voir",
+      "moreFor": "Plus : {name}",
+      "startNew": "Commencer un design",
+      "startFromContest": "Commencer un design avec votre concours",
+      "shape": "Format",
+      "anyShape": "Tous les formats",
+      "searchCommunity": "Rechercher dans les designs de la communauté",
+      "searchSaved": "Rechercher dans vos enregistrements",
+      "searchYours": "Rechercher dans vos designs",
+      "nDesigns": "{count, plural, =1 {# design} other {# designs}}",
+      "noneYet": "Vos designs apparaîtront ici. Ils sont conservés sur cet appareil.",
+      "keptHere": "Vos designs sont conservés sur cet appareil. Exportez-en un depuis son menu pour en garder une copie ailleurs.",
+      "onlineOnly": "En ligne uniquement",
+      "copyName": "{name} (copie)",
+      "deleteBodyPublished": "Cela retire le design de cet appareil. Cette action est irréversible. La copie publiée reste en ligne."
     },
     "editor": {
       "aria": "Éditeur de design",
@@ -3445,7 +3422,6 @@
       }
     },
     "sheet": {
-      "community": "Communauté",
       "close": "Fermer",
       "inaccessible": "Ce design utilise {name}, que vous ne pouvez pas ouvrir.",
       "showingLive": "Votre tableau de scores en direct est affiché à la place.",

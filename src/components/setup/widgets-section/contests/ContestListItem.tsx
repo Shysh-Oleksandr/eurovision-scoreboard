@@ -51,6 +51,7 @@ import { useIsOffline } from '@/state/connectivityStore';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openReportDialog } from '@/state/reportDialogStore';
+import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { contestHostCountry, getHostingCountryLogo } from '@/theme/hosting';
 import { Contest } from '@/types/contest';
@@ -602,8 +603,10 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
                 <>
                   <button
                     type="button"
-                    onClick={() => onLike?.(contest._id)}
-                    disabled={!user || offline}
+                    onClick={() =>
+                      user ? onLike?.(contest._id) : openSignIn('react')
+                    }
+                    disabled={offline}
                     aria-label={t('widgets.like')}
                     aria-pressed={!!likedByMe}
                     className={`dp-lib-toggle inline-flex items-center gap-1.5 h-11 px-3 rounded-[10px] text-[13.5px] font-bold disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -622,8 +625,12 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => onSave?.(contest._id, savedByMe ?? false)}
-                    disabled={!user || offline}
+                    onClick={() =>
+                      user
+                        ? onSave?.(contest._id, savedByMe ?? false)
+                        : openSignIn('react')
+                    }
+                    disabled={offline}
                     aria-label={t('widgets.save')}
                     aria-pressed={!!savedByMe}
                     className={`dp-lib-toggle inline-flex items-center gap-1.5 h-11 px-3 rounded-[10px] text-[13.5px] font-bold disabled:opacity-40 disabled:cursor-not-allowed ${

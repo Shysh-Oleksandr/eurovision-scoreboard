@@ -244,7 +244,7 @@
       "continueAnyway": "Kontynuuj mimo to",
       "notQualified": "Nie zakwalifikowany",
       "notParticipating": "Nie uczestniczy",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Musisz być zalogowany, aby tworzyć i używać własnych wpisów.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Z kontem możesz dodawać własne kraje, wykonawców i piosenki.",
       "searchCountries": "Wyszukaj kraje...",
       "countriesAmount": "{count, plural, =1 {kraj} other {kraje}}",
       "entriesAmount": "{count, plural, =1 {wpis} other {wpisy}}",
@@ -452,7 +452,6 @@
       "dropHalvesDescription": "To ustawi łączne głosowania bezpośrednio, a głosy jury i televotingu za nimi zostaną usunięte. Tej operacji nie można cofnąć."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Zaloguj się, aby tworzyć własne wpisy.",
       "entryNameIsRequired": "Nazwa wpisu jest wymagana.",
       "pleaseSignInToDeleteCustomEntries": "Zaloguj się, aby usuwać własne wpisy.",
       "presets": "Presety",
@@ -554,8 +553,7 @@
       "suggestFor": "Zaproponuj prawdziwy utwór: {country}",
       "suggestTitle": "Zaproponuj prawdziwy utwór: {country}",
       "suggestDescription": "{artist} – {song}. Jeśli zostanie wybrany, konkursy fanów z {year} pokażą tego wykonawcę i ten utwór dla kraju {country}, dopóki nie wpiszą własnych. Twój konkurs się nie zmienia.",
-      "suggestSent": "Zaproponowano prawdziwy utwór: {country}.",
-      "signInToSuggest": "Zaloguj się, by zaproponować prawdziwy utwór."
+      "suggestSent": "Zaproponowano prawdziwy utwór: {country}."
     },
     "customEntryGroupModal": {
       "createGroup": "Utwórz grupę",
@@ -1330,7 +1328,7 @@
         "changeTitle": "Zmień adres e-mail",
         "linkEmailBody": "Wyślemy Ci 6-cyfrowy kod, żeby potwierdzić, że to Twój adres. Potem będziesz logować się także nim.",
         "changeEmailBody": "Wyślemy 6-cyfrowy kod na nowy adres. Potem kody logowania będą trafiać tam.",
-        "confirm": "Potwierdź",
+        "confirm": "Zapisz adres",
         "linkSuccess": "Zapisano adres e-mail. Możesz już logować się nim."
       },
       "signInMethods": {
@@ -1366,12 +1364,23 @@
         }
       },
       "editProfile": "Edytuj profil",
-      "authDescription": "Zaloguj się, aby móc tworzyć profil, używać własnych krajów i więcej.",
+      "signInDialog": {
+        "text": "Zapisuj konkursy, twórz własne motywy i wpisy i miej je na każdym urządzeniu. W każdy konkurs zagrasz też bez konta.",
+        "titles": {
+          "contest": "Zaloguj się, aby zapisać konkurs",
+          "entries": "Zaloguj się, aby dodać własne wpisy",
+          "follow": "Zaloguj się, aby obserwować fanów",
+          "react": "Zaloguj się, aby polubić i zapisać",
+          "song": "Zaloguj się, aby zaproponować prawdziwy utwór",
+          "year": "Zaloguj się, aby zobaczyć swój rok"
+        },
+        "back": "Wstecz"
+      },
       "loggingOut": "Wylogowywanie...",
       "logout": "Wyloguj",
       "areYouSureYouWantToLogout": "Wylogować się?",
-      "error": "Nie udało się zalogować",
-      "success": "Pomyślnie zalogowano",
+      "error": "Nie udało się zalogować. Spróbuj ponownie.",
+      "success": "Zalogowano.",
       "changePicture": "Zmień zdjęcie",
       "username": "Nazwa użytkownika",
       "name": "Nazwa",
@@ -1383,7 +1392,7 @@
       "followedUser": "Obserwowany pomyślnie!",
       "unfollowedUser": "Obserwowany pomyślnie!",
       "follow": "Obserwuj",
-      "signInToFollow": "Zaloguj się, aby obserwować",
+      "noFollowers": "Nie ma jeszcze obserwujących.",
       "followingCount": "Obserwowani: {count}",
       "signIn": "Zaloguj się",
       "legalAgreement": "Kontynuując, akceptujesz <terms>Warunki korzystania</terms> i potwierdzasz zapoznanie się z <privacy>Polityką prywatności</privacy>.",
@@ -1483,7 +1492,6 @@
       "inProgress": "W trakcie",
       "notStarted": "Nie rozpoczęty",
       "contestNameIsRequired": "Nazwa konkursu jest wymagana",
-      "pleaseSignInToSaveContests": "Zaloguj się, aby zapisywać konkursy",
       "contestUpdatedSuccessfully": "Konkurs zaktualizowany pomyślnie!",
       "contestCreatedSuccessfully": "Konkurs utworzony pomyślnie!",
       "failedToSaveContest": "Błąd podczas zapisywania konkursu",
@@ -2769,25 +2777,14 @@
     },
     "gallery": {
       "title": "Grafiki",
-      "newBlank": "Nowy pusty projekt",
       "openInEditor": "Otwórz w edytorze",
       "duplicate": "Duplikuj",
       "rename": "Zmień nazwę",
-      "delete": "Usuń",
       "more": "Więcej",
-      "live": "Na żywo",
-      "manual": "Ręczna",
-      "nRows": "{count, plural, =1 {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}",
       "builtIn": "Wbudowane",
-      "builtInSub": "Szablony utrzymywane przez DouzePoints",
-      "use": "Użyj",
-      "empty": {
-        "title": "Brak projektów",
-        "body": "Zacznij od szablonu, projektu społeczności lub pustego płótna. Projekty są przechowywane w tej przeglądarce."
-      },
       "renamePrompt": "Nazwa projektu",
       "deleteTitle": "Usunąć „{name}”?",
-      "deleteBody": "Projekt zostanie usunięty z tej przeglądarki. Tej operacji nie można cofnąć.",
+      "deleteBody": "Projekt zostanie usunięty z tego urządzenia. Tej operacji nie można cofnąć.",
       "toast": {
         "duplicated": "Projekt zduplikowany",
         "deleted": "Projekt usunięty",
@@ -2836,7 +2833,6 @@
           "description": "Wszystkie kraje konkursu od A do Z, z flagami w kształcie serc, w pionie."
         }
       },
-      "savedContest": "Zapisany konkurs",
       "contentSized": "Dopasowany do zawartości",
       "published": "Opublikowany",
       "updatePublished": "Zaktualizuj opublikowaną kopię",
@@ -2844,7 +2840,6 @@
       "copyLink": "Skopiuj link",
       "share": "Udostępnij",
       "unpublish": "Cofnij publikację",
-      "nFields": "{count, plural, =1 {# pole} few {# pola} many {# pól} other {# pola}}",
       "scoreboard": "Tablica wyników",
       "stats": {
         "twelve": "{count, plural, =1 {# osoba dała 12 punktów} few {# osoby dały 12 punktów} many {# osób dało 12 punktów} other {# osoby dały 12 punktów}}",
@@ -2854,54 +2849,26 @@
         "first": "Jeszcze bez 12 punktów: daj pierwsze"
       },
       "private": "Prywatny",
-      "remix": "Remiks",
       "save": "Zapisz",
       "signInToReact": "Zaloguj się, aby dawać 12 punktów i zapisywać projekty.",
       "unpublishTitle": "Cofnąć publikację „{name}”?",
-      "unpublishBody": "Opublikowana kopia i jej link przestaną działać dla wszystkich. Twoja lokalna wersja robocza zostanie w tej przeglądarce.",
-      "searchDesigns": "Szukaj projektów",
+      "unpublishBody": "Opublikowana kopia i jej link przestaną działać dla wszystkich. Kopia na Twoim urządzeniu, jeśli ją masz, zostanie.",
       "sort": {
         "newest": "Najnowsze",
         "used": "Najczęściej używane",
         "liked": "Najwięcej punktów"
       },
       "sizes": {
-        "any": "Dowolny rozmiar",
         "landscape": "Poziomy",
         "portrait": "Pionowy",
         "square": "Kwadrat",
         "story": "Relacja",
         "broadcast": "Telewizyjny"
       },
-      "hasScoreboard": "Z tablicą wyników",
-      "hasStats": "Ze statystykami",
-      "mine": "Opublikowane przez Ciebie",
-      "mineSub": "Nie ma ich w tej przeglądarce · otwórz jeden, aby utworzyć lokalną kopię",
-      "community": "Społeczność",
-      "foundN": "Znaleziono {count, plural, =1 {# projekt} few {# projekty} many {# projektów} other {# projektu}}",
-      "communityError": {
-        "title": "Nie udało się wczytać projektów społeczności",
-        "body": "Sprawdź połączenie i spróbuj ponownie."
-      },
-      "retry": "Spróbuj ponownie",
-      "noMatch": {
-        "title": "Brak pasujących projektów społeczności",
-        "body": "Wybierz inny rozmiar lub wyczyść filtry."
-      },
-      "noCommunity": {
-        "title": "Brak projektów społeczności",
-        "body": "Opublikuj projekt, a pojawi się tutaj dla wszystkich."
-      },
-      "clearFilters": "Wyczyść filtry",
-      "savedSignIn": {
-        "title": "Zaloguj się, aby zapisywać projekty",
-        "body": "Zapisane projekty społeczności są przechowywane na Twoim koncie."
-      },
-      "nothingSaved": {
-        "title": "Nic jeszcze nie zapisano",
-        "body": "Zapisuj projekty społeczności, aby znaleźć je tutaj."
-      },
-      "keptInBrowser": "Projekty są przechowywane w tej przeglądarce · wyeksportuj kopię, aby ich nie stracić",
+      "noMatch": "Brak pasujących projektów.",
+      "noCommunity": "Nie ma jeszcze projektów społeczności. Opublikuj swój, a pojawi się tutaj dla wszystkich.",
+      "savedSignIn": "Zaloguj się, aby zapisywać projekty społeczności i mieć je tutaj na każdym urządzeniu.",
+      "nothingSaved": "Nic jeszcze nie zapisano. Zapisuj projekty społeczności, aby znaleźć je tutaj.",
       "exportJson": "Eksportuj (.json)",
       "importJson": "Importuj",
       "renameTitle": "Zmień nazwę projektu",
@@ -2910,20 +2877,30 @@
       "unreadable": {
         "body": "Tego projektu nie można otworzyć w tej wersji aplikacji. Wyeksportuj go, aby zachować kopię, albo usuń."
       },
-      "starters": "Szablony",
       "open": "Otwórz",
       "public": "Publiczny",
       "makePublic": "Upublicznij",
       "makePrivate": "Ustaw jako prywatny",
-      "communitySub": "Publiczne projekty wszystkich użytkowników · użyj lub zremiksuj dowolny",
-      "startersSub": "Wbudowane punkty wyjścia · utrzymywane przez DouzePoints",
-      "updated": "Zaktualizowano {time}",
       "twelve": {
         "give": "Daj 12 punktów",
         "given": "12 punktów dane"
       },
       "moreBy": "Więcej od {name}",
-      "seeAll": "Zobacz wszystkie"
+      "seeAll": "Zobacz wszystkie",
+      "moreFor": "Więcej: {name}",
+      "startNew": "Zacznij nowy projekt",
+      "startFromContest": "Nowy projekt z Twojego konkursu",
+      "shape": "Kształt",
+      "anyShape": "Dowolny kształt",
+      "searchCommunity": "Szukaj projektów społeczności",
+      "searchSaved": "Szukaj w zapisanych",
+      "searchYours": "Szukaj w swoich projektach",
+      "nDesigns": "{count, plural, =1 {# projekt} few {# projekty} many {# projektów} other {# projektu}}",
+      "noneYet": "Tutaj pojawią się Twoje projekty. Są przechowywane na tym urządzeniu.",
+      "keptHere": "Twoje projekty są przechowywane na tym urządzeniu. Wyeksportuj projekt z jego menu, aby mieć kopię gdzie indziej.",
+      "onlineOnly": "Tylko online",
+      "copyName": "{name} (kopia)",
+      "deleteBodyPublished": "Projekt zostanie usunięty z tego urządzenia. Tej operacji nie można cofnąć. Opublikowana kopia pozostanie online."
     },
     "editor": {
       "aria": "Edytor projektu",
@@ -3445,7 +3422,6 @@
       }
     },
     "sheet": {
-      "community": "Społeczność",
       "close": "Zamknij",
       "inaccessible": "Ten projekt korzysta z {name}, którego nie możesz otworzyć.",
       "showingLive": "Zamiast tego pokazujemy Twoją tablicę na żywo.",

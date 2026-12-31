@@ -244,7 +244,7 @@
       "continueAnyway": "Continue anyway",
       "notQualified": "Not Qualified",
       "notParticipating": "Not Participating",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "You need to be logged in to create and use custom entries.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "With an account you can add your own countries, artists and songs.",
       "searchCountries": "Search countries...",
       "countriesAmount": "{count, plural, =1 {country} other {countries}}",
       "entriesAmount": "{count, plural, =1 {entry} other {entries}}",
@@ -452,7 +452,6 @@
       "dropHalvesDescription": "This sets the combined ballots directly, so the jury and televote votes behind them are removed. This can’t be undone."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Please sign in to create custom entries.",
       "entryNameIsRequired": "Entry name is required.",
       "pleaseSignInToDeleteCustomEntries": "Please sign in to delete custom entries.",
       "presets": "Presets",
@@ -554,8 +553,7 @@
       "suggestFor": "Suggest {country}'s real entry",
       "suggestTitle": "Suggest {country}'s real entry",
       "suggestDescription": "{artist} – {song}. If it's chosen, fans' {year} contests show this artist and song for {country} until they type their own. Your contest doesn't change.",
-      "suggestSent": "Suggested {country}'s real entry.",
-      "signInToSuggest": "Sign in to suggest a real entry."
+      "suggestSent": "Suggested {country}'s real entry."
     },
     "customEntryGroupModal": {
       "createGroup": "Create Group",
@@ -1330,7 +1328,7 @@
         "changeTitle": "Change your email address",
         "linkEmailBody": "We'll email you a 6-digit code to confirm it's yours. Then you can sign in with this address too.",
         "changeEmailBody": "We'll email a 6-digit code to the new address. After that, sign-in codes go there instead.",
-        "confirm": "Confirm",
+        "confirm": "Save address",
         "linkSuccess": "Email address saved. You can now sign in with it."
       },
       "signInMethods": {
@@ -1366,12 +1364,23 @@
         }
       },
       "editProfile": "Edit profile",
-      "authDescription": "Authenticate to be able to create a profile, use custom countries, and more.",
+      "signInDialog": {
+        "text": "Save your contests, make your own themes and entries, and have them on every device. You can play any contest without an account.",
+        "titles": {
+          "contest": "Sign in to save your contest",
+          "entries": "Sign in to add your own entries",
+          "follow": "Sign in to follow fans",
+          "react": "Sign in to like and save",
+          "song": "Sign in to suggest a real entry",
+          "year": "Sign in to see your year"
+        },
+        "back": "Back"
+      },
       "loggingOut": "Logging out...",
       "logout": "Log out",
       "areYouSureYouWantToLogout": "Log out?",
-      "error": "Failed to login",
-      "success": "Logged in successfully",
+      "error": "Couldn’t sign you in. Try again.",
+      "success": "You’re signed in.",
       "changePicture": "Change picture",
       "username": "Username",
       "name": "Name",
@@ -1381,7 +1390,7 @@
       "yourProfile": "Your profile",
       "following": "Following",
       "follow": "Follow",
-      "signInToFollow": "Sign in to follow",
+      "noFollowers": "No followers yet.",
       "followedUser": "Followed user!",
       "unfollowedUser": "Unfollowed user!",
       "followingCount": "{count} following",
@@ -1483,7 +1492,6 @@
       "inProgress": "In progress",
       "notStarted": "Not started yet",
       "contestNameIsRequired": "Contest name is required",
-      "pleaseSignInToSaveContests": "Please sign in to save contests",
       "contestUpdatedSuccessfully": "Contest updated successfully!",
       "contestCreatedSuccessfully": "Contest created successfully!",
       "failedToSaveContest": "Failed to save contest",
@@ -2769,25 +2777,14 @@
     },
     "gallery": {
       "title": "Graphics",
-      "newBlank": "New blank design",
       "openInEditor": "Open in editor",
       "duplicate": "Duplicate",
       "rename": "Rename",
-      "delete": "Delete",
       "more": "More",
-      "live": "Live",
-      "manual": "Manual",
-      "nRows": "{count, plural, =1 {# row} other {# rows}}",
       "builtIn": "Built-in",
-      "builtInSub": "Starters maintained by DouzePoints",
-      "use": "Use",
-      "empty": {
-        "title": "No designs yet",
-        "body": "Start from a starter, a community design or a blank canvas. Designs are kept in this browser."
-      },
       "renamePrompt": "Design name",
       "deleteTitle": "Delete “{name}”?",
-      "deleteBody": "This removes the design from this browser. It can’t be undone.",
+      "deleteBody": "This removes the design from this device. It can’t be undone.",
       "toast": {
         "duplicated": "Design duplicated",
         "deleted": "Design deleted",
@@ -2836,7 +2833,6 @@
           "description": "Every country in the contest, A–Z, with heart flags, on a portrait card."
         }
       },
-      "savedContest": "Saved contest",
       "contentSized": "Content-sized",
       "published": "Published",
       "updatePublished": "Update published copy",
@@ -2844,7 +2840,6 @@
       "copyLink": "Copy link",
       "share": "Share",
       "unpublish": "Unpublish",
-      "nFields": "{count, plural, =1 {# field} other {# fields}}",
       "scoreboard": "Scoreboard",
       "stats": {
         "twelve": "{count} gave 12 points",
@@ -2854,54 +2849,26 @@
         "first": "Be the first to give it 12 points"
       },
       "private": "Private",
-      "remix": "Remix",
       "save": "Save",
       "signInToReact": "Sign in to give 12 points and save designs.",
       "unpublishTitle": "Unpublish “{name}”?",
-      "unpublishBody": "The published copy and its link stop working for everyone. Your local draft stays in this browser.",
-      "searchDesigns": "Search designs",
+      "unpublishBody": "The published copy and its link stop working for everyone. A copy on your device stays.",
       "sort": {
         "newest": "Newest",
         "used": "Most used",
         "liked": "Most points"
       },
       "sizes": {
-        "any": "Any size",
         "landscape": "Landscape",
         "portrait": "Portrait",
         "square": "Square",
         "story": "Story",
         "broadcast": "Broadcast"
       },
-      "hasScoreboard": "Has scoreboard",
-      "hasStats": "Has stats",
-      "mine": "Published by you",
-      "mineSub": "Not in this browser · open one to make a local copy",
-      "community": "Community",
-      "foundN": "Found {count, plural, =1 {# design} other {# designs}}",
-      "communityError": {
-        "title": "Community designs couldn’t load",
-        "body": "Check your connection and try again."
-      },
-      "retry": "Try again",
-      "noMatch": {
-        "title": "No community designs match",
-        "body": "Try another size, or clear the filters."
-      },
-      "noCommunity": {
-        "title": "No community designs yet",
-        "body": "Publish a design and it shows up here for everyone."
-      },
-      "clearFilters": "Clear filters",
-      "savedSignIn": {
-        "title": "Sign in to save designs",
-        "body": "Saved community designs are kept with your account."
-      },
-      "nothingSaved": {
-        "title": "Nothing saved yet",
-        "body": "Save community designs to find them here."
-      },
-      "keptInBrowser": "Designs are kept in this browser · export a copy to keep it safe",
+      "noMatch": "No designs match.",
+      "noCommunity": "No community designs yet. Publish one and it shows up here for everyone.",
+      "savedSignIn": "Sign in to save community designs and find them here on any device.",
+      "nothingSaved": "Nothing saved yet. Save community designs to find them here.",
       "exportJson": "Export (.json)",
       "importJson": "Import",
       "renameTitle": "Rename design",
@@ -2910,20 +2877,30 @@
       "unreadable": {
         "body": "This design can’t be opened by this version of the app. Export it to keep a copy, or delete it."
       },
-      "starters": "Starters",
       "open": "Open",
       "public": "Public",
       "makePublic": "Make public",
       "makePrivate": "Make private",
-      "communitySub": "Public designs by everyone · use or remix any of them",
-      "startersSub": "Built-in starting points · maintained by DouzePoints",
-      "updated": "Updated {time}",
       "twelve": {
         "give": "Give 12 points",
         "given": "12 points given"
       },
       "moreBy": "More by {name}",
-      "seeAll": "See all"
+      "seeAll": "See all",
+      "moreFor": "More: {name}",
+      "startNew": "Start a new design",
+      "startFromContest": "Start a new design from your contest",
+      "shape": "Shape",
+      "anyShape": "Any shape",
+      "searchCommunity": "Search community designs",
+      "searchSaved": "Search saved designs",
+      "searchYours": "Search your designs",
+      "nDesigns": "{count, plural, =1 {# design} other {# designs}}",
+      "noneYet": "Your designs will show up here. They’re kept on this device.",
+      "keptHere": "Your designs are kept on this device. Export one from its menu to have a copy elsewhere.",
+      "onlineOnly": "Online only",
+      "copyName": "{name} copy",
+      "deleteBodyPublished": "This removes the design from this device. It can’t be undone. The published copy stays online."
     },
     "editor": {
       "aria": "Design editor",
@@ -3445,7 +3422,6 @@
       }
     },
     "sheet": {
-      "community": "Community",
       "close": "Close",
       "inaccessible": "This design uses {name}, which you can’t open.",
       "showingLive": "Showing your live scoreboard instead.",

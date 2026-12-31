@@ -279,7 +279,7 @@ export const SignInDialog: React.FC<{
         {t(reason === 'publish' ? 'titlePublish' : 'titleCloud')}
       </h3>
       <p>{t(reason === 'publish' ? 'bodyPublish' : 'bodyCloud')}</p>
-      <SignInButtons size="md" />
+      <SignInButtons fill />
       <div className="gfx-dlg-row">
         <Button variant="surface" size="md" onClick={onClose}>
           {t('keepLocal')}

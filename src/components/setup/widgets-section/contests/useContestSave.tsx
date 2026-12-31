@@ -9,10 +9,10 @@ import type { SaveContestDialogMode } from './CreateContestModal';
 import { useSaveOpenContest } from './hooks/useSaveOpenContest';
 import { parseContestYear, replacesFinishedYear } from './saveContest';
 
-import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
 const CreateContestModal = dynamic(() => import('./CreateContestModal'), {
@@ -68,7 +68,7 @@ export function useContestSave({
 
   const save = () => {
     if (!user) {
-      toast.info(t('widgets.contests.pleaseSignInToSaveContests'));
+      openSignIn('contest');
 
       return;
     }

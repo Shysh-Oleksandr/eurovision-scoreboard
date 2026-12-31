@@ -69,7 +69,7 @@ const SuggestDialog: React.FC<SuggestDialogProps> = ({
           : undefined
       }
     >
-      {isSignedIn ? children : <SignInButtons size="md" />}
+      {isSignedIn ? children : <SignInButtons fill />}
     </Dialog>
   );
 };
