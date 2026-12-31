@@ -23,16 +23,13 @@ vi.mock('./useFlagImageColors', () => ({
   useFlagImageColors: () => flagColors.current,
 }));
 
-vi.mock(
-  '@/components/setup/widgets-section/custom-themes/SafeColorPicker',
-  () => ({
-    default: ({ onChange }: { onChange: (value: string) => void }) => (
-      <button type="button" onClick={() => onChange('rgba(0, 51, 160, 1)')}>
-        pick blue
-      </button>
-    ),
-  }),
-);
+vi.mock('@/components/common/colorPicker/ColorPicker', () => ({
+  default: ({ onChange }: { onChange: (value: string) => void }) => (
+    <button type="button" onClick={() => onChange('hsl(221, 100%, 31.37%)')}>
+      pick blue
+    </button>
+  ),
+}));
 
 vi.mock('@/components/simulation/share/controls', () => ({
   ShareSegmented: ({

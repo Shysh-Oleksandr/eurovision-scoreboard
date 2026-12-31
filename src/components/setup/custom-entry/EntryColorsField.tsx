@@ -6,8 +6,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useFlagImageColors } from './useFlagImageColors';
 
 import Button from '@/components/common/Button';
+import ColorPicker from '@/components/common/colorPicker/ColorPicker';
 import { useThrottledEdit } from '@/components/setup/widgets-section/custom-themes/hooks/useThrottledEdit';
-import SafeColorPicker from '@/components/setup/widgets-section/custom-themes/SafeColorPicker';
 import { ShareSegmented } from '@/components/simulation/share/controls';
 import { ENTRY_COLORS_MAX } from '@/data/countries/entryColors';
 import { colorToHex } from '@/helpers/colorConversion';
@@ -15,7 +15,7 @@ import { colorToHex } from '@/helpers/colorConversion';
 type Source = 'flag' | 'custom';
 
 /**
- * Colours flags are made of, offered in the picker after the flag's own
+ * Colours flags are made of, offered in the picker after the flag’s own
  * (the picker shows 18). Entry data, not interface colours.
  */
 const FLAG_PRESETS = [
@@ -62,8 +62,6 @@ const pickerPresets = (flagColors: readonly string[]) => {
 /** Where Custom starts when the flag's colours can't be read. */
 const BLANK = '#ffffff';
 
-const PICKER_HEIGHT = 168;
-
 interface EntryColorsFieldProps {
   /** The entry's colours, main colour first; null: read from the flag. */
   value: string[] | null;
@@ -92,8 +90,6 @@ const EntryColorsField: React.FC<EntryColorsFieldProps> = ({
   const [kept, setKept] = useState<string[]>(value ?? []);
   const [editing, setEditing] = useState<number | null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
-  const pickerWrapRef = useRef<HTMLDivElement>(null);
-  const [pickerWidth, setPickerWidth] = useState<number | undefined>();
 
   const source: Source = colors ? 'custom' : 'flag';
   const editingColor =
@@ -102,23 +98,7 @@ const EntryColorsField: React.FC<EntryColorsFieldProps> = ({
 
   // When the editor opens or moves to another swatch (not on every drag).
   useEffect(() => {
-    if (!isEditorOpen) return undefined;
-
-    editorRef.current?.scrollIntoView({ block: 'nearest' });
-
-    // The picker draws at a fixed pixel width: give it the field's.
-    const el = pickerWrapRef.current;
-
-    if (!el || typeof ResizeObserver === 'undefined') return undefined;
-
-    const measure = () => setPickerWidth(el.clientWidth || undefined);
-
-    measure();
-    const observer = new ResizeObserver(measure);
-
-    observer.observe(el);
-
-    return () => observer.disconnect();
+    if (isEditorOpen) editorRef.current?.scrollIntoView({ block: 'nearest' });
   }, [editing, isEditorOpen]);
 
   const update = (next: string[]) => {
@@ -166,10 +146,7 @@ const EntryColorsField: React.FC<EntryColorsFieldProps> = ({
     update(colors.map((color, i) => (i === index ? hex : color)));
   };
 
-  // The picker gets the throttled value, not the per-move echo (see
-  // ColorEditorPanel): a value change re-renders its whole subtree.
-  const pickerValue =
-    editing !== null ? (value ?? colors)?.[editing] ?? BLANK : BLANK;
+  const pickerValue = (editing !== null && colors?.[editing]) || BLANK;
   const presets = pickerPresets(flagColors ?? []);
 
   return (
@@ -241,21 +218,15 @@ const EntryColorsField: React.FC<EntryColorsFieldProps> = ({
           aria-label={t('colorNumber', { number: editing + 1 })}
           className="flex flex-col gap-2"
         >
-          <div ref={pickerWrapRef} className="w-full">
-            <SafeColorPicker
-              value={pickerValue}
-              fallbackValue={BLANK}
-              onChange={(picked) => setColor(editing, picked)}
-              width={pickerWidth}
-              height={PICKER_HEIGHT}
-              presets={presets}
-              hideColorTypeBtns
-              hideOpacity
-              hideAdvancedSliders
-              hideColorGuide
-              hideInputType
-            />
-          </div>
+          <ColorPicker
+            key={editing}
+            value={pickerValue}
+            allowGradient={false}
+            allowAlpha={false}
+            swatches={presets}
+            compact
+            onChange={(picked) => setColor(editing, picked)}
+          />
           <div className="flex items-center">
             {colors && colors.length > 1 && (
               <Button
