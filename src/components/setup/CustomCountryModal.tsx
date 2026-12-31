@@ -40,6 +40,7 @@ import { useConfirmation } from '@/hooks/useConfirmation';
 import { useImageUpload } from '@/hooks/useImageUpload';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useCountriesStore } from '@/state/countriesStore';
+import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
 interface CustomCountryModalProps {
@@ -324,7 +325,7 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
     }
 
     if (!isAuthenticated) {
-      toast.error(t('pleaseSignInToCreateCustomEntries'));
+      openSignIn('entries');
 
       return;
     }

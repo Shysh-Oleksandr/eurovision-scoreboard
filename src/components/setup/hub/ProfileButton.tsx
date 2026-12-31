@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 
 import { useMyProfileSummaryQuery } from '@/api/profiles';
 import UserAvatar from '@/components/common/UserAvatar';
+import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
 const ProfileModal = dynamic(
@@ -20,7 +21,7 @@ type Props = {
 /**
  * Identity button in the hub header (replaces the Profile widget): avatar,
  * display name and the followers count when signed in, "Sign in" otherwise.
- * Opens the Profile modal, which also hosts the Google sign-in.
+ * Opens the Profile modal, or the sign-in dialog.
  */
 const ProfileButton: React.FC<Props> = ({ className = '' }) => {
   const t = useTranslations('widgets.profile');
@@ -37,7 +38,8 @@ const ProfileButton: React.FC<Props> = ({ className = '' }) => {
         aria-label={user ? t('title') : t('signIn')}
         onClick={(e) => {
           e.stopPropagation();
-          setOpen(true);
+          if (user) setOpen(true);
+          else openSignIn();
         }}
       >
         <UserAvatar user={user} className="" />

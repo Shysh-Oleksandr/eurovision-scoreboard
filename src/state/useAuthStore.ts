@@ -111,7 +111,7 @@ export interface AuthState {
   isSigningIn: boolean;
   login: (provider: AuthProvider) => void;
   /**
-   * Email sign-in, step 2 (`EmailSignInModal`): exchanges the emailed code
+   * Email sign-in, step 2 (`SignInDialog`): exchanges the emailed code
    * for a session, creating the account on first use. Rejects with the
    * server's error for a wrong or expired code; resolves false if the
    * session couldn't be loaded after that.

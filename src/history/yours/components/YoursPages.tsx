@@ -77,8 +77,8 @@ const NothingYet: React.FC<{ signedOut: boolean }> = ({ signedOut }) => {
         {t(signedOut ? 'empty.signIn' : 'empty.none')}
       </p>
       {signedOut ? (
-        <div className="w-fit">
-          <SignInButtons />
+        <div className="max-w-[300px]">
+          <SignInButtons fill />
         </div>
       ) : (
         <button

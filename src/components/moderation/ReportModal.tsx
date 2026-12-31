@@ -164,7 +164,7 @@ const ReportModal: React.FC = () => {
             )}
           </div>
         ) : (
-          <SignInButtons size="md" />
+          <SignInButtons fill />
         ))}
     </Dialog>
   );

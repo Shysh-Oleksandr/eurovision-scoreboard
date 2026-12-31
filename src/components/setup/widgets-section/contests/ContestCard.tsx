@@ -70,6 +70,7 @@ import { saveOpenSeasonContest } from '@/seasons/seasonActions';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { openWhatIf } from '@/state/whatIfStore';
 import { getHostingCountryLogo } from '@/theme/hosting';
@@ -288,13 +289,16 @@ const ContestCard: React.FC<ContestCardProps> = ({
         {
           label: t('seasons.card.saveCopy'),
           icon: <CopyPlus className="size-4" />,
-          description: !user
-            ? t('widgets.contests.pleaseSignInToSaveContests')
-            : offline
+          description: offline
             ? t('offline.needsConnection')
             : t('seasons.card.saveCopyHint'),
-          disabled: !user || offline,
+          disabled: offline,
           onClick: () => {
+            if (!user) {
+              openSignIn('contest');
+
+              return;
+            }
             void saveOpenSeasonContest().then(() => openSaveDialog('new'));
           },
         },

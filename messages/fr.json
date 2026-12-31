@@ -244,7 +244,7 @@
       "continueAnyway": "Continuer quand même",
       "notQualified": "Non qualifié",
       "notParticipating": "Ne participe pas",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Vous devez être connecté pour créer et utiliser des entrées personnalisées.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Avec un compte, vous pouvez ajouter vos propres pays, artistes et chansons.",
       "searchCountries": "Rechercher des pays...",
       "countriesAmount": "{count, plural, =1 {pays} other {pays}}",
       "entriesAmount": "{count, plural, =1 {entrée} other {entrées}}",
@@ -452,7 +452,6 @@
       "dropHalvesDescription": "Les votes combinés sont alors fixés directement, et les votes du jury et du télévote derrière eux sont supprimés. Cette action est irréversible."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Veuillez vous connecter pour créer des entrées personnalisées.",
       "entryNameIsRequired": "Le nom de l’entrée est requis.",
       "pleaseSignInToDeleteCustomEntries": "Veuillez vous connecter pour supprimer des entrées personnalisées.",
       "presets": "Préréglages",
@@ -554,8 +553,7 @@
       "suggestFor": "Proposer la vraie chanson de {country}",
       "suggestTitle": "Proposer la vraie chanson de {country}",
       "suggestDescription": "{artist} – {song}. Si elle est choisie, les concours {year} des fans affichent cet artiste et cette chanson pour {country} jusqu’à ce qu’ils saisissent les leurs. Ton concours ne change pas.",
-      "suggestSent": "Vraie chanson de {country} proposée.",
-      "signInToSuggest": "Connecte-toi pour proposer une vraie participation."
+      "suggestSent": "Vraie chanson de {country} proposée."
     },
     "customEntryGroupModal": {
       "createGroup": "Créer un groupe",
@@ -1329,7 +1327,7 @@
         "changeTitle": "Changer d’adresse e-mail",
         "linkEmailBody": "Nous vous enverrons un code à 6 chiffres pour confirmer qu’elle est à vous. Vous pourrez ensuite vous connecter aussi avec cette adresse.",
         "changeEmailBody": "Nous enverrons un code à 6 chiffres à la nouvelle adresse. Ensuite, les codes de connexion y seront envoyés.",
-        "confirm": "Confirmer",
+        "confirm": "Enregistrer l’adresse",
         "linkSuccess": "Adresse e-mail enregistrée. Vous pouvez maintenant vous connecter avec."
       },
       "signInMethods": {
@@ -1365,12 +1363,23 @@
         }
       },
       "editProfile": "Modifier le profil",
-      "authDescription": "Authentifiez-vous pour pouvoir créer un profil, utiliser des pays personnalisés et plus encore.",
+      "signInDialog": {
+        "text": "Enregistrez vos concours, créez vos propres thèmes et entrées, et retrouvez-les sur tous vos appareils. Vous pouvez jouer tous les concours sans compte.",
+        "titles": {
+          "contest": "Connectez-vous pour enregistrer votre concours",
+          "entries": "Connectez-vous pour ajouter vos propres entrées",
+          "follow": "Connectez-vous pour suivre des fans",
+          "react": "Connectez-vous pour aimer et enregistrer",
+          "song": "Connectez-vous pour proposer une vraie participation",
+          "year": "Connectez-vous pour voir votre année"
+        },
+        "back": "Retour"
+      },
       "loggingOut": "Déconnexion...",
       "logout": "Se déconnecter",
       "areYouSureYouWantToLogout": "Se déconnecter ?",
-      "error": "Échec de la connexion",
-      "success": "Connecté avec succès",
+      "error": "La connexion a échoué. Réessayez.",
+      "success": "Connexion réussie.",
       "changePicture": "Changer l’image",
       "username": "Nom d’utilisateur",
       "name": "Nom",
@@ -1382,7 +1391,7 @@
       "followedUser": "Suivi avec succès !",
       "unfollowedUser": "Suivi avec succès !",
       "follow": "Suivre",
-      "signInToFollow": "Connectez-vous pour suivre",
+      "noFollowers": "Pas encore d’abonnés.",
       "followingCount": "{count} abonnements",
       "signIn": "Se connecter",
       "legalAgreement": "En continuant, vous acceptez les <terms>Conditions d’utilisation</terms> et confirmez avoir lu la <privacy>Politique de confidentialité</privacy>.",
@@ -1482,7 +1491,6 @@
       "inProgress": "En cours",
       "notStarted": "Non commencé",
       "contestNameIsRequired": "Le nom du concours est requis",
-      "pleaseSignInToSaveContests": "Veuillez vous connecter pour enregistrer des concours",
       "contestUpdatedSuccessfully": "Concours mis à jour avec succès !",
       "contestCreatedSuccessfully": "Concours créé avec succès !",
       "failedToSaveContest": "Erreur lors de l’enregistrement du concours",

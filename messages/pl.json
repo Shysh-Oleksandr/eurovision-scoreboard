@@ -244,7 +244,7 @@
       "continueAnyway": "Kontynuuj mimo to",
       "notQualified": "Nie zakwalifikowany",
       "notParticipating": "Nie uczestniczy",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Musisz być zalogowany, aby tworzyć i używać własnych wpisów.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Z kontem możesz dodawać własne kraje, wykonawców i piosenki.",
       "searchCountries": "Wyszukaj kraje...",
       "countriesAmount": "{count, plural, =1 {kraj} other {kraje}}",
       "entriesAmount": "{count, plural, =1 {wpis} other {wpisy}}",
@@ -452,7 +452,6 @@
       "dropHalvesDescription": "To ustawi łączne głosowania bezpośrednio, a głosy jury i televotingu za nimi zostaną usunięte. Tej operacji nie można cofnąć."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Zaloguj się, aby tworzyć własne wpisy.",
       "entryNameIsRequired": "Nazwa wpisu jest wymagana.",
       "pleaseSignInToDeleteCustomEntries": "Zaloguj się, aby usuwać własne wpisy.",
       "presets": "Presety",
@@ -554,8 +553,7 @@
       "suggestFor": "Zaproponuj prawdziwy utwór: {country}",
       "suggestTitle": "Zaproponuj prawdziwy utwór: {country}",
       "suggestDescription": "{artist} – {song}. Jeśli zostanie wybrany, konkursy fanów z {year} pokażą tego wykonawcę i ten utwór dla kraju {country}, dopóki nie wpiszą własnych. Twój konkurs się nie zmienia.",
-      "suggestSent": "Zaproponowano prawdziwy utwór: {country}.",
-      "signInToSuggest": "Zaloguj się, by zaproponować prawdziwy utwór."
+      "suggestSent": "Zaproponowano prawdziwy utwór: {country}."
     },
     "customEntryGroupModal": {
       "createGroup": "Utwórz grupę",
@@ -1329,7 +1327,7 @@
         "changeTitle": "Zmień adres e-mail",
         "linkEmailBody": "Wyślemy Ci 6-cyfrowy kod, żeby potwierdzić, że to Twój adres. Potem będziesz logować się także nim.",
         "changeEmailBody": "Wyślemy 6-cyfrowy kod na nowy adres. Potem kody logowania będą trafiać tam.",
-        "confirm": "Potwierdź",
+        "confirm": "Zapisz adres",
         "linkSuccess": "Zapisano adres e-mail. Możesz już logować się nim."
       },
       "signInMethods": {
@@ -1365,12 +1363,23 @@
         }
       },
       "editProfile": "Edytuj profil",
-      "authDescription": "Zaloguj się, aby móc tworzyć profil, używać własnych krajów i więcej.",
+      "signInDialog": {
+        "text": "Zapisuj konkursy, twórz własne motywy i wpisy i miej je na każdym urządzeniu. W każdy konkurs zagrasz też bez konta.",
+        "titles": {
+          "contest": "Zaloguj się, aby zapisać konkurs",
+          "entries": "Zaloguj się, aby dodać własne wpisy",
+          "follow": "Zaloguj się, aby obserwować fanów",
+          "react": "Zaloguj się, aby polubić i zapisać",
+          "song": "Zaloguj się, aby zaproponować prawdziwy utwór",
+          "year": "Zaloguj się, aby zobaczyć swój rok"
+        },
+        "back": "Wstecz"
+      },
       "loggingOut": "Wylogowywanie...",
       "logout": "Wyloguj",
       "areYouSureYouWantToLogout": "Wylogować się?",
-      "error": "Nie udało się zalogować",
-      "success": "Pomyślnie zalogowano",
+      "error": "Nie udało się zalogować. Spróbuj ponownie.",
+      "success": "Zalogowano.",
       "changePicture": "Zmień zdjęcie",
       "username": "Nazwa użytkownika",
       "name": "Nazwa",
@@ -1382,7 +1391,7 @@
       "followedUser": "Obserwowany pomyślnie!",
       "unfollowedUser": "Obserwowany pomyślnie!",
       "follow": "Obserwuj",
-      "signInToFollow": "Zaloguj się, aby obserwować",
+      "noFollowers": "Nie ma jeszcze obserwujących.",
       "followingCount": "Obserwowani: {count}",
       "signIn": "Zaloguj się",
       "legalAgreement": "Kontynuując, akceptujesz <terms>Warunki korzystania</terms> i potwierdzasz zapoznanie się z <privacy>Polityką prywatności</privacy>.",
@@ -1482,7 +1491,6 @@
       "inProgress": "W trakcie",
       "notStarted": "Nie rozpoczęty",
       "contestNameIsRequired": "Nazwa konkursu jest wymagana",
-      "pleaseSignInToSaveContests": "Zaloguj się, aby zapisywać konkursy",
       "contestUpdatedSuccessfully": "Konkurs zaktualizowany pomyślnie!",
       "contestCreatedSuccessfully": "Konkurs utworzony pomyślnie!",
       "failedToSaveContest": "Błąd podczas zapisywania konkursu",

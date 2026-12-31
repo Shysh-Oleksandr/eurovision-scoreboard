@@ -20,8 +20,8 @@ the views move to a bar at the bottom.
 - **Actions** (`ProfileActions`): a stack of 46px buttons in the column; on
   phones one row, the first stretching and the others dropping their
   labels when they don't fit (`dp-act-label`). Another fan: Follow is the
-  one accent fill (a surface "Following" once followed; signed out the
-  disabled button says "Sign in to follow"), then Share profile and Entry
+  one accent fill (a surface "Following" once followed; signed out it opens
+  the sign-in dialog), then Share profile and Entry
   leaderboard; report and block sit in the ⋯ in the corner. Your own:
   Edit profile, Account, Share profile, all surface buttons, left-aligned
   in the column.
@@ -38,3 +38,26 @@ the views move to a bar at the bottom.
 - Theme, contest and design cards are the libraries' own; neighbouring
   designs share one gallery grid, so they sit two to a row. Previous /
   Next (`WidgetPager`) are quiet buttons with chevrons, sentence case.
+
+## Signing in (`SignInDialog`, `SignInButtons`)
+
+- **A small dialog, not the Profile window.** Its title is the reason ("Sign
+  in to save your contest"), or just "Sign in". Under it two sentences: what
+  an account keeps, then that playing works without one. No list of benefits.
+- **One dialog for all of it:** email's address and code are steps of it, with
+  Back. The snap between steps isn't animated.
+- **The three buttons are one width**, 46px, their marks in one column on the
+  left, the labels centred. Apple's is white (its own rule), so it's never the
+  smaller one; none is the accent. The Terms line follows, 12px.
+- **Nothing is greyed out because you're signed out.** Follow, Like and Save
+  look as they do signed in and open the dialog.
+- The buttons stand on the screen itself only where the whole place is about
+  an account (a library's Yours, fonts, History's Yours); a list inside a
+  screen (the lineup's custom entries) has one Sign in button.
+
+## Lists of people (`PeopleDialog`)
+
+- With a search the list keeps one height (640px, or what the screen leaves),
+  so the field stays put while the results change. Up to 8 followers there's
+  no search and the box is as tall as the list.
+- The title counts everyone, not what the search found.

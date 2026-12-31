@@ -62,6 +62,7 @@ import {
   isOfficialEntrySong,
   useOfficialEntriesStore,
 } from '@/state/officialEntriesStore';
+import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { isCustomEntryCode } from '@/theme/hosting';
 
@@ -393,7 +394,7 @@ const EntrySongsModal: React.FC = () => {
 
     if (!row?.artist || !row.song || !year) return;
     if (!user) {
-      toast.info(t('signInToSuggest'));
+      openSignIn('song');
 
       return;
     }
