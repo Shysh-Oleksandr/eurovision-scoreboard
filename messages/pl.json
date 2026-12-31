@@ -2687,7 +2687,7 @@
       "languageChangeFailed": "Nie udało się zmienić języka. Spróbuj ponownie.",
       "soundInCustomThemes": "Dźwięk we własnych motywach",
       "soundInOfficialThemes": "Dźwięk w oficjalnych motywach",
-      "soundInOfficialThemesHint": "Dla lat, które mają dźwięki. Na początku jest wyłączony."
+      "soundInOfficialThemesHint": "Pochodzą z motywów fanów i nie są jeszcze idealne. Na początku dźwięk jest wyłączony."
     },
     "contest": {
       "enterContestName": "Wpisz nazwę konkursu...",
@@ -2765,6 +2765,7 @@
         "stats": "Otwórz statystyki",
         "resultsSoFar": "Dotychczasowe wyniki / kto może wygrać",
         "minimalView": "Widok minimalny",
+        "sound": "Włącz lub wyłącz dźwięk",
         "share": "Udostępnij",
         "fullscreen": "Pełny ekran",
         "cancel": "Anuluj symulację",
@@ -5508,6 +5509,68 @@
       "blocked": "Ten dźwięk usunięto z DouzePoints i nie można go użyć.",
       "tooLarge": "Plik jest większy niż {size} MB.",
       "unsupported": "Taki plik nie zadziała. Użyj MP3, OGG, WAV lub WebM."
+    }
+  },
+  "soundSuggestions": {
+    "menuItem": "Zaproponuj jego dźwięki",
+    "suggest": "Zaproponuj",
+    "signIn": "Zaloguj się, aby zaproponować dźwięki.",
+    "panel": {
+      "byOne": "Dźwięki: <a>@{name}</a>",
+      "byTwo": "Dźwięki: <a>@{name}</a> i <b>@{other}</b>",
+      "byMany": "Dźwięki: <a>@{name}</a> i inni fani",
+      "byFans": "Dźwięki od fanów",
+      "note": "Pochodzą z motywów fanów i nie są jeszcze idealne. Możesz je ulepszyć.",
+      "suggest": "Zaproponuj dźwięki"
+    },
+    "theme": {
+      "title": "Zaproponuj jego dźwięki do oficjalnego motywu",
+      "official": "Oficjalny motyw",
+      "choose": "Wybierz, do którego oficjalnego motywu są.",
+      "nowBy": "{theme} ma teraz dźwięki od @{name}. Jeśli twoje pasują lepiej, zajmą ich miejsce.",
+      "nowByFans": "{theme} ma teraz dźwięki od fanów. Jeśli twoje pasują lepiej, zajmą ich miejsce.",
+      "silent": "{theme} nie ma jeszcze dźwięku. Twoje byłyby pierwsze.",
+      "late": "{moment}: najgłośniejszy fragment jest po {seconds} s, a w prezentacji następny dźwięk zaczyna się po 2,5 s. Krótszy dźwięk ma większe szanse.",
+      "leftOut": "{count, plural, one {Pominięto, bo nie da się odtworzyć: {moments}.} other {Pominięto, bo nie da się ich odtworzyć: {moments}.}}",
+      "consent": "Jeśli zostaną wybrane, kopie tych dźwięków usłyszą wszyscy w oficjalnym motywie, a w panelu dźwięku pojawi się twoja nazwa. Twój motyw się nie zmieni.",
+      "consentCopied": "Jeśli zostaną wybrane, kopie tych dźwięków usłyszą wszyscy w oficjalnym motywie, a podpisany będzie @{name}: te dźwięki były najpierw w jego publicznym motywie. Zmień więcej niż połowę, a podpis będzie twój. Twój motyw się nie zmieni.",
+      "sent": "Zaproponowano. Karta twojego motywu pokaże, czy został wybrany."
+    },
+    "show": {
+      "title": "Zaproponuj dźwięki do {theme}",
+      "hint": "Weź je ze swojego motywu albo zmień to, co nie pasuje.",
+      "continue": "Dalej",
+      "swap": "Zmień niektóre dźwięki",
+      "swapHint": "Na podstawie dźwięków {theme}",
+      "yourTheme": "Twój motyw, {sounds}"
+    },
+    "swap": {
+      "title": "Zmień dźwięki {theme}",
+      "hint": "Podmień to, co nie pasuje. Reszta zostaje.",
+      "change": "Zmień",
+      "choose": "Wybierz",
+      "changed": "Zmieniono",
+      "undoFor": "Cofnij zmianę: {moment}",
+      "credit": "Jeśli twoja zmiana zostanie wybrana, twoja nazwa pojawi się w panelu dźwięku.",
+      "sent": "Zaproponowano. Dziękujemy!",
+      "uploading": "Przesyłanie…",
+      "creditFile": "Jeśli twoja zmiana zostanie wybrana, twoja nazwa pojawi się w panelu dźwięku, a inni będą mogli użyć twojego dźwięku z biblioteki. Proponuj tylko pliki, które możesz udostępniać."
+    },
+    "status": {
+      "suggested": "Dźwięki zaproponowane do {theme}",
+      "official": "Te dźwięki grają w oficjalnym motywie {theme}",
+      "another-chosen": "Zaproponowane do {theme}, wybrano inne",
+      "not-chosen": "Zaproponowane do {theme}, nie wybrano"
+    },
+    "errors": {
+      "dailyLimit": "To już limit propozycji na dziś. Spróbuj jutro.",
+      "tooFew": "Potrzeba co najmniej 5 dźwięków, które da się odtworzyć.",
+      "noChange": "To te same dźwięki, które ma teraz.",
+      "removed": "Jeden z tych dźwięków usunięto z DouzePoints. Wybierz inny.",
+      "failed": "Nie udało się wysłać propozycji. Spróbuj ponownie.",
+      "filesLimit": "To już limit plików na dziś. Spróbuj jutro.",
+      "tooLong": "Ten dźwięk jest za długi. Najwyżej 10 minut.",
+      "unsupported": "Tego pliku nie da się odtworzyć. Użyj MP3, OGG, WAV lub WebM."
     }
   }
 }

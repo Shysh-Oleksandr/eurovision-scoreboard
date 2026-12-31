@@ -2687,7 +2687,7 @@
       "languageChangeFailed": "Couldn’t change the language. Try again.",
       "soundInCustomThemes": "Sound in custom themes",
       "soundInOfficialThemes": "Sound in official themes",
-      "soundInOfficialThemesHint": "For the years that have sounds. They start silent."
+      "soundInOfficialThemesHint": "They come from fans’ themes and aren’t perfect yet. They start silent."
     },
     "contest": {
       "enterContestName": "Enter contest name...",
@@ -2765,6 +2765,7 @@
         "stats": "Open stats",
         "resultsSoFar": "Results so far / who can still win",
         "minimalView": "Minimal view",
+        "sound": "Sound on or off",
         "share": "Share",
         "fullscreen": "Fullscreen",
         "cancel": "Cancel simulation",
@@ -5508,6 +5509,68 @@
       "blocked": "This sound was removed from DouzePoints and can’t be used.",
       "tooLarge": "The file is bigger than {size} MB.",
       "unsupported": "This kind of file doesn’t work. Use MP3, OGG, WAV or WebM."
+    }
+  },
+  "soundSuggestions": {
+    "menuItem": "Suggest its sounds",
+    "suggest": "Suggest",
+    "signIn": "Sign in to suggest sounds.",
+    "panel": {
+      "byOne": "Sounds by <a>@{name}</a>",
+      "byTwo": "Sounds by <a>@{name}</a> and <b>@{other}</b>",
+      "byMany": "Sounds by <a>@{name}</a> and other fans",
+      "byFans": "Sounds by fans",
+      "note": "They come from fans’ themes and aren’t perfect yet. You can make them better.",
+      "suggest": "Suggest sounds"
+    },
+    "theme": {
+      "title": "Suggest its sounds for an official theme",
+      "official": "Official theme",
+      "choose": "Choose which official theme they’re for.",
+      "nowBy": "{theme} has sounds by @{name} now. If yours fit better, they take over.",
+      "nowByFans": "{theme} has sounds by fans now. If yours fit better, they take over.",
+      "silent": "{theme} has no sound yet. Yours would be the first.",
+      "late": "{moment}: the loudest part comes after {seconds} s, but in a presentation the next one is there after 2.5 s. A shorter sound has a better chance.",
+      "leftOut": "{count, plural, one {Left out, because it can’t play: {moments}.} other {Left out, because they can’t play: {moments}.}}",
+      "consent": "If they’re chosen, copies of these sounds play in the official theme for everyone, with your name in the sound panel. Your theme stays as it is.",
+      "consentCopied": "If they’re chosen, copies of these sounds play in the official theme for everyone, and @{name} gets the credit: these sounds were in their public theme first. Change more than half of them, and it’s yours. Your theme stays as it is.",
+      "sent": "Suggested. Your theme’s card shows whether it’s chosen."
+    },
+    "show": {
+      "title": "Suggest sounds for {theme}",
+      "hint": "Take them from a theme of yours, or change what doesn’t fit now.",
+      "continue": "Continue",
+      "swap": "Change some of the sounds",
+      "swapHint": "Starts from the sounds of {theme}",
+      "yourTheme": "Your theme, {sounds}"
+    },
+    "swap": {
+      "title": "Change the sounds of {theme}",
+      "hint": "Swap what doesn’t fit. Everything else stays.",
+      "change": "Change",
+      "choose": "Choose",
+      "changed": "Changed",
+      "undoFor": "Undo the change for {moment}",
+      "credit": "If your change is chosen, your name is added in the sound panel.",
+      "sent": "Suggested. Thank you!",
+      "uploading": "Uploading…",
+      "creditFile": "If your change is chosen, your name is added in the sound panel, and others can use your sound from the library. Only suggest files you may share."
+    },
+    "status": {
+      "suggested": "Its sounds are suggested for {theme}",
+      "official": "Its sounds play in the official {theme} theme",
+      "another-chosen": "Suggested for {theme}, another set was chosen",
+      "not-chosen": "Suggested for {theme}, not chosen"
+    },
+    "errors": {
+      "dailyLimit": "That’s the most suggestions for one day. Try again tomorrow.",
+      "tooFew": "A suggestion needs at least 5 sounds that play.",
+      "noChange": "These are the sounds it has now.",
+      "removed": "One of these sounds was removed from DouzePoints. Choose another.",
+      "failed": "The suggestion didn’t go through. Try again.",
+      "filesLimit": "That’s the most files for one day. Try again tomorrow.",
+      "tooLong": "This sound is too long. 10 minutes at most.",
+      "unsupported": "This file can’t be played. Use MP3, OGG, WAV or WebM."
     }
   }
 }

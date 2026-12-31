@@ -106,11 +106,13 @@ const PrivacyPolicy = () => (
       Guess the entry puzzle (which puzzles you played, your guesses and your
       points, for your streak), the lineups and entries you suggest for the
       national final library (kept until they are reviewed, then with their
-      outcome until you delete your account) and the preferences you choose to
-      sync to your account. When you open Your year, we also store that
-      year&apos;s recap: statistics worked out from your contests and the rest
-      of your account, the short texts written about them, and whether you show
-      it on your profile.
+      outcome until you delete your account), the sounds you suggest for the
+      Service&apos;s own themes and the files you upload for them (kept in the
+      same way; a file is deleted about a week after nobody needs it) and the
+      preferences you choose to sync to your account. When you open Your year,
+      we also store that year&apos;s recap: statistics worked out from your
+      contests and the rest of your account, the short texts written about them,
+      and whether you show it on your profile.
     </p>
 
     <H3>Activity</H3>

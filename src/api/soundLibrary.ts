@@ -200,20 +200,32 @@ export interface AddingProgress {
 
 type OnAdding = (progress: AddingProgress) => void;
 
+interface NewClip {
+  hash: string;
+  /** What it was suggested for: no fan's theme may show it. */
+  pickedFor?: ThemeSoundEventId;
+  pickedForTheme?: string;
+}
+
+const newClips = (hashes: string[]): NewClip[] =>
+  [...new Set(hashes)].map((hash) => ({ hash }));
+
 /**
  * Puts clips that aren't in the library into it, one request each. A set of
  * ten new sounds takes a minute or more: in one request it would time out.
  */
-const addClips = async (hashes: Iterable<string>, onAdding?: OnAdding) => {
-  const clips = [...new Set(hashes)];
+export const addClips = async (
+  clips: readonly NewClip[],
+  onAdding?: OnAdding,
+) => {
   const ids = new Map<string, string>();
 
-  for (const [index, hash] of clips.entries()) {
+  for (const [index, clip] of clips.entries()) {
     onAdding?.({ current: index + 1, total: clips.length });
 
-    const { data } = await api.post<AdminSound>('/sounds/admin/add', { hash });
+    const { data } = await api.post<AdminSound>('/sounds/admin/add', clip);
 
-    ids.set(hash, data._id);
+    ids.set(clip.hash, data._id);
   }
 
   return ids;
@@ -226,7 +238,9 @@ const refsInLibrary = async <T extends SoundRef>(
 ) => {
   const entries = Object.entries(refs) as [ThemeSoundEventId, T][];
   const ids = await addClips(
-    entries.flatMap(([, ref]) => (ref.librarySoundId ? [] : ref.hash ?? [])),
+    newClips(
+      entries.flatMap(([, ref]) => (ref.librarySoundId ? [] : ref.hash ?? [])),
+    ),
     onAdding,
   );
 
@@ -296,7 +310,9 @@ export function useMakeSetFromThemeMutation() {
       onAdding?: OnAdding;
     }) => {
       await addClips(
-        theme.sounds.flatMap(({ gone, hash }) => (gone ? [] : hash ?? [])),
+        newClips(
+          theme.sounds.flatMap(({ gone, hash }) => (gone ? [] : hash ?? [])),
+        ),
         onAdding,
       );
 

@@ -144,6 +144,8 @@ same local cleanup as logout (`clearSignedInState`).
      status are deleted; official lineups and entries made from them stay
      (ADR 0003, the Terms' §3) with the user's credit turned into a
      former fan's (`userId: null`); [national-final-library.md](national-final-library.md);
+   - sound suggestions for the official themes are deleted; sounds that play
+     stay, without the user's name ([sound-library.md](sound-library.md) §8);
    - custom entries and their groups (flags no other entry uses), then the
      flags uploaded for contests' own country flags (`EntryFlagsService`,
      [entry-overrides.md](entry-overrides.md) §5).

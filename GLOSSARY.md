@@ -251,6 +251,12 @@ _Avoid_: official sound, preset sound
 Library sounds for several moments that belong together, used in one go.
 _Avoid_: sound pack, sound theme
 
+**Sound suggestion**:
+A fan's offer for an official theme's sounds: the sounds of a theme of their
+own, or single sounds swapped for others from the library. The admin approves
+one; the fan is credited in the sound panel.
+_Avoid_: sound request, sound submission
+
 ## Calendar
 
 **Calendar event**:

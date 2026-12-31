@@ -588,8 +588,8 @@ interface Music {
 }
 
 let music: Music | null = null;
-/** The moments that have the music's place. */
-const pausers = new Set<ThemeSoundEventId>();
+/** What has the music's place: a moment, or a dialog where sounds are tried. */
+const pausers = new Set<ThemeSoundEventId | 'dialog'>();
 
 function startMusicElement() {
   const current = music;
@@ -672,7 +672,7 @@ const startMusic = (url: string, delayMs: number, isReadable: boolean) => {
   setMusicTimer(next, delayMs, startMusicElement);
 };
 
-function pauseMusicFor(moment: ThemeSoundEventId) {
+function pauseMusicFor(moment: ThemeSoundEventId | 'dialog') {
   pausers.add(moment);
 
   const current = music;
@@ -684,7 +684,7 @@ function pauseMusicFor(moment: ThemeSoundEventId) {
   );
 }
 
-function letMusicBack(moment?: ThemeSoundEventId) {
+function letMusicBack(moment?: ThemeSoundEventId | 'dialog') {
   if (moment) pausers.delete(moment);
   else pausers.clear();
 
@@ -708,6 +708,12 @@ export const stopRevealSound = () => {
     pausers.add('winner');
   }
   stopSound('finalReveal', FADE_MS);
+};
+
+/** No music under a dialog where sounds are listened to. */
+export const setMusicAside = (isAside: boolean) => {
+  if (isAside) pauseMusicFor('dialog');
+  else if (pausers.has('dialog')) letMusicBack('dialog');
 };
 
 /** The winner's gone (another stage, a restart, an undo): music again. */
