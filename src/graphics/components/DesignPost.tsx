@@ -32,9 +32,12 @@ import UserInfo from '@/components/common/UserInfo';
 import { useHandleShare } from '@/components/setup/hooks/useHandleShare';
 import { buildShareUrl } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
+import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { useFormatItemTime } from '@/hooks/useFormatItemTime';
 import { openReportDialog } from '@/state/reportDialogStore';
 import type { CloudDesign } from '@/types/design';
+
+const ACTS_STEPS = [{ save: 'words' }, { save: 'icon' }] as const;
 
 export interface DesignCounts {
   likes: number;
@@ -80,6 +83,12 @@ export const DesignPost: React.FC<{
   const [justGiven, setJustGiven] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
+
+  // "Save" gives way to its icon when all three don't fit (German, phones).
+  const actsRef = useRef<HTMLDivElement>(null);
+  const actsStep = fitStepAttributes(
+    ACTS_STEPS[useFitStep(actsRef, ACTS_STEPS)],
+  );
 
   const line = statsLine(counts);
   const items: AnchoredMenuEntry[] = [
@@ -188,7 +197,7 @@ export const DesignPost: React.FC<{
         </div>
       ) : (
         <>
-          <div className="gfx-post-acts">
+          <div className="gfx-post-acts" ref={actsRef} {...actsStep}>
             <button
               type="button"
               className={`gfx-post-btn gfx-post-btn--12${
@@ -209,12 +218,11 @@ export const DesignPost: React.FC<{
             </button>
             <button
               type="button"
-              className={`gfx-post-btn gfx-post-btn--icon${
+              className={`gfx-post-btn gfx-post-btn--save${
                 saved ? ' is-on' : ''
               }`}
               aria-pressed={saved}
               aria-label={t('save')}
-              title={t('save')}
               onClick={async () => {
                 const res = await actions.save(record._id);
 
@@ -228,6 +236,7 @@ export const DesignPost: React.FC<{
               ) : (
                 <Bookmark className="size-[18px]" />
               )}
+              <span>{t('save')}</span>
             </button>
             {menu}
           </div>

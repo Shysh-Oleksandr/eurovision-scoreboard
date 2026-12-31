@@ -1,0 +1,300 @@
+/* ==========================================================================
+   A design's page (components/TemplateSheet.tsx, docs/design/screens/
+   graphics.md): the picture and the form side by side, or under each other on
+   phones. Loaded after editor/editor.css, whose tokens it uses.
+   ========================================================================== */
+
+/* ---------------- header and footer ---------------- */
+.gfx-page-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: 12px 14px 12px 20px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink);
+}
+
+.gfx-page-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.gfx-page-t h2 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 17.5px;
+  font-weight: 800;
+  letter-spacing: -0.024em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.gfx-page-t p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-70);
+}
+
+.gfx-page-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 12px 14px calc(12px + var(--modal-safe-bottom, 0px));
+  border-top: 1px solid var(--hair);
+}
+
+@media (width < 576px) {
+  .gfx-page-h {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .gfx-page-h .gfx-iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (width >= 576px) {
+  .gfx-page-t h2 {
+    font-size: 20px;
+  }
+
+  .gfx-page-foot {
+    padding-inline: 20px;
+  }
+}
+
+/* ---------------- the two panes, or the one column ---------------- */
+.gfx-page {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.gfx-page.is-wide {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 364px;
+}
+
+.gfx-page-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.gfx-page-pane > * {
+  flex: none;
+}
+
+.gfx-page-pane + .gfx-page-pane {
+  border-left: 1px solid var(--hair);
+}
+
+.gfx-page-scroll {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.gfx-page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 14px 14px 24px;
+}
+
+@media (width >= 576px) {
+  .gfx-page-body {
+    padding-inline: 20px;
+  }
+}
+
+.gfx-page-about {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gfx-page-dim {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-70);
+  text-wrap: pretty;
+}
+
+.gfx-page-pane .gfx-page-dim {
+  margin-top: -6px;
+}
+
+/* ---------------- the picture ---------------- */
+.gfx-pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--stage-bg) radial-gradient(var(--stage-dot) 1px, transparent 1px)
+    0 0 / 14px 14px;
+}
+
+.gfx-pic > * {
+  flex: none;
+}
+
+.gfx-pic--stage {
+  border-radius: 14px;
+}
+
+.gfx-pic--band {
+  border-bottom: 1px solid var(--hair-2);
+}
+
+.gfx-page-scroll > .gfx-note {
+  margin: 14px;
+  width: auto;
+}
+
+/* ---------------- the form ---------------- */
+.gfx-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gfx-form-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin-bottom: 2px;
+}
+
+.gfx-form-h h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Its words line up with the fields' right edge. */
+.gfx-form-h .dp-act {
+  margin-right: -10px;
+}
+
+.gfx-form-f.is-first {
+  margin-top: 8px;
+}
+
+/* Names of what has no well of its own; the shared fields say theirs inside. */
+.gfx-form-label,
+.gfx-form .gfx-field-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(255 255 255 / 80%);
+}
+
+.gfx-photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 7px 14px 7px 7px;
+  border-radius: 12px;
+  text-align: left;
+  color: var(--ink);
+}
+
+.gfx-photo-pic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 62px;
+  height: 44px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 6%);
+  color: var(--ink-55);
+}
+
+.gfx-photo-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gfx-photo-t {
+  flex: 1;
+  min-width: 0;
+}
+
+.gfx-photo-t b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.gfx-photo-t small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-70);
+  text-wrap: pretty;
+}
+
+/* ---------------- the post's buttons ---------------- */
+.gfx-post-btn--save {
+  flex: none;
+}
+
+.gfx-post-acts[data-save='icon'] .gfx-post-btn--save {
+  width: 40px;
+  padding: 0;
+}
+
+.gfx-post-acts[data-save='icon'] .gfx-post-btn--save > span {
+  display: none;
+}
+
+.gfx-post-acts[data-fit-measuring] > .gfx-post-btn {
+  flex: none;
+}
+
+@media (width < 576px) {
+  .gfx-page .gfx-post-btn {
+    height: 44px;
+  }
+
+  .gfx-page .gfx-post-btn--icon,
+  .gfx-page .gfx-post-acts[data-save='icon'] .gfx-post-btn--save {
+    width: 44px;
+  }
+}
+
+.gfx-page.is-wide .gfx-post-btn--12 {
+  flex: none;
+  padding-right: 14px;
+}

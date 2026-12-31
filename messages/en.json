@@ -3392,8 +3392,6 @@
       "useManual": "Use a manual list",
       "sample": "Sample results.",
       "sampleBody": "No contest is running, so this shows the Eurovision 2026 Grand Final with made-up votes. Start a contest to use your own.",
-      "nFields": "{count, plural, =1 {# field} other {# fields}}, everything else is in the editor",
-      "preview": "Preview",
       "sizedToTable": "sized to the table",
       "theme": "theme “{name}”",
       "result": "Result",
@@ -3436,6 +3434,18 @@
       "optional": "optional",
       "editFields": "Edit fields",
       "hideFields": "Hide fields"
+    },
+    "page": {
+      "by": "by {name}",
+      "startAgain": "Start again",
+      "photo": "Photo",
+      "photoN": "Photo {n}",
+      "photoHint": "Press to change",
+      "photoTooLarge": "That picture is too large. The limit is {max}.",
+      "photoFailed": "That picture couldn’t be opened. Try another one.",
+      "flag": "Flag",
+      "text": "Text",
+      "emptyText": "Empty text"
     }
   },
   "moderation": {

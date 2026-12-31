@@ -250,7 +250,7 @@ function oneCountry(
   if (flags.length) {
     // A custom entry's flag (Scotland's before the app had it) goes by the
     // name beside it.
-    code = flags[0].countryCode;
+    [{ countryCode: code }] = flags;
   } else {
     if (images.length !== 1) return null;
     const heart = heartFileCountry(images[0].src);
@@ -312,9 +312,9 @@ function slots(
   return {
     kind: flags.length >= SLOTS_AS_LIST ? 'list' : 'several',
     slots: inReadingOrder(flags).map((flag) => {
-      const nearest = free
+      const [nearest] = free
         .filter((n) => n.code === flag.countryCode)
-        .sort((a, b) => distance(a.el, flag) - distance(b.el, flag))[0];
+        .sort((a, b) => distance(a.el, flag) - distance(b.el, flag));
 
       if (nearest) free.splice(free.indexOf(nearest), 1);
 
@@ -428,7 +428,7 @@ export const writeName = (old: string, name: string): string => {
   const tokens = tokenize(old);
 
   if (!tokens.length) return name;
-  const first = tokens[0];
+  const [first] = tokens;
   const last = tokens[tokens.length - 1];
   const core = tokens.length > 1 && first.word === 'the' ? tokens[1] : first;
 
@@ -635,13 +635,12 @@ export function applyCountryFill(design: Design, fill: CountryFill): Design {
       const next = fill.flags[el.id];
 
       if (!next) return { ...el, hidden: true };
-      const { flag: _own, ...rest } = el;
+      const changed: FlagElement = { ...el, countryCode: next.code };
 
-      return {
-        ...rest,
-        countryCode: next.code,
-        ...(next.flag ? { flag: next.flag } : {}),
-      };
+      if (next.flag) changed.flag = next.flag;
+      else delete changed.flag;
+
+      return changed;
     }
     if (el.type === 'image' && fill.hearts[el.id]) {
       return heartInPlaceOf(el, fill.hearts[el.id]);

@@ -4,7 +4,6 @@ import {
   ChevronLeft,
   Copy,
   Download,
-  Image as ImageIcon,
   PencilLine,
   RotateCcw,
   Share2,
@@ -32,16 +31,17 @@ import {
 import { Design, parseDesign } from '../model/design';
 import { countDesignDataReaders } from '../model/elements';
 import { newElementId } from '../model/serialize';
+import DesignForm from '../page/DesignForm';
+import DesignPicture from '../page/DesignPicture';
 import { DesignDataProvider, useDesignData } from '../render/DesignDataContext';
-import { DesignStage } from '../render/DesignStage';
 import {
   TemplateSheetRequest,
   useGraphicsStudioStore,
 } from '../state/graphicsStudioStore';
-import { applyTemplateField, resolveTemplateFields } from '../templates/fields';
+import { applyTemplateField } from '../templates/fields';
+import { formFieldsOf } from '../templates/formFields';
 
 import { DesignCounts, DesignPost, MoreByCreator } from './DesignPost';
-import TemplateFieldsForm from './TemplateFieldsForm';
 
 import { useReportDesignDuplicateMutation } from '@/api/designs';
 import Button from '@/components/common/Button';
@@ -55,6 +55,7 @@ import { openProfileContent } from '@/state/profileContentRequestStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
 import '@/graphics/editor/editor.css';
+import '@/graphics/page/designPage.css';
 
 type Result =
   | { kind: 'idle' }
@@ -63,71 +64,6 @@ type Result =
   | { kind: 'failed' };
 
 const SCALE = 2;
-
-/** Fits the stage to its box; the node it renders is what gets exported. */
-const Preview: React.FC<{
-  design: Design;
-  nodeRef: React.MutableRefObject<HTMLDivElement | null>;
-  onMeasured: (size: { width: number; height: number }) => void;
-}> = ({ design, nodeRef, onMeasured }) => {
-  const boxRef = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(0.5);
-  const [measured, setMeasured] = useState<{
-    width: number;
-    height: number;
-  } | null>(null);
-  const { autoSize } = design.canvas;
-  const w = autoSize && measured ? measured.width : design.canvas.width;
-  const h = autoSize && measured ? measured.height : design.canvas.height;
-
-  useEffect(() => {
-    const el = boxRef.current;
-
-    if (!el) return undefined;
-    const fit = () => {
-      const bw = el.clientWidth - 36;
-      const bh = el.clientHeight - 36;
-
-      if (bw > 0 && bh > 0) setZoom(Math.min(bw / w, bh / h, 1));
-    };
-    const ro = new ResizeObserver(fit);
-
-    ro.observe(el);
-    fit();
-
-    return () => ro.disconnect();
-  }, [w, h]);
-
-  const handleMeasured = useCallback(
-    (size: { width: number; height: number }) => {
-      setMeasured((prev) =>
-        prev && prev.width === size.width && prev.height === size.height
-          ? prev
-          : size,
-      );
-      onMeasured(size);
-    },
-    [onMeasured],
-  );
-
-  return (
-    <div
-      className="gfx-pv-box"
-      ref={boxRef}
-      // Beside the post the box takes the design's shape (editor.css).
-      style={{ '--pv-ar': `${w} / ${h}` } as React.CSSProperties}
-    >
-      <div className="gfx-pv-canvas">
-        <DesignStage
-          design={design}
-          zoom={zoom}
-          nodeRef={nodeRef}
-          onMeasured={autoSize ? handleMeasured : undefined}
-        />
-      </div>
-    </div>
-  );
-};
 
 const InaccessibleNote: React.FC<{ onManual: () => void }> = ({ onManual }) => {
   const t = useTranslations('graphics.sheet');
@@ -185,7 +121,10 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const tg = useTranslations('graphics.gallery');
   const tl = useTranslations('widgets');
   const tc = useTranslations('common');
+  const tp = useTranslations('graphics.page');
   const phone = !useMediaQuery('(min-width: 576px)');
+  // The form beside the picture, once both have room.
+  const wide = useMediaQuery('(min-width: 840px)');
   const user = useAuthStore((s) => s.user);
   const openEditor = useGraphicsStudioStore((s) => s.openEditor);
   const openSheet = useGraphicsStudioStore((s) => s.openSheet);
@@ -209,8 +148,6 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const setField = useCallback((path: string, value: unknown) => {
     setValues((prev) => new Map(prev).set(path, value));
   }, []);
-  const baseManualRows =
-    request.design.data.source === 'manual' ? request.design.data : null;
   const themeName = useThemeName(design);
   const [result, setResult] = useState<Result>({ kind: 'idle' });
   const nodeRef = useRef<HTMLDivElement | null>(null);
@@ -230,7 +167,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const [counts, setCounts] = useState<DesignCounts>(() => countsOf(cloud));
   const usedReportedRef = useRef(false);
   const markUsedRef = useRef<() => void>(() => {});
-  const bodyTopRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setValues(new Map());
@@ -238,13 +175,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     setCounts(countsOf(cloud));
     usedReportedRef.current = false;
     // Another design opened in place ("More by"): start at its top.
-    bodyTopRef.current
-      ?.closest<HTMLElement>('.gfx-tsheet-body')
-      ?.scrollTo({ top: 0 });
+    topRef.current?.scrollTo({ top: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request]);
 
-  const fields = useMemo(() => resolveTemplateFields(design), [design]);
+  const fields = useMemo(() => formFieldsOf(request.design), [request.design]);
   const title =
     source.kind === 'builtin'
       ? tg(`templates.${source.templateId}.name`)
@@ -290,6 +225,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     },
     [design.canvas],
   );
+
+  // A finished picture of something else than what's shown now goes away.
+  useEffect(() => {
+    setResult((prev) => (prev.kind === 'busy' ? prev : { kind: 'idle' }));
+  }, [design]);
 
   // Bring the fresh result (image + download actions) into view — once the
   // image has decoded, so the scroll height already includes it.
@@ -397,37 +337,32 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     setGalleryOpen(true, backTab);
   };
 
-  const editorButton = (
-    <Button
-      variant="surface"
-      size="md"
-      Icon={<PencilLine className="size-4" />}
-      onClick={openInEditor}
-    >
-      {t('openInEditor')}
-    </Button>
-  );
-
+  const backLabel =
+    backTab === 'community' ? tl('community') : tl(`library.${backTab}`);
+  const by = cloud?.creator?.name || cloud?.creator?.username;
   const header = (
-    <div className="gfx-tsheet-h">
-      <div className="gfx-tsheet-ht">
-        {request.layer !== 'profile' && (
+    <div className="gfx-page-h">
+      {request.layer !== 'profile' &&
+        (phone ? (
+          <IconButton label={backLabel} onClick={backToGallery}>
+            <ChevronLeft className="size-[20px]" />
+          </IconButton>
+        ) : (
           <button type="button" className="gfx-back" onClick={backToGallery}>
             <ChevronLeft className="size-4" />
-            {backTab === 'community'
-              ? tl('community')
-              : tl(`library.${backTab}`)}
+            {backLabel}
           </button>
+        ))}
+      <div className="gfx-page-t">
+        <h2>{title}</h2>
+        {!cloud ? (
+          <span className="gfx-chip gfx-chip--built">
+            <Sparkles className="size-[13px]" />
+            {tg('builtIn')}
+          </span>
+        ) : (
+          !wide && by && <p>{tp('by', { name: by })}</p>
         )}
-        <div className="gfx-tsheet-tl">
-          <h2>{title}</h2>
-          {!cloud && (
-            <span className="gfx-chip gfx-chip--built">
-              <Sparkles className="size-[13px]" />
-              {tg('builtIn')}
-            </span>
-          )}
-        </div>
       </div>
       <IconButton label={t('close')} onClick={onClose}>
         <X className="size-[18px]" />
@@ -517,121 +452,146 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       </section>
     ) : null;
 
+  const picture = (
+    <>
+      <InaccessibleNote
+        onManual={() =>
+          setField(
+            'data',
+            request.design.data.source === 'manual'
+              ? request.design.data
+              : { source: 'manual', rows: [] },
+          )
+        }
+      />
+      <DesignPicture
+        design={design}
+        nodeRef={nodeRef}
+        frame={wide ? 'stage' : 'band'}
+        onMeasured={(size) => {
+          measuredRef.current = size;
+        }}
+      />
+    </>
+  );
+  const caption = (
+    <p className="gfx-page-dim">
+      {design.canvas.autoSize
+        ? t('sizedToTable')
+        : `${design.canvas.width} × ${design.canvas.height}`}
+      {', '}
+      {t('theme', { name: themeName })}
+      <LiveDataNote design={design} />
+    </p>
+  );
+  const post = cloud ? (
+    <DesignPost
+      key={cloud._id}
+      record={cloud}
+      own={ownCloud}
+      signedIn={!!user}
+      counts={counts}
+      onCounts={(patch) => setCounts((c) => ({ ...c, ...patch }))}
+      onUnpublished={onClose}
+    />
+  ) : source.kind === 'builtin' ? (
+    <p className="gfx-post-desc">
+      {tg(`templates.${source.templateId}.description`)}
+    </p>
+  ) : null;
+  const more = cloud && !ownCloud && (
+    <MoreByCreator
+      record={cloud}
+      onOpen={openOther}
+      onSeeAll={seeAllByCreator}
+    />
+  );
+  const form = fields.length > 0 && (
+    <DesignForm
+      fields={fields}
+      design={design}
+      onField={setField}
+      changed={values.size > 0}
+      onStartAgain={() => setValues(new Map())}
+    />
+  );
+
   return (
     <Modal
       isOpen
       onClose={onClose}
-      // Fills the viewport height (minus a gutter); the body scrolls between
-      // the header and footer and the preview grows into any spare room.
-      containerClassName="!w-[min(100%,1040px)] 2cols:flex 2cols:flex-col 2cols:h-[calc(100dvh-48px)]"
+      // Fills the viewport height (minus a gutter); the picture and the form
+      // scroll between the header and the footer.
+      containerClassName="!max-w-[1040px] 2cols:flex 2cols:flex-col 2cols:h-[calc(100dvh-48px)]"
       fullScreenOnPhone
-      contentClassName="text-white gfx-tsheet-body 2cols:flex-1 2cols:min-h-0 2cols:!h-auto 2cols:!max-h-none md:!max-h-none"
+      contentClassName="text-white !p-0 !overflow-hidden 2cols:flex-1 2cols:min-h-0 2cols:!h-auto 2cols:!max-h-none md:!max-h-none"
       overlayClassName={request.layer === 'profile' ? '!z-[1105]' : '!z-[1003]'}
       topContent={header}
       bottomContent={
-        <div className="gfx-tsheet-foot">
-          <button type="button" className="gfx-dlg-cancel" onClick={onClose}>
-            {t('close')}
-          </button>
-          {!phone && editorButton}
+        <div className="gfx-page-foot">
+          {!phone && (
+            <Button
+              variant="surface"
+              size="xl"
+              Icon={<PencilLine className="size-4" />}
+              onClick={openInEditor}
+            >
+              {t('openInEditor')}
+            </Button>
+          )}
           <Button
             variant="cta"
-            size="lg"
+            size="xl"
             className="flex-1 justify-center"
             disabled={result.kind === 'busy'}
             Icon={
               result.kind === 'done' ? (
                 <RotateCcw className="size-[18px]" />
-              ) : (
-                <ImageIcon className="size-[18px]" />
-              )
+              ) : undefined
             }
             onClick={() => generate()}
           >
             {result.kind === 'done' ? t('generateAgain') : t('generate')}
           </Button>
+          {phone && (
+            <Button
+              variant="surface"
+              size="xl"
+              title={t('openInEditor')}
+              Icon={<PencilLine className="size-[18px]" />}
+              onClick={openInEditor}
+            />
+          )}
         </div>
       }
     >
       <DesignDataProvider binding={design.data}>
-        <div className="gfx-tsheet gfx-gallery" ref={bodyTopRef}>
-          {/* Two columns when the sheet is wide (the picture, then the
-              post and the form beside it); one column otherwise, in the
-              order the classes give (see editor.css). */}
-          <div className="gfx-tsheet-grid">
-            <div className="gfx-tsheet-main">
-              <InaccessibleNote
-                onManual={() =>
-                  setField(
-                    'data',
-                    baseManualRows ?? { source: 'manual', rows: [] },
-                  )
-                }
-              />
-              <section className="gfx-tsheet-sec gfx-tsheet-sec--pv">
-                <div className="gfx-sec-title">
-                  <h3>{t('preview')}</h3>
-                  <span>
-                    {design.canvas.autoSize
-                      ? t('sizedToTable')
-                      : `${design.canvas.width} × ${design.canvas.height}`}
-                    {', '}
-                    {t('theme', { name: themeName })}
-                    <LiveDataNote design={design} />
-                  </span>
-                  {phone && editorButton}
+        <div className={`gfx-page gfx-gallery${wide ? ' is-wide' : ''}`}>
+          {wide ? (
+            <>
+              <div className="gfx-page-pane narrow-scrollbar" ref={topRef}>
+                {picture}
+                {caption}
+                {resultCard}
+                {post}
+                {more}
+              </div>
+              <div className="gfx-page-pane narrow-scrollbar">{form}</div>
+            </>
+          ) : (
+            <div className="gfx-page-scroll" ref={topRef}>
+              {picture}
+              <div className="gfx-page-body">
+                {resultCard}
+                {form}
+                <div className="gfx-page-about">
+                  {post}
+                  {caption}
                 </div>
-                <Preview
-                  design={design}
-                  nodeRef={nodeRef}
-                  onMeasured={(size) => {
-                    measuredRef.current = size;
-                  }}
-                />
-              </section>
-              <div className="gfx-tsheet-res">{resultCard}</div>
+                {more}
+              </div>
             </div>
-            <div className="gfx-tsheet-side">
-              {cloud ? (
-                <DesignPost
-                  key={cloud._id}
-                  record={cloud}
-                  own={ownCloud}
-                  signedIn={!!user}
-                  counts={counts}
-                  onCounts={(patch) => setCounts((c) => ({ ...c, ...patch }))}
-                  onUnpublished={onClose}
-                />
-              ) : source.kind === 'builtin' ? (
-                <p className="gfx-post-desc gfx-tsheet-post">
-                  {tg(`templates.${source.templateId}.description`)}
-                </p>
-              ) : null}
-              {fields.length > 0 && (
-                <section className="gfx-tsheet-sec gfx-tsheet-fields">
-                  <div className="gfx-sec-title">
-                    <h3>{t('makeItYours')}</h3>
-                    <span>{t('nFields', { count: fields.length })}</span>
-                  </div>
-                  <TemplateFieldsForm
-                    design={design}
-                    onField={setField}
-                    manualRows={baseManualRows}
-                    baseDesign={request.design}
-                  />
-                </section>
-              )}
-              {cloud && !ownCloud && (
-                <div className="gfx-tsheet-more">
-                  <MoreByCreator
-                    record={cloud}
-                    onOpen={openOther}
-                    onSeeAll={seeAllByCreator}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+          )}
           <span className="sr-only" aria-live="polite">
             {result.kind === 'done' ? tx('generated') : ''}
           </span>

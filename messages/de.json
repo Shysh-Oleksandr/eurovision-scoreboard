@@ -3392,8 +3392,6 @@
       "useManual": "Manuelle Liste verwenden",
       "sample": "Beispielergebnisse.",
       "sampleBody": "Es läuft kein Wettbewerb, daher wird das Eurovision 2026 Grand Final mit erfundenen Stimmen gezeigt. Starte einen Wettbewerb, um deine eigenen zu verwenden.",
-      "nFields": "{count, plural, =1 {# Feld} other {# Felder}}, alles andere im Editor",
-      "preview": "Vorschau",
       "sizedToTable": "an die Tabelle angepasst",
       "theme": "Theme „{name}“",
       "result": "Ergebnis",
@@ -3436,6 +3434,18 @@
       "optional": "optional",
       "editFields": "Felder bearbeiten",
       "hideFields": "Felder ausblenden"
+    },
+    "page": {
+      "by": "von {name}",
+      "startAgain": "Von vorn",
+      "photo": "Foto",
+      "photoN": "Foto {n}",
+      "photoHint": "Zum Ändern drücken",
+      "photoTooLarge": "Dieses Bild ist zu groß. Die Grenze liegt bei {max}.",
+      "photoFailed": "Dieses Bild ließ sich nicht öffnen. Versuch ein anderes.",
+      "flag": "Flagge",
+      "text": "Text",
+      "emptyText": "Leerer Text"
     }
   },
   "moderation": {

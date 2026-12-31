@@ -3392,8 +3392,6 @@
       "useManual": "Utiliser une liste manuelle",
       "sample": "Résultats d’exemple.",
       "sampleBody": "Aucun concours en cours : voici la Grande Finale de l’Eurovision 2026 avec des votes fictifs. Lancez un concours pour utiliser les vôtres.",
-      "nFields": "{count, plural, =1 {# champ} other {# champs}}, tout le reste se règle dans l’éditeur",
-      "preview": "Aperçu",
       "sizedToTable": "ajusté au tableau",
       "theme": "thème « {name} »",
       "result": "Résultat",
@@ -3436,6 +3434,18 @@
       "optional": "facultatif",
       "editFields": "Modifier les champs",
       "hideFields": "Masquer les champs"
+    },
+    "page": {
+      "by": "par {name}",
+      "startAgain": "Recommencer",
+      "photo": "Photo",
+      "photoN": "Photo {n}",
+      "photoHint": "Appuyez pour la changer",
+      "photoTooLarge": "Cette image est trop lourde. La limite est de {max}.",
+      "photoFailed": "Impossible d’ouvrir cette image. Essayez-en une autre.",
+      "flag": "Drapeau",
+      "text": "Texte",
+      "emptyText": "Texte vide"
     }
   },
   "moderation": {

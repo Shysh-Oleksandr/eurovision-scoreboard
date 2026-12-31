@@ -3392,8 +3392,6 @@
       "useManual": "Użyj ręcznej listy",
       "sample": "Przykładowe wyniki.",
       "sampleBody": "Żaden konkurs nie trwa, więc wyświetlany jest Finał Eurovision 2026 ze zmyślonymi głosami. Rozpocznij konkurs, aby użyć własnych.",
-      "nFields": "{count, plural, =1 {# pole} few {# pola} many {# pól} other {# pola}}, wszystko inne jest w edytorze",
-      "preview": "Podgląd",
       "sizedToTable": "dopasowany do tabeli",
       "theme": "motyw „{name}”",
       "result": "Wynik",
@@ -3436,6 +3434,18 @@
       "optional": "opcjonalnie",
       "editFields": "Edytuj pola",
       "hideFields": "Ukryj pola"
+    },
+    "page": {
+      "by": "autor: {name}",
+      "startAgain": "Zacznij od nowa",
+      "photo": "Zdjęcie",
+      "photoN": "Zdjęcie {n}",
+      "photoHint": "Naciśnij, aby zmienić",
+      "photoTooLarge": "To zdjęcie jest za duże. Limit to {max}.",
+      "photoFailed": "Nie udało się otworzyć tego zdjęcia. Spróbuj z innym.",
+      "flag": "Flaga",
+      "text": "Tekst",
+      "emptyText": "Pusty tekst"
     }
   },
   "moderation": {

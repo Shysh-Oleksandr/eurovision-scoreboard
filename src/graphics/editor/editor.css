@@ -2272,47 +2272,7 @@ button.gfx-chip:hover {
   background: rgb(255 255 255 / 5%);
 }
 
-/* ---------------- Phase 3: template sheet ---------------- */
-.gfx-tsheet {
-  gap: 18px;
-  min-height: 100%;
-}
-
-.gfx-tsheet-h {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 16px 20px 12px;
-  border-bottom: 1px solid var(--hair);
-  color: var(--ink);
-}
-
-.gfx-tsheet-ht {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.gfx-tsheet-tl {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  min-width: 0;
-}
-
-.gfx-tsheet-ht h2 {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-}
-
+/* ---------------- A design's page: what it shares (page/designPage.css) */
 .gfx-back {
   display: inline-flex;
   align-items: center;
@@ -2328,44 +2288,6 @@ button.gfx-chip:hover {
   color: var(--ink);
 }
 
-.gfx-tsheet-by {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: -4px 0 0 -4px; /* UserInfo's own hover padding */
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink-55);
-}
-
-.gfx-tsheet-sec {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.gfx-sec-title {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.gfx-sec-title h3 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.gfx-sec-title > span {
-  flex: 1;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-55);
-}
-
 .gfx-tpl-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -2378,32 +2300,6 @@ button.gfx-chip:hover {
 
 .gfx-tpl-fields .gfx-field.is-wide {
   grid-column: 1 / -1;
-}
-
-.gfx-pv-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 240px;
-  height: min(52vh, 440px);
-  padding: 18px;
-  border-radius: 14px;
-  background-color: var(--stage-bg);
-  background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
-  background-size: 14px 14px;
-  overflow: hidden;
-}
-
-.gfx-pv-canvas {
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 14px 40px rgb(0 0 0 / 45%);
-}
-
-/* The preview soaks up the sheet's spare height (never shrinks below its base). */
-.gfx-tsheet-sec--pv,
-.gfx-tsheet-sec--pv .gfx-pv-box {
-  flex: 1 0 auto;
 }
 
 .gfx-res {
@@ -2460,112 +2356,6 @@ button.gfx-chip:hover {
 
 .gfx-note--wide {
   width: 100%;
-}
-
-.gfx-tsheet-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border-top: 1px solid var(--hair);
-}
-
-.gfx-tsheet-foot .gfx-dlg-cancel {
-  padding: 8px 10px;
-}
-
-/* ---------------- The design page (the sheet, 2026-12) ---------------- */
-
-/*
- * One column on phones and narrow sheets: the picture, the post, the form,
- * the result, More by. From 760px of sheet the picture and the result take
- * the left column and the post, the form and More by a 320px column beside
- * it. The two wrappers dissolve (display: contents) so `order` can
- * interleave their children in the single column.
- */
-.gfx-tsheet {
-  container-type: inline-size;
-}
-
-.gfx-tsheet-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.gfx-tsheet-main,
-.gfx-tsheet-side {
-  display: contents;
-}
-
-.gfx-tsheet-main > .gfx-note {
-  order: 0;
-}
-
-.gfx-tsheet-sec--pv {
-  order: 1;
-}
-
-.gfx-tsheet-side > .gfx-post,
-.gfx-tsheet-post {
-  order: 2;
-}
-
-.gfx-tsheet-fields {
-  order: 3;
-}
-
-.gfx-tsheet-res {
-  order: 4;
-}
-
-.gfx-tsheet-more {
-  order: 5;
-}
-
-.gfx-tsheet-res:empty,
-.gfx-tsheet-more:empty {
-  display: none;
-}
-
-@container (width >= 760px) {
-  .gfx-tsheet-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    align-items: start;
-    gap: 24px;
-  }
-
-  .gfx-tsheet-main,
-  .gfx-tsheet-side {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    min-width: 0;
-  }
-
-  .gfx-tsheet-sec--pv,
-  .gfx-tsheet-sec--pv .gfx-pv-box {
-    flex: none;
-  }
-
-  /* The picture's own shape, up to a tall box: no bands of empty stage. */
-  .gfx-tsheet-sec--pv .gfx-pv-box {
-    height: auto;
-    aspect-ratio: var(--pv-ar, 4 / 3);
-    max-height: min(64vh, 600px);
-  }
-}
-
-/* In the narrow column the form's note goes under its title. */
-.gfx-tsheet-fields .gfx-sec-title > span {
-  flex-basis: 100%;
-}
-
-@container (width < 760px) {
-  .gfx-tsheet-fields .gfx-sec-title > span {
-    flex-basis: auto;
-  }
 }
 
 /* The post: who made it, when, what it is, then the reactions. */

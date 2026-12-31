@@ -3392,8 +3392,6 @@
       "useManual": "Usa un elenco manuale",
       "sample": "Risultati di esempio.",
       "sampleBody": "Nessun concorso in corso, quindi viene mostrata la Finale dell’Eurovision 2026 con voti inventati. Avvia un concorso per usare i tuoi.",
-      "nFields": "{count, plural, =1 {# campo} other {# campi}}, tutto il resto è nell’editor",
-      "preview": "Anteprima",
       "sizedToTable": "adattato alla tabella",
       "theme": "tema «{name}»",
       "result": "Risultato",
@@ -3436,6 +3434,18 @@
       "optional": "facoltativo",
       "editFields": "Modifica campi",
       "hideFields": "Nascondi campi"
+    },
+    "page": {
+      "by": "di {name}",
+      "startAgain": "Ricomincia",
+      "photo": "Foto",
+      "photoN": "Foto {n}",
+      "photoHint": "Premi per cambiarla",
+      "photoTooLarge": "L’immagine è troppo grande. Il limite è {max}.",
+      "photoFailed": "Impossibile aprire l’immagine. Provane un’altra.",
+      "flag": "Bandiera",
+      "text": "Testo",
+      "emptyText": "Testo vuoto"
     }
   },
   "moderation": {

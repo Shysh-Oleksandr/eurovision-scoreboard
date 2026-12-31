@@ -381,8 +381,10 @@ describe('filling in', () => {
   it('puts our 2026 heart in the picture’s place', () => {
     const base = design([heart(), text('Malta')]);
     const parts = countryPartsOf(base) as OneCountryParts;
-    const el = applyCountryFill(base, fillCountry(base, parts, ROMANIA))
-      .elements[1];
+    const [, el] = applyCountryFill(
+      base,
+      fillCountry(base, parts, ROMANIA),
+    ).elements;
 
     expect(el).toMatchObject({
       type: 'flag',
