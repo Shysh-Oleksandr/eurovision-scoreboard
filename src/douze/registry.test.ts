@@ -187,7 +187,7 @@ describe('douze modes', () => {
         expect(labels[mode], `${locale}: ${mode}`).toEqual(expect.any(String)),
       );
 
-      // The parts a custom theme can switch off (Customize animation).
+      // The parts a custom theme can switch off (the theme editor).
       const partLabels =
         messages.widgets?.themes?.editor?.animations?.parts ?? {};
 

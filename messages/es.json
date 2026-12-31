@@ -2337,7 +2337,7 @@
       },
       "customThemeBuilder": {
         "title": "Constructor de temas personalizados",
-        "content": "Los usuarios con sesión iniciada pueden crear un tema totalmente personalizado: elegir color principal, subir imagen de fondo, seleccionar fuente y sobrescribir colores de cada estado del marcador de forma independiente (jurado activo, televoto sin terminar/activo/finalizado, entradas no clasificadas e insignias de ranking). Formas de bandera, formas del contenedor de puntos y estilos de animación del tablero son configurables. Un panel de vista previa en vivo muestra exactamente cómo se verá cada cambio en un elemento de país real."
+        "content": "Con la sesión iniciada, crea tu propio tema en el editor de temas, con un trozo del marcador real al lado. En Apariencia eliges el tema de partida, una imagen o un vídeo de fondo y el color de la interfaz. En Colores cambias un color en todos los sitios donde se usa, o tocas una parte del marcador para cambiar solo esa. Deshacer vuelve atrás paso a paso, y un tema sin terminar puede quedarse en tu dispositivo como borrador."
       },
       "customFonts": {
         "title": "Fuentes personalizadas",
@@ -2348,8 +2348,8 @@
         "content": "En la pestaña Sonido del constructor de temas, un pack pone sonido a todo el show, o elige un sonido para cada momento: la música de fondo, el desfile de banderas, los 12 puntos, el televoto, el ganador y más. La biblioteca reúne los sonidos que más usan los fans. También puedes subir tu archivo (hasta 5 MB) o enlazarlo, y cada sonido puede empezar con retardo."
       },
       "visualDetails": {
-        "title": "Detalles visuales y animaciones",
-        "content": "La sección « Detalles visuales » del constructor de temas permite afinar animaciones y diseño: estilo de movimiento del tablero (Flip clásico o Teleport ESC 2025), animación douze points (Parallelograms de ESC 2023 o Hearts Grid de ESC 2025), forma de bandera (rectángulo grande o pequeño, cuadrado, círculo, círculo con borde u oculta), forma del contenedor de puntos, nombres de entradas en mayúsculas y más."
+        "title": "Filas y animaciones",
+        "content": "En Filas, dentro del editor de temas, eliges cómo es una fila: recta o redondeada, la forma de la bandera, la casilla de puntos, dónde van los últimos puntos y si los nombres van en mayúsculas. En Animaciones pruebas las animaciones de los 12 puntos de los festivales de 2013 a 2026 y cambias sus colores, su velocidad y sus partes. Allí también eliges cómo sube una fila y la introducción antes de cada voto. Toca el marcador para verlo todo en acción."
       }
     },
     "more": {

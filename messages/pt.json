@@ -2337,7 +2337,7 @@
       },
       "customThemeBuilder": {
         "title": "Construtor de Temas Personalizado",
-        "content": "Utilizadores com sessão iniciada podem construir um tema completamente personalizado: escolha uma cor primária, carregue uma imagem de fundo, selecione uma fonte e substitua as cores para cada estado do painel de pontuação independentemente (júri ativo, televoto não terminado/ativo/terminado, entradas não qualificadas e emblemas de posição). Formas de bandeiras, formas de contentores de pontos e estilos de animação do painel são todos configuráveis. Um painel de pré-visualização ao vivo mostra exatamente como cada alteração ficará num item de país real."
+        "content": "Com sessão iniciada, crie o seu tema no editor de temas, com um pedaço do marcador real ao lado. Em Aparência escolhe o tema de partida, uma imagem ou um vídeo de fundo e a cor da interface. Em Cores muda uma cor em todos os sítios onde é usada, ou toca numa parte do marcador para mudar só essa. Anular volta atrás passo a passo, e um tema por acabar pode ficar no dispositivo como rascunho."
       },
       "customFonts": {
         "title": "Fontes personalizadas",
@@ -2348,8 +2348,8 @@
         "content": "No separador Som do construtor de temas, um conjunto de sons dá som a todo o espetáculo, ou escolha um som para cada momento: a música de fundo, o desfile das bandeiras, os 12 pontos, o televoto, o vencedor e outros. A biblioteca reúne os sons mais usados pelos fãs. Também pode carregar o seu ficheiro (até 5 MB) ou uma ligação, e cada som pode começar com atraso."
       },
       "visualDetails": {
-        "title": "Detalhes Visuais e Animações",
-        "content": "A secção 'Detalhes Visuais' do construtor de temas permite ajustar animações e disposição: estilo de movimento do painel (Inversão clássica ou Teletransporte do ESC 2025), a animação de douze points (Paralelogramos do ESC 2023 ou Grelha de Corações do ESC 2025), forma da bandeira (retângulo grande ou pequeno, quadrado, círculo, círculo com borda ou oculto), forma do contentor de pontos, nomes de entradas em maiúsculas e mais."
+        "title": "Linhas e animações",
+        "content": "Em Linhas, no editor de temas, escolhe o aspeto de uma linha: reta ou arredondada, a forma da bandeira, a caixa de pontos, onde ficam os últimos pontos e os nomes em maiúsculas. Em Animações experimenta as animações dos 12 pontos dos concursos de 2013 a 2026 e muda as suas cores, velocidade e partes. Também aí escolhe como uma linha sobe e a introdução antes de cada voto. Toque no marcador para ver tudo em ação."
       }
     },
     "more": {

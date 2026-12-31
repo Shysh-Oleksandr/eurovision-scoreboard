@@ -109,7 +109,7 @@ const useAnimatePoints = ({
   const { douzePointsAnimationMode, douzeOptions } = useThemeSpecifics();
   const resolvedDouzePointsAnimationMode =
     douzePointsAnimationModeOverride ?? douzePointsAnimationMode;
-  // "Customize animation" speed: the parallelograms' tweens stretch with it.
+  // the theme editor speed: the parallelograms' tweens stretch with it.
   const slow = douzeDurationScale(
     douzeOptionsOverride !== undefined ? douzeOptionsOverride : douzeOptions,
   );

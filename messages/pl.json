@@ -2337,7 +2337,7 @@
       },
       "customThemeBuilder": {
         "title": "Kreator własnych motywów",
-        "content": "Zalogowani użytkownicy mogą zbudować w pełni własny motyw: wybrać kolor główny, przesłać tło, wybrać czcionkę i nadpisać kolory każdego stanu tablicy niezależnie (aktywne jury, niedokończone/aktywne/zakończone televote, niezakwalifikowani uczestnicy i odznaki rankingu). Kształty flag, kształty kontenerów punktów i style animacji tablicy są konfigurowalne. Panel podglądu na żywo pokazuje dokładnie, jak każda zmiana wygląda na prawdziwym elemencie kraju."
+        "content": "Po zalogowaniu stworzysz własny motyw w edytorze motywów, z kawałkiem prawdziwej tablicy obok. W sekcji Wygląd wybierasz motyw wyjściowy, obraz lub film w tle i kolor interfejsu. W sekcji Kolory zmieniasz kolor wszędzie, gdzie jest użyty, albo dotykasz części tablicy i zmieniasz tylko ją. Cofnij wraca krok po kroku, a niedokończony motyw może zostać na urządzeniu jako szkic."
       },
       "customFonts": {
         "title": "Własne czcionki",
@@ -2348,8 +2348,8 @@
         "content": "Na karcie Dźwięk w kreatorze motywów wybierz zestaw dźwięków dla całego show albo osobny dźwięk na każdy moment: muzykę w tle, paradę flag, 12 punktów, televoting, zwycięzcę i inne. W bibliotece są dźwięki, których fani używają najczęściej. Możesz też przesłać własny plik (do 5 MB) albo podać link, a każdy dźwięk może zacząć się z opóźnieniem."
       },
       "visualDetails": {
-        "title": "Szczegóły wizualne i animacje",
-        "content": "Sekcja « Szczegóły wizualne » pozwala dopracować animacje i układ: styl ruchu tablicy (klasyczne Flip lub ESC 2025 Teleport), animacja douze points (Parallelograms z ESC 2023 lub Hearts Grid z ESC 2025), kształt flagi (duży/mały prostokąt, kwadrat, koło, koło z obramowaniem lub ukryta), kształt kontenera punktów, wielkie litery nazw uczestników i więcej."
+        "title": "Wiersze i animacje",
+        "content": "W sekcji Wiersze edytora motywów wybierasz wygląd wiersza: prosty czy zaokrąglony, kształt flagi, pole punktów, miejsce ostatnich punktów i nazwy wielkimi literami. W sekcji Animacje wypróbujesz animacje 12 punktów z konkursów od 2013 do 2026 roku i zmienisz ich kolory, tempo i elementy. Tam też wybierasz, jak wiersz idzie w górę, i intro przed każdym głosowaniem. Dotknij tablicy, żeby zobaczyć wszystko w akcji."
       }
     },
     "more": {

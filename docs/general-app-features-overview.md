@@ -87,21 +87,14 @@ avatar, name and followers count; "Sign in" when signed out).
   - **Yours**: your custom themes, in groups, with the theme in use on top and New theme
   - **Saved**: other people's themes you saved
   - **Community**: everyone's public themes; Sort by, Created and Includes (audio, custom fonts, background video)
-- **Custom Theme Builder** (`CustomizeThemeModal` - 1405 lines!): Extensive customization:
-  - Primary hue/shade color picker
-  - Background image URL
-  - Font selection
-  - Color overrides for: ranking colors (per state), background colors with opacity, gradient support
-  - Flag shapes, points container shapes
-  - Rounded country container (2026 style)
-  - Jury points panel rounding, underline removal
-  - Uppercase entry names toggle
-  - Hover effect customization
-  - Douze points animation, and **Customize animation** for each of them: its colours (the douze colours live here, not in Colors; flag colours; custom for ESC 2022), speed (0.5–2×), which parts play, hearts over the flag, and for ESC 2022 glow and veil strength and the veil's colour; every change replays on the preview — see `theme-animations-and-specifics.md` §10
-  - **Sound effects**: Sounds for 14 moments from the sound library, an upload or a link, with delay control
-  - **Simulation background audio**
-  - Interface font + optional separate scoreboard font, picked in the **Fonts** tab beside a live preview: your own uploads (WOFF2/WOFF/TTF/OTF, reused across themes), built-in fonts, or the Community's — see `custom-fonts-and-font-library.md`
-  - Live preview (`ThemeEditorPreview`): five board rows in three views (Jury, Televote, Unqualified)
+- **Theme editor** (`CustomizeThemeModal`, `theme-editor.md`), with undo and drafts kept on the device:
+  - **Look**: the base theme, a background image (another for phones, or a video), the interface colour
+  - **Rows**: the shape of rows, flags and the points box, where the last points go, names in capitals, the points strip
+  - **Colors**: every colour of the board, changed everywhere at once or part by part, also by tapping the board; gradients and transparency
+  - **Fonts**: interface and scoreboard fonts: your own uploads, built-in or the Community's (`custom-fonts-and-font-library.md`)
+  - **Animations**: the 12 points animation with its options (`theme-animations-and-specifics.md` §10), how rows move, the intro before each vote
+  - **Sound**: sounds for 14 moments from the sound library, an upload or a link (`sound-library.md`)
+  - A piece of the real board beside them that takes points, in three views (Jury, Televote, Not qualified)
 - **Theme sharing** (`ThemeShareModal`): Share by link, view shared themes
 - **Theme duplication**: Copy and customize existing themes
 - **Like/save themes**

@@ -2337,7 +2337,7 @@
       },
       "customThemeBuilder": {
         "title": "Créateur de thème personnalisé",
-        "content": "Les utilisateurs connectés peuvent créer un thème entièrement personnalisé : choisir une couleur principale, téléverser une image de fond, sélectionner une police et remplacer les couleurs de chaque état du scoreboard indépendamment (jury actif, télévote non terminé/actif/terminé, entrées non qualifiées et badges de rang). Les formes de drapeaux, les formes des conteneurs de points et les styles d’animation du tableau sont tous configurables. Un panneau d’aperçu en direct montre exactement l’effet de chaque modification sur un vrai élément pays."
+        "content": "Une fois connecté, créez votre propre thème dans l’éditeur de thèmes, avec un morceau du vrai tableau à côté. Dans Apparence, choisissez le thème de départ, une image ou une vidéo de fond et la couleur de l’interface. Dans Couleurs, changez une couleur partout où elle est utilisée, ou touchez une partie du tableau pour ne changer qu’elle. Annuler revient en arrière étape par étape, et un thème inachevé peut rester sur votre appareil en brouillon."
       },
       "customFonts": {
         "title": "Polices personnalisées",
@@ -2348,8 +2348,8 @@
         "content": "Dans l’onglet Son du créateur de thème, un pack de sons suffit à sonoriser tout le show, ou choisissez un son pour chaque moment : la musique de fond, la parade des drapeaux, les 12 points, le télévote, le gagnant et d’autres. La bibliothèque réunit les sons que les fans utilisent le plus. Vous pouvez aussi importer votre fichier (jusqu’à 5 Mo) ou un lien, et chaque son peut commencer avec un délai."
       },
       "visualDetails": {
-        "title": "Détails visuels et animations",
-        "content": "La section « Détails visuels » du créateur de thème permet d’affiner les animations et la mise en page : style de mouvement du tableau (Flip classique ou Teleport ESC 2025), l’animation des points douze (Parallelogrammes de l’ESC 2023 ou Grille de cœurs de l’ESC 2025), forme du drapeau (grand ou petit rectangle, carré, cercle, cercle avec bordure ou masqué), forme du conteneur de points, noms d’entrées en majuscules, et plus encore."
+        "title": "Lignes et animations",
+        "content": "Dans Lignes, dans l’éditeur de thèmes, choisissez l’aspect d’une ligne : droite ou arrondie, la forme du drapeau, la case des points, la place des derniers points et les noms en majuscules. Dans Animations, essayez les animations des 12 points des concours de 2013 à 2026 et changez leurs couleurs, leur vitesse et leurs éléments. Vous y choisissez aussi comment une ligne monte et l’intro avant chaque vote. Touchez le tableau pour tout voir en action."
       }
     },
     "more": {

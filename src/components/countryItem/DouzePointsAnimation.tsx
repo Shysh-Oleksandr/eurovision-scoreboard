@@ -90,9 +90,9 @@ type BaseVariantProps = {
   useFlagColors: boolean;
   /** A custom entry's chosen colours, used in place of its flag's. */
   entryColors?: readonly string[] | null;
-  /** Parts switched off ("Customize animation"). */
+  /** Parts switched off (its options in the theme editor). */
   off: ReadonlySet<string>;
-  /** The hearts cover the flag too ("Customize animation"). */
+  /** The hearts cover the flag too (its options in the theme editor). */
   coverFlag: boolean;
   heldAtMs?: number;
 };
@@ -462,7 +462,7 @@ const DouzePointsAnimation: React.FC<DouzePointsAnimationProps> = ({
   const activeDouzePointsAnimationMode = isKnownDouzePointsAnimationMode
     ? resolvedDouzePointsAnimationMode
     : DEFAULT_THEME_SPECIFICS.douzePointsAnimationMode;
-  // "Customize animation": only what this animation offers.
+  // the theme editor: only what this animation offers.
   const options = restrictDouzeOptions(
     douzeOptionsOverride !== undefined ? douzeOptionsOverride : douzeOptions,
     getDouzeOptionsSupport(activeDouzePointsAnimationMode),

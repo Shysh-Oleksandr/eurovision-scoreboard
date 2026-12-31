@@ -2337,7 +2337,7 @@
       },
       "customThemeBuilder": {
         "title": "Builder temi personalizzati",
-        "content": "Gli utenti autenticati possono creare un tema completamente personalizzato: scegliere un colore primario, caricare un'immagine di sfondo, selezionare un font e sovrascrivere i colori di ogni stato del tabellone in modo indipendente (giuria attiva, televoto non finito/attivo/finito, voci non qualificate e badge di ranking). Forme bandiera, forme contenitore punti e stili animazione tabellone sono tutti configurabili. Un pannello anteprima live mostra esattamente l'aspetto di ogni modifica su un vero elemento paese."
+        "content": "Dopo l’accesso, crea il tuo tema nell’editor dei temi, con un pezzo del vero tabellone accanto. In Aspetto scegli il tema di partenza, un’immagine o un video di sfondo e il colore dell’interfaccia. In Colori cambi un colore ovunque sia usato, oppure tocchi una parte del tabellone per cambiare solo quella. Annulla torna indietro passo dopo passo, e un tema non finito può restare sul dispositivo come bozza."
       },
       "customFonts": {
         "title": "Font personalizzati",
@@ -2348,8 +2348,8 @@
         "content": "Nella scheda Audio del builder temi, un set di suoni basta per tutto lo show, oppure scegli un suono per ogni momento: la musica di sottofondo, la sfilata delle bandiere, i 12 punti, il televoto, il vincitore e altri. La libreria raccoglie i suoni più usati dai fan. Puoi anche caricare un tuo file (fino a 5 MB) o un link, e ogni suono può iniziare con un ritardo."
       },
       "visualDetails": {
-        "title": "Dettagli visivi e animazioni",
-        "content": "La sezione « Dettagli visivi » del builder temi consente di perfezionare animazioni e layout: stile movimento tabellone (Flip classico o Teleport ESC 2025), animazione douze points (Parallelograms da ESC 2023 o Hearts Grid da ESC 2025), forma bandiera (rettangolo grande o piccolo, quadrato, cerchio, cerchio con bordo o nascosta), forma contenitore punti, nomi voci in maiuscolo e altro."
+        "title": "Righe e animazioni",
+        "content": "In Righe, nell’editor dei temi, scegli l’aspetto di una riga: dritta o arrotondata, la forma della bandiera, la casella dei punti, dove vanno gli ultimi punti e i nomi in maiuscolo. In Animazioni provi le animazioni dei 12 punti dei concorsi dal 2013 al 2026 e ne cambi i colori, la velocità e le parti. Lì scegli anche come sale una riga e l’intro prima di ogni voto. Tocca il tabellone per vedere tutto in azione."
       }
     },
     "more": {

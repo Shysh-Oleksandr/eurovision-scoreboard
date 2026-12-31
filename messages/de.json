@@ -2337,7 +2337,7 @@
       },
       "customThemeBuilder": {
         "title": "Eigener Theme-Editor",
-        "content": "Angemeldete Nutzer können ein vollständig eigenes Theme erstellen: Primärfarbe wählen, Hintergrundbild hochladen, Schriftart auswählen und Farben für jeden Scoreboard-Zustand unabhängig überschreiben (Jury aktiv, Televote unvollständig/aktiv/fertig, nicht qualifizierte Beiträge und Rang-Badges). Flaggenformen, Punkte-Container-Formen und Board-Animationen sind alle konfigurierbar. Ein Live-Vorschau-Panel zeigt genau, wie jede Änderung auf einem echten Länder-Item aussieht."
+        "content": "Angemeldet erstellst du im Theme-Editor dein eigenes Theme, daneben siehst du ein Stück des echten Boards. Unter Aussehen wählst du das Ausgangs-Theme, ein Hintergrundbild oder -video und die Interface-Farbe. Unter Farben änderst du eine Farbe überall, wo sie vorkommt, oder tippst auf einen Teil des Boards und änderst nur ihn. Rückgängig geht Schritt für Schritt zurück, und ein unfertiges Theme kann als Entwurf auf deinem Gerät bleiben."
       },
       "customFonts": {
         "title": "Eigene Schriftarten",
@@ -2348,8 +2348,8 @@
         "content": "Im Tab „Ton“ des Theme-Editors gibt ein Sound-Set der ganzen Show ihre Sounds, oder du wählst für jeden Moment einen eigenen: Hintergrundmusik, Flaggenparade, 12 Punkte, Televote, Sieger und mehr. In der Bibliothek findest du die Sounds, die Fans am meisten nutzen. Du kannst auch eine eigene Datei hochladen (bis zu 5 MB) oder verlinken, und jeder Sound kann verzögert starten."
       },
       "visualDetails": {
-        "title": "Visuelle Details und Animationen",
-        "content": "Der Bereich „Visuelle Details“ im Theme-Editor erlaubt Feineinstellungen von Animationen und Layout: Board-Bewegungsstil (klassisches Flip oder ESC-2025-Teleport), Douze-Points-Animation (Parallelograms von ESC 2023 oder Hearts Grid von ESC 2025), Flaggenform (großes oder kleines Rechteck, Quadrat, Kreis, Kreis mit Rand oder ausgeblendet), Punkte-Container-Form, Großbuchstaben bei Beitragsnamen und mehr."
+        "title": "Zeilen und Animationen",
+        "content": "Unter Zeilen im Theme-Editor bestimmst du, wie eine Zeile aussieht: gerade oder abgerundet, die Form der Flagge, das Punktefeld, wo die letzten Punkte stehen und ob Namen großgeschrieben sind. Unter Animationen probierst du die 12-Punkte-Animationen der Shows von 2013 bis 2026 aus und änderst ihre Farben, ihr Tempo und ihre Teile. Dort wählst du auch, wie eine Zeile aufsteigt, und das Intro vor jeder Wertung. Tippe auf das Board, um alles in Aktion zu sehen."
       }
     },
     "more": {

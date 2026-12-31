@@ -40,7 +40,7 @@ Merge order:
 
 ### Custom themes
 
-- **Create / edit:** `CustomizeThemeModal.tsx` calls `applyThemeSpecificsFormState(resolveThemeSpecificsForBaseThemeYear(year))` when opening “new theme” and when the **base theme** dropdown changes, so visual-detail fields match that year’s `themeSpecifics`.
+- **Create / edit:** a new theme starts from `resolveThemeSpecificsForBaseThemeYear(year)`; changing the base theme updates what wasn’t changed by hand (`changeBase`, [theme-editor.md](theme-editor.md) §1).
 - **Payload:** Non-default specifics are stored as `null` or explicit overrides on the theme document (same pattern as other `themeSpecifics` fields). See §8.
 
 ---
@@ -224,19 +224,9 @@ Same item component; grid layout. Modal root uses `text-white`; rounded text tok
 
 ---
 
-## 8. Theme editor & API (`CustomizeThemeModal.tsx`)
+## 8. Theme editor & API
 
-When creating a theme or changing **base theme year**:
-
-```ts
-applyThemeSpecificsFormState(resolveThemeSpecificsForBaseThemeYear(year));
-```
-
-Sets: `pointsContainerShape`, `roundedCountryContainer`, `isJuryPointsPanelRounded`, `flagShape`, animation modes, `fontAlias`, etc.
-
-Live preview `CustomTheme` object must include the same fields so the modal preview matches saved themes.
-
-Saving compares each field to `resolveThemeSpecificsForBaseThemeYear(baseThemeYear)` and stores only differences as overrides (`null` = revert to base default on update).
+See [theme-editor.md](theme-editor.md). “Rounded” is a row shape in Rows. On rounded rows the curved points edge and the last points over the flag can’t be picked: a theme that has them keeps them and shows them again on straight rows. Saving stores only what differs from `resolveThemeSpecificsForBaseThemeYear(baseThemeYear)` (`null` = back to the base on update).
 
 ---
 
@@ -293,7 +283,7 @@ Test at **1024px+** first (lg baseline), then resize down:
 | Pill widths / breakpoints | `PointsSection.tsx` (rounded block only) |
 | Glow strength / color parsing | `roundedCountryItemGlow.ts` |
 | Panel frame/glow | `styles.css`, `qualifiedCountriesPanelGlow.ts` |
-| New specificity flag | `types.ts`, `themeSpecifics.ts`, `useThemeSpecifics.ts`, `CustomizeThemeModal.tsx`, consumers |
+| New specificity flag | `types.ts`, `themeSpecifics.ts`, `useThemeSpecifics.ts`, the theme editor (theme-editor.md §8), consumers |
 | Qualification styling | `CountryQualificationItem.tsx` |
 
 ### E. Do not break legacy themes
@@ -321,7 +311,7 @@ Any change in shared components must stay behind `if (roundedCountryLayout)` / `
 ```
 src/theme/types.ts                          # ThemeSpecifics.roundedCountryContainer
 src/theme/themes.ts                         # Per-year themeSpecifics (2026 block)
-src/theme/themeSpecifics.ts                 # Resolvers + CustomizeThemeModal defaults
+src/theme/themeSpecifics.ts                 # Resolvers + the theme editor's defaults
 src/theme/qualifiedCountriesPanelGlow.ts    # Panel glow hue CSS variable
 src/theme/useQualifiedCountriesPanelGlowStyle.ts
 

@@ -2,7 +2,7 @@ import { paletteFromColors } from './flagPalette';
 import type { DouzeAnimationSpec, DouzeKeyframe, DouzeLayer } from './model';
 
 /**
- * A custom theme's changes to its douze animation ("Customize animation" in
+ * A custom theme's changes to its douze animation (picked in
  * the theme editor): colours, pace, parts and the strength of the glows. A
  * small diff over an animation built by hand, so every combination still
  * looks finished. Spec animations take them through `applyDouzeOptions`,
@@ -38,7 +38,7 @@ export type DouzeColorChoice = DouzeColorSource | 'original';
 
 /**
  * A theme colour (`countryItem.<key>` override) the animation uses, edited
- * in "Customize animation". `when`: always, unless the flag colours replace
+ * in the theme editor. `when`: always, unless the flag colours replace
  * it, or only with the theme colours chosen. Hidden while `part` is off.
  */
 export interface DouzeThemeColorField {
@@ -72,7 +72,7 @@ export interface DouzeOptionsSupport {
   /** How many custom colours it uses (the editor's swatches; 2026: one). */
   customColors: number;
   /**
-   * With theme colours, some come from the Colors step (the 12 box and the
+   * With theme colours, some are in the Colors table (the 12 box and the
    * name text, 2022), which the editor says.
    */
   themeColorsHint: boolean;

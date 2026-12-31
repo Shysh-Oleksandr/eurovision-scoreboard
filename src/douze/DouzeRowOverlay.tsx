@@ -15,7 +15,7 @@ import type { DouzePointsAnimationMode } from '@/theme/types';
 
 type Props = {
   mode: DouzePointsAnimationMode;
-  /** A custom theme's changes to the animation ("Customize animation"). */
+  /** A custom theme's changes to the animation (its options in the theme editor). */
   options?: DouzeOptions | null;
   /** The points just received (a 12 only counts if the points system says so). */
   pointsAmount: number;

@@ -2337,7 +2337,7 @@
       },
       "customThemeBuilder": {
         "title": "Custom Theme Builder",
-        "content": "Signed-in users can build a fully custom theme: choose a primary color, upload a background image, select a font, and override the colors for every scoreboard state independently (jury active, televote unfinished/active/finished, unqualified entries, and rank badges). Flag shapes, points container shapes, and board animation styles are all configurable. A live preview panel shows exactly how each change will look on a real country item."
+        "content": "Signed in, make your own theme in the theme editor, with a piece of the real scoreboard beside it. In Look, pick the theme to start from, a background image or video, and the interface color. In Colors, change a color everywhere it’s used, or tap a part of the board to change just that part. Undo goes back step by step, and an unfinished theme can stay on your device as a draft."
       },
       "customFonts": {
         "title": "Custom Fonts",
@@ -2348,8 +2348,8 @@
         "content": "In the theme builder’s Sound tab, take a sound set to give the whole show its sounds, or choose a sound for each moment: the background music, the flag parade, the 12 points, the televote, the winner and more. The library has the sounds fans use most. You can also upload your own file (up to 5 MB) or link to one, and each sound can start with a delay."
       },
       "visualDetails": {
-        "title": "Visual Details & Animations",
-        "content": "The 'Visual Details' section of the theme builder lets you fine-tune animations and layout: board movement style (classic Flip or the ESC 2025 Teleport), the douze points animation (Parallelograms from ESC 2023 or Hearts Grid from ESC 2025), flag shape (large or small rectangle, square, circle, circle with border, or hidden), points container shape, uppercase entry names, and more."
+        "title": "Rows and Animations",
+        "content": "In the theme editor’s Rows, choose how a row looks: straight or rounded, the flag’s shape, the points box, where the last points go, and names in capitals. In Animations, try the 12 points animations of the contests from 2013 to 2026 and change their colors, speed and parts. There you also choose how a row moves up and the intro before each vote. Tap the board to see it all in action."
       }
     },
     "more": {

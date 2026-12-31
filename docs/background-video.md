@@ -50,8 +50,8 @@ are refused with a hint; they aren't video files.
 
 ## 3. The editor
 
-`BackgroundVideoField` sits under the background image in Customize theme →
-Look. Picking a file runs `readBackgroundVideo`: it loads the local file in a
+Video is the third of the background pictures in the theme editor's Look
+(`custom-themes/editor/BackgroundPictures.tsx`). Picking a file runs `readBackgroundVideo`: it loads the local file in a
 detached `<video>` (no CORS involved), checks length and size, seeks to the
 first frame and encodes it (WebP, else JPEG under 1.5 MB). The frame becomes
 the picked background image, so the still matches the video and there's no
@@ -59,8 +59,9 @@ jump when it starts. The person can pick another image afterwards. A file the
 browser can't decode is refused as `unplayable`.
 
 On save, the image uploads first, then the video through `api.upload` (XHR
-with progress, no request timeout), shown as a percentage under the field. The
-preview (`ThemePreviewCountryItemCompact`, `backgroundVideo` prop) plays a
+with progress, no request timeout), shown as a percentage. If it fails, the
+theme is saved without it and Save tries again (theme-editor.md §6). A draft on
+the device doesn't keep a picked video. The preview (`PreviewScene`) plays a
 picked file from an object URL and a link 500 ms after typing stops; a link
 that fails there shows "This link doesn't play as a video". Theme lists don't
 play anything: they show the image and a "Video" label.
@@ -122,11 +123,9 @@ without one, the background image shows everywhere, as before.
   it). It's counted by `deleteR2ObjectIfUnreferenced`, released when
   replaced and deleted with the theme. The fingerprints include
   `backgroundPortrait` only when set.
-- **Editor.** Under the background image's link field, a quiet "Different
-  image on phones" link opens `PortraitBackgroundField`: a 9:16 thumbnail
-  (the crop phones get; the main image dimmed until one is picked) that
-  picks or takes a dropped file, and a link field. Undo empties and closes
-  it. A picked file uploads after the save, like the main image.
+- **Editor.** Phones is the second of the background pictures in Look: it
+  shows the crop phones get ("Same" until one is picked), and picks or takes a
+  dropped file or a link. A picked file uploads after the save, like the main image.
 - **Where it shows.** `src/theme/portraitBackground.ts`: one injected
   `<style id="custom-theme-portrait-bg">` rule, `@media (orientation:
   portrait), (max-width: 600px)`, setting `background-image … !important` on

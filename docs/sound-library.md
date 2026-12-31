@@ -68,9 +68,11 @@ a press or a drag goes to that place and plays from there, arrow keys move 5 s.
 
 ### The theme editor
 
-`custom-themes/sounds/`: `soundSlots.ts` holds the edited theme's slots (pure:
-Undo is the slots from before; the patch a save sends), `SoundTab`,
-`SoundPickerModal`. The set a theme uses isn't stored: `findUsedSet` works it
+`custom-themes/sounds/`: `soundSlots.ts` has the edited theme's slots (part of
+the draft, so every change, a whole set too, is one step for the editor's Undo;
+and the patch a save sends), `SoundTab`, `SoundPickerModal`. On a computer the
+points given on the preview play the draft's own sounds with their delays
+(`preview/usePreviewSounds.ts`); phones show the list alone. The set a theme uses isn't stored: `findUsedSet` works it
 out from the sounds, so it survives reopening and duplicating. A page link is
 known at once (`pageLinks.ts`, the backend's list), a missing file by loading
 it when the tab opens. Before saving, sounds picked from the library are
@@ -97,8 +99,8 @@ so on its row. Files go up after the theme is saved, then their delays.
 
 `src/theme/sound/moments.ts` watches the stores of what has a screen of its
 own, so those features don't know about sound. The reveal's clip is the same
-whoever wins: nothing before the result may hint at it. Theme previews and
-Settings' previews are silent.
+whoever wins: nothing before the result may hint at it. Theme previews (but for
+the editor's Sound section) and Settings' previews are silent.
 
 **When it stops.** A clip may be longer than its moment, so the moment ends it
 (`endEarlierSounds`, `watchDouze`):

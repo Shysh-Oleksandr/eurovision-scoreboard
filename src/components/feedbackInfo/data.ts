@@ -414,6 +414,37 @@ const OLD_WHATS_NEW = [
 
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
+    date: '2026-12-31',
+    features: [
+      {
+        title: 'A new theme editor',
+        text: 'Making a theme now means looking at it: a piece of the real scoreboard stays beside the options, takes points and shows every change. Open Themes and press New theme.',
+      },
+      {
+        title: 'Tap a colour to change it',
+        text: 'Tap any part of the scoreboard to pick its colour, or change a colour everywhere it’s used at once. Gradients and transparency are in the same new picker.',
+      },
+      {
+        title: 'See all 12 points animations',
+        text: 'Each animation is a picture on your own country’s row. Tap one to play it, then change its colours, speed and parts.',
+      },
+      {
+        title: 'Undo, and drafts',
+        text: 'Every change to a theme can be undone. Close the editor halfway and your draft waits on your device for 30 days, pictures included.',
+      },
+    ],
+    also: [
+      {
+        text: 'Row, flag and points box shapes are pictures you tap, drawn with your theme’s own row',
+      },
+      { text: 'Hear a theme’s sounds with the points while you choose them' },
+      {
+        text: 'If a picture or a sound doesn’t upload, the theme is still saved and you can try again',
+      },
+      { text: 'Bug fixes & small improvements' },
+    ],
+  },
+  {
     date: '2026-12-30',
     features: [
       {
