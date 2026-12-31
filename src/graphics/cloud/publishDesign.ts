@@ -49,6 +49,18 @@ const THUMB_WIDTH = 640;
 
 export { localAssetIds, rewriteAssetRefs };
 
+/** What a thumbnail is exported as; the script that redraws them, too. */
+export const exportThumb = (
+  node: HTMLElement,
+  size: { width: number; height: number },
+): Promise<ExportResult> =>
+  exportNode(node, {
+    ...size,
+    scale: Math.min(1, THUMB_WIDTH / size.width),
+    format: 'jpeg',
+    quality: 0.82,
+  });
+
 /** Anything drawn besides the background and the brand mark. */
 const hasVisibleElements = (design: Design): boolean => {
   let found = false;
@@ -78,13 +90,7 @@ export async function takeThumb(
       width: node.offsetWidth || width,
       height: node.offsetHeight || height,
     };
-    const take = () =>
-      exportNode(node, {
-        ...size,
-        scale: Math.min(1, THUMB_WIDTH / size.width),
-        format: 'jpeg',
-        quality: 0.82,
-      });
+    const take = () => exportThumb(node, size);
     const isWrong = async ({ dataUrl, ...out }: ExportResult) =>
       Math.abs(out.width / out.height / (size.width / size.height) - 1) >
         0.02 ||
