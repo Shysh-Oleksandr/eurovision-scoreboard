@@ -22,9 +22,6 @@ const QualificationResultsModal = () => {
   const showQualificationModal = useGeneralStore(
     (state) => state.settings.showQualificationModal,
   );
-  const showQualifierTargetStages = useGeneralStore(
-    (state) => state.settings.showQualifierTargetStages,
-  );
   const showQualificationResults = useScoreboardStore(
     (state) => state.showQualificationResults,
   );
@@ -95,11 +92,8 @@ const QualificationResultsModal = () => {
   // "Qualified for the Grand Final" over its qualifiers, then the next.
   const sections = useMemo(() => {
     const showTargets =
-      shouldShowQualifierTargetLabels(
-        qualifiesTo,
-        eventStages,
-        showQualifierTargetStages,
-      ) && sectionGroups.length > 0;
+      shouldShowQualifierTargetLabels(qualifiesTo, eventStages) &&
+      sectionGroups.length > 0;
 
     if (!showTargets) {
       return [
@@ -114,13 +108,7 @@ const QualificationResultsModal = () => {
         stageName: group.stageName,
         qualifiers: group.qualifiers,
       }));
-  }, [
-    qualifiesTo,
-    eventStages,
-    showQualifierTargetStages,
-    sectionGroups,
-    sortedQualifiedCountries,
-  ]);
+  }, [qualifiesTo, eventStages, sectionGroups, sortedQualifiedCountries]);
 
   useEffect(() => {
     if (shouldShowQualificationModal) {

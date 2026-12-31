@@ -169,7 +169,7 @@ Adding an action:
   settings list spells Space out.
 - **When hints show** (`useShortcutHintsVisible`): on the website
   (`!IS_NATIVE_APP`), with `(hover: hover) and (pointer: fine)`
-  (`useHasFinePointer`), and with both shortcuts and `showShortcutHints` on.
+  (`useHasFinePointer`), and with shortcuts on.
   A narrow desktop window, which uses the phone sheet layout, still shows
   them; phones, tablets and the apps never do. The keys work everywhere (an
   iPad with a keyboard).
@@ -179,13 +179,11 @@ Adding an action:
 
 ## 4. Settings
 
-The Settings → General category is `shortcuts`, between Audio and
-Confirmations. It has `Category.when`, so it shows only on the website with
+The Settings → General group is `shortcuts`, the last one. It has `Category.when`, so it shows only on the website with
 a fine pointer. The settings model's env has `hasFinePointer`.
 
 - **`enableKeyboardShortcuts`** (on). WCAG 2.1.4 asks for a way to turn
   single-key shortcuts off.
-- **`showShortcutHints`** (on), a child of the first.
 - **`KeyboardShortcutsList`** (`settings/general/custom/`): one row per
   action, with its key as a recorder button.
   - Click it, then press the new key. Escape cancels, Backspace or Delete

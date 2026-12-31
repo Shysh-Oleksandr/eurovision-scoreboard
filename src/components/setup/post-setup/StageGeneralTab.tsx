@@ -259,8 +259,10 @@ const StageGeneralTab: React.FC<StageGeneralTabProps> = ({
 
       <StagePointsSection
         controller={controller}
-        overridden={pointsOverridden}
-        onUseSettings={onUseSettingsPoints}
+        stage={{
+          overridden: pointsOverridden,
+          onUseSettings: onUseSettingsPoints,
+        }}
         votingMode={votingMode}
       />
     </div>

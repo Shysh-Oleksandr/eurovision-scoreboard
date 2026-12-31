@@ -14,23 +14,13 @@ export const SliderRow: React.FC<SliderRowProps> = ({ item }) => {
   const t = useTranslations();
   const value = useGeneralStore((s) => s.settings[item.settingKey]) as number;
   const setSettings = useGeneralStore((s) => s.setSettings);
-
-  const { valueKey } = item;
-  const formatValue = valueKey
-    ? (next: number) => t(valueKey, { value: next })
-    : undefined;
-  const minLabel =
-    item.minLabel ??
-    (item.minLabelKey ? t(item.minLabelKey) : formatValue?.(item.min));
-  const maxLabel =
-    item.maxLabel ??
-    (item.maxLabelKey ? t(item.maxLabelKey) : formatValue?.(item.max));
+  const { valueKey, minLabelKey, maxLabelKey } = item;
 
   return (
-    <div className="px-3 py-2">
+    <div className="py-1.5">
       <RangeSlider
-        id={item.id}
-        label={item.labelKey ? t(item.labelKey) : undefined}
+        id={`setting-${item.id}`}
+        label={t(item.labelKey)}
         value={value}
         onChange={(next) =>
           setSettings({ [item.settingKey]: next } as Partial<Settings>)
@@ -38,10 +28,12 @@ export const SliderRow: React.FC<SliderRowProps> = ({ item }) => {
         min={item.min}
         max={item.max}
         step={item.step}
-        displayValue={item.displayValue}
-        formatValue={formatValue}
-        minLabel={minLabel}
-        maxLabel={maxLabel}
+        displayValue={!!valueKey}
+        formatValue={
+          valueKey ? (next) => t(valueKey, { value: next }) : undefined
+        }
+        minLabel={minLabelKey && t(minLabelKey)}
+        maxLabel={maxLabelKey && t(maxLabelKey)}
       />
     </div>
   );

@@ -63,8 +63,7 @@ footer's leading slot holds a quiet "Use the original" (RotateCcw) while
 the draft differs from the country as it ships. The tile menu's "Edit name
 and flag" opens it; "Use the original name and flag" there resets in one tap.
 
-Settings → Contest has a "Country names and flags" subhead: the Historical
-names switch, then "Your names and flags", the account's defaults as plain
+Settings → Scoreboard has the switch "Names countries had that year", then "Your names and flags", the account's defaults as plain
 rows (28×20 flag, name, what it replaces, a quiet ✕), like the keyboard
 shortcuts list.
 

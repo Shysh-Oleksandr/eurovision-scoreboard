@@ -457,7 +457,7 @@ const WEBSITE_UPDATES: UpdateItem[] = [
       {
         title: 'Straight to the show',
         text: 'Start and Continue now open the scoreboard right away. A year you haven’t changed runs like the real show. To set up a stage first, press the arrow on the button.',
-        setting: { category: 'voting', id: 'showStageSetup' },
+        setting: 'showStageSetup',
       },
       {
         title: 'Your contests in History',
@@ -470,18 +470,18 @@ const WEBSITE_UPDATES: UpdateItem[] = [
       {
         title: 'Sound in official themes',
         text: 'Most of them now have sounds, taken from fans’ themes. They start silent: turn them on with the sound button next to Setup. You can suggest better ones there.',
-        setting: { category: 'audio', id: 'officialThemeSound' },
+        setting: 'officialThemeSound',
       },
       {
         title: 'Each edition’s own logo',
         text: 'Eurovision and Junior contests now show their year’s logo in place of the host’s heart, on the scoreboard and when you pick a year.',
-        setting: { category: 'contest', id: 'showEditionLogos' },
+        setting: 'showEditionLogos',
       },
     ],
     also: [
       {
         text: 'Near the end of a final’s televote, see who can still win and how many points each one needs',
-        setting: { category: 'effects', id: 'showContenders' },
+        setting: 'showContenders',
       },
       {
         text: 'The theme editor’s new Fonts tab shows each font on the scoreboard as you tap it, and searches all fonts at once',
@@ -491,11 +491,11 @@ const WEBSITE_UPDATES: UpdateItem[] = [
       },
       {
         text: 'A small DouzePoints logo in the scoreboard’s corner, for streams and shared screens',
-        setting: { category: 'look', id: 'showBrandMark' },
+        setting: 'showBrandMark',
       },
       {
         text: 'Show the results so far at any time in the jury vote, from the ⋯ menu or with the L key',
-        setting: { category: 'voting', id: 'resultsSoFar' },
+        setting: 'resultsSoFar',
       },
       {
         text: 'Turn the sound on or off with the A key',
@@ -518,27 +518,27 @@ const WEBSITE_UPDATES: UpdateItem[] = [
       {
         title: 'Flag parade',
         text: 'A final’s presentation now opens with every entry on its own card, with its number, artist and song in its flag’s colours. Tap for the next one. Voting by hand? Play it from the ⋯ menu.',
-        setting: { category: 'voting', id: 'flagParade' },
+        setting: 'flagParade',
       },
       {
         title: 'An intro before each vote',
         text: 'In presentations, the name of whoever votes next takes the scoreboard’s place for a moment, in their flag’s colours. Pick bands, like in 2023, or a heart, like in 2026.',
-        setting: { category: 'voting', id: 'voteIntro' },
+        setting: 'voteIntro',
       },
       {
         title: 'Lower points in a list first',
         text: 'A country’s lower points show in a list of their own, like at Eurovision. Then they land on the scoreboard and the 12 follows. Tap the list to skip ahead.',
-        setting: { category: 'voting', id: 'juryPointsReveal' },
+        setting: 'juryPointsReveal',
       },
       {
         title: 'Results so far',
         text: 'The top 5 shows now and then during the jury vote. After the last jury, the full result stays until you continue to the televote.',
-        setting: { category: 'voting', id: 'resultsSoFar' },
+        setting: 'resultsSoFar',
       },
       {
         title: 'A new winner popup',
         text: 'The winner’s flag is raised on a pole and waves over the scoreboard. If you prefer, the winner’s row can rise from the scoreboard instead.',
-        setting: { category: 'look', id: 'winnerPopupStyle' },
+        setting: 'winnerPopupStyle',
       },
       {
         title: 'Your contest’s own logo',
@@ -548,18 +548,18 @@ const WEBSITE_UPDATES: UpdateItem[] = [
     also: [
       {
         text: 'A "New leader" popup when a country takes the lead in the jury vote',
-        setting: { category: 'voting', id: 'votePopups' },
+        setting: 'votePopups',
       },
       {
         text: 'After a semi-final, the qualifiers take the scoreboard’s place, in the order they sang',
-        setting: { category: 'look', id: 'showQualificationModal' },
+        setting: 'showQualificationModal',
       },
       {
         text: 'National finals show each artist and song instead of the same flag on every row',
       },
       {
         text: 'The JESC 2024 jury reveal has a new design, and you can give the points yourself',
-        setting: { category: 'voting', id: 'enableJuryScaleReveal' },
+        setting: 'enableJuryScaleReveal',
       },
       {
         text: 'Share images can show where each country goes next in place of its points',

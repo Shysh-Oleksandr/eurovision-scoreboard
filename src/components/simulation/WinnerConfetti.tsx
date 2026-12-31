@@ -7,7 +7,7 @@ import ConfettiShower from '../effects/confetti/ConfettiShower';
 import { useGeneralStore } from '@/state/generalStore';
 
 /**
- * The winner's confetti, drawn with the settings in Settings → Effects. Once
+ * The winner's confetti, drawn with the settings in Settings → The show. Once
  * it has fallen, it's marked as shown so it doesn't play again on a reload.
  */
 const WinnerConfetti: React.FC = () => {

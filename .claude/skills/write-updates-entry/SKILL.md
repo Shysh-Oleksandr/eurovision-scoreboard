@@ -21,7 +21,7 @@ Work is often left uncommitted for days, and parallel sessions share the trees, 
 - `git log --since=<last entry date> --format='%h %ad %s' --date=short` (frontend and backend).
 - `git status --short` and `git diff --stat` / `git diff --cached --stat`: new files and folders usually name the feature.
 - `git diff [--cached] messages/en.json` (plus the same for commits in the window): new and changed UI strings are the best map of what a user will see, and give the exact labels to quote.
-- For settings, `src/components/settings/general/model/settingsModel.tsx`: which category a new setting lives in. Name it the way the UI does, from `messages/en.json` (for example `settings.general2.effects` = "Effects & motion").
+- For settings, `src/components/settings/general/model/settingsModel.tsx`: which group a new setting lives in. Name it the way the UI does, from `messages/en.json` (for example `settings.groups.show` = "The show").
 - The auto-memory notes (`MEMORY.md` index and the files it points to) dated in the window: they say what each feature is, when it was built, the owner's decisions, and what's held back (a store build, a parked branch, a backend deploy). Use them to date work and to word it, but check against the code.
 
 Something built before the last entry but not mentioned in it, or finished in the window, belongs in this entry.
@@ -44,7 +44,7 @@ Format, matching the 2026-12-28 entry (types in `feedbackInfo/types.ts`):
       {
         title: 'Flag parade',
         text: 'A final’s presentation now opens with every entry on its own card…',
-        setting: { category: 'voting', id: 'flagParade' },
+        setting: 'flagParade',
       },
     ],
     also: [
@@ -58,7 +58,7 @@ People scan this list, so keep it short: about 25 words a feature, one line for 
 
 - **`features`**: the 4–6 changes most people will want to know about. `title` is the feature's name in 2–5 words, sentence case. `text` is one or two sentences (three short ones at most) with full stops: what it does, then how to start it when that isn't obvious.
 - **`also`** ("Also new"): everything else, one sentence each without a full stop, "Bug fixes & small improvements" last.
-- **Settings are links, not directions.** Never write "in Settings → …": give the item a `setting` (the category and item id from `settingsModel.tsx`) and it gets a translated link that opens Settings on that row. `updateKey.test.ts` fails on an id that doesn't exist. Don't list a setting's options either: they're on the other side of the link.
+- **Settings are links, not directions.** Never write "in Settings → …": give the item a `setting` (the item id from `settingsModel.tsx`) and it gets a translated link that opens Settings on that row. `updateKey.test.ts` fails on an id that doesn't exist. Don't list a setting's options either: they're on the other side of the link.
 - Leave out what people find by using the feature (how to skip it, every option, edge cases).
 - A day with a single small change can be a plain `title` instead (`title: 'Added the ESC 2027 lineup'`), or `also` alone.
 - No markup in `features` and `also`. Entries before 2026-12-25 keep their `<list>` text in `title`; don't convert them.

@@ -2485,34 +2485,11 @@ html .dp-toast-out {
 @keyframes dp-set-found {
   0%,
   60% {
-    box-shadow: 0 0 0 2px var(--accent);
+    outline-color: var(--accent);
   }
 
   100% {
-    box-shadow: 0 0 0 2px transparent;
-  }
-}
-
-/* General settings redesign: category pane enter animation */
-@keyframes st2-pane-fade {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.st2-pane-fade {
-  animation: st2-pane-fade 0.22s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .st2-pane-fade {
-    animation: none;
+    outline-color: transparent;
   }
 }
 
@@ -6540,6 +6517,8 @@ html .dp-toast-out {
   }
 
   .dp-set-row[data-found] {
+    outline: 2px solid transparent;
+    outline-offset: 7px;
     animation: dp-set-found 2.2s ease-out;
   }
 
@@ -8766,6 +8745,487 @@ html .dp-toast-out {
   .dp-settings-foot {
     background: var(--p-900);
     border-top: 1px solid var(--hair);
+  }
+
+  /* ---------- Settings: General (settings/general/) ----------
+     The groups beside one group's settings, which scroll on their own; on
+     small screens the groups are a row over them. A setting is a line: its
+     name and one line about it, then its control. */
+  .dp-settings-close {
+    margin-left: auto;
+  }
+
+  .dp-settings-find + .dp-settings-close {
+    margin-left: -12px;
+  }
+
+  .dp-set {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .dp-set-side {
+    flex: none;
+    width: 226px;
+    padding: 16px 12px 16px 14px;
+    overflow-y: auto;
+    border-right: 1px solid var(--hair);
+  }
+
+  .dp-set-pane {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 16px 32px;
+    overflow-y: auto;
+    overscroll-behavior: none;
+  }
+
+  @media (width > 720px) {
+    .dp-set {
+      flex-direction: row;
+    }
+
+    .dp-set-pane {
+      padding: 0 24px 36px;
+    }
+  }
+
+  .dp-set-search:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .dp-set-nav {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 7px 11px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: rgb(255 255 255 / 75%);
+    text-align: left;
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-set-nav:hover:not(:disabled) {
+    background: rgb(255 255 255 / 6%);
+    color: #fff;
+  }
+
+  .dp-set-nav[aria-current] {
+    background: var(--p-750);
+    border-color: var(--hair-2);
+    color: #fff;
+  }
+
+  .dp-set-nav:disabled {
+    opacity: 0.45;
+  }
+
+  .dp-set-count {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-70);
+  }
+
+  .dp-set-parts {
+    display: grid;
+    margin: 2px 0 6px 40px;
+  }
+
+  .dp-set-parts > button {
+    min-height: 32px;
+    padding: 5px 0;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: rgb(255 255 255 / 75%);
+    text-align: left;
+  }
+
+  .dp-set-parts > button:hover {
+    color: #fff;
+  }
+
+  .dp-set-parts > button[aria-current] {
+    font-weight: 800;
+    color: color-mix(in oklch, var(--accent) 70%, white);
+  }
+
+  .dp-set-top {
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: 2px;
+    justify-content: space-between;
+    padding: 8px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--hair);
+    scrollbar-width: none;
+  }
+
+  .dp-set-top::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dp-set-top > button {
+    flex: none;
+    height: 44px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgb(255 255 255 / 75%);
+    white-space: nowrap;
+  }
+
+  .dp-set-top > button[aria-current] {
+    background: var(--p-750);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .dp-set-section {
+    padding-top: 26px;
+  }
+
+  .dp-set-section:first-child:not(:has(> h3)),
+  .dp-set-header + .dp-set-section {
+    padding-top: 9px;
+  }
+
+  .dp-set-section > h3 {
+    margin-bottom: 2px;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
+  }
+
+  .dp-set-section[data-results] > h3 {
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--ink-70);
+  }
+
+  /* The settings of one group; the ones under a setting have no line. */
+  .dp-set-section > .dp-set-row {
+    padding: 13px 0;
+    border-radius: 3px;
+  }
+
+  .dp-set-section > .dp-set-row + .dp-set-row {
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-set-kids,
+  .dp-set-folded {
+    padding: 6px 0 0 18px;
+  }
+
+  .dp-set-folded {
+    padding-left: 0;
+  }
+
+  @media (width >= 576px) {
+    .dp-set-folded:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  .dp-set-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+    width: 100%;
+    min-height: 38px;
+    border-radius: 8px;
+    color: #fff;
+    text-align: left;
+  }
+
+  .dp-set-line[data-beside] {
+    flex-wrap: nowrap;
+  }
+
+  .dp-set-kids .dp-set-line,
+  .dp-set-line + .dp-set-line {
+    min-height: 48px;
+    padding: 4px 0;
+  }
+
+  /* Takes the line's room first; the control only fills one of its own. */
+  .dp-set-text {
+    display: block;
+    flex: 999 1 190px;
+    min-width: 0;
+  }
+
+  .dp-set-text > b {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .dp-set-kids .dp-set-text > b {
+    font-size: 14px;
+  }
+
+  .dp-set-text > small,
+  .dp-set-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: rgb(255 255 255 / 75%);
+    text-wrap: pretty;
+  }
+
+  .dp-set-control {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 8px 10px;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  /* Side by side needs a line of its own on a phone. */
+  @media (width < 576px) {
+    .dp-set-control {
+      flex-wrap: wrap;
+    }
+
+    .dp-set-control:has(> .dp-sim-seg) {
+      flex-basis: 100%;
+    }
+  }
+
+  /* Eurovision's ten values and + in one row. */
+  .dp-set .dp-ss-pt {
+    width: 52px;
+  }
+
+  .dp-set-mark {
+    background: color-mix(in oklch, var(--accent) 38%, transparent);
+    border-radius: 3px;
+    color: inherit;
+  }
+
+  .dp-set-fold {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .dp-set-fold > svg {
+    transition: transform 0.2s;
+  }
+
+  .dp-set-fold[aria-expanded='true'] > svg {
+    transform: rotate(180deg);
+  }
+
+  .dp-set-stepper {
+    display: flex;
+    flex: none;
+    align-items: center;
+    background: rgb(0 0 0 / 22%);
+    border: 1px solid var(--hair-2);
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-set-stepper > button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 42px;
+    border-radius: 11px;
+    color: var(--ink-70);
+  }
+
+  .dp-set-stepper > button:hover:not(:disabled) {
+    color: #fff;
+  }
+
+  .dp-set-stepper > button:disabled {
+    opacity: 0.35;
+  }
+
+  .dp-set-stepper > span {
+    width: 18px;
+    text-align: center;
+  }
+
+  .dp-set-x {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    border-radius: 11px;
+    color: var(--ink-70);
+  }
+
+  .dp-set-x:hover {
+    background: rgb(255 255 255 / 8%);
+    color: #fff;
+  }
+
+  .dp-set-key {
+    flex: none;
+    min-width: 92px;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--p-800);
+    border: 1px solid var(--hair-2);
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-set-key.is-empty {
+    color: rgb(255 255 255 / 75%);
+  }
+
+  .dp-set-key:hover {
+    background: var(--p-750);
+  }
+
+  .dp-set-key[aria-pressed='true'] {
+    background: var(--p-750);
+    border-color: var(--accent);
+  }
+
+  /* Choices as pictures: the theme editor's tiles, the picture edge to edge. */
+  .dp-set-tiles {
+    margin-top: 11px;
+  }
+
+  .dp-set-tiles .dp-te-tile {
+    padding: 0 0 10px;
+    overflow: hidden;
+    border-color: var(--hair);
+  }
+
+  .dp-set-tiles .dp-te-tile.is-on {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .dp-set-tiles .dp-te-tile > b,
+  .dp-set-tiles .dp-te-tile > small {
+    padding: 0 11px;
+  }
+
+  .dp-set-tiles .dp-te-tile > small {
+    margin-top: 2px;
+    font-weight: 500;
+    color: rgb(255 255 255 / 75%);
+    text-wrap: balance;
+  }
+
+  @media (width < 576px) {
+    .dp-set-tiles .dp-te-tiles {
+      grid-template-columns: repeat(var(--tiles-phone), minmax(0, 1fr));
+    }
+  }
+
+  /* Pictures stand on the theme's page, darkened, as the board does. */
+  .dp-set-pic,
+  .dp-set-board {
+    background: color-mix(in oklch, var(--p-950) 42%, #05060a);
+  }
+
+  .dp-set-pic {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: var(--p-700);
+  }
+
+  .dp-set-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 0 -16px;
+    padding: 12px 16px;
+    background: var(--p-950);
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .dp-set-board {
+    padding: 11px 13px 12px;
+    border-radius: 12px;
+  }
+
+  .dp-set-board-rows {
+    display: grid;
+    gap: 5px 16px;
+  }
+
+  .dp-set-board-rows > :nth-child(n + 3) {
+    display: none;
+  }
+
+  .dp-set-board-tile {
+    display: flex;
+    flex: none;
+    gap: 7px;
+    align-items: center;
+    height: 32px;
+    padding: 0 10px 0 7px;
+    background: rgb(255 255 255 / 8%);
+    border-radius: 9px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  @media (width >= 576px) {
+    .dp-set-board-rows {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: column;
+      grid-template-rows: auto auto;
+    }
+
+    .dp-set-board-rows > :nth-child(n + 3) {
+      display: flex;
+    }
+  }
+
+  @media (width > 720px) {
+    .dp-set-header {
+      margin: 0 -24px;
+      padding: 16px 24px 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-set-fold > svg {
+      transition: none;
+    }
   }
 
   .dp-odds {

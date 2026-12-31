@@ -98,8 +98,9 @@ Under the library buttons in `WidgetsSection`. One request
   admin's `pinByDefault` events lead (the Eurovision final for new fans).
   Pinning saves the event; unsaving a pinned event unpins it.
 - **Hidden** official events are `settings.calendarHidden`; the layer's size
-  is `settings.calendarOfficialInRow`. These three and `showCalendarRow`
-  sync with the account (`SYNCED_SETTINGS_KEYS`).
+  is `settings.calendarOfficialInRow`. "Hide all events" in the same select
+  (Calendar → Saved) is `showCalendarRow: false`: the row keeps the Calendar
+  tile, the way back. All four sync (`SYNCED_SETTINGS_KEYS`).
 - **Signed out**, saves live in `calendar-storage` (`useCalendarStore`) and
   the row resolves them through `ids`.
 - **Cards** (`dp-cal-card`): the library buttons' quiet tile, the heart or

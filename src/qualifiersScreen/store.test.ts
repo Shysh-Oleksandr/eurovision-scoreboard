@@ -129,7 +129,6 @@ beforeEach(() => {
     enablePredefinedVotes: false,
     isPickQualifiersMode: false,
     showQualificationModal: true,
-    showQualifierTargetStages: true,
     votePopups: 'off',
     voteIntro: 'off',
     resultsSoFar: 'off',

@@ -3,8 +3,6 @@ import { useEffect, useState } from 'react';
 
 import { useCountriesStore } from '../../state/countriesStore';
 
-import { useGeneralStore } from '@/state/generalStore';
-
 type Props = {
   votingCountryIndex: number;
   /** Override the default panel padding when embedded in another container. */
@@ -21,9 +19,6 @@ const CountryInfo = ({
   const t = useTranslations('simulation');
 
   const [shouldBlink, setShouldBlink] = useState(false);
-  const shouldShowJuryVotingProgress = useGeneralStore(
-    (state) => state.settings.shouldShowJuryVotingProgress,
-  );
   const getVotingCountry = useCountriesStore((state) => state.getVotingCountry);
   const getVotingCountriesLength = useCountriesStore(
     (state) => state.getVotingCountriesLength,
@@ -61,19 +56,17 @@ const CountryInfo = ({
         })}
       </h5>
 
-      {shouldShowJuryVotingProgress && (
-        <div className="w-full bg-primary-900 rounded-full h-2 relative sm:mt-3 mt-2">
-          <div
-            className={`h-2 rounded-full transition-all duration-300 bg-primary-700 bg-gradient-to-r from-primary-800 to-primary-700`}
-            style={{
-              width: `${Math.min(
-                (votingCountryIndex / votingCountriesLength) * 100,
-                100,
-              )}%`,
-            }}
-          />
-        </div>
-      )}
+      <div className="w-full bg-primary-900 rounded-full h-2 relative sm:mt-3 mt-2">
+        <div
+          className={`h-2 rounded-full transition-all duration-300 bg-primary-700 bg-gradient-to-r from-primary-800 to-primary-700`}
+          style={{
+            width: `${Math.min(
+              (votingCountryIndex / votingCountriesLength) * 100,
+              100,
+            )}%`,
+          }}
+        />
+      </div>
     </div>
   );
 };

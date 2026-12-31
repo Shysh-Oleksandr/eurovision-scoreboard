@@ -7,8 +7,8 @@ the snow drawn on top) are in `.impeccable/mocks/winter-effects.html`.
 
 ## 1. The setting and the season
 
-`settings.winterEffects` is `'auto' | 'on' | 'off'` (Settings → Effects &
-motion → Winter effects, a segmented control). It replaced the
+`settings.winterEffects` is `'auto' | 'on' | 'off'` (Settings → App →
+Winter effects, a segmented control). It replaced the
 `enableWinterEffects` switch. Unless it's `off`, two switches show under it,
 for people who like one part and not the other: **Falling snow**
 (`winterSnowfall`, with the intensity slider under it) and **Snow on panels

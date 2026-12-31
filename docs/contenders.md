@@ -77,5 +77,5 @@ A presentation waits for it like for the results so far. `watchVote` knows
 
 ## 4. The setting
 
-`settings.showContenders`, "Show who can still win", in Settings → Effects &
-motion above the final reveal. It syncs.
+`settings.showContenders`, "Who can still win?", in Settings → The show, Televote,
+above the final reveal. It syncs.

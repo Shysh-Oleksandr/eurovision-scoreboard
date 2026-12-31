@@ -47,8 +47,6 @@ A Quick result only says it was one once it's done
 - **Several:** "Heat 1 qualifiers" and a heading for each, best places first,
   each in the running order. Two ranges of places to the same stage are one
   group.
-- **"Show qualifier target stages" off:** "Heat 1 qualifiers", one list. The
-  final is still named when everyone goes there.
 
 An entry withdrawn while it's up (docs/withdrawals.md) goes from it.
 

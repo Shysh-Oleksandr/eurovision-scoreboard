@@ -25,9 +25,9 @@ There's no logo for Eurovision 2027, Junior 2026 and Asia: hearts.
 A logo that can't load (offline, not uploaded yet) gives the heart too, until
 the connection is back.
 
-**Two settings** in Settings → Contest: "Show each edition's logo"
-(`showEditionLogos`, on, synced) off is exactly the look from before. "Show
-hosting country flag" off hides the edition's logo with the heart. Neither
+**One setting** in Settings → Scoreboard, "Beside the contest's name", over two
+synced keys: "Host's flag" (`showEditionLogos` off) is exactly the look from
+before. "Nothing" (`showHostingCountryLogo` off) hides the edition's logo with the heart. Neither
 hides a contest's own logo.
 
 **An edition's logo is only ever drawn.** It's never saved, copied, uploaded
