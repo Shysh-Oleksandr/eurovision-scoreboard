@@ -137,6 +137,9 @@ const FontsTab: React.FC<FontsTabProps> = ({ fonts, screens, isShown }) => {
           ))}
         </div>
       )}
+      {screens.screen.name === 'edit' && (
+        <p className="dp-te-hint mb-2 flex-none">{t('savedAsYouGo')}</p>
+      )}
       <div
         id={panelId}
         role="tabpanel"

@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 
 import LibraryModal, { LibraryPlace } from '../library/LibraryModal';
 
+import { deleteOldDeviceDrafts } from './draft/deviceDraft';
 import PublicThemes from './PublicThemes';
 import UserThemes from './UserThemes';
 
@@ -89,6 +90,10 @@ const ThemesModal: React.FC<ThemesModalProps> = ({
 
   useEffectOnce(onLoaded);
 
+  useEffect(() => {
+    if (isOpen) void deleteOldDeviceDrafts();
+  }, [isOpen]);
+
   return (
     <>
       <LibraryModal
@@ -115,7 +120,7 @@ const ThemesModal: React.FC<ThemesModalProps> = ({
 
       {isCustomizeModalOpen && (
         <CustomizeThemeModal
-          isOpen={isCustomizeModalOpen}
+          key={initialTheme?._id ?? 'new'}
           onClose={handleCloseCustomize}
           initialTheme={initialTheme}
           isEditMode={isEditMode}

@@ -9,6 +9,7 @@ import {
   useSheetDrag,
 } from '@/components/simulation/columnLayout/useSheetDrag';
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { useSurfaceTheme } from '@/theme/surfaceTheme';
 
 /** How long the sheet takes to slide away (`dp-sim-sheet-out`). */
 const EXIT_MS = 200;
@@ -39,6 +40,7 @@ const PickerSheet = ({
 }: PickerSheetProps) => {
   const t = useTranslations('common');
   const dialogRef = useRef<HTMLDivElement>(null);
+  const dataTheme = useSurfaceTheme();
   const [mounted, setMounted] = useState(open);
   const [pullY, setPullY] = useState(0);
   const [pulling, setPulling] = useState(false);
@@ -98,6 +100,7 @@ const PickerSheet = ({
 
   return createPortal(
     <div
+      data-theme={dataTheme}
       className="dp-sim-menu fixed inset-0 z-[9000]"
       data-closing={open ? undefined : ''}
     >

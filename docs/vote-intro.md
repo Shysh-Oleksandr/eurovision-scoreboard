@@ -36,7 +36,7 @@ classic layout, the JESC 2024 reveal, Pick qualifiers). It doesn't depend on
 `pickVoteIntroLook`: the look picked in Settings (`settings.voteIntroLook`),
 unless that's `theme`; then the theme's `themeSpecifics.voteIntroLook`: `heart`
 for Eurovision 2026, `bands` for every other theme. A custom theme starts from
-its base theme's and can have its own (theme editor → Visuals), stored as
+its base theme's and can have its own (theme editor → Animations), stored as
 `voteIntroLook` on the theme (backend `theme-vote-intro.ts`). It's a field of
 its own, not tied to the 12 points animation. Both settings sync; a value this
 version doesn't know means the default.
@@ -136,7 +136,8 @@ longer.
 4. Its label: `simulation.voteIntro.looks.<name>` in nine languages.
 5. The theme it belongs to: `voteIntroLook` in `themes.ts`.
 
-Settings, the theme editor and both previews pick it up from the list.
+Settings, the theme editor (with a still at `STILL_AT`, `IntroPicture`) and both
+previews pick it up from the list.
 
 ## 6. Preview
 

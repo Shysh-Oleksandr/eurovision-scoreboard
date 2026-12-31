@@ -66,7 +66,7 @@ export interface CustomTheme {
   boardAnimationMode?: BoardAnimationMode;
   douzePointsAnimationMode?: DouzePointsAnimationMode;
   voteIntroLook?: VoteIntroLook;
-  /** "Customize animation": changes to a spec douze animation (douze/options.ts). */
+  /** the theme editor: changes to a spec douze animation (douze/options.ts). */
   douzeOptions?: DouzeOptions | null;
   themeSpecifics?: Partial<ThemeSpecifics>;
   /** e.g. `montserrat` | `geist` | `dm-sans` — see `normalizeFontAlias` */

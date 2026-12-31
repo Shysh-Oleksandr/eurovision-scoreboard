@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  *
  * The editing component re-renders with `liveValue` on every move — cheap,
  * because only its own small subtree renders — while `onChange` (which lands in
- * CustomizeThemeModal state and re-renders the whole modal) fires on the
+ * the theme's draft and re-renders what reads it) fires on the
  * leading edge and then on a trailing 40 ms throttle, matching the cadence the
  * modal already uses for its live preview (`useDebounce(…, 40)`). The last
  * value always propagates: on the trailing edge, and on unmount.

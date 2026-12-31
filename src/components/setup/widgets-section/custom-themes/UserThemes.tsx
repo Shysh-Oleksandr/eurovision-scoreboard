@@ -18,6 +18,7 @@ import LibraryToolbar from '../library/LibraryToolbar';
 import WidgetPager from '../WidgetPager';
 import type { PublicSortKey } from '../WidgetSortBadges';
 
+import { deleteDeviceDraft } from './draft/deviceDraft';
 import { usePublicThemeActions } from './hooks/usePublicThemeActions';
 import ThemeListItem from './ThemeListItem';
 
@@ -141,6 +142,7 @@ const UserThemes: React.FC<UserThemesProps> = ({
   const handleDelete = async (id: string) => {
     try {
       await deleteTheme(id);
+      if (user) void deleteDeviceDraft(user._id, id);
       toast.success(t('widgets.themes.themeDeletedSuccessfully'));
     } catch (error: any) {
       toast.error(

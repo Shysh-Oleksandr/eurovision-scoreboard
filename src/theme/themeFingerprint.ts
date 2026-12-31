@@ -31,7 +31,7 @@ export interface ThemeContentInput {
   boardAnimationMode?: string;
   douzePointsAnimationMode?: string;
   voteIntroLook?: string;
-  /** "Customize animation" (douze/options.ts); any shape, sanitized here. */
+  /** the theme editor (douze/options.ts); any shape, sanitized here. */
   douzeOptions?: unknown;
   themeSounds?: Record<
     string,

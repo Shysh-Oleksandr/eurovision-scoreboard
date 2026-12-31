@@ -52,6 +52,8 @@ type DouzePointsAnimationProps = {
   douzeOptionsOverride?: DouzeOptions | null;
   /** A custom entry's chosen colours, used in place of its flag's. */
   entryColors?: readonly string[] | null;
+  /** Holds this moment (ms) instead of playing: the theme editor's stills. */
+  heldAtMs?: number;
 };
 
 const DOUZE_VISIBLE_ROWS = 3;
@@ -88,11 +90,18 @@ type BaseVariantProps = {
   useFlagColors: boolean;
   /** A custom entry's chosen colours, used in place of its flag's. */
   entryColors?: readonly string[] | null;
-  /** Parts switched off ("Customize animation"). */
+  /** Parts switched off (its options in the theme editor). */
   off: ReadonlySet<string>;
-  /** The hearts cover the flag too ("Customize animation"). */
+  /** The hearts cover the flag too (its options in the theme editor). */
   coverFlag: boolean;
+  heldAtMs?: number;
 };
+
+/** Where the blocks stand in a still: the words are between them. */
+const HELD_BLOCKS: readonly React.CSSProperties[] = [
+  { left: '1%', transform: 'skewX(-45deg)' },
+  { left: '76%', transform: 'skewX(-45deg)' },
+];
 
 const LegacyParallelogramsAnimation: React.FC<BaseVariantProps> = ({
   refs,
@@ -102,7 +111,9 @@ const LegacyParallelogramsAnimation: React.FC<BaseVariantProps> = ({
   useFlagColors,
   entryColors,
   off,
+  heldAtMs,
 }) => {
+  const isHeld = heldAtMs !== undefined;
   const flagColors = useRowFlagColors(
     refs.containerRef,
     useFlagColors,
@@ -115,12 +126,15 @@ const LegacyParallelogramsAnimation: React.FC<BaseVariantProps> = ({
       backgroundColor: flagColors[index] ?? flagColors[0],
     }),
     ...(off.has('blocks') && { visibility: 'hidden' }),
+    ...(isHeld && HELD_BLOCKS[index]),
   });
 
   return (
     <div
       ref={refs.containerRef}
-      className={`${containerClass} left-0 justify-center bg-countryItem-douzePointsBg`}
+      className={`${containerClass} left-0 justify-center bg-countryItem-douzePointsBg ${
+        isHeld ? '!opacity-100' : ''
+      }`}
       style={specialStyle}
     >
       {!off.has('label') && (
@@ -157,7 +171,11 @@ const HeartsGridAnimation: React.FC<BaseVariantProps> = ({
   entryColors,
   off,
   coverFlag,
+  heldAtMs,
 }) => {
+  const isHeld = heldAtMs !== undefined;
+  /** A still's animations are paused as far in as it's held at. */
+  const heldAt = (heldAtMs ?? 0) / 1000;
   const [columns, setColumns] = useState(DOUZE_POINTS_TARGET_COLUMNS);
   // Flag colours run in bands across the row, in the flag's reading order.
   const flagColors = useRowFlagColors(
@@ -277,15 +295,17 @@ const HeartsGridAnimation: React.FC<BaseVariantProps> = ({
       { length: columns },
       (_, column) =>
         ({
+          ...(isHeld && { animationPlayState: 'paused' }),
           '--douze-grow-delay': `${
-            (columns - 1 - column) * growStagger * durationScale
+            (columns - 1 - column) * growStagger * durationScale - heldAt
           }s`,
           '--douze-shrink-delay': `${
             (HEARTS_SHRINK_PHASE_START_SECONDS + column * shrinkStagger) *
-            durationScale
+              durationScale -
+            heldAt
           }s`,
           '--douze-heart-scale': String(
-            maxScale * (Math.random() * 0.2 + 0.95),
+            maxScale * (isHeld ? 1 : Math.random() * 0.2 + 0.95),
           ),
           ...(flagColors && {
             color:
@@ -298,7 +318,7 @@ const HeartsGridAnimation: React.FC<BaseVariantProps> = ({
           }),
         } as React.CSSProperties),
     );
-  }, [columns, durationScale, flagColors]);
+  }, [columns, durationScale, flagColors, heldAt, isHeld]);
 
   const hearts = useMemo(() => {
     return Array.from({ length: heartsCount }, (_, index) => index);
@@ -374,11 +394,12 @@ const HeartsGridAnimation: React.FC<BaseVariantProps> = ({
             key={`douze-name-${columns}`}
             style={
               {
-                '--douze-name-in-delay': `${0.3 * durationScale}s`,
+                '--douze-name-in-delay': `${0.3 * durationScale - heldAt}s`,
                 '--douze-name-fade': `${0.4 * durationScale}s`,
                 '--douze-name-out-delay': `${
-                  HEARTS_SHRINK_PHASE_START_SECONDS * durationScale
+                  HEARTS_SHRINK_PHASE_START_SECONDS * durationScale - heldAt
                 }s`,
+                ...(isHeld && { animationPlayState: 'paused' }),
                 ...(sourceName !== null && {
                   ...sourceName.style,
                   flex: 'none',
@@ -417,6 +438,7 @@ const DouzePointsAnimation: React.FC<DouzePointsAnimationProps> = ({
   douzePointsAnimationModeOverride,
   douzeOptionsOverride,
   entryColors,
+  heldAtMs,
 }) => {
   const globalPointsSystem = useGeneralStore((state) => state.pointsSystem);
   const stageJuryOverride = useScoreboardStore((state) => {
@@ -440,7 +462,7 @@ const DouzePointsAnimation: React.FC<DouzePointsAnimationProps> = ({
   const activeDouzePointsAnimationMode = isKnownDouzePointsAnimationMode
     ? resolvedDouzePointsAnimationMode
     : DEFAULT_THEME_SPECIFICS.douzePointsAnimationMode;
-  // "Customize animation": only what this animation offers.
+  // the theme editor: only what this animation offers.
   const options = restrictDouzeOptions(
     douzeOptionsOverride !== undefined ? douzeOptionsOverride : douzeOptions,
     getDouzeOptionsSupport(activeDouzePointsAnimationMode),
@@ -489,6 +511,7 @@ const DouzePointsAnimation: React.FC<DouzePointsAnimationProps> = ({
       entryColors={entryColors}
       off={new Set(options?.off)}
       coverFlag={!!options?.coverFlag}
+      heldAtMs={heldAtMs}
     />
   );
 };

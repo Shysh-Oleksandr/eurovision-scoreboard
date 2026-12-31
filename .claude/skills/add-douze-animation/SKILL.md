@@ -63,7 +63,7 @@ Done when: the answers are recorded in the breakdown.
 
 Register first, so the lab and the tests see it:
 - `src/douze/specs/year<YYYY>.ts` exports `year<YYYY>Douze`, with `id: '<mode>'`.
-- Add the mode to `DouzePointsAnimationMode` (`src/theme/types.ts`), `DOUZE_POINTS_ANIMATION_MODES` (`src/theme/themeSpecifics.ts`, at its year: the theme editor lists them by the year in their labels, and a test checks it) and `SPECS` in `src/douze/registry.ts`.
+- Add the mode to `DouzePointsAnimationMode` (`src/theme/types.ts`), `DOUZE_POINTS_ANIMATION_MODES` (`src/theme/themeSpecifics.ts`, at its year), its year and still moment in `STILLS` (`src/components/setup/widgets-section/custom-themes/animations/douzeStills.ts`: the theme editor's tile; types fail without it, and a test checks the order) and `SPECS` in `src/douze/registry.ts`.
 - Add it to the lab's `SPECS` (`src/components/dev/douze/DouzeLab.tsx`), with the year whose theme it belongs to.
 
 `src/douze/registry.test.ts` checks every registered spec. Its labels test fails until step 8.
@@ -139,7 +139,7 @@ Done when: the owner says it's ready to ship.
 
 ## 8. Ship
 
-- [ ] Add the label `widgets.themes.visualDetails.douzePointsAnimations.<mode>` in every `messages/*.json` (translated), and a label under `widgets.themes.visualDetails.douzeOptions.parts` for each new part id, then run `yarn gen:messages`.
+- [ ] Add the label `widgets.themes.editor.animations.names.<mode>` (the name alone, the year comes from `douzeStills.ts`) in every `messages/*.json` (translated), and a label under `widgets.themes.editor.animations.parts` for each new part id, then run `yarn gen:messages`.
 - [ ] In the year's entry in `src/theme/themes.ts`, set `themeSpecifics: { douzePointsAnimationMode: '<mode>' }`.
 - [ ] Backend: add the mode to `THEME_DOUZE_POINTS_ANIMATION_MODES` (`douze-points-backend/src/themes/theme-douze-modes.ts`), then run `npm test` and `npm run build` there.
 - [ ] Docs: add the mode to the list in §5 of `docs/theme-animations-and-specifics.md`, and anything new in the model to §10.

@@ -44,7 +44,15 @@ export const useApplyCustomTheme = () => {
   const applyCustomTheme = useGeneralStore((state) => state.applyCustomTheme);
   const { mutateAsync: applyThemeToProfile } = useApplyThemeMutation();
 
-  const handleApply = async (theme: CustomTheme | string) => {
+  /** `quiet`: the caller says it with something else (a saved theme). */
+  const handleApply = async (
+    theme: CustomTheme | string,
+    { quiet = false }: { quiet?: boolean } = {},
+  ) => {
+    const announce = (name: string) => {
+      if (quiet) return;
+      toast.success(t('widgets.themes.themeAppliedSuccessfully', { name }));
+    };
     const id = typeof theme === 'string' ? theme : theme._id;
 
     try {
@@ -65,9 +73,7 @@ export const useApplyCustomTheme = () => {
         if (!cached) throw error;
 
         applyCustomTheme(cached);
-        toast.success(
-          t('widgets.themes.themeAppliedSuccessfully', { name: cached.name }),
-        );
+        announce(cached.name);
 
         return;
       }
@@ -80,9 +86,7 @@ export const useApplyCustomTheme = () => {
         await applyThemeToProfile(id);
       }
 
-      toast.success(
-        t('widgets.themes.themeAppliedSuccessfully', { name: latest.name }),
-      );
+      announce(latest.name);
     } catch (error: any) {
       console.error(error);
       toast.error(

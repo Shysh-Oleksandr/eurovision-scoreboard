@@ -398,6 +398,16 @@ export const useAuthStore = create<AuthState>()(
           // Also ends every session on the server, so there is nothing to log out.
           await api.delete('/account');
 
+          const userId = get().user?._id;
+
+          if (userId) {
+            void import(
+              '@/components/setup/widgets-section/custom-themes/draft/deviceDraft'
+            ).then(({ deleteAccountDeviceDrafts }) =>
+              deleteAccountDeviceDrafts(userId),
+            );
+          }
+
           if (IS_NATIVE_APP) {
             const { clearRefreshToken, signOutOfGoogle } = await nativeAuth();
 

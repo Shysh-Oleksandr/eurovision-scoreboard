@@ -31,7 +31,7 @@ const GRAY_SL = {
 /** Lightweight HSVA shape used by shade slider */
 type HSVA = { h: number; s: number; v: number; a?: number };
 
-// Baseline values mirrored from CustomizeThemeModal initial state
+// Baseline values a theme starts from in the editor
 const DEFAULT_S = 80;
 const DEFAULT_V = 60;
 

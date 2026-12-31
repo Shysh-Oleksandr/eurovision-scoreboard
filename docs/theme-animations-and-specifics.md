@@ -80,7 +80,7 @@ This gives a final `ThemeSpecifics` instance with all defaults and overrides app
 - `resolveThemeSpecificsForGeneralState({ themeYear, customTheme })`
   - Used by `useThemeSpecifics()` and runtime logic.
 - `resolveThemeSpecificsForCustomTheme(customTheme)`
-  - Used in theme previews (`ThemeListItem`, `CustomizeThemeModal`).
+  - Used in theme previews (`ThemeListItem`, the theme editor).
 - `resolveThemeSpecificsForBaseThemeYear(baseThemeYear)`
   - Used to compare against base-theme defaults when building create/update payloads.
 
@@ -297,55 +297,9 @@ File: `src/components/setup/widgets-section/custom-themes/ThemeListItem.tsx`
 
 This ensures preview and applied behavior match, even for old themes where fields may be missing or partially nested.
 
-#### 8.2. CustomizeThemeModal preview
+#### 8.2. The theme editor
 
-File: `src/components/setup/widgets-section/custom-themes/CustomizeThemeModal.tsx`
-
-Key points:
-
-- On edit:
-  - Uses `resolveThemeSpecificsForCustomTheme(initialTheme)` to initialize local state for all `ThemeSpecifics` fields instead of directly using top-level fields.
-- Live preview (`previewTheme`):
-  - Constructed as a `CustomTheme` object with:
-    - `_id: 'preview'`
-    - `baseThemeYear`, `hue`, `shadeValue`, `overrides`, `backgroundImageUrl`
-    - `usePointsCountUpAnimation`, `boardAnimationMode`, `douzePointsAnimationMode`
-  - Applied via `applyCustomTheme(previewTheme, true)` with `data-theme="custom-preview"`.
-  - `Modal` hands its `dataTheme` down as context (`src/theme/surfaceTheme.tsx`), so what opens from the editor wears the edited theme although it's portaled to `<body>`: `AnchoredMenu`, `OverflowMenu`, `CustomSelect`, tooltips, nested modals, confirmations and font reports. A new component with its own portal must put `useSurfaceTheme()` on its box as `data-theme`.
-  - Fonts aren't part of it: the preview sets them on itself (`previewFontStyle`), the editor keeps the app's font.
-- The preview is a small board (`ThemeEditorPreview` → `ThemePreviewBoard`), given one memoized `ThemePreviewLook` (base year, throttled overrides, fonts, background and the current `ThemeSpecifics`):
-  - Five rows in three views, as data in `previewBoardRows.ts` (tested): Jury (leader, points received, none, the voting country), Televote (finished, active, waiting), Unqualified. Phones get three rows, one of each kind; the jury's points replace the third while Visuals or the Jury points group is open.
-  - Colors: opening a group shows the view that has it (`PREVIEW_VIEW_OF_COLOR_GROUP`, typed, so a new group must name its view).
-  - The viewer's own row gets the points from the buttons (or a tap on the board) and plays the 12; the other rows are memoized. A change to "Customize animation" replays it in Jury.
-- The Fonts tab has a preview of its own (`FontPreview`, custom-fonts-and-font-library.md §6). Theme cards keep one row (`ThemePreviewCountryItemCompact`).
-
-#### 8.3. Create / update payload rules
-
-Still in `CustomizeThemeModal.tsx`, `buildThemePayload(isUpdate)`:
-
-- Computes `defaultThemeSpecifics` via:
-  - `resolveThemeSpecificsForBaseThemeYear(baseThemeYear)`
-
-**Create (no `isUpdate`)**:
-
-- Only includes a field if it differs from `defaultThemeSpecifics`:
-  - e.g. if `boardAnimationMode !== defaultThemeSpecifics.boardAnimationMode`, then include `boardAnimationMode`.
-
-**Update (`isUpdate === true`)**:
-
-- For each field, checks:
-  - Whether the initial theme had any custom value (either top-level or in `initialTheme.themeSpecifics`).
-  - Whether the current value equals or differs from `defaultThemeSpecifics`.
-- If it **had custom** and is now equal to default:
-  - Sends `fieldName: null` to instruct the backend to unset it.
-- If it differs from default:
-  - Sends `fieldName: currentValue`.
-- If it had no custom value and still equals default:
-  - Omits the field.
-
-This keeps the DB representation minimal, while allowing themes to move back and forth between default and custom modes cleanly.
-
-**Fonts** follow a slightly different rule: `fontAlias` is always sent (it doubles as the fallback stack for a custom font), while `fontId`, `scoreboardFontAlias` and `scoreboardFontId` are sent when set on create and as `null` on update when the initial theme had them. Font files themselves are never part of the theme save — they live among the account's fonts (see [custom-fonts-and-font-library.md](./custom-fonts-and-font-library.md)).
+The editor, its preview and what it saves are in [theme-editor.md](theme-editor.md). It opens a theme through `resolveThemeSpecificsForCustomTheme` and sends only what differs from `resolveThemeSpecificsForBaseThemeYear`, with `null` to unset a field on update. Theme cards draw one row (`ThemePreviewCountryItemCompact`).
 
 ---
 
@@ -356,7 +310,7 @@ This keeps the DB representation minimal, while allowing themes to move back and
     - Add it to `ThemeSpecifics`.
     - Extend `DEFAULT_THEME_SPECIFICS`.
     - Make sure `sanitizeThemeSpecifics` and resolvers handle it correctly.
-    - Update payload builder in `CustomizeThemeModal` accordingly.
+    - Add it to the theme editor (theme-editor.md §8).
 - **Avoid reading raw `customTheme` fields directly in UI**:
   - Prefer `useThemeSpecifics()` or `resolveThemeSpecificsForCustomTheme`.
 - **Preview vs runtime**:
@@ -369,7 +323,7 @@ This keeps the DB representation minimal, while allowing themes to move back and
   - The same default values should be:
     - In `DEFAULT_THEME_SPECIFICS`
     - Honored by resolvers
-    - Used in `CustomizeThemeModal` when deciding what to save/unset
+    - Used by the theme editor (`draft/payload.ts`) when deciding what to save/unset
 
 If you follow these patterns, adding new theme-specific visual behaviors (e.g. new Douze Points styles, additional board animations, or extra decorations) will integrate cleanly with both custom themes and default themes.
 
@@ -411,7 +365,7 @@ Year animations recreated from broadcast footage are data, not components: a `Do
 - `when: 'moves' | 'stays'` draws a layer only when the 12 moves the row to a new place, or only when the row keeps its place. The board knows as the 12 lands: `useBoardAnimations` returns `pendingMoveCodes` (rows whose place in the order shown isn't their place in the new one), `Board` passes `douzeMoves` to a row with a 12, and `DouzeRowOverlay` reads it once at mount (`rowMoves` on the player; once the board has moved the row, the flag is false). Previews without a board (the theme editor, the lab unless "Row moves" is ticked) play `stays`. Only a `reorder: 'during'` spec uses it (`registry.test.ts`).
 - A spec's `raise` gives the row's whole item (the player's positioned parent) `z-index: 40` while it plays: the 2021 face reaches over the row above, and on a flipping board the raised row flies over the rows it passes (later items paint over earlier ones otherwise, and the 2026 strip is z-21).
 
-Colours go through `var(--douze-<key>)`. With `paletteFrom: 'flag'` (the 2022 spec), `c1`, `c2`, `c3` and `glow` come from the row's flag (`flagPalette.ts`), as in the broadcast: bar = first colour, second sweep = second, ring = third, and a two-colour flag reuses the first (a spec's `twoColorFlagC3: 'second'` reuses the second instead: the 2023 blue words sit on the c1 fill and would vanish into it). With `paletteFrom: 'theme'` (a custom theme's choice, below) they come from the row's theme colours (`themePalette.ts`, read from the `--twc-countryItem-*` variables, so overrides and the editor's preview count): by default the 12 box, the douze colour and the name text; a spec's `themeColors` sets another order (2026: the douze colour first, so the gold is the theme's douze colour; 2023: the douze colour, its text colour and the parallelograms' first block, the 2023 theme's yellow, magenta and blue). The douze ones among them (`douzePointsBg`, `douzePointsText`, `douzePointsBlock1`) are edited in "Customize animation" while theme colours are chosen. Either way `paletteFromColors` fills the keys, and the spec's fixed `palette` is the fallback. It also derives keys from c1: `glow` (a pale tint), `sheen` and `shade` (a richer lighter and darker band, for a metallic fill; greys stay grey) and `ink` (black or white, whichever contrasts more: text on a c1 fill). The 2026 spec uses only these: one colour and what's mixed from it.
+Colours go through `var(--douze-<key>)`. With `paletteFrom: 'flag'` (the 2022 spec), `c1`, `c2`, `c3` and `glow` come from the row's flag (`flagPalette.ts`), as in the broadcast: bar = first colour, second sweep = second, ring = third, and a two-colour flag reuses the first (a spec's `twoColorFlagC3: 'second'` reuses the second instead: the 2023 blue words sit on the c1 fill and would vanish into it). With `paletteFrom: 'theme'` (a custom theme's choice, below) they come from the row's theme colours (`themePalette.ts`, read from the `--twc-countryItem-*` variables, so overrides and the editor's preview count): by default the 12 box, the douze colour and the name text; a spec's `themeColors` sets another order (2026: the douze colour first, so the gold is the theme's douze colour; 2023: the douze colour, its text colour and the parallelograms' first block, the 2023 theme's yellow, magenta and blue). The douze ones among them (`douzePointsBg`, `douzePointsText`, `douzePointsBlock1`) are edited under the animation in the theme editor while theme colours are chosen. Either way `paletteFromColors` fills the keys, and the spec's fixed `palette` is the fallback. It also derives keys from c1: `glow` (a pale tint), `sheen` and `shade` (a richer lighter and darker band, for a metallic fill; greys stay grey) and `ink` (black or white, whichever contrasts more: text on a c1 fill). The 2026 spec uses only these: one colour and what's mixed from it.
 - The flag image on the row is sampled at 96×64. Blends on stripe edges are dropped, and saturated colours count from 3 % of the flag (Korea's red and blue), whites and greys from 7 %.
 - Order: colours in reading order (top to bottom, then left to right), then neutrals, lightest first. So Serbia is red, blue, white, and Germany is red, gold, then black.
 - A flag's very dark colours are lifted, never the theme's: those are picked by hand and play as they are (navy once came out as a pale violet). Lifted means below a relative luminance of 0.12, or the spec's `liftBelow` (2021 keeps the flags' own blues, as the broadcast's sides are, and lifts only near-black below 0.03). Results are cached per image.
@@ -426,12 +380,12 @@ Colours go through `var(--douze-<key>)`. With `paletteFrom: 'flag'` (the 2022 sp
 
 **Board timing.** A spec with `reorder: 'after'` (2022, 2024) plays where the row is and the row climbs afterwards: `useDouzePointsAnimation` doesn't wait for the teleport, and `useBoardAnimations` waits `getDouzeMoveDelayMs` (duration + 150 ms) instead of 1000 ms before moving. A spec with `reorder: 'before'` (2026) keeps the board's own order, as the hearts do: on a teleporting board (the default, and the 2026 theme) the row teleports 1 s after the 12 and the animation plays at its new place once the teleport ends; on a flipping board it plays at once and the row flips 1 s in, under it (the overlay is in the item's root, so it moves with the row). So a `before` spec holds its middle long enough for a flip (2026: the gold holds until about 2 s). A `before` spec's `moveAtMs` sets when a flipping board moves instead of 1 s (`getDouzeMoveDelayMs(mode, options, boardAnimationMode)`; Board passes its mode, and speed rescales it like the keyframes): the 2021 row lifts, holds, and the flip (about 500 ms) starts at 1.7 s, as the broadcast's move, so it lands at its new place at 2.3 s and the spec's landing plays there. A teleporting board keeps its 1 s and plays the whole animation at the new place. The overlay stays mounted until the spec has played out even when the 12 is cleared sooner (`useDouzePointsAnimation`, §6). Sound and the `douzeBloom` haptic fire when `DouzeRowOverlay` mounts. A spec with `reorder: 'during'` (2013, 2016) starts at once too (`doesDouzeStartBeforeMove`), and the board moves the row at its `moveAtMs` whichever board mode (`getDouzeMoveDelayMs`), while the spec has it hidden: on a flipping board the hidden row slides with the others, on a teleporting board its fade out and back in (1.95–2.91 s) happen while it's invisible, and the spec's second pass starts once the fade-in is mostly over (2.6 s). 2016 moves the row at 2.77 s, so its third flash (3.57 s) starts 200 ms into the eased fade-in, when the row is mostly back; on a flipping board the box waits about 250 ms at its new place.
 
-**Custom themes.** Any custom theme can pick a spec mode: the editor lists every mode in `DOUZE_POINTS_ANIMATION_MODES` ("Sound waves (ESC 2022)" next to the hearts and parallelograms), and the backend accepts it (`THEME_DOUZE_POINTS_ANIMATION_MODES` in `douze-points-backend/src/themes/theme-douze-modes.ts`, kept in sync with `DOUZE_POINTS_ANIMATION_MODES`). The douze colours (background, text, the parallelograms' blocks) are edited with the animation, in "Customize animation" below, not in the Colors step. A theme saved with a mode an older app bundle doesn't know falls back to the hearts there (`sanitizeThemeSpecifics` drops unknown modes). Adding a mode means adding it in both lists, and deploying the backend first.
+**Custom themes.** Any custom theme can pick a spec mode: the editor lists every mode in `DOUZE_POINTS_ANIMATION_MODES` as tiles, newest first, each a still of the animation (`custom-themes/animations/douzeStills.ts`), and the backend accepts it (`THEME_DOUZE_POINTS_ANIMATION_MODES` in `douze-points-backend/src/themes/theme-douze-modes.ts`, kept in sync with `DOUZE_POINTS_ANIMATION_MODES`). The douze colours (background, text, the parallelograms' blocks) are edited with the animation, not in the Colors table. A theme saved with a mode an older app bundle doesn't know falls back to the hearts there (`sanitizeThemeSpecifics` drops unknown modes). Adding a mode means adding it in both lists, and deploying the backend first.
 
-**Customize animation (`options.ts`).** A custom theme can change its douze animation, whichever of the three it uses: the editor's Visuals tab shows "Customize animation" under the animation select (`DouzeOptionsSection`). The choices are a small diff over an animation built by hand, so every combination still looks finished. What each animation offers is its `DouzeOptionsSupport` (`getDouzeOptionsSupport(mode)` in `registry.ts`): a spec's comes from its `parts`, `paletteFrom` and tagged layers, the hand-written hearts' and parallelograms' from a small table there.
-- **Colors:** the animation's own first (2022: flag colours; 2026: the broadcast gold, "Original"; hearts and parallelograms: the theme's douze colours), then the others it offers. The custom swatches are as many as the spec's layers use (`customColors` in the support: the highest `c1`–`c3` referenced; 2026 has one), and the "come from the Colors step" hint shows only when the theme colours used include the 12 box or the name colour (`themeColorsHint`). The theme's douze colours are edited right there (`themeColors` in the support: `countryItem.douzePoints*` overrides, shown while they're in use: not the hearts' or blocks' colour once flag colours replace it, not a colour whose part is off, and for a spec only its douze ones, with theme colours chosen: the douze colour for 2022, 2024 and 2026, also the text and block 1 colours for 2023). Every colour in the section, overrides and custom colours alike, uses the Colors step's picker (`ColorOverridePicker`: a popover on desktop, `ColorEditorPanel` in the section's place on phones); options store custom and veil colours as `#rrggbb`. 2022 also offers theme colours and three custom colours (glow is a tint of the first, and picked colours are not lifted). Hearts and parallelograms offer flag colours: the row's flag read with `useRowFlagColors`, the hearts in bands across the row in the flag's reading order, the parallelograms' two sweeping blocks in its first two colours.
+**Its options (`options.ts`).** A custom theme can change its douze animation, whichever of the three it uses: the editor's Animations section shows its options under the tiles (`DouzeOptionsPanel`). The choices are a small diff over an animation built by hand, so every combination still looks finished. What each animation offers is its `DouzeOptionsSupport` (`getDouzeOptionsSupport(mode)` in `registry.ts`): a spec's comes from its `parts`, `paletteFrom` and tagged layers, the hand-written hearts' and parallelograms' from a small table there.
+- **Colors:** the animation's own first (2022: flag colours; 2026: the broadcast gold, "Original"; hearts and parallelograms: the theme's douze colours), then the others it offers. The custom swatches are as many as the spec's layers use (`customColors` in the support: the highest `c1`–`c3` referenced; 2026 has one), and the hint that the others are in Colors shows only when the theme colours used include the 12 box or the name colour (`themeColorsHint`). The theme's douze colours are edited right there (`themeColors` in the support: `countryItem.douzePoints*` overrides, shown while they're in use: not the hearts' or blocks' colour once flag colours replace it, not a colour whose part is off, and for a spec only its douze ones, with theme colours chosen: the douze colour for 2022, 2024 and 2026, also the text and block 1 colours for 2023). Every colour in the section, overrides and custom colours alike, opens the editor's colour picker in the section's place (`ColorEditor`); options store custom and veil colours as `#rrggbb`. 2022 also offers theme colours and three custom colours (glow is a tint of the first, and picked colours are not lifted). Hearts and parallelograms offer flag colours: the row's flag read with `useRowFlagColors`, the hearts in bands across the row in the flag's reading order, the parallelograms' two sweeping blocks in its first two colours.
 - **Speed:** a slider from 0.5× to 2× (steps of 0.05). On a spec it rescales every keyframe, the duration and the painters' flow speed, so the player, the board's move delay (`getDouzeMoveDelayMs(mode, options)`) and the lab follow the returned spec. The hearts' CSS times and the parallelograms' GSAP tweens are multiplied by `douzeDurationScale(options)` (1 / speed). So are the overlay's timers in `useDouzePointsAnimation` and the editor preview's, and a presentation that pauses after animated points pauses that much longer when the animation is slower.
-- **Parts:** a spec's layers carry a `group`, and the spec lists them as `parts` in the editor's order. Hearts have `name` (the country name over the hearts), parallelograms `blocks` and `label` (the blocks stay mounted but hidden, since useAnimatePoints' tweens need them). Labels are under `widgets.themes.visualDetails.douzeOptions.parts`. A switched-off part's layers are left out; layers without a group always play (the 2022 box slide takes over the real box).
+- **Parts:** a spec's layers carry a `group`, and the spec lists them as `parts` in the editor's order. Hearts have `name` (the country name over the hearts), parallelograms `blocks` and `label` (the blocks stay mounted but hidden, since useAnimatePoints' tweens need them). Labels are under `widgets.themes.editor.animations.parts`. A switched-off part's layers are left out; layers without a group always play (the 2022 box slide takes over the real box).
 - **Glow and veil strength** (specs with `intensity`-tagged layers): 0–100 %. They multiply the opacity of layers tagged `intensity: 'glow'` or `'wash'` (the veil's controls hide while its part is off). The spec's peaks are already at full opacity, so there is no "more".
 - **Veil colour** (a spec whose palette has `veil` and whose veil fills use `var(--douze-veil)`): the 2022 white wash in any colour.
 - **Hearts over the flag** (`coverFlag`, hearts only, off by default): the hearts start at the flag's edge because the overlay lays out an invisible copy of the flag first. With the option on, that copy moves inside the hearts' box, so the hearts span the whole row (the row clips them) and the overlay name stays on the row's name. The parallelograms already span the row.
@@ -488,5 +442,5 @@ The ESC 2016–2019 boards show the points a row was just given in a box **over 
 - Every other built-in theme repeats its plain jury colours there, so nothing changes on them (a test checks it).
 - 2016 and 2019 use gradients, read off the broadcasts, painted inline through `getSpecialBackgroundStyle` like `juryBg`. The preview row now paints a base theme's gradient too, not only an override's.
 - Their totals take the gradient's end colour, so the total box disappears into the row as it does on the broadcast.
-- The four keys are editable in the Colors step's Jury group.
+- The four keys are the "Got points" line of the editor's Colors table.
 

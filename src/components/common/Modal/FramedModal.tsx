@@ -5,6 +5,7 @@ import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 
 import SegmentedTabs, { SegmentedTab } from '../SegmentedTabs';
 
+import DockTabs from './DockTabs';
 import Modal from './Modal';
 
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
@@ -17,8 +18,11 @@ import { useScrollMemory } from '@/hooks/useScrollMemory';
  * - `stack`: sections of a modal with a footer of its own (Cancel, Save).
  *   Beside the title, else on a row under it (always on phones), then with
  *   less padding.
+ * - `dock`: sections of an editor whose Save is in the header
+ *   (`headerAction`). Beside the title, else on a row under it; below 640px
+ *   an app's tab bar at the bottom, with icons, and × comes first.
  */
-export type FramedModalTabsPlacement = 'bar' | 'stack';
+export type FramedModalTabsPlacement = 'bar' | 'stack' | 'dock';
 
 export interface FramedModalTabs<T extends string> {
   items: readonly SegmentedTab<T>[];
@@ -38,6 +42,13 @@ const STACK_STEPS = [
   // Never stubs: past the tightest step the tabs scroll sideways.
   { layout: 'stack', tabs: 'scroll' },
 ] as const;
+const DOCK_STEPS = [
+  { layout: 'row', tabs: 'full' },
+  { layout: 'row', tabs: 'tight' },
+  { layout: 'stack', tabs: 'full' },
+  { layout: 'stack', tabs: 'tight' },
+  { layout: 'stack', tabs: 'scroll' },
+] as const;
 const NO_TAB_STEPS = [{ layout: 'row' }] as const;
 
 const DEFAULT_PANEL_CLASS = 'px-4 pb-6 pt-4 2cols:px-[22px] 2cols:pt-5';
@@ -53,6 +64,8 @@ interface FramedModalProps<T extends string> {
   titleEnd?: React.ReactNode;
   /** Icon buttons at the right, before × (help, stats). */
   headerEnd?: React.ReactNode;
+  /** The primary action, right before × (`dock`: there's no footer). */
+  headerAction?: React.ReactNode;
   tabs?: FramedModalTabs<T>;
   /**
    * With `tabs`: each tab's content. A tab mounts on its first visit and
@@ -96,6 +109,7 @@ function FramedModal<T extends string>({
   titleStart,
   titleEnd,
   headerEnd,
+  headerAction,
   tabs,
   renderPanel,
   panelResetKey,
@@ -122,6 +136,7 @@ function FramedModal<T extends string>({
   }
 
   const showBar = tabs?.placement === 'bar';
+  const isDock = tabs?.placement === 'dock';
 
   const body = () => {
     if (tabs && renderPanel) {
@@ -181,6 +196,7 @@ function FramedModal<T extends string>({
           titleStart={titleStart}
           titleEnd={titleEnd}
           headerEnd={headerEnd}
+          headerAction={headerAction}
           tabs={tabs}
           tabId={tabId}
           panelId={panelId}
@@ -189,7 +205,7 @@ function FramedModal<T extends string>({
         />
       }
       bottomContent={
-        footer || showBar ? (
+        footer || showBar || isDock ? (
           <>
             {footer}
             {tabs && showBar && (
@@ -208,6 +224,16 @@ function FramedModal<T extends string>({
                 />
               </div>
             )}
+            {tabs && isDock && (
+              <div className="dp-dock-bar">
+                <DockTabs
+                  tabs={tabs.items}
+                  value={tabs.value}
+                  onChange={tabs.onChange}
+                  ariaLabelledBy={titleId}
+                />
+              </div>
+            )}
           </>
         ) : undefined
       }
@@ -223,6 +249,7 @@ interface FramedModalHeaderProps<T extends string> {
   titleStart?: React.ReactNode;
   titleEnd?: React.ReactNode;
   headerEnd?: React.ReactNode;
+  headerAction?: React.ReactNode;
   tabs?: FramedModalTabs<T>;
   tabId: (value: T) => string;
   panelId: (value: T) => string;
@@ -236,6 +263,7 @@ function FramedModalHeader<T extends string>({
   titleStart,
   titleEnd,
   headerEnd,
+  headerAction,
   tabs,
   tabId,
   panelId,
@@ -248,6 +276,8 @@ function FramedModalHeader<T extends string>({
     ? NO_TAB_STEPS
     : tabs.placement === 'bar'
     ? BAR_STEPS
+    : tabs.placement === 'dock'
+    ? DOCK_STEPS
     : STACK_STEPS;
   const step = useFitStep(rowRef, steps);
   const inHeader = steps[step].layout !== 'foot';
@@ -283,7 +313,12 @@ function FramedModalHeader<T extends string>({
             panelId={panelId}
           />
         )}
-        {headerEnd && <div className="dp-frame-actions">{headerEnd}</div>}
+        {(headerEnd || headerAction) && (
+          <div className="dp-frame-actions">
+            {headerEnd}
+            {headerAction}
+          </div>
+        )}
         <button
           type="button"
           onClick={onClose}

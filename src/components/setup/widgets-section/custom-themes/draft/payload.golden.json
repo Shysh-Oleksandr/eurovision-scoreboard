@@ -1,0 +1,618 @@
+{
+  "new, new, untouched": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2026",
+    "description": "",
+    "fontAlias": "gotham",
+    "hue": 43,
+    "isPublic": true,
+    "name": "",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "new, new, back to base": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2026",
+    "description": "",
+    "fontAlias": "gotham",
+    "hue": 43,
+    "isPublic": true,
+    "name": "",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "new, new, changed": {
+    "backgroundImagePortraitUrl": "https://cdn.example/other.webp",
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2026",
+    "description": "",
+    "douzeOptions": {
+      "colors": "flag",
+      "speed": 0.75
+    },
+    "douzePointsAnimationMode": "heartsGrid",
+    "flagShape": "none",
+    "fontAlias": "gotham",
+    "fontId": "c",
+    "hue": 43,
+    "isPublic": true,
+    "juryActivePointsUnderline": false,
+    "name": "Changed",
+    "overrides": {
+      "countryItem.juryBg": "1 2% 3%"
+    },
+    "scoreboardFontAlias": "gotham",
+    "shadeValue": 60,
+    "themeSounds": {
+      "pointsAwarded": {
+        "url": "https://cdn.example/new.mp3"
+      }
+    }
+  },
+  "new, new, with files": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2026",
+    "description": "",
+    "fontAlias": "gotham",
+    "hue": 43,
+    "isPublic": true,
+    "name": "",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "plain, edit, untouched": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2025",
+    "description": "",
+    "fontAlias": "montserrat",
+    "hue": 268,
+    "isPublic": true,
+    "name": "Plain",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "plain, edit, back to base": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2025",
+    "description": "",
+    "fontAlias": "montserrat",
+    "hue": 268,
+    "isPublic": true,
+    "name": "Plain",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "plain, edit, changed": {
+    "backgroundImagePortraitUrl": "https://cdn.example/other.webp",
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2025",
+    "description": "",
+    "douzeOptions": {
+      "colors": "flag",
+      "speed": 0.75
+    },
+    "flagShape": "none",
+    "fontAlias": "montserrat",
+    "fontId": "c",
+    "hue": 268,
+    "isPublic": true,
+    "juryActivePointsUnderline": false,
+    "name": "Changed",
+    "overrides": {
+      "countryItem.juryBg": "1 2% 3%"
+    },
+    "scoreboardFontAlias": "gotham",
+    "shadeValue": 60,
+    "themeSounds": {
+      "pointsAwarded": {
+        "url": "https://cdn.example/new.mp3"
+      }
+    }
+  },
+  "plain, edit, with files": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2025",
+    "description": "",
+    "fontAlias": "montserrat",
+    "hue": 268,
+    "isPublic": true,
+    "name": "Plain",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "plain, remix, untouched": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2025",
+    "description": "",
+    "fontAlias": "montserrat",
+    "hue": 268,
+    "isPublic": false,
+    "name": "Plain",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "plain, remix, back to base": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2025",
+    "description": "",
+    "fontAlias": "montserrat",
+    "hue": 268,
+    "isPublic": false,
+    "name": "Plain",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "plain, remix, changed": {
+    "backgroundImagePortraitUrl": "https://cdn.example/other.webp",
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2025",
+    "description": "",
+    "douzeOptions": {
+      "colors": "flag",
+      "speed": 0.75
+    },
+    "flagShape": "none",
+    "fontAlias": "montserrat",
+    "fontId": "c",
+    "hue": 268,
+    "isPublic": false,
+    "juryActivePointsUnderline": false,
+    "name": "Changed",
+    "overrides": {
+      "countryItem.juryBg": "1 2% 3%"
+    },
+    "scoreboardFontAlias": "gotham",
+    "shadeValue": 60,
+    "themeSounds": {
+      "pointsAwarded": {
+        "url": "https://cdn.example/new.mp3"
+      }
+    }
+  },
+  "plain, remix, with files": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2025",
+    "description": "",
+    "fontAlias": "montserrat",
+    "hue": 268,
+    "isPublic": false,
+    "name": "Plain",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "full, edit, untouched": {
+    "backgroundImageUrl": "https://cdn.example/image.webp",
+    "baseThemeYear": "2026",
+    "boardAnimationMode": "flip",
+    "description": "All of it",
+    "douzeOptions": {
+      "colors": "theme",
+      "off": ["waves"],
+      "speed": 1.5
+    },
+    "douzePointsAnimationMode": "year2022",
+    "flagShape": "square",
+    "fontAlias": "geist",
+    "fontId": "a",
+    "groupId": "group",
+    "hue": 200.5,
+    "isJuryPointsPanelRounded": false,
+    "isPublic": false,
+    "juryActivePointsUnderline": false,
+    "lastPointsPosition": "flagFlip",
+    "name": "Full",
+    "overrides": {
+      "countryItem.juryBg": "linear-gradient(90deg, rgba(1, 2, 3, 1) 0%, rgba(4, 5, 6, 0.5) 100%)",
+      "countryItem.juryHoverBg": "10 20% 30%",
+      "panelInfo.activeText": "0 0% 100% 0.5"
+    },
+    "pointsContainerShape": "transparent",
+    "roundedCountryContainer": false,
+    "scoreboardFontId": "b",
+    "shadeValue": 42,
+    "themeSounds": {
+      "douzePoints": {
+        "delayMs": 250,
+        "url": "https://cdn.example/12.mp3"
+      },
+      "stageStart": {
+        "url": "https://cdn.example/start.mp3"
+      }
+    },
+    "uppercaseEntryName": false,
+    "usePointsCountUpAnimation": false,
+    "voteIntroLook": "bands"
+  },
+  "full, edit, back to base": {
+    "backgroundImagePortraitUrl": "",
+    "backgroundImageUrl": "",
+    "backgroundVideoUrl": "",
+    "baseThemeYear": "2026",
+    "boardAnimationMode": null,
+    "description": "",
+    "douzeOptions": null,
+    "douzePointsAnimationMode": null,
+    "flagShape": null,
+    "fontAlias": "gotham",
+    "fontId": null,
+    "groupId": null,
+    "hue": 43,
+    "isJuryPointsPanelRounded": null,
+    "isPublic": false,
+    "juryActivePointsUnderline": null,
+    "lastPointsPosition": null,
+    "name": "Full",
+    "overrides": {},
+    "pointsContainerShape": null,
+    "roundedCountryContainer": null,
+    "scoreboardFontId": null,
+    "shadeValue": 60,
+    "themeSounds": {
+      "douzePoints": null,
+      "stageStart": null
+    },
+    "uppercaseEntryName": null,
+    "usePointsCountUpAnimation": null,
+    "voteIntroLook": null
+  },
+  "full, edit, changed": {
+    "backgroundImagePortraitUrl": "https://cdn.example/other.webp",
+    "backgroundImageUrl": "https://cdn.example/image.webp",
+    "baseThemeYear": "2026",
+    "boardAnimationMode": "flip",
+    "description": "All of it",
+    "douzeOptions": {
+      "colors": "flag",
+      "speed": 0.75
+    },
+    "douzePointsAnimationMode": "heartsGrid",
+    "flagShape": "none",
+    "fontAlias": "geist",
+    "fontId": "c",
+    "groupId": "group",
+    "hue": 200.5,
+    "isJuryPointsPanelRounded": false,
+    "isPublic": false,
+    "juryActivePointsUnderline": null,
+    "lastPointsPosition": "flagFlip",
+    "name": "Changed",
+    "overrides": {
+      "countryItem.juryBg": "1 2% 3%"
+    },
+    "pointsContainerShape": "transparent",
+    "roundedCountryContainer": false,
+    "scoreboardFontAlias": "gotham",
+    "scoreboardFontId": null,
+    "shadeValue": 42,
+    "themeSounds": {
+      "douzePoints": null,
+      "pointsAwarded": {
+        "url": "https://cdn.example/new.mp3"
+      },
+      "stageStart": null
+    },
+    "uppercaseEntryName": false,
+    "usePointsCountUpAnimation": false,
+    "voteIntroLook": "bands"
+  },
+  "full, edit, with files": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2026",
+    "boardAnimationMode": "flip",
+    "description": "All of it",
+    "douzeOptions": {
+      "colors": "theme",
+      "off": ["waves"],
+      "speed": 1.5
+    },
+    "douzePointsAnimationMode": "year2022",
+    "flagShape": "square",
+    "fontAlias": "geist",
+    "fontId": "a",
+    "groupId": "group",
+    "hue": 200.5,
+    "isJuryPointsPanelRounded": false,
+    "isPublic": false,
+    "juryActivePointsUnderline": false,
+    "lastPointsPosition": "flagFlip",
+    "name": "Full",
+    "overrides": {
+      "countryItem.juryBg": "linear-gradient(90deg, rgba(1, 2, 3, 1) 0%, rgba(4, 5, 6, 0.5) 100%)",
+      "countryItem.juryHoverBg": "10 20% 30%",
+      "panelInfo.activeText": "0 0% 100% 0.5"
+    },
+    "pointsContainerShape": "transparent",
+    "roundedCountryContainer": false,
+    "scoreboardFontId": "b",
+    "shadeValue": 42,
+    "themeSounds": {
+      "douzePoints": {
+        "delayMs": 250,
+        "url": "https://cdn.example/12.mp3"
+      },
+      "stageStart": {
+        "url": "https://cdn.example/start.mp3"
+      }
+    },
+    "uppercaseEntryName": false,
+    "usePointsCountUpAnimation": false,
+    "voteIntroLook": "bands"
+  },
+  "full, remix, untouched": {
+    "backgroundImagePortraitUrl": "https://cdn.example/portrait.webp",
+    "backgroundImageUrl": "https://cdn.example/image.webp",
+    "backgroundVideoUrl": "https://cdn.example/video.mp4",
+    "baseThemeYear": "2026",
+    "boardAnimationMode": "flip",
+    "description": "All of it",
+    "douzeOptions": {
+      "colors": "theme",
+      "off": ["waves"],
+      "speed": 1.5
+    },
+    "douzePointsAnimationMode": "year2022",
+    "flagShape": "square",
+    "fontAlias": "geist",
+    "fontId": "a",
+    "groupId": "group",
+    "hue": 200.5,
+    "isJuryPointsPanelRounded": false,
+    "isPublic": false,
+    "juryActivePointsUnderline": false,
+    "lastPointsPosition": "flagFlip",
+    "name": "Full",
+    "overrides": {
+      "countryItem.juryBg": "linear-gradient(90deg, rgba(1, 2, 3, 1) 0%, rgba(4, 5, 6, 0.5) 100%)",
+      "countryItem.juryHoverBg": "10 20% 30%",
+      "panelInfo.activeText": "0 0% 100% 0.5"
+    },
+    "pointsContainerShape": "transparent",
+    "roundedCountryContainer": false,
+    "scoreboardFontId": "b",
+    "shadeValue": 42,
+    "themeSounds": {
+      "douzePoints": {
+        "delayMs": 250,
+        "url": "https://cdn.example/12.mp3"
+      },
+      "stageStart": {
+        "url": "https://cdn.example/start.mp3"
+      }
+    },
+    "uppercaseEntryName": false,
+    "usePointsCountUpAnimation": false,
+    "voteIntroLook": "bands"
+  },
+  "full, remix, back to base": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2026",
+    "description": "",
+    "fontAlias": "gotham",
+    "hue": 43,
+    "isPublic": false,
+    "name": "Full",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "full, remix, changed": {
+    "backgroundImagePortraitUrl": "https://cdn.example/other.webp",
+    "backgroundImageUrl": "https://cdn.example/image.webp",
+    "backgroundVideoUrl": "https://cdn.example/video.mp4",
+    "baseThemeYear": "2026",
+    "boardAnimationMode": "flip",
+    "description": "All of it",
+    "douzeOptions": {
+      "colors": "flag",
+      "speed": 0.75
+    },
+    "douzePointsAnimationMode": "heartsGrid",
+    "flagShape": "none",
+    "fontAlias": "geist",
+    "fontId": "c",
+    "groupId": "group",
+    "hue": 200.5,
+    "isJuryPointsPanelRounded": false,
+    "isPublic": false,
+    "lastPointsPosition": "flagFlip",
+    "name": "Changed",
+    "overrides": {
+      "countryItem.juryBg": "1 2% 3%"
+    },
+    "pointsContainerShape": "transparent",
+    "roundedCountryContainer": false,
+    "scoreboardFontAlias": "gotham",
+    "shadeValue": 42,
+    "themeSounds": {
+      "pointsAwarded": {
+        "url": "https://cdn.example/new.mp3"
+      }
+    },
+    "uppercaseEntryName": false,
+    "usePointsCountUpAnimation": false,
+    "voteIntroLook": "bands"
+  },
+  "full, remix, with files": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2026",
+    "boardAnimationMode": "flip",
+    "description": "All of it",
+    "douzeOptions": {
+      "colors": "theme",
+      "off": ["waves"],
+      "speed": 1.5
+    },
+    "douzePointsAnimationMode": "year2022",
+    "flagShape": "square",
+    "fontAlias": "geist",
+    "fontId": "a",
+    "groupId": "group",
+    "hue": 200.5,
+    "isJuryPointsPanelRounded": false,
+    "isPublic": false,
+    "juryActivePointsUnderline": false,
+    "lastPointsPosition": "flagFlip",
+    "name": "Full",
+    "overrides": {
+      "countryItem.juryBg": "linear-gradient(90deg, rgba(1, 2, 3, 1) 0%, rgba(4, 5, 6, 0.5) 100%)",
+      "countryItem.juryHoverBg": "10 20% 30%",
+      "panelInfo.activeText": "0 0% 100% 0.5"
+    },
+    "pointsContainerShape": "transparent",
+    "roundedCountryContainer": false,
+    "scoreboardFontId": "b",
+    "shadeValue": 42,
+    "themeSounds": {
+      "douzePoints": {
+        "delayMs": 250,
+        "url": "https://cdn.example/12.mp3"
+      },
+      "stageStart": {
+        "url": "https://cdn.example/start.mp3"
+      }
+    },
+    "uppercaseEntryName": false,
+    "usePointsCountUpAnimation": false,
+    "voteIntroLook": "bands"
+  },
+  "legacy, edit, untouched": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2023",
+    "description": "",
+    "flagShape": "round",
+    "fontAlias": "montserrat",
+    "hue": 268,
+    "isPublic": true,
+    "name": "Legacy",
+    "overrides": {},
+    "shadeValue": 60,
+    "uppercaseEntryName": false,
+    "voteIntroLook": "heart"
+  },
+  "legacy, edit, back to base": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2023",
+    "description": "",
+    "flagShape": null,
+    "fontAlias": "montserrat",
+    "hue": 226,
+    "isPublic": true,
+    "name": "Legacy",
+    "overrides": {},
+    "shadeValue": 60,
+    "uppercaseEntryName": null,
+    "voteIntroLook": null
+  },
+  "legacy, edit, changed": {
+    "backgroundImagePortraitUrl": "https://cdn.example/other.webp",
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2023",
+    "description": "",
+    "douzeOptions": {
+      "colors": "flag",
+      "speed": 0.75
+    },
+    "douzePointsAnimationMode": "heartsGrid",
+    "flagShape": "none",
+    "fontAlias": "montserrat",
+    "fontId": "c",
+    "hue": 268,
+    "isPublic": true,
+    "juryActivePointsUnderline": false,
+    "name": "Changed",
+    "overrides": {
+      "countryItem.juryBg": "1 2% 3%"
+    },
+    "scoreboardFontAlias": "gotham",
+    "shadeValue": 60,
+    "themeSounds": {
+      "pointsAwarded": {
+        "url": "https://cdn.example/new.mp3"
+      }
+    },
+    "uppercaseEntryName": false,
+    "voteIntroLook": "heart"
+  },
+  "legacy, edit, with files": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2023",
+    "description": "",
+    "flagShape": "round",
+    "fontAlias": "montserrat",
+    "hue": 268,
+    "isPublic": true,
+    "name": "Legacy",
+    "overrides": {},
+    "shadeValue": 60,
+    "uppercaseEntryName": false,
+    "voteIntroLook": "heart"
+  },
+  "legacy, remix, untouched": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2023",
+    "description": "",
+    "flagShape": "round",
+    "fontAlias": "montserrat",
+    "hue": 268,
+    "isPublic": false,
+    "name": "Legacy",
+    "overrides": {},
+    "shadeValue": 60,
+    "uppercaseEntryName": false,
+    "voteIntroLook": "heart"
+  },
+  "legacy, remix, back to base": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2023",
+    "description": "",
+    "fontAlias": "montserrat",
+    "hue": 226,
+    "isPublic": false,
+    "name": "Legacy",
+    "overrides": {},
+    "shadeValue": 60
+  },
+  "legacy, remix, changed": {
+    "backgroundImagePortraitUrl": "https://cdn.example/other.webp",
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2023",
+    "description": "",
+    "douzeOptions": {
+      "colors": "flag",
+      "speed": 0.75
+    },
+    "douzePointsAnimationMode": "heartsGrid",
+    "flagShape": "none",
+    "fontAlias": "montserrat",
+    "fontId": "c",
+    "hue": 268,
+    "isPublic": false,
+    "juryActivePointsUnderline": false,
+    "name": "Changed",
+    "overrides": {
+      "countryItem.juryBg": "1 2% 3%"
+    },
+    "scoreboardFontAlias": "gotham",
+    "shadeValue": 60,
+    "themeSounds": {
+      "pointsAwarded": {
+        "url": "https://cdn.example/new.mp3"
+      }
+    },
+    "uppercaseEntryName": false,
+    "voteIntroLook": "heart"
+  },
+  "legacy, remix, with files": {
+    "backgroundImageUrl": "",
+    "baseThemeYear": "2023",
+    "description": "",
+    "flagShape": "round",
+    "fontAlias": "montserrat",
+    "hue": 268,
+    "isPublic": false,
+    "name": "Legacy",
+    "overrides": {},
+    "shadeValue": 60,
+    "uppercaseEntryName": false,
+    "voteIntroLook": "heart"
+  }
+}

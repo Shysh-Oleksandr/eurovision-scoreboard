@@ -69,20 +69,30 @@ export interface ShareSegmentedOption<T extends string> {
 
 /** One row while every label fits, else one option per row (long translations). */
 const SEG_STEPS = [{ seg: 'row' }, { seg: 'stack' }] as const;
+/** The same with two per row in between (four options on a phone). */
+const PAIRED_SEG_STEPS = [
+  { seg: 'row' },
+  { seg: 'pairs' },
+  { seg: 'stack' },
+] as const;
 
 export function ShareSegmented<T extends string>({
   value,
   options,
   onChange,
   ariaLabel,
+  inPairs = false,
 }: {
   value: T;
   options: ShareSegmentedOption<T>[];
   onChange: (value: T) => void;
   ariaLabel: string;
+  /** Two per row before one per row. */
+  inPairs?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const step = useFitStep(ref, SEG_STEPS, { targets: '[data-seg-label]' });
+  const steps = inPairs ? PAIRED_SEG_STEPS : SEG_STEPS;
+  const step = useFitStep(ref, steps, { targets: '[data-seg-label]' });
   const hasIcons = options.some((option) => option.icon);
 
   return (
@@ -90,7 +100,7 @@ export function ShareSegmented<T extends string>({
       ref={ref}
       role="radiogroup"
       aria-label={ariaLabel}
-      {...fitStepAttributes(SEG_STEPS[step])}
+      {...fitStepAttributes(steps[step])}
       className="dp-share-seg dp-sim-seg flex gap-0.5 rounded-xl p-[3px]"
     >
       {options.map((option) => {

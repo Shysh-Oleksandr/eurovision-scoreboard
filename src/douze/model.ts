@@ -530,7 +530,7 @@ export interface DouzeAnimationSpec {
   /**
    * The parts a custom theme can switch off (layers' `group`), in the order
    * the theme editor lists them. Each has a label under
-   * `widgets.themes.visualDetails.douzeOptions.parts`.
+   * `widgets.themes.editor.animations.parts`.
    */
   parts?: string[];
   layers: DouzeLayer[];

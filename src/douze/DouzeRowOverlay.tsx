@@ -15,7 +15,7 @@ import type { DouzePointsAnimationMode } from '@/theme/types';
 
 type Props = {
   mode: DouzePointsAnimationMode;
-  /** A custom theme's changes to the animation ("Customize animation"). */
+  /** A custom theme's changes to the animation (its options in the theme editor). */
   options?: DouzeOptions | null;
   /** The points just received (a 12 only counts if the points system says so). */
   pointsAmount: number;
@@ -27,6 +27,8 @@ type Props = {
    */
   rowMoves?: boolean;
   isThemePreview?: boolean;
+  /** Holds this moment (ms) instead of playing: a still. */
+  heldAtMs?: number;
 };
 
 /**
@@ -41,6 +43,7 @@ const DouzeRowOverlay: React.FC<Props> = ({
   entryColors,
   rowMoves = false,
   isThemePreview = false,
+  heldAtMs,
 }) => {
   const t = useTranslations('simulation');
   // One run per mount, with the spec it started with. The player restarts
@@ -82,6 +85,7 @@ const DouzeRowOverlay: React.FC<Props> = ({
       lite={isLowPerfDevice}
       entryColors={entryColors}
       rowMoves={movesRow}
+      heldAtMs={heldAtMs}
       pointsLabel={t('douzePoints', { count: pointsAmount })}
     />
   );

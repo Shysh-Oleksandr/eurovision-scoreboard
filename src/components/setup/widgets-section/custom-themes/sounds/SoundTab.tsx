@@ -1,6 +1,6 @@
 import { TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 
 import MomentRow from './MomentRow';
 import { SOUND_MAX_MB, soundFileProblem } from './soundFiles';
@@ -15,7 +15,6 @@ import {
 import { useSoundStates } from './useSoundStates';
 
 import { useSoundLibraryQuery } from '@/api/soundLibrary';
-import { toastWithAction } from '@/components/common/ToastBody';
 import { QueryNotice } from '@/components/offline/OfflineNotice';
 import { toast } from '@/helpers/toast';
 import { useQueryView } from '@/hooks/useQueryView';
@@ -50,16 +49,8 @@ const SoundTab: React.FC<SoundTabProps> = ({
   const library = query.data;
   const states = useSoundStates(slots, library, removedUrls);
   const [picking, setPicking] = useState<ThemeSoundEventId | null>(null);
-  const undoToastRef = useRef<ReturnType<typeof toastWithAction> | null>(null);
 
   useStopPreviewOnUnmount();
-  // Undo belongs to this screen: it goes away with it.
-  useEffect(
-    () => () => {
-      if (undoToastRef.current !== null) toast.dismiss(undoToastRef.current);
-    },
-    [],
-  );
 
   const soundsById = useMemo(
     () => new Map(library?.sounds.map((sound) => [sound._id, sound])),
@@ -99,17 +90,9 @@ const SoundTab: React.FC<SoundTabProps> = ({
     });
 
   const onUseSet = (item: ListedSet) => {
-    const before = slots;
-
     stopSoundPreview();
     onChange(slotsFromSet(item.set, soundsById));
     topRef.current?.scrollIntoView({ block: 'nearest' });
-    undoToastRef.current = toastWithAction({
-      message: t('sets.added', { set: item.title }),
-      action: t('undo'),
-      doneLabel: t('undone'),
-      onAction: () => onChange(before),
-    });
   };
 
   const onDropFile = (moment: ThemeSoundEventId, file: File) => {

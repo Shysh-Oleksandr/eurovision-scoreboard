@@ -20,6 +20,8 @@ export interface VoteIntroPreviewProps {
   background: { color: string; image?: string };
   /** `data-theme` whose colours and fonts to use, when it isn't the active one. */
   dataTheme?: string;
+  /** The font variables of a theme that isn't saved yet. */
+  style?: React.CSSProperties;
   onClose: () => void;
 }
 
@@ -37,6 +39,7 @@ const VoteIntroPreview: React.FC<VoteIntroPreviewProps> = ({
   uppercase,
   background,
   dataTheme,
+  style,
   onClose,
 }) => {
   const layerRef = useRef<HTMLDivElement>(null);
@@ -120,6 +123,7 @@ const VoteIntroPreview: React.FC<VoteIntroPreviewProps> = ({
       }`}
       data-theme={dataTheme}
       style={{
+        ...style,
         backgroundColor: background.color,
         backgroundImage: background.image
           ? `url("${background.image}")`

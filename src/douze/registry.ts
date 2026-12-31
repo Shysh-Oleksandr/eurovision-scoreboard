@@ -56,7 +56,7 @@ export const getDouzeSpec = (
 
 /**
  * What the hand-written animations let a custom theme change: their own
- * colours are the theme's douze colours (Colors tab), and a flag's colours
+ * colours are the theme's douze colours (the theme editor's Animations), and a flag's colours
  * can replace them (DouzePointsAnimation.tsx).
  */
 const HAND_WRITTEN_SUPPORT: Partial<
@@ -112,7 +112,7 @@ const HAND_WRITTEN_SUPPORT: Partial<
 /**
  * The theme's douze colours a spec's palette can take, edited in "Customize
  * animation" while theme colours are chosen (the 12 box and name colours
- * are row colours, from the Colors step).
+ * are row colours, from the Colors table).
  */
 const THEME_COLOR_FIELDS: Partial<
   Record<DouzeThemeColorKey, DouzeThemeColorField>
@@ -144,7 +144,7 @@ const usedColorCount = (spec: DouzeAnimationSpec): number => {
 };
 
 /**
- * What "Customize animation" offers for the mode: a spec's from its parts,
+ * What the theme editor offers for the mode: a spec's from its parts,
  * colour source and tagged layers, the hand-written ones' from the table
  * above. Null for a mode with nothing to change.
  */

@@ -1,17 +1,15 @@
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
-import ThemePreviewBoard, {
-  previewFontStyle,
-  type ThemePreviewLook,
-} from '../ThemePreviewBoard';
+import { usePreviewLook } from '../editor/PreviewLook';
+import { previewFontStyle } from '../preview/PreviewScene';
+import ThemePreviewBoard from '../preview/ThemePreviewBoard';
 
 import type { FontFact } from './fontFacts';
 import type { FontSlot } from './themeFonts';
 import { useFontText } from './useFontText';
 
 interface FontPreviewProps {
-  look: ThemePreviewLook;
   /** The slot being changed: phones have room for its piece only. */
   slot: FontSlot;
   facts: FontFact[];
@@ -23,19 +21,18 @@ interface FontPreviewProps {
  * the interface. Under them, what's worth knowing about the open slot's font.
  */
 const FontPreview: React.FC<FontPreviewProps> = ({
-  look,
   slot,
   facts,
   compact = false,
 }) => {
   const t = useTranslations('widgets.themes.fonts');
   const text = useFontText();
+  const look = usePreviewLook();
   const fontStyle = useMemo(() => previewFontStyle(look.fonts), [look.fonts]);
 
   const board = (
     <ThemePreviewBoard
       look={look}
-      view="jury"
       count={compact ? 2 : 5}
       withPoints={!compact}
       className={compact ? '!px-2.5 !py-2.5' : ''}

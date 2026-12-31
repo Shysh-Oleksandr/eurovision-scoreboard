@@ -1,0 +1,401 @@
+/* The colour picker (ColorPicker.tsx). Interface colours come from the tokens
+   (src/design-system/tokens.css); the hard ones here are the picture: the
+   spectrum, the checkerboard behind see-through colours, the white thumbs. */
+
+.dp-cp {
+  --dp-cp-checks: repeating-conic-gradient(#6d6d6d 0 25%, #a2a2a2 0 50%) 0 0 /
+    12px 12px;
+
+  display: grid;
+
+  /* The fields keep 250px; the spectrum gives way first. */
+  grid-template-columns: minmax(0, 290px) minmax(250px, 1fr);
+  gap: 20px;
+  align-items: start;
+  color: var(--ink);
+}
+
+.dp-cp.is-compact {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.dp-cp ::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.dp-cp input {
+  caret-color: var(--accent);
+}
+
+.dp-cp-checker {
+  background: var(--dp-cp-checks);
+}
+
+.dp-cp-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* --- The colour area, hue and opacity --- */
+.dp-cp-area,
+.dp-cp-slider,
+.dp-cp-stop {
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dp-cp-area {
+  position: relative;
+  height: 186px;
+  margin-bottom: 8px;
+  border: 1px solid var(--hair-2);
+  border-radius: 12px;
+  background: linear-gradient(0deg, #000, transparent),
+    linear-gradient(90deg, #fff, transparent), hsl(var(--dp-cp-hue) 100% 50%);
+  cursor: crosshair;
+}
+
+.dp-cp.is-compact .dp-cp-area {
+  height: 148px;
+}
+
+.dp-cp-slider {
+  position: relative;
+  height: 30px;
+  cursor: pointer;
+}
+
+.dp-cp-slider + .dp-cp-slider {
+  margin-top: 2px;
+}
+
+.dp-cp-track {
+  position: absolute;
+  inset: 8px 0;
+  border-radius: 999px;
+}
+
+.dp-cp-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dp-cp-thumb {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+
+.dp-cp-slider > .dp-cp-thumb {
+  top: 50%;
+}
+
+.dp-cp-area > .dp-cp-thumb {
+  border: 3px solid #fff;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 55%);
+}
+
+/* The accent can be close to the colour under it: a dark ring apart. */
+.dp-cp-range:focus-visible ~ .dp-cp-thumb,
+.dp-cp-range:focus-visible ~ .dp-cp-handle {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 60%);
+}
+
+/* --- Solid, Linear, Radial --- */
+.dp-cp-types {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+}
+
+.dp-cp-types > button {
+  flex: 1 1 auto;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 9px;
+  color: rgb(255 255 255 / 74%);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dp-cp.is-compact .dp-cp-types > button {
+  height: 38px;
+  font-size: 13px;
+}
+
+.dp-cp-types > button:hover {
+  color: var(--ink);
+}
+
+.dp-cp-types > button:focus-visible,
+.dp-cp-icon-btn:focus-visible,
+.dp-cp-dropper:focus-visible,
+.dp-cp-swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- The gradient and its stops --- */
+.dp-cp-bar {
+  position: relative;
+  height: 30px;
+
+  /* The first and last stop stand on its ends. */
+  margin: 2px 8px 0;
+  border-radius: 9px;
+}
+
+.dp-cp-bar-paint {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--hair-2);
+  border-radius: inherit;
+  cursor: copy;
+}
+
+.dp-cp-stop {
+  position: absolute;
+  top: -7px;
+  width: 30px;
+  height: 44px;
+  margin-left: -15px;
+  cursor: grab;
+}
+
+.dp-cp-stop:active {
+  cursor: grabbing;
+}
+
+.dp-cp-stop.is-on {
+  z-index: 1;
+}
+
+.dp-cp-handle {
+  position: absolute;
+  inset: 4px 6px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 7px;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 50%);
+}
+
+.dp-cp-handle > span {
+  position: absolute;
+  inset: 0;
+}
+
+.dp-cp-bar[data-many] .dp-cp-handle {
+  inset: 4px 9px;
+  border-width: 2px;
+  border-radius: 5px;
+}
+
+.dp-cp-stop.is-on > .dp-cp-handle {
+  box-shadow: 0 0 0 2px var(--accent), 0 1px 5px rgb(0 0 0 / 50%);
+}
+
+/* --- Add, Remove, the angle --- */
+.dp-cp-tools {
+  display: flex;
+  gap: 8px;
+}
+
+/* The last few px a step may lack come out of the buttons' padding. */
+.dp-cp .dp-cp-tool {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 14px;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.dp-cp .dp-cp-tools[data-fit-measuring] > * {
+  flex: none;
+}
+
+.dp-cp-tool.is-remove svg,
+.dp-cp-tools:not([data-tools='labels']) .is-remove .dp-cp-tool-label,
+.dp-cp-tools[data-tools='icons'] .dp-cp-tool-label {
+  display: none;
+}
+
+.dp-cp-tools:not([data-tools='labels']) .is-remove svg {
+  display: block;
+}
+
+.dp-cp-angle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 38px;
+  padding-left: 2px;
+  border: 1px solid var(--hair-2);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 22%);
+}
+
+.dp-cp-angle > input {
+  width: 54px;
+  height: 100%;
+  padding: 0 10px 0 4px;
+  border-radius: 10px;
+  background: none;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.dp-cp-icon-btn {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: rgb(255 255 255 / 78%);
+  place-items: center;
+}
+
+.dp-cp-icon-btn:hover,
+.dp-cp-dropper:hover {
+  background: rgb(255 255 255 / 11%);
+  color: var(--ink);
+}
+
+.dp-cp.is-compact .dp-cp-tool,
+.dp-cp.is-compact .dp-cp-angle {
+  height: 42px;
+}
+
+.dp-cp.is-compact .dp-cp-icon-btn {
+  width: 36px;
+  height: 36px;
+}
+
+/* --- Hex --- */
+.dp-cp-hex {
+  display: flex;
+  gap: 8px;
+}
+
+.dp-cp-field {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 13px 0;
+  border: 1px solid var(--hair-2);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 22%);
+  cursor: text;
+}
+
+.dp-cp-field:focus-within,
+.dp-cp-angle > input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.dp-cp-field > span {
+  display: block;
+  color: rgb(255 255 255 / 75%);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.dp-cp-field > input {
+  display: block;
+  width: 100%;
+  height: 30px;
+  background: none;
+  font-size: 15px;
+  font-weight: 700;
+  outline: none;
+}
+
+/* Under 16px iOS zooms into a field. */
+.dp-cp.is-compact input {
+  font-size: 16px;
+}
+
+@media (pointer: coarse) {
+  .dp-cp input {
+    font-size: 16px;
+  }
+}
+
+.dp-cp-dropper {
+  display: grid;
+  flex: none;
+  width: 46px;
+  border: 1px solid var(--hair-2);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 5%);
+  color: rgb(255 255 255 / 78%);
+  place-items: center;
+}
+
+/* --- Swatches --- */
+.dp-cp-caption {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dp-cp-swatch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.dp-cp-swatch {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 10px;
+  background: var(--dp-cp-paint), var(--dp-cp-checks);
+  background-clip: padding-box;
+}
+
+.dp-cp.is-compact .dp-cp-swatch-list {
+  gap: 5px;
+}
+
+.dp-cp.is-compact .dp-cp-swatch {
+  width: 35px;
+  height: 35px;
+}
+
+.dp-cp-swatch.is-on {
+  box-shadow: 0 0 0 2px var(--p-950), 0 0 0 4px var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dp-cp-swatch {
+    transition: transform 0.12s;
+  }
+}
+
+@media (hover: hover) {
+  .dp-cp-swatch:hover {
+    transform: translateY(-1px);
+  }
+}

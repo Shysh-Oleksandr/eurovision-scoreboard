@@ -5988,6 +5988,134 @@ html .dp-toast-out {
     }
   }
 
+  /* The dock (`placement: 'dock'`, Modal/DockTabs.tsx): below 640px the
+     header is a phone's bar (× first, then the title) and the sections are
+     an app's tab bar at the bottom. Its names share the width by their
+     length; when they don't all fit, only the open one keeps its own. */
+  .dp-frame-row[data-mode='dock'] .dp-frame-h {
+    display: flex;
+    line-height: inherit;
+  }
+
+  .dp-dock-bar {
+    flex: none;
+    padding: 7px 8px calc(7px + var(--modal-safe-bottom, 0px));
+    background: var(--p-950);
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-dock {
+    display: flex;
+    min-width: 0;
+    padding: 3px;
+    border-radius: 15px;
+  }
+
+  .dp-dock > button {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 50px;
+    padding: 0 5px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 13px;
+    letter-spacing: -0.02em;
+    color: rgb(255 255 255 / 74%);
+    white-space: nowrap;
+    transition: color 0.14s;
+  }
+
+  .dp-dock > button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .dp-dock[data-names='open'] > button {
+    flex: 1 1 0;
+  }
+
+  .dp-dock[data-names='open'] > button.is-on {
+    flex: none;
+    padding: 0 10px;
+  }
+
+  /* Still read out. */
+  .dp-dock[data-names='open'] > button:not(.is-on) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (width < 640px) {
+    .dp-frame-head:has([data-mode='dock']) {
+      padding: 0 10px 0 4px;
+      border-bottom: 0;
+    }
+
+    .dp-frame-row[data-mode='dock'] {
+      flex-wrap: nowrap;
+      column-gap: 0;
+      min-height: 50px;
+    }
+
+    .dp-frame-row[data-mode='dock'] .dp-frame-tabs {
+      display: none;
+    }
+
+    .dp-frame-row[data-mode='dock'] .dp-frame-title {
+      flex: 1 1 0;
+      padding: 0;
+    }
+
+    .dp-frame-row[data-mode='dock'] .dp-frame-close {
+      order: 0;
+      width: 42px;
+      margin: 0;
+    }
+  }
+
+  @media (width >= 640px) {
+    .dp-dock-bar {
+      display: none;
+    }
+
+    /* A long name gives way before the sections do. */
+    .dp-frame-row[data-mode='dock'] .dp-frame-h {
+      max-width: 300px;
+      margin-left: -10px;
+    }
+
+    .dp-frame-row[data-mode='dock'][data-fit-measuring] .dp-frame-h {
+      max-width: 230px;
+    }
+
+    .dp-frame-row[data-mode='dock'][data-tabs='tight']
+      .dp-frame-tabs
+      > [role='tab'] {
+      padding: 0 9px;
+    }
+  }
+
+  /* A phone on its side: one row, if the name gives up more. */
+  @media (width >= 640px) and (height < 521px) {
+    .dp-frame-row[data-mode='dock'] {
+      column-gap: 8px;
+      min-height: 52px;
+    }
+
+    .dp-frame-row[data-mode='dock'][data-fit-measuring] .dp-frame-h {
+      max-width: 90px;
+    }
+  }
+
   /* ---------- What's new and Upcoming (feedbackInfo/UpdateList.tsx) ----------
      An entry per date on hairlines. From 600px of list the date has a column
      of its own; narrower, it's a line above the entry. Either way it stays in
@@ -6490,6 +6618,1477 @@ html .dp-toast-out {
     outline-offset: 1px;
   }
 
+  /* ---------- Theme editor (custom-themes/editor/, docs/theme-editor.md) ----------
+     The frame with a dock: up to 1240 × 780px, controls on the left and the
+     board on the right. Full screen below 640px and on a phone on its side. */
+  .dp-frame-surface.dp-te-box {
+    display: flex;
+    flex-direction: column;
+    width: 100% !important;
+    max-width: 1240px !important;
+    height: min(780px, calc(100dvh - 40px));
+    margin: 0 20px !important;
+  }
+
+  .dp-te-content.dp-te-content {
+    flex: 1;
+    height: auto !important;
+    min-height: 0;
+    max-height: none !important;
+  }
+
+  .dp-te-body {
+    display: grid;
+    grid-template-columns: minmax(330px, 700px) minmax(296px, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+
+  .dp-te-controls,
+  .dp-te-preview {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .dp-te-section {
+    flex: 1;
+    min-height: 0;
+    padding: 20px 22px 28px;
+    container: dp-te-section / inline-size;
+  }
+
+  .dp-te-section.flex {
+    padding-bottom: 0;
+  }
+
+  .dp-te-preview {
+    padding: 16px 18px 18px 0;
+  }
+
+  @media (width < 640px), (height < 521px) {
+    .dp-frame-surface.dp-te-box {
+      align-self: stretch;
+      max-width: none !important;
+      height: auto;
+      margin: 0 !important;
+      padding-top: calc(var(--safe-top) + var(--offline-strip-h, 0px));
+      border: 0;
+      border-radius: 0 !important;
+
+      --modal-safe-bottom: var(--safe-bottom-bar);
+    }
+  }
+
+  @media (width < 640px) {
+    .dp-te-body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dp-te-controls {
+      flex: 1;
+    }
+
+    .dp-te-section {
+      padding: 16px 16px 24px;
+    }
+
+    /* The board stays over the section that scrolls. */
+    .dp-te-preview {
+      flex: none;
+      order: -1;
+      padding: 0 12px 10px;
+      border-bottom: 1px solid var(--hair);
+    }
+  }
+
+  /* A section's parts. */
+  .dp-te-group + .dp-te-group {
+    margin-top: 28px;
+  }
+
+  .dp-te-group-head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 24px;
+    margin-bottom: 9px;
+  }
+
+  .dp-te-group-head > h3 {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .dp-te-hint {
+    max-width: 64ch;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink-70);
+    text-wrap: pretty;
+  }
+
+  .dp-te-group-head + .dp-te-hint {
+    margin: -6px 0 10px;
+  }
+
+  .dp-te-error {
+    max-width: 64ch;
+    margin-top: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--badge-red-ink);
+    text-wrap: pretty;
+  }
+
+  /* Look: the base theme, a combo with its picture. */
+  .dp-te-base {
+    max-width: 340px;
+  }
+
+  .dp-te-base-field {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    width: 100%;
+    height: 60px;
+    padding: 6px 14px 6px 7px;
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid var(--hair);
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 800;
+    transition: background 0.14s;
+  }
+
+  .dp-te-base-field:hover {
+    background: rgb(255 255 255 / 10%);
+  }
+
+  .dp-te-base-field:is(:focus-visible, :focus-within) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* While the picker is open it's the search field. */
+  .dp-te-base-field:has(input) {
+    padding-left: 18px;
+  }
+
+  .dp-te-base-field > b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-te-base-pic {
+    flex: none;
+    width: 74px;
+    height: 46px;
+    background: center / cover;
+    border-radius: 8px;
+  }
+
+  /* Look: the background's three pictures. */
+  .dp-te-medias {
+    display: grid;
+    grid-template-columns: minmax(0, 246fr) minmax(0, 80fr) minmax(0, 246fr);
+    gap: 10px;
+    max-width: 592px;
+  }
+
+  .dp-te-media {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: 12px;
+    text-align: left;
+  }
+
+  .dp-te-media:focus-visible {
+    outline: none;
+  }
+
+  .dp-te-media-pic {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 138px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 6%) center / cover;
+    border: 1px solid var(--hair-2);
+    border-radius: 12px;
+    transition: border-color 0.14s;
+  }
+
+  .dp-te-media:is(:hover, [aria-expanded='true']) .dp-te-media-pic {
+    border-color: rgb(255 255 255 / 55%);
+  }
+
+  .dp-te-media:focus-visible .dp-te-media-pic {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-te-media.is-empty .dp-te-media-pic {
+    background: none;
+    border: 1.5px dashed rgb(255 255 255 / 28%);
+  }
+
+  .dp-te-media.is-over .dp-te-media-pic {
+    border: 2px solid var(--accent);
+  }
+
+  .dp-te-media.is-dimmed .dp-te-media-pic::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 50%);
+  }
+
+  .dp-te-media-pic > svg {
+    position: relative;
+    color: rgb(255 255 255 / 86%);
+  }
+
+  .dp-te-media-pic > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .dp-te-media > b {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 17px;
+  }
+
+  .dp-te-media > small {
+    display: block;
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 17px;
+    color: var(--ink-70);
+    overflow-wrap: anywhere;
+  }
+
+  .dp-te-linkfield {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    max-width: 592px;
+    margin-top: 12px;
+  }
+
+  @media (width < 640px) {
+    .dp-te-base {
+      max-width: none;
+    }
+
+    .dp-te-media > small {
+      font-size: 12px;
+    }
+  }
+
+  @container dp-te-section (width < 560px) {
+    .dp-te-medias {
+      grid-template-columns: minmax(0, 46fr) minmax(62px, 16fr) minmax(0, 33fr);
+      gap: 8px;
+      max-width: none;
+    }
+
+    .dp-te-media-pic {
+      height: 98px;
+    }
+
+    .dp-te-media > b {
+      font-size: 12.5px;
+    }
+  }
+
+  /* Choices as pictures (ChoiceTiles, RowPicture). */
+  .dp-te-tiles {
+    display: grid;
+    grid-template-columns: repeat(var(--tiles-wide), minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dp-te-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 11px 10px 10px;
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    text-align: left;
+    transition: background 0.14s;
+  }
+
+  .dp-te-tile:hover {
+    background: rgb(255 255 255 / 11%);
+  }
+
+  .dp-te-tile.is-on {
+    background: var(--p-750);
+    border-color: var(--accent);
+  }
+
+  .dp-te-tile:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-te-tile:disabled {
+    opacity: 0.42;
+    pointer-events: none;
+  }
+
+  /* The names stay in the app's font, whatever the theme's is. */
+  .dp-te-tile > b {
+    margin-top: 9px;
+    padding: 0 2px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 16px;
+    text-wrap: balance;
+  }
+
+  .dp-te-tile > small {
+    padding: 0 2px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--ink-70);
+  }
+
+  .dp-te-pic {
+    display: flex;
+    flex: none;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 6px;
+    isolation: isolate;
+    pointer-events: none;
+  }
+
+  .dp-te-pic.is-end {
+    justify-content: flex-end;
+  }
+
+  .dp-te-pic-row {
+    position: relative;
+    display: block;
+    flex: none;
+  }
+
+  /* A still: the last points stand where their entrance ends. */
+  .dp-te-pic [data-douze-anchor='lastPoints'],
+  .dp-te-pic [data-douze-anchor='lastPoints'] h6 {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Over the flag, then the flag comes back: half of each. */
+  .dp-te-pic.is-halfway [data-douze-anchor='lastPoints'] {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 1px 0 0 5px;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+
+  .dp-te-pic.is-halfway [data-douze-anchor='lastPoints'] h6 {
+    font-size: 13px;
+  }
+
+  .dp-te-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dp-te-toggle {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    min-height: 40px;
+    padding: 5px 15px 5px 12px;
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: rgb(255 255 255 / 80%);
+    text-align: left;
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-te-toggle:hover {
+    background: rgb(255 255 255 / 10%);
+  }
+
+  .dp-te-toggle > i {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid rgb(255 255 255 / 34%);
+    border-radius: 6px;
+  }
+
+  .dp-te-toggle > i > svg {
+    opacity: 0;
+  }
+
+  .dp-te-toggle.is-on {
+    background: var(--p-750);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .dp-te-toggle.is-on > i {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .dp-te-toggle.is-on > i > svg {
+    opacity: 1;
+  }
+
+  .dp-te-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* A phone, or the narrow column of a small window. */
+  @container dp-te-section (width < 560px) {
+    .dp-te-tiles {
+      grid-template-columns: repeat(var(--tiles-phone), minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 640px) {
+    .dp-te-toggle {
+      min-height: 44px;
+    }
+  }
+
+  /* Animations: the 12 points options under the tiles, the intro's stills. */
+  .dp-te-douze {
+    display: grid;
+    gap: 18px;
+    max-width: 560px;
+    margin-top: 18px;
+  }
+
+  .dp-te-sub-head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 20px;
+    margin-bottom: 8px;
+  }
+
+  .dp-te-sub-head > h4,
+  .dp-te-slider > label {
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .dp-te-swatch {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    min-height: 42px;
+    padding: 5px 14px 5px 9px;
+    background: var(--p-800);
+    border: 1px solid var(--hair-2);
+    border-radius: 11px;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: left;
+    transition: background 0.14s;
+  }
+
+  .dp-te-swatch:hover {
+    background: var(--p-750);
+  }
+
+  .dp-te-swatch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-te-swatch > i {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border: 1px solid rgb(255 255 255 / 40%);
+    border-radius: 8px;
+  }
+
+  .dp-te-slider {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+    align-items: baseline;
+  }
+
+  .dp-te-slider > output {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-70);
+  }
+
+  .dp-te-slider > input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 30px;
+    margin: 0;
+    background: transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .dp-te-slider > input::-webkit-slider-runnable-track {
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--accent) var(--at),
+      rgb(255 255 255 / 20%) var(--at)
+    );
+    border-radius: 2px;
+  }
+
+  .dp-te-slider > input::-moz-range-track {
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--accent) var(--at),
+      rgb(255 255 255 / 20%) var(--at)
+    );
+    border-radius: 2px;
+  }
+
+  .dp-te-slider > input::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+    appearance: none;
+  }
+
+  .dp-te-slider > input::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .dp-te-slider > input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  .dp-te-intro {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    background-position: center;
+    background-size: cover;
+    border-radius: 6px;
+    isolation: isolate;
+    pointer-events: none;
+  }
+
+  .dp-te-intro > .dp-vote-intro {
+    position: absolute;
+    z-index: auto;
+    display: block;
+    transform-origin: 0 0;
+    inset: 0 auto auto 0;
+  }
+
+  /* Colors: the palette and the table of samples (colors/). */
+  .dp-te-palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .dp-te-color {
+    position: relative;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 30%);
+    border-radius: 10px;
+    background: repeating-conic-gradient(#6d6d6d 0 25%, #a2a2a2 0 50%) 0 0 /
+      12px 12px padding-box;
+    transition: transform 0.12s;
+  }
+
+  .dp-te-color > i {
+    position: absolute;
+    inset: 0;
+  }
+
+  .dp-te-color:hover {
+    transform: translateY(-1px);
+  }
+
+  .dp-te-color:focus-visible,
+  .dp-te-cell:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-te-legend {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-70);
+  }
+
+  .dp-te-legend::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .dp-te-table {
+    display: grid;
+    gap: 6px;
+  }
+
+  .dp-te-table > [role='row'] {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr) 88px 78px 64px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .dp-te-table > [role='row']:first-child {
+    align-items: end;
+  }
+
+  .dp-te-col {
+    min-width: 0;
+    padding-left: 2px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 16px;
+    color: var(--ink-70);
+    overflow-wrap: normal;
+  }
+
+  .dp-te-table > [role='row'] > .sr-only + .dp-te-col {
+    grid-column: 2;
+  }
+
+  .dp-te-col-short {
+    display: none;
+  }
+
+  .dp-te-table [role='rowheader'],
+  .dp-te-extras > div > span:first-child {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: rgb(255 255 255 / 86%);
+  }
+
+  .dp-te-colorgroup {
+    padding-top: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 16px;
+  }
+
+  .dp-te-table > [role='row']:first-child + .dp-te-colorgroup {
+    padding-top: 0;
+  }
+
+  .dp-te-table [role='cell'] {
+    display: block;
+    min-width: 0;
+  }
+
+  .dp-te-cell {
+    container: dp-te-cell / inline-size;
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dp-te-cell:hover {
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 50%);
+  }
+
+  /* It isn't the base theme's any more. */
+  .dp-te-cell.is-changed::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    box-sizing: content-box;
+    border: 2px solid var(--p-950);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .dp-te-sample {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 35px;
+    min-width: 0;
+    border: 1px solid rgb(255 255 255 / 14%);
+    background-clip: padding-box;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-te-sample.is-wide {
+    justify-content: flex-start;
+    padding: 0 12px;
+  }
+
+  .dp-te-sample-code {
+    display: none;
+  }
+
+  @container dp-te-cell (width < 72px) {
+    .dp-te-cell > .dp-te-sample.is-wide {
+      justify-content: center;
+      padding: 0;
+    }
+
+    .dp-te-sample-name {
+      display: none;
+    }
+
+    .dp-te-sample-code {
+      display: inline;
+    }
+  }
+
+  .dp-te-sample > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-te-extras {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    align-items: end;
+    margin-top: 20px;
+  }
+
+  .dp-te-extras > div > span:first-child {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    text-wrap: balance;
+  }
+
+  /* The picker in the table's place. */
+  .dp-te-picker-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    align-items: center;
+    margin: -6px 0 12px;
+  }
+
+  .dp-te-picker-head > button {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    height: 36px;
+    margin-left: -6px;
+    padding: 0 10px 0 4px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: rgb(255 255 255 / 80%);
+  }
+
+  .dp-te-picker-head > button:hover {
+    background: rgb(255 255 255 / 7%);
+    color: #fff;
+  }
+
+  .dp-te-picker-head > button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .dp-te-picker-head > h3 {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+
+  .dp-te-picker-head > span {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: rgb(255 255 255 / 76%);
+  }
+
+  .dp-te-channel {
+    max-width: 290px;
+    margin-bottom: 14px;
+  }
+
+  .dp-te-square {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 1px solid rgb(255 255 255 / 40%);
+    border-radius: 6px;
+  }
+
+  .dp-te-also {
+    margin-top: 22px;
+  }
+
+  /* The links go under the title when they don't fit beside it. */
+  .dp-te-also > .dp-te-group-head {
+    flex-wrap: wrap;
+  }
+
+  .dp-te-also > .dp-te-group-head > h3 {
+    flex: none;
+  }
+
+  .dp-te-box:focus {
+    outline: none;
+  }
+
+  .dp-te-also-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    justify-content: flex-end;
+  }
+
+  .dp-te-also-groups > .dp-te-link {
+    margin: 0 -6px;
+  }
+
+  .dp-te-also-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+    gap: 8px;
+  }
+
+  .dp-te-also-list > button {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    align-content: space-between;
+    min-width: 0;
+    padding: 9px 10px 10px;
+    background: rgb(255 255 255 / 6%);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    text-align: left;
+    transition: background 0.14s;
+  }
+
+  .dp-te-also-list > button:hover {
+    background: rgb(255 255 255 / 11%);
+  }
+
+  .dp-te-also-list > button.is-on {
+    background: var(--p-750);
+    border-color: var(--accent);
+  }
+
+  .dp-te-also-list > button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .dp-te-also-list > button > span:first-child {
+    padding-right: 18px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink-70);
+  }
+
+  .dp-te-also-list > button > svg {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    color: var(--accent);
+  }
+
+  .dp-te-also-list .dp-te-sample {
+    height: 30px;
+    font-size: 12.5px;
+  }
+
+  /* On the preview: any part can be pressed, the picked one is ringed. */
+  .dp-te-rows.is-picking,
+  .dp-te-rows.is-picking * {
+    cursor: pointer;
+  }
+
+  .dp-te-ring {
+    position: absolute;
+    z-index: 60;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 1.5px rgb(0 0 0 / 70%), inset 0 0 0 1.5px rgb(0 0 0 / 55%);
+    pointer-events: none;
+  }
+
+  /* By the section, not the screen: a tablet's is as narrow as a phone's. */
+  @container dp-te-section (width < 560px) {
+    .dp-te-palette {
+      gap: 5px;
+    }
+
+    .dp-te-color {
+      width: 35px;
+      height: 35px;
+    }
+
+    .dp-te-table > [role='row'] {
+      grid-template-columns: 86px minmax(0, 1fr) 54px 46px 40px;
+      gap: 6px;
+    }
+
+    .dp-te-col {
+      padding: 0;
+      font-size: 12px;
+    }
+
+    /* "Last points" over a 46px column. */
+    .dp-te-col-full {
+      display: none;
+    }
+
+    .dp-te-col-short {
+      display: inline;
+    }
+
+    .dp-te-table [role='rowheader'] {
+      font-size: 12.5px;
+      overflow-wrap: anywhere;
+    }
+
+    .dp-te-sample {
+      height: 40px;
+      font-size: 13px;
+    }
+
+    .dp-te-sample.is-wide {
+      padding: 0 9px;
+    }
+
+    .dp-te-extras {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dp-te-picker-head {
+      margin-bottom: 8px;
+    }
+
+    .dp-te-channel {
+      max-width: none;
+    }
+
+    .dp-te-also-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* One line over the open section: a draft, or a file that didn't go up. */
+  .dp-te-notice {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    align-items: baseline;
+    padding: 14px 22px 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: rgb(255 255 255 / 86%);
+  }
+
+  .dp-te-notice::before {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .dp-te-notice.is-problem::before {
+    background: #ff5d70;
+  }
+
+  .dp-te-notice > button,
+  .dp-te-link {
+    flex: none;
+    height: 28px;
+    margin: -6px;
+    padding: 0 6px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .dp-te-notice > button {
+    margin-left: 4px;
+  }
+
+  .dp-te-notice > button:hover,
+  .dp-te-link:hover {
+    background: rgb(255 255 255 / 7%);
+  }
+
+  .dp-te-notice > button:focus-visible,
+  .dp-te-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .dp-te-notice > button:disabled {
+    opacity: 0.45;
+  }
+
+  /* The editor's dialogs: Save theme, Name and details, × after a change. */
+  .dp-te-dialog.dp-te-dialog {
+    width: min(calc(100% - 32px), 480px);
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    padding: 22px 22px 18px;
+    overflow-y: auto;
+    background: var(--p-950);
+    border: 1px solid var(--hair-2);
+    border-radius: 16px;
+  }
+
+  .dp-te-dialog > div:not(.dp-te-dialog-foot) {
+    display: grid;
+    gap: 12px;
+  }
+
+  .dp-te-dialog :is(input, textarea)::placeholder {
+    font-weight: 500;
+    color: var(--ink-55);
+  }
+
+  .dp-te-dialog h2 {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .dp-te-dialog h2 + p {
+    margin: -6px 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 80%);
+    text-wrap: pretty;
+  }
+
+  .dp-te-dialog-foot {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+
+  .dp-te-dialog-foot > button {
+    min-width: 0;
+    height: 44px;
+    padding-inline: 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  @media (width >= 640px) {
+    .dp-te-dialog-foot > button:nth-child(3),
+    .dp-te-dialog-foot > button:not(:nth-last-child(-n + 2)),
+    .dp-te-dialog-foot > button:not(:nth-last-child(-n + 2)) + button {
+      flex: none;
+      padding-inline: 14px;
+      white-space: nowrap;
+    }
+  }
+
+  .dp-te-switch {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    width: 100%;
+    padding: 3px 0;
+    border-radius: 8px;
+    text-align: left;
+  }
+
+  .dp-te-switch > span {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+
+  .dp-te-switch small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink-70);
+    text-wrap: pretty;
+  }
+
+  .dp-te-switch > i {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: rgb(255 255 255 / 20%);
+    transition: background 0.16s;
+  }
+
+  .dp-te-switch > i::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.16s;
+  }
+
+  .dp-te-switch[aria-checked='true'] > i {
+    background: var(--accent);
+  }
+
+  .dp-te-switch[aria-checked='true'] > i::after {
+    background: var(--accent-ink);
+    transform: translateX(18px);
+  }
+
+  .dp-te-switch:disabled > i {
+    opacity: 0.45;
+  }
+
+  .dp-te-switch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  @media (width < 640px) {
+    .dp-te-notice {
+      padding: 12px 16px 0;
+    }
+
+    /* A sheet, within reach of the thumb. */
+    .dp-te-dialog-overlay.dp-te-dialog-overlay {
+      align-items: flex-end;
+    }
+
+    .dp-te-dialog.dp-te-dialog {
+      width: 100%;
+      max-height: calc(100dvh - var(--safe-top) - 24px);
+      padding: 20px 16px calc(16px + var(--safe-bottom-bar, 0px));
+      border-width: 1px 0 0;
+      border-radius: 22px 22px 0 0;
+    }
+
+    .dp-te-dialog-foot {
+      flex-wrap: wrap-reverse;
+    }
+
+    .dp-te-dialog-foot > button {
+      flex: 1;
+    }
+
+    /* Three of them: the main one over the other two. */
+    .dp-te-dialog-foot > button:nth-child(3) {
+      flex: 1 0 100%;
+    }
+  }
+
+  /* The preview: the view switch, and the scene in the room that's left. */
+  .dp-te-stage {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .dp-te-stage > .dp-preview-views {
+    flex: none;
+  }
+
+  .dp-te-scene {
+    flex: 1;
+    min-height: 200px;
+    padding: 24px 24px 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dp-te-scene-title {
+    margin-bottom: 18px;
+    color: #fff;
+  }
+
+  .dp-te-scene-title > * {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-te-scene-title > strong {
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 28px;
+    letter-spacing: -0.02em;
+  }
+
+  .dp-te-scene-title > span {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: rgb(255 255 255 / 85%);
+  }
+
+  /* The board. Rows stand by their place, so nothing remounts when one
+     climbs. They only glide while points are being given: starting over puts
+     them back at once, under the fade. */
+  .dp-te-rows {
+    position: relative;
+    transition: opacity 0.22s;
+  }
+
+  .dp-te-rows[data-fading] {
+    opacity: 0;
+    transition-duration: 0.18s;
+  }
+
+  .dp-te-row {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+  }
+
+  .dp-te-rows[data-live] > .dp-te-row {
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Yours, over the others: its animation reaches past the row. */
+  .dp-te-row[data-mine] {
+    z-index: 45;
+  }
+
+  /* A fading board's climb: out, then in again at the new place. */
+  .dp-te-rows[data-live] > .dp-te-row[data-climb='out'] {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .dp-te-rows[data-live] > .dp-te-row[data-climb='jump'] {
+    opacity: 0;
+    transition: none;
+  }
+
+  .dp-te-rows[data-live] > .dp-te-row[data-climb='in'] {
+    transition: opacity 0.4s ease-out;
+  }
+
+  @media (width < 640px) {
+    .dp-te-scene {
+      flex: none;
+      min-height: 0;
+      padding: 11px 11px 10px;
+      border-radius: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-te-rows,
+    .dp-te-rows[data-live] > .dp-te-row {
+      transition: none !important;
+    }
+  }
+
+  /* The theme's name, a button: it opens the name and details. */
+  .dp-te-name {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    min-width: 0;
+    height: 44px;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.022em;
+    transition: background 0.14s;
+  }
+
+  .dp-te-name > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dp-te-name > svg {
+    flex: none;
+    color: rgb(255 255 255 / 60%);
+  }
+
+  .dp-te-name:hover {
+    background: rgb(255 255 255 / 7%);
+  }
+
+  .dp-te-name:focus-visible,
+  .dp-te-icon:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  .dp-te-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-right: 6px;
+    border-radius: 11px;
+    color: rgb(255 255 255 / 78%);
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .dp-te-icon:hover {
+    background: rgb(255 255 255 / 7%);
+    color: #fff;
+  }
+
+  .dp-te-icon:disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .dp-te-save.dp-te-save {
+    height: 38px;
+    margin: 0 4px;
+    padding-inline: 20px;
+  }
+
+  @media (width < 640px) {
+    .dp-te-name {
+      gap: 7px;
+      padding: 0 4px;
+      font-size: 15px;
+      line-height: 17px;
+      text-align: left;
+    }
+
+    /* Two lines before anything of it is cut. */
+    .dp-te-name > span {
+      display: -webkit-box;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .dp-te-icon {
+      width: 42px;
+      height: 44px;
+      margin-right: 0;
+    }
+
+    .dp-te-save.dp-te-save {
+      margin-right: 0;
+      padding-inline: 15px;
+    }
+  }
+
+  /* The name needs the room more than the pencil and the air do. */
+  @media (width < 360px) {
+    .dp-te-name > svg {
+      display: none;
+    }
+
+    .dp-te-icon,
+    .dp-frame-row[data-mode='dock'] .dp-frame-close {
+      width: 36px;
+    }
+
+    .dp-te-save.dp-te-save {
+      padding-inline: 10px;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .dp-dock > button {
+      padding-inline: 1px;
+    }
+  }
+
   /* ---------- Fonts (custom-themes/fonts/) ----------
      The theme editor's Fonts tab and the graphics studio's font window: two
      slots, then one list for every font there is. */
@@ -6636,6 +8235,7 @@ html .dp-toast-out {
   .dp-preview-views[data-views='scroll'] [role='tablist'] {
     overflow-x: auto;
     scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
   }
 
   .dp-fonts-sort {
@@ -6803,6 +8403,7 @@ html .dp-toast-out {
 
   .dp-font-piece div {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 11px;
   }
@@ -6811,7 +8412,7 @@ html .dp-toast-out {
     display: inline-flex;
     flex: none;
     align-items: center;
-    max-width: 60%;
+    max-width: 100%;
     height: 38px;
     padding: 0 15px;
     overflow: hidden;
@@ -7102,8 +8703,21 @@ html .dp-toast-out {
     padding: 0 8px;
   }
 
-  .dp-preview-views:is([data-views='small'], [data-views='scroll'])
-    [role='tab'] {
+  .dp-preview-view-short {
+    display: none;
+  }
+
+  .dp-preview-views:is([data-views='short'], [data-views='scroll'])
+    .dp-preview-view-full {
+    display: none;
+  }
+
+  .dp-preview-views:is([data-views='short'], [data-views='scroll'])
+    .dp-preview-view-short {
+    display: inline;
+  }
+
+  .dp-preview-views:not([data-views='full']) [role='tab'] {
     padding: 0 5px;
     font-size: 12px;
   }
@@ -10605,6 +12219,11 @@ html .dp-toast-out {
   /* A segmented choice whose labels don't fit one row (useFitStep). */
   .dp-share-seg[data-seg='stack'] {
     flex-direction: column;
+  }
+
+  .dp-share-seg[data-seg='pairs'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* `flex: 1` in a column sizes the options by their text, not their

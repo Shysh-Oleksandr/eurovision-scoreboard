@@ -170,7 +170,7 @@ hasn't been checked: the app says nothing then.
    headers, the voting controls, reveal and winner modals, settings — keeps the
    interface font.
 4. **Scoped previews** — the theme editor's preview sets the edited fonts on
-   itself (`previewFontStyle` in `ThemePreviewBoard.tsx`: all four variables,
+   itself (`previewFontStyle` in `preview/PreviewScene.tsx`: all four variables,
    never relying on inheritance from `<html>`, which would show the *active*
    theme's font). `applyCustomTheme(theme, preview=true)` writes colours only:
    the editor's own text keeps the app's font, so trying a wide font doesn't
@@ -197,8 +197,9 @@ hasn't been checked: the app says nothing then.
 tests in `themeFonts.ts`):
 
 - Two slots: **Interface** and **Scoreboard rows** (null = "Same as
-  interface"). A pick changes the draft and the preview at once; Undo goes
-  back to what the slot held when the editor opened. A slot still on the base
+  interface"). A pick changes the draft and the preview at once and is one
+  step for the header's Undo; the slot's own Undo goes back to what it held
+  when the editor opened. A slot still on the base
   theme's font follows a new base; one picked by hand stays.
 - `FontPreview`: five board rows (`ThemePreviewBoard`) and a piece of the
   interface; phones show the open slot's piece only. Under it the lines from
@@ -215,8 +216,9 @@ tests in `themeFonts.ts`):
 - `FontLibrary`: the list with **Edit font** (`FontDetails`) and **Upload
   font** (`FontUpload`) opening in its place. The list stays mounted, so its
   search and scroll survive. Which one is open (`useFontScreens`) lives in the
-  window: its footer becomes Done (`FontScreenFooter`: a font is saved as it's
-  changed), and × goes back to the list first.
+  window: in the theme editor Save becomes Done or Cancel and a line says a font
+  is saved as it's changed, in the studio the footer does both
+  (`FontScreenFooter`), and × goes back to the list first.
 - `FontWindow`: the studio's small window ("Font") around `FontLibrary`.
 
 Theme cards show **Custom fonts** (`hasCustomFonts`) and render their preview

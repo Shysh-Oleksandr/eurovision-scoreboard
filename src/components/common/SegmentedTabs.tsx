@@ -8,6 +8,8 @@ export interface SegmentedTab<T extends string> {
   value: T;
   /** Usually a string; a node when a fitted layout swaps a short label in. */
   label: React.ReactNode;
+  /** Over the name in a dock (`Modal/DockTabs.tsx`). */
+  icon?: React.ReactNode;
 }
 
 interface SegmentedTabsProps<T extends string> {
@@ -29,23 +31,12 @@ interface SegmentedTabsProps<T extends string> {
   className?: string;
 }
 
-/**
- * A modal's places as the simulation's segmented well (`dp-sim-seg`): tabs,
- * with the arrow keys, Home and End moving between them. The Settings modal
- * uses it in its header and, on phones, in the bar at the bottom (the
- * libraries' frame).
- */
-function SegmentedTabs<T extends string>({
-  tabs,
-  value,
-  onChange,
-  ariaLabelledBy,
-  tabId,
-  panelId,
-  large = false,
-  fill = false,
-  className = '',
-}: SegmentedTabsProps<T>) {
+/** What tabs do: a press or the arrow keys, Home and End pick one. */
+export function useTabs<T extends string>(
+  tabs: readonly SegmentedTab<T>[],
+  value: T,
+  onChange: (value: T) => void,
+) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const select = (next: T, focus = false) => {
@@ -72,6 +63,28 @@ function SegmentedTabs<T extends string>({
     e.preventDefault();
     select(tabs[target].value, true);
   };
+
+  return { refs, select, onKeyDown };
+}
+
+/**
+ * A modal's places as the simulation's segmented well (`dp-sim-seg`): tabs,
+ * with the arrow keys, Home and End moving between them. The Settings modal
+ * uses it in its header and, on phones, in the bar at the bottom (the
+ * libraries' frame).
+ */
+function SegmentedTabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+  ariaLabelledBy,
+  tabId,
+  panelId,
+  large = false,
+  fill = false,
+  className = '',
+}: SegmentedTabsProps<T>) {
+  const { refs, select, onKeyDown } = useTabs(tabs, value, onChange);
 
   return (
     <div
