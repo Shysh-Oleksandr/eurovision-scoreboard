@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   buildCutMask,
+  copyBacking,
   drawsOver,
   measureAnchors,
   mirrorText,
@@ -149,6 +150,18 @@ describe('buildCutMask', () => {
     expect(holes(buildCutMask(wrapper, [cover]))).toBe(1);
   });
 
+  it('cuts a repainted copy a little inside the cover', () => {
+    // The total (left of the copy's middle) moves away from it.
+    const { wrapper, cover } = setUp({});
+    const startOf = (mask: string | null) =>
+      Number(/<path d="M(-?[\d.]+)/.exec(decodeURIComponent(mask ?? ''))?.[1]);
+
+    expect(startOf(buildCutMask(wrapper, [cover]))).toBe(-60);
+    expect(
+      startOf(buildCutMask(wrapper, [cover], null, { from: 50, px: 1 })),
+    ).toBe(-61);
+  });
+
   it('cuts nothing when no cover overlaps', () => {
     const wrapper = el();
     const cover = el({ backgroundColor: 'navy' });
@@ -164,6 +177,36 @@ describe('buildCutMask', () => {
     );
 
     expect(buildCutMask(wrapper, [cover])).toBeNull();
+  });
+});
+
+describe('copyBacking', () => {
+  const bleed = { top: 1, right: 0, bottom: 1, left: 0 };
+
+  it("continues the copy's background past it", () => {
+    const source = el({ backgroundColor: 'rgb(255, 255, 0)' });
+
+    document.body.append(source);
+
+    const backing = copyBacking(source, 'rgb(0, 0, 255)', bleed);
+
+    expect(backing?.style.background).toContain('rgb(0, 0, 255)');
+    expect(backing?.style.top).toBe('-1px');
+    expect(backing?.style.bottom).toBe('-1px');
+    expect(copyBacking(source, undefined, bleed)?.style.background).toContain(
+      'rgb(255, 255, 0)',
+    );
+  });
+
+  it('is not there without a background, or away from the edges', () => {
+    const source = el({ backgroundColor: 'rgb(255, 255, 0)' });
+
+    document.body.append(source);
+
+    expect(copyBacking(source, 'transparent', bleed)).toBeNull();
+    expect(
+      copyBacking(source, 'navy', { top: 0, right: 0, bottom: 0, left: 0 }),
+    ).toBeNull();
   });
 });
 

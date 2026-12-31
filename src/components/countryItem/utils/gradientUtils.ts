@@ -112,6 +112,46 @@ export function getSpecialBackgroundStyle(
   return undefined;
 }
 
+/** A colour in CSS text: hex, or rgb() / hsl() with what's between the brackets. */
+const CSS_COLOR =
+  /#([0-9a-f]{3,8})\b|(?:rgb|hsl)a?\(([^()]*)\)|\btransparent\b/gi;
+
+/**
+ * Whether what's under a background shows through it: a see-through colour,
+ * or a gradient with one.
+ */
+export function isSeeThroughBackground(
+  style: React.CSSProperties | undefined,
+): boolean {
+  if (typeof style?.background !== 'string') return false;
+
+  return Array.from(style.background.matchAll(CSS_COLOR)).some(
+    ([, hex, channels]) => {
+      if (hex) {
+        const alpha =
+          hex.length === 4 ? hex[3] : hex.length === 8 ? hex.slice(6) : 'f';
+
+        return !/^f+$/i.test(alpha);
+      }
+      if (!channels) return true;
+
+      const [, , , alpha] = channels.trim().split(/[\s,/]+/);
+
+      return (
+        alpha !== undefined &&
+        parseFloat(alpha) / (alpha.endsWith('%') ? 100 : 1) < 1
+      );
+    },
+  );
+}
+
+/**
+ * For the container of a pill row whose colour is see-through: cuts the
+ * points to the round end of the name strip, which they start under
+ * (`styles.css`). Only for those rows; a solid strip hides that part itself.
+ */
+export const SEE_THROUGH_ROW_CLASS = 'dp-see-through-row';
+
 /**
  * Extract a solid color from a color value.
  * - Solid colors are returned as-is (normalized when possible).

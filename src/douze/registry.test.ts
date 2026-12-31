@@ -39,6 +39,16 @@ describe.each(DOUZE_SPEC_MODES)('the %s spec', (mode) => {
     });
   });
 
+  it('keeps the curved edge the total draws over a copied 12 box', () => {
+    // Without the cut, the copy ends in a straight line over the total.
+    spec.layers.forEach((layer) => {
+      if (layer.kind !== 'clone' || layer.source !== 'lastPoints') return;
+
+      expect(layer.clipTo, layer.id).toBeDefined();
+      expect(layer.cutBy, layer.id).toContain('total');
+    });
+  });
+
   it('defines every colour it uses', () => {
     const used = new Set(
       [...JSON.stringify(spec.layers).matchAll(/var\(--douze-([\w-]+)\)/g)].map(

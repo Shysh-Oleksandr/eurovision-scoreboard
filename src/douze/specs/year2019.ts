@@ -302,6 +302,8 @@ export const year2019Douze: DouzeAnimationSpec = {
       // In the row's shape: a 12 box beside the total has a curved edge
       // taller than the row, which the row clips.
       clipTo: 'row',
+      // Beside the total, it keeps the curved edge the total draws over it.
+      cutBy: ['total'],
       box: { anchor: 'lastPoints' },
       keyframes: [
         { t: 0, opacity: 0, scale: 1.25, rotate: -6 },

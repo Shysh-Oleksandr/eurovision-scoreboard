@@ -5,7 +5,11 @@ import CountryPlaceNumber from '@/components/countryItem/CountryPlaceNumber';
 import { useCountryItemColors } from '@/components/countryItem/hooks/useCountryItemColors';
 import { useQualificationStatus } from '@/components/countryItem/hooks/useQualificationStatus';
 import PointsSection from '@/components/countryItem/PointsSection';
-import { getSpecialBackgroundStyle } from '@/components/countryItem/utils/gradientUtils';
+import {
+  getSpecialBackgroundStyle,
+  isSeeThroughBackground,
+  SEE_THROUGH_ROW_CLASS,
+} from '@/components/countryItem/utils/gradientUtils';
 import { splitRoundedCountryItemSurfaceClasses } from '@/components/countryItem/utils/roundedCountryItemGlow';
 import {
   SONG_FONT_PX,
@@ -293,7 +297,11 @@ const ShareCountryItem: React.FC<Props> = ({
       className="flex relative"
       containerClassName={`${buttonClassName}${
         showRoundedShareLayout
-          ? ' !bg-transparent flex-1 min-w-0 overflow-hidden'
+          ? ` !bg-transparent flex-1 min-w-0 overflow-hidden ${
+              isSeeThroughBackground(buttonSpecialStyle)
+                ? `${SEE_THROUGH_ROW_CLASS} is-share`
+                : ''
+            }`
           : ''
       }`}
       style={showRoundedShareLayout ? undefined : buttonSpecialStyle}

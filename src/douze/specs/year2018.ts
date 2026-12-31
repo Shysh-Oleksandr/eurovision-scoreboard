@@ -296,6 +296,8 @@ export const year2018Douze: DouzeAnimationSpec = {
       source: 'lastPoints',
       paint: { fill: 'var(--douze-c1)', text: 'var(--douze-ink)' },
       clipTo: 'row',
+      // Beside the total, it keeps the curved edge the total draws over it.
+      cutBy: ['total'],
       box: { anchor: 'lastPoints' },
       keyframes: [
         { t: 0, opacity: 0 },

@@ -9,7 +9,11 @@ import FlagWithLastPoints from '@/components/countryItem/FlagWithLastPoints';
 import useDouzePointsAnimation from '@/components/countryItem/hooks/useDouzePointsAnimation';
 import useFlagClassName from '@/components/countryItem/hooks/useFlagClassName';
 import PointsSection from '@/components/countryItem/PointsSection';
-import { buildBackgroundColorLookup } from '@/components/countryItem/utils/gradientUtils';
+import {
+  buildBackgroundColorLookup,
+  isSeeThroughBackground,
+  SEE_THROUGH_ROW_CLASS,
+} from '@/components/countryItem/utils/gradientUtils';
 import {
   buildActiveTelevoteDropShadowFilter,
   resolveTelevoteOutlineColor,
@@ -192,6 +196,7 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
     lastPointsAnimation: lastPointsAnimationFor(
       lastPointsPosition,
       roundedCountryContainer,
+      pointsContainerShape,
     ),
   });
 
@@ -380,10 +385,14 @@ const ThemePreviewCountryItemUI: React.FC<ThemePreviewCountryItemUIProps> = ({
       country={mockCountry}
       index={placeIndex}
       className="flex items-center"
-      containerClassName={`relative flex justify-between shadow-md w-full overflow-hidden rounded-sm ${
+      containerClassName={`relative flex justify-between w-full overflow-hidden rounded-sm ${
+        // No box shadow on a pill, as on the board: it would outline the
+        // empty lane kept for the last points.
         roundedCountryContainer
-          ? `!rounded-full !bg-transparent ${ROUNDED_GLOW_CLASS}`
-          : ''
+          ? `!rounded-full !bg-transparent ${ROUNDED_GLOW_CLASS} ${
+              isSeeThroughBackground(buttonBgStyle) ? SEE_THROUGH_ROW_CLASS : ''
+            }`
+          : 'shadow-md'
       } h-10 ${
         roundedCountryContainer
           ? `${buttonText} ${containerOpacityClass}`

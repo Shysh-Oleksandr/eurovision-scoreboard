@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { DouzeLayer } from './model';
 import {
   type AnchorRects,
+  bleedPastClip,
+  bleedUnderCovers,
   easingFunction,
   fillKeyframes,
   flagLeavesGap,
@@ -30,6 +32,45 @@ const rect = (overrides: Partial<DouzeLayer> = {}): DouzeLayer =>
     keyframes: [],
     ...overrides,
   } as DouzeLayer);
+
+describe('bleedPastClip', () => {
+  const row = anchors.row!;
+
+  it('reaches past the clip on the sides the two share', () => {
+    expect(bleedPastClip(row, row, 0.5)).toEqual({
+      top: 0.5,
+      right: 0.5,
+      bottom: 0.5,
+      left: 0.5,
+    });
+    // The 12 box: as tall as the row, but not at its ends.
+    expect(bleedPastClip(anchors.lastPoints!, row, 0.5)).toEqual({
+      top: 0.5,
+      right: 0,
+      bottom: 0.5,
+      left: 0,
+    });
+  });
+
+  it('makes up for a clip put on whole pixels', () => {
+    const clip = { ...row, w: row.w + 0.3 };
+
+    expect(bleedPastClip(row, clip, 0.5).right).toBeCloseTo(0.8);
+  });
+});
+
+describe('bleedUnderCovers', () => {
+  it('reaches under a part that starts where the copy ends', () => {
+    // The total starts at the 12 box's right edge.
+    expect(
+      bleedUnderCovers(anchors.lastPoints!, [anchors.total, undefined], 1),
+    ).toEqual({ left: 0, right: 1 });
+    expect(bleedUnderCovers(anchors.lastPoints!, [anchors.flag], 1)).toEqual({
+      left: 0,
+      right: 0,
+    });
+  });
+});
 
 describe('resolveBox', () => {
   it('places a box by shares of its anchor plus row heights', () => {
@@ -256,6 +297,20 @@ describe('toWebKeyframes', () => {
 
     expect(past[0].clipPath).toBe(
       'inset(0px -24px 0px 0px round 0 20px 20px 0)',
+    );
+  });
+
+  it('leaves what a clipped layer reaches past the row to its clip', () => {
+    const [frame] = toWebKeyframes(
+      rect({ clipTo: 'row', keyframes: [{ t: 0, revealX: 0.5 }] }),
+      anchors.row!,
+      anchors,
+      100,
+      0.5,
+    );
+
+    expect(frame.clipPath).toBe(
+      'inset(-0.5px 200px -0.5px -0.5px round 0 0px 0px 0)',
     );
   });
 

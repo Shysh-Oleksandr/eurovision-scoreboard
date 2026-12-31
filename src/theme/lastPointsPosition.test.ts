@@ -85,10 +85,29 @@ describe('lastPointsPosition', () => {
   });
 
   it('picks the box animation from the position and the row', () => {
-    expect(lastPointsAnimationFor('flag', false)).toBe('over-flag');
-    expect(lastPointsAnimationFor('flagFlip', false)).toBe('over-flag-flip');
-    expect(lastPointsAnimationFor('total', false)).toBe('right-to-left');
-    expect(lastPointsAnimationFor('total', true)).toBe('left-to-right');
+    expect(lastPointsAnimationFor('flag', false, 'square')).toBe('over-flag');
+    expect(lastPointsAnimationFor('flagFlip', false, 'square')).toBe(
+      'over-flag-flip',
+    );
+    expect(lastPointsAnimationFor('total', false, 'triangle')).toBe(
+      'right-to-left',
+    );
+    expect(lastPointsAnimationFor('total', true, 'square')).toBe(
+      'left-to-right',
+    );
+  });
+
+  it('never slides the box under a see-through total', () => {
+    expect(lastPointsAnimationFor('total', false, 'transparent')).toBe(
+      'in-place',
+    );
+    expect(lastPointsAnimationFor('total', true, 'transparent')).toBe(
+      'in-place',
+    );
+    // Over the flag it doesn't pass the total.
+    expect(lastPointsAnimationFor('flag', false, 'transparent')).toBe(
+      'over-flag',
+    );
   });
 
   it('counts as theme content only when set', () => {

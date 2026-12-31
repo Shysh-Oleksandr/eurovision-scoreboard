@@ -104,6 +104,14 @@ if (roundedCountryLayout) { /* rounded branch */ }
 - **Row:** `flex` track pushed right (`ml-auto`), negative margin overlaps the name strip (`-ml-2` … `lg:-ml-4`).
 - **Current points block:** `rounded-full rounded-l-none`, inset shadow, optional outer shadow when last points are active.
 - **Last points block:** Reserved width on the right; transparent when inactive (`lastReceivedPointsActive` / `showLastPoints`). GSAP enter/exit animates this column (`useAnimatePoints` with `lastPointsAnimationDirection: 'left-to-right'` from `CountryItem`).
+- **See-through points** (`pointsContainerShape: 'transparent'`): whatever lies under the total shows through it. The last points block starts under the total's round end, so its outline extends past the block's left edge and is clipped there (no vertical line across the total), and the block fades in where it stands instead of sliding out from under the total (`in-place`, `lastPointsAnimationFor`).
+- **See-through rows** (a row colour or gradient with transparency, `isSeeThroughBackground`): the points start under the name strip's round end, and showed through it as a wedge. Those rows get `SEE_THROUGH_ROW_CLASS`, and `styles.css` cuts the points (`[data-points-row]`) to the strip's curve with a mask. Solid rows get none.
+  - `--strip-over` is how far the strip lies over the points: keep it equal to the row's negative margins in `PointsSection`.
+  - The mask is on the wrapper, not on the total: 12 points animations copy the total and repaint it.
+  - It's a class, not an inline style: `pointsLayoutKey` clears the wrapper's inline styles.
+  - On the board and in the editor the mask is an SVG that scales to the row's height. Container units would be simpler, but Safari applies the board's zoom to them twice.
+  - Share images (`is-share`) use a gradient with container units: nothing zooms there, and Safari's export draws the SVG wrong.
+- **No box shadow on the row** (board and the theme editor's preview row): it would follow the whole pill, the empty lane for the last points included. The glow (`filter`) follows what's drawn.
 - **Track width:** Fixed `calc(...)` so the flag/name strip does not jump when last points appear. Values are tuned per breakpoint (see below).
 
 ### Responsive sizing

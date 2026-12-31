@@ -10,7 +10,9 @@ import React, {
 
 import {
   buildCutMask,
+  clipRectsOf,
   cloneRowPart,
+  copyBacking,
   drawsOver,
   findAnchor,
   measureAnchorRadii,
@@ -18,6 +20,8 @@ import {
   mirrorText,
   paintCopy,
   resizeType,
+  screenPixelIn,
+  setCutMask,
   shownTextOf,
   typeStyleOf,
 } from './anchors';
@@ -35,6 +39,8 @@ import { paint, type RoundedBox, type SlabFrame } from './painters';
 import { readThemeColors } from './themePalette';
 import {
   type AnchorRects,
+  bleedPastClip,
+  bleedUnderCovers,
   fillKeyframes,
   flagLeavesGap,
   liesOnFlag,
@@ -122,6 +128,10 @@ type Geometry = {
   /** Computed border-radius of each anchor. */
   radii: Partial<Record<DouzeAnchor, string>>;
   boxes: Map<string, PxRect>;
+  /** What `clipTo` layers are clipped to (`clipRectsOf`). */
+  clips: AnchorRects;
+  /** How far clipped layers reach past their clip: a pixel of the screen. */
+  bleedPx: number;
   /** Text layers' type, taken from their `font` part. */
   type: Map<string, Record<string, string>>;
   /** What text layers say (`DouzeTextLayer.text`). */
@@ -201,6 +211,8 @@ const DouzeSpecPlayer: React.FC<Props> = ({
 
     const anchors = measureAnchors(parent);
     const boxes = new Map<string, PxRect>();
+    const clips = clipRectsOf(anchors, parent);
+    const bleedPx = screenPixelIn(parent);
     // Layers for another row layout get no box, so they aren't drawn.
     const layout = findAnchor(parent, 'row')?.dataset.douzeLayout;
 
@@ -219,6 +231,16 @@ const DouzeSpecPlayer: React.FC<Props> = ({
           ? null
           : resolveBox(layer.box, anchors);
 
+      const clip = layer.clipTo && clips[layer.clipTo];
+
+      if (box && clip && layer.kind === 'rect') {
+        const { top, right, bottom, left } = bleedPastClip(box, clip, bleedPx);
+
+        box.x -= left;
+        box.y -= top;
+        box.w += left + right;
+        box.h += top + bottom;
+      }
       if (box) boxes.set(layer.id, box);
 
       const font =
@@ -267,6 +289,8 @@ const DouzeSpecPlayer: React.FC<Props> = ({
       anchors,
       radii: measureAnchorRadii(parent),
       boxes,
+      clips,
+      bleedPx,
       type,
       texts,
       palette: colors
@@ -334,6 +358,34 @@ const DouzeSpecPlayer: React.FC<Props> = ({
       const copy = cloneRowPart(source);
 
       if (layer.paint) paintCopy(copy, layer.paint);
+
+      const box = geometry.boxes.get(layer.id);
+      const clip = layer.clipTo && geometry.clips[layer.clipTo];
+
+      // Not behind the flag: its own background would show round it.
+      if (box && clip && layer.source !== 'flag') {
+        const { bleedPx } = geometry;
+        const bleed = bleedPastClip(box, clip, bleedPx);
+
+        if (layer.paint?.fill && layer.cutBy) {
+          const under = bleedUnderCovers(
+            box,
+            layer.cutBy.map((anchor) => geometry.anchors[anchor]),
+            // The cut leaves one pixel of it, wherever the browser puts it.
+            2 * bleedPx,
+          );
+
+          bleed.left = Math.max(bleed.left, under.left);
+          bleed.right = Math.max(bleed.right, under.right);
+        }
+
+        const backing = copyBacking(source, layer.paint?.fill, bleed);
+
+        if (backing) {
+          node.appendChild(backing);
+          copies.push(backing);
+        }
+      }
       node.appendChild(copy);
       copies.push(copy);
       // A total still counting up keeps counting on its copy.
@@ -353,6 +405,9 @@ const DouzeSpecPlayer: React.FC<Props> = ({
 
       if ((!layer.cutBy && !aroundFlag) || !wrapper) return;
 
+      const box = geometry.boxes.get(layer.id);
+      const clip = layer.clipTo && geometry.clips[layer.clipTo];
+
       const reference = findAnchor(
         parent,
         layer.kind === 'clone' ? layer.source : layer.clipTo ?? 'row',
@@ -371,16 +426,17 @@ const DouzeSpecPlayer: React.FC<Props> = ({
         wrapper,
         covers,
         aroundFlag ? findAnchor(parent, 'flag') : null,
+        layer.kind === 'clone' && layer.paint?.fill && box && clip
+          ? {
+              from: box.x + box.w / 2 - clip.x,
+              px: geometry.bleedPx,
+            }
+          : null,
       );
 
       if (!mask) return;
 
-      wrapper.style.setProperty('mask-image', mask);
-      wrapper.style.setProperty('-webkit-mask-image', mask);
-      wrapper.style.setProperty('mask-repeat', 'no-repeat');
-      wrapper.style.setProperty('-webkit-mask-repeat', 'no-repeat');
-      wrapper.style.setProperty('mask-size', '100% 100%');
-      wrapper.style.setProperty('-webkit-mask-size', '100% 100%');
+      setCutMask(wrapper, mask);
     });
 
     layers.forEach((layer) => {
@@ -443,6 +499,7 @@ const DouzeSpecPlayer: React.FC<Props> = ({
         box,
         geometry.anchors,
         spec.durationMs,
+        geometry.bleedPx,
       );
 
       if (keyframes.length === 0) return;
@@ -664,11 +721,11 @@ const DouzeSpecPlayer: React.FC<Props> = ({
               key={`${layer.id}-${runKey}`}
               layer={layer}
               box={box}
-              clip={layer.clipTo ? geometry.anchors[layer.clipTo] : undefined}
+              clip={layer.clipTo ? geometry.clips[layer.clipTo] : undefined}
               clipRadius={
                 layer.clipTo ? geometry.radii[layer.clipTo] : undefined
               }
-              row={geometry.anchors.row}
+              row={geometry.clips.row}
               rowRadius={geometry.radii.row}
               anchorRadius={geometry.radii[layer.box.anchor]}
               typeStyle={geometry.type.get(layer.id)}

@@ -46,6 +46,54 @@ export const resolveBox = (
   };
 };
 
+/** Closer than this (px) to a clip's side, a box ends on it. */
+const FLUSH = 1;
+
+export type Bleed = {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+};
+
+/**
+ * How far a clipped box has to reach on each side to cover its clip whole:
+ * `px` past the clip on the sides the two share, 0 on the others. The browser
+ * puts every animated layer on whole screen pixels by itself, so a box as big
+ * as the row could end a pixel short of it, and a line of the row's own
+ * colours showed (zoomed boards and previews). The clip ends where the row
+ * does.
+ */
+export const bleedPastClip = (box: PxRect, clip: PxRect, px: number): Bleed => {
+  /** `gap`: from the box's side out to the clip's. */
+  const side = (gap: number) => (Math.abs(gap) < FLUSH ? gap + px : 0);
+
+  return {
+    top: side(box.y - clip.y),
+    right: side(clip.x + clip.w - (box.x + box.w)),
+    bottom: side(clip.y + clip.h - (box.y + box.h)),
+    left: side(box.x - clip.x),
+  };
+};
+
+/**
+ * How far a repainted copy reaches under the parts cut out of it (`cutBy`)
+ * that start where it ends: a square total beside the 12 box.
+ */
+export const bleedUnderCovers = (
+  box: PxRect,
+  covers: (PxRect | undefined)[],
+  px: number,
+): Pick<Bleed, 'left' | 'right'> => {
+  const meets = (gap: (cover: PxRect) => number) =>
+    covers.some((cover) => !!cover && Math.abs(gap(cover)) < FLUSH);
+
+  return {
+    left: meets((cover) => cover.x + cover.w - box.x) ? px : 0,
+    right: meets((cover) => cover.x - (box.x + box.w)) ? px : 0,
+  };
+};
+
 /** Less than this (px) between the flag and the row's edge is no gap. */
 const FLAG_GAP = 1;
 
@@ -473,6 +521,8 @@ export const toWebKeyframes = (
   layerBox: PxRect,
   anchors: AnchorRects,
   durationMs: number,
+  /** How far clipped layers reach past the row (`bleedPastClip`). */
+  bleedPx = 0,
 ): Keyframe[] => {
   const rowW = anchors.row?.w || 1;
   // Placements become row widths first, so the track interpolates.
@@ -502,7 +552,7 @@ export const toWebKeyframes = (
   const rowH = anchors.row?.h ?? 0;
   const usesRevealLeftX =
     usesRevealX && layer.keyframes.some((k) => k.revealLeftX !== undefined);
-  const revealEdgeClip = edgeClip(layer, layerBox, anchors);
+  const revealEdgeClip = edgeClip(layer, layerBox, anchors, bleedPx);
 
   const toWeb = (
     frame: (typeof frames)[number],
@@ -554,11 +604,13 @@ const edgeClip = (
   layer: DouzeLayer,
   box: PxRect,
   anchors: AnchorRects,
+  bleedPx: number,
 ): ((edgeX: number, leftX?: number) => string) => {
   const row = anchors.row ?? box;
   // A part layer clips the real part, which may draw past its box (a 12
   // box taller than the row, a shadow): only the moving edge may cut it.
-  const pad = layer.kind === 'part' ? round(row.h) : 0;
+  // A clipped layer keeps what reaches past the row, for its clip to cut.
+  const pad = layer.kind === 'part' ? round(row.h) : layer.clipTo ? bleedPx : 0;
   const top = round(row.y - box.y - pad);
   const bottom = round(box.y + box.h - (row.y + row.h) - pad);
   const r = layer.revealEdge === 'round' ? round(row.h / 2) : 0;

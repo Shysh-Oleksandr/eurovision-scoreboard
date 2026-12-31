@@ -198,7 +198,9 @@ const PointsSection: React.FC<PointsSectionProps> = ({
       ? 'text-xs'
       : 'text-sm md:text-base lg:text-lg';
 
-    const roundedRowClass = `relative z-[15] -ml-2 flex h-full flex-shrink-0 flex-row items-stretch md:-ml-3 lg:-ml-4 -ml-3.5 ${
+    // `--strip-over`: how far the name strip lies over it, the negative margin
+    // of each breakpoint (`.dp-see-through-row` in styles.css cuts it there).
+    const roundedRowClass = `relative z-[15] -ml-2 flex h-full flex-shrink-0 flex-row items-stretch md:-ml-3 lg:-ml-4 -ml-3.5 [--strip-over:0.875rem] md:[--strip-over:0.75rem] lg:[--strip-over:1rem] ${
       pointsContainerClassName ?? ''
     }`;
 
@@ -234,7 +236,11 @@ const PointsSection: React.FC<PointsSectionProps> = ({
 
     if (!showLastPoints) {
       return (
-        <div ref={roundedPointsRowRef} className={roundedRowClass}>
+        <div
+          ref={roundedPointsRowRef}
+          data-points-row=""
+          className={roundedRowClass}
+        >
           {currentBlock}
         </div>
       );
@@ -245,7 +251,11 @@ const PointsSection: React.FC<PointsSectionProps> = ({
       : '!bg-transparent';
 
     return (
-      <div ref={roundedPointsRowRef} className={roundedRowClass}>
+      <div
+        ref={roundedPointsRowRef}
+        data-points-row=""
+        className={roundedRowClass}
+      >
         <div
           ref={roundedPointsTrackRef}
           data-points-track=""
@@ -263,10 +273,12 @@ const PointsSection: React.FC<PointsSectionProps> = ({
               resolvedLastReceivedActive ? '' : 'pointer-events-none'
             }`}
           >
-            {/* Shadow matches the container shape exactly so it follows the curved right edge without clipping */}
+            {/* Follows the curved right edge; on the left it extends past the
+                box, which clips it (as the total's does): that edge lies under
+                the total, and showed through a see-through one as a line. */}
             {resolvedLastReceivedActive && (
               <div
-                className="pointer-events-none absolute inset-0 rounded-r-full z-[1]"
+                className="pointer-events-none absolute inset-0 -left-[6px] rounded-r-full z-[1]"
                 aria-hidden="true"
                 style={{ boxShadow: 'inset 0 -0.1px 1px 0.3px #dfe2ebc9' }}
               />

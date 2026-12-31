@@ -340,6 +340,8 @@ const rowLayers = ({
       source: 'lastPoints',
       paint: { fill: 'var(--douze-c1)', text: 'var(--douze-ink)' },
       clipTo: 'row',
+      // Beside the total, it keeps the curved edge the total draws over it.
+      cutBy: ['total'],
       box: { anchor: 'lastPoints' },
       keyframes: [
         { t: 0, opacity: 0 },
@@ -528,6 +530,8 @@ export const year2016Douze: DouzeAnimationSpec = {
       kind: 'clone',
       source: 'lastPoints',
       clipTo: 'row',
+      // Without the part that lies under the total's round end.
+      cutBy: ['total'],
       box: { anchor: 'lastPoints' },
       keyframes: [
         { t: 0, opacity: 0 },

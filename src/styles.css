@@ -1237,6 +1237,39 @@ html .dp-toast-out {
   aspect-ratio: 1;
 }
 
+/* A pill row in a see-through colour (docs/rounded-country-layout-and-2026-theme.md
+   §3): the points start under the name strip's round end, and showed through
+   it as a wedge. They're cut to that end's curve, which reaches `--strip-over`
+   into them (PointsSection): an SVG in the part under the strip, everything
+   after it whole. The drawing always scales to the row's height (its viewBox
+   is far narrower than any row), so the curve fits every row, the zoomed
+   board's too: Safari counts the zoom twice in container units. It reaches a
+   fraction of a pixel under the strip, so no seam shows. */
+.dp-see-through-row [data-points-row] {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 100' preserveAspectRatio='xMaxYMid meet'%3E%3Cpath d='M-49 0A49 50 0 0 1 0 50A49 50 0 0 1-49 100H1V0Z'/%3E%3C/svg%3E"),
+    linear-gradient(#000, #000);
+  mask-repeat: no-repeat;
+  mask-position: 0 0, 100% 0;
+  mask-size: var(--strip-over) 100%, calc(100% - var(--strip-over) + 0.5px) 100%;
+}
+
+/* The same cut in a share image, where nothing zooms: a gradient, as a
+   picture in a mask may not have loaded when the image is taken, and the
+   points would be gone. */
+.dp-see-through-row.is-share {
+  container-type: size;
+}
+
+.dp-see-through-row.is-share [data-points-row] {
+  mask-image: radial-gradient(
+    circle 50cqh at calc(var(--strip-over) - 50cqh) 50%,
+    transparent calc(100% - 1px),
+    #000 100%
+  );
+  mask-position: 0 0;
+  mask-size: 100% 100%;
+}
+
 /* A screen in the board's place: the list of lower points (LowerPointsList,
    docs/lower-points-list.md) or the results so far (ResultsScreen,
    docs/results-so-far.md). The board steps back while it's up. */

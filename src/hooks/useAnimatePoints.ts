@@ -7,26 +7,36 @@ import { type DouzeOptions, douzeDurationScale } from '@/douze/options';
 import { useOnLayoutKeyChange } from '@/hooks/useOnLayoutKeyChange';
 import { playHaptic } from '@/native/haptics';
 import { playThemeSound } from '@/theme/playThemeSound';
-import { DouzePointsAnimationMode, LastPointsPosition } from '@/theme/types';
+import {
+  DouzePointsAnimationMode,
+  LastPointsPosition,
+  PointsContainerShape,
+} from '@/theme/types';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 /**
  * How the last-points box comes and goes: sliding in beside the total from
- * the right (square rows) or the left (pill rows), or dropping onto the flag
- * (`over-flag-flip` then flips back to the flag, ESC 2017).
+ * the right (square rows) or the left (pill rows), fading in where it stands
+ * (`in-place`), or dropping onto the flag (`over-flag-flip` then flips back to
+ * the flag, ESC 2017).
  */
 export type LastPointsAnimation =
   | 'right-to-left'
   | 'left-to-right'
+  | 'in-place'
   | 'over-flag'
   | 'over-flag-flip';
 
 export const lastPointsAnimationFor = (
   position: LastPointsPosition,
   roundedCountryContainer: boolean,
+  pointsContainerShape: PointsContainerShape,
 ): LastPointsAnimation => {
   if (position === 'flag') return 'over-flag';
   if (position === 'flagFlip') return 'over-flag-flip';
+  // The slide starts under the total: through a see-through one, the box and
+  // its number would be seen crossing the total's own.
+  if (pointsContainerShape === 'transparent') return 'in-place';
 
   return roundedCountryContainer ? 'left-to-right' : 'right-to-left';
 };
@@ -296,37 +306,37 @@ const useAnimatePoints = ({
         return;
       }
 
-      const enterFrom =
-        lastPointsAnimation === 'left-to-right'
-          ? { containerX: -36, textX: -15 }
-          : { containerX: 36, textX: 15 };
-      const exitTo =
-        lastPointsAnimation === 'left-to-right'
-          ? { containerX: -36, textX: -15 }
-          : { containerX: 36, textX: 15 };
+      // Where it slides in from, and back to (0 for `in-place`).
+      const side =
+        lastPointsAnimation === 'in-place'
+          ? 0
+          : lastPointsAnimation === 'left-to-right'
+          ? -1
+          : 1;
+      const hiddenAt = { containerX: 36 * side, textX: 15 * side };
 
       if (shouldShowLastPoints) {
         hasShownLastPointsRef.current = true;
         gsap.fromTo(
           lastPointsContainerRef.current,
-          { opacity: 0, x: enterFrom.containerX },
+          { opacity: 0, x: hiddenAt.containerX },
           { opacity: 1, x: 0, duration: 0.3, ease: 'power1.out' },
         );
         gsap.fromTo(
           lastPointsTextRef.current,
-          { opacity: 0, x: enterFrom.textX },
+          { opacity: 0, x: hiddenAt.textX },
           { opacity: 1, x: 0, duration: 0.35, ease: 'power1.out' },
         );
       } else if (hasShownLastPointsRef.current) {
         gsap.to(lastPointsContainerRef.current, {
           opacity: 0,
-          x: exitTo.containerX,
+          x: hiddenAt.containerX,
           duration: 0.3,
           ease: 'power2.in',
         });
         gsap.to(lastPointsTextRef.current, {
           opacity: 0,
-          x: exitTo.textX,
+          x: hiddenAt.textX,
           duration: 0,
         });
       }

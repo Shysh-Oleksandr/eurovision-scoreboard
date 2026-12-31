@@ -23,7 +23,11 @@ import useVotingFinished from './hooks/useVotingFinished';
 import PointsSection from './PointsSection';
 
 import { useBoardLayoutOverride } from '@/components/board/BoardLayoutContext';
-import { getSpecialBackgroundStyle } from '@/components/countryItem/utils/gradientUtils';
+import {
+  getSpecialBackgroundStyle,
+  isSeeThroughBackground,
+  SEE_THROUGH_ROW_CLASS,
+} from '@/components/countryItem/utils/gradientUtils';
 import {
   buildActiveTelevoteDropShadowFilter,
   resolveTelevoteOutlineColor,
@@ -237,6 +241,7 @@ const CountryItem = ({
         ? 'flag'
         : lastPointsPosition,
       roundedCountryContainer,
+      pointsContainerShape,
     ),
     pointsLayoutKey: themeLayoutKey,
   });
@@ -335,7 +340,11 @@ const CountryItem = ({
       className={isVotingOver ? '' : 'md:~md/xl:~w-[14rem]/[26rem]'}
       containerClassName={`${buttonClassName} flex-1 min-w-0 overflow-hidden ${
         roundedCountryContainer
-          ? `!rounded-full !bg-transparent ${ROUNDED_GLOW_CLASS}`
+          ? `!rounded-full !bg-transparent ${ROUNDED_GLOW_CLASS} ${
+              isSeeThroughBackground(buttonSpecialStyle)
+                ? SEE_THROUGH_ROW_CLASS
+                : ''
+            }`
           : ''
       }`}
       style={

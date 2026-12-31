@@ -1,5 +1,5 @@
 import type { DouzeAnchor } from './model';
-import type { AnchorRects, PxRect } from './timeline';
+import type { AnchorRects, Bleed, PxRect } from './timeline';
 
 export const DOUZE_ANCHORS: DouzeAnchor[] = [
   'row',
@@ -67,6 +67,41 @@ const zoomOf = (el: HTMLElement, drawn: DOMRect): number => {
     style.boxSizing === 'border-box' ? parseFloat(style.width) : el.offsetWidth;
 
   return width > 0 && drawn.width > 0 ? drawn.width / width : 1;
+};
+
+/** One pixel of the screen, in the CSS px `el`'s contents are laid out in. */
+export const screenPixelIn = (el: HTMLElement): number =>
+  1 / ((window.devicePixelRatio || 1) * (zoomOf(el, screenRect(el)) || 1));
+
+/** Safari (macOS, iOS, the iOS app): the only one with Apple's text styles. */
+const isWebKit = (): boolean =>
+  typeof CSS !== 'undefined' && !!CSS.supports?.('font', '-apple-system-body');
+
+/**
+ * Parts of the row to clip layers to. Browsers draw a clip like the row's own
+ * where it's measured, but Safari ends one that holds animated layers up to a
+ * pixel of the screen before the row's right end: there the left and right
+ * sides go on whole pixels, as the row is drawn. The top and bottom stay as
+ * measured, as the row may move up or down while the layers play.
+ */
+export const clipRectsOf = (
+  anchors: AnchorRects,
+  ancestor: HTMLElement,
+): AnchorRects => {
+  if (!isWebKit()) return anchors;
+
+  const pixel = screenPixelIn(ancestor);
+  const frame = screenRect(ancestor);
+  const origin = frame.left / zoomOf(ancestor, frame) + ancestor.clientLeft;
+  const snap = (x: number) => Math.round((origin + x) / pixel) * pixel - origin;
+
+  return Object.fromEntries(
+    Object.entries(anchors).map(([anchor, rect]) => {
+      const x = snap(rect.x);
+
+      return [anchor, { ...rect, x, w: snap(rect.x + rect.w) - x }];
+    }),
+  );
 };
 
 /**
@@ -186,6 +221,44 @@ export const paintCopy = (
       },
     );
   }
+};
+
+/**
+ * What a copy with a background of its own needs behind it to cover its clip
+ * whole (`bleedPastClip`): the same background, reaching past the copy by
+ * `bleed`. The copy itself keeps its size, so its number and curved edge stay
+ * on the part's. Null for a copy without a background, or not at the edges.
+ */
+export const copyBacking = (
+  source: HTMLElement,
+  fill: string | undefined,
+  bleed: Bleed,
+): HTMLElement | null => {
+  const { backgroundColor, borderRadius } = getComputedStyle(source);
+  const background = fill ?? backgroundColor;
+
+  if (
+    !background ||
+    /^(?:transparent|rgba\(0, 0, 0, 0\))$/.test(background) ||
+    !Object.values(bleed).some((px) => px > 0)
+  ) {
+    return null;
+  }
+
+  const backing = document.createElement('div');
+
+  Object.assign(backing.style, {
+    position: 'absolute',
+    top: `${-bleed.top}px`,
+    right: `${-bleed.right}px`,
+    bottom: `${-bleed.bottom}px`,
+    left: `${-bleed.left}px`,
+    background,
+    borderRadius,
+  });
+  backing.setAttribute('aria-hidden', 'true');
+
+  return backing;
 };
 
 const textNodes = (root: Node): Text[] => {
@@ -456,6 +529,27 @@ const radiusPx = (value: string, size: number) =>
 /** How far an `aroundFlag` layer reaches under the flag's edge, in px. */
 const FLAG_CUT_INSET = 0.6;
 
+/**
+ * How far a cut mask reaches past its wrapper (px): its own edge, softened
+ * between two screen pixels, let a line of the row through.
+ */
+const MASK_MARGIN = 2;
+
+/** Lays a `buildCutMask` over its wrapper. */
+export const setCutMask = (wrapper: HTMLElement, mask: string) => {
+  const size = `calc(100% + ${2 * MASK_MARGIN}px)`;
+
+  Object.entries({
+    'mask-image': mask,
+    'mask-repeat': 'no-repeat',
+    'mask-size': `${size} ${size}`,
+    'mask-position': `${-MASK_MARGIN}px ${-MASK_MARGIN}px`,
+  }).forEach(([property, value]) => {
+    wrapper.style.setProperty(property, value);
+    wrapper.style.setProperty(`-webkit-${property}`, value);
+  });
+};
+
 /** SVG shape elements as path data. */
 const shapePath = (shape: SVGElement): string | null => {
   const tag = shape.tagName.toLowerCase();
@@ -478,7 +572,7 @@ const shapePath = (shape: SVGElement): string | null => {
 };
 
 /**
- * A CSS mask (`url(...)`) for `wrapper` that hides what `covers` draw over
+ * A CSS mask (`url(...)`, for `setCutMask`) for `wrapper` that hides what `covers` draw over
  * it in the row: each cover's own box (with its corner radii) and the
  * filled shapes of its SVGs (the 2022 total's curved edge). Measured on
  * screen and divided by the zoom, so it holds on the column layout's zoomed
@@ -493,11 +587,16 @@ const shapePath = (shape: SVGElement): string | null => {
  *
  * `flag` (`aroundFlag` layers) is cut out a little smaller than it is, so
  * the layer reaches under its edge and no line of the row shows between.
+ *
+ * `reach` does the same for a repainted copy: every cover is cut `px` further
+ * from the copy's middle (`from`, px from the wrapper's left), or a line of
+ * the part's own colour shows between the two.
  */
 export const buildCutMask = (
   wrapper: HTMLElement,
   covers: HTMLElement[],
   flag: HTMLElement | null = null,
+  reach: { from: number; px: number } | null = null,
 ): string | null => {
   const frame = screenRect(wrapper);
   const w = wrapper.offsetWidth;
@@ -522,32 +621,45 @@ export const buildCutMask = (
     // Where the part comes to rest: one mid-entrance (the 12 box's GSAP
     // slide) is measured without its own move.
     const [tx, ty] = translationOf(style.transform);
+    let away = 0;
+
+    if (reach && cover !== flag) {
+      const { x, w: width } = local(screenRect(cover));
+
+      away = x - tx + width / 2 > reach.from ? reach.px : -reach.px;
+    }
+
     const atRest = (rect: DOMRect): Local => {
       const box = local(rect);
 
-      return { ...box, x: box.x - tx, y: box.y - ty };
+      return { ...box, x: box.x - tx + away, y: box.y - ty };
     };
     const box = atRest(screenRect(cover));
 
     if (overlaps(box)) {
+      const radii = [
+        style.borderTopLeftRadius,
+        style.borderTopRightRadius,
+        style.borderBottomRightRadius,
+        style.borderBottomLeftRadius,
+      ].map((radius) => radiusPx(radius, box.w) - inset);
+      // A square part as tall as the wrapper is cut past its top and
+      // bottom, so the hole's edge isn't softened there either.
+      const past =
+        cover !== flag &&
+        radii.every((radius) => radius <= 0) &&
+        Math.abs(box.y) < MASK_MARGIN &&
+        Math.abs(box.y + box.h - h) < MASK_MARGIN
+          ? MASK_MARGIN
+          : 0;
       const hole = {
         x: box.x + inset,
-        y: box.y + inset,
+        y: box.y + inset - past,
         w: box.w - 2 * inset,
-        h: box.h - 2 * inset,
+        h: box.h - 2 * inset + 2 * past,
       };
 
-      holes.push(
-        `<path d="${roundedRectPath(
-          hole,
-          [
-            style.borderTopLeftRadius,
-            style.borderTopRightRadius,
-            style.borderBottomRightRadius,
-            style.borderBottomLeftRadius,
-          ].map((radius) => radiusPx(radius, box.w) - inset),
-        )}" fill="black"/>`,
-      );
+      holes.push(`<path d="${roundedRectPath(hole, radii)}" fill="black"/>`);
     }
 
     cover.querySelectorAll('svg').forEach((svgEl) => {
@@ -581,19 +693,18 @@ export const buildCutMask = (
   if (holes.length === 0) return null;
 
   // Alpha mask: opaque where the layer shows, transparent over the holes.
+  const from = -MASK_MARGIN;
+  const size = `width="${n2(w + 2 * MASK_MARGIN)}" height="${n2(
+    h + 2 * MASK_MARGIN,
+  )}"`;
+  const whole = `x="${from}" y="${from}" ${size}`;
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${n2(w)}" height="${n2(
-      h,
-    )}" viewBox="0 0 ${n2(w)} ${n2(h)}">` +
-    `<defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${n2(
-      w,
-    )}" height="${n2(h)}">` +
-    `<rect width="${n2(w)}" height="${n2(h)}" fill="white"/>${holes.join(
-      '',
-    )}</mask></defs>` +
-    `<rect width="${n2(w)}" height="${n2(
-      h,
-    )}" fill="black" mask="url(#m)"/></svg>`;
+    `<svg xmlns="http://www.w3.org/2000/svg" ${size} viewBox="${from} ${from} ${n2(
+      w + 2 * MASK_MARGIN,
+    )} ${n2(h + 2 * MASK_MARGIN)}">` +
+    `<defs><mask id="m" maskUnits="userSpaceOnUse" ${whole}>` +
+    `<rect ${whole} fill="white"/>${holes.join('')}</mask></defs>` +
+    `<rect ${whole} fill="black" mask="url(#m)"/></svg>`;
 
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
