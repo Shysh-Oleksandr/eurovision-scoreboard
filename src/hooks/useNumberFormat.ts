@@ -2,12 +2,11 @@
 import { useLocale } from 'next-intl';
 import { useMemo } from 'react';
 
-import { plainSpaces } from '../yoursContext';
-
+import { plainSpaces } from '@/helpers/plainSpaces';
 import { languageTag } from '@/i18n/catalog';
 
 /** Averages, shares and totals in the locale, without no-break spaces. */
-export const useYoursFormat = () => {
+export const useNumberFormat = () => {
   const locale = useLocale();
 
   return useMemo(() => {

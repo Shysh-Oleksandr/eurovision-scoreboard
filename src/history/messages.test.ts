@@ -5,6 +5,7 @@ import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 
 import { FACT_ORDER } from './stats/facts';
+import { FAN_TEXTS } from './yours/yoursContext';
 
 import { languageTag, SUPPORTED_LOCALES } from '@/i18n/catalog';
 
@@ -164,5 +165,16 @@ describe('History messages', () => {
         }
       }
     }
+  });
+});
+
+describe('another fan’s pages', () => {
+  it.each(SUPPORTED_LOCALES)('have their own words in %s', (locale) => {
+    const yours = get(read(locale), 'yours');
+
+    FAN_TEXTS.forEach((key) => {
+      expect(typeof get(yours, key), key).toBe('string');
+      expect(typeof get(yours, `fan.${key}`), `fan.${key}`).toBe('string');
+    });
   });
 });

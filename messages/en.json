@@ -1426,16 +1426,7 @@
     "foundNItems": "Found {count} {count, plural, =1 {item} other {items}}",
     "userProfile": {
       "noContentFound": "No content found matching your search.",
-      "noFollowingContent": "No content from people you follow yet. Follow users to see their themes and contests here.",
-      "entryLeaderboard": {
-        "buttonTitle": "Entry leaderboard",
-        "title": "{name}'s entry leaderboard",
-        "subtitle": "Click any row to view detailed results across this user's public completed contests.",
-        "noData": "No public completed contests yet.",
-        "searchPlaceholder": "Search countries...",
-        "noEntriesMatch": "No entries match your search.",
-        "customEntryName": "Custom entry"
-      }
+      "noFollowingContent": "No content from people you follow yet. Follow users to see their themes and contests here."
     },
     "searchUsers": {
       "title": "Find users",
@@ -1507,53 +1498,11 @@
       "venue": "Venue",
       "hosts": "Hosts",
       "entryStats": {
-        "participations": "Participations",
-        "victories": "Victories",
-        "finals": "Finals",
-        "nulPoints": "Nul points",
-        "lastPlaces": "Last places",
-        "bestResult": "Best result",
-        "noParticipations": "No completed contests include this entry yet.",
-        "contest": "Contest",
-        "year": "Year",
-        "winner": "Winner",
-        "gfResult": "Grand final",
-        "nonQualified": "Did not qualify",
-        "points": "pts",
-        "load": "Load",
-        "failedToLoadStats": "Failed to load stats",
-        "noEntriesMatch": "No entries match your search.",
-        "customEntryName": "Custom entry",
-        "qualRate": "Qual. rate",
-        "qualStreak": "Qualifying streak",
-        "worstResult": "Worst result",
-        "averagePlace": "Average place",
-        "mostInARow": "Most in a row: {count}",
-        "mostNqsInARow": "Most NQs in a row",
-        "resultsOverTime": "Results over time",
-        "nqShort": "NQ",
-        "placeOf": "#{rank} of {size}",
-        "allContestsTab": "All contests",
-        "hostedTab": "Hosted",
-        "homeWins": "{count, plural, =0 {No wins at home yet} one {One win at home} other {# wins at home}}",
-        "notCompeting": "Didn't compete",
-        "preQualifiedCount": "{count} pre-qualified",
-        "semisQualified": "{qualified} of {total, plural, one {# semi-final} other {# semi-finals}}",
-        "juryWins": "Jury wins",
-        "televoteWins": "Televote wins",
-        "averageJuryPlace": "Average jury place",
-        "averageTelevotePlace": "Average televote place",
-        "semiFinal": "Semi-final",
-        "preQualified": "Pre-qualified",
-        "semiPlaceOf": "{stage}: #{rank} of {size}",
-        "splitPlaces": "Jury #{jury}, televote #{televote}"
+        "customEntryName": "Custom entry"
       },
       "leaderboard": {
         "title": "Country leaderboard",
         "chartButtonTitle": "Country leaderboard",
-        "yearLabel": "Scope",
-        "globalOption": "Global (all years)",
-        "contestCount": "Based on {count} completed {count, plural, =1 {contest} other {contests}}.",
         "country": "Country",
         "wins": "Wins",
         "finals": "Finals",
@@ -1566,11 +1515,26 @@
         "totalGfPoints": "Total GF pts",
         "qualRate": "Qual. rate",
         "qualStreak": "Streak",
-        "computedAt": "Last updated: {time}",
-        "failedToLoad": "Failed to load leaderboard",
-        "useYearButton": "Use year {year}",
         "onlyEurovisionCountries": "Only Eurovision countries",
-        "rank": "Rank"
+        "rank": "Rank",
+        "year": "Year",
+        "allYears": "All years",
+        "showYear": "See contests set in {year}",
+        "search": "Search a country",
+        "contests": "Contests",
+        "nothing": "No country matches “{query}”.",
+        "noContests": "No finished contests are set in {year} yet.",
+        "leadAll": "{country} has won most often: {wins, number} of {count, plural, one {# finished contest} other {# finished contests}}.",
+        "leadYear": "{country} won {wins, number} of {count, plural, one {# contest} other {# contests}} set in {year}.",
+        "levelAll": "{countries} are level at the top with {wins, plural, one {# win} other {# wins}} each, in {count, plural, one {# finished contest} other {# finished contests}}.",
+        "levelYear": "{countries} are level at the top with {wins, plural, one {# win} other {# wins}} each, in {count, plural, one {# contest} other {# contests}} set in {year}.",
+        "realSame": "It won the real Eurovision too.",
+        "realOther": "The real Eurovision went to {country}.",
+        "about": "Counts every finished contest on DouzePoints.",
+        "updated": "Updated {time}.",
+        "winRateWhy": "Win rate is wins per final, for countries with at least {count, plural, one {# final} other {# finals}}.",
+        "countingYear": "Counting the contests set in {year}…",
+        "countingAll": "Counting every contest…"
       },
       "privateCount": "{count} private",
       "publicCount": "{count} public",
@@ -5169,11 +5133,42 @@
       },
       "waysIn": {
         "records": "Your records",
-        "results": "See results"
+        "results": "See results",
+        "fan": "Results and records"
       },
       "share": {
         "mine": "My contests",
         "contests": "{count, plural, one {# contest} other {# contests}}"
+      },
+      "fan": {
+        "title": "{name}’s contests",
+        "footer": "Results of {name}’s public contests on DouzePoints.",
+        "nothing": "Nothing in these contests matches “{query}”.",
+        "notYours": "This contest isn’t among {name}’s public finished ones.",
+        "toYours": "See {name}’s contests",
+        "publicIn": "In the group {group}.",
+        "votesOffline": "Songs and votes need a connection.",
+        "gone": "There’s nothing to show here.",
+        "empty": {
+          "title": "{name} has no public finished contests yet."
+        },
+        "real": {
+          "lower": "{count, plural, one {# place} other {# places}} lower than in this contest",
+          "higher": "{count, plural, one {# place} other {# places}} higher than in this contest",
+          "same": "The same place as in this contest"
+        },
+        "country": {
+          "own": "{name}’s own entry."
+        },
+        "countries": {
+          "summaryOwn": "{count, plural, one {# country} other {# countries}} in {contests, plural, one {# contest} other {# contests}}, {name}’s own entries included."
+        },
+        "records": {
+          "title": "{name}’s records"
+        },
+        "share": {
+          "mine": "{name}’s contests"
+        }
       }
     }
   },

@@ -1426,16 +1426,7 @@
     "foundNItems": "Encontrados {count} {count, plural, =1 {item} other {itens}}",
     "userProfile": {
       "noContentFound": "Nenhum conteúdo encontrado que corresponda à sua pesquisa.",
-      "noFollowingContent": "Ainda não há conteúdo das pessoas que segue. Siga utilizadores para ver os seus temas e concursos aqui.",
-      "entryLeaderboard": {
-        "buttonTitle": "Classificação de participantes",
-        "title": "Classificação de participantes de {name}",
-        "subtitle": "Clique numa linha para ver resultados detalhados dos concursos públicos concluídos deste utilizador.",
-        "noData": "Ainda não há concursos públicos concluídos.",
-        "searchPlaceholder": "Pesquisar países...",
-        "noEntriesMatch": "Nenhuma entrada corresponde à sua pesquisa.",
-        "customEntryName": "Entrada personalizada"
-      }
+      "noFollowingContent": "Ainda não há conteúdo das pessoas que segue. Siga utilizadores para ver os seus temas e concursos aqui."
     },
     "searchUsers": {
       "title": "Encontrar utilizadores",
@@ -1507,53 +1498,11 @@
       "venue": "Local",
       "hosts": "Apresentadores",
       "entryStats": {
-        "participations": "Participações",
-        "victories": "Vitórias",
-        "finals": "Finais",
-        "nulPoints": "Nul points",
-        "lastPlaces": "Últimos lugares",
-        "bestResult": "Melhor resultado",
-        "noParticipations": "Ainda nenhum concurso concluído inclui esta entrada.",
-        "contest": "Concurso",
-        "year": "Ano",
-        "winner": "Vencedor",
-        "gfResult": "Grande final",
-        "nonQualified": "Não qualificado",
-        "points": "pts",
-        "load": "Carregar",
-        "failedToLoadStats": "Falha ao carregar estatísticas",
-        "noEntriesMatch": "Nenhuma entrada corresponde à sua pesquisa.",
-        "customEntryName": "Entrada personalizada",
-        "qualRate": "Taxa de qualif.",
-        "qualStreak": "Sequência de qualif.",
-        "worstResult": "Pior resultado",
-        "averagePlace": "Posição média",
-        "mostInARow": "Maior sequência: {count}",
-        "mostNqsInARow": "Maior sequência sem final",
-        "resultsOverTime": "Resultados ao longo do tempo",
-        "nqShort": "NQ",
-        "placeOf": "#{rank} de {size}",
-        "allContestsTab": "Todos os concursos",
-        "hostedTab": "Como anfitrião",
-        "homeWins": "{count, plural, =0 {Ainda sem vitórias em casa} one {Uma vitória em casa} other {# vitórias em casa}}",
-        "notCompeting": "Não participou",
-        "preQualifiedCount": "{count} apurados diretamente",
-        "semisQualified": "{qualified} de {total, plural, one {# semifinal} other {# semifinais}}",
-        "juryWins": "Vitórias do júri",
-        "televoteWins": "Vitórias do televoto",
-        "averageJuryPlace": "Posição média do júri",
-        "averageTelevotePlace": "Posição média do televoto",
-        "semiFinal": "Semifinal",
-        "preQualified": "Apurado diretamente",
-        "semiPlaceOf": "{stage}: #{rank} de {size}",
-        "splitPlaces": "Júri #{jury}, televoto #{televote}"
+        "customEntryName": "Entrada personalizada"
       },
       "leaderboard": {
         "title": "Tabela de classificação por país",
         "chartButtonTitle": "Tabela de classificação por país",
-        "yearLabel": "Âmbito",
-        "globalOption": "Global (todos os anos)",
-        "contestCount": "Baseado em {count} {count, plural, =1 {concurso concluído} other {concursos concluídos}}.",
         "country": "País",
         "wins": "Vitórias",
         "finals": "Finais",
@@ -1566,11 +1515,26 @@
         "totalGfPoints": "Pts totais GF",
         "qualRate": "Taxa de qualif.",
         "qualStreak": "Sequência",
-        "computedAt": "Última atualização: {time}",
-        "failedToLoad": "Falha ao carregar tabela de classificação",
-        "useYearButton": "Usar ano {year}",
         "onlyEurovisionCountries": "Só países da Eurovisão",
-        "rank": "Posição"
+        "rank": "Posição",
+        "year": "Ano",
+        "allYears": "Todos os anos",
+        "showYear": "Ver concursos de {year}",
+        "search": "Procurar um país",
+        "contests": "Concursos",
+        "nothing": "Nenhum país corresponde a “{query}”.",
+        "noContests": "Ainda não há concursos terminados de {year}.",
+        "leadAll": "{country} é quem mais venceu: {wins, number} de {count, plural, one {# concurso terminado} other {# concursos terminados}}.",
+        "leadYear": "{country} venceu {wins, number} de {count, plural, one {# concurso} other {# concursos}} de {year}.",
+        "levelAll": "{countries} estão empatados na frente com {wins, plural, one {# vitória} other {# vitórias}} cada, em {count, plural, one {# concurso terminado} other {# concursos terminados}}.",
+        "levelYear": "{countries} estão empatados na frente com {wins, plural, one {# vitória} other {# vitórias}} cada, em {count, plural, one {# concurso} other {# concursos}} de {year}.",
+        "realSame": "Também venceu a Eurovisão real.",
+        "realOther": "A Eurovisão real foi para {country}.",
+        "about": "Conta todos os concursos terminados no DouzePoints.",
+        "updated": "Atualizado: {time}.",
+        "winRateWhy": "A taxa conta vitórias por final, para países com pelo menos {count, plural, one {# final} other {# finais}}.",
+        "countingYear": "A contar os concursos de {year}…",
+        "countingAll": "A contar todos os concursos…"
       },
       "privateCount": "{count} privados",
       "publicCount": "{count} públicos",
@@ -5169,11 +5133,42 @@
       },
       "waysIn": {
         "records": "Os seus recordes",
-        "results": "Ver resultados"
+        "results": "Ver resultados",
+        "fan": "Resultados e recordes"
       },
       "share": {
         "mine": "Os meus concursos",
         "contests": "{count, plural, one {# concurso} other {# concursos}}"
+      },
+      "fan": {
+        "title": "Concursos de {name}",
+        "footer": "Resultados dos concursos públicos de {name} no DouzePoints.",
+        "nothing": "Nada nestes concursos corresponde a “{query}”.",
+        "notYours": "Este concurso não está entre os públicos terminados de {name}.",
+        "toYours": "Ver os concursos de {name}",
+        "publicIn": "No grupo {group}.",
+        "votesOffline": "As canções e os votos precisam de ligação.",
+        "gone": "Não há nada para mostrar aqui.",
+        "empty": {
+          "title": "{name} ainda não tem concursos públicos terminados."
+        },
+        "real": {
+          "lower": "{count, plural, one {# lugar abaixo do que neste concurso} other {# lugares abaixo do que neste concurso}}",
+          "higher": "{count, plural, one {# lugar acima do que neste concurso} other {# lugares acima do que neste concurso}}",
+          "same": "O mesmo lugar que neste concurso"
+        },
+        "country": {
+          "own": "Uma entrada criada por {name}."
+        },
+        "countries": {
+          "summaryOwn": "{count, plural, one {# país} other {# países}} em {contests, plural, one {# concurso} other {# concursos}}, com as entradas criadas por {name}."
+        },
+        "records": {
+          "title": "Recordes de {name}"
+        },
+        "share": {
+          "mine": "Concursos de {name}"
+        }
       }
     }
   },

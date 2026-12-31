@@ -3,7 +3,9 @@ import { createContext, useCallback, useContext } from 'react';
 
 import { useRouter } from 'next/navigation';
 
-import { closeHistoryLayer } from '../navigation';
+import { closeHistoryLayer, isHistoryOnTop } from '../navigation';
+
+import { useGeneralStore } from '@/state/generalStore';
 
 /**
  * Where History is shown. `layer`: over the app (mounted by `HistoryHost` in
@@ -27,7 +29,15 @@ export const useLeaveHistory = () => {
   const router = useRouter();
 
   return useCallback(() => {
-    if (mode === 'layer') closeHistoryLayer();
-    else router.push('/');
+    if (mode !== 'layer') {
+      router.push('/');
+
+      return;
+    }
+    // Opened from a fan's profile: that would cover what comes next.
+    if (isHistoryOnTop()) {
+      useGeneralStore.getState().setSelectedProfileUser(null);
+    }
+    closeHistoryLayer();
   }, [mode, router]);
 };

@@ -111,9 +111,8 @@ avatar, name and followers count; "Sign in" when signed out).
   - Public/private toggle
 - **Loading a contest** (`ContestLoadFlow`, `LoadContestModal`): Load opens the whole contest in one tap. The dialog shows only when there's a choice: for a simulated contest, Show the results / Watch the vote again (presentation from the first jury) / Start a new vote (same line-up, no votes), and a warning (with Save first on your own contest) when the open contest has unsaved changes. **Copy parts into my contest** (card ⋯ menu, or "Copy only some parts" in the dialog) takes the name and details, theme, line-up and rules, and votes (only with the line-up) into the open contest without making the other contest the open one, so Save never writes one contest's parts over another
 - **Contest sharing** (`ContestShareModal`): Share by link
-- **Global Country Leaderboard** (`GlobalLeaderboardModal`): Aggregated country rankings across all users' completed public contests with sortable columns, year range filtering
-- **My Leaderboard** (`MyLeaderboardModal`): Personal country statistics from your own completed contests
-- **Country Stats** (`CountryStatsModal`/`CountryStatsPickerModal`): Per-country performance stats across contests
+- **Global Country Leaderboard** (`GlobalLeaderboardModal`): who wins most in all finished contests, all years or one, with the real winner beside it; a country opens its page in History
+- **A fan's results and records**: History's Yours, and the same pages for another fan's public contests, from their profile (`history.md` §13–14)
 
 #### Graphics Widget (beta)
 - **Graphics modal** with the libraries' places: **Yours** (drafts kept in this browser, with the published copy's Public/Private chip), **Saved**, **Community** (built-in starters + every public community design)

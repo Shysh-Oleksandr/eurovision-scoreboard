@@ -60,3 +60,10 @@ export type MyResultsResponse = {
   contests: MyContestResult[];
   customEntries: MyCustomEntry[];
 };
+
+/** `GET /contests/users/:userId/results`: another fan's public contests. */
+export type FanResultsResponse = MyResultsResponse & {
+  owner: { _id: string; name: string; avatarUrl?: string };
+  /** The groups these contests are in. */
+  groups: { _id: string; name: string }[];
+};

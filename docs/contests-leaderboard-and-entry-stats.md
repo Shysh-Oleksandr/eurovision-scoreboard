@@ -2,7 +2,7 @@
 
 > **Storage (2026):** Leaderboard and entry-stats no longer read heavy fields from `contestsnapshots` after migration — they use denormalized `participantCodes` / `gfResults` / `customEntries` on `contests`. See [contest-snapshot-compression-and-stats-denormalization.md](./contest-snapshot-compression-and-stats-denormalization.md). Metric definitions below are unchanged.
 
-> **Your own contests (2026-12-29):** the personal leaderboard and entry stats moved to History's Yours, which works them out on the device from `GET /contests/me/results` with the definitions below ([history.md](./history.md) §13; `parity.test.ts` holds the two together). `MyLeaderboardModal` and `CountryStatsModal` show other fans' public contests only. `GET /contests/me/leaderboard` and `/contests/me/entry-stats/:code` stay for older app versions.
+> **A fan's own numbers (2026-12-31):** the per-user leaderboard and entry stats are History pages, worked out on the device from one request with the definitions below: your own from `GET /contests/me/results` ([history.md](./history.md) §13), another fan's public ones from `GET /contests/users/:userId/results` (§14). `parity.test.ts` holds them to the backend. The routes in §2.3 stay for older app versions; no window in the app uses them.
 
 This document describes how **platform-wide country leaderboard** and **per-user entry statistics** are computed, stored, and surfaced in the UI. Use it when refactoring, extending metrics, or aligning new features with the same rules.
 
@@ -10,14 +10,14 @@ This document describes how **platform-wide country leaderboard** and **per-user
 
 ## At a glance
 
-| | **Global leaderboard** | **My entry stats** (`CountryStatsModal`) |
+| | **Global leaderboard** | **Entry stats** (older app versions) |
 |---|------------------------|------------------------------------------|
 | **Audience** | Anyone (public `GET`, no auth) | Signed-in user only (`GET` + JWT) |
 | **Contest scope** | All **completed** contests on the platform (public + private) | Only contests **owned by** the current user |
 | **Entities** | One row per **standard country** (aggregated) | One **entry** (country code or `custom-…`) |
 | **Persistence** | Yes — MongoDB `leaderboard_snapshots`, refreshed by cron + on read | No snapshot collection — **computed on every request** |
 | **Backend** | `LeaderboardService` | `ContestsService.getMyEntryStats` |
-| **Primary FE** | `GlobalLeaderboardModal`, `usePublicLeaderboardQuery` | `CountryStatsModal`, `useMyEntryStatsQuery` |
+| **Primary FE** | `GlobalLeaderboardModal`, `usePublicLeaderboardQuery` | none: `src/history/yours/stats.ts` works the same numbers out |
 
 Both features rely on the same underlying ideas: **contest completion**, **snapshot** `setup.stages[].participants`, and **Grand Final** rows in `simulation.countriesStateByStage` under a stage key whose name is **`GF`** (case-insensitive).
 
@@ -93,16 +93,19 @@ Constants in `douze-points-backend/src/contests/leaderboard.constants.ts`:
 ### 1.8 Frontend (`eurovision-scoreboard`)
 
 - **API hook**: `usePublicLeaderboardQuery` in `src/api/contests.ts` — `queryKeys.public.leaderboard(year)`.
-- **UI**: `GlobalLeaderboardModal.tsx` — sortable table, scope selector (`CustomSelect`), optional **custom year** via search with no matches → `emptyFilterContent` “Use year {year}” button (see `CustomSelect` `emptyFilterContent`).
-- **Nullable columns** (`winRate`, `avgGrandFinalPoints`): sort uses **`compareMetricValue`** so **nulls sort last** in both asc and desc (avoid “—” floating to top on descending sort).
+- **UI**: `GlobalLeaderboardModal.tsx` over the shared `components/leaderboard/CountryTable.tsx` (design: `docs/design/screens/libraries.md`, "Country leaderboard"). Six columns: wins, win rate, top 3, top 10, finals, contests. `top5`, `avgGrandFinalPoints` and `totalGrandFinalPoints` are still in the answer (older apps), but not shown: points depend on how many vote in a contest.
+- **The sentence above it** (`leaderboardLead.ts`): who won most often (up to three when level) and, for a year with a Eurovision, who really won (History's index).
+- **Win rate** needs `finalsForWinRate(contestCount)` finals: 1% of the contests, or in a year with few contests a tenth of them, up to 20. Below that it's "–" and sorts last.
+- **Any year**: the select lists 1956 to next year; another one is typed into its search, or into the country search (phones have no search in the select).
+- A year nobody asked for in the last day is recomputed on the request, which can take a while: the last table stays, dimmed, under "Counting the contests set in …".
 
-Entry point: the **Country leaderboard** link on the count line of Contests → Community (`PublicContests.tsx`); Contests → Yours has **Your entry stats** in the same place (`UserContests.tsx`).
+Entry point: the **Country leaderboard** link on the count line of Contests → Community (`PublicContests.tsx`).
 
 Strings: `widgets.contests.leaderboard` in locale files.
 
 ---
 
-## 2. My entry stats (`CountryStatsModal`)
+## 2. Entry stats
 
 ### 2.1 Scope
 
@@ -126,23 +129,18 @@ Summary includes: participations count, finals, victories, nul points (GF total 
 
 **Qualification rate** = `qualifiedFromSemis / semiFinals` (`—` without a semi-final). Pre-qualified entries and final-only contests don't count; before 2026-11 it was finals ÷ participations, which gave Big 5 countries and final-only contests 100%. The personal leaderboard uses the same definition (`semiFinals` / `qualifiedFromSemis` on `MyLeaderboardRow`, from `semiQualifications()`), and its `qualifyingStreak` likewise only walks contests where the entry competed in a semi-final. Contests whose stored stats predate version 2 are left out of the leaderboard's qualification numbers until the backfill runs.
 
-**Streaks are computed on the frontend** (`computeEntryStreaks` in `eurovision-scoreboard/src/helpers/entryStats.ts`), because they depend on the display order (`sortContestsNewestFirst`: year, then contest creation time, then name): current and longest qualifying streak, longest run without a final, longest top-10 run, longest win streak. Qualifying and non-qualifying runs only see rows with a `semi`; pre-qualified contests neither extend nor break them.
+**Streaks are computed on the frontend** (`computeEntryStreaks` in `eurovision-scoreboard/src/helpers/entryStats.ts`), because they depend on the display order (`newestFirst` in `src/history/yours/contests.ts`: year, then contest creation time, then name): current and longest qualifying streak, longest run without a final, longest top-10 run, longest win streak. Qualifying and non-qualifying runs only see rows with a `semi`; pre-qualified contests neither extend nor break them.
 
 **Note:** Entry stats use **raw** `juryPoints + televotePoints` for display and nul/last-place checks; the **leaderboard** clamps GF for **aggregated** avg/total to cap abuse from custom points systems. If you ever need parity, decide explicitly whether to clamp in `getMyEntryStats` too.
 
 ### 2.3 HTTP API
 
 - `GET /contests/me/entry-stats/:entryCode` — **JWT required** (`ContestsController`).
-- Frontend: `useMyEntryStatsQuery` → `queryKeys.user.entryStats(entryCode)`.
+- `GET /contests/users/:userId/entry-stats/:entryCode` and `/contests/users/:userId/leaderboard` — the same for another fan's public contests.
 
 ### 2.4 Frontend
 
-- `CountryStatsModal.tsx`: loads stats when `isOpen && entryCode`, shows the summary tiles (a tile can carry a detail line: “Most in a row” from the streaks, “N pre-qualified” under Finals, “q of s semi-finals” under the qualification rate; a fourth row of jury/televote tiles appears once a final had the split), the results chart (its tooltip adds the semi-final place and jury/televote places), then the per-contest table with a Semi-final column (“#14 Semi-Final 2”, “Pre-qualified” or “—”). When the entry hosted any contest, **All contests / Hosted** tabs switch the table to `hostedContests` with a home-wins line. **Load** loads contest + snapshot into the app via `setContestToLoad`.
-- `EntryResultsChart.tsx`: grand final place per contest, oldest to newest, rank 1 at the top; non-qualifications sit in an `NQ` band and break the line; wins use the accent. Below 9px between contests it becomes a scatter of small dots. Pointer and arrow keys move a crosshair + tooltip; the table below is its table view. Shown from two participations with at least one final.
-
-Picker / entry flow lives outside this doc (widget that sets `entryCode`).
-
-Strings: `widgets.contests.entryStats` in locale files.
+None since 2026-12-31: see the note at the top.
 
 ---
 
@@ -175,11 +173,11 @@ Semi-final ranks use the same order without step 2. Contests whose stats predate
 
 ## 4. Refactoring / extension checklist
 
-- **New leaderboard metric**: extend `CountryAgg` + `mergeContestIntoAgg` + `aggToRows` + Mongoose schema `rows` subdocument + `PublicLeaderboardRow` type + `GlobalLeaderboardModal` columns and sort keys (remember **nullable** sort via `compareMetricValue` pattern).
+- **New leaderboard metric**: extend `CountryAgg` + `mergeContestIntoAgg` + `aggToRows` + Mongoose schema `rows` subdocument + `PublicLeaderboardRow` type + `GlobalLeaderboardModal`'s `columns` (a `null` value sorts last in both directions).
 - **Change GF clamp bounds**: `LEADERBOARD_GF_MIN` / `LEADERBOARD_GF_MAX` only affect **leaderboard** aggregation.
 - **Hot window size**: `PREV_YEAR_COUNT` / `NEXT_YEAR_COUNT` in `leaderboard.constants.ts`.
 - **Cron frequency**: `@Cron` on `recomputeCronSnapshots` in `LeaderboardService`.
-- **Entry stats metrics**: `entry-stats.ts` `aggregateEntryStats` (+ spec) + `EntryStatsResponse` DTO/types + `CountryStatsModal` UI. Order-dependent metrics (streaks) belong in `src/helpers/entryStats.ts` on the frontend. A metric that needs new per-contest data goes through `extractContestStats` + a `CONTEST_STATS_VERSION` bump + the backfill.
+- **Entry stats metrics**: `entry-stats.ts` `aggregateEntryStats` (+ spec) + `src/history/yours/stats.ts` (and `parity.test.ts`'s fixture) + the pages. Order-dependent metrics (streaks) belong in `src/helpers/entryStats.ts` on the frontend. A metric that needs new per-contest data goes through `extractContestStats` + a `CONTEST_STATS_VERSION` bump + the backfill.
 - **Do not** confuse **platform** contest list (leaderboard) with **user-only** list (entry stats); ownership filter is the main distinction.
 
 ---
@@ -194,9 +192,9 @@ Semi-final ranks use the same order without step 2. Contests whose stats predate
 | Public route | `douze-points-backend/src/contests/contests.controller.ts` (`GET leaderboard/public`) |
 | Fans' numbers per edition | `douze-points-backend/src/contests/edition-stats.service.ts` → `edition-entry-stats.ts`; edition fields `contest-edition.ts`; schema `schemas/edition-entry-stats.schema.ts` |
 | Entry stats | `douze-points-backend/src/contests/contests.service.ts` (`getMyEntryStats`, `computeEntryStats`) → `entry-stats.ts` (`aggregateEntryStats`) |
-| Public leaderboard UI | `eurovision-scoreboard/src/components/setup/widgets-section/contests/GlobalLeaderboardModal.tsx` |
-| Entry stats UI | `eurovision-scoreboard/src/components/setup/widgets-section/contests/CountryStatsModal.tsx`, `EntryResultsChart.tsx` |
-| Entry streaks + contest order | `eurovision-scoreboard/src/helpers/entryStats.ts` |
+| Public leaderboard UI | `eurovision-scoreboard/src/components/setup/widgets-section/contests/GlobalLeaderboardModal.tsx`, `leaderboardLead.ts`, `src/components/leaderboard/CountryTable.tsx` |
+| A fan's numbers | `eurovision-scoreboard/src/history/yours/` |
+| Entry streaks | `eurovision-scoreboard/src/helpers/entryStats.ts` |
 | API hooks | `eurovision-scoreboard/src/api/contests.ts` |
 | Public row type | `eurovision-scoreboard/src/types/publicLeaderboard.ts` |
 | Custom select (search + empty filter) | `eurovision-scoreboard/src/components/common/customSelect/CustomSelect.tsx` |

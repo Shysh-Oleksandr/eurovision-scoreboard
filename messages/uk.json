@@ -1426,16 +1426,7 @@
     "foundNItems": "Знайдено {count} {count, plural, =1 {елемент} other {елементів}}",
     "userProfile": {
       "noContentFound": "За вашим запитом нічого не знайдено.",
-      "noFollowingContent": "Немає контенту від людей, яких ви слідуєте. Слідуйте за людьми, щоб побачити їх теми та конкурси тут.",
-      "entryLeaderboard": {
-        "buttonTitle": "Рейтинг учасників",
-        "title": "Рейтинг учасників {name}",
-        "subtitle": "Натисніть на рядок, щоб переглянути детальні результати з публічних завершених конкурсів цього користувача.",
-        "noData": "Поки що немає публічних завершених конкурсів.",
-        "searchPlaceholder": "Пошук країн...",
-        "noEntriesMatch": "Жоден запис не відповідає вашому пошуку.",
-        "customEntryName": "Власний запис"
-      }
+      "noFollowingContent": "Немає контенту від людей, яких ви слідуєте. Слідуйте за людьми, щоб побачити їх теми та конкурси тут."
     },
     "searchUsers": {
       "title": "Пошук користувачів",
@@ -1507,70 +1498,43 @@
       "venue": "Місце",
       "hosts": "Ведучі",
       "entryStats": {
-        "participations": "Участі",
-        "victories": "Перемоги",
-        "finals": "Фінали",
-        "nulPoints": "Нуль очок",
-        "lastPlaces": "Останні місця",
-        "bestResult": "Найкращий результат",
-        "noParticipations": "У завершених конкурсах ще немає цього учасника.",
-        "contest": "Конкурс",
-        "year": "Рік",
-        "winner": "Переможець",
-        "gfResult": "Гранд-фінал",
-        "nonQualified": "Не пройшов",
-        "points": "оч.",
-        "load": "Завантажити",
-        "failedToLoadStats": "Не вдалося завантажити статистику",
-        "noEntriesMatch": "Немає збігів за запитом.",
-        "customEntryName": "Власний учасник",
-        "qualRate": "% кваліфікацій",
-        "qualStreak": "Серія кваліфікацій",
-        "worstResult": "Найгірший результат",
-        "averagePlace": "Середнє місце",
-        "mostInARow": "Найдовша серія: {count}",
-        "mostNqsInARow": "Найдовша серія без фіналу",
-        "resultsOverTime": "Результати з часом",
-        "nqShort": "NQ",
-        "placeOf": "#{rank} з {size}",
-        "allContestsTab": "Усі конкурси",
-        "hostedTab": "Вдома",
-        "homeWins": "{count, plural, =0 {Ще жодної перемоги вдома} one {# перемога вдома} few {# перемоги вдома} many {# перемог вдома} other {# перемоги вдома}}",
-        "notCompeting": "Без участі",
-        "preQualifiedCount": "{count} напряму у фінал",
-        "semisQualified": "{qualified} з {total, plural, one {# півфіналу} few {# півфіналів} many {# півфіналів} other {# півфіналів}}",
-        "juryWins": "Перемоги журі",
-        "televoteWins": "Перемоги телеголосування",
-        "averageJuryPlace": "Середнє місце в журі",
-        "averageTelevotePlace": "Середнє місце в телеголосуванні",
-        "semiFinal": "Півфінал",
-        "preQualified": "Напряму у фінал",
-        "semiPlaceOf": "{stage}: #{rank} з {size}",
-        "splitPlaces": "Журі #{jury}, телеголосування #{televote}"
+        "customEntryName": "Власний учасник"
       },
       "leaderboard": {
         "title": "Рейтинг країн",
         "chartButtonTitle": "Рейтинг країн",
-        "yearLabel": "Охоплення",
-        "globalOption": "Загалом (усі роки)",
-        "contestCount": "На основі {count} {count, plural, =1 {завершеного конкурсу} other {завершених конкурсів}}.",
         "country": "Країна",
         "wins": "Перемоги",
         "finals": "Фінали",
         "participations": "Участі",
         "winRate": "Частка перемог",
-        "top3": "Top 3",
+        "top3": "Топ 3",
         "top5": "Топ 5",
         "top10": "Топ 10",
         "avgGfPoints": "Сер. бали Ф",
         "totalGfPoints": "Усього балів Ф",
         "qualRate": "% кваліф.",
         "qualStreak": "Серія",
-        "computedAt": "Оновлено: {time}",
-        "failedToLoad": "Не вдалося завантажити рейтинг",
-        "useYearButton": "Використати рік {year}",
         "onlyEurovisionCountries": "Тільки країни Євробачення",
-        "rank": "Ранг"
+        "rank": "Ранг",
+        "year": "Рік",
+        "allYears": "Усі роки",
+        "showYear": "Конкурси {year} року",
+        "search": "Знайти країну",
+        "contests": "Конкурси",
+        "nothing": "Жодна країна не відповідає «{query}».",
+        "noContests": "Завершених конкурсів {year} року ще немає.",
+        "leadAll": "Найчастіше перемагає {country}: {wins, number} із {count, plural, one {# завершеного конкурсу} few {# завершених конкурсів} many {# завершених конкурсів} other {# завершеного конкурсу}}.",
+        "leadYear": "{country}: {wins, plural, one {# перемога} few {# перемоги} many {# перемог} other {# перемоги}} у {count, plural, one {# конкурсі} few {# конкурсах} many {# конкурсах} other {# конкурсу}} {year} року, більше за всіх.",
+        "levelAll": "Порівну перемог, по {wins, number}, мають {countries}. Завершених конкурсів: {count, number}.",
+        "levelYear": "Порівну перемог, по {wins, number}, мають {countries}. Конкурсів {year} року: {count, number}.",
+        "realSame": "Перемога на справжньому Євробаченні теж за цією країною.",
+        "realOther": "Переможець справжнього Євробачення: {country}.",
+        "about": "Враховано всі завершені конкурси на DouzePoints.",
+        "updated": "Оновлено {time}.",
+        "winRateWhy": "Частка перемог – це перемоги на один фінал, для країн, що мають щонайменше {count, plural, one {# фінал} few {# фінали} many {# фіналів} other {# фіналу}}.",
+        "countingYear": "Рахуємо конкурси {year} року…",
+        "countingAll": "Рахуємо всі конкурси…"
       },
       "privateCount": "Приватних: {count}",
       "publicCount": "Публічних: {count}",
@@ -5169,11 +5133,42 @@
       },
       "waysIn": {
         "records": "Ваші рекорди",
-        "results": "Переглянути результати"
+        "results": "Переглянути результати",
+        "fan": "Результати й рекорди"
       },
       "share": {
         "mine": "Мої конкурси",
         "contests": "{count, plural, one {# конкурс} few {# конкурси} many {# конкурсів} other {# конкурсу}}"
+      },
+      "fan": {
+        "title": "Конкурси: {name}",
+        "footer": "Результати публічних конкурсів на DouzePoints: {name}.",
+        "nothing": "У цих конкурсах нічого не знайдено за запитом «{query}».",
+        "notYours": "Цього конкурсу немає серед публічних завершених ({name}).",
+        "toYours": "Переглянути конкурси: {name}",
+        "publicIn": "У групі {group}.",
+        "votesOffline": "Пісням і голосам потрібне з’єднання.",
+        "gone": "Тут нічого показати.",
+        "empty": {
+          "title": "{name} ще не має публічних завершених конкурсів."
+        },
+        "real": {
+          "lower": "На {count, plural, one {# місце нижче, ніж у цьому конкурсі} few {# місця нижче, ніж у цьому конкурсі} many {# місць нижче, ніж у цьому конкурсі} other {# місця нижче, ніж у цьому конкурсі}}",
+          "higher": "На {count, plural, one {# місце вище, ніж у цьому конкурсі} few {# місця вище, ніж у цьому конкурсі} many {# місць вище, ніж у цьому конкурсі} other {# місця вище, ніж у цьому конкурсі}}",
+          "same": "Те саме місце, що й у цьому конкурсі"
+        },
+        "country": {
+          "own": "Власний учасник ({name})."
+        },
+        "countries": {
+          "summaryOwn": "{count, plural, one {# країна} few {# країни} many {# країн} other {# країни}} у {contests, plural, one {# конкурсі} few {# конкурсах} many {# конкурсах} other {# конкурсу}}, разом із власними учасниками."
+        },
+        "records": {
+          "title": "Рекорди: {name}"
+        },
+        "share": {
+          "mine": "Конкурси: {name}"
+        }
       }
     }
   },
