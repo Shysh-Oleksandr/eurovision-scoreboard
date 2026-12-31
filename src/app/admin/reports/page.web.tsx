@@ -14,6 +14,7 @@ import {
 } from '@/api/moderation';
 import type { ReportTargetType } from '@/api/reports';
 import Button from '@/components/common/Button';
+import Segmented from '@/components/common/Segmented';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useAuthStore } from '@/state/useAuthStore';
@@ -28,6 +29,11 @@ const TYPE_LABELS: Record<ReportTargetType, string> = {
   season: 'Season',
   'year-recap': 'Year recap',
 };
+
+const STATUSES = [
+  { value: 'open', label: 'Open' },
+  { value: 'resolved', label: 'Resolved' },
+] as const;
 
 /** Share-link query key per type; fonts have no page of their own. */
 const LINK_PARAM: Partial<Record<ReportTargetType, string>> = {
@@ -129,49 +135,43 @@ function AdminReportsPage() {
 
   if (!user?.isAdmin) {
     return (
-      <div className="min-h-screen bg-primary-950 text-white p-8">
+      <div className="min-h-screen bg-p-950 p-8 text-white">
         Checking access…
       </div>
     );
   }
 
   return (
-    <div className="h-full overflow-y-auto bg-primary-950 text-white safe-area-padding">
-      <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">Reports</h1>
-            <p className="text-white/60 text-sm mt-1">
-              {data
-                ? `${data.total} reported item${data.total === 1 ? '' : 's'}`
-                : ' '}
+    <div className="safe-area-padding h-full overflow-y-auto bg-p-950 text-white">
+      <main className="dp-flat mx-auto max-w-[1000px] px-3 pb-[60px] pt-4 text-[14px] font-medium leading-[1.45] md:px-7 md:pb-[90px] md:pt-[26px]">
+        <header className="mb-5 flex flex-wrap items-center gap-x-[22px] gap-y-3">
+          <h1 className="text-[24px] font-extrabold tracking-[-0.022em]">
+            Reports
+          </h1>
+          <Segmented
+            ariaLabel="Status"
+            value={status}
+            options={STATUSES}
+            onChange={(value) => {
+              setStatus(value);
+              setPage(1);
+            }}
+          />
+          {data && (
+            <p className="text-white/75">
+              {`${data.total} reported item${data.total === 1 ? '' : 's'}`}
             </p>
-          </div>
-          <div className="flex gap-2">
-            {(['open', 'resolved'] as const).map((value) => (
-              <Button
-                key={value}
-                variant={status === value ? 'cta' : 'surface'}
-                size="md"
-                onClick={() => {
-                  setStatus(value);
-                  setPage(1);
-                }}
-              >
-                {value === 'open' ? 'Open' : 'Resolved'}
-              </Button>
-            ))}
-          </div>
+          )}
         </header>
 
         {isLoading ? (
-          <p className="text-white/60">Loading…</p>
+          <p className="text-white/75">Loading…</p>
         ) : error ? (
-          <p className="text-red-300">Couldn&apos;t load the reports.</p>
+          <p role="alert">Couldn&apos;t load the reports.</p>
         ) : !data?.items.length ? (
-          <p className="text-white/60">Nothing here.</p>
+          <p className="text-white/75">Nothing here.</p>
         ) : (
-          <ul className="space-y-4">
+          <ul className="space-y-3">
             {data.items.map((item) => {
               const param = LINK_PARAM[item.targetType];
               const link =
@@ -180,43 +180,35 @@ function AdminReportsPage() {
               return (
                 <li
                   key={`${item.targetType}:${item.targetId}`}
-                  className="rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-3"
+                  className="space-y-3 rounded-[14px] border border-hair bg-p-900 p-3.5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-sm">
-                        <span className="rounded-full bg-white/10 px-2 py-0.5 font-semibold">
-                          {TYPE_LABELS[item.targetType]}
-                        </span>
-                        <span className="text-white/60">
-                          {item.count} report{item.count === 1 ? '' : 's'} ·
-                          latest {formatDate(item.latestAt)}
-                        </span>
-                        {item.resolution && (
-                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-white/70">
-                            {item.resolution} {formatDate(item.resolvedAt)}
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-lg font-semibold break-words">
+                      <div className="break-words text-[17px] font-extrabold leading-[1.3] tracking-[-0.01em]">
                         {item.target?.name ?? (
-                          <span className="text-white/50">
+                          <span className="text-white/60">
                             (deleted) {item.targetId}
                           </span>
                         )}
-                        {item.target?.isPublic === false && (
-                          <span className="text-white/50 text-sm font-normal">
-                            {' '}
-                            · private
-                          </span>
-                        )}
                       </div>
+                      <p className="text-white/75">
+                        {TYPE_LABELS[item.targetType]}
+                        {item.target?.isPublic === false && ', private'},{' '}
+                        {item.count} report{item.count === 1 ? '' : 's'}, latest{' '}
+                        {formatDate(item.latestAt)}
+                      </p>
+                      {item.resolution && (
+                        <p className="text-white/75">
+                          Resolved: {item.resolution}{' '}
+                          {formatDate(item.resolvedAt)}
+                        </p>
+                      )}
                       {item.targetType !== 'profile' && (
-                        <div className="text-sm text-white/70">
+                        <div className="text-white/75">
                           By {userLabel(item.owner)}
                         </div>
                       )}
-                      <div className="text-sm text-white/70">
+                      <div className="text-white/75">
                         {Object.entries(item.reasons)
                           .map(([reason, n]) => `${reason} ×${n}`)
                           .join(', ')}
@@ -226,23 +218,20 @@ function AdminReportsPage() {
                       <img
                         src={item.target.thumbnailUrl}
                         alt=""
-                        className="h-20 rounded-lg object-contain bg-black/30"
+                        className="h-20 rounded-[10px] bg-black/25 object-contain"
                       />
                     )}
                   </div>
 
-                  <ul className="space-y-1.5 text-sm">
+                  <ul className="space-y-2 border-t border-hair pt-3 text-[13.5px]">
                     {item.reports.map((report) => (
-                      <li
-                        key={`${report.createdAt}:${report.reporter?._id}`}
-                        className="text-white/80"
-                      >
-                        <span className="text-white/50">
-                          {formatDate(report.createdAt)} ·{' '}
-                          {userLabel(report.reporter)} · {report.reason}
+                      <li key={`${report.createdAt}:${report.reporter?._id}`}>
+                        <span className="text-white/75">
+                          {userLabel(report.reporter)}, {report.reason},{' '}
+                          {formatDate(report.createdAt)}
                         </span>
                         {report.details && (
-                          <div className="pl-3 border-l border-white/15 mt-0.5 whitespace-pre-wrap break-words">
+                          <div className="whitespace-pre-wrap break-words">
                             {report.details}
                           </div>
                         )}
@@ -256,7 +245,7 @@ function AdminReportsPage() {
                         href={link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-[13px] font-extrabold uppercase"
+                        className="dp-act inline-flex h-[40px] items-center gap-1.5 rounded-xl px-3 text-[13px] font-extrabold leading-none text-white"
                       >
                         <ExternalLink className="size-4" />
                         Open
@@ -265,8 +254,6 @@ function AdminReportsPage() {
                     {status === 'open' && (
                       <>
                         <Button
-                          variant="surface"
-                          size="md"
                           disabled={isActing}
                           onClick={() =>
                             run(dismiss.mutateAsync(item), 'Dismissed')
@@ -275,8 +262,8 @@ function AdminReportsPage() {
                           Dismiss
                         </Button>
                         <Button
-                          variant="danger"
-                          size="md"
+                          variant="quiet"
+                          className="dp-act--danger"
                           disabled={isActing}
                           onClick={() => onRemove(item)}
                         >
@@ -288,8 +275,8 @@ function AdminReportsPage() {
                         </Button>
                         {item.targetType !== 'profile' && item.owner && (
                           <Button
-                            variant="danger"
-                            size="md"
+                            variant="quiet"
+                            className="dp-act--danger"
                             disabled={isActing}
                             onClick={() => onDeleteOwner(item)}
                           >
@@ -306,21 +293,14 @@ function AdminReportsPage() {
         )}
 
         {data && data.totalPages > 1 && (
-          <div className="flex items-center gap-3">
-            <Button
-              variant="surface"
-              size="md"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-            >
+          <div className="mt-4 flex items-center gap-3">
+            <Button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
               Previous
             </Button>
-            <span className="text-white/60 text-sm">
+            <span className="tabular-nums text-white/75">
               Page {data.page} of {data.totalPages}
             </span>
             <Button
-              variant="surface"
-              size="md"
               disabled={page >= data.totalPages}
               onClick={() => setPage((p) => p + 1)}
             >
@@ -328,7 +308,7 @@ function AdminReportsPage() {
             </Button>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

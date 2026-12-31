@@ -31,3 +31,10 @@ on the flat page: no card, no lines under headings.
 - `/about` is the App Store's support URL, so Contact stays on it
   (docs/store-submission.md). `#credits` is what the flags' licences ask for.
 - Restyling never touches the words of Privacy and Terms.
+
+## Admin (`app/admin/errors`, `app/admin/reports`)
+
+Only the owner sees these, in English: the shared parts as they come, no design
+of their own. A flat page like `/admin/sounds`: the title with `Segmented` or
+`SegmentedTabs` beside it, then the content. Deleting asks with
+`useConfirmation`, never the browser's `confirm()`.

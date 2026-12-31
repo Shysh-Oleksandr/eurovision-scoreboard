@@ -29,4 +29,5 @@ request for money (owner, 2026-12-31).
 - Rate DouzePoints only in the apps.
 - About, Privacy and Terms are a quiet line of links under a hairline. About
   has the credits that the flags' licences ask for, so its link stays.
-- The tabs' names are short enough for the phones' bottom bar at 320px.
+- Keep the tabs' names short: the phones' bottom bar cuts long ones (Feedback
+  is one word in every language).
