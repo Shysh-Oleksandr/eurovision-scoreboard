@@ -9,6 +9,7 @@ import {
   Lock,
   MoreHorizontal,
   Share2,
+  Star,
   WifiOff,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -23,7 +24,11 @@ import {
 } from './CloudDesignCards';
 import DesignThumb from './DesignThumb';
 
-import { useCreatorDesignsQuery, useDesignsStateQuery } from '@/api/designs';
+import {
+  useCreatorDesignsQuery,
+  useDesignsStateQuery,
+  usePickDesignMutation,
+} from '@/api/designs';
 import { useReportsStateQuery } from '@/api/reports';
 import AnchoredMenu, {
   AnchoredMenuEntry,
@@ -35,6 +40,7 @@ import { toast } from '@/helpers/toast';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { useFormatItemTime } from '@/hooks/useFormatItemTime';
 import { openReportDialog } from '@/state/reportDialogStore';
+import { useAuthStore } from '@/state/useAuthStore';
 import type { CloudDesign } from '@/types/design';
 
 const ACTS_STEPS = [{ save: 'words' }, { save: 'icon' }] as const;
@@ -80,6 +86,10 @@ export const DesignPost: React.FC<{
   const saved = savedHere ?? !!state?.savedIds.includes(record._id);
   const reported = !!reports?.reportedIds.includes(record._id);
   const [isPublic, setIsPublic] = useState(record.isPublic);
+  // Only the owner picks. English, as the other admin texts.
+  const isAdmin = useAuthStore((s) => !!s.user?.isAdmin);
+  const pick = usePickDesignMutation();
+  const [isPicked, setIsPicked] = useState(!!record.pickedAt);
   const [justGiven, setJustGiven] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
@@ -145,6 +155,31 @@ export const DesignPost: React.FC<{
               }),
           },
         ] as AnchoredMenuEntry[])),
+    ...(isAdmin && isPublic
+      ? ([
+          'hr',
+          {
+            label: isPicked ? 'Remove from picks' : 'Add to picks',
+            icon: <Star className="size-4" />,
+            disabled: pick.isPending,
+            onClick: () =>
+              pick.mutate(
+                { id: record._id, pick: !isPicked },
+                {
+                  onSuccess: ({ pickedAt }) => {
+                    setIsPicked(!!pickedAt);
+                    toast.success(
+                      pickedAt
+                        ? 'Added to Our picks'
+                        : 'Removed from Our picks',
+                    );
+                  },
+                  onError: () => toast.error(t('toast.failed')),
+                },
+              ),
+          },
+        ] as AnchoredMenuEntry[])
+      : []),
   ];
 
   const menu = (

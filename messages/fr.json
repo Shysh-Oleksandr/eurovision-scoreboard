@@ -2864,7 +2864,11 @@
       "keptHere": "Vos designs sont conservés sur cet appareil. Exportez-en un depuis son menu pour en garder une copie ailleurs.",
       "onlineOnly": "En ligne uniquement",
       "copyName": "{name} (copie)",
-      "deleteBodyPublished": "Cela retire le design de cet appareil. Cette action est irréversible. La copie publiée reste en ligne."
+      "deleteBodyPublished": "Cela retire le design de cet appareil. Cette action est irréversible. La copie publiée reste en ligne.",
+      "picks": "Notre sélection",
+      "allDesigns": "Tous les designs",
+      "type": "Type",
+      "anyType": "Tous les types"
     },
     "editor": {
       "aria": "Éditeur de design",

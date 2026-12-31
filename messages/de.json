@@ -2864,7 +2864,11 @@
       "keptHere": "Deine Designs werden auf diesem Gerät gespeichert. Exportiere eins über sein Menü, um anderswo eine Kopie zu haben.",
       "onlineOnly": "Nur online",
       "copyName": "{name} (Kopie)",
-      "deleteBodyPublished": "Das Design wird von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden. Die veröffentlichte Kopie bleibt online."
+      "deleteBodyPublished": "Das Design wird von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden. Die veröffentlichte Kopie bleibt online.",
+      "picks": "Unsere Auswahl",
+      "allDesigns": "Alle Designs",
+      "type": "Art",
+      "anyType": "Jede Art"
     },
     "editor": {
       "aria": "Design-Editor",

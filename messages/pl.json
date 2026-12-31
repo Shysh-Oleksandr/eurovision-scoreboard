@@ -2864,7 +2864,11 @@
       "keptHere": "Twoje projekty są przechowywane na tym urządzeniu. Wyeksportuj projekt z jego menu, aby mieć kopię gdzie indziej.",
       "onlineOnly": "Tylko online",
       "copyName": "{name} (kopia)",
-      "deleteBodyPublished": "Projekt zostanie usunięty z tego urządzenia. Tej operacji nie można cofnąć. Opublikowana kopia pozostanie online."
+      "deleteBodyPublished": "Projekt zostanie usunięty z tego urządzenia. Tej operacji nie można cofnąć. Opublikowana kopia pozostanie online.",
+      "picks": "Nasz wybór",
+      "allDesigns": "Wszystkie projekty",
+      "type": "Rodzaj",
+      "anyType": "Dowolny rodzaj"
     },
     "editor": {
       "aria": "Edytor projektu",

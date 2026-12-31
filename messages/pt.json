@@ -2864,7 +2864,11 @@
       "keptHere": "Os seus designs ficam guardados neste dispositivo. Exporte um a partir do respetivo menu para ter uma cópia noutro local.",
       "onlineOnly": "Só online",
       "copyName": "{name} (cópia)",
-      "deleteBodyPublished": "Isto remove o design deste dispositivo. Esta ação não pode ser anulada. A cópia publicada continua online."
+      "deleteBodyPublished": "Isto remove o design deste dispositivo. Esta ação não pode ser anulada. A cópia publicada continua online.",
+      "picks": "A nossa seleção",
+      "allDesigns": "Todos os designs",
+      "type": "Tipo",
+      "anyType": "Qualquer tipo"
     },
     "editor": {
       "aria": "Editor de design",

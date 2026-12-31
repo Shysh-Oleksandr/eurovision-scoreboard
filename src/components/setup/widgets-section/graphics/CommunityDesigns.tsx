@@ -11,12 +11,18 @@ import { LibraryEmpty, LibraryListHeader } from '../library/LibraryLayout';
 import LibraryToolbar from '../library/LibraryToolbar';
 import WidgetPager from '../WidgetPager';
 
+import PicksStrip from './PicksStrip';
 import { useOpenCloudDesign } from './useOpenCloudDesign';
 
-import { DesignSortBy, usePublicDesignsQuery } from '@/api/designs';
+import {
+  DesignSortBy,
+  usePickedDesignsQuery,
+  usePublicDesignsQuery,
+} from '@/api/designs';
 import { QueryNotice } from '@/components/offline/OfflineNotice';
 import { CloudGrid } from '@/graphics/components/CloudDesignCards';
 import type { SizeClass } from '@/graphics/model/presets';
+import { DESIGN_KINDS, DesignKind } from '@/graphics/templates/designKind';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useQueryView } from '@/hooks/useQueryView';
 
@@ -38,12 +44,14 @@ const SHAPES = [
 ] as const satisfies readonly SizeClass[];
 
 type Shape = (typeof SHAPES)[number] | 'any';
+type Kind = DesignKind | 'any';
 
 /** Community's search, sort, filters and page: the modal keeps them. */
 export const useCommunityList = () => {
   const [search, setSearch] = useState('');
   const q = useDebounce(search, 350).trim();
   const [sort, setSort] = useState<SortKey>('newest');
+  const [kind, setKind] = useState<Kind>('any');
   const [shape, setShape] = useState<Shape>('any');
   const [includes, setIncludes] = useState<string[]>([]);
   const [page, setPage] = useState(1);
@@ -61,6 +69,8 @@ export const useCommunityList = () => {
     q,
     sort,
     setSort: fromTop(setSort),
+    kind,
+    setKind: fromTop(setKind),
     shape,
     setShape: fromTop(setShape),
     includes,
@@ -68,7 +78,7 @@ export const useCommunityList = () => {
     page,
     setPage,
     /** Another list: the place scrolls back to its top. */
-    scrollKey: [page, q, sort, shape, ...includes].join('|'),
+    scrollKey: [page, q, sort, kind, shape, ...includes].join('|'),
   };
 };
 
@@ -80,12 +90,14 @@ const CommunityDesigns: React.FC<{
   const t = useTranslations('graphics.gallery');
   const tl = useTranslations('widgets');
   const openDesign = useOpenCloudDesign();
-  const { q, sort, shape, includes, page, setPage } = list;
+  const tk = useTranslations('graphics.kinds');
+  const { q, sort, kind, shape, includes, page, setPage } = list;
 
   const query = usePublicDesignsQuery({
     search: q,
     sortBy: SORT[sort],
     sortOrder: 'desc',
+    kind: kind === 'any' ? undefined : kind,
     sizeClass: shape === 'any' ? undefined : shape,
     hasScoreboard: includes.includes('scoreboard') || undefined,
     hasStats: includes.includes('stats') || undefined,
@@ -106,6 +118,18 @@ const CommunityDesigns: React.FC<{
     onChange: (value) => list.setSort(value as SortKey),
   };
   const narrowing: LibraryFilter[] = [
+    {
+      kind: 'select',
+      id: 'kind',
+      caption: t('type'),
+      value: kind,
+      defaultValue: 'any',
+      options: [
+        { value: 'any', label: t('anyType') },
+        ...DESIGN_KINDS.map((key) => ({ value: key, label: tk(key) })),
+      ],
+      onChange: (value) => list.setKind(value as Kind),
+    },
     {
       kind: 'select',
       id: 'shape',
@@ -133,6 +157,11 @@ const CommunityDesigns: React.FC<{
   ];
   const narrowed = narrowing.some(isFilterSet);
   const clearFilters = () => narrowing.forEach(resetFilter);
+  // The picks open Community; whoever looks for something gets just that.
+  // The list never waits for them, and without any there's no gap.
+  const isFront = !q && !narrowed && page === 1;
+  const picks = usePickedDesignsQuery(active && isFront).data?.designs ?? [];
+  const showPicks = isFront && picks.length > 0;
 
   return (
     <>
@@ -147,8 +176,18 @@ const CommunityDesigns: React.FC<{
         <QueryNotice view={view} onRetry={() => query.refetch()} />
       ) : (
         <>
+          {showPicks && <PicksStrip picks={picks} onOpen={openDesign} />}
           <LibraryListHeader
-            label={t('nDesigns', { count: query.data?.total ?? 0 })}
+            label={
+              showPicks ? (
+                <>
+                  <span className="gfx-list-h">{t('allDesigns')}</span>{' '}
+                  {query.data?.total ?? 0}
+                </>
+              ) : (
+                t('nDesigns', { count: query.data?.total ?? 0 })
+              )
+            }
             // An empty list offers it below.
             onClearFilters={
               narrowed && designs.length > 0 ? clearFilters : undefined

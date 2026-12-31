@@ -2864,7 +2864,11 @@
       "keptHere": "Your designs are kept on this device. Export one from its menu to have a copy elsewhere.",
       "onlineOnly": "Online only",
       "copyName": "{name} copy",
-      "deleteBodyPublished": "This removes the design from this device. It can’t be undone. The published copy stays online."
+      "deleteBodyPublished": "This removes the design from this device. It can’t be undone. The published copy stays online.",
+      "picks": "Our picks",
+      "allDesigns": "All designs",
+      "type": "Type",
+      "anyType": "Any type"
     },
     "editor": {
       "aria": "Design editor",

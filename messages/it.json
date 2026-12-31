@@ -2864,7 +2864,11 @@
       "keptHere": "I tuoi design restano su questo dispositivo. Esportane uno dal suo menu per averne una copia altrove.",
       "onlineOnly": "Solo online",
       "copyName": "{name} (copia)",
-      "deleteBodyPublished": "Il design verrà rimosso da questo dispositivo. L’operazione non può essere annullata. La copia pubblicata resta online."
+      "deleteBodyPublished": "Il design verrà rimosso da questo dispositivo. L’operazione non può essere annullata. La copia pubblicata resta online.",
+      "picks": "Le nostre scelte",
+      "allDesigns": "Tutti i design",
+      "type": "Tipo",
+      "anyType": "Qualsiasi tipo"
     },
     "editor": {
       "aria": "Editor del design",
