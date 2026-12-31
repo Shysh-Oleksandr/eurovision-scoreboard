@@ -35,6 +35,14 @@ export function useFillPresentation(fill: Fill): {
   // Image fills may reference an uploaded asset; other kinds resolve to ''.
   const local = useLocalAssetUrl(fill.kind === 'image' ? fill.url : '');
 
+  if (fill.kind === 'theme-surface' && fill.tone === 'interface') {
+    return {
+      style: { background: 'var(--p-950)' },
+      className: '',
+      image: null,
+    };
+  }
+
   switch (fill.kind) {
     case 'color':
     case 'gradient':

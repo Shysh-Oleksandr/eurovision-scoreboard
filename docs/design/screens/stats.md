@@ -8,10 +8,8 @@ DESIGN.md's rules come first. This file only has what's particular to these scre
 Summary (the one it opens on), Split, 12 points (Top points), Breakdown,
 Votes (the voting graphic) and Voting data. One flat `--p-950` surface; the views are the
 modal's own components (`SummaryView`, `SplitView`, `TopPointsView`,
-`BreakdownView`, `VotesView`), and the share image keeps drawing its own
-tables (`SummaryStats`, `SplitStats`, `StatsTable`), so changing one never
-changes the other. 12 points, Votes and Voting data have no share image yet:
-Share opens on the Summary there.
+`BreakdownView`, `VotesView`), and each has a share image like it (below),
+except Voting data, which offers no Share.
 
 - **Header:** the views as the simulation's segmented well (`dp-sim-seg`),
   Share (`cta`) and × on the right from `2cols`. The tabs are fitted by
@@ -127,3 +125,27 @@ Share opens on the Summary there.
   Resizes snap, except during a move: then the move re-aims at the new
   layout (the band gains a line as the list closes or the name changes);
   reduced motion fades the finished ring in.
+
+## Share images (`finalStats/image/`, `.dp-simg-*`)
+
+What people see outside the app, mostly on a phone: the window's views as
+still pictures, with the same bars, swatches, codes, shading and words.
+`StatsImage` picks one; the graphics `StatsElement` draws it.
+
+- **Bigger than the window.** Judge a picture 390px wide: names are about
+  11px there in Summary (12px in a top 10), 9px in Split (10px). Places offers All or
+  Top 10. The Breakdown stays a full-size file.
+- **First place is the big row**: flag, name and total larger, its song under
+  the name. No medals, no tint. Bars start at the same place in every row, or
+  they can't be compared.
+- **White text sits on `--p-950`**, the windows' surface, with the theme's
+  picture at 13% over it. Never on the theme's own shade: light themes made
+  the old tables unreadable. More picture than that takes the 70% text under
+  4.5:1.
+- **Fixed widths**, no tables sized by their content: what's measured is what's
+  exported. A long name takes two lines, in Split a smaller size too.
+- **Votes** is the ring standing still (same `layoutRing`, `pillPoint`,
+  `spokeGeometry`), the country's name as the headline. Share opens it on the
+  country and direction in the window; the options can change both.
+- **12 points** stacks the jury's list over the televote's, givers by flag and
+  code, six to a line.
