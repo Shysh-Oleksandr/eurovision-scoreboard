@@ -3329,7 +3329,8 @@
       "remixedFrom": "Remiks na podstawie {name}",
       "makeItYours": "Dopasuj do siebie",
       "withYourContest": "z twoim konkursem",
-      "withSample": "z przykładowymi wynikami"
+      "withSample": "z przykładowymi wynikami",
+      "madeFrom": "Na podstawie „{name}” od DouzePoints"
     },
     "publish": {
       "title": "Opublikuj projekt",
@@ -3370,7 +3371,8 @@
         "fails": "Nazwa się nie mieści. Poszerz jej ramkę.",
         "showMine": "Pokaż mój",
         "again": "Wypróbuj: {name}"
-      }
+      },
+      "stillOurs": "To wciąż nasz projekt. Wszyscy już go mają."
     },
     "page": {
       "by": "autor: {name}",

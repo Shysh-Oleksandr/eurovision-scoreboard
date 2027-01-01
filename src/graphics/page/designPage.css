@@ -1223,3 +1223,16 @@ svg.gfx-crop-line path:first-child {
     contain-intrinsic-height: 44px;
   }
 }
+
+/* Publishing one of ours that nobody changed. */
+.gfx-pub-ours {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 8%);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}

@@ -3329,7 +3329,8 @@
       "remixedFrom": "Remix da {name}",
       "makeItYours": "Fallo tuo",
       "withYourContest": "con il tuo contest",
-      "withSample": "con risultati di esempio"
+      "withSample": "con risultati di esempio",
+      "madeFrom": "Da “{name}” di DouzePoints"
     },
     "publish": {
       "title": "Pubblica design",
@@ -3370,7 +3371,8 @@
         "fails": "Il nome non ci sta. Allarga il suo riquadro.",
         "showMine": "Mostra il mio",
         "again": "Prova con {name}"
-      }
+      },
+      "stillOurs": "Questo è ancora il nostro design. Ce l’hanno già tutti."
     },
     "page": {
       "by": "di {name}",

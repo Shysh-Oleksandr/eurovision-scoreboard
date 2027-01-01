@@ -9,6 +9,7 @@ import {
   Lock,
   MoreHorizontal,
   Share2,
+  Sparkles,
   Star,
   WifiOff,
 } from 'lucide-react';
@@ -65,7 +66,9 @@ export const DesignPost: React.FC<{
   onCounts: (patch: Partial<DesignCounts>) => void;
   /** Your own design was unpublished: its page is gone. */
   onUnpublished: () => void;
-}> = ({ record, own, signedIn, counts, onCounts, onUnpublished }) => {
+  /** One of ours it was made from, and the way there. */
+  origin?: { name: string; onOpen: () => void };
+}> = ({ record, origin, own, signedIn, counts, onCounts, onUnpublished }) => {
   const t = useTranslations('graphics.gallery');
   const ts = useTranslations('graphics.sheet');
   const formatTime = useFormatItemTime();
@@ -219,6 +222,14 @@ export const DesignPost: React.FC<{
           <span className="gfx-post-remix">
             <Link2 className="size-3" />
             {ts('remixedFrom', { name: record.remixedFromName })}
+          </span>
+        )}
+        {origin && (
+          <span className="gfx-post-remix">
+            <Sparkles className="size-3" />
+            <button type="button" className="gfx-link" onClick={origin.onOpen}>
+              {ts('madeFrom', { name: origin.name })}
+            </button>
           </span>
         )}
       </p>

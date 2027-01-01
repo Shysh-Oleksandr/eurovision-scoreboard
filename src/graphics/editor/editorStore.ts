@@ -71,6 +71,11 @@ export interface EditorState {
    */
   flattenPending: boolean;
   /**
+   * The document as it was before its stacks were flattened: one of ours
+   * nobody changed is stored like this, so a copy makes way for other words.
+   */
+  flowing: Design | null;
+  /**
    * The document before the current run of canvas resizes. Consecutive
    * `setCanvasSize` calls re-layout from here so toggling presets is
    * lossless; any other edit clears it.
@@ -194,6 +199,7 @@ export const useEditorStore = create<EditorState>()(
       savedAt: null,
       saveFailed: false,
       flattenPending: false,
+      flowing: null,
       resizeBase: null,
       publishedForm: {},
       modalDepth: 0,
@@ -220,6 +226,7 @@ export const useEditorStore = create<EditorState>()(
           saveFailed: false,
           savedAt: draftId ? Date.now() : null,
           flattenPending: hasStacks(design),
+          flowing: null,
           resizeBase: null,
           publishedForm: formOf(design),
           modalDepth: 0,
@@ -242,6 +249,7 @@ export const useEditorStore = create<EditorState>()(
           },
           selectedIds: [],
           flattenPending: hasStacks(design),
+          flowing: null,
           dirty: true,
         })),
 
@@ -281,6 +289,7 @@ export const useEditorStore = create<EditorState>()(
         set({
           design: flattenStacks(design, boxes, measured),
           flattenPending: false,
+          flowing: design,
         });
         // Flattening is part of opening, not an undo step. The history
         // subscription flips `dirty` on the push above, so set it last.

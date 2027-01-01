@@ -728,6 +728,14 @@ export const designSchema = z.object({
    * used to be off by default (templates/formFields.ts).
    */
   fieldsFinal: z.literal(true).optional(),
+  /** One of our designs it came from (templates/own), and whether it still is. */
+  madeFrom: z
+    .object({
+      starter: z.string().min(1),
+      /** Something was changed in the editor. */
+      isChanged: z.literal(true).optional(),
+    })
+    .optional(),
   remixedFrom: remixSourceSchema.optional(),
 });
 

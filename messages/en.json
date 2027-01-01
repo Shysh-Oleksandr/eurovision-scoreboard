@@ -3329,7 +3329,8 @@
       "remixedFrom": "Remixed from {name}",
       "makeItYours": "Make it yours",
       "withYourContest": "with your contest",
-      "withSample": "with sample results"
+      "withSample": "with sample results",
+      "madeFrom": "Made from DouzePoints’ “{name}”"
     },
     "publish": {
       "title": "Publish design",
@@ -3370,7 +3371,8 @@
         "fails": "The name doesn’t fit. Make its box wider.",
         "showMine": "Show my own",
         "again": "Try it with {name}"
-      }
+      },
+      "stillOurs": "This is still our design. Everyone already has it."
     },
     "page": {
       "by": "by {name}",

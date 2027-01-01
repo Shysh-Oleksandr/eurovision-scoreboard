@@ -25,7 +25,11 @@ export const OWN_DESIGNS: readonly OwnDesign[] = [
   nfLineup,
   contest,
   hosts,
-];
+].map((own) => ({
+  ...own,
+  // Copies remember where they came from.
+  build: (input) => ({ ...own.build(input), madeFrom: { starter: own.id } }),
+}));
 
 export const getOwnDesign = (id: string): OwnDesign | undefined =>
   OWN_DESIGNS.find((d) => d.id === id);

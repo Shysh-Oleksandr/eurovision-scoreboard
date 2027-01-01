@@ -1,5 +1,12 @@
-import { Design, DesignElement, isStack } from '../model/design';
+import {
+  Design,
+  DesignElement,
+  isStack,
+  StackElement,
+  TextElement,
+} from '../model/design';
 import { isDrawn, resizeModeOf } from '../model/elements';
+import type { Rect } from '../model/geometry';
 
 import { BoxMap } from './useElementBoxes';
 
@@ -20,7 +27,27 @@ export function flattenStacks(
 ): Design {
   if (!design.elements.some(isStack)) return design;
   const out: DesignElement[] = [];
-  const place = (el: DesignElement) => {
+  /**
+   * How tall a text that always fits may get now that nothing makes way for
+   * it: as tall as it is, or to the end of the stack for its last one.
+   */
+  const roomOf = (text: TextElement, box: Rect, stack: StackElement) => {
+    const drawn = stack.children.filter(isDrawn);
+    const last = drawn[drawn.length - 1];
+    const around = boxes.get(stack.id);
+    const room =
+      around &&
+      last?.id === text.id &&
+      stack.direction === 'column' &&
+      stack.justify === 'start'
+        ? Math.max(around.y + around.h - box.y, box.h + 2)
+        : box.h + 2;
+
+    return Math.round(
+      Math.min(text.maxHeight ?? Infinity, room - (text.marginTop ?? 0)),
+    );
+  };
+  const place = (el: DesignElement, parent?: StackElement) => {
     if (isStack(el)) {
       el.children.forEach((child, i) => {
         // An empty text goes where its words would start: under the last one.
@@ -34,6 +61,7 @@ export function flattenStacks(
           !child.hidden && !isDrawn(child) && above
             ? { ...child, x: above.x, y: above.y + above.h }
             : child,
+          el,
         );
       });
 
@@ -58,6 +86,9 @@ export function flattenStacks(
     if (box) {
       if (mode !== 'none') next.w = Math.max(1, Math.round(box.w));
       if (mode === 'all') next.h = Math.max(1, Math.round(box.h));
+      if (next.type === 'text' && next.fit && parent) {
+        next.maxHeight = roomOf(next, box, parent);
+      }
     } else if (el.hidden) {
       if (mode !== 'none') next.w = fallbackW;
       if (mode === 'all') next.h = fallbackH;
@@ -65,7 +96,7 @@ export function flattenStacks(
     out.push(next);
   };
 
-  design.elements.forEach(place);
+  design.elements.forEach((el) => place(el));
 
   const canvas = design.canvas.autoSize
     ? {

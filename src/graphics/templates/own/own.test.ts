@@ -10,6 +10,7 @@ import {
 } from '../countryParts';
 import { publishSeed } from '../publishForm';
 
+import { isStillOurs, kindOfCopy, originOf, withChange } from './madeFrom';
 import { SIZES } from './parts';
 import type { OwnChoices, OwnDesign, OwnFacts } from './types';
 import { pictureWords } from './words';
@@ -221,5 +222,32 @@ describe('the winner', () => {
 
     expect(design.country).toBeUndefined();
     expect(JSON.stringify(design)).toContain('And the winner is…');
+  });
+});
+
+describe('where a copy came from', () => {
+  const copy = () => build(OWN_DESIGNS[0]);
+
+  it('is known, and gives its type', () => {
+    OWN_DESIGNS.forEach((own) => {
+      const stored = parseDesign(JSON.parse(JSON.stringify(build(own))));
+
+      expect(originOf(stored)?.id).toBe(own.id);
+      expect(kindOfCopy(stored)).toBe(own.kind);
+    });
+    expect(kindOfCopy({ ...copy(), madeFrom: undefined })).toBeUndefined();
+  });
+
+  it('is still ours until something but its name is changed', () => {
+    const opened = copy();
+    const renamed = { ...opened, name: 'Mine' };
+    const moved = { ...opened, elements: opened.elements.slice(1) };
+
+    expect(isStillOurs(opened)).toBe(true);
+    expect(isStillOurs(renamed, opened)).toBe(true);
+    expect(isStillOurs(moved, opened)).toBe(false);
+    // Saved and opened again: nothing to compare it with.
+    expect(isStillOurs(withChange(moved, opened))).toBe(false);
+    expect(withChange(renamed, opened)).toBe(renamed);
   });
 });

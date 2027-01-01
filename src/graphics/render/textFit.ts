@@ -10,6 +10,8 @@ import {
 
 import type { TextElement } from '../model/design';
 
+import { useLayoutSignal } from './layoutSignal';
+
 /**
  * Changed texts shrink until they fit (docs/graphics-studio.md §9, "Long
  * texts"): a picked country's name is rarely as long as the maker's. Only a
@@ -275,6 +277,7 @@ export function useShrinkFit(
   el: TextElement,
 ): TextFitResult & { pending: boolean } {
   const onFit = useContext(ShrinkFitContext);
+  const signal = useLayoutSignal();
   const ready = useFontReady(ref, el.text);
   const [fit, setFit] = useState<TextFitResult>({
     size: el.fontSize,
@@ -304,6 +307,11 @@ export function useShrinkFit(
     // `key` holds everything of `el` that changes the result.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, ready, onFit]);
+
+  // The editor measures its elements again, and waits for this on opening.
+  useEffect(() => {
+    if (ready) signal();
+  }, [ready, fit.size, signal]);
 
   return { ...fit, pending: !ready };
 }

@@ -170,6 +170,9 @@ const elementCandidates = (el: DesignElement): FieldCandidate[] => {
         },
       ];
     case 'flag':
+      // It shows the first row's, whatever is picked.
+      if (el.follow) return [];
+
       return [
         {
           path: `el.${el.id}.countryCode`,

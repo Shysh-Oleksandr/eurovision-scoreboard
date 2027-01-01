@@ -83,6 +83,7 @@ import {
 } from '../templates/countryParts';
 import { applyTemplateField } from '../templates/fields';
 import { formFieldsOf } from '../templates/formFields';
+import { originOf } from '../templates/own/madeFrom';
 
 import { DesignCounts, DesignPost, MoreByCreator } from './DesignPost';
 
@@ -495,6 +496,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   );
   const fileName = `${slugify(design.name || title)}.png`;
 
+  const origin = originOf(request.design);
   const ownCloud = !!cloud && !!user && cloud.userId === user._id;
 
   /**
@@ -533,6 +535,9 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   };
 
   const openInEditor = () => {
+    const fieldNames = new Map(
+      own ? fields.map((f) => [f.elementId, f.name]) : [],
+    );
     // Texts keep the size they're shown at, and colours what they show.
     const shown = asShown(design, {
       colors: colorsRef.current,
@@ -541,8 +546,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     });
     const fitted: Design = {
       ...shown,
-      elements: mapElements(shown.elements, (el) => {
-        const size = fitsRef.current.get(el.id);
+      elements: mapElements(shown.elements, (given) => {
+        const size = fitsRef.current.get(given.id);
+        // What the form calls it, for the layers and a copy's own form.
+        const name = given.name ?? fieldNames.get(given.id);
+        const el = name ? { ...given, name } : given;
 
         return el.type === 'text' &&
           !el.fit &&
@@ -562,7 +570,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           name: cloud ? cloud.name : design.name,
           templateFields: undefined,
           // Ours say what they fill; a fan's is worked out again.
-          country: own ? copiedCountry(design) : undefined,
+          country: design.madeFrom ? copiedCountry(design) : undefined,
           fieldsFinal: undefined,
           remixedFrom: cloud
             ? {
@@ -768,6 +776,18 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       key={cloud._id}
       record={cloud}
       own={ownCloud}
+      origin={
+        origin && {
+          name: to(`name.${origin.id}`),
+          onOpen: () =>
+            openSheet({
+              // Built again for its own page; the id is what tells them apart.
+              design: { ...request.design, id: newElementId('design') },
+              source: { kind: 'own', id: origin.id },
+              layer: request.layer,
+            }),
+        }
+      }
       signedIn={!!user}
       counts={counts}
       onCounts={(patch) => setCounts((c) => ({ ...c, ...patch }))}
