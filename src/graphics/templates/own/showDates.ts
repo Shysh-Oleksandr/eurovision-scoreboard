@@ -1,5 +1,7 @@
 import { joinWords } from '../../page/joinWords';
 
+import { languageTag } from '@/i18n/catalog';
+
 /** What a date's `day` is followed by, when it's part of the number ("12."). */
 const DOT = /^\./;
 
@@ -18,8 +20,10 @@ export function formatShowDates(
   const last = days[days.length - 1];
 
   if (!last) return '';
+  // The day before the month, as the other languages have it.
+  const tag = language === 'en' ? 'en-GB' : languageTag(language);
   const join = (items: string[]) => joinWords(items, language);
-  const full = new Intl.DateTimeFormat(language, {
+  const full = new Intl.DateTimeFormat(tag, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

@@ -78,7 +78,7 @@ export const qualifiers: OwnDesign = {
             ),
             text('stage', stage?.name ?? SAMPLE_SEMI_NAME, wide ? 56 : 50, {
               w: wide ? 700 : 936,
-              marginTop: wide ? 24 : 20,
+              marginTop: 28,
               fontWeight: 500,
             }),
           ],

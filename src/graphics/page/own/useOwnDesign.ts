@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
 import { EMPTY_PHOTO } from '../../model/assetRefs';
@@ -14,7 +14,7 @@ import type {
   OwnFacts,
   OwnInput,
 } from '../../templates/own/types';
-import { PictureWords, pictureWords } from '../../templates/own/words';
+import { pictureWords } from '../../templates/own/words';
 import { findFillEntry } from '../fillEntries';
 import type { PhotoPlaceOf } from '../photo/usePagePhotos';
 import type { FillData } from '../useFillGroups';
@@ -51,7 +51,7 @@ export const openingDesign = (
   own: OwnDesign,
   facts: OwnFacts,
   theme: OwnChoices['theme'],
-  words: PictureWords,
+  lang: string,
   name: string,
   lastPicked: FillEntry | null = null,
 ): Design =>
@@ -63,8 +63,8 @@ export const openingDesign = (
     typed: NO_TYPED,
     lists: NO_LISTS,
     source: NO_SOURCE,
-    words,
-    lang: 'en-GB',
+    words: pictureWords(lang),
+    lang,
     name,
   });
 
@@ -131,6 +131,7 @@ export function useOwnDesign(
   data: DataBinding | undefined,
 ): OwnPage | null {
   const t = useTranslations('graphics.own');
+  const locale = useLocale();
   const own = id ? getOwnDesign(id) : undefined;
   const contestKey = useContestKey();
   const [savedTop, setSavedTop] = useState(() => readSavedTop(contestKey));
@@ -153,6 +154,7 @@ export function useOwnDesign(
     return own.country(facts, last ?? null);
   }, [own, edits, facts, lastCode]);
   const source = useOwnSource(own?.hasData ? data : undefined, facts);
+  const lang = choices?.english ? 'en' : locale;
   const name = own ? t(`name.${own.id}`) : '';
   const input = useMemo<OwnInput | null>(
     () =>
@@ -165,12 +167,12 @@ export function useOwnDesign(
             typed,
             lists,
             source,
-            words: pictureWords('en'),
-            lang: 'en-GB',
+            words: pictureWords(lang),
+            lang,
             name,
           }
         : null,
-    [facts, choices, entry, photos, typed, lists, source, name],
+    [facts, choices, entry, photos, typed, lists, source, lang, name],
   );
   const design = useMemo(
     () => (own && input ? own.build(input) : null),

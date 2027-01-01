@@ -3558,7 +3558,8 @@
       "noSemis": "Twój konkurs nie ma półfinałów, więc to przykładowe wyniki.",
       "songs": "Wykonawcy i piosenki",
       "noResult": "Nie ma jeszcze wyniku. Dokończ konkurs albo wpisz go.",
-      "hosts": "Ilu prowadzących"
+      "hosts": "Ilu prowadzących",
+      "words": "Teksty na obrazku"
     },
     "photo": {
       "title": "Ustaw zdjęcie",

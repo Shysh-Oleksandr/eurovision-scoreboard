@@ -128,7 +128,7 @@ export interface OwnInput {
   /** What the fan picked as the data source, by name; empty for the board. */
   source: { contest?: string; stage?: string };
   words: PictureWords;
-  /** The words' language, for dates and lists. */
+  /** The words' language, as the app's own code for it. */
   lang: string;
   /** The design's name in the app's language. */
   name: string;

@@ -338,7 +338,7 @@ export function finish(
             kind: 'one' as const,
             home: { code: entry.code, name: entry.name },
             ...parts,
-            words: input.lang.slice(0, 2),
+            words: input.lang,
           },
         }
       : {}),

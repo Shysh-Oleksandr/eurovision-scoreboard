@@ -3558,7 +3558,8 @@
       "noSemis": "Il tuo concorso non ha semifinali, quindi sono risultati di esempio.",
       "songs": "Artisti e canzoni",
       "noResult": "Ancora nessun risultato. Finisci lo show o scrivilo tu.",
-      "hosts": "Quanti presentatori"
+      "hosts": "Quanti presentatori",
+      "words": "Testi nell’immagine"
     },
     "photo": {
       "title": "Posiziona la foto",

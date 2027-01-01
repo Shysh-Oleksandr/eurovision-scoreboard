@@ -3558,7 +3558,8 @@
       "noSemis": "Your contest has no semi-finals, so these are sample results.",
       "songs": "Artists and songs",
       "noResult": "No result yet. Finish the show, or type it in.",
-      "hosts": "How many hosts"
+      "hosts": "How many hosts",
+      "words": "Words in the picture"
     },
     "photo": {
       "title": "Place the photo",

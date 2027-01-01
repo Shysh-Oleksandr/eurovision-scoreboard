@@ -65,7 +65,7 @@ const build = (
     lists: {},
     source: {},
     words: pictureWords('en'),
-    lang: 'en-GB',
+    lang: 'en',
     name: own.id,
   });
 

@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, { useId } from 'react';
 
 import { useThemeOptions } from '../../components/useThemeOptions';
@@ -15,6 +15,8 @@ import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import { FieldHint } from '@/components/common/Field';
 import Segmented from '@/components/common/Segmented';
 import { SwitchRow } from '@/components/common/Switch';
+import type { SupportedLocale } from '@/i18n/catalog';
+import { LANGUAGE_NAMES } from '@/i18n/languageNames';
 
 /**
  * What our designs' page offers besides their texts: under Country what only
@@ -184,6 +186,7 @@ export const OwnFirst: React.FC<{ page: OwnPage }> = ({ page }) => {
 /** Shape, background and theme: for this picture only. */
 export const OwnLast: React.FC<{ page: OwnPage }> = ({ page }) => {
   const t = useTranslations('graphics.own');
+  const locale = useLocale();
   const { own, choices, choose } = page;
   const theme = useThemeOptions(
     choices.theme,
@@ -231,6 +234,22 @@ export const OwnLast: React.FC<{ page: OwnPage }> = ({ page }) => {
         value={theme.value}
         onChange={theme.pick}
       />
+      {locale !== 'en' && (
+        <Labelled label={t('words')}>
+          {() => (
+            <Segmented
+              equal
+              value={choices.english ? 'en' : locale}
+              ariaLabel={t('words')}
+              options={[locale, 'en'].map((value) => ({
+                value,
+                label: LANGUAGE_NAMES[value as SupportedLocale],
+              }))}
+              onChange={(value) => choose({ english: value === 'en' })}
+            />
+          )}
+        </Labelled>
+      )}
     </div>
   );
 };
