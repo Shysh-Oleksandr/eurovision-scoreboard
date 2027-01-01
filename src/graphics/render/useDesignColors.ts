@@ -13,7 +13,7 @@ import { useDesignData } from './DesignDataContext';
 
 import { loadFlagColors } from '@/components/effects/confetti/confettiColors';
 import { getEntryColorsByCode } from '@/data/countries/entryColors';
-import { FLAG_COLORS } from '@/data/countries/flagColors.generated';
+import { getFlagColors } from '@/data/countries/flagColors';
 import { orderFlagColors } from '@/helpers/dominantColors';
 import {
   flagSourceCode,
@@ -75,11 +75,15 @@ export function useDesignColors(design: Design): {
     if (!el) return null;
 
     // A flag element only draws a picture for a code that isn't built in.
-    return el.flag && !FLAG_COLORS[el.countryCode]
+    return el.flag && !getFlagColors(el.countryCode)
       ? { code: el.countryCode, flag: el.flag }
       : { code: el.countryCode };
   }, [isUsed, design, countries]);
 
+  const isWhiteHeart = useMemo(
+    () => isUsed && !!firstFlag(design)?.use2026WhiteHeart,
+    [isUsed, design],
+  );
   const known = useMemo(() => {
     if (!country) return null;
     const picked = getEntryColorsByCode(customCountries).get(country.code);
@@ -87,8 +91,8 @@ export function useDesignColors(design: Design): {
     if (picked) return picked;
     const source = flagSourceCode(country as BaseCountry);
 
-    return (source && FLAG_COLORS[source]) || null;
-  }, [country, customCountries]);
+    return source ? getFlagColors(source, isWhiteHeart) : null;
+  }, [country, customCountries, isWhiteHeart]);
   const url =
     country && !known
       ? getFlagPathForImageGeneration(country as BaseCountry)

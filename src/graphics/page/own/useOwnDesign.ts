@@ -49,6 +49,7 @@ export const openingDesign = (
     entry: own.country?.(facts, lastPicked) ?? null,
     photos: NO_PHOTOS,
     words,
+    lang: 'en-GB',
     name,
   });
 
@@ -123,6 +124,7 @@ export function useOwnDesign(
             entry,
             photos,
             words: pictureWords('en'),
+            lang: 'en-GB',
             name,
           })
         : null,

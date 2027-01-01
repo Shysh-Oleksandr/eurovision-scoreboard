@@ -3478,7 +3478,8 @@
     },
     "own": {
       "name": {
-        "news": "Wieści z kraju"
+        "news": "Wieści z kraju",
+        "contest": "Karta konkursu"
       },
       "madeBy": "Autor: DouzePoints",
       "message": "Wiadomość",
@@ -3506,7 +3507,9 @@
       "field": {
         "heading": "Nagłówek",
         "message": "Tekst",
-        "contest": "Konkurs"
+        "contest": "Konkurs",
+        "city": "Miasto",
+        "dates": "Daty"
       }
     }
   },

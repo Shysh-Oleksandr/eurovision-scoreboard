@@ -1,10 +1,12 @@
 'use client';
 import { useMemo } from 'react';
 
+import { getEditionShows } from '../../data/editionShows';
 import type { OwnFacts } from '../../templates/own/types';
 import { findFillEntry, toFillEntry } from '../fillEntries';
 import type { FillData } from '../useFillGroups';
 
+import { useContestLogo } from '@/contestLogo/useContestLogo';
 import { DEFAULT_HOSTING_COUNTRY_CODE } from '@/data/data';
 import { isStillTheEdition } from '@/editionLogos/editionLogos';
 import { useGeneralStore } from '@/state/generalStore';
@@ -17,6 +19,9 @@ export function useOwnFacts(fill: FillData): OwnFacts {
   const hostCode = useGeneralStore((s) => s.settings.hostingCountryCode);
   const editionYear = useGeneralStore((s) => s.year);
   const getHostingCountry = useGeneralStore((s) => s.getHostingCountry);
+  const logo = useContestLogo()?.display;
+  const logoAspect = logo?.aspect;
+  const logoBacking = logo?.backing;
   const whiteHearts = useGeneralStore(
     (s) => s.settings.shouldUse2026WhiteHeartFlags,
   );
@@ -30,6 +35,9 @@ export function useOwnFacts(fill: FillData): OwnFacts {
       contestYear,
       hostCode: hostCode || DEFAULT_HOSTING_COUNTRY_CODE,
     });
+    const edition = isEdition
+      ? { type: contestType, year: Number(editionYear) }
+      : null;
     const series = contestName.trim() || 'Eurovision';
     const year = String(contestYear || new Date().getFullYear());
 
@@ -37,8 +45,10 @@ export function useOwnFacts(fill: FillData): OwnFacts {
       contest: fill.contestName || `${series} ${year}`,
       series,
       year,
-      edition: isEdition
-        ? { type: contestType, year: Number(editionYear) }
+      edition,
+      shows: edition && getEditionShows(edition),
+      logo: logoAspect
+        ? { aspect: logoAspect, hasBacking: !!logoBacking }
         : null,
       host: findFillEntry(fill.groups, host.code) ?? toFillEntry(host),
       groups: fill.groups,
@@ -54,6 +64,8 @@ export function useOwnFacts(fill: FillData): OwnFacts {
     contestType,
     hostCode,
     editionYear,
+    logoAspect,
+    logoBacking,
     whiteHearts,
   ]);
 }

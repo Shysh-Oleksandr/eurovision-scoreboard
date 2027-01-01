@@ -1,3 +1,4 @@
+import type { EditionShows } from '../../data/editionShows';
 import type { Design, DesignTheme } from '../../model/design';
 import type { FillGroup } from '../../page/fillEntries';
 import type { FillEntry } from '../countryParts';
@@ -58,6 +59,10 @@ export interface OwnFacts {
   host: FillEntry;
   /** Everyone the Country field offers, with songs, numbers and points. */
   groups: FillGroup[];
+  /** Where and when, while it's known for sure. */
+  shows: EditionShows | null;
+  /** The logo the fan gave the contest; never an edition's official one. */
+  logo: { aspect: number; hasBacking: boolean } | null;
   /** The app's "2026 style (white outline)" heart setting. */
   whiteHearts: boolean;
 }
@@ -70,6 +75,8 @@ export interface OwnInput {
   /** Photo element id → its source, for the ones the fan added. */
   photos: Readonly<Record<string, string>>;
   words: PictureWords;
+  /** The words' language, for dates and lists. */
+  lang: string;
   /** The design's name in the app's language. */
   name: string;
 }
@@ -89,4 +96,4 @@ export interface OwnDesign {
   build: (input: OwnInput) => Design;
 }
 
-export type OwnLabel = 'heading' | 'message' | 'contest';
+export type OwnLabel = 'heading' | 'message' | 'contest' | 'city' | 'dates';

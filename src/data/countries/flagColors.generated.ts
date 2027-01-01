@@ -16,7 +16,7 @@ export const FLAG_COLORS: Record<string, readonly string[]> = {
   BD: ['#006a4e', '#f42a41'],
   BE: ['#ef3340', '#fdda25', '#000000'],
   BF: ['#009944', '#ee2222'],
-  BG: ['#cd0000', '#009a00', '#f9f9f9'],
+  BG: ['#d62612', '#00966e', '#ffffff'],
   BH: ['#da291c', '#ffffff'],
   BI: ['#43b02a', '#c8102e', '#ffffff'],
   BJ: ['#008751', '#fcd116', '#e8112d'],

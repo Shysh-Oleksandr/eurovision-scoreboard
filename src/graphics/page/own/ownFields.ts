@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 
+import { walkElements } from '../../model/design';
 import { formFieldsOf, FormField } from '../../templates/formFields';
 import type { OwnInput, OwnLabel } from '../../templates/own/types';
 
@@ -20,8 +21,15 @@ export function ownFields(
       saved: undefined,
     }),
   );
+  // Its texts in the order they're written in the design, which is the order
+  // they're read in: inside a stack they have no places to sort by.
+  const order = new Map<string, number>();
+
+  walkElements(design.elements, (el) => order.set(el.id, order.size));
+  const placeOf = (f: FormField) => order.get(f.elementId ?? '') ?? order.size;
   const rest = formFieldsOf(design)
     .filter((f) => f.group === 'text' || f.group === 'data')
+    .sort((a, b) => placeOf(a) - placeOf(b))
     .map((f): FormField => {
       const label = own.labels?.[f.elementId ?? ''];
 

@@ -3478,7 +3478,8 @@
     },
     "own": {
       "name": {
-        "news": "Noticias de un país"
+        "news": "Noticias de un país",
+        "contest": "Tarjeta del concurso"
       },
       "madeBy": "Hecho por DouzePoints",
       "message": "Mensaje",
@@ -3506,7 +3507,9 @@
       "field": {
         "heading": "Título",
         "message": "Texto",
-        "contest": "Concurso"
+        "contest": "Concurso",
+        "city": "Ciudad",
+        "dates": "Fechas"
       }
     }
   },

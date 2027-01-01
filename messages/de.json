@@ -3478,7 +3478,8 @@
     },
     "own": {
       "name": {
-        "news": "Neues aus einem Land"
+        "news": "Neues aus einem Land",
+        "contest": "Wettbewerbskarte"
       },
       "madeBy": "Von DouzePoints",
       "message": "Nachricht",
@@ -3506,7 +3507,9 @@
       "field": {
         "heading": "Überschrift",
         "message": "Text",
-        "contest": "Wettbewerb"
+        "contest": "Wettbewerb",
+        "city": "Stadt",
+        "dates": "Termine"
       }
     }
   },

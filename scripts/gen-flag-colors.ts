@@ -35,8 +35,8 @@ const OUT = path.join(
 
 /** Looked at beside the heart, and better by hand. */
 const CORRECTIONS: Record<string, string[]> = {
-  // The flag's file has another green than every heart; red opens the scale.
-  BG: ['#cd0000', '#009a00', '#f9f9f9'],
+  // Red opens the scale. Its 2026 heart has another green: flagColors.ts.
+  BG: ['#d62612', '#00966e', '#ffffff'],
   // Small on the flag, but its colours.
   CN: ['#ee1c25', '#ffde00', '#ffffff'],
   KR: ['#cd2e3a', '#0047a0', '#ffffff'],

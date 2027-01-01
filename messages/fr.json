@@ -3478,7 +3478,8 @@
     },
     "own": {
       "name": {
-        "news": "L’actu d’un pays"
+        "news": "L’actu d’un pays",
+        "contest": "Carte du concours"
       },
       "madeBy": "Créé par DouzePoints",
       "message": "Message",
@@ -3506,7 +3507,9 @@
       "field": {
         "heading": "Titre",
         "message": "Texte",
-        "contest": "Concours"
+        "contest": "Concours",
+        "city": "Ville",
+        "dates": "Dates"
       }
     }
   },

@@ -21,7 +21,7 @@ import type { FillEntry } from '../countryParts';
 
 import type { OwnBackground, OwnInput } from './types';
 
-import { FLAG_COLORS } from '@/data/countries/flagColors.generated';
+import { getFlagColors } from '@/data/countries/flagColors';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 
 /** What our designs are made of: short ways to write elements. */
@@ -294,8 +294,10 @@ export const isRoundTheme = ({ choices }: OwnInput): boolean =>
     .roundedCountryContainer;
 
 /** The colours of an entry's flag, when they're known without reading it. */
-const flagColorsOf = (entry: FillEntry | null) =>
-  (entry && !entry.flag && FLAG_COLORS[entry.flagCode ?? entry.code]) || null;
+const flagColorsOf = (entry: FillEntry | null, isWhiteHeart: boolean) =>
+  entry && !entry.flag
+    ? getFlagColors(entry.flagCode ?? entry.code, isWhiteHeart)
+    : null;
 
 export const SIZES = {
   portrait: { width: 1080, height: 1350 },
@@ -343,6 +345,10 @@ export function finish(
 
   return withShownColors(
     design,
-    designColors(choices.theme, palette, flagColorsOf(colorsOf)),
+    designColors(
+      choices.theme,
+      palette,
+      flagColorsOf(colorsOf, input.facts.whiteHearts),
+    ),
   );
 }

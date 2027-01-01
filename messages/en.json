@@ -3478,7 +3478,8 @@
     },
     "own": {
       "name": {
-        "news": "A country’s news"
+        "news": "A country’s news",
+        "contest": "Contest card"
       },
       "madeBy": "Made by DouzePoints",
       "message": "Message",
@@ -3506,7 +3507,9 @@
       "field": {
         "heading": "Heading",
         "message": "Text",
-        "contest": "Contest"
+        "contest": "Contest",
+        "city": "City",
+        "dates": "Dates"
       }
     }
   },

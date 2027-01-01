@@ -26,6 +26,8 @@ const FACTS: OwnFacts = {
   edition: { type: 'esc', year: 2026 },
   host: HOST,
   groups: [{ id: 'contest', entries: [HOST, BOSNIA] }],
+  shows: null,
+  logo: null,
   whiteHearts: true,
 };
 
@@ -48,6 +50,7 @@ const build = (
     entry: own.country ? entry : null,
     photos: {},
     words: pictureWords('en'),
+    lang: 'en-GB',
     name: own.id,
   });
 
