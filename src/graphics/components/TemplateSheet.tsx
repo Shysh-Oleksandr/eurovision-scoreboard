@@ -45,6 +45,7 @@ import {
 import { newElementId } from '../model/serialize';
 import { asShown, ShownAs } from '../model/shownAs';
 import { SlotEntry, toSlotEntry } from '../page/CountriesField';
+import { DesignSource, fillDesign } from '../page/designFor';
 import DesignForm, {
   DesignFormHandle,
   OneCountryField,
@@ -72,16 +73,12 @@ import {
   useGraphicsStudioStore,
 } from '../state/graphicsStudioStore';
 import {
-  applyCountryFill,
   copiedCountry,
   countryPartsOf,
-  fillCountry,
   FillEntry,
   filledTexts,
-  fillSlots,
   savedCountries,
 } from '../templates/countryParts';
-import { applyTemplateField } from '../templates/fields';
 import { formFieldsOf } from '../templates/formFields';
 import { originOf } from '../templates/own/madeFrom';
 
@@ -222,25 +219,29 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     () => picked && (findFillEntry(fill.groups, picked.code) ?? picked),
     [picked, fill.groups],
   );
-  const design = useMemo(() => {
-    let out = base;
-
-    // Ours are built for the picked country already.
-    if (entry && oneCountry && !own) {
-      out = applyCountryFill(
-        out,
-        fillCountry(out, oneCountry, entry, fill.own),
-      );
-    }
-    if (slotEntries && slotParts) {
-      out = applyCountryFill(out, fillSlots(out, slotParts, slotEntries));
-    }
-    values.forEach((value, path) => {
-      out = applyTemplateField(out, path, value);
-    });
-
-    return out;
-  }, [base, values, entry, oneCountry, own, slotEntries, slotParts, fill.own]);
+  const drawn = useMemo<DesignSource>(
+    () =>
+      own
+        ? { kind: 'own', own: own.own, input: own.input }
+        : {
+            kind: 'saved',
+            design: request.design,
+            country: oneCountry,
+            names: fill.own,
+          },
+    [own, request.design, oneCountry, fill.own],
+  );
+  const design = useMemo(
+    () =>
+      fillDesign(
+        drawn,
+        base,
+        entry,
+        values,
+        slotEntries && slotParts && { parts: slotParts, entries: slotEntries },
+      ),
+    [drawn, base, entry, values, slotEntries, slotParts],
+  );
   const remember = own?.remember;
   const setField = useCallback(
     (path: string, value: unknown) => {
