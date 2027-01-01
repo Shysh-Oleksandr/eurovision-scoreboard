@@ -46,6 +46,7 @@ const elementIdOf = (path: string) =>
 const groupOf = (control: FieldControl): FormFieldGroup => {
   switch (control.kind) {
     case 'statuses':
+    case 'rank':
       return 'list';
     case 'image':
       return 'photo';

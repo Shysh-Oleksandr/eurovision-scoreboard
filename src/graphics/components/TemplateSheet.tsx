@@ -232,9 +232,14 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
 
     return out;
   }, [base, values, entry, oneCountry, own, slotEntries, slotParts, fill.own]);
-  const setField = useCallback((path: string, value: unknown) => {
-    setValues((prev) => new Map(prev).set(path, value));
-  }, []);
+  const remember = own?.remember;
+  const setField = useCallback(
+    (path: string, value: unknown) => {
+      remember?.(path, value);
+      setValues((prev) => new Map(prev).set(path, value));
+    },
+    [remember],
+  );
   const clearFields = useCallback((paths: string[]) => {
     setValues((prev) => {
       const kept = new Map(prev);
@@ -790,7 +795,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       first={own && <OwnFirst page={own} />}
       last={own && <OwnLast page={own} />}
       onStartAgain={() => {
-        own?.reset();
+        own?.startAgain();
         pagePhotos.clear();
         setValues(new Map());
         setPicked(null);

@@ -3463,6 +3463,11 @@
         "remove": "Aus der Liste entfernen",
         "fill": "Aus meinem Wettbewerb",
         "add": "Land hinzufügen"
+      },
+      "rank": {
+        "label": "Zieh sie in deine Reihenfolge",
+        "swap": "{name} austauschen",
+        "swapIn": "Land einwechseln"
       }
     },
     "kinds": {
@@ -3496,7 +3501,8 @@
         "status": "Wer dabei ist und wer nicht",
         "qualifiers": "Qualifizierte",
         "nfLineup": "Vorentscheid: alle Songs",
-        "resultsList": "Ergebnis: Top 10 zuerst"
+        "resultsList": "Ergebnis: Top 10 zuerst",
+        "myTop10": "Meine Top 10"
       },
       "madeBy": "Von DouzePoints",
       "message": "Nachricht",
@@ -3533,7 +3539,8 @@
       "stage": "Show",
       "alsoOut": "Auch zeigen, wer draußen ist",
       "noneOver": "Noch ist kein Halbfinale vorbei, deshalb sind das Beispielergebnisse.",
-      "noSemis": "Dein Wettbewerb hat keine Halbfinals, deshalb sind das Beispielergebnisse."
+      "noSemis": "Dein Wettbewerb hat keine Halbfinals, deshalb sind das Beispielergebnisse.",
+      "songs": "Interpreten und Songs"
     },
     "photo": {
       "title": "Foto einpassen",

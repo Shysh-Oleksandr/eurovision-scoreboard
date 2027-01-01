@@ -17,6 +17,7 @@ import { findFillEntry } from '../fillEntries';
 import type { FillData } from '../useFillGroups';
 
 import { readLastPicked, rememberPicked } from './lastPicked';
+import { forgetTop, readSavedTop, saveTop } from './savedTop';
 import { useOwnFacts } from './useOwnFacts';
 import { useOwnSource } from './useOwnSource';
 
@@ -33,6 +34,7 @@ export const defaultChoices = (
   message: 'in',
   names: false,
   alsoOut: false,
+  songs: false,
 });
 
 const NO_PHOTOS: OwnInput['photos'] = {};
@@ -71,6 +73,18 @@ export function useAppTheme(): OwnChoices['theme'] {
   );
 }
 
+/** What a contest's own choices are kept under: itself, or its edition. */
+export const useContestKey = (): string =>
+  useGeneralStore(
+    (s) =>
+      s.activeContest?._id ??
+      [
+        s.settings.contestType,
+        s.settings.contestName,
+        s.settings.contestYear,
+      ].join(' '),
+  );
+
 /** One of our designs while its page is open. */
 export interface OwnPage {
   own: OwnDesign;
@@ -83,7 +97,12 @@ export interface OwnPage {
   /** As built from the contest and the choices, before anything typed. */
   design: Design;
   isChanged: boolean;
+  /** Another design opened in its place. */
   reset: () => void;
+  /** Also forgets what the device keeps. */
+  startAgain: () => void;
+  /** Hears every change in the form: some are kept on the device. */
+  remember: (path: string, value: unknown) => void;
 }
 
 interface Edits {
@@ -105,7 +124,9 @@ export function useOwnDesign(
 ): OwnPage | null {
   const t = useTranslations('graphics.own');
   const own = id ? getOwnDesign(id) : undefined;
-  const facts = useOwnFacts(fill);
+  const contestKey = useContestKey();
+  const [savedTop, setSavedTop] = useState(() => readSavedTop(contestKey));
+  const facts = useOwnFacts(fill, savedTop);
   const appTheme = useAppTheme();
   const [edits, setEdits] = useState(NO_EDITS);
   const [lastCode] = useState(readLastPicked);
@@ -151,7 +172,21 @@ export function useOwnDesign(
     rememberPicked(next.code);
     setEdits((e) => ({ ...e, entry: next }));
   }, []);
+  const isTop = own?.id === 'myTop10';
   const reset = useCallback(() => setEdits(NO_EDITS), []);
+  const startAgain = useCallback(() => {
+    setEdits(NO_EDITS);
+    if (isTop) {
+      forgetTop(contestKey);
+      setSavedTop(null);
+    }
+  }, [isTop, contestKey]);
+  const remember = useCallback(
+    (path: string, value: unknown) => {
+      if (isTop && path === 'data') saveTop(contestKey, value as DataBinding);
+    },
+    [isTop, contestKey],
+  );
 
   return useMemo(
     () =>
@@ -164,10 +199,26 @@ export function useOwnDesign(
             entry,
             pick,
             design,
-            isChanged: edits !== NO_EDITS,
+            isChanged: edits !== NO_EDITS || (isTop && !!savedTop),
             reset,
+            startAgain,
+            remember,
           }
         : null,
-    [own, facts, choices, choose, entry, pick, design, edits, reset],
+    [
+      own,
+      facts,
+      choices,
+      choose,
+      entry,
+      pick,
+      design,
+      edits,
+      isTop,
+      savedTop,
+      reset,
+      startAgain,
+      remember,
+    ],
   );
 }

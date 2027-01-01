@@ -1,4 +1,5 @@
 import { contest } from './contest';
+import { myTop10 } from './myTop10';
 import { news } from './news';
 import { nfLineup } from './nfLineup';
 import { participants, status } from './participants';
@@ -13,6 +14,7 @@ export const OWN_DESIGNS: readonly OwnDesign[] = [
   status,
   qualifiers,
   resultsList,
+  myTop10,
   nfLineup,
   contest,
 ];

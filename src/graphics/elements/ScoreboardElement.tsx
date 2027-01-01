@@ -16,6 +16,7 @@ import { useDesignData } from '../render/DesignDataContext';
 import { FitArea, measureFitArea } from '../render/fitArea';
 import { useLayoutSignal } from '../render/layoutSignal';
 
+import FilledRowsElement from './FilledRowsElement';
 import PillsElement from './PillsElement';
 import PlainRowsElement from './PlainRowsElement';
 
@@ -216,6 +217,8 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
   switch (el.look) {
     case 'pills':
       return <PillsElement el={el} />;
+    case 'fill':
+      return <FilledRowsElement el={el} />;
     case 'plain':
       return <PlainRowsElement el={el} />;
     default:

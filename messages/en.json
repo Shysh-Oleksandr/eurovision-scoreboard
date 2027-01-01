@@ -3463,6 +3463,11 @@
         "remove": "Remove from the list",
         "fill": "Fill from my contest",
         "add": "Add a country"
+      },
+      "rank": {
+        "label": "Drag them into your order",
+        "swap": "Swap {name} for another",
+        "swapIn": "Swap a country in"
       }
     },
     "kinds": {
@@ -3496,7 +3501,8 @@
         "status": "Who’s in and who’s out",
         "qualifiers": "Qualifiers",
         "nfLineup": "National final line-up",
-        "resultsList": "Results: top 10 first"
+        "resultsList": "Results: top 10 first",
+        "myTop10": "My top 10"
       },
       "madeBy": "Made by DouzePoints",
       "message": "Message",
@@ -3533,7 +3539,8 @@
       "stage": "Stage",
       "alsoOut": "Also show who’s out",
       "noneOver": "No semi-final is over yet, so these are sample results.",
-      "noSemis": "Your contest has no semi-finals, so these are sample results."
+      "noSemis": "Your contest has no semi-finals, so these are sample results.",
+      "songs": "Artists and songs"
     },
     "photo": {
       "title": "Place the photo",

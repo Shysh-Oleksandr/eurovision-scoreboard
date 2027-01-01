@@ -3463,6 +3463,11 @@
         "remove": "Tirar da lista",
         "fill": "Do meu concurso",
         "add": "Adicionar um país"
+      },
+      "rank": {
+        "label": "Arraste-os para a sua ordem",
+        "swap": "Trocar {name} por outro",
+        "swapIn": "Trocar um país"
       }
     },
     "kinds": {
@@ -3496,7 +3501,8 @@
         "status": "Quem está e quem não está",
         "qualifiers": "Apurados",
         "nfLineup": "Canções da final nacional",
-        "resultsList": "Resultados: primeiro o top 10"
+        "resultsList": "Resultados: primeiro o top 10",
+        "myTop10": "O meu top 10"
       },
       "madeBy": "Feito por DouzePoints",
       "message": "Mensagem",
@@ -3533,7 +3539,8 @@
       "stage": "Fase",
       "alsoOut": "Mostrar também quem ficou de fora",
       "noneOver": "Ainda nenhuma semifinal acabou, por isso são resultados de exemplo.",
-      "noSemis": "O seu concurso não tem semifinais, por isso são resultados de exemplo."
+      "noSemis": "O seu concurso não tem semifinais, por isso são resultados de exemplo.",
+      "songs": "Artistas e canções"
     },
     "photo": {
       "title": "Posicione a foto",

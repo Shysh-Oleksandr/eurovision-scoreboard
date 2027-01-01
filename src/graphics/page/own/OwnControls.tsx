@@ -118,6 +118,16 @@ const QualifiersChoice: React.FC<{ page: OwnPage }> = ({ page }) => {
 export const OwnListOption: React.FC<{ page: OwnPage }> = ({ page }) => {
   const t = useTranslations('graphics.own');
 
+  if (page.own.id === 'myTop10') {
+    return (
+      <SwitchRow
+        label={t('songs')}
+        isOn={page.choices.songs}
+        onChange={(songs) => page.choose({ songs })}
+      />
+    );
+  }
+
   return page.own.id === 'status' ? (
     <SwitchRow
       label={t('names')}

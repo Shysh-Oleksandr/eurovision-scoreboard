@@ -49,6 +49,8 @@ export interface OwnChoices {
   names: boolean;
   /** Which stage, for the designs about one; absent = the one they pick. */
   stageId?: string;
+  /** My top 10: artists and songs under the rows. */
+  songs: boolean;
   /** Qualifiers: the others too. */
   alsoOut: boolean;
 }
@@ -98,6 +100,8 @@ export interface OwnFacts {
   groups: FillGroup[];
   /** In show order. */
   stages: OwnStage[];
+  /** The order of My top 10 this device remembers for the contest. */
+  savedTop: string[] | null;
   /** Where and when, while it's known for sure. */
   shows: EditionShows | null;
   /** The logo the fan gave the contest; never an edition's official one. */

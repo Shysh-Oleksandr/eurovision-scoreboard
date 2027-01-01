@@ -12,7 +12,12 @@ import React, {
 } from 'react';
 import { flushSync } from 'react-dom';
 
-import { Design, OneCountryParts, SlotCountryParts } from '../model/design';
+import {
+  Design,
+  ManualRow,
+  OneCountryParts,
+  SlotCountryParts,
+} from '../model/design';
 import { findElement } from '../model/elements';
 import { withoutStatus } from '../model/entryStatuses';
 import { FillEntry, filledTexts, isBackdrop } from '../templates/countryParts';
@@ -94,7 +99,9 @@ type ListFor =
   /** Add, for the list of countries. */
   | { kind: 'add' }
   /** Add a country, for who's in and who's out. */
-  | { kind: 'status'; id: string };
+  | { kind: 'status'; id: string }
+  /** Who takes this place of a ranking. */
+  | { kind: 'rank'; index: number };
 
 const textPath = (id: string) => `el.${id}.text`;
 const scrollBehavior = (): ScrollBehavior =>
@@ -115,6 +122,20 @@ const entryOfFlag = (design: Design, id: string, fill: FillData): FillEntry => {
       ...(el?.type === 'flag' && el.flag ? { flag: el.flag } : {}),
     }
   );
+};
+
+/** A picked entry as a row; its points come with its place. */
+const toManualRow = (entry: FillEntry): ManualRow => {
+  const { code, name, flag, artist, song } = entry;
+
+  return {
+    code,
+    name,
+    points: 0,
+    ...(flag ? { flag } : {}),
+    ...(artist ? { artist } : {}),
+    ...(song ? { song } : {}),
+  };
 };
 
 /** "Make it yours": everything about a design a fan can change here. */
@@ -215,6 +236,20 @@ const DesignForm: React.FC<Props> = ({
     return field && field !== 'countries' ? field : null;
   };
 
+  const rankRows = () =>
+    design.data.source === 'manual' ? design.data.rows : [];
+  /** A place keeps its points, whoever takes it. */
+  const setRankRows = (rows: ManualRow[]) => {
+    const points = rankRows()
+      .map((row) => row.points)
+      .sort((a, b) => b - a);
+
+    onField('data', {
+      source: 'manual',
+      rows: rows.map((row, i) => ({ ...row, points: points[i] ?? 0 })),
+    });
+  };
+
   const whoElement = (id: string) => {
     const el = findElement(design.elements, id)?.el;
 
@@ -291,6 +326,23 @@ const DesignForm: React.FC<Props> = ({
                     },
                   ],
             );
+          },
+        };
+      }
+      case 'rank': {
+        const rows = rankRows();
+
+        return {
+          current: rows[to.index]?.code,
+          onPick: (entry) => {
+            const was = rows.findIndex((row) => row.code === entry.code);
+            const next = [...rows];
+
+            // Already in it: the two change places.
+            if (was >= 0) next[was] = rows[to.index];
+            next[to.index] = toManualRow(entry);
+            setRankRows(next);
+            close();
           },
         };
       }
@@ -446,8 +498,32 @@ const DesignForm: React.FC<Props> = ({
     );
   };
 
-  /** Who's in and who's out. */
+  /** Who's in and who's out, or a ranking. */
   const listField = (field: FormField) => {
+    if (field.control.kind === 'rank') {
+      const rows = rankRows();
+
+      return (
+        <div key={field.path} className="gfx-form-country" data-field="rank">
+          <CountriesField
+            entries={rows.map((row) => ({ ...row, uid: row.code }))}
+            places={rows.length}
+            contest={[]}
+            onAdd={() => {}}
+            onChange={(next) =>
+              setRankRows(
+                next.map(({ uid }) => rows.find((row) => row.code === uid)!),
+              )
+            }
+            ranking={{
+              marks: rows.map((row) => row.points),
+              onSwap: (index) => open({ kind: 'rank', index }, 'rank'),
+            }}
+          />
+          {listOption}
+        </div>
+      );
+    }
     const id = field.elementId ?? '';
     const el = whoElement(id);
     const paths = [`el.${id}.statuses`, `el.${id}.extra`];

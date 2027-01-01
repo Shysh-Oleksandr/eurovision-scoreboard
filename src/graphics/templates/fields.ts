@@ -7,6 +7,7 @@ import {
   TemplateField,
 } from '../model/design';
 import {
+  collectScoreboards,
   countDesignDataReaders,
   elementLabel,
   findElement,
@@ -36,7 +37,9 @@ export type FieldControl =
   /** An image element's source (upload, URL or the theme background). */
   | { kind: 'image' }
   /** Who's in and who's out (`participants` with hearts). */
-  | { kind: 'statuses' };
+  | { kind: 'statuses' }
+  /** The document's own rows, in the fan's order (`look: 'fill'`). */
+  | { kind: 'rank' };
 
 export interface FieldCandidate {
   path: string;
@@ -189,6 +192,13 @@ const elementCandidates = (el: DesignElement): FieldCandidate[] => {
   }
 };
 
+/** A ranking somebody made: board rows filled with a list of their own. */
+const isRankList = (design: Design) =>
+  design.data.source === 'manual' &&
+  collectScoreboards(design.elements).some(
+    (el) => el.look === 'fill' && !el.data,
+  );
+
 /** Every property a design could expose, grouped by element (then canvas). */
 export function templateFieldCandidates(design: Design): FieldGroup[] {
   const groups: FieldGroup[] = [];
@@ -226,7 +236,9 @@ export function templateFieldCandidates(design: Design): FieldGroup[] {
         ? [
             {
               path: 'data',
-              control: { kind: 'data' } as FieldControl,
+              control: {
+                kind: isRankList(design) ? 'rank' : 'data',
+              } as FieldControl,
               defaultOn: true,
               labelKey: 'dataSource',
             },

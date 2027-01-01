@@ -14,7 +14,10 @@ import { isStillTheEdition } from '@/editionLogos/editionLogos';
 import { useGeneralStore } from '@/state/generalStore';
 
 /** What our designs fill themselves in with, from the contest in the app. */
-export function useOwnFacts(fill: FillData): OwnFacts {
+export function useOwnFacts(
+  fill: FillData,
+  savedTop: string[] | null = null,
+): OwnFacts {
   const contestName = useGeneralStore((s) => s.settings.contestName);
   const contestYear = useGeneralStore((s) => s.settings.contestYear);
   const contestType = useGeneralStore((s) => s.settings.contestType);
@@ -50,6 +53,7 @@ export function useOwnFacts(fill: FillData): OwnFacts {
       year,
       edition,
       stages,
+      savedTop,
       shows: edition && getEditionShows(edition),
       logo: logoAspect
         ? { aspect: logoAspect, hasBacking: !!logoBacking }
@@ -64,6 +68,7 @@ export function useOwnFacts(fill: FillData): OwnFacts {
   }, [
     fill,
     stages,
+    savedTop,
     contestName,
     contestYear,
     contestType,

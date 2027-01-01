@@ -3463,6 +3463,11 @@
         "remove": "Usuń z listy",
         "fill": "Z mojego konkursu",
         "add": "Dodaj kraj"
+      },
+      "rank": {
+        "label": "Przeciągnij je w swojej kolejności",
+        "swap": "Zamień: {name}",
+        "swapIn": "Wymień kraj"
       }
     },
     "kinds": {
@@ -3496,7 +3501,8 @@
         "status": "Kto jest, a kogo nie ma",
         "qualifiers": "Zakwalifikowani",
         "nfLineup": "Piosenki finału krajowego",
-        "resultsList": "Wyniki: najpierw top 10"
+        "resultsList": "Wyniki: najpierw top 10",
+        "myTop10": "Moje top 10"
       },
       "madeBy": "Autor: DouzePoints",
       "message": "Wiadomość",
@@ -3533,7 +3539,8 @@
       "stage": "Etap",
       "alsoOut": "Pokaż też, kto odpadł",
       "noneOver": "Żaden półfinał się jeszcze nie skończył, więc to przykładowe wyniki.",
-      "noSemis": "Twój konkurs nie ma półfinałów, więc to przykładowe wyniki."
+      "noSemis": "Twój konkurs nie ma półfinałów, więc to przykładowe wyniki.",
+      "songs": "Wykonawcy i piosenki"
     },
     "photo": {
       "title": "Ustaw zdjęcie",

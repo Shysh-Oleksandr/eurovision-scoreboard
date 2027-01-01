@@ -30,6 +30,9 @@ const EN = {
     through: 'They’re through',
     out: 'Out',
   },
+  myTop10: {
+    title: 'My top 10',
+  },
   nfLineup: {
     stage: '{stage}, {count, plural, one {# song} other {# songs}}',
   },
