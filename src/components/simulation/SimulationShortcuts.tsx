@@ -215,11 +215,10 @@ const SimulationShortcuts = ({
   useShortcut('fullscreen', fullscreen.toggle, fullscreen.supported);
 
   // ── Header actions ───────────────────────────────────────────────────────
-  const { canUndo, undo, confirmRestart, cancel, openSetup } =
-    useSimulationActions();
+  const { canUndo, undo, restart, cancel, openSetup } = useSimulationActions();
 
   useShortcut('undo', undo, canUndo);
-  useShortcut('restart', confirmRestart, hasStage);
+  useShortcut('restart', restart, hasStage);
   useShortcut('setup', openSetup);
   useShortcut('cancel', cancel, hasStage);
 

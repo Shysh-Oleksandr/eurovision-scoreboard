@@ -8,6 +8,7 @@ import {
   useFlagParadeStore,
 } from '@/flagParade/store';
 import { useConfirmation } from '@/hooks/useConfirmation';
+import { useConfirmRestart } from '@/hooks/useConfirmRestart';
 import {
   cancelLowerPointsList,
   isLowerPointsListOpen,
@@ -53,6 +54,7 @@ const countLandingPoints = (state: ScoreboardState) =>
 export const useSimulationActions = () => {
   const t = useTranslations('simulation.header');
   const { confirm } = useConfirmation();
+  const askToRestart = useConfirmRestart();
 
   const setEventSetupModalOpen = useCountriesStore(
     (state) => state.setEventSetupModalOpen,
@@ -149,22 +151,17 @@ export const useSimulationActions = () => {
     [setEventSetupModalOpen],
   );
 
-  // From the keyboard, one stray R would wipe the run: ask first (Enter
-  // confirms). The ⋯ menu's Restart already takes two clicks.
-  const confirmRestart = useCallback(() => {
-    confirm({
-      key: 'restart-simulation',
-      title: t('restartConfirmation'),
-      description: t('restartConfirmationDescription'),
-      onConfirm: triggerRestartEvent,
-    });
-  }, [confirm, t, triggerRestartEvent]);
+  // Every Restart asks, the ⋯ menu's too: it sits right under Undo, and the
+  // show starts over at once (no stage setup in between to back out of).
+  const restart = useCallback(
+    () => askToRestart(triggerRestartEvent),
+    [askToRestart, triggerRestartEvent],
+  );
 
   return {
     canUndo,
     undo,
-    restart: triggerRestartEvent,
-    confirmRestart,
+    restart,
     cancel,
     openSetup,
   };

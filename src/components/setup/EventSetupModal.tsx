@@ -64,6 +64,7 @@ import { useCalmSetup } from '@/firstVisit/useCalmSetup';
 import { toast } from '@/helpers/toast';
 import { importPostSetupModal } from '@/hooks/simulationChunkImports';
 import { useConfirmation } from '@/hooks/useConfirmation';
+import { useConfirmRestart } from '@/hooks/useConfirmRestart';
 import { useDebounce } from '@/hooks/useDebounce';
 import { adoptRealSetup } from '@/realSetup/adopt';
 import { seasonFacts } from '@/seasons/seasonFacts';
@@ -338,6 +339,7 @@ const EventSetupModal = () => {
 
   const { onSaveContinue, nextSetupStage } = useContinueToNextPhase();
   const { confirm } = useConfirmation();
+  const askToRestart = useConfirmRestart();
 
   const handleProfileLoadContest = useLoadContest();
   const { restart: restartRealShow } = useReplayRealShow();
@@ -516,6 +518,17 @@ const EventSetupModal = () => {
 
   startAgainRef.current = handleStartEventNow;
 
+  // Starting over an unfinished show loses its votes: ask, as Restart does. Not
+  // once it's over (starting the next one is what the setup is for then), nor
+  // when the stage setup opens first: closing it goes back to the show.
+  const onStart = () => {
+    if (winnerCountry || (firstStage && needsStageSetup(firstStage))) {
+      handleStartEvent();
+    } else {
+      askToRestart(() => handleStartEvent());
+    }
+  };
+
   const onPostSetupSave = () => {
     const stageId = currentSetupStage?.id;
     const stageOverrides = stageId
@@ -660,7 +673,7 @@ const EventSetupModal = () => {
               winnerCountry ? t('common.close') : t('common.continue')
             }
             onClose={onClose}
-            onStart={() => handleStartEvent()}
+            onStart={onStart}
             firstStageName={firstStage?.name}
             onSetUpFirstStage={() => handleStartEvent(true)}
             waitingCount={toBeDrawnCountries.length}
