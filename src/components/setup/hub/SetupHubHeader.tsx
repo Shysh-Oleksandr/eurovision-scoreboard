@@ -36,7 +36,8 @@ const themeDisplayLabel = (value: string) => {
 };
 
 /**
- * One row while everything fits at its natural width; otherwise the phone
+ * One row while the buttons fit beside both combos at their narrowest (the
+ * combos' names truncate, so they don't decide it); otherwise the phone
  * layout (the combos share the first row, the rest stretch across the
  * second), and on narrow screens the profile button shrinks to the avatar.
  * See `.dp-hub-header` in styles.css.

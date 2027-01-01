@@ -106,7 +106,7 @@ A failing lineup check means the lineup file is wrong, or the dataset is: compar
 1. Fetches the history file (`fetchEditionHistory`, once per session). If that fails, nothing has changed, and a toast says so.
 2. Picks the edition as the header's picker does: contest name and type, `setYear`, then the theme sync. `setYear` now resolves once the lineup has loaded. It leaves any show, drops the open contest and starts the edition's names and flags afresh, historical names included (F.Y.R. Macedonia in 2008).
 3. `buildRealShowSnapshot` (`src/data/history/realShowSnapshot.ts`, pure) turns the history into a saved contest. `applyContestSnapshotToStores` loads it in presentation mode, the same path as a saved contest's Replay. The show opens on the first stage with nothing awarded, and its votes are fixed (`isReplayingSavedVotes`).
-4. Sets `realShow` (`{ year, whatIf? }`) in the scoreboard store and clears the undo history.
+4. Sets `realShow` (`{ year, whatIf? }`) in the scoreboard store, gives the board's stages `pickQualifiers: false` (Settings' Pick the qualifiers would hide the real votes) and clears the undo history.
 
 ### What the replay holds
 

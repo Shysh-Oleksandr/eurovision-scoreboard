@@ -928,6 +928,12 @@
     "finishRandomly": "Zufällig abschließen",
     "douzePoints": "{count} {count, plural, =1 {Punkt} other {Punkte}}",
     "chooseCountryToQualify": "Wähle ein Land zum Qualifizieren",
+    "qualifierChoice": {
+      "pick": "{count, plural, one {Nur den Qualifikanten wählen} other {Nur die # Qualifikanten wählen}}",
+      "give": "Stattdessen Punkte geben",
+      "orTap": "Tippe auf ein Land für {points, plural, one {# Punkt} other {# Punkte}}, oder:",
+      "orClick": "Klicke auf ein Land für {points, plural, one {# Punkt} other {# Punkte}}, oder:"
+    },
     "juryScaleReveal": {
       "title": "Juryvoting",
       "awardingPoints": "Vergabe von {count, plural, =1 {# Punkt} other {# Punkte}}",
@@ -2176,7 +2182,7 @@
       },
       "qualifiers": {
         "title": "Ohne Punkte wählen, wer weiterkommt",
-        "text": "Schalte <b>{pickQualifiers}</b> ein. Dann wählst du im Halbfinale nur aus, wer weiterkommt.",
+        "text": "Vor dem ersten Punkt im Halbfinale gibt es dafür einen Button bei <b>{present}</b>. Dann wählst du nur aus, wer weiterkommt. <b>{pickQualifiers}</b> ist dasselbe als Einstellung.",
         "words": "halbfinale qualifikanten geteilter bildschirm split screen finalisten"
       },
       "quick": {

@@ -249,15 +249,40 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
     ? triggerClassName
     : `${TRIGGER_CLASSES} hover:bg-white/5 focus-visible:bg-white/[0.08] focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] focus-visible:outline-none`;
 
+  const comboFace = (
+    <>
+      {current && <PickerMark item={current} size="trigger" />}
+      <span className="flex min-w-0 flex-col gap-[3px] leading-none">
+        <span className="truncate text-[12px] font-semibold tracking-normal text-white/75">
+          {caption}
+        </span>
+        <span className="truncate">{currentLabel ?? current?.name}</span>
+      </span>
+      <ChevronDown
+        className="ml-auto hidden size-4 flex-none text-white/40 2cols:block"
+        aria-hidden="true"
+      />
+    </>
+  );
+
   return (
     <>
-      <div ref={setField} className="min-w-0">
+      <div ref={setField} className="relative min-w-0">
+        {open && !asSheet && !triggerContent && (
+          // Under the search field: the combo keeps the width it had closed,
+          // so opening it never moves the header.
+          <div className={`${TRIGGER_CLASSES} invisible`} aria-hidden="true">
+            {comboFace}
+          </div>
+        )}
         {open && !asSheet ? (
           // While the panel is open the trigger is its search field, as the
           // old select's was.
           <div
             className={`${
-              triggerContent ? triggerClassName : TRIGGER_CLASSES
+              triggerContent
+                ? triggerClassName
+                : `${TRIGGER_CLASSES} absolute inset-0`
             } cursor-text`}
             onMouseDown={(e) => {
               if (e.target === inputRef.current) return;
@@ -287,10 +312,13 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
               onKeyDown={onSearchKeyDown}
               className="h-full min-w-0 flex-1 bg-transparent font-bold text-white caret-accent outline-none placeholder:font-semibold placeholder:text-white/60"
             />
-            <ChevronDown
-              className="ml-auto hidden size-4 flex-none text-white/40 2cols:block"
-              aria-hidden="true"
-            />
+            {/* The combo keeps its width, so its search needs the room. */}
+            {triggerContent && (
+              <ChevronDown
+                className="ml-auto hidden size-4 flex-none text-white/40 2cols:block"
+                aria-hidden="true"
+              />
+            )}
           </div>
         ) : (
           <button
@@ -307,23 +335,7 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
             onClick={() => (open ? close() : openPicker())}
             className={`${triggerClasses} cursor-pointer text-left`}
           >
-            {triggerContent ?? (
-              <>
-                {current && <PickerMark item={current} size="trigger" />}
-                <span className="flex min-w-0 flex-col gap-[3px] leading-none">
-                  <span className="truncate text-[12px] font-semibold tracking-normal text-white/75">
-                    {caption}
-                  </span>
-                  <span className="truncate">
-                    {currentLabel ?? current?.name}
-                  </span>
-                </span>
-                <ChevronDown
-                  className="ml-auto hidden size-4 flex-none text-white/40 2cols:block"
-                  aria-hidden="true"
-                />
-              </>
-            )}
+            {triggerContent ?? comboFace}
           </button>
         )}
       </div>

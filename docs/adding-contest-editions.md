@@ -200,7 +200,7 @@ Things that need no change: the snapshot save/load (`contestSnapshot.ts`), the d
    ```
 
 5. **In the browser:** start `yarn dev` (port 3000) and use a **fresh isolated context**, because persisted Zustand state hides first-load bugs. Then:
-   - Open the Contest picker. A new year shows in Latest when it's the series' newest, and in its series' tab (newest first) with the right host heart. Searching the host country finds it.
+   - Open the Contest picker. A new year shows in Latest when it's the series' newest (Eurovision: one of its two newest), and in its series' tab (newest first) with the right host heart. Searching the host country finds it.
    - Select it. The setup header should read "<Contest name> <year>" and show the expected participant count and stages. For a single show that is one stage, "Grand Final".
    - Run `JSON.parse(localStorage['general-storage']).state.settings`. It should show the expected `contestType` and `hostingCountryCode`.
    - In the Network panel, the expected `…-countries-<year>.json?v=<new version>` should be requested.

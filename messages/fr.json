@@ -928,6 +928,12 @@
     "finishRandomly": "Terminer aléatoirement",
     "douzePoints": "{count} {count, plural, =1 {point} other {points}}",
     "chooseCountryToQualify": "Choisissez un pays à qualifier",
+    "qualifierChoice": {
+      "pick": "{count, plural, one {Choisir juste le qualifié} other {Choisir juste les # qualifiés}}",
+      "give": "Donner plutôt des points",
+      "orTap": "Touche un pays pour lui donner {points, plural, one {# point} other {# points}}, ou :",
+      "orClick": "Clique sur un pays pour lui donner {points, plural, one {# point} other {# points}}, ou :"
+    },
     "juryScaleReveal": {
       "title": "Vote du jury",
       "awardingPoints": "Attribution de {count, plural, =1 {# point} other {# points}}",
@@ -2176,7 +2182,7 @@
       },
       "qualifiers": {
         "title": "Choisir les qualifiés, sans points",
-        "text": "Active <b>{pickQualifiers}</b>. En demi-finale, tu choisis alors seulement qui passe.",
+        "text": "Avant le premier point d’une demi-finale, il y a un bouton pour ça à côté de <b>{present}</b>. Tu choisis alors seulement qui passe. <b>{pickQualifiers}</b> est la même chose en réglage.",
         "words": "demi-finale écran partagé finalistes"
       },
       "quick": {

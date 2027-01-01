@@ -5,6 +5,11 @@ import React from 'react';
 
 import BottomSheet from '../BottomSheet';
 import { PresentationOptions } from '../controls';
+import {
+  QualifierChoiceInSheet,
+  QualifierChoicePeek,
+  useChoiceInPeek,
+} from '../QualifierChoiceControls';
 import { PresentButton } from '../VotingSheet';
 
 import {
@@ -45,6 +50,8 @@ const ScaleSheet = ({
     (state) => state.setPresentationSettings,
   );
 
+  const choiceInPeek = useChoiceInPeek(isPresenting);
+
   let trailing: React.ReactNode = null;
 
   if (isPresenting) {
@@ -64,7 +71,17 @@ const ScaleSheet = ({
   const peek = (
     <div className="flex flex-col gap-3">
       <ScaleLine trailing={trailing} />
-      {!isPresenting && !isAwaitingFinish && <ScaleShortHint />}
+      {choiceInPeek ? (
+        <QualifierChoicePeek
+          onPresent={
+            presentationModeEnabled
+              ? () => setPresentationSettings({ isPresenting: true })
+              : undefined
+          }
+        />
+      ) : (
+        !isPresenting && !isAwaitingFinish && <ScaleShortHint />
+      )}
       {isAwaitingFinish && !isPresenting ? (
         <ScaleFinishButton className="w-full" />
       ) : (
@@ -89,6 +106,7 @@ const ScaleSheet = ({
     body = (close) => (
       <>
         <ScaleRandomGroup onRun={close} />
+        <QualifierChoiceInSheet hidden={choiceInPeek} onPress={close} />
         {presentationModeEnabled && (
           <>
             <div className="h-px bg-hair" />

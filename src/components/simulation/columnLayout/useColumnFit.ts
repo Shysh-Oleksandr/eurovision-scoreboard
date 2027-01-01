@@ -7,19 +7,35 @@ import type { BoardBox } from './BoardStage';
 export const DESKTOP_BOTTOM_GAP = 40;
 /** The voter window never gets shorter than half its width (`WINDOW_CLASS`). */
 const MIN_WINDOW_RATIO = 0.5;
+/** `CHOICE_SLOT_HEIGHT`: the button above Present, and its empty place. */
+const SLOT_HEIGHT = 60;
+
+interface VotingNeed {
+  /** Everything but the slot. */
+  base: number;
+  /** "Just pick the 10 qualifiers" is there, or only its place. */
+  slot: 'button' | 'held' | null;
+  slotHeight: number;
+}
+
+const NO_NEED: VotingNeed = { base: 0, slot: null, slotHeight: 0 };
 
 /**
  * The least height the voting column can take without its controls
  * overflowing: the window at its 2:1 minimum, the caption, the fixed parts
  * (`COLUMN_PART`) and the spacer's minimum. In the column's own px (offset
  * sizes ignore its zoom). The same in every mode, so measuring never loops.
+ * The slot above Present counts apart: its empty place is only as tall as
+ * the screen allows.
  */
-const measureVotingNeed = (column: HTMLElement) => {
+const measureVotingNeed = (column: HTMLElement): VotingNeed => {
   const aside = column.querySelector('aside');
   const win = aside?.querySelector<HTMLElement>('.dp-sim-window');
   const frame = win?.closest<HTMLElement>('aside > *');
 
-  if (!aside || !win || !frame) return 0;
+  if (!aside || !win || !frame) return NO_NEED;
+
+  const slotEl = aside.querySelector<HTMLElement>('[data-col-slot]');
 
   const parts = Array.from(
     aside.querySelectorAll<HTMLElement>(':scope > [data-col-part]'),
@@ -39,13 +55,44 @@ const measureVotingNeed = (column: HTMLElement) => {
     0,
   );
 
-  return Math.ceil(
-    underWindow +
-      win.offsetWidth * MIN_WINDOW_RATIO +
-      parts +
-      (spacerMin || 0) +
-      borders,
-  );
+  const slot = (slotEl?.dataset.colSlot ?? null) as VotingNeed['slot'];
+
+  return {
+    base: Math.ceil(
+      underWindow +
+        win.offsetWidth * MIN_WINDOW_RATIO +
+        parts -
+        (slotEl?.offsetHeight ?? 0) +
+        (spacerMin || 0) +
+        borders,
+    ),
+    slot,
+    slotHeight: slot === 'button' ? slotEl?.offsetHeight ?? 0 : 0,
+  };
+};
+
+/**
+ * The slot above Present against the space the screen has. With the button
+ * in it the window gives up to the button's height (`--sim-give`); once it's
+ * gone its place stays, as far as there is room (`--sim-hold`).
+ */
+export const fitSlot = (
+  { base, slot, slotHeight }: VotingNeed,
+  available: number,
+): { need: number; vars: Record<string, string> } => {
+  if (slot === 'button') {
+    const full = base + slotHeight;
+    const give = Math.max(0, Math.min(slotHeight, full - available));
+
+    return { need: full - give, vars: { '--sim-give': `${give}px` } };
+  }
+  if (slot === 'held') {
+    const hold = Math.max(0, Math.min(SLOT_HEIGHT, available - base));
+
+    return { need: base + hold, vars: { '--sim-hold': `${hold}px` } };
+  }
+
+  return { need: base, vars: {} };
 };
 
 interface ColumnFit {
@@ -89,7 +136,7 @@ export const useColumnFit = ({
   natural,
   fill,
 }: ColumnFitOptions): ColumnFit => {
-  const [need, setNeed] = useState(0);
+  const [measured, setMeasured] = useState(NO_NEED);
 
   useLayoutEffect(() => {
     const column = columnRef.current;
@@ -97,9 +144,17 @@ export const useColumnFit = ({
     if (!enabled || !column || fill !== undefined) return undefined;
 
     const measure = () => {
-      const next = natural ? column.offsetHeight : measureVotingNeed(column);
+      const next = natural
+        ? { ...NO_NEED, base: column.offsetHeight }
+        : measureVotingNeed(column);
 
-      setNeed((prev) => (Math.abs(prev - next) < 1 ? prev : next));
+      setMeasured((prev) =>
+        Math.abs(prev.base - next.base) < 1 &&
+        prev.slot === next.slot &&
+        Math.abs(prev.slotHeight - next.slotHeight) < 1
+          ? prev
+          : next,
+      );
     };
 
     measure();
@@ -153,6 +208,7 @@ export const useColumnFit = ({
     top: toColumn(boardBox.top),
   };
 
+  const { need, vars } = fitSlot(measured, available);
   const isSticky = !boardFits && need <= available;
 
   if (natural) {
@@ -161,12 +217,12 @@ export const useColumnFit = ({
 
   if (boardFits) {
     return {
-      style: { height: Math.max(toColumn(boardBox.height), need) },
+      style: { ...vars, height: Math.max(toColumn(boardBox.height), need) },
       sticky: false,
     };
   }
 
   return isSticky
-    ? { style: { ...sticky, height: available }, sticky: true }
-    : { style: { height: need }, sticky: false };
+    ? { style: { ...vars, ...sticky, height: available }, sticky: true }
+    : { style: { ...vars, height: need }, sticky: false };
 };

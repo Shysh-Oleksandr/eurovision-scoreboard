@@ -443,6 +443,10 @@ const WEBSITE_UPDATES: UpdateItem[] = [
     ],
     also: [
       {
+        text: 'Before a semi-final’s first point, press "Just pick the 10 qualifiers" to choose who goes through without giving points',
+        setting: 'isPickQualifiersMode',
+      },
+      {
         text: 'Row, flag and points box shapes are pictures you tap, drawn with your theme’s own row',
       },
       {

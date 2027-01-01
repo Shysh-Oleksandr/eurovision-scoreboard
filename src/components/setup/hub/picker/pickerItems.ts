@@ -52,29 +52,28 @@ export const sortNewestFirst = (items: readonly PickerItem[]) =>
   );
 
 /**
- * The Latest row: the newest edition of each series plus every edition of
- * the current year, newest first, at most `max`. Worked out from the data,
- * so a new edition shows up on its own.
+ * How many of a series' newest editions Latest shows. Eurovision has two: the
+ * next one is added long before its show, and the last one that took place
+ * should stay at hand until then.
+ */
+const LATEST_COUNT: Record<ContestType, number> = { esc: 2, jesc: 1, asia: 1 };
+
+/**
+ * The Latest row: the two newest Eurovisions and the newest edition of every
+ * other series, newest first. Worked out from the data, never the date, so a
+ * new edition shows up on its own and nothing drops out on 1 January.
  */
 export const getLatestEditions = (
   editions: readonly PickerItem[],
-  currentYear = new Date().getFullYear(),
-  max = 4,
-): PickerItem[] => {
-  const newest = new Map<ContestType, number>();
-
-  editions.forEach(({ series, year }) => {
-    if (series && year)
-      newest.set(series, Math.max(newest.get(series) ?? 0, year));
-  });
-
-  return sortNewestFirst(
-    editions.filter(
-      ({ series, year }) =>
-        !!series && (year === newest.get(series) || year === currentYear),
+): PickerItem[] =>
+  sortNewestFirst(
+    PICKER_SERIES.flatMap((series) =>
+      sortNewestFirst(editions.filter((item) => item.series === series)).slice(
+        0,
+        LATEST_COUNT[series],
+      ),
     ),
-  ).slice(0, max);
-};
+  );
 
 /**
  * The tabs: Quick select when it has entries, then each series, leaving out

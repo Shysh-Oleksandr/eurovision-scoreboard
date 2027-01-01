@@ -52,8 +52,8 @@ const PINNED: PickerItem[] = [
 const values = (items: PickerItem[]) => items.map((item) => item.value);
 
 describe('getLatestEditions', () => {
-  it('takes the newest of each series and this year’s, newest first', () => {
-    expect(values(getLatestEditions(EDITIONS, 2026))).toEqual([
+  it('takes the two newest Eurovisions and the newest of each other series', () => {
+    expect(values(getLatestEditions(EDITIONS))).toEqual([
       '2027',
       '2026',
       'JESC-2026',
@@ -61,29 +61,25 @@ describe('getLatestEditions', () => {
     ]);
   });
 
-  it('drops last year’s editions once a new year starts', () => {
-    expect(values(getLatestEditions(EDITIONS, 2027))).toEqual([
-      '2027',
-      'JESC-2026',
-      'ASIA-2026',
-    ]);
-  });
+  it('moves on when newer editions are added', () => {
+    const more = [
+      ...EDITIONS,
+      edition('esc', 2028),
+      edition('jesc', 2027),
+      edition('asia', 2027),
+    ];
 
-  it('keeps at most four', () => {
-    const more = [...EDITIONS, edition('jesc', 2027), edition('asia', 2027)];
-
-    // Next year's three plus this year's three: the 2027s and ESC 2026 stay.
-    expect(values(getLatestEditions(more, 2026))).toEqual([
+    expect(values(getLatestEditions(more))).toEqual([
+      '2028',
       '2027',
       'JESC-2027',
       'ASIA-2027',
-      '2026',
     ]);
   });
 });
 
 describe('getPickerTabs', () => {
-  const latest = getLatestEditions(EDITIONS, 2026);
+  const latest = getLatestEditions(EDITIONS);
 
   it('leaves out a series that Latest already shows in full', () => {
     expect(getPickerTabs(PINNED, EDITIONS, latest)).toEqual([
@@ -96,7 +92,7 @@ describe('getPickerTabs', () => {
   it('brings the series back when it has an edition Latest doesn’t show', () => {
     const more = [...EDITIONS, edition('asia', 2027)];
 
-    expect(getPickerTabs([], more, getLatestEditions(more, 2027))).toEqual([
+    expect(getPickerTabs([], more, getLatestEditions(more))).toEqual([
       'esc',
       'jesc',
       'asia',
@@ -118,11 +114,7 @@ describe('getTabItems', () => {
 });
 
 describe('getInitialTab', () => {
-  const tabs = getPickerTabs(
-    PINNED,
-    EDITIONS,
-    getLatestEditions(EDITIONS, 2026),
-  );
+  const tabs = getPickerTabs(PINNED, EDITIONS, getLatestEditions(EDITIONS));
 
   it('opens on the tab that holds the current pick', () => {
     expect(getInitialTab(tabs, 'JESC-2019', PINNED, EDITIONS)).toBe('jesc');

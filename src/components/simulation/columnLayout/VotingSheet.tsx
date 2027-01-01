@@ -12,6 +12,11 @@ import {
   SkipParadeButton,
 } from './controls';
 import CrossfadeFlag from './CrossfadeFlag';
+import {
+  QualifierChoiceInSheet,
+  QualifierChoicePeek,
+  useChoiceInPeek,
+} from './QualifierChoiceControls';
 import ResultsPanel from './ResultsPanel';
 import { PhoneBoardColumns, useSimViewStore } from './simViewStore';
 import TelevoteEntry from './TelevoteEntry';
@@ -213,6 +218,11 @@ const VotingSheet = ({
     (state) => state.settings.presentationModeEnabled,
   );
 
+  const choiceInPeek = useChoiceInPeek(isPresenting);
+  const present = presentationModeEnabled
+    ? () => setPresentationSettings({ isPresenting: true })
+    : undefined;
+
   let peek: React.ReactNode;
 
   if (isOver) {
@@ -306,20 +316,23 @@ const VotingSheet = ({
         />
         {voter.phase === 'jury' ? (
           <>
-            <VotingHint
-              voter={voter}
-              keepsLine
-              className="!text-[13px] -mb-1 text-white/80"
-              onPresent={
-                presentationModeEnabled
-                  ? () => setPresentationSettings({ isPresenting: true })
-                  : undefined
-              }
-            />
+            {choiceInPeek ? (
+              <QualifierChoicePeek points={voter.points} onPresent={present} />
+            ) : (
+              <VotingHint
+                voter={voter}
+                keepsLine
+                className="!text-[13px] -mb-1 text-white/80"
+                onPresent={present}
+              />
+            )}
             <ThemePointsStrip />
           </>
         ) : (
-          <TelevoteEntry />
+          <>
+            <TelevoteEntry />
+            {choiceInPeek && <QualifierChoicePeek onPresent={present} />}
+          </>
         )}
       </div>
     );
@@ -346,6 +359,12 @@ const VotingSheet = ({
       )}
       <div className="h-px bg-hair" />
       <BoardColumnsSetting />
+      {!isPresenting && (
+        <QualifierChoiceInSheet
+          hidden={choiceInPeek && !voter.together}
+          onPress={close}
+        />
+      )}
       {presentationModeEnabled && !isPresenting && (
         <PresentButton onPresent={close} />
       )}

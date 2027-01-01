@@ -928,6 +928,12 @@
     "finishRandomly": "Terminar aleatoriamente",
     "douzePoints": "{count} {count, plural, =1 {ponto} other {pontos}}",
     "chooseCountryToQualify": "Escolha um país para qualificar",
+    "qualifierChoice": {
+      "pick": "{count, plural, one {Escolher só o apurado} other {Escolher só os # apurados}}",
+      "give": "Dar antes pontos",
+      "orTap": "Toca num país para lhe dar {points, plural, one {# ponto} other {# pontos}}, ou:",
+      "orClick": "Clica num país para lhe dar {points, plural, one {# ponto} other {# pontos}}, ou:"
+    },
     "juryScaleReveal": {
       "title": "Votação do júri",
       "awardingPoints": "Atribuição de {count, plural, =1 {# ponto} other {# pontos}}",
@@ -2176,7 +2182,7 @@
       },
       "qualifiers": {
         "title": "Escolher quem passa, sem pontos",
-        "text": "Ativa <b>{pickQualifiers}</b>. Assim, numa semifinal só escolhes quem passa.",
+        "text": "Antes do primeiro ponto de uma semifinal há um botão para isso junto a <b>{present}</b>. Assim só escolhes quem passa. <b>{pickQualifiers}</b> é o mesmo como opção.",
         "words": "semifinal qualificados ecrã dividido finalistas"
       },
       "quick": {

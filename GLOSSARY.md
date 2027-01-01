@@ -324,9 +324,9 @@ _Avoid_: removed, disqualified (unless the story says so)
 
 **Picked stage**:
 A stage whose qualifiers the fan picks (or Choose randomly) instead of
-awarding points: Settings' "Pick qualifiers without awarding points", or a
-stage's own Pick the qualifiers switch, as an official lineup sets for an
-online wildcard. A stage that sends nobody on (a final) is never picked.
+awarding points: Settings' "Pick the qualifiers yourself" (also "Just pick
+the 10 qualifiers" on the board), or a stage's own Pick the qualifiers switch,
+as an official lineup sets for an online wildcard. A stage that sends nobody on (a final) is never picked.
 _Avoid_: pick mode stage, skipped stage
 
 **Final** (of a contest):

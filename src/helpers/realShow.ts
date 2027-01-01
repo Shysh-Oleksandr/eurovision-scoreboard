@@ -64,9 +64,15 @@ export async function startRealShow({ year, whatIf }: RealShow) {
     simulationLoadOption: SimulationLoadOptions.PRESENTATION,
   });
 
-  useScoreboardStore.setState({
+  useScoreboardStore.setState((state) => ({
     realShow: isWhatIf(whatIf) ? { year, whatIf } : { year },
-  });
+    // Its votes are there to be seen: Settings' Pick the qualifiers doesn't
+    // reach it. On the board only, so a contest started later still asks.
+    eventStages: state.eventStages.map((stage) => ({
+      ...stage,
+      overrides: { ...stage.overrides, pickQualifiers: false },
+    })),
+  }));
   // Undo starts at the first award, not inside the show this replaced.
   useScoreboardStore.temporal.getState().clear();
 }

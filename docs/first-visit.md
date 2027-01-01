@@ -67,6 +67,8 @@ The setup's stage lists follow the running order, so an unchanged edition shows 
 
 `VotingHint` says "Tap a country to give it 1 point, or press Present to watch" until points are given in any way or Present is pressed (`useFirstShow.ts`). On phones Present comes with it, since it's otherwise inside the pulled-up sheet. Televote-only stages and replays have no hint.
 
+In a semi-final "Just pick the 10 qualifiers" is there too. On phones it shares a row with Present, and the hint ends in "…or:" (docs/simulation-column-layout.md §7).
+
 ## 6. Testing
 
 - `realSetup.test.ts` runs every edition from the setup to its winner against the real voters and orders.

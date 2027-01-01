@@ -12,7 +12,9 @@ for the whole row when one title wouldn't fit beside it ("Wettbewerbe").
 ## Header (`SetupHubHeader`, `.dp-hub-header`)
 
 Contest and theme combos carry their name as a caption inside the control.
-One row while everything fits at its natural width; otherwise the combos
+One row while the buttons fit beside two 220px combos; there a combo is 220 to
+300px wide and a longer name truncates, so names never decide the layout, and
+opening a combo never changes its width. Otherwise the combos
 share the first row and Profile / Settings stretch across the second; on
 narrow screens the profile button shrinks to the avatar. The feedback button
 is the original bare 40px icon.
@@ -24,8 +26,9 @@ no entrance animation, the combo turns into its search field), the
 simulation's ⋯ sheet on phones (below 576px wide or 521px tall; the search
 field isn't focused on open). Never a native select.
 
-- **Latest** first: the newest edition of each series plus every edition of
-  the current year, newest first, at most four (`getLatestEditions`). Tiles
+- **Latest** first: the two newest Eurovisions (the next one and the last one
+  that took place) and the newest Junior and Asia, newest first
+  (`getLatestEditions`; never the date, so nothing drops out on 1 January). Tiles
   are a heart over the year over the series' tab name.
 - **Tabs** in the segmented well: Quick select (only when it has entries),
   then the series ("Eurovision", "Junior", "Asia"). A series whose editions

@@ -13,6 +13,10 @@ import {
   SkipParadeButton,
   SpeedSlider,
 } from './controls';
+import {
+  ChoiceAndPresent,
+  useQualifierChoice,
+} from './QualifierChoiceControls';
 import { useSimViewStore } from './simViewStore';
 import TelevoteEntry from './TelevoteEntry';
 import { useRoundProgress } from './useRoundProgress';
@@ -138,11 +142,12 @@ export const ThemePointsStrip = ({ activeIndex }: { activeIndex?: number }) => {
  * The window shows the flag in a flag's own shape (3:2), as wide as the
  * column. When the column is held to the board's height or the screen it
  * gives way first, down to 2:1 (the flag cropped a little), so the controls
- * never scroll. `useColumnFit` counts on that minimum.
+ * never scroll. `useColumnFit` counts on that minimum, and takes `--sim-give`
+ * more on a short screen while "Just pick the 10 qualifiers" is there.
  */
 export const WINDOW_FRAME_CLASS = 'min-h-0 shrink';
 export const WINDOW_CLASS =
-  'aspect-[3/2] min-h-[calc(var(--sim-col-w,360px)/2)] shrink';
+  'aspect-[3/2] min-h-[calc(var(--sim-col-w,360px)/2-var(--sim-give,0px))] shrink';
 
 /** Marks the column's fixed-height parts for `useColumnFit`. */
 export const COLUMN_PART = { 'data-col-part': '' };
@@ -168,6 +173,8 @@ const VotingColumn = ({
   const presentationModeEnabled = useGeneralStore(
     (state) => state.settings.presentationModeEnabled,
   );
+
+  const hasChoice = useQualifierChoice() !== null;
 
   let controls: React.ReactNode = null;
   let footer: React.ReactNode = null;
@@ -202,11 +209,8 @@ const VotingColumn = ({
   } else if (voter.together) {
     // All at once (docs/jurors.md): the whole jury is one button.
     controls = <JuryTogetherButton className="w-full" />;
-    footer = presentationModeEnabled && (
-      <>
-        <div className="h-px bg-hair" />
-        <PresentRow />
-      </>
+    footer = (presentationModeEnabled || hasChoice) && (
+      <ChoiceAndPresent withPresent={presentationModeEnabled} />
     );
   } else {
     controls = (
@@ -229,11 +233,8 @@ const VotingColumn = ({
         )}
       </>
     );
-    footer = presentationModeEnabled && (
-      <>
-        <div className="h-px bg-hair" />
-        <PresentRow />
-      </>
+    footer = (presentationModeEnabled || hasChoice) && (
+      <ChoiceAndPresent withPresent={presentationModeEnabled} />
     );
   }
 

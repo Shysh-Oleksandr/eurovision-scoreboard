@@ -424,8 +424,9 @@ qualifiers already picked go back in their order (`pickQualifier`'s
   otherwise the Logo caption says "Sign in to add a logo".
 - **The Contests library**: a Show select (Contests / Seasons) beside Sort
   in Yours, Saved and Community. Signed out with seasons on the device,
-  Yours opens on Seasons (its contests are a sign-in prompt) until the fan
-  picks. Seasons are `SeasonsPlace` with one
+  Yours alone opens on Seasons (its contests are a sign-in prompt) until the
+  fan picks; Saved and Community open on Contests. A pick applies to all
+  three. Seasons are `SeasonsPlace` with one
   `SeasonCard` each: Yours lists the account's and the device's seasons
   (`useAllMySeasons`), Saved and Community page through the API
   (`usePublicSeasonsQuery`, `useSavedSeasonsQuery`, keys under `['public',

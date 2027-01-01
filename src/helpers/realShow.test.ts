@@ -20,6 +20,7 @@ import { qualifiersByRanking } from '@/data/history/realShowSnapshot';
 import { StageId, StageVotingMode } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { getVoterChannelMode } from '@/state/scoreboard/voterChannels';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import type { Contest } from '@/types/contest';
@@ -114,6 +115,35 @@ describe('replaying a real show', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('shows its points with Pick the qualifiers on, and only there', async () => {
+    useGeneralStore.getState().setSettings({ isPickQualifiersMode: true });
+
+    try {
+      await startRealShow({ year: 2026 });
+
+      const isPicked = () =>
+        resolveStagePickQualifiers(
+          currentStage(),
+          useGeneralStore.getState().settings,
+        );
+
+      expect(currentStage().id).toBe(StageId.SF1);
+      expect(isPicked()).toBe(false);
+      playStage();
+      await continueToNextStage();
+      expect(currentStage().id).toBe(StageId.SF2);
+      expect(isPicked()).toBe(false);
+      // The setup's own stages still follow the setting.
+      useCountriesStore
+        .getState()
+        .configuredEventStages.forEach((stage) =>
+          expect(stage.overrides?.pickQualifiers).toBeUndefined(),
+        );
+    } finally {
+      useGeneralStore.getState().setSettings({ isPickQualifiersMode: false });
+    }
   });
 
   it.each(HISTORY_YEARS)('%i ends as it really did', async (year) => {

@@ -928,6 +928,12 @@
     "finishRandomly": "Ολοκληρώστε τυχαία",
     "douzePoints": "{count} {count, plural, =1 {βαθμός} other {βαθμοί}}",
     "chooseCountryToQualify": "Επιλέξτε χώρα για πρόκριση",
+    "qualifierChoice": {
+      "pick": "{count, plural, one {Μόνο όποιος προκρίνεται} other {Μόνο οι # προκριθέντες}}",
+      "give": "Δώσε βαθμούς",
+      "orTap": "Πάτα μια χώρα για {points, plural, one {# βαθμό} other {# βαθμούς}}, ή:",
+      "orClick": "Κάνε κλικ σε μια χώρα για {points, plural, one {# βαθμό} other {# βαθμούς}}, ή:"
+    },
     "juryScaleReveal": {
       "title": "Ψηφοφορία κριτικής",
       "awardingPoints": "Απονομή {count, plural, =1 {# βαθμού} other {# βαθμών}}",
@@ -2176,7 +2182,7 @@
       },
       "qualifiers": {
         "title": "Διάλεξε ποιοι περνούν, χωρίς βαθμούς",
-        "text": "Ενεργοποίησε: <b>{pickQualifiers}</b>. Τότε στον ημιτελικό διαλέγεις μόνο ποιοι περνούν.",
+        "text": "Πριν από τον πρώτο βαθμό του ημιτελικού υπάρχει ένα κουμπί γι’ αυτό δίπλα στο <b>{present}</b>. Τότε διαλέγεις μόνο ποιοι περνούν. Το <b>{pickQualifiers}</b> είναι το ίδιο ως ρύθμιση.",
         "words": "ημιτελικός πρόκριση διαιρεμένη οθόνη φιναλίστ"
       },
       "quick": {

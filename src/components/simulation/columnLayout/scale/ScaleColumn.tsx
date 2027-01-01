@@ -3,6 +3,10 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { EdgeProgress, PresentRow, SpeedSlider } from '../controls';
+import {
+  ChoiceAndPresent,
+  useQualifierChoice,
+} from '../QualifierChoiceControls';
 import { COLUMN_PART, WINDOW_CLASS, WINDOW_FRAME_CLASS } from '../VotingColumn';
 
 import {
@@ -37,6 +41,7 @@ const ScaleColumn = ({
   const t = useTranslations('simulation.view');
   const { isAwaitingFinish } = useScaleReveal();
   const progress = useScaleProgress();
+  const hasChoice = useQualifierChoice() !== null;
   const presentationModeEnabled = useGeneralStore(
     (state) => state.settings.presentationModeEnabled,
   );
@@ -71,13 +76,8 @@ const ScaleColumn = ({
         <ScaleFinishButton className="w-full" />
       </>
     );
-  } else if (presentationModeEnabled) {
-    footer = (
-      <>
-        <div className="h-px bg-hair" />
-        <PresentRow />
-      </>
-    );
+  } else if (presentationModeEnabled || hasChoice) {
+    footer = <ChoiceAndPresent withPresent={presentationModeEnabled} />;
   }
 
   if (compact) {

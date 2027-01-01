@@ -6,6 +6,11 @@ import React from 'react';
 import BottomSheet from './BottomSheet';
 import { PresentationOptions } from './controls';
 import {
+  QualifierChoiceInSheet,
+  QualifierChoicePeek,
+  useChoiceInPeek,
+} from './QualifierChoiceControls';
+import {
   PlaceChips,
   QualifiedList,
   QualifiersFlagGrid,
@@ -55,6 +60,7 @@ const QualifiersSheet = ({
   const presentationModeEnabled = useGeneralStore(
     (state) => state.settings.presentationModeEnabled,
   );
+  const choiceInPeek = useChoiceInPeek(isPresenting);
   const isSplit = q.splitCandidates.length > 0;
 
   const pauseButton = (
@@ -110,8 +116,18 @@ const QualifiersSheet = ({
             isPresenting ? pauseButton : <QualifierRandomQuickButton q={q} />
           }
         />
-        {!isPresenting && (
-          <QualifierHint className="!text-[13px] -mb-1 text-white/80" />
+        {choiceInPeek ? (
+          <QualifierChoicePeek
+            onPresent={
+              presentationModeEnabled
+                ? () => setPresentationSettings({ isPresenting: true })
+                : undefined
+            }
+          />
+        ) : (
+          !isPresenting && (
+            <QualifierHint className="!text-[13px] -mb-1 text-white/80" />
+          )
         )}
         <PlaceChips q={q} />
         {isSplit && (
@@ -155,6 +171,9 @@ const QualifiersSheet = ({
       )}
       <div className="h-px bg-hair" />
       <BoardColumnsSetting />
+      {!isPresenting && (
+        <QualifierChoiceInSheet hidden={choiceInPeek} onPress={close} />
+      )}
       {presentationModeEnabled && !isPresenting && (
         <PresentButton onPresent={close} />
       )}

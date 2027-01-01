@@ -928,6 +928,12 @@
     "finishRandomly": "Finish randomly",
     "douzePoints": "{count} {count, plural, =1 {point} other {points}}",
     "chooseCountryToQualify": "Choose a country to qualify",
+    "qualifierChoice": {
+      "pick": "{count, plural, one {Just pick the qualifier} other {Just pick the # qualifiers}}",
+      "give": "Give points instead",
+      "orTap": "Tap a country to give it {points, plural, one {# point} other {# points}}, or:",
+      "orClick": "Click a country to give it {points, plural, one {# point} other {# points}}, or:"
+    },
     "juryScaleReveal": {
       "title": "Jury vote",
       "awardingPoints": "Awarding {count, plural, =1 {# point} other {# points}}",
@@ -2176,7 +2182,7 @@
       },
       "qualifiers": {
         "title": "Choose who qualifies, without points",
-        "text": "Turn on <b>{pickQualifiers}</b>. Then in a semi-final you only choose who goes through.",
+        "text": "Before a semi-final’s first point there’s a button for it next to <b>{present}</b>. Then you only choose who goes through. <b>{pickQualifiers}</b> is the same as a setting.",
         "words": "semi-final split screen finalists envelope qualify qualifiers"
       },
       "quick": {

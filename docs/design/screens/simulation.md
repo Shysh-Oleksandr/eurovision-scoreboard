@@ -151,6 +151,12 @@ by the theme and never restyled here, only sized.
   places (dashed outlines while empty), At random ("Next qualifier", "All 6
   left"), Present. Phones and the stripe show the places as a row of flags
   where the jury points strip sits; the split screen floats above them.
+- **The way into that mode** is a full-width `surface` button above Present,
+  there only until the first point ("Just pick the 10 qualifiers"), and the
+  way back takes its exact place ("Give points instead"). It's never filled:
+  Present stays the one filled button. Its place stays empty afterwards so
+  Present doesn't move. Phones have it in the closed sheet once, then in the
+  pulled-up one: a row there costs the board 10% of its rows' size.
 - **A flag everyone shares says nothing** (national finals,
   `docs/shared-flag.md`): rows lose it and show the song after the artist,
   medium weight at 72% of the row's own colour, never in capitals, and never

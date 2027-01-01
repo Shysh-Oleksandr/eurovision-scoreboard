@@ -928,6 +928,12 @@
     "finishRandomly": "Zakończ losowo",
     "douzePoints": "{count} {count, plural, =1 {punkt} other {punkty}}",
     "chooseCountryToQualify": "Wybierz kraj, który awansuje",
+    "qualifierChoice": {
+      "pick": "{count, plural, one {Wybierz tylko awansującego} few {Wybierz tylko # awansujących} many {Wybierz tylko # awansujących} other {Wybierz tylko # awansujących}}",
+      "give": "Wolę dawać punkty",
+      "orTap": "Dotknij kraju, aby dać mu {points, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}, albo:",
+      "orClick": "Kliknij kraj, aby dać mu {points, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}}, albo:"
+    },
     "juryScaleReveal": {
       "title": "Głosowanie jury",
       "awardingPoints": "Przyznawanie {count, plural, =1 {# punktu} other {# punktów}}",
@@ -2176,7 +2182,7 @@
       },
       "qualifiers": {
         "title": "Wybieranie awansujących bez punktów",
-        "text": "Włącz <b>{pickQualifiers}</b>. W półfinale wybierasz wtedy tylko, kto przechodzi dalej.",
+        "text": "Przed pierwszym punktem półfinału jest do tego przycisk obok <b>{present}</b>. Wybierasz wtedy tylko, kto przechodzi dalej. <b>{pickQualifiers}</b> to to samo jako ustawienie.",
         "words": "półfinał awans podzielony ekran finaliści"
       },
       "quick": {

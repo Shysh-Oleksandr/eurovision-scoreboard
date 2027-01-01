@@ -32,9 +32,15 @@ on the flat page: no card, no lines under headings.
   (docs/store-submission.md). `#credits` is what the flags' licences ask for.
 - Restyling never touches the words of Privacy and Terms.
 
-## Admin (`app/admin/errors`, `app/admin/reports`)
+## Admin (`app/admin/*`)
 
 Only the owner sees these, in English: the shared parts as they come, no design
 of their own. A flat page like `/admin/sounds`: the title with `Segmented` or
 `SegmentedTabs` beside it, then the content. Deleting asks with
 `useConfirmation`, never the browser's `confirm()`.
+
+- **`layout.web.tsx` holds what they share**: the admins-only check, the bar
+  with every admin page and the scroller under it. A page renders its `<main>`
+  only. Add a new page to the layout's `PAGES`.
+- The bar's current page has an accent line under it, so it doesn't look like
+  the page's own tabs (the segmented well).

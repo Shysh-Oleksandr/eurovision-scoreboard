@@ -526,6 +526,41 @@ column sizing, sheet, stripe, minimal view, presenting) and swaps the parts:
   with the classic `PickQualifiersSimulation`; mounted once per layout. A
   presentation opens and resolves it itself (`usePresentationLoop`).
 
+### Offered on the board: "Just pick the 10 qualifiers"
+
+New fans don't find the setting, so the board offers it before a stage's
+first point (`qualifierChoice.ts`, `QualifierChoiceControls.tsx`; mock
+`.impeccable/mocks/pick-qualifiers.html`). While picking, the same place says
+"Give points instead". A press writes `isPickQualifiersMode` (synced), so the
+next semi-final follows. It isn't the default on purpose: a new fan's first
+contest starts with a semi-final, and the scoreboard is what they came for.
+
+- **When** (`getQualifierChoice`): a stage that sends some of its entries on,
+  with no point and no qualifier yet (Undo brings it back). Not when the stage
+  has its own choice (`overrides.pickQualifiers`), since the setting wouldn't
+  change it, and no "Just pick" when its votes were set by hand. Never while
+  presenting or while a screen has the board's place.
+- **Replays:** a real show never offers it and never picks (`startRealShow`
+  gives its stages on the board `pickQualifiers: false`; the setup's stages
+  keep following the setting). Another replay only offers "Give points
+  instead": a save doesn't say whether a stage was picked, so the setting
+  decides how it opens. Not with a ranking draw's votes.
+- **Column:** in a slot above Present (`data-col-slot`). `useColumnFit`
+  (`fitSlot`) counts it apart from the other parts: on a short screen the
+  window gives up to 60px for the button (`--sim-give`), and once it's gone
+  its place stays empty as far as the screen has room (`--sim-hold`), so
+  Present doesn't move at the first point.
+- **Phones:** in the closed sheet, with Present beside it, until one semi-final
+  has started with it there (`simViewStore.qualifierChoiceSeen`, per device),
+  then above Present in the pulled-up sheet. The row makes the board's rows
+  about 10% smaller until the first tap, which is fine only once. With Voting
+  hints off it's in the pulled-up sheet from the start.
+- **A phone on its side:** above Present, and under the hint while picking,
+  where the column scrolls.
+- **Not in** the minimal view (it's for recording) or the classic layout.
+- The press replaces the whole column or sheet, so the button that comes in
+  its place takes the focus (`movesFocus`).
+
 ## 8. Compact: a phone on its side
 
 A phone turned sideways (844 × 390 on an iPhone 13) was too short for the

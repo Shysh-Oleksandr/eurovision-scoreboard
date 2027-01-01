@@ -27,10 +27,16 @@ interface SimViewState {
    * from then on the "Choose a country to give N points" hint stays away.
    */
   boardTapped: boolean;
+  /**
+   * A semi-final started with "Just pick the 10 qualifiers" in the closed
+   * sheet: from then on phones have it in the pulled-up one.
+   */
+  qualifierChoiceSeen: boolean;
   setMinimalView: (minimalView: boolean) => void;
   setPhoneColumns: (phoneColumns: PhoneBoardColumns) => void;
   setQuickRandom: (quickRandom: QuickRandomScope) => void;
   setBoardTapped: () => void;
+  setQualifierChoiceSeen: () => void;
 }
 
 /**
@@ -44,10 +50,12 @@ export const useSimViewStore = create<SimViewState>()(
       phoneColumns: 'auto',
       quickRandom: 'next',
       boardTapped: false,
+      qualifierChoiceSeen: false,
       setMinimalView: (minimalView) => set({ minimalView }),
       setPhoneColumns: (phoneColumns) => set({ phoneColumns }),
       setQuickRandom: (quickRandom) => set({ quickRandom }),
       setBoardTapped: () => set({ boardTapped: true }),
+      setQualifierChoiceSeen: () => set({ qualifierChoiceSeen: true }),
     }),
     {
       name: 'sim-view-storage',
@@ -57,11 +65,13 @@ export const useSimViewStore = create<SimViewState>()(
         phoneColumns,
         quickRandom,
         boardTapped,
+        qualifierChoiceSeen,
       }) => ({
         minimalView,
         phoneColumns,
         quickRandom,
         boardTapped,
+        qualifierChoiceSeen,
       }),
     },
   ),

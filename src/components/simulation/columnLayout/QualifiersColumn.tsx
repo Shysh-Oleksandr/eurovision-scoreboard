@@ -4,6 +4,11 @@ import React from 'react';
 
 import { PresentRow, SpeedSlider } from './controls';
 import {
+  ChoiceAndPresent,
+  QualifierChoiceInline,
+  useQualifierChoice,
+} from './QualifierChoiceControls';
+import {
   QualifiedList,
   QualifierHint,
   QualifierRandomGroup,
@@ -42,6 +47,7 @@ const QualifiersColumn = ({
   }`;
   const t = useTranslations('simulation.view');
   const q = useQualifiers();
+  const hasChoice = useQualifierChoice() !== null && !compact;
   const presentationModeEnabled = useGeneralStore(
     (state) => state.settings.presentationModeEnabled,
   );
@@ -71,12 +77,12 @@ const QualifiersColumn = ({
         <PresentRow isPresenting withJuryOptions={false} />
       </>
     );
-  } else if (presentationModeEnabled) {
+  } else if (presentationModeEnabled || hasChoice) {
     footer = (
-      <>
-        <div className="h-px bg-hair" />
-        <PresentRow />
-      </>
+      <ChoiceAndPresent
+        withChoice={!compact}
+        withPresent={presentationModeEnabled}
+      />
     );
   }
 
@@ -89,6 +95,7 @@ const QualifiersColumn = ({
       />
       <div {...COLUMN_PART} className="flex flex-none flex-col gap-3.5 p-4">
         {!isPresenting && <QualifierHint />}
+        {!isPresenting && compact && <QualifierChoiceInline />}
         <QualifiedList q={q} />
         {!isPresenting && <QualifierRandomGroup q={q} />}
       </div>

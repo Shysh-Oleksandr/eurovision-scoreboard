@@ -2074,6 +2074,11 @@ html .dp-toast-out {
   font-size: 64px;
 }
 
+/* In a button, the label's colour: dark on a light CTA. */
+button .loader {
+  border-top-color: currentcolor;
+}
+
 @keyframes rotation {
   0% {
     transform: rotate(0deg);
@@ -3963,8 +3968,10 @@ html .dp-toast-out {
     min-width: 0;
   }
 
+  /* Long names truncate: they never push the header to two rows. */
   .dp-hub-header[data-layout='row'] .dp-combo-field {
     flex: 0 1 auto;
+    min-width: 220px;
     max-width: 300px;
   }
 
@@ -4006,6 +4013,12 @@ html .dp-toast-out {
   .dp-hub-header[data-fit-measuring] > *,
   .dp-hub-header[data-fit-measuring] .dp-hub-tools > * {
     flex: none !important;
+  }
+
+  /* One row needs room for the combos at their narrowest, whatever the names
+     in them and whether one is open. */
+  .dp-hub-header[data-fit-measuring][data-layout='row'] .dp-combo-field {
+    width: 220px;
   }
 
   /* Custom entry editor footer (EntryActionBar): one row; then Delete as

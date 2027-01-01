@@ -13,7 +13,6 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
 
 import {
   QueryErrorsParams,
@@ -80,17 +79,9 @@ const Json: React.FC<{ src: object }> = ({ src }) => (
 );
 
 function AdminErrorsPage() {
-  const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const accessToken = useAuthStore((state) => state.accessToken);
   const { confirm } = useConfirmation();
-
-  // Admin check - redirect if not admin
-  useEffect(() => {
-    if (accessToken !== null && (!user || !user.isAdmin)) {
-      router.push('/');
-    }
-  }, [user, accessToken, router]);
 
   // Filters and pagination state
   const [page, setPage] = useState(1);
@@ -401,325 +392,309 @@ function AdminErrorsPage() {
     onSortingChange: setSorting,
   });
 
-  if (!accessToken || !user || !user.isAdmin) {
-    return (
-      <div className="min-h-screen bg-p-950 p-8 text-white">
-        Checking access…
-      </div>
-    );
-  }
-
   if (error) {
     return (
-      <div className="min-h-screen bg-p-950 p-8 text-white">
+      <main className="mx-auto max-w-[1240px] px-3 pt-4 md:px-7 md:pt-[26px]">
         Couldn&apos;t load the errors: {String(error)}
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="safe-area-padding h-full overflow-y-auto bg-p-950 text-white">
-      <main className="dp-flat mx-auto max-w-[1240px] px-3 pb-[60px] pt-4 text-[13.5px] font-medium md:px-7 md:pb-[90px] md:pt-[26px]">
-        <header className="mb-5 flex flex-wrap items-center gap-x-[22px] gap-y-3">
-          <h1 className="text-[24px] font-extrabold tracking-[-0.022em]">
-            Errors
-          </h1>
-          <Segmented
-            ariaLabel="Status"
-            value={isFixedFilter}
-            options={STATUSES}
-            onChange={(value) => {
-              setIsFixedFilter(value);
-              setPage(1);
-            }}
-          />
-          <Button className="ml-auto" onClick={() => router.push('/')}>
-            Back to the scoreboard
-          </Button>
-        </header>
+    <main className="dp-flat mx-auto max-w-[1240px] px-3 pb-[60px] pt-4 text-[13.5px] font-medium md:px-7 md:pb-[90px] md:pt-[26px]">
+      <header className="mb-5 flex flex-wrap items-center gap-x-[22px] gap-y-3">
+        <h1 className="text-[24px] font-extrabold tracking-[-0.022em]">
+          Errors
+        </h1>
+        <Segmented
+          ariaLabel="Status"
+          value={isFixedFilter}
+          options={STATUSES}
+          onChange={(value) => {
+            setIsFixedFilter(value);
+            setPage(1);
+          }}
+        />
+      </header>
 
-        <div className="grid grid-cols-1 gap-2 2cols:grid-cols-2 lg:grid-cols-4">
-          <TextField
-            label="Message"
-            value={messageFilter}
-            onValue={(value) => {
-              setMessageFilter(value);
-              setPage(1);
-            }}
-          />
-          <TextField
-            label="User ID"
-            value={userIdFilter}
-            onValue={(value) => {
-              setUserIdFilter(value);
-              setPage(1);
-            }}
-          />
-          <TextField
-            type="date"
-            label="From"
-            inputClassName="[color-scheme:dark]"
-            value={dateFromFilter}
-            onValue={(value) => {
-              setDateFromFilter(value);
-              setPage(1);
-            }}
-          />
-          <TextField
-            type="date"
-            label="To"
-            inputClassName="[color-scheme:dark]"
-            value={dateToFilter}
-            onValue={(value) => {
-              setDateToFilter(value);
-              setPage(1);
-            }}
-          />
-        </div>
+      <div className="grid grid-cols-1 gap-2 2cols:grid-cols-2 lg:grid-cols-4">
+        <TextField
+          label="Message"
+          value={messageFilter}
+          onValue={(value) => {
+            setMessageFilter(value);
+            setPage(1);
+          }}
+        />
+        <TextField
+          label="User ID"
+          value={userIdFilter}
+          onValue={(value) => {
+            setUserIdFilter(value);
+            setPage(1);
+          }}
+        />
+        <TextField
+          type="date"
+          label="From"
+          inputClassName="[color-scheme:dark]"
+          value={dateFromFilter}
+          onValue={(value) => {
+            setDateFromFilter(value);
+            setPage(1);
+          }}
+        />
+        <TextField
+          type="date"
+          label="To"
+          inputClassName="[color-scheme:dark]"
+          value={dateToFilter}
+          onValue={(value) => {
+            setDateToFilter(value);
+            setPage(1);
+          }}
+        />
+      </div>
 
-        {/* One line over the table: what was found, or what is selected. */}
-        <div className="my-2 flex min-h-[44px] flex-wrap items-center gap-2">
-          {selectedIds.size > 0 ? (
-            <>
-              <p className="mr-auto font-bold">{selectedIds.size} selected</p>
-              <Button
-                size="sm"
-                onClick={() => handleBulkToggleFixed(true)}
-                disabled={isBulkPending}
-              >
-                Mark as fixed
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => handleBulkToggleFixed(false)}
-                disabled={isBulkPending}
-              >
-                Mark as unfixed
-              </Button>
+      {/* One line over the table: what was found, or what is selected. */}
+      <div className="my-2 flex min-h-[44px] flex-wrap items-center gap-2">
+        {selectedIds.size > 0 ? (
+          <>
+            <p className="mr-auto font-bold">{selectedIds.size} selected</p>
+            <Button
+              size="sm"
+              onClick={() => handleBulkToggleFixed(true)}
+              disabled={isBulkPending}
+            >
+              Mark as fixed
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => handleBulkToggleFixed(false)}
+              disabled={isBulkPending}
+            >
+              Mark as unfixed
+            </Button>
+            <Button
+              variant="quiet"
+              size="sm"
+              className="dp-act--danger"
+              onClick={handleBulkDelete}
+              disabled={isBulkPending}
+            >
+              Delete
+            </Button>
+            <Button
+              variant="quiet"
+              size="sm"
+              onClick={() => setSelectedIds(new Set())}
+            >
+              Clear selection
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="text-white/75">
+              {data
+                ? `${data.total.toLocaleString('en-US')} error${
+                    data.total === 1 ? '' : 's'
+                  }`
+                : ''}
+            </p>
+            {hasFilters && (
               <Button
                 variant="quiet"
                 size="sm"
-                className="dp-act--danger"
-                onClick={handleBulkDelete}
-                disabled={isBulkPending}
+                onClick={() => {
+                  setMessageFilter('');
+                  setUserIdFilter('');
+                  setDateFromFilter('');
+                  setDateToFilter('');
+                  setIsFixedFilter('all');
+                  setPage(1);
+                }}
               >
-                Delete
+                Clear filters
               </Button>
-              <Button
-                variant="quiet"
-                size="sm"
-                onClick={() => setSelectedIds(new Set())}
-              >
-                Clear selection
-              </Button>
-            </>
-          ) : (
-            <>
-              <p className="text-white/75">
-                {data
-                  ? `${data.total.toLocaleString('en-US')} error${
-                      data.total === 1 ? '' : 's'
-                    }`
-                  : ''}
-              </p>
-              {hasFilters && (
-                <Button
-                  variant="quiet"
-                  size="sm"
-                  onClick={() => {
-                    setMessageFilter('');
-                    setUserIdFilter('');
-                    setDateFromFilter('');
-                    setDateToFilter('');
-                    setIsFixedFilter('all');
-                    setPage(1);
-                  }}
-                >
-                  Clear filters
-                </Button>
-              )}
-            </>
-          )}
-        </div>
+            )}
+          </>
+        )}
+      </div>
 
-        {/* Table */}
-        <div className="overflow-hidden rounded-[14px] border border-hair bg-p-900">
-          {isLoading ? (
-            <div className="p-8 text-center">
-              <span className="loader" />
+      {/* Table */}
+      <div className="overflow-hidden rounded-[14px] border border-hair bg-p-900">
+        {isLoading ? (
+          <div className="p-8 text-center">
+            <span className="loader" />
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[1000px] table-fixed leading-[1.4]">
+                <colgroup>
+                  <col style={{ width: '48px' }} />
+                  <col style={{ width: '186px' }} />
+                  <col />
+                  <col style={{ width: '210px' }} />
+                  <col style={{ width: '160px' }} />
+                  <col style={{ width: '176px' }} />
+                </colgroup>
+                <thead className="border-b border-hair-2">
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <tr key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => (
+                        <th
+                          key={header.id}
+                          className="px-3 py-1.5 text-left text-[13px] font-bold text-white/75"
+                        >
+                          {header.isPlaceholder ? null : (
+                            <div
+                              className={`flex items-center gap-2 ${
+                                header.column.getCanSort()
+                                  ? 'cursor-pointer select-none hover:text-white'
+                                  : ''
+                              }`}
+                              onClick={header.column.getToggleSortingHandler()}
+                            >
+                              {flexRender(
+                                header.column.columnDef.header,
+                                header.getContext(),
+                              )}
+                              {{
+                                asc: ' ↑',
+                                desc: ' ↓',
+                              }[header.column.getIsSorted() as string] ?? null}
+                            </div>
+                          )}
+                        </th>
+                      ))}
+                    </tr>
+                  ))}
+                </thead>
+                <tbody className="divide-y divide-white/10">
+                  {table.getRowModel().rows.map((row) => (
+                    <tr
+                      key={row.id}
+                      className="cursor-pointer transition-colors hover:bg-white/[0.06]"
+                      onClick={() => setSelectedError(row.original)}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <td key={cell.id} className="px-3 py-1.5">
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[1000px] table-fixed leading-[1.4]">
-                  <colgroup>
-                    <col style={{ width: '48px' }} />
-                    <col style={{ width: '186px' }} />
-                    <col />
-                    <col style={{ width: '210px' }} />
-                    <col style={{ width: '160px' }} />
-                    <col style={{ width: '176px' }} />
-                  </colgroup>
-                  <thead className="border-b border-hair-2">
-                    {table.getHeaderGroups().map((headerGroup) => (
-                      <tr key={headerGroup.id}>
-                        {headerGroup.headers.map((header) => (
-                          <th
-                            key={header.id}
-                            className="px-3 py-1.5 text-left text-[13px] font-bold text-white/75"
-                          >
-                            {header.isPlaceholder ? null : (
-                              <div
-                                className={`flex items-center gap-2 ${
-                                  header.column.getCanSort()
-                                    ? 'cursor-pointer select-none hover:text-white'
-                                    : ''
-                                }`}
-                                onClick={header.column.getToggleSortingHandler()}
-                              >
-                                {flexRender(
-                                  header.column.columnDef.header,
-                                  header.getContext(),
-                                )}
-                                {{
-                                  asc: ' ↑',
-                                  desc: ' ↓',
-                                }[header.column.getIsSorted() as string] ??
-                                  null}
-                              </div>
-                            )}
-                          </th>
-                        ))}
-                      </tr>
-                    ))}
-                  </thead>
-                  <tbody className="divide-y divide-white/10">
-                    {table.getRowModel().rows.map((row) => (
-                      <tr
-                        key={row.id}
-                        className="cursor-pointer transition-colors hover:bg-white/[0.06]"
-                        onClick={() => setSelectedError(row.original)}
-                      >
-                        {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id} className="px-3 py-1.5">
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext(),
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+
+            {/* Pagination */}
+            {data && data.totalPages > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hair px-3 py-2.5">
+                <div className="text-white/75">
+                  Showing {(page - 1) * 20 + 1} to{' '}
+                  {Math.min(page * 20, data.total)} of {data.total} errors
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={page === 1}
+                  >
+                    Previous
+                  </Button>
+                  <span className="px-1 tabular-nums">
+                    Page {page} of {data.totalPages}
+                  </span>
+                  <Button
+                    size="sm"
+                    onClick={() =>
+                      setPage((p) => Math.min(data.totalPages, p + 1))
+                    }
+                    disabled={page >= data.totalPages}
+                  >
+                    Next
+                  </Button>
+                </div>
               </div>
+            )}
 
-              {/* Pagination */}
-              {data && data.totalPages > 1 && (
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hair px-3 py-2.5">
-                  <div className="text-white/75">
-                    Showing {(page - 1) * 20 + 1} to{' '}
-                    {Math.min(page * 20, data.total)} of {data.total} errors
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      disabled={page === 1}
-                    >
-                      Previous
-                    </Button>
-                    <span className="px-1 tabular-nums">
-                      Page {page} of {data.totalPages}
-                    </span>
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        setPage((p) => Math.min(data.totalPages, p + 1))
-                      }
-                      disabled={page >= data.totalPages}
-                    >
-                      Next
-                    </Button>
-                  </div>
-                </div>
-              )}
+            {data && data.data.length === 0 && (
+              <div className="p-8 text-center">
+                <p>No errors found</p>
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
-              {data && data.data.length === 0 && (
-                <div className="p-8 text-center">
-                  <p>No errors found</p>
-                </div>
+      <FramedModal
+        isOpen={!!selectedError}
+        onClose={() => setSelectedError(null)}
+        title="Error details"
+        withBlur
+        widthClassName="2cols:!w-[min(100%,900px)] 2cols:!max-w-[900px]"
+        heightClassName="2cols:!max-h-[calc(100dvh-80px)]"
+      >
+        {selectedError && (
+          <div className="space-y-5 text-[14px] text-white">
+            <p className="break-words text-[16px] font-bold leading-[1.4]">
+              {selectedError.message}
+            </p>
+            <p className="text-white/75">
+              {formatDate(selectedError.createdAt)}, ID{' '}
+              <span className="select-text break-all font-mono text-[13px]">
+                {selectedError._id}
+              </span>
+              {selectedError.userId && (
+                <>
+                  , user{' '}
+                  <span className="select-text break-all font-mono text-[13px]">
+                    {selectedError.userId}
+                  </span>
+                </>
               )}
-            </>
-          )}
-        </div>
-
-        <FramedModal
-          isOpen={!!selectedError}
-          onClose={() => setSelectedError(null)}
-          title="Error details"
-          withBlur
-          widthClassName="2cols:!w-[min(100%,900px)] 2cols:!max-w-[900px]"
-          heightClassName="2cols:!max-h-[calc(100dvh-80px)]"
-        >
-          {selectedError && (
-            <div className="space-y-5 text-[14px] text-white">
-              <p className="break-words text-[16px] font-bold leading-[1.4]">
-                {selectedError.message}
-              </p>
-              <p className="text-white/75">
-                {formatDate(selectedError.createdAt)}, ID{' '}
-                <span className="select-text break-all font-mono text-[13px]">
-                  {selectedError._id}
-                </span>
-                {selectedError.userId && (
-                  <>
-                    , user{' '}
-                    <span className="select-text break-all font-mono text-[13px]">
-                      {selectedError.userId}
-                    </span>
-                  </>
-                )}
-              </p>
-              {selectedError.stack && (
-                <Section title="Stack trace">
-                  <Code>{selectedError.stack}</Code>
-                </Section>
-              )}
-              {selectedError.componentStack && (
-                <Section title="Component stack">
-                  <Code>
-                    {selectedError.componentStack.replace(/^\n+/, '')}
-                  </Code>
-                </Section>
-              )}
-              {selectedError.userDetails && (
-                <Section title="Device">
-                  <Code>
-                    {JSON.stringify(selectedError.userDetails, null, 2)}
-                  </Code>
-                </Section>
-              )}
-              {selectedError.generalInfo && (
-                <Section title="General">
-                  <Json src={selectedError.generalInfo} />
-                </Section>
-              )}
-              {selectedError.countriesInfo && (
-                <Section title="Countries">
-                  <Json src={selectedError.countriesInfo} />
-                </Section>
-              )}
-              {selectedError.scoreboardInfo && (
-                <Section title="Scoreboard">
-                  <Json src={selectedError.scoreboardInfo} />
-                </Section>
-              )}
-            </div>
-          )}
-        </FramedModal>
-      </main>
-    </div>
+            </p>
+            {selectedError.stack && (
+              <Section title="Stack trace">
+                <Code>{selectedError.stack}</Code>
+              </Section>
+            )}
+            {selectedError.componentStack && (
+              <Section title="Component stack">
+                <Code>{selectedError.componentStack.replace(/^\n+/, '')}</Code>
+              </Section>
+            )}
+            {selectedError.userDetails && (
+              <Section title="Device">
+                <Code>
+                  {JSON.stringify(selectedError.userDetails, null, 2)}
+                </Code>
+              </Section>
+            )}
+            {selectedError.generalInfo && (
+              <Section title="General">
+                <Json src={selectedError.generalInfo} />
+              </Section>
+            )}
+            {selectedError.countriesInfo && (
+              <Section title="Countries">
+                <Json src={selectedError.countriesInfo} />
+              </Section>
+            )}
+            {selectedError.scoreboardInfo && (
+              <Section title="Scoreboard">
+                <Json src={selectedError.scoreboardInfo} />
+              </Section>
+            )}
+          </div>
+        )}
+      </FramedModal>
+    </main>
   );
 }
 

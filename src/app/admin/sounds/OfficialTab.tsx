@@ -389,7 +389,7 @@ const OfficialTab: React.FC<OfficialTabProps> = ({
       <div className="grid items-start gap-5 md:grid-cols-[230px_minmax(0,1fr)] md:gap-[26px]">
         <nav
           aria-label="Official themes"
-          className="-mx-3 flex gap-1 overflow-x-auto px-3 py-1 md:sticky md:top-[18px] md:mx-0 md:grid md:max-h-[calc(100dvh-36px)] md:gap-0.5 md:overflow-y-auto md:px-px"
+          className="-mx-3 flex gap-1 overflow-x-auto px-3 py-1 md:sticky md:top-[18px] md:mx-0 md:grid md:max-h-[calc(100dvh-88px)] md:gap-0.5 md:overflow-y-auto md:px-px"
         >
           {themes.map(({ id, state }) => (
             <button

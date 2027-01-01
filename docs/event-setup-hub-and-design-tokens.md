@@ -174,7 +174,8 @@ attributes, all inside a layout effect, so nothing flashes. It re-measures
 after each render of the host, on width changes, on text changes inside
 (MutationObserver) and when fonts load.
 
-- Header (`HEADER_STEPS`): one row → combos on the first row with the rest
+- Header (`HEADER_STEPS`): one row (measured with both combos at their
+  narrowest, 220px, whatever their names) → combos on the first row with the rest
   stretched across the second → the same with the profile button reduced to
   the avatar.
 - Header picker tabs (`TAB_STEPS` in `hub/picker/PickerBody.tsx`, `targets:

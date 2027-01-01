@@ -66,7 +66,10 @@ export const HELP_GROUPS: HelpGroup[] = [
       { id: 'odds', names: { randomness: 'settings.odds.randomnessLevel' } },
       {
         id: 'qualifiers',
-        names: { pickQualifiers: 'settings.list.pickQualifiers' },
+        names: {
+          present: 'simulation.view.present',
+          pickQualifiers: 'settings.list.pickQualifiers',
+        },
         setting: 'isPickQualifiersMode',
       },
       {
