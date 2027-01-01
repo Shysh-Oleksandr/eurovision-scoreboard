@@ -4,7 +4,6 @@ import React, { useMemo } from 'react';
 
 import type { HistoryRowTone } from '../../components/HistoryRow';
 import RecordBlock, { RecordRow } from '../../components/RecordBlock';
-import { yoursPath } from '../../route';
 import { contestTitle } from '../contests';
 import {
   RECORDS_FROM,
@@ -12,13 +11,13 @@ import {
   yoursRecords,
   YoursScoreRecord,
 } from '../records';
-import { useYours, useYoursText } from '../yoursContext';
+import { useYours, useYoursPath, useYoursText } from '../yoursContext';
 
-import { useYoursFormat } from './format';
 import { useShareScope } from './YoursCountry';
 import YoursFilter from './YoursFilter';
 import { useYoursSummary } from './YoursFront';
 
+import { useNumberFormat } from '@/hooks/useNumberFormat';
 import type { MyContestResult } from '@/types/myResults';
 
 const heading =
@@ -30,12 +29,13 @@ const heading =
  * differ in how many vote.
  */
 const YoursRecords: React.FC = () => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const { entries, entryOf } = useYours();
   const summary = useYoursSummary();
   const scope = useShareScope();
-  const format = useYoursFormat();
+  const format = useNumberFormat();
   const count = entries.contests.length;
   const records = useMemo(
     () => (count >= RECORDS_FROM ? yoursRecords(entries) : null),

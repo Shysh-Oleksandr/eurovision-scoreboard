@@ -91,6 +91,8 @@ interface VotesViewProps {
   focus?: { code: string; token: number } | null;
   /** Opens a voter's table in the Voting data tab (from Given). */
   onOpenVotingData?: (code: string) => void;
+  /** Which country is in the middle, and which way: the share image's too. */
+  onShownChange?: (shown: { code: string; direction: VotesDirection }) => void;
 }
 
 /**
@@ -108,6 +110,7 @@ const VotesView: React.FC<VotesViewProps> = ({
   getPoints,
   focus,
   onOpenVotingData,
+  onShownChange,
 }) => {
   const t = useTranslations('simulation.finalStats.votes');
   const statusText = useStatusText();
@@ -145,6 +148,11 @@ const VotesView: React.FC<VotesViewProps> = ({
   }, [activeCode, centerCode]);
 
   const direction = directionFor(center, wanted);
+
+  useEffect(() => {
+    if (activeCode) onShownChange?.({ code: activeCode, direction });
+  }, [activeCode, direction, onShownChange]);
+
   const links = useMemo(
     () =>
       center

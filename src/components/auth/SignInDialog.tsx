@@ -1,7 +1,14 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { flushSync } from 'react-dom';
 
 import {
   clearPendingEmailSignIn,
@@ -19,34 +26,41 @@ import { requestLinkEmailCode, verifyLinkEmailCode } from '@/api/signInMethods';
 import Button from '@/components/common/Button';
 import { TextField } from '@/components/common/Field';
 import Dialog from '@/components/common/Modal/Dialog';
+import SignInButtons from '@/components/common/SignInButtons';
 import { toast } from '@/helpers/toast';
-import { useEmailSignInStore } from '@/state/emailSignInStore';
+import { useSignInStore } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
 const CODE_LENGTH = 6;
 
-type Step = 'email' | 'code';
+type Step = 'methods' | 'email' | 'code';
 
 /**
- * Passwordless sign-in (docs/email-sign-in.md): an email address, then the
- * 6-digit code we email to it. Signs in or creates the account in one go.
- * Opened by "Continue with email" in `SignInButtons`, over any modal.
+ * Signing in, over whatever is open: what an account is for and the three
+ * ways in (`openSignIn`), then for email the address and the 6-digit code we
+ * send to it (docs/email-sign-in.md), all in one dialog. It closes once
+ * signed in and leaves the fan where they were.
  *
- * In `link` mode (Edit profile → Sign-in methods, docs/sign-in-methods.md)
- * the same two steps add or change the signed-in account's address instead.
+ * "Continue with email" of the `SignInButtons` on a screen starts at the
+ * address. In `link` mode (Account → Sign-in methods,
+ * docs/sign-in-methods.md) the email steps add or change the signed-in
+ * account's address instead.
  */
-const EmailSignInModal: React.FC = () => {
+const SignInDialog: React.FC = () => {
   const t = useTranslations('widgets.profile.emailSignIn');
   const tProfile = useTranslations('widgets.profile');
   const locale = useLocale();
-  const isOpen = useEmailSignInStore((s) => s.isOpen);
-  const mode = useEmailSignInStore((s) => s.mode);
-  const close = useEmailSignInStore((s) => s.close);
+  const isOpen = useSignInStore((s) => s.isOpen);
+  const mode = useSignInStore((s) => s.mode);
+  const start = useSignInStore((s) => s.start);
+  const reason = useSignInStore((s) => s.reason);
+  const close = useSignInStore((s) => s.close);
+  const isSignedIn = useAuthStore((s) => !!s.user);
   const loginWithEmailCode = useAuthStore((s) => s.loginWithEmailCode);
   const hasEmail = useAuthStore((s) => !!s.user?.email);
   const isLink = mode === 'link';
 
-  const [step, setStep] = useState<Step>('email');
+  const [step, setStep] = useState<Step>(start);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -57,11 +71,12 @@ const EmailSignInModal: React.FC = () => {
 
   const emailRef = useRef<HTMLInputElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
+  const methodsRef = useRef<HTMLDivElement>(null);
   const lastModeRef = useRef(mode);
+  const cameBackRef = useRef(false);
 
-  // Reopening within the code's lifetime resumes at the code step.
-  useEffect(() => {
-    if (!isOpen) return;
+  // Within a code's lifetime it resumes at the code step.
+  const goToEmail = useCallback(() => {
     const pending = loadPendingEmailSignIn(Date.now(), mode);
 
     setError(null);
@@ -77,10 +92,22 @@ const EmailSignInModal: React.FC = () => {
       setStep('email');
     }
     lastModeRef.current = mode;
-  }, [isOpen, mode]);
+  }, [mode]);
+
+  // Before it's painted: the step it closed on would show for a moment.
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    if (start === 'methods') setStep('methods');
+    else goToEmail();
+  }, [isOpen, start, goToEmail]);
+
+  // Signed in by any of the three (the apps' account sheets answer later).
+  useEffect(() => {
+    if (isOpen && mode === 'signIn' && isSignedIn) close();
+  }, [isOpen, mode, isSignedIn, close]);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
+    if (!isOpen || step === 'methods') return undefined;
     // After the modal's open transition has mounted the content.
     const id = window.setTimeout(() => {
       (step === 'email' ? emailRef : codeRef).current?.focus();
@@ -88,6 +115,15 @@ const EmailSignInModal: React.FC = () => {
 
     return () => window.clearTimeout(id);
   }, [isOpen, step]);
+
+  // The Back button is gone: the focus goes to the button pressed before it.
+  useEffect(() => {
+    if (step !== 'methods' || !cameBackRef.current) return;
+    cameBackRef.current = false;
+    Array.from(methodsRef.current?.querySelectorAll('button') ?? [])
+      .pop()
+      ?.focus();
+  }, [step]);
 
   // Ticks the resend countdown.
   useEffect(() => {
@@ -224,16 +260,32 @@ const EmailSignInModal: React.FC = () => {
     setStep('email');
   };
 
+  // In the press itself: iPhones bring the keyboard up only then.
+  const pressEmail = () => {
+    flushSync(goToEmail);
+    (emailRef.current ?? codeRef.current)?.focus();
+  };
+
+  const backToMethods = () => {
+    setError(null);
+    cameBackRef.current = true;
+    setStep('methods');
+  };
+
   const secondsToResend = Math.max(0, Math.ceil((resendAt - now) / 1000));
 
-  const title =
-    step === 'code'
-      ? t('codeTitle')
-      : !isLink
-      ? t('title')
-      : hasEmail
-      ? t('changeTitle')
-      : t('linkTitle');
+  const isMethods = step === 'methods';
+  const title = isMethods
+    ? reason
+      ? tProfile(`signInDialog.titles.${reason}`)
+      : tProfile('signIn')
+    : step === 'code'
+    ? t('codeTitle')
+    : !isLink
+    ? t('title')
+    : hasEmail
+    ? t('changeTitle')
+    : t('linkTitle');
 
   return (
     <Dialog
@@ -241,12 +293,14 @@ const EmailSignInModal: React.FC = () => {
       onClose={() => {
         if (!isBusy) close();
       }}
-      // Above every modal that shows the sign-in buttons (reports sit at 1110).
+      // Above everything that can ask to sign in (reports sit at 1110).
       overlayClassName="!z-[1120]"
       width={440}
       title={title}
       text={
-        step === 'email'
+        isMethods
+          ? tProfile('signInDialog.text')
+          : step === 'email'
           ? t(
               !isLink
                 ? 'emailBody'
@@ -259,100 +313,120 @@ const EmailSignInModal: React.FC = () => {
               b: (chunks) => <strong className="text-white">{chunks}</strong>,
             })
       }
-      action={{
-        label:
-          step === 'email'
-            ? t('sendCode')
-            : isLink
-            ? t('confirm')
-            : t('signIn'),
-        onClick: () => void (step === 'email' ? sendCode(false) : verify(code)),
-        isLoading: isBusy,
-        disabled: step === 'code' && code.length !== CODE_LENGTH,
-      }}
+      cancel={
+        step === 'email' && start === 'methods'
+          ? {
+              label: tProfile('signInDialog.back'),
+              onClick: backToMethods,
+              disabled: isBusy,
+            }
+          : undefined
+      }
+      action={
+        isMethods
+          ? undefined
+          : {
+              label:
+                step === 'email'
+                  ? t('sendCode')
+                  : isLink
+                  ? t('confirm')
+                  : t('signIn'),
+              onClick: () =>
+                void (step === 'email' ? sendCode(false) : verify(code)),
+              isLoading: isBusy,
+              disabled: step === 'code' && code.length !== CODE_LENGTH,
+            }
+      }
     >
-      {/* A form for the browser's autofill; Enter is the dialog's. */}
-      <form
-        noValidate
-        onSubmit={(e) => e.preventDefault()}
-        className="flex flex-col gap-3"
-      >
-        {step === 'email' ? (
-          <TextField
-            key="email"
-            ref={emailRef}
-            id="email-sign-in-email"
-            label={t('emailLabel')}
-            name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="send"
-            maxLength={254}
-            placeholder={t('emailPlaceholder')}
-            value={email}
-            onValue={(value) => {
-              setEmail(value);
-              setError(null);
-            }}
-            // Not `disabled`: that drops focus, closing the phone keyboard.
-            readOnly={isBusy}
-            error={error}
-          />
-        ) : (
-          <>
+      {isMethods ? (
+        <div ref={methodsRef}>
+          <SignInButtons fill onEmail={pressEmail} />
+        </div>
+      ) : (
+        // A form for the browser's autofill; Enter is the dialog's.
+        <form
+          noValidate
+          onSubmit={(e) => e.preventDefault()}
+          className="flex flex-col gap-3"
+        >
+          {step === 'email' ? (
             <TextField
-              key="code"
-              ref={codeRef}
-              id="email-sign-in-code"
-              label={t('codeLabel')}
-              name="one-time-code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]*"
-              enterKeyHint="go"
-              maxLength={CODE_LENGTH + 4}
-              value={code}
-              onValue={onCodeChange}
+              key="email"
+              ref={emailRef}
+              id="email-sign-in-email"
+              label={t('emailLabel')}
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="send"
+              maxLength={254}
+              placeholder={t('emailPlaceholder')}
+              value={email}
+              onValue={(value) => {
+                setEmail(value);
+                setError(null);
+              }}
+              // Not `disabled`: that drops focus, closing the phone keyboard.
               readOnly={isBusy}
               error={error}
-              hint={t('spamHint')}
-              inputClassName="!text-[24px] tabular-nums !tracking-[0.3em]"
             />
-            <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
-              <Button
-                variant="quiet"
-                size="sm"
-                className="-ml-3"
-                onClick={() => void sendCode(true)}
-                disabled={isBusy || secondsToResend > 0}
-              >
-                {secondsToResend > 0
-                  ? t('resendIn', { seconds: secondsToResend })
-                  : t('resend')}
-              </Button>
-              <Button
-                variant="quiet"
-                size="sm"
-                onClick={changeEmail}
-                disabled={isBusy}
-              >
-                {t('changeEmail')}
-              </Button>
-            </div>
-          </>
-        )}
-        {notice && !error && (
-          <p role="status" className="px-0.5 text-[13px] font-bold">
-            {notice}
-          </p>
-        )}
-      </form>
+          ) : (
+            <>
+              <TextField
+                key="code"
+                ref={codeRef}
+                id="email-sign-in-code"
+                label={t('codeLabel')}
+                name="one-time-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                enterKeyHint="go"
+                maxLength={CODE_LENGTH + 4}
+                value={code}
+                onValue={onCodeChange}
+                readOnly={isBusy}
+                error={error}
+                hint={t('spamHint')}
+                inputClassName="!text-[24px] tabular-nums !tracking-[0.3em]"
+              />
+              <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  className="-ml-3"
+                  onClick={() => void sendCode(true)}
+                  disabled={isBusy || secondsToResend > 0}
+                >
+                  {secondsToResend > 0
+                    ? t('resendIn', { seconds: secondsToResend })
+                    : t('resend')}
+                </Button>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  onClick={changeEmail}
+                  disabled={isBusy}
+                >
+                  {t('changeEmail')}
+                </Button>
+              </div>
+            </>
+          )}
+          {notice && !error && (
+            <p role="status" className="px-0.5 text-[13px] font-bold">
+              {notice}
+            </p>
+          )}
+        </form>
+      )}
     </Dialog>
   );
 };
 
-export default EmailSignInModal;
+export default SignInDialog;

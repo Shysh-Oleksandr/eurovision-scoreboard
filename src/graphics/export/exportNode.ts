@@ -180,9 +180,52 @@ export async function inlineResources(
 const nextFrame = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
+/** Longest wait for texts and boards that are still being fitted. */
+const FIT_TIMEOUT_MS = 3000;
+
+/** Elements that settle their own size say so (`data-fit-pending`). */
+async function waitForFit(node: HTMLElement): Promise<void> {
+  const until = performance.now() + FIT_TIMEOUT_MS;
+
+  while (
+    node.querySelector('[data-fit-pending]') &&
+    performance.now() < until
+  ) {
+    // eslint-disable-next-line no-await-in-loop
+    await nextFrame();
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Engines                                                             */
 /* ------------------------------------------------------------------ */
+
+/**
+ * Holds the node at its design size, without the preview's scale, for the
+ * length of a capture (the preview's wrapper clips it, nothing around it
+ * moves). A rule in `styles.css` does it (`[data-exporting]`, `!important`),
+ * not the node's own styles: the preview writes those again whenever it
+ * redraws (a window resized, a phone turned), and a capture that met the scale
+ * halfway drew everything two or three times too big.
+ *
+ * The size is held too: in the copy snapdom lays out, a content-sized node
+ * can come out a few px narrower, which left a see-through strip.
+ */
+export const holdForExport = (
+  node: HTMLElement,
+  width: number,
+  height: number,
+): (() => void) => {
+  node.style.setProperty('--export-w', `${width}px`);
+  node.style.setProperty('--export-h', `${height}px`);
+  node.setAttribute('data-exporting', '');
+
+  return () => {
+    node.removeAttribute('data-exporting');
+    node.style.removeProperty('--export-w');
+    node.style.removeProperty('--export-h');
+  };
+};
 
 interface Capture {
   canvas: HTMLCanvasElement;
@@ -235,11 +278,8 @@ async function captureSnapdom(
       reconcile,
       invalidate,
     });
-  // snapdom captures the element as laid out: neutralise the preview scale
-  // for the duration of the capture (the preview wrapper clips, no reflow).
-  const prevTransform = node.style.transform;
+  const release = holdForExport(node, width, height);
 
-  node.style.transform = 'none';
   try {
     let retries = 0;
     let capture = await run(false);
@@ -258,7 +298,7 @@ async function captureSnapdom(
 
     return { canvas, retries };
   } finally {
-    node.style.transform = prevTransform;
+    release();
   }
 }
 
@@ -266,7 +306,48 @@ async function captureSnapdom(
 /* Entry point                                                         */
 /* ------------------------------------------------------------------ */
 
-export async function exportNode(
+/**
+ * The node left the page before or during the capture (the editor was
+ * closed): there is nothing to measure, and the picture would be blank.
+ */
+export class NodeGoneError extends Error {
+  constructor() {
+    super('export-node-gone');
+  }
+}
+
+const assertOnPage = (node: HTMLElement) => {
+  if (!node.isConnected) throw new NodeGoneError();
+};
+
+/** The export running on a node, if any. */
+const running = new WeakMap<HTMLElement, Promise<unknown>>();
+
+/**
+ * One export at a time per node: an export changes the live node (inlined
+ * pictures, no zoom) and puts it back, so a second one that starts meanwhile
+ * (a thumbnail while the fan saves the picture) waits for it.
+ */
+export function exportNode(
+  node: HTMLElement,
+  options: ExportOptions,
+): Promise<ExportResult> {
+  const before = running.get(node);
+  const mine = before
+    ? before.catch(() => undefined).then(() => exportNow(node, options))
+    : exportNow(node, options);
+
+  running.set(node, mine);
+  const done = () => {
+    if (running.get(node) === mine) running.delete(node);
+  };
+
+  mine.then(done, done);
+
+  return mine;
+}
+
+async function exportNow(
   node: HTMLElement,
   options: ExportOptions,
 ): Promise<ExportResult> {
@@ -281,6 +362,8 @@ export async function exportNode(
   } = options;
   const warnings: string[] = [];
   const t0 = performance.now();
+
+  assertOnPage(node);
   const scale = cappedExportScale(width, height, requestedScale);
 
   // The apps' crash reports (an export is the most memory a page asks for).
@@ -292,6 +375,7 @@ export async function exportNode(
     }${capLevel ? ` cap${capLevel}` : ''}`,
   );
 
+  await waitForFit(node);
   const [restore, fonts] = await Promise.all([
     inlineResources(node, warnings),
     loadExportFonts(node, warnings),
@@ -312,6 +396,7 @@ export async function exportNode(
           ? await captureSnapdom(node, width, height, scale, warnings, fonts)
           : await captureHtmlToImage(node, width, height, scale);
     } catch (e) {
+      assertOnPage(node);
       if (noFallback) throw e;
       warnings.push(`${engine} failed, falling back: ${String(e)}`);
       usedEngine = engine === 'snapdom' ? 'html-to-image' : 'snapdom';
@@ -322,6 +407,7 @@ export async function exportNode(
           : await captureHtmlToImage(node, width, height, scale);
     }
 
+    assertOnPage(node);
     const mime = format === 'png' ? 'image/png' : 'image/jpeg';
     const { canvas } = capture;
     const dataUrl = canvas.toDataURL(mime, quality);

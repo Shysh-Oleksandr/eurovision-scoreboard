@@ -67,7 +67,7 @@ DESIGN.md "Stage setup"; nothing new in the toolbar.
 ## 8. Stats and share images
 
 - **`StatsFlag`** draws a juror's mark, so every stats table that uses it shows jurors: the Breakdown's voter columns, 12 points' giver chips, the Votes cards and picker, Voting data's menu, the votes matrix.
-- **The Votes table** (`StatsTable`, also the share image and the graphics studio's stats element) wraps its voter flags in `VoterMark`; in a picture being exported (`forExport`) the link goes through the image proxy (`getFlagPathForImageGeneration`).
+- **The Votes table** (`BreakdownView`; `BreakdownImage` in the share image; `StatsTable` in older graphics designs) wraps its voter flags in `VoterMark`; in a picture being exported (`forExport`) the link goes through the image proxy (`getFlagPathForImageGeneration`).
 - **Short codes**: `getShortCodes` codes jurors by their initials, unique among the list's jurors (`jurorCodes`: "J1", "AS", "AS2", "ZJ"), for the Breakdown, Voting data, 12 points and the matrix.
 - **Votes ring**: a juror is a voter that isn't an entry, drawn with its mark.
 - **Voting data**: a juror's table is its own ballot, jury rank and points, never country jurors inside it (`buildVoterVotingData` skips `drawJurors` for a juror, `jurySize` 0). The Jurors stepper shows only when some country votes with a jury. No "votes with a jury only" note for a juror. The Country menu lists jurors after the countries under "Jurors".

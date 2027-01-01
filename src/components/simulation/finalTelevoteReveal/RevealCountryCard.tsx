@@ -1,6 +1,8 @@
-import React from 'react';
+import { useTranslations } from 'next-intl';
+import React, { useRef } from 'react';
 
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
+import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { Country } from '@/models';
 import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 
@@ -10,61 +12,86 @@ type Props = {
   cardRef: React.RefObject<HTMLDivElement | null>;
   flagRef: React.RefObject<HTMLImageElement | null>;
   textRef: React.RefObject<HTMLDivElement | null>;
-  glowStyle: React.CSSProperties | undefined;
+  /** Background for a board row colour that isn't plain (a gradient). */
+  surface: React.CSSProperties | undefined;
+  /** The Winner tag: the card's own two colours swapped. */
+  chip: React.CSSProperties;
+  uppercase: boolean;
   label: React.ReactNode;
+  isWinner: boolean;
 };
 
+/** A name's one long word ("LIECHTENSTEIN") gets smaller, never cut. */
+const NAME_STEPS = [
+  { size: 'lg' },
+  { size: 'md' },
+  { size: 'sm' },
+  { size: 'xs' },
+] as const;
+
+const SIDE_CLASSES = {
+  leader:
+    'bg-countryItem-televoteFinishedBg text-countryItem-televoteFinishedText',
+  last: 'bg-countryItem-televoteUnfinishedBg text-countryItem-televoteUnfinishedText',
+} as const;
+
+/**
+ * One side of the reveal, in the colours its board row has: the flag at the
+ * outer edge, clear of the points badge that travels along the inner one,
+ * and under the bar the name with one line about it.
+ */
 const RevealCountryCard = ({
   country,
   side,
   cardRef,
   flagRef,
   textRef,
-  glowStyle,
+  surface,
+  chip,
+  uppercase,
   label,
+  isWinner,
 }: Props) => {
-  const isLeader = side === 'leader';
+  const t = useTranslations('simulation.finalReveal');
   // Both have the same flag: the song says more (docs/shared-flag.md).
   const sharedFlag = useSharedFlag();
   const song = sharedFlag?.songOf(country.code)?.song;
+  const nameRef = useRef<HTMLDivElement>(null);
+  const nameStep = useFitStep(nameRef, NAME_STEPS);
 
   return (
     <div
       ref={cardRef}
-      className={`flex-1 flex flex-col items-center justify-center gap-4 bg-primary-700/40 bg-gradient-to-br from-primary-800/40 to-primary-800/20 backdrop-blur-sm ${
-        isLeader ? 'rounded-l-lg ' : ''
-      }md:p-6 xs:p-4 p-2 z-10`}
-      style={{
-        ...glowStyle,
-        border: '1.5px solid rgba(255,255,255,0.14)',
-        boxShadow: `
-    0 0 18px 0.5px hsl(var(--qualified-panel-glow-hue) 34% 35% / 68%),
-    0 0 24px 6px hsl(var(--qualified-panel-glow-hue) 28% 25% / 42%),
-    inset 0 6px 14px -5px rgb(0 0 0 / 22%),
-    inset 6px 0 14px -8px rgb(0 0 0 / 12%)`,
-        borderRadius: isLeader ? '22px 22px 0 22px' : '22px 22px 22px 0',
-      }}
+      className={`dp-reveal-card ${SIDE_CLASSES[side]}`}
+      data-side={side}
+      style={surface}
     >
-      {!sharedFlag && (
-        <img
-          ref={flagRef}
-          src={getFlagPath(country)}
-          onError={(e) => handleFlagError(e.currentTarget, country)}
-          alt={country.name}
-          className="lg:w-[150px] xs:w-[120px] w-[90px] lg:h-[110px] xs:h-[90px] h-[70px] object-cover rounded shadow-lg"
-        />
-      )}
-      <div ref={textRef} className="text-center">
-        <div className="text-white font-bold lg:text-3xl md:text-2xl xs:text-xl text-lg leading-tight break-words">
+      <div className="dp-reveal-flag">
+        {!sharedFlag && (
+          <img
+            ref={flagRef}
+            src={getFlagPath(country)}
+            onError={(e) => handleFlagError(e.currentTarget, country)}
+            alt=""
+          />
+        )}
+      </div>
+      <div ref={textRef} className="dp-reveal-text">
+        <div
+          ref={nameRef}
+          className={`dp-reveal-name ${uppercase ? 'uppercase' : ''}`}
+          {...fitStepAttributes(NAME_STEPS[nameStep])}
+        >
           {country.name}
         </div>
-        {song && (
-          <div className="mt-1 text-white/80 lg:text-xl xs:text-base text-sm font-semibold leading-tight break-words">
-            {song}
-          </div>
-        )}
-        <div className="text-white/70 xs:text-sm text-xs font-semibold uppercase tracking-widest mt-2 opacity-80">
-          {label}
+        {song && <div className="dp-reveal-song">{song}</div>}
+        <div className="dp-reveal-label">
+          {isWinner && (
+            <span className="dp-reveal-winner" style={chip}>
+              {t('ladder.winner')}
+            </span>
+          )}
+          {label && <span>{label}</span>}
         </div>
       </div>
     </div>

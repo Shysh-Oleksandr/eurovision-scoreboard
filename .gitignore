@@ -51,3 +51,6 @@ AuthKey_*
 # Fonts that stay out of this public repo; `yarn fetch:fonts` gets them
 # (docs/custom-fonts-and-font-library.md)
 /public/fonts/neulis-cursive-700.woff2
+
+# Redrawn thumbnails (yarn graphics:redraw-thumbs): fans' pictures
+/thumbs-repair/

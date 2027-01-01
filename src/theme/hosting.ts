@@ -1,12 +1,12 @@
 import { years, Year } from '../config';
 
 import type { ContestType } from '@/data/contestTypes';
-import { BaseCountry } from '@/models';
 import {
   flagSourceCode,
   getFlagPath,
   getFlagPathForImageGeneration,
 } from '@/helpers/getFlagPath';
+import { BaseCountry } from '@/models';
 
 export type HostingCountryData = {
   code: string;
@@ -393,13 +393,40 @@ export function getHostingLogoByCountryCode(
 
   // Check explicit default override first
   const override = countryDefaultHostingLogos[countryCode];
+
   if (override) return override;
 
   // Otherwise, find the most recent hosting logo for that country
   const found = yearsDesc.find(
     (y) => hostingLogosByYear[y]?.code === countryCode,
   );
+
   return found ? hostingLogosByYear[found].logo : null;
+}
+
+/**
+ * The country of one of our heart files ("/hostingCountryLogos/EuroMalta.svg",
+ * "…/2026-white/MT.svg"), or null. For designs that use one as a picture.
+ */
+export function getHostingLogoCountry(path: string): string | null {
+  const file = /hostingCountryLogos\/(2026-white\/)?([^/?#]+)/.exec(path);
+
+  if (!file) return null;
+  if (file[1]) {
+    const code = file[2].replace(/\.svg$/, '');
+
+    return countryDefaultHostingLogos[code] ? code : null;
+  }
+  const logo = `/hostingCountryLogos/${file[2]}`;
+
+  return (
+    Object.entries(countryDefaultHostingLogos).find(
+      ([, own]) => own === logo,
+    )?.[0] ??
+    Object.values(hostingLogosByYear).find((year) => year.logo === logo)
+      ?.code ??
+    null
+  );
 }
 
 export function getHostingCountryLogo(
@@ -424,6 +451,7 @@ export function getHostingCountryLogo(
   const existing = countryCode
     ? getHostingLogoByCountryCode(countryCode, shouldUse2026WhiteHeartFlags)
     : null;
+
   if (existing) {
     return { logo: existing, isExisting: true };
   }
@@ -455,6 +483,7 @@ export function getHostingCountryLogoForImageGeneration(
   const existing = countryCode
     ? getHostingLogoByCountryCode(countryCode, shouldUse2026WhiteHeartFlags)
     : null;
+
   if (existing) {
     return { logo: existing, isExisting: true };
   }

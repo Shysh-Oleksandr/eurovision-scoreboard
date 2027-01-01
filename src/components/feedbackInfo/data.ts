@@ -432,6 +432,14 @@ const WEBSITE_UPDATES: UpdateItem[] = [
         title: 'Undo, and drafts',
         text: 'Every change to a theme can be undone. Close the editor halfway and your draft waits on your device for 30 days, pictures included.',
       },
+      {
+        title: 'Put your country in a design',
+        text: 'In Graphics, open a design and pick a country: its flag, name, artist and song change together. It works in older designs too, and long names now fit.',
+      },
+      {
+        title: 'Find designs by type',
+        text: 'Community in Graphics has winner cards, results, postcards and more to choose from, and a row of our favourites on top.',
+      },
     ],
     also: [
       {
@@ -441,6 +449,12 @@ const WEBSITE_UPDATES: UpdateItem[] = [
         text: 'Theme cards show three rows of the scoreboard. Tap one to watch your country take the 12',
       },
       { text: 'Hear a theme’s sounds with the points while you choose them' },
+      {
+        text: 'Before you publish a design, see it with another country and check what others can change',
+      },
+      {
+        text: 'Pictures from Graphics no longer come out blank or cut off',
+      },
       {
         text: 'If a picture or a sound doesn’t upload, the theme is still saved and you can try again',
       },

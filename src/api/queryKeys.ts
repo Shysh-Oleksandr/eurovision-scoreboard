@@ -245,10 +245,8 @@ export const queryKeys = {
         endDate?: string;
       },
     ) => ['public', 'user-content', userId, filters] as const,
-    userLeaderboard: (userId: string) =>
-      ['public', 'user-leaderboard', userId] as const,
-    userEntryStats: (userId: string, entryCode: string) =>
-      ['public', 'user-entry-stats', userId, entryCode] as const,
+    /** A fan's public finished contests; a block between two fans hides them. */
+    fanResults: (userId: string) => ['public', 'fan-results', userId] as const,
   },
 
   // Moderation queue (admin only)

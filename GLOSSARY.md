@@ -532,3 +532,32 @@ what they chose, never from simulation outcomes.
 A sentence Claude wrote for one call of a year recap, kept only when it passes
 the server's fact check; otherwise the call keeps its template line.
 
+## Graphics
+
+**Design**:
+A picture a fan makes in Graphics and can publish for others to fill in.
+_Avoid_: template, graphic, artwork
+
+**Country field**:
+The one choice on a design's page that fills everything belonging to an entry:
+its flag, name, artist, song, number and points. In the form it's called
+"Country".
+_Avoid_: country selector, entry field
+
+**Part**:
+An element of a design the Country field fills.
+_Avoid_: slot, placeholder
+
+**Open contest**:
+The contest in the app now, also while it's still being set up. Never the
+sample rows shown while nothing is running.
+_Avoid_: active contest, current contest
+
+**Our picks**:
+Designs the owner chose for the first row of Community, the newest pick first.
+_Avoid_: featured, editor's choice
+
+**Type**:
+What a design is about (Voting recap, Winner, Results…), suggested by the app
+and set by its maker. Fans filter Community by it.
+_Avoid_: category, tag, kind (code only)

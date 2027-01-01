@@ -384,7 +384,7 @@ the setup edits that weren't saved.
   so Save again updates that contest instead of creating a second one.
 - The parents remount the dialog per open (`key`), so its form always starts
   from the current state.
-- Signed out, Save shows a sign-in toast. Offline it is disabled with "Needs
+- Signed out, Save opens the sign-in dialog (`openSignIn`). Offline it is disabled with "Needs
   a connection".
 - The server limits new contests to 200 per account per UTC day and one
   contest to 1 MB of storage (backend `contests/contest-limits.ts`).

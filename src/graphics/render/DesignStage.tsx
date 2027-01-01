@@ -80,8 +80,17 @@ export const DesignStage: React.FC<DesignStageProps> = ({
     if (!autoSize || !innerRef.current) return undefined;
     const node = innerRef.current;
     const report = () => {
-      const w = Math.ceil(node.scrollWidth);
-      const h = Math.ceil(node.scrollHeight);
+      // `scrollWidth` rounds, also down: held at half a pixel less than it
+      // needs, a line of text wraps in the export only.
+      const box = getComputedStyle(node);
+      const w = Math.max(
+        node.scrollWidth,
+        Math.ceil(parseFloat(box.width) || 0),
+      );
+      const h = Math.max(
+        node.scrollHeight,
+        Math.ceil(parseFloat(box.height) || 0),
+      );
 
       if (w <= 0 || h <= 0) return;
       setMeasured((prev) =>

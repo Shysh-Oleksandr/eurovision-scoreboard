@@ -32,6 +32,7 @@ import { getFlagPath } from '@/helpers/getFlagPath';
 import { toast } from '@/helpers/toast';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { useGeneralStore } from '@/state/generalStore';
+import { openSignIn } from '@/state/signInStore';
 import { YEARS_WITH_THEME } from '@/theme/themes';
 import { applyCustomTheme } from '@/theme/themeUtils';
 import type { CustomTheme } from '@/types/customTheme';
@@ -464,6 +465,13 @@ const UiParts: React.FC = () => {
             <UserAvatar user={{ name: 'Jose Luis Silva' }} />
             <UserAvatar user={{ username: 'krystian-z' }} />
             <UserAvatar user={null} />
+          </div>
+        </Part>
+
+        <Part name="Signing in" from="auth/SignInDialog (openSignIn)">
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => openSignIn()}>Sign in</Button>
+            <Button onClick={() => openSignIn('contest')}>With a reason</Button>
           </div>
         </Part>
 

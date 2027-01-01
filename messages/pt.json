@@ -244,7 +244,7 @@
       "continueAnyway": "Continuar mesmo assim",
       "notQualified": "Não Qualificado",
       "notParticipating": "Não Participa",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Precisa de ter sessão iniciada para criar e usar entradas personalizadas.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "Com uma conta pode adicionar os seus próprios países, artistas e canções.",
       "searchCountries": "Pesquisar países...",
       "countriesAmount": "{count, plural, =1 {país} other {países}}",
       "entriesAmount": "{count, plural, =1 {entrada} other {entradas}}",
@@ -452,7 +452,6 @@
       "dropHalvesDescription": "Assim as votações combinadas são definidas diretamente, e os votos do júri e do televoto por trás delas são removidos. Esta ação não pode ser anulada."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Por favor, inicie sessão para criar entradas personalizadas.",
       "entryNameIsRequired": "O nome da entrada é obrigatório.",
       "pleaseSignInToDeleteCustomEntries": "Por favor, inicie sessão para eliminar entradas personalizadas.",
       "presets": "Predefinições",
@@ -554,8 +553,7 @@
       "suggestFor": "Propor a canção real de {country}",
       "suggestTitle": "Propor a canção real de {country}",
       "suggestDescription": "{artist} – {song}. Se for escolhida, os concursos {year} dos fãs mostram este artista e esta canção para {country} até escreverem os seus. O teu concurso não muda.",
-      "suggestSent": "Proposta a canção real de {country}.",
-      "signInToSuggest": "Inicia sessão para propor uma canção real."
+      "suggestSent": "Proposta a canção real de {country}."
     },
     "customEntryGroupModal": {
       "createGroup": "Criar Grupo",
@@ -1070,7 +1068,8 @@
       "continueTo": "Continuar para {nextPhase}"
     },
     "finalReveal": {
-      "currentLeader": "Líder Atual",
+      "currentLeader": "Líder atual",
+      "secondPlace": "2.º lugar",
       "needsPointsToWin": "Precisa de <span>{count, plural, =1 {# ponto} other {# pontos}}</span> para ganhar",
       "receivedPointsFromPublic": "Recebeu <span>{count, plural, =1 {# ponto} other {# pontos}}</span> do público",
       "ladder": {
@@ -1329,7 +1328,7 @@
         "changeTitle": "Alterar o seu endereço de email",
         "linkEmailBody": "Vamos enviar-lhe um código de 6 dígitos para confirmar que é seu. Depois, também poderá iniciar sessão com este endereço.",
         "changeEmailBody": "Vamos enviar um código de 6 dígitos para o novo endereço. Depois disso, os códigos de início de sessão passam a ir para lá.",
-        "confirm": "Confirmar",
+        "confirm": "Guardar endereço",
         "linkSuccess": "Endereço de email guardado. Já pode iniciar sessão com ele."
       },
       "signInMethods": {
@@ -1365,12 +1364,23 @@
         }
       },
       "editProfile": "Editar perfil",
-      "authDescription": "Autentique-se para poder criar um perfil, usar países personalizados e mais.",
+      "signInDialog": {
+        "text": "Guarde os seus concursos, crie os seus próprios temas e entradas e tenha-os em todos os dispositivos. Pode jogar qualquer concurso sem conta.",
+        "titles": {
+          "contest": "Inicie sessão para guardar o seu concurso",
+          "entries": "Inicie sessão para adicionar as suas entradas",
+          "follow": "Inicie sessão para seguir outros fãs",
+          "react": "Inicie sessão para gostar e guardar",
+          "song": "Inicie sessão para propor uma canção real",
+          "year": "Inicie sessão para ver o seu ano"
+        },
+        "back": "Voltar"
+      },
       "loggingOut": "A terminar sessão...",
       "logout": "Terminar Sessão",
       "areYouSureYouWantToLogout": "Terminar sessão?",
-      "error": "Falha no início de sessão",
-      "success": "Sessão iniciada com sucesso",
+      "error": "Não foi possível iniciar sessão. Tente novamente.",
+      "success": "Sessão iniciada.",
       "changePicture": "Alterar imagem",
       "username": "Nome de utilizador",
       "name": "Nome",
@@ -1380,7 +1390,7 @@
       "yourProfile": "O seu perfil",
       "following": "A seguir",
       "follow": "Seguir",
-      "signInToFollow": "Inicie sessão para seguir",
+      "noFollowers": "Ainda sem seguidores.",
       "followedUser": "Utilizador seguido!",
       "unfollowedUser": "Deixou de seguir o utilizador!",
       "followingCount": "{count} a seguir",
@@ -1417,16 +1427,7 @@
     "foundNItems": "Encontrados {count} {count, plural, =1 {item} other {itens}}",
     "userProfile": {
       "noContentFound": "Nenhum conteúdo encontrado que corresponda à sua pesquisa.",
-      "noFollowingContent": "Ainda não há conteúdo das pessoas que segue. Siga utilizadores para ver os seus temas e concursos aqui.",
-      "entryLeaderboard": {
-        "buttonTitle": "Classificação de participantes",
-        "title": "Classificação de participantes de {name}",
-        "subtitle": "Clique numa linha para ver resultados detalhados dos concursos públicos concluídos deste utilizador.",
-        "noData": "Ainda não há concursos públicos concluídos.",
-        "searchPlaceholder": "Pesquisar países...",
-        "noEntriesMatch": "Nenhuma entrada corresponde à sua pesquisa.",
-        "customEntryName": "Entrada personalizada"
-      }
+      "noFollowingContent": "Ainda não há conteúdo das pessoas que segue. Siga utilizadores para ver os seus temas e concursos aqui."
     },
     "searchUsers": {
       "title": "Encontrar utilizadores",
@@ -1482,7 +1483,6 @@
       "inProgress": "Em progresso",
       "notStarted": "Ainda não iniciado",
       "contestNameIsRequired": "O nome do concurso é obrigatório",
-      "pleaseSignInToSaveContests": "Por favor, inicie sessão para guardar concursos",
       "contestUpdatedSuccessfully": "Concurso atualizado com sucesso!",
       "contestCreatedSuccessfully": "Concurso criado com sucesso!",
       "failedToSaveContest": "Falha ao guardar concurso",
@@ -1499,53 +1499,11 @@
       "venue": "Local",
       "hosts": "Apresentadores",
       "entryStats": {
-        "participations": "Participações",
-        "victories": "Vitórias",
-        "finals": "Finais",
-        "nulPoints": "Nul points",
-        "lastPlaces": "Últimos lugares",
-        "bestResult": "Melhor resultado",
-        "noParticipations": "Ainda nenhum concurso concluído inclui esta entrada.",
-        "contest": "Concurso",
-        "year": "Ano",
-        "winner": "Vencedor",
-        "gfResult": "Grande final",
-        "nonQualified": "Não qualificado",
-        "points": "pts",
-        "load": "Carregar",
-        "failedToLoadStats": "Falha ao carregar estatísticas",
-        "noEntriesMatch": "Nenhuma entrada corresponde à sua pesquisa.",
-        "customEntryName": "Entrada personalizada",
-        "qualRate": "Taxa de qualif.",
-        "qualStreak": "Sequência de qualif.",
-        "worstResult": "Pior resultado",
-        "averagePlace": "Posição média",
-        "mostInARow": "Maior sequência: {count}",
-        "mostNqsInARow": "Maior sequência sem final",
-        "resultsOverTime": "Resultados ao longo do tempo",
-        "nqShort": "NQ",
-        "placeOf": "#{rank} de {size}",
-        "allContestsTab": "Todos os concursos",
-        "hostedTab": "Como anfitrião",
-        "homeWins": "{count, plural, =0 {Ainda sem vitórias em casa} one {Uma vitória em casa} other {# vitórias em casa}}",
-        "notCompeting": "Não participou",
-        "preQualifiedCount": "{count} apurados diretamente",
-        "semisQualified": "{qualified} de {total, plural, one {# semifinal} other {# semifinais}}",
-        "juryWins": "Vitórias do júri",
-        "televoteWins": "Vitórias do televoto",
-        "averageJuryPlace": "Posição média do júri",
-        "averageTelevotePlace": "Posição média do televoto",
-        "semiFinal": "Semifinal",
-        "preQualified": "Apurado diretamente",
-        "semiPlaceOf": "{stage}: #{rank} de {size}",
-        "splitPlaces": "Júri #{jury}, televoto #{televote}"
+        "customEntryName": "Entrada personalizada"
       },
       "leaderboard": {
         "title": "Tabela de classificação por país",
         "chartButtonTitle": "Tabela de classificação por país",
-        "yearLabel": "Âmbito",
-        "globalOption": "Global (todos os anos)",
-        "contestCount": "Baseado em {count} {count, plural, =1 {concurso concluído} other {concursos concluídos}}.",
         "country": "País",
         "wins": "Vitórias",
         "finals": "Finais",
@@ -1558,11 +1516,26 @@
         "totalGfPoints": "Pts totais GF",
         "qualRate": "Taxa de qualif.",
         "qualStreak": "Sequência",
-        "computedAt": "Última atualização: {time}",
-        "failedToLoad": "Falha ao carregar tabela de classificação",
-        "useYearButton": "Usar ano {year}",
         "onlyEurovisionCountries": "Só países da Eurovisão",
-        "rank": "Posição"
+        "rank": "Posição",
+        "year": "Ano",
+        "allYears": "Todos os anos",
+        "showYear": "Ver concursos de {year}",
+        "search": "Procurar um país",
+        "contests": "Concursos",
+        "nothing": "Nenhum país corresponde a “{query}”.",
+        "noContests": "Ainda não há concursos terminados de {year}.",
+        "leadAll": "{country} é quem mais venceu: {wins, number} de {count, plural, one {# concurso terminado} other {# concursos terminados}}.",
+        "leadYear": "{country} venceu {wins, number} de {count, plural, one {# concurso} other {# concursos}} de {year}.",
+        "levelAll": "{countries} estão empatados na frente com {wins, plural, one {# vitória} other {# vitórias}} cada, em {count, plural, one {# concurso terminado} other {# concursos terminados}}.",
+        "levelYear": "{countries} estão empatados na frente com {wins, plural, one {# vitória} other {# vitórias}} cada, em {count, plural, one {# concurso} other {# concursos}} de {year}.",
+        "realSame": "Também venceu a Eurovisão real.",
+        "realOther": "A Eurovisão real foi para {country}.",
+        "about": "Conta todos os concursos terminados no DouzePoints.",
+        "updated": "Atualizado: {time}.",
+        "winRateWhy": "A taxa conta vitórias por final, para países com pelo menos {count, plural, one {# final} other {# finais}}.",
+        "countingYear": "A contar os concursos de {year}…",
+        "countingAll": "A contar todos os concursos…"
       },
       "privateCount": "{count} privados",
       "publicCount": "{count} públicos",
@@ -2155,7 +2128,6 @@
     "shortNames": "Nomes curtos",
     "songs": "Canções",
     "nextStage": "Próxima fase",
-    "voterNames": "Votantes",
     "layout": "Esquema",
     "auto": "Auto",
     "columns": "Colunas",
@@ -2164,16 +2136,12 @@
     "rowSize": "Tamanho das linhas",
     "smallerRows": "Linhas mais pequenas",
     "biggerRows": "Linhas maiores",
-    "table": "Tabela",
+    "picture": "Imagem",
     "backgroundPicture": "Imagem de fundo",
-    "gridLines": "Linhas",
-    "off": "Não",
-    "faint": "Suave",
-    "strong": "Forte",
     "customize": "Personalizar",
     "customizeSummaryResults": "Texto, países, esquema",
     "customizeSummaryRunningOrder": "Texto, pontos, esquema",
-    "customizeSummaryStats": "Título, fundo, linhas",
+    "customizeSummaryStats": "Posições, título, fundo",
     "openInEditor": "Abrir no editor de gráficos",
     "openInEditorSub": "Tipos de letra, tamanhos e espaçamento",
     "saveImage": "Guardar imagem",
@@ -2761,25 +2729,14 @@
     },
     "gallery": {
       "title": "Gráficos",
-      "newBlank": "Novo design em branco",
       "openInEditor": "Abrir no editor",
       "duplicate": "Duplicar",
       "rename": "Mudar o nome",
-      "delete": "Eliminar",
       "more": "Mais",
-      "live": "Em direto",
-      "manual": "Manual",
-      "nRows": "{count, plural, =1 {# linha} other {# linhas}}",
       "builtIn": "Integrados",
-      "builtInSub": "Modelos mantidos pelo DouzePoints",
-      "use": "Usar",
-      "empty": {
-        "title": "Ainda não há designs",
-        "body": "Comece a partir de um modelo, de um design da comunidade ou de uma tela em branco. Os designs ficam guardados neste navegador."
-      },
       "renamePrompt": "Nome do design",
       "deleteTitle": "Eliminar «{name}»?",
-      "deleteBody": "Isto remove o design deste navegador. Esta ação não pode ser anulada.",
+      "deleteBody": "Isto remove o design deste dispositivo. Esta ação não pode ser anulada.",
       "toast": {
         "duplicated": "Design duplicado",
         "deleted": "Design eliminado",
@@ -2828,7 +2785,6 @@
           "description": "Todos os países do concurso, de A a Z, com bandeiras em coração, na vertical."
         }
       },
-      "savedContest": "Concurso guardado",
       "contentSized": "Ajustado ao conteúdo",
       "published": "Publicado",
       "updatePublished": "Atualizar cópia publicada",
@@ -2836,7 +2792,6 @@
       "copyLink": "Copiar link",
       "share": "Partilhar",
       "unpublish": "Despublicar",
-      "nFields": "{count, plural, =1 {# campo} other {# campos}}",
       "scoreboard": "Painel",
       "stats": {
         "twelve": "{count, plural, =1 {# deu 12 pontos} other {# deram 12 pontos}}",
@@ -2846,54 +2801,26 @@
         "first": "Ainda sem 12 pontos: dê-lhe os primeiros"
       },
       "private": "Privado",
-      "remix": "Remix",
       "save": "Guardar",
       "signInToReact": "Inicie sessão para dar 12 pontos e guardar designs.",
       "unpublishTitle": "Despublicar «{name}»?",
-      "unpublishBody": "A cópia publicada e o respetivo link deixam de funcionar para todos. O seu rascunho local fica neste navegador.",
-      "searchDesigns": "Pesquisar designs",
+      "unpublishBody": "A cópia publicada e o respetivo link deixam de funcionar para todos. Se tiver uma cópia no seu dispositivo, ela fica.",
       "sort": {
         "newest": "Mais recentes",
         "used": "Mais usados",
         "liked": "Mais pontos"
       },
       "sizes": {
-        "any": "Qualquer tamanho",
         "landscape": "Horizontal",
         "portrait": "Vertical",
         "square": "Quadrado",
         "story": "Story",
         "broadcast": "Transmissão"
       },
-      "hasScoreboard": "Com painel",
-      "hasStats": "Com estatísticas",
-      "mine": "Publicados por si",
-      "mineSub": "Não estão neste navegador · abra um para criar uma cópia local",
-      "community": "Comunidade",
-      "foundN": "{count, plural, =1 {Encontrado # design} other {Encontrados # designs}}",
-      "communityError": {
-        "title": "Não foi possível carregar os designs da comunidade",
-        "body": "Verifique a sua ligação e tente novamente."
-      },
-      "retry": "Tentar novamente",
-      "noMatch": {
-        "title": "Nenhum design da comunidade corresponde",
-        "body": "Experimente outro tamanho ou limpe os filtros."
-      },
-      "noCommunity": {
-        "title": "Ainda não há designs da comunidade",
-        "body": "Publique um design e ele aparece aqui para todos."
-      },
-      "clearFilters": "Limpar filtros",
-      "savedSignIn": {
-        "title": "Inicie sessão para guardar designs",
-        "body": "Os designs da comunidade guardados ficam associados à sua conta."
-      },
-      "nothingSaved": {
-        "title": "Ainda nada guardado",
-        "body": "Guarde designs da comunidade para os encontrar aqui."
-      },
-      "keptInBrowser": "Os designs ficam guardados neste navegador · exporte uma cópia por segurança",
+      "noMatch": "Nenhum design corresponde.",
+      "noCommunity": "Ainda não há designs da comunidade. Publique um e ele aparece aqui para todos.",
+      "savedSignIn": "Inicie sessão para guardar designs da comunidade e encontrá-los aqui em qualquer dispositivo.",
+      "nothingSaved": "Ainda nada guardado. Guarde designs da comunidade para os encontrar aqui.",
       "exportJson": "Exportar (.json)",
       "importJson": "Importar",
       "renameTitle": "Mudar o nome do design",
@@ -2902,20 +2829,34 @@
       "unreadable": {
         "body": "Este design não pode ser aberto por esta versão da aplicação. Exporte-o para guardar uma cópia ou elimine-o."
       },
-      "starters": "Modelos",
       "open": "Abrir",
       "public": "Público",
       "makePublic": "Tornar público",
       "makePrivate": "Tornar privado",
-      "communitySub": "Designs públicos de todos · use ou faça remix de qualquer um",
-      "startersSub": "Pontos de partida integrados · mantidos pelo DouzePoints",
-      "updated": "Atualizado {time}",
       "twelve": {
         "give": "Dar 12 pontos",
         "given": "12 pontos dados"
       },
       "moreBy": "Mais de {name}",
-      "seeAll": "Ver tudo"
+      "seeAll": "Ver tudo",
+      "moreFor": "Mais: {name}",
+      "startNew": "Começar um novo design",
+      "startFromContest": "Começar um design com o seu concurso",
+      "shape": "Forma",
+      "anyShape": "Qualquer forma",
+      "searchCommunity": "Pesquisar designs da comunidade",
+      "searchSaved": "Pesquisar nos guardados",
+      "searchYours": "Pesquisar nos seus designs",
+      "nDesigns": "{count, plural, =1 {# design} other {# designs}}",
+      "noneYet": "Os seus designs vão aparecer aqui. Ficam guardados neste dispositivo.",
+      "keptHere": "Os seus designs ficam guardados neste dispositivo. Exporte um a partir do respetivo menu para ter uma cópia noutro local.",
+      "onlineOnly": "Só online",
+      "copyName": "{name} (cópia)",
+      "deleteBodyPublished": "Isto remove o design deste dispositivo. Esta ação não pode ser anulada. A cópia publicada continua online.",
+      "picks": "A nossa seleção",
+      "allDesigns": "Todos os designs",
+      "type": "Tipo",
+      "anyType": "Qualquer tipo"
     },
     "editor": {
       "aria": "Editor de design",
@@ -3265,6 +3206,8 @@
         "breakdown": "Detalhes",
         "split": "Divisão",
         "summary": "Resumo",
+        "topPoints": "Pontuação máxima",
+        "votes": "Votos",
         "sizeSummary": "<b>Ajusta-se ao conteúdo.</b> A tabela define a própria largura e altura: <b>{w} × {h}</b>. Pode movê-la; o tipo de tabela, o tipo de voto e a fonte de dados alteram o tamanho.",
         "voteType": "Tipo de voto",
         "total": "Total",
@@ -3435,15 +3378,12 @@
       }
     },
     "sheet": {
-      "community": "Comunidade",
       "close": "Fechar",
       "inaccessible": "Este design usa {name}, que não pode abrir.",
       "showingLive": "Em vez disso, mostra o seu painel em direto.",
       "useManual": "Usar uma lista manual",
       "sample": "Resultados de exemplo.",
       "sampleBody": "Não há nenhum concurso a decorrer, por isso isto mostra a Grande Final da Eurovisão 2026 com votos inventados. Inicie um concurso para usar os seus.",
-      "nFields": "{count, plural, =1 {# campo} other {# campos}}, tudo o resto está no editor",
-      "preview": "Pré-visualização",
       "sizedToTable": "ajustado à tabela",
       "theme": "tema «{name}»",
       "result": "Resultado",
@@ -3460,19 +3400,9 @@
       "close": "Fechar",
       "name": "Nome",
       "description": "Descrição",
-      "visibility": "Visibilidade",
       "public": "Público",
       "private": "Privado",
-      "fillableFields": "Campos editáveis",
-      "nSelected": "{count} selecionados",
-      "exposedHint": "Quem usar o seu design pode alterar só estes campos num formulário curto antes de gerar; tudo o resto fica como o desenhou. Os valores predefinidos já funcionam, por isso não tem nada para configurar.",
-      "fieldLabel": "Rótulo do campo",
       "willShowRemix": "Vai mostrar «Remix de {name}».",
-      "whatPeopleSee": "O que as pessoas vão ver",
-      "noFields": {
-        "title": "Ainda sem campos",
-        "body": "Marque campos à esquerda para criar o formulário. Sem nenhum, as pessoas só podem gerar a imagem tal como está ou abri-la no editor."
-      },
       "cancel": "Cancelar",
       "publish": "Publicar",
       "update": "Guardar alterações",
@@ -3482,10 +3412,99 @@
         "failed": "Falha ao publicar",
         "missingAsset": "Uma imagem deste design já não está neste navegador. Substitua-a e publique novamente."
       },
-      "visibilityHint": "Os designs públicos são listados em Comunidade para todos usarem e fazerem remix. Os privados só aparecem na sua galeria; qualquer pessoa com o link pode abri-los na mesma.",
-      "optional": "opcional",
-      "editFields": "Editar campos",
-      "hideFields": "Ocultar campos"
+      "type": "Tipo",
+      "whoSees": "Quem o vê",
+      "typeHint": "O tipo é deduzido do conteúdo. Os fãs filtram a Comunidade por ele.",
+      "privateHint": "Só na sua galeria. Quem tiver a ligação pode abri-lo.",
+      "nameNeeded": "Dê-lhe um nome que se encontre. Só os designs privados podem ficar «Design sem título».",
+      "canChange": "O que se pode mudar",
+      "canChangeHint": "O resto fica como o fez.",
+      "countries": "Países",
+      "fieldName": "Nome do campo «{name}»",
+      "moreOptions": "Mais opções",
+      "loadFailed": "Não foi possível carregar o que está publicado. Feche e tente de novo.",
+      "yourDesign": "O seu design",
+      "trial": {
+        "title": "Experimente com outro país",
+        "hint": "Um nome comprido mostra se tudo ainda cabe.",
+        "hintSong": "Um nome comprido mostra se tudo ainda cabe. O número e a canção continuam os seus aqui.",
+        "mine": "Este é o seu design como o fez.",
+        "fits": "Cabe tudo.",
+        "smaller": "Cabe tudo. O nome ficou mais pequeno.",
+        "fails": "O nome não cabe. Alargue a caixa.",
+        "showMine": "Mostrar o meu",
+        "again": "Experimentar com {name}"
+      }
+    },
+    "page": {
+      "by": "de {name}",
+      "startAgain": "Recomeçar",
+      "photo": "Foto",
+      "photoN": "Foto {n}",
+      "photoHint": "Prima para mudar",
+      "photoTooLarge": "Essa imagem é demasiado grande. O limite é {max}.",
+      "photoFailed": "Não foi possível abrir essa imagem. Tente outra.",
+      "flag": "Bandeira",
+      "text": "Texto",
+      "emptyText": "Texto vazio",
+      "country": "País",
+      "name": "Nome",
+      "nameN": "Nome {n}",
+      "number": "Número",
+      "points": "Pontos",
+      "artistAndSong": "Artista e canção",
+      "none": "Vazio",
+      "stillTheirs": "Ainda é a foto de {name}. Adicione a sua.",
+      "part": {
+        "flag": "bandeira",
+        "heart": "coração",
+        "name": "nome",
+        "number": "número",
+        "points": "pontos",
+        "artist": "artista",
+        "song": "canção"
+      },
+      "note": {
+        "fills": "Preenche: {list}.",
+        "notInContest": "{name} não está no seu concurso, por isso falta: {list}. Pode escrever à mão.",
+        "noPlace": "{name} não está na ordem de atuação, por isso falta o número. Pode escrevê-lo à mão.",
+        "unknown": "O seu concurso ainda não tem isto para {name}: {list}. Pode escrever à mão."
+      },
+      "list": {
+        "back": "Voltar",
+        "search": "País, artista ou canção",
+        "contest": "{name}, o seu concurso",
+        "own": "As suas participações",
+        "all": "Todos os países",
+        "none": "Nenhum país, artista ou canção com esse nome.",
+        "done": "Concluído"
+      },
+      "countryN": "País {n}",
+      "countries": {
+        "label": "Países, {count} de {places, plural, =1 {# lugar} other {# lugares}}",
+        "over": "{count, plural, =1 {# país} other {# países}}, {places, plural, =1 {# lugar} other {# lugares}}. {over, plural, =1 {O último não aparece} other {Os últimos # não aparecem}}.",
+        "fill": "Do meu concurso",
+        "filled": "{count, plural, =1 {# país adicionado} other {# países adicionados}}.",
+        "add": "Adicionar",
+        "remove": "Remover {name}",
+        "notShown": "Não aparecem"
+      },
+      "heart": "Coração"
+    },
+    "kinds": {
+      "country-news": "Notícias de um país",
+      "participants": "Participantes",
+      "voting-recap": "Resumo da votação",
+      "contest-card": "Cartão do concurso",
+      "winner": "Vencedor",
+      "results": "Resultados",
+      "running-order": "Ordem, sorteio, apurados",
+      "song-card": "Cartão da canção",
+      "ranking": "Ranking",
+      "people": "Artistas e apresentadores",
+      "stats": "Estatísticas",
+      "vote-screen": "A votação no ecrã",
+      "other": "Outro"
     }
   },
   "moderation": {
@@ -5181,11 +5200,42 @@
       },
       "waysIn": {
         "records": "Os seus recordes",
-        "results": "Ver resultados"
+        "results": "Ver resultados",
+        "fan": "Resultados e recordes"
       },
       "share": {
         "mine": "Os meus concursos",
         "contests": "{count, plural, one {# concurso} other {# concursos}}"
+      },
+      "fan": {
+        "title": "Concursos de {name}",
+        "footer": "Resultados dos concursos públicos de {name} no DouzePoints.",
+        "nothing": "Nada nestes concursos corresponde a “{query}”.",
+        "notYours": "Este concurso não está entre os públicos terminados de {name}.",
+        "toYours": "Ver os concursos de {name}",
+        "publicIn": "No grupo {group}.",
+        "votesOffline": "As canções e os votos precisam de ligação.",
+        "gone": "Não há nada para mostrar aqui.",
+        "empty": {
+          "title": "{name} ainda não tem concursos públicos terminados."
+        },
+        "real": {
+          "lower": "{count, plural, one {# lugar abaixo do que neste concurso} other {# lugares abaixo do que neste concurso}}",
+          "higher": "{count, plural, one {# lugar acima do que neste concurso} other {# lugares acima do que neste concurso}}",
+          "same": "O mesmo lugar que neste concurso"
+        },
+        "country": {
+          "own": "Uma entrada criada por {name}."
+        },
+        "countries": {
+          "summaryOwn": "{count, plural, one {# país} other {# países}} em {contests, plural, one {# concurso} other {# concursos}}, com as entradas criadas por {name}."
+        },
+        "records": {
+          "title": "Recordes de {name}"
+        },
+        "share": {
+          "mine": "Concursos de {name}"
+        }
       }
     }
   },

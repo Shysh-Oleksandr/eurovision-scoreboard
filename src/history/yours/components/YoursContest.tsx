@@ -24,11 +24,16 @@ import {
   pushHistoryPath,
   stageAskedFor,
 } from '../../navigation';
-import { historyPath, yoursPath } from '../../route';
+import { historyPath } from '../../route';
 import { competitionRanks } from '../../stats/votesView';
 import { FINAL, stagesOf, YoursStage, YoursStageVotes } from '../contestDetail';
 import { contestTitle } from '../contests';
-import { useYours, useYoursText } from '../yoursContext';
+import {
+  useYours,
+  useYoursFan,
+  useYoursPath,
+  useYoursText,
+} from '../yoursContext';
 
 import ContestPicture from './ContestPicture';
 import { useContestDetail } from './useContestDetail';
@@ -37,7 +42,6 @@ import VoterFlag from './VoterFlag';
 import { YoursEntryPanel, YoursEntrySheet } from './YoursEntry';
 
 import { api } from '@/api/client';
-import { useContestGroupsQuery } from '@/api/contests';
 import AnchoredMenu, {
   AnchoredMenuItem,
 } from '@/components/common/AnchoredMenu';
@@ -68,6 +72,7 @@ const YoursContest: React.FC<{ id: string; entry?: string }> = ({
   id,
   entry,
 }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const { all } = useYours();
   const contest = all.find((c) => c.id === id);
@@ -93,6 +98,7 @@ const ContestView: React.FC<{ contest: MyContestResult; entry?: string }> = ({
   contest,
   entry,
 }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const { entries, entryOf: standardEntryOf } = useYours();
@@ -142,7 +148,7 @@ const ContestView: React.FC<{ contest: MyContestResult; entry?: string }> = ({
           }
         : null,
     };
-  }, [entries.contests, contest.id, contest.isPublic, title, t]);
+  }, [entries.contests, contest.id, contest.isPublic, title, t, yoursPath]);
 
   usePageFrame(frame);
 
@@ -269,10 +275,11 @@ const ContestHeader: React.FC<{
   title: string;
   entryOf: (code: string) => BaseCountry;
 }> = ({ contest, title, entryOf }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
-  const { data: groups } = useContestGroupsQuery();
-  const group = groups?.find((g) => g._id === contest.groupId)?.name;
+  const fan = useYoursFan();
+  const group = useYours().groupOf(contest);
   const host = contest.host?.name ?? entryOf(contest.hostingCountryCode).name;
   const edition =
     contest.baseYear !== undefined
@@ -314,7 +321,8 @@ const ContestHeader: React.FC<{
           {edition && `${t('builtFrom', { edition })} `}
           {group
             ? t(contest.isPublic ? 'publicIn' : 'privateIn', { group })
-            : t(contest.isPublic ? 'public' : 'private')}
+            : // Another fan's are public, or they wouldn't be here.
+              !fan && t(contest.isPublic ? 'public' : 'private')}
         </p>
       </div>
     </header>
@@ -334,6 +342,7 @@ const ContestActions: React.FC<{ contest: MyContestResult }> = ({
   const tContests = useTranslations('widgets.contests');
   const tOffline = useTranslations('offline');
   const offline = useIsOffline();
+  const isOwn = !useYoursFan();
   const { open, opening } = useOpenOnBoard();
   const rowRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -363,13 +372,17 @@ const ContestActions: React.FC<{ contest: MyContestResult }> = ({
     disabled?: boolean;
     run: () => void;
   }[] = [
-    {
-      id: 'edit',
-      label: t('edit'),
-      icon: <Pencil className="size-4" aria-hidden />,
-      disabled: offline,
-      run: () => void edit(),
-    },
+    ...(isOwn
+      ? [
+          {
+            id: 'edit',
+            label: t('edit'),
+            icon: <Pencil className="size-4" aria-hidden />,
+            disabled: offline,
+            run: () => void edit(),
+          },
+        ]
+      : []),
     ...(year !== undefined && hasHistoryEdition(series, year)
       ? [
           {
@@ -430,18 +443,20 @@ const ContestActions: React.FC<{ contest: MyContestResult }> = ({
           {action.label}
         </button>
       ))}
-      <button
-        ref={moreRef}
-        type="button"
-        onClick={() => setMenuOpen((v) => !v)}
-        aria-label={th('actions.more')}
-        title={th('actions.more')}
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        className="dp-act grid h-10 w-10 flex-none place-items-center rounded-xl [[data-actions=all]_&]:hidden"
-      >
-        <MoreHorizontal className="size-5" aria-hidden />
-      </button>
+      {actions.length > 0 && (
+        <button
+          ref={moreRef}
+          type="button"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label={th('actions.more')}
+          title={th('actions.more')}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          className="dp-act grid h-10 w-10 flex-none place-items-center rounded-xl [[data-actions=all]_&]:hidden"
+        >
+          <MoreHorizontal className="size-5" aria-hidden />
+        </button>
+      )}
       <AnchoredMenu
         open={menuOpen && step.actions !== 'all'}
         anchor={moreRef.current}
@@ -511,6 +526,7 @@ const StageResults: React.FC<{
   songOf?: (code: string) => { artist?: string; song?: string } | undefined;
   loading: boolean;
 }> = ({ contest, stage, entry, path, entryOf, songOf, loading }) => {
+  const yoursPath = useYoursPath();
   const th = useTranslations('history');
   const look = useBoardRowLook();
   const finalists = useMemo(
@@ -618,6 +634,7 @@ const StageGrid: React.FC<{
   entryOf: (code: string) => BaseCountry;
   voterOf: (code: string) => { code: string; name: string; flag?: string };
 }> = ({ contest, votes, stage, channel, entry, path, entryOf, voterOf }) => {
+  const yoursPath = useYoursPath();
   const ballots = votes.ballots[channel];
   // An entry more than once on a ballot (a setting): its points add up.
   const given = useMemo(() => {

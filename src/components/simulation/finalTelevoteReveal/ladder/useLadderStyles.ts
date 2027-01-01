@@ -5,6 +5,7 @@ import {
   extractSolidColorFromColorValue,
   getSpecialBackgroundStyle,
 } from '../../../countryItem/utils/gradientUtils';
+import { solidToken } from '../solidToken';
 
 import { hslStringToHex, parseColor } from '@/helpers/colorConversion';
 import { useGeneralStore } from '@/state/generalStore';
@@ -18,22 +19,6 @@ export interface LadderStyles {
   accentTag?: CSSProperties;
   audienceTag?: CSSProperties;
 }
-
-/**
- * A theme token as a CSS colour: the tw-colors variable for plain colours,
- * the first stop for a gradient (the track needs one colour per end).
- */
-const solidToken = (lookup: Record<string, string> | null, key: string) => {
-  const value = lookup?.[`countryItem.${key}`];
-
-  if (value && /gradient\(|rgba?\(/i.test(value)) {
-    const solid = extractSolidColorFromColorValue(value);
-
-    if (solid) return solid;
-  }
-
-  return `hsl(var(--twc-countryItem-${key}))`;
-};
 
 /** Relative luminance of a theme colour, or null when it isn't plain. */
 const luminance = (lookup: Record<string, string> | null, key: string) => {
