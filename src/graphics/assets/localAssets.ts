@@ -3,7 +3,14 @@ import { useEffect, useState } from 'react';
 
 import { ASSET_PREFIX, assetIdFromSrc, isAssetSrc } from '../model/assetRefs';
 import { MAX_IMAGE_BYTES } from '../model/presets';
-import { getAsset, newRecordId, putAsset } from '../storage/designsDb';
+import {
+  deleteAsset,
+  getAsset,
+  newRecordId,
+  putAsset,
+} from '../storage/designsDb';
+
+import { blobToDataUrl } from '@/helpers/imageDataUrl';
 
 /**
  * Image sources in a design are plain URLs, or one of two conventions:
@@ -54,33 +61,39 @@ export class ImageTooLargeError extends Error {
   }
 }
 
-const readAsDataUrl = (file: File): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-
-/** Store an uploaded image; returns the `asset:<id>` source. */
-export async function storeUploadedImage(file: File): Promise<string> {
-  if (file.size > MAX_IMAGE_BYTES) {
-    throw new ImageTooLargeError(file.name, file.size);
+/** Store an image; returns the `asset:<id>` source. */
+export async function storeImage(image: Blob, name: string): Promise<string> {
+  if (image.size > MAX_IMAGE_BYTES) {
+    throw new ImageTooLargeError(name, image.size);
   }
-  const dataUrl = await readAsDataUrl(file);
+  const dataUrl = await blobToDataUrl(image);
   const id = newRecordId('a');
 
   await putAsset({
     id,
     dataUrl,
-    name: file.name,
-    size: file.size,
+    name,
+    size: image.size,
     createdAt: Date.now(),
   });
   cache.set(id, dataUrl);
 
   return `${ASSET_PREFIX}${id}`;
+}
+
+/** An uploaded file, stored as it is. */
+export const storeUploadedImage = (file: File): Promise<string> =>
+  storeImage(file, file.name);
+
+/** Deletes an image nothing can show again. */
+export function dropImage(src: string): void {
+  if (!isAssetSrc(src)) return;
+  const id = assetIdFromSrc(src);
+
+  cache.delete(id);
+  deleteAsset(id).catch(() => {
+    // The next sweep takes it.
+  });
 }
 
 /**

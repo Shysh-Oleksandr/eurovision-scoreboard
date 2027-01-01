@@ -1,5 +1,5 @@
 'use client';
-import { GripVertical, Plus, X } from 'lucide-react';
+import { ArrowLeftRight, GripVertical, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 
@@ -45,6 +45,11 @@ interface Props {
   /** Every participant of the open contest; no button without one. */
   contest: readonly FillEntry[];
   onAdd: () => void;
+  /**
+   * A ranking: everyone keeps a place, so nobody is added or removed, but
+   * swapped. `marks` are what the places are worth.
+   */
+  ranking?: { marks: readonly number[]; onSwap: (at: number) => void };
 }
 
 /**
@@ -61,6 +66,7 @@ const CountriesField: React.FC<Props> = ({
   onChange,
   contest,
   onAdd,
+  ranking,
 }) => {
   const t = useTranslations('graphics.page');
   // "Space picks a country up…", as the odds' ranking says it.
@@ -116,40 +122,44 @@ const CountriesField: React.FC<Props> = ({
   return (
     <div className="gfx-slots">
       <p className="gfx-form-label">
-        {t('countries.label', {
-          count: Math.min(entries.length, places),
-          places,
-        })}
+        {ranking
+          ? t('rank.label')
+          : t('countries.label', {
+              count: Math.min(entries.length, places),
+              places,
+            })}
       </p>
       {over > 0 && (
         <p className="gfx-slots-over" role="status">
           {t('countries.over', { count: entries.length, places, over })}
         </p>
       )}
-      <div className="gfx-slots-acts">
-        {contest.length > 0 && (
+      {!ranking && (
+        <div className="gfx-slots-acts">
+          {contest.length > 0 && (
+            <Button
+              variant="surface"
+              size="md"
+              className="flex-1 justify-center"
+              onClick={() => {
+                onChange(contest.map(toSlotEntry));
+                setSaid(t('countries.filled', { count: contest.length }));
+              }}
+            >
+              {t('countries.fill')}
+            </Button>
+          )}
           <Button
             variant="surface"
             size="md"
             className="flex-1 justify-center"
-            onClick={() => {
-              onChange(contest.map(toSlotEntry));
-              setSaid(t('countries.filled', { count: contest.length }));
-            }}
+            Icon={<Plus className="size-4" />}
+            onClick={onAdd}
           >
-            {t('countries.fill')}
+            {t('countries.add')}
           </Button>
-        )}
-        <Button
-          variant="surface"
-          size="md"
-          className="flex-1 justify-center"
-          Icon={<Plus className="size-4" />}
-          onClick={onAdd}
-        >
-          {t('countries.add')}
-        </Button>
-      </div>
+        </div>
+      )}
       <SortableList
         onSortEnd={(from, to) => {
           if (from !== to) onChange(move(entries, from, to));
@@ -168,7 +178,7 @@ const CountriesField: React.FC<Props> = ({
                 i === places ? t('countries.notShown') : undefined
               }
             >
-              <span className="gfx-slot-n">{i + 1}</span>
+              <span className="gfx-slot-n">{ranking?.marks[i] ?? i + 1}</span>
               <img
                 src={getFlagPath(toBoardCountry(entry))}
                 alt=""
@@ -184,12 +194,23 @@ const CountriesField: React.FC<Props> = ({
               <button
                 type="button"
                 className="gfx-slot-b"
-                aria-label={t('countries.remove', { name: entry.name })}
+                aria-label={t(ranking ? 'rank.swap' : 'countries.remove', {
+                  name: entry.name,
+                })}
+                title={
+                  ranking ? t('rank.swap', { name: entry.name }) : undefined
+                }
                 onClick={() =>
-                  onChange(entries.filter((x) => x.uid !== entry.uid))
+                  ranking
+                    ? ranking.onSwap(i)
+                    : onChange(entries.filter((x) => x.uid !== entry.uid))
                 }
               >
-                <X className="size-4" />
+                {ranking ? (
+                  <ArrowLeftRight className="size-4" />
+                ) : (
+                  <X className="size-4" />
+                )}
               </button>
               <SortableKnob>
                 {/* The knob takes its child's ref. */}
@@ -229,6 +250,18 @@ const CountriesField: React.FC<Props> = ({
           </SortableItem>
         ))}
       </SortableList>
+      {ranking && (
+        <Button
+          variant="surface"
+          size="md"
+          className="justify-center"
+          Icon={<ArrowLeftRight className="size-4" />}
+          // The last place is the one a fan gives away first.
+          onClick={() => ranking.onSwap(entries.length - 1)}
+        >
+          {t('rank.swapIn')}
+        </Button>
+      )}
       <span id={keysId} className="sr-only">
         {tRank('rankKeys')}
       </span>

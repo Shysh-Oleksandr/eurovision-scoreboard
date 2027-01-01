@@ -21,9 +21,12 @@ profiles. Fans pick a design by looking at it, and half of them are called
   chips or buttons: a press opens the design's page, which has the rest.
 - **⋯ only on your own designs in Yours**, 44px to press, drawn as the dots
   alone.
-- **Yours starts with "Start a new design"** (`StarterStrip`): Blank, then the
-  starters drawn with the contest on the board, one height, scrolling to the
-  modal's edges when they don't fit. It's also what an empty Yours offers.
+- **Yours starts with "Start a new design"** (`StarterStrip`): Blank, our 12
+  designs, then the starters, drawn with the contest on the board at one
+  height. In lines while the fan has no designs, then one row that scrolls to
+  the modal's edges, with Show all at the heading's end.
+- **Ours in Community** only under their type, first on its first page, with
+  "DouzePoints" for a creator. No 12 points, no Save, not in the count.
 - **One list in Yours**, newest first: drafts on this device and designs
   published from another one ("Online only"). The search shows from 7 designs
   on; Import is the link at the end of the count line.
@@ -52,7 +55,13 @@ phones. The post and More by follow the picture.
   and shows the pick at once. Back and the search stay in view.
 - **A text field shows only its words.** No "Text" labels; the maker's words
   become its caption once they're changed.
-- **A photo** is a row with what's there now; pressing it changes it.
+- **A photo** is a row with what's there now; pressing it changes it. Edit and
+  Remove are quiet words under it, only while there is a photo; an empty place
+  says "Add a photo".
+- **The photo window** is a `Dialog`: the photo on a dark well, full colour in
+  the place's shape (heart and circle too) with a white line around it, dimmed
+  outside. Zoom and Black and white under it, beside it in a low window. The
+  well takes the focus, so the arrows, + and − work at once and Enter is Done.
 - **Several flags:** a row each, or a numbered list with handles from eight on.
   Countries without a place stay in it, dimmed, under "Not shown".
 - **The field in focus is outlined in the picture**, a text around its words:
@@ -60,8 +69,33 @@ phones. The post and More by follow the picture.
 - **Phones:** the picture starts as wide as the screen (half of its height at
   most) and gets smaller with the scroll, so it's always in view. With the
   keyboard open the footer goes.
+- **Ours have a few more controls:** what only this design has under Country
+  (message, stage, how many hosts), and at the end, after a line, Shape,
+  Background, Theme and the words' language. Their post says "Made by
+  DouzePoints" and nothing else.
+- **No country yet** (the winner before a result): the board row says "Pick a
+  country", and the line under it why.
 - Generate is the one accent fill. Start again is quiet, and only there after
   a change.
+
+## Our designs (`templates/own/`)
+
+Spec and mock: `.scratch/graphics-v2/templates-spec.md`.
+
+- **Ten bars as long as a country's points** (12, 10, 8, 7 … 1) behind every
+  picture, in three colours: 12–8, 7–5, 4–1. The flag's on cards about a
+  country and over a ranking, the theme's on lists. Round ends in themes with
+  round rows, 8px corners otherwise.
+- **Flat colours.** The only gradients are a photo's fade and the dark edge
+  under white words on it. No glow, no outline, no ornament.
+- **Large words on the left**, names up to 300px in at most two lines, one left
+  edge, the brand mark small at the bottom left.
+- **Backgrounds:** a dark shade of the flag for a country, the accent for lists,
+  the theme's darkest for rankings. The fan can change each.
+- **Rows, hearts and flags are the app's**, sized and never redrawn.
+- **Names in a row share one size** where they're compared (hosts).
+- Test words on a white photo, in the widest and the narrowest font, in Greek
+  and Ukrainian, and with Bosnia & Herzegovina.
 
 ## Publish design (`editor/chrome/PublishDialog.tsx`)
 

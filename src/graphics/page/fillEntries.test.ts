@@ -28,12 +28,16 @@ const pick = (...codes: string[]) =>
   codes.map((code) => COUNTRIES.find((x) => x.code === code)!);
 const songOf = (code: string) =>
   ({ GR: { artist: 'Maro', song: 'Kýma' }, SE: { artist: 'Nils' } }[code]);
-const build = (stage?: Parameters<typeof buildFillGroups>[0]['stage']) =>
+const build = (
+  stage?: Parameters<typeof buildFillGroups>[0]['stage'],
+  final?: Parameters<typeof buildFillGroups>[0]['final'],
+) =>
   buildFillGroups({
     participants: pick('SE', 'GR', 'AM', 'custom-1'),
     countries: COUNTRIES,
     songOf,
     stage,
+    final,
   });
 
 describe('buildFillGroups', () => {
@@ -67,6 +71,30 @@ describe('buildFillGroups', () => {
 
     expect(findFillEntry(build(voted), 'GR')?.points).toBe(0);
     expect(findFillEntry(build(voted), 'AM')?.points).toBeUndefined();
+  });
+
+  it('knows how everyone did in the final once it’s over', () => {
+    const final = (second: number) => [
+      { code: 'SE', name: 'Sweden', points: 301 },
+      { code: 'GR', name: 'Greece', points: second },
+    ];
+
+    expect(findFillEntry(build(undefined, final(289)), 'SE')?.final).toEqual({
+      place: 1,
+      points: 301,
+      lead: { points: 12, over: 'Greece' },
+    });
+    expect(findFillEntry(build(undefined, final(289)), 'GR')?.final).toEqual({
+      place: 2,
+      points: 289,
+    });
+    // As many points: nobody is ahead.
+    expect(findFillEntry(build(undefined, final(301)), 'SE')?.final).toEqual({
+      place: 1,
+      points: 301,
+    });
+    expect(findFillEntry(build(undefined, final(1)), 'AM')?.final).toBeNull();
+    expect(findFillEntry(build(), 'SE')?.final).toBeUndefined();
   });
 
   it('nothing but a name and a flag outside the contest', () => {

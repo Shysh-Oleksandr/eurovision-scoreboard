@@ -1,6 +1,10 @@
 'use client';
 import { ChevronDown, Info, Lock, Minus, Plus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
+
+import { readDesignColor } from '../../model/designColors';
+import { useShownAsStore } from '../shownAsStore';
 
 import { cn } from '@/helpers/utils';
 import { useSliderHaptics } from '@/hooks/useSliderHaptics';
@@ -337,25 +341,63 @@ const toHex = (value: string): string => {
   return '#ffffff';
 };
 
-/** Swatch + hex text; the swatch opens the native colour picker. */
+const FOLLOWS = {
+  flag: 'flag',
+  'flag-ink': 'flagInk',
+  'design-bg': 'bg',
+  'design-ink': 'ink',
+  'design-accent': 'accent',
+  'design-accent-ink': 'ink',
+  'design-bar': 'bar',
+} as const;
+
+/**
+ * A colour that follows the country or the theme (model/designColors.ts):
+ * what it's called and how it looks now. Null for a fixed one.
+ */
+const useFollowedColor = (
+  value: string,
+): { name: string; shown: string } | null => {
+  const t = useTranslations('graphics.colors');
+  const colors = useShownAsStore((s) => s.colors);
+  const followed = readDesignColor(value);
+
+  if (!followed) return null;
+  const [, kind, n] = /^--(.+?)(?:-(\d))?$/.exec(followed.name) ?? [];
+
+  return {
+    name: t(FOLLOWS[kind as keyof typeof FOLLOWS], { n: n ?? '' }),
+    shown: colors?.[followed.name] ?? followed.fallback ?? '#ffffff',
+  };
+};
+
+/**
+ * Swatch + hex text; the swatch opens the native colour picker. A colour that
+ * follows something says what; another one replaces it for good.
+ */
 export const ColorField: React.FC<{
   value: string;
   onChange: (v: string) => void;
   ariaLabel?: string;
 }> = ({ value, onChange, ariaLabel }) => {
-  const [text, setText] = useState(value);
+  const followed = useFollowedColor(value);
+  const saved = followed?.name ?? value;
+  const [text, setText] = useState(saved);
   const focused = useRef(false);
 
   useEffect(() => {
-    if (!focused.current) setText(value);
-  }, [value]);
+    if (!focused.current) setText(saved);
+  }, [saved]);
 
   return (
     <span className="gfx-color">
-      <span className="gfx-color-swatch" style={{ background: value }}>
+      <span
+        className="gfx-color-swatch"
+        style={{ background: followed?.shown ?? value }}
+      >
         <input
           type="color"
-          value={toHex(value)}
+          value={toHex(followed?.shown ?? value)}
           aria-label={ariaLabel}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -370,7 +412,7 @@ export const ColorField: React.FC<{
         }}
         onBlur={() => {
           focused.current = false;
-          setText(value);
+          setText(saved);
         }}
         onChange={(e) => {
           setText(e.target.value);

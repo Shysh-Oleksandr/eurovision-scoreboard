@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 
 import { FlagElement as FlagElementModel } from '../model/design';
+import { useFirstPlace } from '../render/useFirstPlace';
 
 import {
   HEART_2026_ASPECT,
@@ -108,7 +109,7 @@ const HeartFlag: React.FC<{ el: FlagElementModel }> = ({ el }) => {
   );
 };
 
-const FlagElement: React.FC<{ el: FlagElementModel }> = ({ el }) =>
+const SavedFlag: React.FC<{ el: FlagElementModel }> = ({ el }) =>
   el.shape === 'heart' ? (
     <HeartFlag el={el} />
   ) : (
@@ -117,5 +118,19 @@ const FlagElement: React.FC<{ el: FlagElementModel }> = ({ el }) =>
       style={el.shape === 'round' ? maskStyle('circle') : maskStyle('none', 4)}
     />
   );
+
+/** The first place of the design's data, in a saved flag's place. */
+const FirstFlag: React.FC<{ el: FlagElementModel }> = ({ el }) => {
+  const first = useFirstPlace();
+
+  return (
+    <SavedFlag
+      el={first ? { ...el, countryCode: first.code, flag: first.flag } : el}
+    />
+  );
+};
+
+const FlagElement: React.FC<{ el: FlagElementModel }> = ({ el }) =>
+  el.follow ? <FirstFlag el={el} /> : <SavedFlag el={el} />;
 
 export default FlagElement;

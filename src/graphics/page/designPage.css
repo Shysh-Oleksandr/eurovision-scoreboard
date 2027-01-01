@@ -300,15 +300,33 @@
 }
 
 .gfx-photo {
+  border-radius: 12px;
+  color: var(--ink);
+}
+
+/* Each of its buttons has the ring, not the whole field. */
+.gfx-photo:focus-within {
+  outline: none;
+}
+
+.gfx-photo-main {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 60px;
+  min-height: 58px;
   padding: 7px 14px 7px 7px;
-  border-radius: 12px;
+  border-radius: 11px;
   text-align: left;
-  color: var(--ink);
+}
+
+/* What can be done with it, under its words. */
+.gfx-photo-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: -6px;
+  padding: 0 7px 7px 71px;
 }
 
 .gfx-photo-pic {
@@ -327,6 +345,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Faces are in the upper half. */
+  object-position: 50% 25%;
 }
 
 .gfx-photo-t {
@@ -1014,4 +1034,205 @@
     border-top: 0;
     border-left: 1px solid var(--hair);
   }
+}
+
+/* ---------------- our designs' own choices (page/own) ---------------- */
+.gfx-own-f {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gfx-own-four {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.gfx-own-four .dp-act {
+  min-height: 44px;
+  padding-inline: 8px;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+/* What's about the whole picture, apart from what's in it. */
+.gfx-own-last {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+
+/* ---------------- the photo window (page/photo) ---------------- */
+.gfx-crop {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gfx-crop-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 38%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.gfx-crop-stage[data-moving] {
+  cursor: grabbing;
+}
+
+.gfx-crop-frame {
+  position: relative;
+  flex: none;
+}
+
+.gfx-crop-rest,
+.gfx-crop-in,
+.gfx-crop-line {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gfx-crop-rest {
+  opacity: 0.3;
+}
+
+.gfx-crop-in {
+  overflow: hidden;
+}
+
+/* Only how it looks here: the picture gets it in its pixels (cutPhoto). */
+.gfx-crop-stage[data-bw] :is(.gfx-crop-rest, .gfx-crop-in) {
+  filter: grayscale(1);
+}
+
+.gfx-crop-rest img,
+.gfx-crop-in img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+}
+
+/* White with a dark edge: seen on any photo. */
+div.gfx-crop-line {
+  box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgb(0 0 0 / 55%);
+}
+
+svg.gfx-crop-line {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+svg.gfx-crop-line path {
+  vector-effect: non-scaling-stroke;
+}
+
+svg.gfx-crop-line path:first-child {
+  stroke: rgb(0 0 0 / 55%);
+  stroke-width: 4px;
+}
+
+.gfx-crop-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+@media (pointer: coarse) {
+  .gfx-crop-tools .range-slider {
+    height: 44px;
+  }
+
+  .gfx-photo-acts .dp-act {
+    min-height: 44px;
+  }
+}
+
+/* A low window: the controls beside the photo. */
+@media (width >= 576px) and (height <= 559px) {
+  .gfx-crop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 210px;
+    gap: 20px;
+    align-items: center;
+  }
+}
+
+/* Who's in and who's out (page/StatusList): the status at the row's end is
+   what's pressed, as tall as the row. */
+.gfx-slots-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gfx-status {
+  padding: 0 0 0 8px;
+  content-visibility: auto;
+  contain-intrinsic-height: 38px;
+}
+
+.gfx-status-b {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: none;
+  min-width: 64px;
+  height: 100%;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-70);
+}
+
+.gfx-status-b:hover,
+.gfx-status-b[aria-expanded='true'] {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.gfx-status-b.is-new,
+.gfx-status-b.is-back,
+.gfx-status-b.is-maybe {
+  color: var(--accent);
+}
+
+@media (width < 576px) {
+  .gfx-status {
+    height: 44px;
+    contain-intrinsic-height: 44px;
+  }
+}
+
+/* Publishing one of ours that nobody changed. */
+.gfx-pub-ours {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 8%);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
 }

@@ -23,6 +23,7 @@ import {
 } from '../../templates/designKind';
 import { templateFieldCandidates } from '../../templates/fields';
 import type { FormField } from '../../templates/formFields';
+import { isStillOurs, kindOfCopy } from '../../templates/own/madeFrom';
 import {
   elementsOf,
   partsFound,
@@ -32,6 +33,7 @@ import {
   withoutParts,
 } from '../../templates/publishForm';
 import { useEditorStore } from '../editorStore';
+import { openedCopy, toStored } from '../shownAsStore';
 import { IconButton } from '../ui/controls';
 
 import { fetchDesignById, useInvalidateDesigns } from '@/api/designs';
@@ -76,6 +78,9 @@ const PART_LABEL = {
   name: 'name',
   number: 'number',
   pair: 'artistAndSong',
+  artist: 'artist',
+  song: 'song',
+  place: 'place',
   points: 'points',
 } as const;
 
@@ -105,13 +110,18 @@ const OpenDialog: React.FC<Omit<Props, 'open'>> = ({
 
   const [name, setName] = useState(design.name);
   const [description, setDescription] = useState('');
-  const [isPublic, setIsPublic] = useState(true);
+  // Filled in but not changed: everyone has it, so only the fan needs this.
+  const [isOurs] = useState(() => isStillOurs(design, openedCopy(design)));
+  const [isPublic, setIsPublic] = useState(!isOurs);
   /** Null follows the suggestion; picking one sticks. */
   const [kind, setKind] = useState<DesignKind | null>(null);
   const [nameError, setNameError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showMore, setShowMore] = useState(false);
-  const suggested = useMemo(() => suggestKind(design, name), [design, name]);
+  const suggested = useMemo(
+    () => kindOfCopy(design) ?? suggestKind(design, name),
+    [design, name],
+  );
 
   // An update starts from what's published, or saving would drop it.
   const [record, setRecord] = useState<CloudDesign | null>(null);
@@ -240,7 +250,7 @@ const OpenDialog: React.FC<Omit<Props, 'open'>> = ({
     try {
       const form = publishedForm(seed, labelOf);
       const published = await publishDesign({
-        design: { ...design, ...form },
+        design: toStored({ ...design, ...form }),
         name: name.trim(),
         description: description.trim(),
         isPublic,
@@ -442,6 +452,9 @@ const OpenDialog: React.FC<Omit<Props, 'open'>> = ({
                 }}
               />
             </div>
+            {isOurs && !cloudId && (
+              <p className="gfx-pub-ours">{t('stillOurs')}</p>
+            )}
             <FieldHint>{isPublic ? t('typeHint') : t('privateHint')}</FieldHint>
             <TextAreaField
               label={t('description')}

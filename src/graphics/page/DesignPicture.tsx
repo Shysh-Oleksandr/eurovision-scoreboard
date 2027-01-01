@@ -20,6 +20,7 @@ interface Props {
   /** The node an export snapshots. */
   nodeRef: React.MutableRefObject<HTMLDivElement | null>;
   onMeasured: (size: Size) => void;
+  onColors?: React.ComponentProps<typeof DesignStage>['onColors'];
   /**
    * `stage`: in a box of its own (desktop); `band`: across the screen, up to
    * half of its height, and staying above the form (phones).
@@ -45,6 +46,7 @@ const DesignPicture: React.FC<Props> = ({
   design,
   nodeRef,
   onMeasured,
+  onColors,
   frame,
   layer,
   scroller,
@@ -141,6 +143,7 @@ const DesignPicture: React.FC<Props> = ({
       zoom={zoom}
       nodeRef={nodeRef}
       onMeasured={autoSize ? handleMeasured : undefined}
+      onColors={onColors}
       overlay={layer?.(zoom)}
     />
   );

@@ -35,14 +35,18 @@ export interface GradientParts {
 }
 
 const GRADIENT_RE =
-  /^linear-gradient\(\s*(-?\d+(?:\.\d+)?)deg\s*,\s*(.+?)\s*,\s*(.+?)\s*\)$/i;
+  /^linear-gradient\(\s*(-?\d+(?:\.\d+)?)deg\s*,\s*(.+)\s*\)$/i;
+/** A comma between stops, not one inside `rgba(…)` or `var(…)`. */
+const STOP_COMMA = /,(?![^(]*\))/;
 
 export function parseGradient(value: string): GradientParts {
   const m = GRADIENT_RE.exec(value.trim());
 
-  if (!m) return { angle: 160, from: '#1a0b3a', to: '#4a1554' };
+  const [from, ...rest] = m?.[2].split(STOP_COMMA).map((s) => s.trim()) ?? [];
 
-  return { angle: Number(m[1]), from: m[2], to: m[3] };
+  if (!m || !rest.length) return { angle: 160, from: '#1a0b3a', to: '#4a1554' };
+
+  return { angle: Number(m[1]), from, to: rest.join(', ') };
 }
 
 export const buildGradient = ({ angle, from, to }: GradientParts): string =>
@@ -62,6 +66,15 @@ export const DEFAULT_COLOR_FILL: Fill = {
 
 /** Upload size limit for image elements and image backgrounds. */
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+/**
+ * A photo chosen on a design's page: only what the photo window cuts out of it
+ * is stored, so this is about what a phone can open.
+ */
+export const MAX_PHOTO_BYTES = 60 * 1024 * 1024;
+
+/** iPhones refuse canvases over about 16 megapixels. */
+export const MAX_IMAGE_PIXELS = 12e6;
 
 /** Size family used by the gallery filters; mirrors the backend's rule. */
 export type SizeClass =

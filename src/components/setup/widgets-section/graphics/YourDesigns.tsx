@@ -412,7 +412,11 @@ const YourDesigns: React.FC<YourDesignsProps> = ({ isOpen }) => {
 
   return (
     <>
-      <StarterStrip />
+      <StarterStrip
+        isFirst={
+          !!stored && all.length === 0 && (!user || (isOpen && cloud.complete))
+        }
+      />
       <input
         ref={importRef}
         type="file"

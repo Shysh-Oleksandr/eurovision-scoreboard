@@ -6,6 +6,7 @@ import {
   snapshotSongLookup,
 } from './contestRows';
 
+import { labelsOfNextStages } from '@/state/scoreboard/nextStageLabels';
 import type { ContestSnapshot } from '@/types/contestSnapshot';
 
 const snapshot = (setup: Record<string, unknown>, extra = {}) =>
@@ -68,6 +69,12 @@ describe('snapshotSongLookup', () => {
   });
 });
 
+const labelsIn = (...args: Parameters<typeof resolveSnapshotNextStages>) => {
+  const next = resolveSnapshotNextStages(...args);
+
+  return next && labelsOfNextStages(next);
+};
+
 describe('resolveSnapshotNextStages', () => {
   const saved = (finalRows: { code: string }[]) =>
     snapshot(
@@ -101,14 +108,12 @@ describe('resolveSnapshotNextStages', () => {
   it('names where each entry of a finished stage went', () => {
     const labels = { SE: 'GF', NO: 'NQ' };
 
-    expect(resolveSnapshotNextStages(saved([{ code: 'SE' }]), 'SF1')).toEqual(
-      labels,
-    );
+    expect(labelsIn(saved([{ code: 'SE' }]), 'SF1')).toEqual(labels);
     // Saved before the final got its qualifiers.
-    expect(resolveSnapshotNextStages(saved([]), 'SF1')).toEqual(labels);
+    expect(labelsIn(saved([]), 'SF1')).toEqual(labels);
   });
 
   it('has none for the final', () => {
-    expect(resolveSnapshotNextStages(saved([]), 'GF')).toBeNull();
+    expect(labelsIn(saved([]), 'GF')).toBeNull();
   });
 });

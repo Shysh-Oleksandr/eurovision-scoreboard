@@ -18,6 +18,8 @@ export const CHIP_METRICS = {
 } as const;
 
 export const MAX_CHIP_HEIGHT = 72;
+/** From the left: five countries still fill a picture. */
+export const MAX_LARGE_CHIP_HEIGHT = 124;
 export const MIN_CHIP_HEIGHT = 10;
 
 export interface ChipFitInput {
@@ -27,6 +29,8 @@ export interface ChipFitInput {
   overhang: number;
   width: number;
   height: number;
+  /** The tallest a row may be; `MAX_CHIP_HEIGHT` by default. */
+  max?: number;
 }
 
 export interface ChipFit {
@@ -139,7 +143,7 @@ function balance(
 export function fitChips(input: ChipFitInput): ChipFit {
   if (input.widths.length === 0) return { rowHeight: 36, lines: [] };
   let lo = MIN_CHIP_HEIGHT;
-  let hi = MAX_CHIP_HEIGHT;
+  let hi = input.max ?? MAX_CHIP_HEIGHT;
 
   if (fits(input, hi)) lo = hi;
   else if (fits(input, lo)) {

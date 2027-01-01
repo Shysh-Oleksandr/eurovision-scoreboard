@@ -23,6 +23,7 @@ import EditorStage from './EditorStage';
 import { useEditorStore } from './editorStore';
 import Inspector from './inspector/Inspector';
 import { PhoneBar, PhoneSheet, PhoneTopBar } from './phone/PhoneChrome';
+import { toStored, useShownAsStore } from './shownAsStore';
 import { useAutosave } from './useAutosave';
 import { useEditorExport } from './useEditorExport';
 import { useEditorKeyboard } from './useEditorKeyboard';
@@ -74,6 +75,7 @@ const GraphicsEditor: React.FC<Props> = ({ request, onClose }) => {
   useEffect(
     () => () => {
       useEditorStore.getState().reset();
+      useShownAsStore.getState().reset();
       void sweepUnreferencedAssets();
     },
     [],
@@ -119,7 +121,7 @@ const GraphicsEditor: React.FC<Props> = ({ request, onClose }) => {
     if (!state.cloudId || !state.cloudDirty || !user) return 'skipped';
     try {
       const record = await syncPublishedDesign({
-        design: state.design,
+        design: toStored(state.design),
         cloudId: state.cloudId,
         node: designNodeRef.current,
       });

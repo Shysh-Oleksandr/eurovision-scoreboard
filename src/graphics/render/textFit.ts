@@ -10,6 +10,8 @@ import {
 
 import type { TextElement } from '../model/design';
 
+import { useLayoutSignal } from './layoutSignal';
+
 /**
  * Changed texts shrink until they fit (docs/graphics-studio.md §9, "Long
  * texts"): a picked country's name is rarely as long as the maker's. Only a
@@ -37,16 +39,29 @@ interface TextFitScope {
 export const TextFitContext = createContext<TextFitScope | null>(null);
 
 /**
- * The largest size from `max` down to half of it that fits, in half pixels.
+ * Hears the size of every text that always fits (`fit: 'shrink'`), for
+ * whoever saves the design (model/shownAs.ts).
+ */
+export const ShrinkFitContext = createContext<
+  ((id: string, size: number) => void) | null
+>(null);
+
+/** A text that always fits gets down to this share of its largest size. */
+export const MIN_SHRINK_FIT = 0.3;
+
+/**
+ * The largest size from `max` down to `minShare` of it (half) that fits, in
+ * half pixels.
  * `fitsAt` is asked a few times: a larger size never fits where a smaller one
  * doesn't.
  */
 export function largestFitting(
   max: number,
   fitsAt: (size: number) => boolean,
+  minShare = MIN_TEXT_FIT,
 ): TextFitResult {
   if (fitsAt(max)) return { size: max, fits: true };
-  const min = max * MIN_TEXT_FIT;
+  const min = max * minShare;
 
   if (!fitsAt(min)) return { size: min, fits: false };
   let low = 0;
@@ -80,10 +95,14 @@ export const linesIn = (
  * letter case and the line height are what's drawn. Layout sizes don't know
  * the preview's zoom: the result is the same at any.
  */
-function measureFit(
+function measureIn(
   shown: HTMLElement,
   el: TextElement,
-  saved: string,
+  measure: (
+    words: HTMLElement,
+    linesAt: (size: number) => number,
+    width: number,
+  ) => TextFitResult,
 ): TextFitResult {
   const probe = shown.cloneNode(true) as HTMLElement;
   const words = probe.firstElementChild as HTMLElement;
@@ -105,6 +124,18 @@ function measureFit(
       return Math.round(words.offsetHeight / (size * el.lineHeight));
     };
 
+    return measure(words, linesAt, probe.clientWidth + 1);
+  } finally {
+    probe.remove();
+  }
+}
+
+const measureFit = (
+  shown: HTMLElement,
+  el: TextElement,
+  saved: string,
+): TextFitResult =>
+  measureIn(shown, el, (words, linesAt, width) => {
     words.textContent = saved;
     const room = Math.max(
       linesIn(el.h, el.fontSize * el.lineHeight),
@@ -115,13 +146,40 @@ function measureFit(
 
     return largestFitting(
       el.fontSize,
-      (size) =>
-        linesAt(size) <= room && words.offsetWidth <= probe.clientWidth + 1,
+      (size) => linesAt(size) <= room && words.offsetWidth <= width,
     );
-  } finally {
-    probe.remove();
-  }
-}
+  });
+
+/**
+ * Kept free of a line's width: an export lays the words out again, a fraction
+ * of a pixel wider, and must not break them elsewhere.
+ */
+const EXPORT_SLACK = 0.01;
+
+const measureShrink = (shown: HTMLElement, el: TextElement): TextFitResult =>
+  measureIn(shown, el, (words, linesAt, full) => {
+    const most = el.lines ?? 1;
+    const width = Math.floor(full * (1 - EXPORT_SLACK));
+
+    words.style.width = `${width}px`;
+
+    words.textContent = el.text;
+
+    return largestFitting(
+      el.maxSize ?? el.fontSize,
+      (size) => {
+        const lines = linesAt(size);
+
+        return (
+          lines <= most &&
+          // A word wider than the box sticks out of it.
+          words.scrollWidth <= width &&
+          (!el.maxHeight || lines * size * el.lineHeight <= el.maxHeight)
+        );
+      },
+      MIN_SHRINK_FIT,
+    );
+  });
 
 /** The text's own font has loaded (or never will). */
 function useFontReady(ref: RefObject<HTMLElement | null>, text: string) {
@@ -211,4 +269,49 @@ export function useTextFit(
   }, [key, ready, onFit]);
 
   return { size: fit.size, pending: !ready };
+}
+
+/** The size of a text that always fits; `pending` until its font has loaded. */
+export function useShrinkFit(
+  ref: RefObject<HTMLElement | null>,
+  el: TextElement,
+): TextFitResult & { pending: boolean } {
+  const onFit = useContext(ShrinkFitContext);
+  const signal = useLayoutSignal();
+  const ready = useFontReady(ref, el.text);
+  const [fit, setFit] = useState<TextFitResult>({
+    size: el.fontSize,
+    fits: true,
+  });
+  const key = JSON.stringify([
+    el.text,
+    el.maxSize ?? el.fontSize,
+    el.fontWeight,
+    el.lineHeight,
+    el.uppercase,
+    el.w,
+    el.lines,
+    el.maxHeight,
+    el.fontSlot,
+    el.font,
+  ]);
+
+  useLayoutEffect(() => {
+    if (!ref.current) return;
+    const next = measureShrink(ref.current, el);
+
+    setFit((prev) =>
+      prev.size === next.size && prev.fits === next.fits ? prev : next,
+    );
+    if (ready) onFit?.(el.id, next.size);
+    // `key` holds everything of `el` that changes the result.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, ready, onFit]);
+
+  // The editor measures its elements again, and waits for this on opening.
+  useEffect(() => {
+    if (ready) signal();
+  }, [ready, fit.size, signal]);
+
+  return { ...fit, pending: !ready };
 }

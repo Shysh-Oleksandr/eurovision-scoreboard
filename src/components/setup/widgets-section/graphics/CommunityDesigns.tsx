@@ -21,7 +21,9 @@ import {
 } from '@/api/designs';
 import { QueryNotice } from '@/components/offline/OfflineNotice';
 import { CloudGrid } from '@/graphics/components/CloudDesignCards';
+import DesignGrid from '@/graphics/components/DesignGrid';
 import type { SizeClass } from '@/graphics/model/presets';
+import { useOwnInCommunity } from '@/graphics/page/own/useOwnInCommunity';
 import { DESIGN_KINDS, DesignKind } from '@/graphics/templates/designKind';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useQueryView } from '@/hooks/useQueryView';
@@ -162,6 +164,11 @@ const CommunityDesigns: React.FC<{
   const isFront = !q && !narrowed && page === 1;
   const picks = usePickedDesignsQuery(active && isFront).data?.designs ?? [];
   const showPicks = isFront && picks.length > 0;
+  const ours = useOwnInCommunity({
+    kind: kind !== 'any' && !q && page === 1 ? kind : null,
+    shape: shape === 'any' ? undefined : shape,
+    includes,
+  });
 
   return (
     <>
@@ -173,7 +180,15 @@ const CommunityDesigns: React.FC<{
         filters={[sortFilter, ...narrowing]}
       />
       {view !== 'ready' ? (
-        <QueryNotice view={view} onRetry={() => query.refetch()} />
+        <>
+          {/* Ours are in the app: there offline too. */}
+          {view !== 'loading' && ours.length > 0 && (
+            <div className="pt-3.5">
+              <DesignGrid items={ours} />
+            </div>
+          )}
+          <QueryNotice view={view} onRetry={() => query.refetch()} />
+        </>
       ) : (
         <>
           {showPicks && <PicksStrip picks={picks} onOpen={openDesign} />}
@@ -184,17 +199,20 @@ const CommunityDesigns: React.FC<{
                   <span className="gfx-list-h">{t('allDesigns')}</span>{' '}
                   {query.data?.total ?? 0}
                 </>
-              ) : (
+              ) : // Ours aren't counted: "0 designs" over one would be odd.
+              ours.length > 0 && !query.data?.total ? undefined : (
                 t('nDesigns', { count: query.data?.total ?? 0 })
               )
             }
             // An empty list offers it below.
             onClearFilters={
-              narrowed && designs.length > 0 ? clearFilters : undefined
+              narrowed && designs.length + ours.length > 0
+                ? clearFilters
+                : undefined
             }
           />
-          {designs.length > 0 ? (
-            <CloudGrid designs={designs} onUse={openDesign} />
+          {designs.length + ours.length > 0 ? (
+            <CloudGrid designs={designs} onUse={openDesign} first={ours} />
           ) : (
             <LibraryEmpty
               message={narrowed || q ? t('noMatch') : t('noCommunity')}

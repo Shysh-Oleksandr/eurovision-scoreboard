@@ -1,7 +1,7 @@
 'use client';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-import { DesignElement } from '../model/design';
+import { Design, DesignElement } from '../model/design';
 import { findElement, resizeModeOf } from '../model/elements';
 import {
   DistanceHint,
@@ -93,6 +93,12 @@ export interface GestureFeedback {
  * paused for the rest of the drag and resumed on release; the final rounding
  * set's push is reverted so the last dragged position is not a second entry.
  */
+const fitsBox = (design: Design, id: string) => {
+  const el = findElement(design.elements, id)?.el;
+
+  return el?.type === 'text' && !!el.fit;
+};
+
 export function useGestures(
   designNodeRef: React.RefObject<HTMLDivElement | null>,
   boxesRef: React.MutableRefObject<BoxMap>,
@@ -223,7 +229,16 @@ export function useGestures(
             ctx.id,
             ctx.heightLocked
               ? { x: next.x, y: next.y, w: next.w }
-              : { x: next.x, y: next.y, w: next.w, h: next.h },
+              : {
+                  x: next.x,
+                  y: next.y,
+                  w: next.w,
+                  h: next.h,
+                  // What a text that always fits has to fit into.
+                  ...(fitsBox(design, ctx.id)
+                    ? { maxHeight: Math.round(next.h) }
+                    : {}),
+                },
           ),
         );
         setFeedback({

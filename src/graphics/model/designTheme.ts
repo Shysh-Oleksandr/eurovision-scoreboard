@@ -8,7 +8,7 @@ import {
   resolveThemeFonts,
 } from '@/theme/fontResolution';
 import { getThemeInterfaceVars } from '@/theme/oklch';
-import { getThemeForYear } from '@/theme/themes';
+import { getThemeBackground, getThemeForYear } from '@/theme/themes';
 import { ThemeScopeValue } from '@/theme/ThemeScope';
 import { resolveThemeSpecificsForBaseThemeYear } from '@/theme/themeSpecifics';
 import {
@@ -149,6 +149,15 @@ export function designThemeCssVars(theme: DesignTheme): Record<string, string> {
     ...fonts,
   };
 }
+
+/** The picture behind `theme-bg` in this theme; null for a theme without one. */
+export const designThemePicture = (theme: DesignTheme): string | null => {
+  const { themeYear, customTheme } = designThemeToScope(theme);
+
+  return (
+    customTheme?.backgroundImageUrl || getThemeBackground(themeYear) || null
+  );
+};
 
 /** "ESC 2026", "JESC 2024", "ESC Asia 2026" or the custom theme's name. */
 export function yearThemeLabel(key: string): string {

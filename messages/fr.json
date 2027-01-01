@@ -2727,29 +2727,13 @@
           "name": "Résultats",
           "description": "Titre, sous-titre et le tableau de scores complet sur trois colonnes."
         },
-        "top10": {
-          "name": "Top 10",
-          "description": "Une carte portrait avec les meilleures entrées en grandes lignes."
-        },
-        "poster": {
-          "name": "Affiche d’annonce",
-          "description": "Logo, slogan, ville hôte, dates et drapeau du pays hôte."
-        },
         "runningOrder": {
           "name": "Ordre de passage",
           "description": "Les lignes dans l’ordre de passage, sans les points."
         },
-        "qualifiers": {
-          "name": "Qualifiés",
-          "description": "Les noms sur trois colonnes, sur un canevas de diffusion."
-        },
         "stats": {
           "name": "Statistiques",
           "description": "Un tableau de statistiques, ajusté à son contenu."
-        },
-        "participants": {
-          "name": "Pays participants",
-          "description": "Tous les pays du concours, de A à Z, avec les drapeaux en cœur, au format portrait."
         }
       },
       "contentSized": "Ajusté au contenu",
@@ -2823,7 +2807,9 @@
       "picks": "Notre sélection",
       "allDesigns": "Tous les designs",
       "type": "Type",
-      "anyType": "Tous les types"
+      "anyType": "Tous les types",
+      "showAll": "Tout afficher",
+      "showFewer": "Afficher moins"
     },
     "editor": {
       "aria": "Éditeur de design",
@@ -2945,27 +2931,14 @@
         "results": {
           "name": "Résultats"
         },
-        "top10": {
-          "name": "Top 10"
-        },
-        "poster": {
-          "name": "Affiche d’annonce"
-        },
         "runningOrder": {
           "name": "Ordre de passage"
         },
-        "qualifiers": {
-          "name": "Qualifiés"
-        },
         "stats": {
           "name": "Statistiques"
-        },
-        "participants": {
-          "name": "Pays participants"
         }
       },
-      "browseCommunity": "Explorer les designs de la communauté",
-      "participatingCountries": "Pays participants"
+      "browseCommunity": "Explorer les designs de la communauté"
     },
     "layers": {
       "title": "Calques",
@@ -3166,7 +3139,18 @@
         "fitCanvasWidth": "Ajuster à la largeur du canevas",
         "order": "Ordre",
         "ranked": "Classement",
-        "runningOrder": "Ordre de passage"
+        "runningOrder": "Ordre de passage",
+        "look": "Apparence",
+        "looks": {
+          "board": "Lignes du tableau",
+          "fill": "Lignes du tableau, remplissant le cadre",
+          "plain": "Simple",
+          "pills": "Pastilles"
+        },
+        "lead": "Grandes lignes",
+        "numbers": "Numéros",
+        "onlyQualified": "Seulement les qualifiés",
+        "alsoOut": "Montrer aussi les éliminés"
       },
       "stats": {
         "tableType": "Type de tableau",
@@ -3248,7 +3232,9 @@
         "fitHint": "Lignes, titres et espacements grandissent et rétrécissent ensemble pour tenir dans le cadre."
       },
       "participants": {
-        "fitHint": "{count, plural, =1 {# pays} other {# pays}} de la source de données, de A à Z. Les lignes grandissent et rétrécissent ensemble pour tenir dans le cadre."
+        "fitHint": "{count, plural, =1 {# pays} other {# pays}} de la source de données, de A à Z. Les lignes grandissent et rétrécissent ensemble pour tenir dans le cadre.",
+        "names": "Noms",
+        "onThePage": "Qui participe ou non se choisit sur la page du design, avant de l’ouvrir ici."
       }
     },
     "export": {
@@ -3342,7 +3328,8 @@
       "flagStyles": {
         "heart": "Cœurs",
         "theme": "Drapeaux classiques"
-      }
+      },
+      "statuses": "Qui participe, qui non"
     },
     "sheet": {
       "close": "Fermer",
@@ -3360,7 +3347,8 @@
       "remixedFrom": "Remixé à partir de {name}",
       "makeItYours": "À vous de jouer",
       "withYourContest": "avec votre concours",
-      "withSample": "avec des résultats d’exemple"
+      "withSample": "avec des résultats d’exemple",
+      "madeFrom": "D’après « {name} » de DouzePoints"
     },
     "publish": {
       "title": "Publier le design",
@@ -3401,7 +3389,8 @@
         "fails": "Le nom ne tient pas. Élargissez son cadre.",
         "showMine": "Voir le mien",
         "again": "Essayer avec {name}"
-      }
+      },
+      "stillOurs": "C’est encore notre design. Tout le monde l’a déjà."
     },
     "page": {
       "by": "par {name}",
@@ -3429,13 +3418,15 @@
         "number": "numéro",
         "points": "points",
         "artist": "artiste",
-        "song": "chanson"
+        "song": "chanson",
+        "place": "place"
       },
       "note": {
         "fills": "Remplit : {list}.",
         "notInContest": "{name} n’est pas dans votre concours, il manque donc : {list}. Vous pouvez l’écrire vous-même.",
         "noPlace": "{name} n’est pas dans l’ordre de passage, il manque donc le numéro. Vous pouvez l’écrire vous-même.",
-        "unknown": "Votre concours n’a pas encore ceci pour {name} : {list}. Vous pouvez l’écrire vous-même."
+        "unknown": "Votre concours n’a pas encore ceci pour {name} : {list}. Vous pouvez l’écrire vous-même.",
+        "notInFinal": "{name} n’était pas en finale, il manque donc : {list}. Vous pouvez l’écrire vous-même."
       },
       "list": {
         "back": "Retour",
@@ -3456,7 +3447,29 @@
         "remove": "Retirer {name}",
         "notShown": "Non affichés"
       },
-      "heart": "Cœur"
+      "heart": "Cœur",
+      "statuses": {
+        "label": "{in, plural, =1 {# participe} other {# participent}}, {out} non",
+        "in": "Participe",
+        "back": "De retour",
+        "new": "Nouveau",
+        "maybe": "Pas décidé",
+        "out": "Absent",
+        "remove": "Retirer de la liste",
+        "fill": "Depuis mon concours",
+        "add": "Ajouter un pays"
+      },
+      "rank": {
+        "label": "Faites-les glisser dans votre ordre",
+        "swap": "Remplacer {name}",
+        "swapIn": "Changer un pays"
+      },
+      "pickCountry": "Choisissez un pays",
+      "heading": "Titre",
+      "song": "Chanson",
+      "artist": "Artiste",
+      "place": "Place",
+      "lead": "Sous les points"
     },
     "kinds": {
       "country-news": "Actu d’un pays",
@@ -3472,6 +3485,88 @@
       "stats": "Statistiques",
       "vote-screen": "Le vote à l’écran",
       "other": "Autre"
+    },
+    "colors": {
+      "flag": "Couleur du drapeau {n}",
+      "flagInk": "Texte sur la couleur du drapeau {n}",
+      "bg": "Fond du design",
+      "ink": "Texte du design",
+      "accent": "Accent du thème",
+      "bar": "Couleur du thème {n}"
+    },
+    "own": {
+      "name": {
+        "news": "L’actu d’un pays",
+        "contest": "Carte du concours",
+        "participants": "Participants",
+        "status": "Qui participe, qui non",
+        "qualifiers": "Qualifiés",
+        "nfLineup": "Chansons de la finale nationale",
+        "resultsList": "Résultats : le top 10 d’abord",
+        "myTop10": "Mon top 10",
+        "winner": "Vainqueur",
+        "song": "Carte de la chanson",
+        "recap": "Récap du vote",
+        "hosts": "Présentateurs"
+      },
+      "madeBy": "Créé par DouzePoints",
+      "message": "Message",
+      "messages": {
+        "in": "Confirmé",
+        "back": "De retour",
+        "debut": "Première fois",
+        "out": "Ne participe pas"
+      },
+      "shape": "Format",
+      "shapes": {
+        "portrait": "Portrait",
+        "wide": "Paysage"
+      },
+      "background": "Fond",
+      "backgrounds": {
+        "flag": "Drapeau",
+        "theme": "Thème",
+        "picture": "Image du thème",
+        "bright": "Vif",
+        "dark": "Sombre"
+      },
+      "theme": "Thème, pour cette image seulement",
+      "pictureOffline": "L’image du thème ne se charge pas hors ligne, nous utilisons donc notre fond.",
+      "field": {
+        "heading": "Titre",
+        "message": "Texte",
+        "contest": "Concours",
+        "city": "Ville",
+        "dates": "Dates",
+        "stage": "Étape",
+        "photo": "Photo {n}",
+        "host": "Présentateur {n}",
+        "vote": "Appel au vote",
+        "address": "Adresse"
+      },
+      "names": "Noms",
+      "stage": "Étape",
+      "alsoOut": "Montrer aussi les éliminés",
+      "noneOver": "Aucune demi-finale n’est terminée, ce sont donc des résultats d’exemple.",
+      "noSemis": "Votre concours n’a pas de demi-finales, ce sont donc des résultats d’exemple.",
+      "songs": "Artistes et chansons",
+      "noResult": "Pas encore de résultat. Terminez le concours ou écrivez-le vous-même.",
+      "hosts": "Combien de présentateurs",
+      "words": "Textes de l’image"
+    },
+    "photo": {
+      "title": "Placez la photo",
+      "hint": "Faites-la glisser pour la déplacer, défilez pour zoomer. Les flèches, + et − marchent aussi.",
+      "hintTouch": "Faites-la glisser pour la déplacer, pincez pour zoomer.",
+      "stage": "Photo à sa place",
+      "zoom": "Zoom",
+      "blackAndWhite": "Noir et blanc",
+      "done": "Terminé",
+      "add": "Ajoutez une photo",
+      "edit": "Modifier",
+      "remove": "Retirer",
+      "cantEdit": "Cette photo ne peut pas être modifiée ici. Vous pouvez la remplacer par une autre.",
+      "notSaved": "Impossible d’enregistrer la photo. Réessayez, ou essayez-en une autre."
     }
   },
   "moderation": {

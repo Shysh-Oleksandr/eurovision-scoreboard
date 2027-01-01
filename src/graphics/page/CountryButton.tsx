@@ -1,5 +1,6 @@
 'use client';
 import { ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import React, { useMemo, useRef } from 'react';
 
 import type { FillEntry } from '../templates/countryParts';
@@ -30,8 +31,12 @@ const NAME_STEPS = [
   { name: 'xs' },
 ] as const;
 
+/** Nobody picked yet: the row with its flag's place empty. */
+const NOBODY: BaseCountry = { code: '', name: '' };
+
 interface Props {
-  entry: FillEntry;
+  /** Null: nobody yet. */
+  entry: FillEntry | null;
   /** "Country", for assistive tech: the row itself says which one. */
   label: string;
   describedBy?: string;
@@ -51,7 +56,12 @@ const CountryButton: React.FC<Props> = ({
   ref,
 }) => {
   const look = useBoardRowLook();
-  const country = useMemo(() => toBoardCountry(entry), [entry]);
+  const t = useTranslations('graphics.page');
+  const country = useMemo(
+    () => (entry ? toBoardCountry(entry) : NOBODY),
+    [entry],
+  );
+  const name = entry?.name ?? t('pickCountry');
   const rowRef = useRef<HTMLSpanElement>(null);
   const step =
     NAME_STEPS[useFitStep(rowRef, NAME_STEPS, { targets: '.gfx-ctry-n' })];
@@ -63,16 +73,16 @@ const CountryButton: React.FC<Props> = ({
       className={`gfx-ctry dp-scoreboard-font bg-countryItem-juryBg text-countryItem-juryCountryText ${
         look.rounded ? 'rounded-full' : 'rounded-[3px]'
       }`}
-      data-flag={look.flagShape}
+      data-flag={entry ? look.flagShape : 'none'}
       style={look.rowStyle}
-      aria-label={`${label}: ${entry.name}`}
+      aria-label={entry ? `${label}: ${name}` : name}
       aria-describedby={describedBy}
       onClick={onPress}
     >
       <span ref={rowRef} className="gfx-ctry-in" {...fitStepAttributes(step)}>
-        <BoardFlag country={country} look={look} eager />
+        {entry && <BoardFlag country={country} look={look} eager />}
         <span className={`gfx-ctry-n ${look.uppercase ? 'uppercase' : ''}`}>
-          {entry.name}
+          {name}
         </span>
         <BoardCap look={look} widthClassName="w-[46px]">
           <ChevronDown className="size-[18px]" />

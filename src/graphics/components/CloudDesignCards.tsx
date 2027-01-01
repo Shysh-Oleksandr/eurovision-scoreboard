@@ -4,7 +4,7 @@ import React, { useMemo } from 'react';
 
 import { parseDesign } from '../model/design';
 
-import DesignGrid, { TilePicture } from './DesignGrid';
+import DesignGrid, { DesignTileItem, TilePicture } from './DesignGrid';
 
 import {
   useDeleteDesignMutation,
@@ -176,7 +176,9 @@ export const cloudPicture = (
 export const CloudGrid: React.FC<{
   designs: CloudDesign[];
   onUse: (record: CloudDesign) => void;
-}> = ({ designs, onUse }) => {
+  /** Before them: ours. */
+  first?: readonly DesignTileItem[];
+}> = ({ designs, onUse, first = [] }) => {
   const t = useTranslations('graphics.gallery');
   const user = useAuthStore((s) => s.user);
   const ids = useMemo(() => designs.map((d) => d._id), [designs]);
@@ -196,5 +198,5 @@ export const CloudGrid: React.FC<{
     onOpen: () => onUse(record),
   }));
 
-  return <DesignGrid items={items} />;
+  return <DesignGrid items={[...first, ...items]} />;
 };

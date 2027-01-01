@@ -10,6 +10,7 @@ import CustomSelect from '../common/customSelect/CustomSelect';
 
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { toast } from '@/helpers/toast';
+import { LANGUAGE_NAMES } from '@/i18n/languageNames';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { PreferredLocale } from '@/types/profile';
 
@@ -20,15 +21,15 @@ type LocaleOption = {
 };
 
 const options: LocaleOption[] = [
-  { label: 'English', value: 'en', imageUrl: getFlagPath('gb') },
-  { label: 'Français', value: 'fr', imageUrl: getFlagPath('fr') },
-  { label: 'Español', value: 'es', imageUrl: getFlagPath('es') },
-  { label: 'Italiano', value: 'it', imageUrl: getFlagPath('it') },
-  { label: 'Deutsch', value: 'de', imageUrl: getFlagPath('de') },
-  { label: 'Ελληνικά', value: 'gr', imageUrl: getFlagPath('gr') },
-  { label: 'Українська', value: 'uk', imageUrl: getFlagPath('ua') },
-  { label: 'Polski', value: 'pl', imageUrl: getFlagPath('pl') },
-  { label: 'Português', value: 'pt', imageUrl: getFlagPath('pt') },
+  { label: LANGUAGE_NAMES.en, value: 'en', imageUrl: getFlagPath('gb') },
+  { label: LANGUAGE_NAMES.fr, value: 'fr', imageUrl: getFlagPath('fr') },
+  { label: LANGUAGE_NAMES.es, value: 'es', imageUrl: getFlagPath('es') },
+  { label: LANGUAGE_NAMES.it, value: 'it', imageUrl: getFlagPath('it') },
+  { label: LANGUAGE_NAMES.de, value: 'de', imageUrl: getFlagPath('de') },
+  { label: LANGUAGE_NAMES.gr, value: 'gr', imageUrl: getFlagPath('gr') },
+  { label: LANGUAGE_NAMES.uk, value: 'uk', imageUrl: getFlagPath('ua') },
+  { label: LANGUAGE_NAMES.pl, value: 'pl', imageUrl: getFlagPath('pl') },
+  { label: LANGUAGE_NAMES.pt, value: 'pt', imageUrl: getFlagPath('pt') },
 ];
 
 export const LanguageSelector: React.FC = () => {

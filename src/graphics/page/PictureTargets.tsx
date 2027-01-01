@@ -53,7 +53,7 @@ function readPlaces(
 ): Map<string, Place> {
   const frame = node.getBoundingClientRect();
   const scale = frame.width / (node.offsetWidth || 1) || 1;
-  const rectOf = (el: Element): Rect => {
+  const rectOf = (el: Element | Range): Rect => {
     const r = el.getBoundingClientRect();
 
     return {
@@ -62,6 +62,14 @@ function readPlaces(
       w: r.width / scale,
       h: r.height / scale,
     };
+  };
+  // A text that always fits is a block as wide as its box.
+  const around = (words: Element) => {
+    const range = document.createRange();
+
+    range.selectNodeContents(words);
+
+    return range;
   };
   const places = new Map<string, Place>();
 
@@ -75,7 +83,10 @@ function readPlaces(
     const words = el.querySelector(':scope > div > span');
 
     if (box.w && box.h) {
-      places.set(elementId, { box, outline: words ? rectOf(words) : box });
+      places.set(elementId, {
+        box,
+        outline: words ? rectOf(around(words)) : box,
+      });
     }
   });
 

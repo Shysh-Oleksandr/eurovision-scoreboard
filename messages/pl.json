@@ -2727,29 +2727,13 @@
           "name": "Wyniki",
           "description": "Tytuł, podtytuł i pełna tablica wyników w trzech kolumnach."
         },
-        "top10": {
-          "name": "Top 10",
-          "description": "Pionowa karta z najlepszymi wpisami w dużych wierszach."
-        },
-        "poster": {
-          "name": "Plakat zapowiedzi",
-          "description": "Logo, slogan, miasto gospodarza, daty i flaga gospodarza."
-        },
         "runningOrder": {
           "name": "Kolejność startowa",
           "description": "Wiersze w kolejności startowej, bez punktów."
         },
-        "qualifiers": {
-          "name": "Kwalifikanci",
-          "description": "Nazwy w trzech kolumnach na płótnie telewizyjnym."
-        },
         "stats": {
           "name": "Statystyki",
           "description": "Jedna tabela statystyk, dopasowana do zawartości."
-        },
-        "participants": {
-          "name": "Kraje uczestniczące",
-          "description": "Wszystkie kraje konkursu od A do Z, z flagami w kształcie serc, w pionie."
         }
       },
       "contentSized": "Dopasowany do zawartości",
@@ -2823,7 +2807,9 @@
       "picks": "Nasz wybór",
       "allDesigns": "Wszystkie projekty",
       "type": "Rodzaj",
-      "anyType": "Dowolny rodzaj"
+      "anyType": "Dowolny rodzaj",
+      "showAll": "Pokaż wszystko",
+      "showFewer": "Pokaż mniej"
     },
     "editor": {
       "aria": "Edytor projektu",
@@ -2945,27 +2931,14 @@
         "results": {
           "name": "Wyniki"
         },
-        "top10": {
-          "name": "Top 10"
-        },
-        "poster": {
-          "name": "Plakat zapowiedzi"
-        },
         "runningOrder": {
           "name": "Kolejność startowa"
         },
-        "qualifiers": {
-          "name": "Kwalifikanci"
-        },
         "stats": {
           "name": "Statystyki"
-        },
-        "participants": {
-          "name": "Kraje uczestniczące"
         }
       },
-      "browseCommunity": "Odkrywaj projekty społeczności",
-      "participatingCountries": "Kraje uczestniczące"
+      "browseCommunity": "Odkrywaj projekty społeczności"
     },
     "layers": {
       "title": "Warstwy",
@@ -3166,7 +3139,18 @@
         "fitCanvasWidth": "Dopasuj do szerokości płótna",
         "order": "Kolejność",
         "ranked": "Według miejsc",
-        "runningOrder": "Kolejność startowa"
+        "runningOrder": "Kolejność startowa",
+        "look": "Wygląd",
+        "looks": {
+          "board": "Wiersze tablicy",
+          "fill": "Wiersze tablicy na całą ramkę",
+          "plain": "Prosty",
+          "pills": "Pigułki"
+        },
+        "lead": "Duże wiersze",
+        "numbers": "Numery",
+        "onlyQualified": "Tylko ci, którzy przechodzą",
+        "alsoOut": "Pokaż też, kto odpadł"
       },
       "stats": {
         "tableType": "Typ tabeli",
@@ -3248,7 +3232,9 @@
         "fitHint": "Wiersze, nagłówki i odstępy rosną i maleją razem, by zmieścić się w ramce."
       },
       "participants": {
-        "fitHint": "{count, plural, =1 {# kraj} few {# kraje} many {# krajów} other {# kraju}} ze źródła danych, A–Z. Wiersze rosną i maleją razem, by zmieścić się w ramce."
+        "fitHint": "{count, plural, =1 {# kraj} few {# kraje} many {# krajów} other {# kraju}} ze źródła danych, A–Z. Wiersze rosną i maleją razem, by zmieścić się w ramce.",
+        "names": "Nazwy",
+        "onThePage": "Kto jest, a kogo nie ma, ustawiasz na stronie projektu, zanim otworzysz go tutaj."
       }
     },
     "export": {
@@ -3342,7 +3328,8 @@
       "flagStyles": {
         "heart": "Serca",
         "theme": "Zwykłe flagi"
-      }
+      },
+      "statuses": "Kto jest, a kogo nie ma"
     },
     "sheet": {
       "close": "Zamknij",
@@ -3360,7 +3347,8 @@
       "remixedFrom": "Remiks na podstawie {name}",
       "makeItYours": "Dopasuj do siebie",
       "withYourContest": "z twoim konkursem",
-      "withSample": "z przykładowymi wynikami"
+      "withSample": "z przykładowymi wynikami",
+      "madeFrom": "Na podstawie „{name}” od DouzePoints"
     },
     "publish": {
       "title": "Opublikuj projekt",
@@ -3401,7 +3389,8 @@
         "fails": "Nazwa się nie mieści. Poszerz jej ramkę.",
         "showMine": "Pokaż mój",
         "again": "Wypróbuj: {name}"
-      }
+      },
+      "stillOurs": "To wciąż nasz projekt. Wszyscy już go mają."
     },
     "page": {
       "by": "autor: {name}",
@@ -3429,13 +3418,15 @@
         "number": "numer",
         "points": "punkty",
         "artist": "wykonawca",
-        "song": "piosenka"
+        "song": "piosenka",
+        "place": "miejsce"
       },
       "note": {
         "fills": "Wypełnia: {list}.",
         "notInContest": "{name} nie bierze udziału w Twoim konkursie, więc brakuje: {list}. Możesz to wpisać.",
         "noPlace": "{name} nie ma miejsca w kolejności startowej, więc brakuje numeru. Możesz go wpisać.",
-        "unknown": "Twój konkurs nie ma jeszcze danych dla {name}: {list}. Możesz to wpisać."
+        "unknown": "Twój konkurs nie ma jeszcze danych dla {name}: {list}. Możesz to wpisać.",
+        "notInFinal": "{name} nie było w finale, więc brakuje: {list}. Możesz to wpisać."
       },
       "list": {
         "back": "Wstecz",
@@ -3456,7 +3447,29 @@
         "remove": "Usuń: {name}",
         "notShown": "Niewidoczne"
       },
-      "heart": "Serce"
+      "heart": "Serce",
+      "statuses": {
+        "label": "{in} jest, {out} nie",
+        "in": "Jest",
+        "back": "Wraca",
+        "new": "Nowy",
+        "maybe": "Niepewne",
+        "out": "Nie ma",
+        "remove": "Usuń z listy",
+        "fill": "Z mojego konkursu",
+        "add": "Dodaj kraj"
+      },
+      "rank": {
+        "label": "Przeciągnij je w swojej kolejności",
+        "swap": "Zamień: {name}",
+        "swapIn": "Wymień kraj"
+      },
+      "pickCountry": "Wybierz kraj",
+      "heading": "Nagłówek",
+      "song": "Piosenka",
+      "artist": "Wykonawca",
+      "place": "Miejsce",
+      "lead": "Pod punktami"
     },
     "kinds": {
       "country-news": "Wieści z kraju",
@@ -3472,6 +3485,88 @@
       "stats": "Statystyki",
       "vote-screen": "Głosowanie na ekranie",
       "other": "Inne"
+    },
+    "colors": {
+      "flag": "Kolor flagi {n}",
+      "flagInk": "Tekst na kolorze flagi {n}",
+      "bg": "Tło projektu",
+      "ink": "Tekst projektu",
+      "accent": "Akcent motywu",
+      "bar": "Kolor motywu {n}"
+    },
+    "own": {
+      "name": {
+        "news": "Wieści z kraju",
+        "contest": "Karta konkursu",
+        "participants": "Uczestnicy",
+        "status": "Kto jest, a kogo nie ma",
+        "qualifiers": "Zakwalifikowani",
+        "nfLineup": "Piosenki finału krajowego",
+        "resultsList": "Wyniki: najpierw top 10",
+        "myTop10": "Moje top 10",
+        "winner": "Zwycięzca",
+        "song": "Karta piosenki",
+        "recap": "Skrót głosowania",
+        "hosts": "Prowadzący"
+      },
+      "madeBy": "Autor: DouzePoints",
+      "message": "Wiadomość",
+      "messages": {
+        "in": "Potwierdzone",
+        "back": "Powrót",
+        "debut": "Pierwszy raz",
+        "out": "Nie bierze udziału"
+      },
+      "shape": "Kształt",
+      "shapes": {
+        "portrait": "Pionowy",
+        "wide": "Poziomy"
+      },
+      "background": "Tło",
+      "backgrounds": {
+        "flag": "Flaga",
+        "theme": "Motyw",
+        "picture": "Obraz motywu",
+        "bright": "Jasne",
+        "dark": "Ciemne"
+      },
+      "theme": "Motyw, tylko dla tego obrazka",
+      "pictureOffline": "Obrazu motywu nie da się wczytać offline, więc użyliśmy naszego tła.",
+      "field": {
+        "heading": "Nagłówek",
+        "message": "Tekst",
+        "contest": "Konkurs",
+        "city": "Miasto",
+        "dates": "Daty",
+        "stage": "Etap",
+        "photo": "Zdjęcie {n}",
+        "host": "Prowadzący {n}",
+        "vote": "Wezwanie do głosowania",
+        "address": "Adres"
+      },
+      "names": "Nazwy",
+      "stage": "Etap",
+      "alsoOut": "Pokaż też, kto odpadł",
+      "noneOver": "Żaden półfinał się jeszcze nie skończył, więc to przykładowe wyniki.",
+      "noSemis": "Twój konkurs nie ma półfinałów, więc to przykładowe wyniki.",
+      "songs": "Wykonawcy i piosenki",
+      "noResult": "Nie ma jeszcze wyniku. Dokończ konkurs albo wpisz go.",
+      "hosts": "Ilu prowadzących",
+      "words": "Teksty na obrazku"
+    },
+    "photo": {
+      "title": "Ustaw zdjęcie",
+      "hint": "Przeciągnij, aby przesunąć, przewiń, aby powiększyć. Działają też strzałki, + i −.",
+      "hintTouch": "Przeciągnij, aby przesunąć, rozsuń palce, aby powiększyć.",
+      "stage": "Zdjęcie na swoim miejscu",
+      "zoom": "Powiększenie",
+      "blackAndWhite": "Czarno-białe",
+      "done": "Gotowe",
+      "add": "Dodaj zdjęcie",
+      "edit": "Edytuj",
+      "remove": "Usuń",
+      "cantEdit": "Tego zdjęcia nie można tu edytować. Możesz je zmienić na inne.",
+      "notSaved": "Nie udało się zapisać zdjęcia. Spróbuj ponownie lub wybierz inne."
     }
   },
   "moderation": {

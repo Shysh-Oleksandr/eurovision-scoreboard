@@ -62,11 +62,7 @@ export function useThemeName(design?: Design): string {
 
 /** Title / subtitle defaults for new designs and templates. */
 export function useTemplateContext(): TemplateContext {
-  const t = useTranslations('graphics.templates');
   const contestName = useGeneralStore((s) => s.settings.contestName);
-  const white2026Hearts = useGeneralStore(
-    (s) => s.settings.shouldUse2026WhiteHeartFlags,
-  );
   const contestYear = useGeneralStore((s) => s.settings.contestYear);
   const stageName = useScoreboardStore((s) => {
     const stage =
@@ -80,10 +76,8 @@ export function useTemplateContext(): TemplateContext {
     () => ({
       title: `${contestName} ${contestYear}`.trim(),
       subtitle: stageName || 'Grand Final',
-      participants: t('participatingCountries'),
-      white2026Hearts,
     }),
-    [contestName, contestYear, stageName, t, white2026Hearts],
+    [contestName, contestYear, stageName],
   );
 }
 

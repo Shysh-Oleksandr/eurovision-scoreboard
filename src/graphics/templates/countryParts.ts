@@ -19,6 +19,7 @@ import {
   OwnName,
   tokenize,
 } from './countryNames';
+import { leadText, pictureWords, placeText } from './own/words';
 
 import { ALL_COUNTRIES } from '@/data/countries/common-countries';
 import { getHostingLogoCountry } from '@/theme/hosting';
@@ -47,6 +48,19 @@ export interface FillEntry {
   /** Its place in the running order. */
   number?: number;
   points?: number;
+  /**
+   * How it did in the final, once that's over; null for everyone who wasn't
+   * in it. Absent: there's no result yet.
+   */
+  final?: FinalResult | null;
+}
+
+export interface FinalResult {
+  /** On the board, which has nobody share one. */
+  place: number;
+  points: number;
+  /** The winner's, unless someone has as many points. */
+  lead?: { points: number; over: string };
 }
 
 export const SLOTS_AS_LIST = 8;
@@ -422,18 +436,55 @@ function keepExisting(
     pair: one(parts.pair),
     number: one(parts.number),
     points: one(parts.points),
+    artist: one(parts.artist),
+    song: one(parts.song),
+    place: one(parts.place),
+    lead: one(parts.lead),
+    ...(parts.words ? { words: parts.words } : {}),
   };
 
   return filledTexts(next).length || next.flags || next.picture ? next : null;
 }
 
+const textOf = (design: Design): Map<string, string> => {
+  const map = new Map<string, string>();
+
+  walkElements(design.elements, (el) => {
+    if (el.type === 'text') map.set(el.id, el.text);
+  });
+
+  return map;
+};
+
+/**
+ * What a copy of one of ours fills. Without a song the country stands in the
+ * song's place, and there's no room left for another one's.
+ */
+export const copiedCountry = (design: Design): Design['country'] => {
+  const { country } = design;
+
+  if (country?.kind !== 'one') return country;
+  const texts = textOf(design);
+  const isKnown = [country.artist, country.song].some(
+    (id) => id && texts.get(id)?.trim(),
+  );
+
+  return isKnown ? country : { ...country, artist: undefined, song: undefined };
+};
+
 /** The texts a one-country design's Country field fills. */
 export const filledTexts = (parts: OneCountryParts): string[] => [
   ...(parts.names ?? []),
   ...(parts.nameIn ?? []),
-  ...[parts.pair, parts.number, parts.points].filter(
-    (id): id is string => !!id,
-  ),
+  ...[
+    parts.pair,
+    parts.number,
+    parts.points,
+    parts.artist,
+    parts.song,
+    parts.place,
+    parts.lead,
+  ].filter((id): id is string => !!id),
 ];
 
 /* ------------------------------------------------------------------ */
@@ -510,6 +561,9 @@ export const writePair = (
 export const writeNumber = (old: string, number?: number): string =>
   number === undefined
     ? ''
+    : // Nothing was known where it was saved.
+    !old.trim()
+    ? String(number)
     : old.replace(/\d+/, (digits) =>
         String(number).padStart(
           digits.startsWith('0') ? digits.length : 1,
@@ -520,6 +574,9 @@ export const writeNumber = (old: string, number?: number): string =>
 export const writePoints = (old: string, points?: number): string =>
   points === undefined
     ? ''
+    : // A number of its own, with the word in another text.
+    /^\s*\d*\s*$/.test(old)
+    ? String(points)
     : old.replace(POINTS, (_, _digits, word) => `${points}${word}`);
 
 /** What filling in changes: new texts, flags, and pictures that become hearts. */
@@ -538,16 +595,6 @@ const flagOf = ({ code, flag, flagCode }: FillEntry) => ({
   code: flagCode ?? code,
   ...(flag ? { flag } : {}),
 });
-
-const textOf = (design: Design): Map<string, string> => {
-  const map = new Map<string, string>();
-
-  walkElements(design.elements, (el) => {
-    if (el.type === 'text') map.set(el.id, el.text);
-  });
-
-  return map;
-};
 
 /**
  * A one-country design for another entry. The design's own country gives back
@@ -582,7 +629,19 @@ export function fillCountry(
   );
   write(parts.pair, (old) => writePair(old, entry));
   write(parts.number, (old) => writeNumber(old, entry.number));
-  write(parts.points, (old) => writePoints(old, entry.points));
+  const points = parts.place ? entry.final?.points : entry.points;
+  const words = pictureWords(parts.words ?? 'en');
+
+  write(parts.points, (old) => writePoints(old, points));
+  write(parts.artist, (old) => likeWritten(entry.artist ?? '', old));
+  write(parts.song, (old) => likeWritten(entry.song ?? '', old));
+  write(parts.place, (old) =>
+    // Without a result whoever is picked for a winner's picture has won.
+    entry.final === undefined && old !== words('winner.title')
+      ? ''
+      : placeText(words, entry.final),
+  );
+  write(parts.lead, () => leadText(words, entry.final));
 
   return {
     texts,

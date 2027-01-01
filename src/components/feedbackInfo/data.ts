@@ -433,6 +433,10 @@ const WEBSITE_UPDATES: UpdateItem[] = [
         text: 'Every change to a theme can be undone. Close the editor halfway and your draft waits on your device for 30 days, pictures included.',
       },
       {
+        title: 'Twelve ready-made designs',
+        text: 'Open Graphics and press one: a winner, a song card, your top 10, who’s in and who’s out. It fills itself in from your contest. Pick a country, add a photo, save.',
+      },
+      {
         title: 'Put your country in a design',
         text: 'In Graphics, open a design and pick a country: its flag, name, artist and song change together. It works in older designs too, and long names now fit.',
       },
@@ -453,6 +457,9 @@ const WEBSITE_UPDATES: UpdateItem[] = [
         text: 'Theme cards show three rows of the scoreboard. Tap one to watch your country take the 12',
       },
       { text: 'Hear a theme’s sounds with the points while you choose them' },
+      {
+        text: 'Photos in designs can be moved, zoomed and made black and white',
+      },
       {
         text: 'Before you publish a design, see it with another country and check what others can change',
       },

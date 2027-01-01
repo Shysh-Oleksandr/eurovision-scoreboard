@@ -31,7 +31,11 @@ import {
   VotingCountry,
 } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
-import { getNextStageLabels } from '@/state/scoreboard/nextStageLabels';
+import {
+  getNextStages,
+  labelsOfNextStages,
+  NextStage,
+} from '@/state/scoreboard/nextStageLabels';
 import type { StageVotes } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
@@ -118,7 +122,7 @@ export interface ResolvedDesignData {
   /**
    * The artist and song the source shows for an entry
    * (docs/entry-songs.md): the open contest's for live and provided rows,
-   * the saved contest's for `contest`; none for manual rows.
+   * the saved contest's for `contest`; for manual rows what they carry.
    */
   songOf?: (code: string) => EntrySong | undefined;
   /**
@@ -126,7 +130,14 @@ export interface ResolvedDesignData {
    * for a final, a stage still voting, and manual or provided rows.
    */
   nextStageLabels?: Record<string, string> | null;
+  /** The same with the stages' own names, for headings. */
+  nextStages?: Record<string, NextStage> | null;
 }
+
+const nextStagesOf = (next: Record<string, NextStage> | null) => ({
+  nextStages: next,
+  nextStageLabels: next && labelsOfNextStages(next),
+});
 
 const DesignDataContext = createContext<ResolvedDesignData>({
   countries: [],
@@ -137,6 +148,26 @@ const DesignDataContext = createContext<ResolvedDesignData>({
 
 export const useDesignData = (): ResolvedDesignData =>
   useContext(DesignDataContext);
+
+/** The songs rows carry; undefined when none does. */
+const songsOfRows = (
+  rows: ManualRow[],
+): ResolvedDesignData['songOf'] | undefined => {
+  const songs = new Map(
+    rows.flatMap(({ code, artist, song }) =>
+      artist || song
+        ? [
+            [
+              code,
+              { ...(artist ? { artist } : {}), ...(song ? { song } : {}) },
+            ] as const,
+          ]
+        : [],
+    ),
+  );
+
+  return songs.size ? (code) => songs.get(code) : undefined;
+};
 
 const manualToCountries = (rows: ManualRow[]): Country[] =>
   rows.map((row) => ({
@@ -199,7 +230,7 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
   );
   const eventStages = useScoreboardStore((s) => s.eventStages);
   const liveNextStages = useMemo(
-    () => getNextStageLabels(eventStages, liveStage?.id, liveVotes),
+    () => getNextStages(eventStages, liveStage?.id, liveVotes),
     [eventStages, liveStage?.id, liveVotes],
   );
   const viewedCountries = useCountryDisplay();
@@ -280,6 +311,8 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
             voters: SAMPLE_VOTERS,
           },
           isSample: true,
+          // None is over: who goes through is the sample's too.
+          ...nextStagesOf(null),
           participants: liveParticipants,
           songOf: liveSongOf,
         }
@@ -297,7 +330,7 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
             ? { stage: liveStage, votes: liveVotes }
             : undefined,
           songOf: liveSongOf,
-          nextStageLabels: liveNextStages,
+          ...nextStagesOf(liveNextStages),
         };
 
     switch (binding.source) {
@@ -327,6 +360,7 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
           stageName: '',
           status: 'ready',
           stats,
+          songOf: songsOfRows(binding.rows),
         };
       case 'contest': {
         const contestName = binding.contestName ?? '';
@@ -351,9 +385,9 @@ export const DesignDataProvider: React.FC<ProviderProps> = ({
             stats,
             contestStages: snapshotStages(snapshot),
             songOf: contestSongOf,
-            nextStageLabels: stage
-              ? resolveSnapshotNextStages(snapshot, stage.id)
-              : null,
+            ...nextStagesOf(
+              stage ? resolveSnapshotNextStages(snapshot, stage.id) : null,
+            ),
           };
         }
         if (snapshotQuery.isError) {

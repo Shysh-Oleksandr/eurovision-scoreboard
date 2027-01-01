@@ -7,6 +7,7 @@ import {
   TemplateField,
 } from '../model/design';
 import {
+  collectScoreboards,
   countDesignDataReaders,
   elementLabel,
   findElement,
@@ -34,7 +35,11 @@ export type FieldControl =
   | { kind: 'size' }
   | { kind: 'range'; min: number; max: number; step: number }
   /** An image element's source (upload, URL or the theme background). */
-  | { kind: 'image' };
+  | { kind: 'image' }
+  /** Who's in and who's out (`participants` with hearts). */
+  | { kind: 'statuses' }
+  /** The document's own rows, in the fan's order (`look: 'fill'`). */
+  | { kind: 'rank' };
 
 export interface FieldCandidate {
   path: string;
@@ -141,6 +146,17 @@ const elementCandidates = (el: DesignElement): FieldCandidate[] => {
       ];
     case 'participants':
     case 'draw':
+      if (el.type === 'participants' && el.look === 'hearts') {
+        return [
+          {
+            path: `el.${el.id}.statuses`,
+            control: { kind: 'statuses' },
+            defaultOn: true,
+            labelKey: 'statuses',
+          },
+        ];
+      }
+
       return [
         {
           path: `el.${el.id}.flagStyle`,
@@ -154,6 +170,9 @@ const elementCandidates = (el: DesignElement): FieldCandidate[] => {
         },
       ];
     case 'flag':
+      // It shows the first row's, whatever is picked.
+      if (el.follow) return [];
+
       return [
         {
           path: `el.${el.id}.countryCode`,
@@ -175,6 +194,13 @@ const elementCandidates = (el: DesignElement): FieldCandidate[] => {
       return [];
   }
 };
+
+/** A ranking somebody made: board rows filled with a list of their own. */
+const isRankList = (design: Design) =>
+  design.data.source === 'manual' &&
+  collectScoreboards(design.elements).some(
+    (el) => el.look === 'fill' && !el.data,
+  );
 
 /** Every property a design could expose, grouped by element (then canvas). */
 export function templateFieldCandidates(design: Design): FieldGroup[] {
@@ -213,7 +239,9 @@ export function templateFieldCandidates(design: Design): FieldGroup[] {
         ? [
             {
               path: 'data',
-              control: { kind: 'data' } as FieldControl,
+              control: {
+                kind: isRankList(design) ? 'rank' : 'data',
+              } as FieldControl,
               defaultOn: true,
               labelKey: 'dataSource',
             },

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Design } from '../model/design';
 import { EDITOR_TEMPLATES } from '../templates/editor';
 
+import { createElement, textElement } from './elementFactory';
 import { flattenStacks, hasStacks, visibleElementIds } from './flatten';
 import { BoxMap } from './useElementBoxes';
 
@@ -85,5 +86,42 @@ describe('flattenStacks', () => {
     const blank = EDITOR_TEMPLATES[0].build(ctx);
 
     expect(flattenStacks(blank, new Map(), null)).toBe(blank);
+  });
+
+  it('lets a text that always fits grow only where nothing is', () => {
+    const line = (id: string) =>
+      ({
+        ...textElement({ id, text: id, fontSize: 50 }),
+        fit: 'shrink',
+      } as const);
+    const design: Design = {
+      ...EDITOR_TEMPLATES[0].build(ctx),
+      elements: [
+        {
+          ...createElement('stack', EDITOR_TEMPLATES[0].build(ctx).canvas),
+          id: 'words',
+          children: [
+            { ...line('name'), maxHeight: 400 },
+            { ...line('message'), maxHeight: 400 },
+          ],
+          direction: 'column',
+          justify: 'start',
+        } as Design['elements'][number],
+      ],
+    };
+    const box = { x: 0, w: 500, rotation: 0, inFlow: true };
+    const flat = flattenStacks(
+      design,
+      new Map([
+        ['words', { ...box, y: 0, h: 300 }],
+        ['name', { ...box, y: 0, h: 60 }],
+        ['message', { ...box, y: 60, h: 60 }],
+      ]),
+      null,
+    );
+
+    expect(
+      flat.elements.map((el) => (el.type === 'text' ? el.maxHeight : null)),
+    ).toEqual([62, 240]);
   });
 });

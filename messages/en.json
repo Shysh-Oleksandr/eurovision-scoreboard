@@ -2727,29 +2727,13 @@
           "name": "Results",
           "description": "Title, subtitle and the full scoreboard in three columns."
         },
-        "top10": {
-          "name": "Top 10",
-          "description": "A portrait card with the best entries in large rows."
-        },
-        "poster": {
-          "name": "Announcement poster",
-          "description": "Logo, slogan, host city, dates and the host flag."
-        },
         "runningOrder": {
           "name": "Running order",
           "description": "The rows in running order, without points."
         },
-        "qualifiers": {
-          "name": "Qualifiers",
-          "description": "Names in three columns on a broadcast canvas."
-        },
         "stats": {
           "name": "Stats",
           "description": "One stats table, sized to its content."
-        },
-        "participants": {
-          "name": "Participating countries",
-          "description": "Every country in the contest, A–Z, with heart flags, on a portrait card."
         }
       },
       "contentSized": "Content-sized",
@@ -2823,7 +2807,9 @@
       "picks": "Our picks",
       "allDesigns": "All designs",
       "type": "Type",
-      "anyType": "Any type"
+      "anyType": "Any type",
+      "showAll": "Show all",
+      "showFewer": "Show fewer"
     },
     "editor": {
       "aria": "Design editor",
@@ -2945,27 +2931,14 @@
         "results": {
           "name": "Results"
         },
-        "top10": {
-          "name": "Top 10"
-        },
-        "poster": {
-          "name": "Announcement poster"
-        },
         "runningOrder": {
           "name": "Running order"
         },
-        "qualifiers": {
-          "name": "Qualifiers"
-        },
         "stats": {
           "name": "Stats"
-        },
-        "participants": {
-          "name": "Participating countries"
         }
       },
-      "browseCommunity": "Explore community designs",
-      "participatingCountries": "Participating countries"
+      "browseCommunity": "Explore community designs"
     },
     "layers": {
       "title": "Layers",
@@ -3166,7 +3139,18 @@
         "fitCanvasWidth": "Fit canvas width",
         "order": "Order",
         "ranked": "Ranked",
-        "runningOrder": "Running order"
+        "runningOrder": "Running order",
+        "look": "Look",
+        "looks": {
+          "board": "Board rows",
+          "fill": "Board rows, filling the box",
+          "plain": "Plain",
+          "pills": "Pills"
+        },
+        "lead": "Large rows",
+        "numbers": "Numbers",
+        "onlyQualified": "Only who goes through",
+        "alsoOut": "Also show who’s out"
       },
       "stats": {
         "tableType": "Table type",
@@ -3248,7 +3232,9 @@
         "fitHint": "Rows, headings and gaps grow and shrink together to fit the box."
       },
       "participants": {
-        "fitHint": "{count, plural, =1 {# country} other {# countries}} from the data source, A–Z. Rows grow and shrink together to fit the box."
+        "fitHint": "{count, plural, =1 {# country} other {# countries}} from the data source, A–Z. Rows grow and shrink together to fit the box.",
+        "names": "Names",
+        "onThePage": "Who’s in and who’s out is set on the design’s page, before it’s opened here."
       }
     },
     "export": {
@@ -3342,7 +3328,8 @@
       "flagStyles": {
         "heart": "Hearts",
         "theme": "Regular flags"
-      }
+      },
+      "statuses": "Who’s in and who’s out"
     },
     "sheet": {
       "close": "Close",
@@ -3360,7 +3347,8 @@
       "remixedFrom": "Remixed from {name}",
       "makeItYours": "Make it yours",
       "withYourContest": "with your contest",
-      "withSample": "with sample results"
+      "withSample": "with sample results",
+      "madeFrom": "Made from DouzePoints’ “{name}”"
     },
     "publish": {
       "title": "Publish design",
@@ -3401,7 +3389,8 @@
         "fails": "The name doesn’t fit. Make its box wider.",
         "showMine": "Show my own",
         "again": "Try it with {name}"
-      }
+      },
+      "stillOurs": "This is still our design. Everyone already has it."
     },
     "page": {
       "by": "by {name}",
@@ -3429,13 +3418,15 @@
         "number": "number",
         "points": "points",
         "artist": "artist",
-        "song": "song"
+        "song": "song",
+        "place": "place"
       },
       "note": {
         "fills": "Fills the {list}.",
         "notInContest": "{name} isn’t in your contest, so the {list} {count, plural, =1 {is} other {are}} left out. You can type {count, plural, =1 {it} other {them}} in.",
         "noPlace": "{name} isn’t in the running order, so the number is left out. You can type it in.",
-        "unknown": "Your contest has no {list} for {name} yet. You can type {count, plural, =1 {it} other {them}} in."
+        "unknown": "Your contest has no {list} for {name} yet. You can type {count, plural, =1 {it} other {them}} in.",
+        "notInFinal": "{name} wasn’t in the final, so the {list} {count, plural, =1 {is} other {are}} left out. You can type {count, plural, =1 {it} other {them}} in."
       },
       "list": {
         "back": "Back",
@@ -3456,7 +3447,29 @@
         "remove": "Remove {name}",
         "notShown": "Not shown"
       },
-      "heart": "Heart"
+      "heart": "Heart",
+      "statuses": {
+        "label": "{in, plural, =1 {# is in} other {# are in}}, {out, plural, =1 {# isn’t} other {# aren’t}}",
+        "in": "In",
+        "back": "Back",
+        "new": "New",
+        "maybe": "Not decided",
+        "out": "Out",
+        "remove": "Remove from the list",
+        "fill": "Fill from my contest",
+        "add": "Add a country"
+      },
+      "rank": {
+        "label": "Drag them into your order",
+        "swap": "Swap {name} for another",
+        "swapIn": "Swap a country in"
+      },
+      "pickCountry": "Pick a country",
+      "heading": "Heading",
+      "song": "Song",
+      "artist": "Artist",
+      "place": "Place",
+      "lead": "Under the points"
     },
     "kinds": {
       "country-news": "Country’s news",
@@ -3472,6 +3485,88 @@
       "stats": "Statistics",
       "vote-screen": "The vote on screen",
       "other": "Other"
+    },
+    "colors": {
+      "flag": "Flag colour {n}",
+      "flagInk": "Text on flag colour {n}",
+      "bg": "Design’s background",
+      "ink": "Design’s text",
+      "accent": "Theme’s accent",
+      "bar": "Theme colour {n}"
+    },
+    "own": {
+      "name": {
+        "news": "A country’s news",
+        "contest": "Contest card",
+        "participants": "Participants",
+        "status": "Who’s in and who’s out",
+        "qualifiers": "Qualifiers",
+        "nfLineup": "National final line-up",
+        "resultsList": "Results: top 10 first",
+        "myTop10": "My top 10",
+        "winner": "Winner",
+        "song": "Song card",
+        "recap": "Voting recap",
+        "hosts": "Hosts"
+      },
+      "madeBy": "Made by DouzePoints",
+      "message": "Message",
+      "messages": {
+        "in": "Confirmed",
+        "back": "Welcome back",
+        "debut": "First time",
+        "out": "Not taking part"
+      },
+      "shape": "Shape",
+      "shapes": {
+        "portrait": "Portrait",
+        "wide": "Wide"
+      },
+      "background": "Background",
+      "backgrounds": {
+        "flag": "Flag",
+        "theme": "Theme",
+        "picture": "Theme’s picture",
+        "bright": "Bright",
+        "dark": "Dark"
+      },
+      "theme": "Theme, for this picture only",
+      "pictureOffline": "The theme’s picture can’t be loaded offline, so ours is used.",
+      "field": {
+        "heading": "Heading",
+        "message": "Text",
+        "contest": "Contest",
+        "city": "City",
+        "dates": "Dates",
+        "stage": "Stage",
+        "photo": "Photo {n}",
+        "host": "Host {n}",
+        "vote": "Call to vote",
+        "address": "Address"
+      },
+      "names": "Names",
+      "stage": "Stage",
+      "alsoOut": "Also show who’s out",
+      "noneOver": "No semi-final is over yet, so these are sample results.",
+      "noSemis": "Your contest has no semi-finals, so these are sample results.",
+      "songs": "Artists and songs",
+      "noResult": "No result yet. Finish the show, or type it in.",
+      "hosts": "How many hosts",
+      "words": "Words in the picture"
+    },
+    "photo": {
+      "title": "Place the photo",
+      "hint": "Drag to move it, scroll to zoom. The arrow keys, + and − work too.",
+      "hintTouch": "Drag to move it, pinch to zoom.",
+      "stage": "Photo in its place",
+      "zoom": "Zoom",
+      "blackAndWhite": "Black and white",
+      "done": "Done",
+      "add": "Add a photo",
+      "edit": "Edit",
+      "remove": "Remove",
+      "cantEdit": "This photo can’t be edited here. You can change it for another one.",
+      "notSaved": "The photo couldn’t be saved. Try again, or try another one."
     }
   },
   "moderation": {

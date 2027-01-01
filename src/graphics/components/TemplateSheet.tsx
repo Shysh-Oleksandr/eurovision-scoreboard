@@ -28,9 +28,22 @@ import {
   shareImage,
   slugify,
 } from '../export/imageActions';
-import { Design, parseDesign, walkElements } from '../model/design';
-import { countDesignDataReaders, mapElements } from '../model/elements';
+import {
+  DataBinding,
+  Design,
+  OneCountryParts,
+  parseDesign,
+  walkElements,
+} from '../model/design';
+import type { DesignColors } from '../model/designColors';
+import {
+  collectScoreboards,
+  countDesignDataReaders,
+  mapElements,
+  usesStageData,
+} from '../model/elements';
 import { newElementId } from '../model/serialize';
+import { asShown, ShownAs } from '../model/shownAs';
 import { SlotEntry, toSlotEntry } from '../page/CountriesField';
 import DesignForm, {
   DesignFormHandle,
@@ -39,18 +52,28 @@ import DesignForm, {
 } from '../page/DesignForm';
 import DesignPicture from '../page/DesignPicture';
 import { findFillEntry } from '../page/fillEntries';
+import { OwnFirst, OwnLast, OwnListOption } from '../page/own/OwnControls';
+import { ownFields, useOwnValues } from '../page/own/ownFields';
+import { useOwnDesign } from '../page/own/useOwnDesign';
+import { usePictureFallback } from '../page/own/usePictureFallback';
+import { usePagePhotos } from '../page/photo/usePagePhotos';
 import PictureTargets from '../page/PictureTargets';
 import { pictureTargets } from '../page/pressable';
 import { useFillGroups } from '../page/useFillGroups';
 import { useKeyboardRoom } from '../page/useKeyboardRoom';
 import { DesignDataProvider, useDesignData } from '../render/DesignDataContext';
-import { TextFitContext, TextFitResult } from '../render/textFit';
+import {
+  ShrinkFitContext,
+  TextFitContext,
+  TextFitResult,
+} from '../render/textFit';
 import {
   TemplateSheetRequest,
   useGraphicsStudioStore,
 } from '../state/graphicsStudioStore';
 import {
   applyCountryFill,
+  copiedCountry,
   countryPartsOf,
   fillCountry,
   FillEntry,
@@ -60,6 +83,7 @@ import {
 } from '../templates/countryParts';
 import { applyTemplateField } from '../templates/fields';
 import { formFieldsOf } from '../templates/formFields';
+import { originOf } from '../templates/own/madeFrom';
 
 import { DesignCounts, DesignPost, MoreByCreator } from './DesignPost';
 
@@ -84,6 +108,12 @@ type Result =
   | { kind: 'failed' };
 
 const SCALE = 2;
+const NOT_OURS = {};
+/** The Country field of ours while there's nobody to show. */
+const NO_COUNTRY: OneCountryParts = {
+  kind: 'one',
+  home: { code: '', name: '' },
+};
 
 const InaccessibleNote: React.FC<{ onManual: () => void }> = ({ onManual }) => {
   const t = useTranslations('graphics.sheet');
@@ -110,7 +140,7 @@ const InaccessibleNote: React.FC<{ onManual: () => void }> = ({ onManual }) => {
 /** Says whose rows a live-bound preview shows: yours, or the sample's. */
 const LiveDataNote: React.FC<{ design: Design }> = ({ design }) => {
   const t = useTranslations('graphics.sheet');
-  const { isSample, inaccessible } = useDesignData();
+  const { isSample, inaccessible, nextStageLabels } = useDesignData();
 
   if (
     design.data.source !== 'live' ||
@@ -120,7 +150,14 @@ const LiveDataNote: React.FC<{ design: Design }> = ({ design }) => {
     return null;
   }
 
-  return <>{`, ${isSample ? t('withSample') : t('withYourContest')}`}</>;
+  // Who takes part is the contest's own, also before any result.
+  // Who goes through is the sample's until a stage is over.
+  const isMadeUp =
+    (isSample && usesStageData(design.elements)) ||
+    (nextStageLabels === null &&
+      collectScoreboards(design.elements).some((el) => el.only));
+
+  return <>{`, ${isMadeUp ? t('withSample') : t('withYourContest')}`}</>;
 };
 
 interface Props {
@@ -142,6 +179,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const tl = useTranslations('widgets');
   const tc = useTranslations('common');
   const tp = useTranslations('graphics.page');
+  const to = useTranslations('graphics.own');
   const phone = !useMediaQuery('(min-width: 576px)');
   // The form beside the picture, once both have room.
   const wide = useMediaQuery('(min-width: 840px)');
@@ -159,18 +197,24 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const [values, setValues] = useState<Map<string, unknown>>(new Map());
   const [picked, setPicked] = useState<FillEntry | null>(null);
   const fill = useFillGroups();
-  const parts = useMemo(
-    () => countryPartsOf(request.design, fill.own),
-    [request.design, fill.own],
+  // Our designs are built again with every choice; a fan's is as it was saved.
+  const ownValues = useOwnValues(values);
+  const own = useOwnDesign(
+    request.source.kind === 'own' ? request.source : NOT_OURS,
+    fill,
+    ownValues,
+    values.get('data') as DataBinding | undefined,
   );
+  const base = own?.design ?? request.design;
+  const parts = useMemo(() => countryPartsOf(base, fill.own), [base, fill.own]);
   const oneCountry = parts?.kind === 'one' ? parts : null;
   const slotParts = parts && parts.kind !== 'one' ? parts : null;
   const savedSlots = useMemo(
     () =>
       slotParts
-        ? savedCountries(request.design, slotParts, fill.own).map(toSlotEntry)
+        ? savedCountries(base, slotParts, fill.own).map(toSlotEntry)
         : [],
-    [request.design, slotParts, fill.own],
+    [base, slotParts, fill.own],
   );
   const [slotEntries, setSlotEntries] = useState<SlotEntry[] | null>(null);
   // Points and places follow the open contest while the page is open.
@@ -179,9 +223,10 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     [picked, fill.groups],
   );
   const design = useMemo(() => {
-    let out = request.design;
+    let out = base;
 
-    if (entry && oneCountry) {
+    // Ours are built for the picked country already.
+    if (entry && oneCountry && !own) {
       out = applyCountryFill(
         out,
         fillCountry(out, oneCountry, entry, fill.own),
@@ -195,41 +240,53 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     });
 
     return out;
-  }, [
-    request.design,
-    values,
-    entry,
-    oneCountry,
-    slotEntries,
-    slotParts,
-    fill.own,
-  ]);
-  const setField = useCallback((path: string, value: unknown) => {
-    setValues((prev) => new Map(prev).set(path, value));
+  }, [base, values, entry, oneCountry, own, slotEntries, slotParts, fill.own]);
+  const remember = own?.remember;
+  const setField = useCallback(
+    (path: string, value: unknown) => {
+      remember?.(path, value);
+      setValues((prev) => new Map(prev).set(path, value));
+    },
+    [remember],
+  );
+  const clearFields = useCallback((paths: string[]) => {
+    setValues((prev) => {
+      const kept = new Map(prev);
+
+      paths.forEach((path) => kept.delete(path));
+
+      return kept;
+    });
   }, []);
+  const isCountryEmpty = !!own?.own.canBeEmpty && !own.entry;
   const country = useMemo<OneCountryField | undefined>(
     () =>
-      oneCountry
+      oneCountry || isCountryEmpty
         ? {
-            parts: oneCountry,
-            picked: entry,
+            parts: oneCountry ?? NO_COUNTRY,
+            picked: own ? own.entry : entry,
+            isEmpty: isCountryEmpty,
+            note: isCountryEmpty ? to('noResult') : undefined,
             onPick: (next) => {
+              if (own) own.pick(next);
               // The design's own country is what its maker saved.
-              setPicked(next.code === oneCountry.home.code ? null : next);
+              else setPicked(next.code === oneCountry?.home.code ? null : next);
               // A new country fills its texts again, typed ones too.
               setValues((prev) => {
                 const kept = new Map(prev);
 
-                filledTexts(oneCountry).forEach((id) =>
-                  kept.delete(`el.${id}.text`),
-                );
+                if (oneCountry) {
+                  filledTexts(oneCountry).forEach((id) =>
+                    kept.delete(`el.${id}.text`),
+                  );
+                }
 
                 return kept;
               });
             },
           }
         : undefined,
-    [oneCountry, entry],
+    [oneCountry, isCountryEmpty, entry, own, to],
   );
   const slots = useMemo<SlotCountryField | undefined>(() => {
     if (!slotParts) return undefined;
@@ -263,7 +320,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const textFit = useMemo(() => {
     const saved = new Map<string, string>();
 
-    walkElements(request.design.elements, (el) => {
+    walkElements(base.elements, (el) => {
       if (el.type === 'text') saved.set(el.id, el.text);
     });
     fitsRef.current = new Map();
@@ -273,7 +330,28 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       onFit: (id: string, fit: TextFitResult) =>
         void fitsRef.current.set(id, fit.size),
     };
-  }, [request.design]);
+  }, [base]);
+  // What it shows where it only says what to follow (model/shownAs.ts).
+  const colorsRef = useRef<DesignColors | null>(null);
+  const sizesRef = useRef(new Map<string, number>());
+  const firstRef = useRef<ShownAs['first']>(null);
+  const keepColors = useCallback(
+    (colors: DesignColors | null, first: ShownAs['first']) => {
+      colorsRef.current = colors;
+      firstRef.current = first;
+    },
+    [],
+  );
+  const keepSize = useCallback((id: string, size: number) => {
+    sizesRef.current.set(id, size);
+  }, []);
+  const pagePhotos = usePagePhotos({
+    design,
+    values,
+    onField: setField,
+    nodeRef,
+    photoPlace: own?.photoPlace,
+  });
   const resultRef = useRef<HTMLElement | null>(null);
   const measuredRef = useRef<{ width: number; height: number } | null>(null);
   const engineRef = useRef<ExportEngine>('snapdom');
@@ -314,6 +392,8 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     setValues(new Map());
     setPicked(null);
     setSlotEntries(null);
+    own?.reset();
+    pagePhotos.clear();
     setResult({ kind: 'idle' });
     setCounts(countsOf(cloud));
     usedReportedRef.current = false;
@@ -322,12 +402,19 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request]);
 
-  const fields = useMemo(() => formFieldsOf(request.design), [request.design]);
+  const fields = useMemo(
+    () =>
+      own
+        ? ownFields(own, (label, n) => to(`field.${label}`, { n }))
+        : formFieldsOf(base),
+    [own, base, to],
+  );
   const title =
     source.kind === 'builtin'
       ? tg(`templates.${source.templateId}.name`)
       : cloud?.name ?? design.name;
 
+  const { fellBack, ensure } = usePictureFallback(own);
   const generate = useCallback(
     async (engine?: ExportEngine) => {
       const node = nodeRef.current;
@@ -344,6 +431,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
         : design.canvas.height;
 
       try {
+        await ensure();
         const out = await exportNode(node, {
           width,
           height,
@@ -366,7 +454,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
         busyRef.current = false;
       }
     },
-    [design.canvas],
+    [design.canvas, ensure],
   );
 
   // A finished picture of something else than what's shown now goes away.
@@ -408,6 +496,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   );
   const fileName = `${slugify(design.name || title)}.png`;
 
+  const origin = originOf(request.design);
   const ownCloud = !!cloud && !!user && cloud.userId === user._id;
 
   /**
@@ -446,13 +535,25 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   };
 
   const openInEditor = () => {
-    // Texts keep the size they're shown at.
+    const fieldNames = new Map(
+      own ? fields.map((f) => [f.elementId, f.name]) : [],
+    );
+    // Texts keep the size they're shown at, and colours what they show.
+    const shown = asShown(design, {
+      colors: colorsRef.current,
+      first: firstRef.current,
+      sizes: sizesRef.current,
+    });
     const fitted: Design = {
-      ...design,
-      elements: mapElements(design.elements, (el) => {
-        const size = fitsRef.current.get(el.id);
+      ...shown,
+      elements: mapElements(shown.elements, (given) => {
+        const size = fitsRef.current.get(given.id);
+        // What the form calls it, for the layers and a copy's own form.
+        const name = given.name ?? fieldNames.get(given.id);
+        const el = name ? { ...given, name } : given;
 
         return el.type === 'text' &&
+          !el.fit &&
           size !== undefined &&
           el.text !== textFit.saved.get(el.id)
           ? { ...el, fontSize: size }
@@ -468,7 +569,8 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           id: newElementId('design'),
           name: cloud ? cloud.name : design.name,
           templateFields: undefined,
-          country: undefined,
+          // Ours say what they fill; a fan's is worked out again.
+          country: design.madeFrom ? copiedCountry(design) : undefined,
           fieldsFinal: undefined,
           remixedFrom: cloud
             ? {
@@ -513,7 +615,8 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
         ))}
       <div className="gfx-page-t">
         <h2>{title}</h2>
-        {!cloud ? (
+        {/* Ours say who made them below; a phone's header has no room. */}
+        {source.kind === 'own' && phone ? null : !cloud ? (
           <span className="gfx-chip gfx-chip--built">
             <Sparkles className="size-[13px]" />
             {tg('builtIn')}
@@ -577,6 +680,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
         <div className="gfx-res-img">
           <img src={result.dataUrl} alt={tx('generatedAlt')} />
         </div>
+        {fellBack && <p className="gfx-page-dim">{to('pictureOffline')}</p>}
         <div className="gfx-res-a">
           <Button
             variant="cta"
@@ -625,8 +729,8 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       onManual={() =>
         setField(
           'data',
-          request.design.data.source === 'manual'
-            ? request.design.data
+          base.data.source === 'manual'
+            ? base.data
             : { source: 'manual', rows: [] },
         )
       }
@@ -634,25 +738,28 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   );
   const picture = (
     <TextFitContext.Provider value={textFit}>
-      <DesignPicture
-        design={design}
-        nodeRef={nodeRef}
-        frame={wide ? 'stage' : 'band'}
-        scroller={scroller}
-        typing={typing}
-        layer={(zoom) => (
-          <PictureTargets
-            nodeRef={nodeRef}
-            zoom={zoom}
-            targets={targets}
-            focused={focusedField}
-            onPress={(field) => formRef.current?.focusField(field)}
-          />
-        )}
-        onMeasured={(size) => {
-          measuredRef.current = size;
-        }}
-      />
+      <ShrinkFitContext.Provider value={keepSize}>
+        <DesignPicture
+          design={design}
+          onColors={keepColors}
+          nodeRef={nodeRef}
+          frame={wide ? 'stage' : 'band'}
+          scroller={scroller}
+          typing={typing}
+          layer={(zoom) => (
+            <PictureTargets
+              nodeRef={nodeRef}
+              zoom={zoom}
+              targets={targets}
+              focused={focusedField}
+              onPress={(field) => formRef.current?.focusField(field)}
+            />
+          )}
+          onMeasured={(size) => {
+            measuredRef.current = size;
+          }}
+        />
+      </ShrinkFitContext.Provider>
     </TextFitContext.Provider>
   );
   const caption = (
@@ -670,6 +777,18 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       key={cloud._id}
       record={cloud}
       own={ownCloud}
+      origin={
+        origin && {
+          name: to(`name.${origin.id}`),
+          onOpen: () =>
+            openSheet({
+              // Built again for its own page; the id is what tells them apart.
+              design: { ...request.design, id: newElementId('design') },
+              source: { kind: 'own', id: origin.id },
+              layer: request.layer,
+            }),
+        }
+      }
       signedIn={!!user}
       counts={counts}
       onCounts={(patch) => setCounts((c) => ({ ...c, ...patch }))}
@@ -679,6 +798,8 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     <p className="gfx-post-desc">
       {tg(`templates.${source.templateId}.description`)}
     </p>
+  ) : source.kind === 'own' ? (
+    <p className="gfx-post-desc">{to('madeBy')}</p>
   ) : null;
   const more = cloud && !ownCloud && (
     <MoreByCreator
@@ -692,16 +813,23 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       // "More by" opens another design in place.
       key={request.design.id}
       fields={fields}
-      base={request.design}
+      base={base}
       design={design}
       fill={fill}
       country={country}
       slots={slots}
       onField={setField}
+      onClear={clearFields}
+      listOption={own && <OwnListOption page={own} />}
+      photos={pagePhotos}
       handleRef={formRef}
       onFocusField={setFocusedField}
-      changed={values.size > 0 || !!picked || !!slotEntries}
+      changed={values.size > 0 || !!picked || !!slotEntries || !!own?.isChanged}
+      first={own && <OwnFirst page={own} />}
+      last={own && <OwnLast page={own} />}
       onStartAgain={() => {
+        own?.startAgain();
+        pagePhotos.clear();
         setValues(new Map());
         setPicked(null);
         setSlotEntries(null);

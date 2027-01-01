@@ -6,7 +6,7 @@ import {
 } from '../model/design';
 
 import type { OwnName } from './countryNames';
-import { filledTexts, recogniseCountry } from './countryParts';
+import { countryPartsOf, filledTexts, recogniseCountry } from './countryParts';
 import { templateFieldCandidates } from './fields';
 import { FormField, formFieldsOf } from './formFields';
 
@@ -21,6 +21,9 @@ export const COUNTRY_PARTS = [
   'name',
   'number',
   'pair',
+  'artist',
+  'song',
+  'place',
   'points',
 ] as const;
 export type CountryPart = (typeof COUNTRY_PARTS)[number];
@@ -55,7 +58,11 @@ export function withoutParts(
     ...(off.has('name') ? {} : { names: parts.names, nameIn: parts.nameIn }),
     ...(off.has('number') ? {} : { number: parts.number }),
     ...(off.has('pair') ? {} : { pair: parts.pair }),
-    ...(off.has('points') ? {} : { points: parts.points }),
+    ...(off.has('artist') ? {} : { artist: parts.artist }),
+    ...(off.has('song') ? {} : { song: parts.song }),
+    ...(off.has('place') ? {} : { place: parts.place }),
+    ...(off.has('points') ? {} : { points: parts.points, lead: parts.lead }),
+    words: parts.words,
   };
 
   return partsFound(next).length
@@ -93,7 +100,12 @@ export function publishSeed(
 ): PublishSeed {
   const chosen = design.country;
   const recognised = recogniseCountry(design, own);
-  const parts = recognised ?? (chosen && chosen.kind !== 'off' ? chosen : null);
+  // Ours say what they fill, and the rules would take a two-digit result for
+  // a place in the running order.
+  const parts =
+    chosen?.kind === 'one' && chosen.words
+      ? countryPartsOf(design, own)
+      : recognised ?? (chosen && chosen.kind !== 'off' ? chosen : null);
   const off = new Set<string>();
 
   if (parts && chosen && chosen.kind !== 'off') {

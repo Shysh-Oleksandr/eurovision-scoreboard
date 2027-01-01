@@ -59,6 +59,9 @@ export const manualRowSchema = z.object({
   juryPoints: z.number().int().optional(),
   televotePoints: z.number().int().optional(),
   flag: z.string().optional(),
+  /** Its song, for designs that show songs (docs/entry-songs.md). */
+  artist: z.string().optional(),
+  song: z.string().optional(),
 });
 export type ManualRow = z.infer<typeof manualRowSchema>;
 
@@ -188,6 +191,16 @@ export const textElementSchema = z.object({
    * wraps there, instead of widening the picture when it's long.
    */
   wrap: z.literal('content').optional(),
+  /**
+   * Always gets smaller until it fits: no broken word, at most `lines` lines
+   * (1 without it) and `maxHeight` px. Nothing is drawn, and no margin left,
+   * while it's empty. `fontSize` is the size it was shown at when it was
+   * saved, which is all an older app knows; `maxSize` the largest it may be.
+   */
+  fit: z.literal('shrink').optional(),
+  lines: z.number().int().min(1).optional(),
+  maxHeight: z.number().positive().optional(),
+  maxSize: z.number().positive().optional(),
 });
 
 export const imageElementSchema = z.object({
@@ -222,6 +235,11 @@ export const flagElementSchema = z.object({
    * entry. Ignored when `countryCode` is a built-in country.
    */
   flag: z.string().optional(),
+  /**
+   * The first row's country of the design's data, whoever that is. An older
+   * app shows `countryCode`, who it was when the design was saved.
+   */
+  follow: z.literal('first').optional(),
 });
 
 export const scoreboardElementSchema = z.object({
@@ -266,6 +284,30 @@ export const scoreboardElementSchema = z.object({
    * (semi-finals, heats), each with its own countries.
    */
   data: elementDataBindingSchema.optional(),
+  /**
+   * Another way to draw the rows (docs/graphics-studio.md §13); absent = board
+   * rows. `plain`: places, flags, names and points as text, without row
+   * surfaces. `pills`: rows as wide as their names, in columns. `fill`: board
+   * rows scaled whole to fill the box. An older app draws board rows.
+   */
+  look: z.enum(['plain', 'pills', 'fill']).optional(),
+  /** Words that stand on the background. */
+  ink: z.string().optional(),
+  /** `plain`: how many of the first rows are large. */
+  lead: z.number().int().min(1).optional(),
+  /** `pills`: each row's number, in the order they're in. */
+  numbers: z.boolean().optional(),
+  /**
+   * `pills`: only who goes on from a stage that's over. Always beside
+   * `showNextStage`, so the whole stage an older app draws says who did.
+   */
+  only: z.literal('qualified').optional(),
+  /** And the others, smaller and dimmed. */
+  alsoOut: z.boolean().optional(),
+  /** `pills`, the hearts' style, as a flag element's. */
+  use2026WhiteHeart: z.boolean().optional(),
+  /** `outLabel`: what stands over the others. */
+  labels: z.record(z.string(), z.string()).optional(),
 });
 
 export const statsElementSchema = z.object({
@@ -363,6 +405,10 @@ export const drawElementSchema = z.object({
   paddingY: z.number().min(0).default(0),
 });
 
+/** Whether a country takes part: for `hearts`. */
+export const ENTRY_STATUSES = ['in', 'back', 'new', 'maybe', 'out'] as const;
+export type EntryStatus = (typeof ENTRY_STATUSES)[number];
+
 /**
  * Every country taking part in the contest the design is bound to (the
  * line-up of a live or saved contest, or the manual rows), A–Z, as board
@@ -375,6 +421,24 @@ export const participantsElementSchema = z.object({
   flagStyle: z.enum(['heart', 'theme']).default('heart'),
   use2026WhiteHeart: z.boolean().default(false),
   paddingY: z.number().min(0).default(0),
+  /** The colour of names and words that stand on the background. */
+  ink: z.string().optional(),
+  /** `pills` (the default), from the left and larger when they're few. */
+  align: z.literal('start').optional(),
+  /**
+   * Hearts alone in a grid (docs/graphics-studio.md §14): everyone who's in,
+   * as large as fits, and a line under them for the others. An older app
+   * draws the pills of everyone in the contest.
+   */
+  look: z.literal('hearts').optional(),
+  /** `hearts`: a name under each. */
+  names: z.boolean().optional(),
+  /** Country code → `ENTRY_STATUSES`; without one it's in. */
+  statuses: z.record(z.string(), z.string()).optional(),
+  /** Countries that aren't in the contest, with a status of their own. */
+  extra: z.array(drawEntrySchema).optional(),
+  /** The words for the statuses, in the picture's language. */
+  labels: z.record(z.string(), z.string()).optional(),
 });
 
 /* History's share images (docs/history.md §12): three elements that carry
@@ -575,6 +639,16 @@ export const oneCountryPartsSchema = z.object({
   /** Its place in the running order. */
   number: z.string().optional(),
   points: z.string().optional(),
+  // Our own designs' (docs/graphics-studio.md §14); the points are the
+  // final's where a place is.
+  artist: z.string().optional(),
+  song: z.string().optional(),
+  /** "We have a winner", "3rd place". */
+  place: z.string().optional(),
+  /** Under the points: "12 points ahead of Israel", or "points". */
+  lead: z.string().optional(),
+  /** The language `place` and `lead` are written in. */
+  words: z.string().optional(),
 });
 export type OneCountryParts = z.infer<typeof oneCountryPartsSchema>;
 
@@ -636,6 +710,12 @@ export const designSchema = z.object({
   elements: z.array(elementSchema),
   data: dataBindingSchema,
   theme: designThemeSchema.optional(),
+  /**
+   * What `var(--design-bg)` and the rest stand for (model/designColors.ts):
+   * a dark shade of the country's first colour, the theme's accent, or the
+   * theme's darkest surface (the default).
+   */
+  palette: z.enum(['flag', 'bright', 'dark']).optional(),
   templateFields: z.array(templateFieldSchema).optional(),
   /**
    * The Country field as its maker left it; absent = worked out on opening.
@@ -648,6 +728,14 @@ export const designSchema = z.object({
    * used to be off by default (templates/formFields.ts).
    */
   fieldsFinal: z.literal(true).optional(),
+  /** One of our designs it came from (templates/own), and whether it still is. */
+  madeFrom: z
+    .object({
+      starter: z.string().min(1),
+      /** Something was changed in the editor. */
+      isChanged: z.literal(true).optional(),
+    })
+    .optional(),
   remixedFrom: remixSourceSchema.optional(),
 });
 

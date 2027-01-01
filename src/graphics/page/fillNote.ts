@@ -8,6 +8,7 @@ export type FillPart =
   | 'name'
   | 'number'
   | 'points'
+  | 'place'
   | 'artist'
   | 'song';
 
@@ -19,6 +20,8 @@ export type FillNote =
   | { kind: 'fills'; parts: FillPart[] }
   /** The country isn't in the open contest, which knows the rest. */
   | { kind: 'notInContest'; parts: FillPart[] }
+  /** The final is over, and it wasn't in it. */
+  | { kind: 'notInFinal'; parts: FillPart[] }
   /** In the contest, but not in the stage's running order. */
   | { kind: 'noPlace'; parts: ['number'] }
   /** In the contest, which doesn't know it (yet). */
@@ -29,8 +32,10 @@ export const fillPartsOf = (parts: OneCountryParts): FillPart[] => [
   ...(parts.picture ? (['heart'] as const) : []),
   ...(parts.names || parts.nameIn ? (['name'] as const) : []),
   ...(parts.number ? (['number'] as const) : []),
+  ...(parts.place ? (['place'] as const) : []),
   ...(parts.points ? (['points'] as const) : []),
-  ...(parts.pair ? (['artist', 'song'] as const) : []),
+  ...(parts.pair || parts.artist ? (['artist'] as const) : []),
+  ...(parts.pair || parts.song ? (['song'] as const) : []),
 ];
 
 export function fillNoteOf(
@@ -44,7 +49,10 @@ export function fillNoteOf(
     ? fills.filter(
         (part) =>
           (part === 'number' && entry.number === undefined) ||
-          (part === 'points' && entry.points === undefined) ||
+          (part === 'points' &&
+            (parts.place ? entry.final?.points : entry.points) === undefined) ||
+          // Without a result, whoever is picked has won.
+          (part === 'place' && entry.final === null) ||
           (part === 'artist' && !entry.artist) ||
           (part === 'song' && !entry.song),
       )
@@ -52,6 +60,7 @@ export function fillNoteOf(
 
   if (!missing.length) return { kind: 'fills', parts: fills };
   if (!inContest) return { kind: 'notInContest', parts: missing };
+  if (missing.includes('place')) return { kind: 'notInFinal', parts: missing };
   if (missing.length === 1 && missing[0] === 'number' && hasOrder) {
     return { kind: 'noPlace', parts: ['number'] };
   }
