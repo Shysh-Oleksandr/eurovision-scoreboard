@@ -13,6 +13,17 @@ export const ASSET_PREFIX = 'asset:';
 export const THEME_BG_SRC = 'theme:bg';
 export const CONTEST_LOGO_SRC = 'contest:logo';
 
+/**
+ * A photo place nobody filled: one see-through pixel, so what stands under it
+ * shows. A source can't be empty, and older versions of the app open this.
+ */
+export const EMPTY_PHOTO =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVR42mNgYGBgAAAABQABeqhXUAAAAABJRU5ErkJggg==';
+
+/** No photo: none yet, or taken away. */
+export const isEmptyPhoto = (src: string | undefined): boolean =>
+  !src || src === EMPTY_PHOTO;
+
 export const isAssetSrc = (src: string): boolean =>
   src.startsWith(ASSET_PREFIX);
 export const assetIdFromSrc = (src: string): string =>

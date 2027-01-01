@@ -67,6 +67,15 @@ export const DEFAULT_COLOR_FILL: Fill = {
 /** Upload size limit for image elements and image backgrounds. */
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
+/**
+ * A photo chosen on a design's page: only what the photo window cuts out of it
+ * is stored, so this is about what a phone can open.
+ */
+export const MAX_PHOTO_BYTES = 60 * 1024 * 1024;
+
+/** iPhones refuse canvases over about 16 megapixels. */
+export const MAX_IMAGE_PIXELS = 12e6;
+
 /** Size family used by the gallery filters; mirrors the backend's rule. */
 export type SizeClass =
   | 'landscape'

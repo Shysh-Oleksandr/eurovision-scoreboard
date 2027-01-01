@@ -142,6 +142,16 @@ export async function deleteDesignRecord(id: string): Promise<void> {
   void sweepUnreferencedAssets();
 }
 
+/** Images an open page shows: no draft has them yet. */
+const held = new Set<ReadonlySet<string>>();
+
+/** Keeps images from the sweep until the returned function is called. */
+export function holdAssets(ids: ReadonlySet<string>): () => void {
+  held.add(ids);
+
+  return () => void held.delete(ids);
+}
+
 /**
  * Delete uploaded images no draft references any more (deleted designs,
  * replaced images). Unreadable drafts are scanned as raw JSON so their
@@ -171,7 +181,8 @@ export async function sweepUnreferencedAssets(): Promise<number> {
     const assets = (await db.getAll(
       GRAPHICS_ASSETS_STORE_NAME,
     )) as AssetRecord[];
-    const stale = assets.filter((a) => !used.has(a.id));
+    const isHeld = (id: string) => [...held].some((ids) => ids.has(id));
+    const stale = assets.filter((a) => !used.has(a.id) && !isHeld(a.id));
 
     await Promise.all(
       stale.map((a) => db.delete(GRAPHICS_ASSETS_STORE_NAME, a.id)),

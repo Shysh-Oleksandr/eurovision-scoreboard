@@ -52,7 +52,13 @@ phones. The post and More by follow the picture.
   and shows the pick at once. Back and the search stay in view.
 - **A text field shows only its words.** No "Text" labels; the maker's words
   become its caption once they're changed.
-- **A photo** is a row with what's there now; pressing it changes it.
+- **A photo** is a row with what's there now; pressing it changes it. Edit and
+  Remove are quiet words under it, only while there is a photo; an empty place
+  says "Add a photo".
+- **The photo window** is a `Dialog`: the photo on a dark well, full colour in
+  the place's shape (heart and circle too) with a white line around it, dimmed
+  outside. Zoom and Black and white under it, beside it in a low window. The
+  well takes the focus, so the arrows, + and − work at once and Enter is Done.
 - **Several flags:** a row each, or a numbered list with handles from eight on.
   Countries without a place stay in it, dimmed, under "Not shown".
 - **The field in focus is outlined in the picture**, a text around its words:

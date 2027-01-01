@@ -14,6 +14,7 @@ interface RangeSliderProps {
   minLabel?: string;
   onChange: (value: number) => void;
   value: number;
+  /** `onChange` waits this long after the last move; 0 calls it at once. */
   delay?: number;
   step?: number;
   displayValue?: boolean;
@@ -42,11 +43,13 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
   const prevDebouncedValue = usePrevious(debouncedValue);
   const tick = useSliderHaptics(min, max, step);
 
+  const isDirect = delay === 0;
+
   useEffect(() => {
-    if (debouncedValue !== prevDebouncedValue) {
+    if (!isDirect && debouncedValue !== prevDebouncedValue) {
       onChange(debouncedValue);
     }
-  }, [debouncedValue, onChange, prevDebouncedValue]);
+  }, [isDirect, debouncedValue, onChange, prevDebouncedValue]);
 
   useEffect(() => {
     setInternalValue(value);
@@ -57,6 +60,7 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
 
     tick(next);
     setInternalValue(next);
+    if (isDirect) onChange(next);
   };
 
   const progress = ((internalValue - min) / (max - min)) * 100;
@@ -84,6 +88,7 @@ export const RangeSlider: React.FC<RangeSliderProps> = ({
           max={max}
           step={step}
           value={internalValue}
+          aria-valuetext={formatValue?.(internalValue)}
           onChange={handleInputChange}
           className="range-slider"
           style={{ '--progress': `${progress}%` } as React.CSSProperties}

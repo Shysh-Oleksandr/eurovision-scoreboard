@@ -377,6 +377,30 @@ active theme background). Uploads over 8 MB raise `ImageTooLargeError` and
 the editor shows the "too large" dialog. Keeping uploads out of the design
 JSON keeps drafts small and stops the undo history from copying image bytes.
 
+**The photo window** (`page/photo/`, every photo field on a design's page; not
+in the editor or the publish dialog). A chosen picture opens it in the shape of
+its place, and Done cuts out what's in the place: a new `asset:` picture.
+
+- `framing.ts` is the maths, and the only place with any: the window draws with
+  it and `cutPhoto.ts` cuts with it. A framing is the point of the picture in
+  the middle of the place plus a zoom, 1 being as far out as the place allows
+  (covering it, or for a `contain` element showing the whole picture).
+- The cut is at most 2× the place and never more pixels than the crop has, a
+  JPEG, or a PNG when it's see-through. Black and white is in the pixels
+  (Safari has no canvas filter, and its exports drop CSS ones); the window's
+  preview uses `grayscale(1)`, which has the same weights.
+- The 8 MB limit is about what's stored, so a chosen photo may have 60 MB. One
+  the canvas can't read goes in as it is, under the old limit.
+- `usePagePhotos` lives in `TemplateSheet`, so originals outlive the form (the
+  country list takes its place) until the page closes, in memory only. When a
+  place gets other proportions the original is cut again, always from the fan's
+  own framing, so going back gives the same picture. Replaced cuts are deleted
+  at once; the sweep skips what an open page shows (`holdAssets`).
+- `EMPTY_PHOTO` (`model/assetRefs.ts`) is a place without a photo: one
+  see-through pixel, because a source can't be empty. Remove puts it back.
+- A place that isn't in the document while it's empty comes from `photoPlace`
+  (our own designs); otherwise it's the element's box, or its node measured.
+
 ## 8. Editor (Phase 2)
 
 Entry points: the **Graphics** widget on the Hub (third card, teal, with a
