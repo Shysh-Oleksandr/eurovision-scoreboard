@@ -29,7 +29,7 @@ const DRAW_AFTER_MS = 600;
 
 const StarterTile: React.FC<{
   name: string;
-  title: string;
+  title?: string;
   design: Design;
   /** Its turn has come, seen or not. */
   isDue: boolean;
@@ -150,7 +150,6 @@ const StarterStrip: React.FC<{ isFirst: boolean }> = ({ isFirst }) => {
           <StarterTile
             key={own.id}
             name={design.name}
-            title={design.name}
             design={design}
             isDue={i < turn}
             onUse={() =>

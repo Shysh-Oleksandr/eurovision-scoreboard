@@ -58,7 +58,11 @@ exposed as a form), and for designs about countries the **Country field**
 | `templates/history.ts` | `buildCountryDesign`, `buildPairDesign`, `buildRecordDesign` (History's share images) |
 | `model/drawFit.ts` | the draw element's columns and its one-row-height fit (pure, tested) |
 | `render/fitArea.ts` | `measureFitArea` / `useFitArea`: the space an auto-fit element (scoreboard, draw) has |
-| `templates/editor.ts` | built-in templates (Blank, Results, Running order, Participating countries, Qualifiers, Top 10, Announcement poster, Stats) with their `templateFields`, and `toEditableDesign` for "Open in editor" |
+| `templates/own/` | our 12 designs: functions of the open contest, their words in nine languages (§14) |
+| `model/designColors.ts`, `render/useDesignColors.ts` | colours that follow the country and the theme (§13) |
+| `model/shownAs.ts`, `editor/shownAsStore.ts` | writing what's shown into the document for older apps (§13) |
+| `page/photo/` | the photo window: framing, cutting, black and white (§15) |
+| `templates/editor.ts` | built-in starters (Blank, Results, Running order, Stats) with their `templateFields`, and `toEditableDesign` for "Open in editor" |
 | `templates/fields.ts` | what can be a field: candidates per element, control derivation, `applyTemplateField` (see §9) |
 | `templates/countryNames.ts`, `countryParts.ts` | the Country field: which texts, flags and pictures belong to an entry, and filling them (§9) |
 | `templates/formFields.ts` | a design's form: which fields, their names, their order |
@@ -183,8 +187,8 @@ it renders `data-fit-pending` until measured, resizes on every side in the
 editor, and its labels ("First half"…) are stored in the element so the
 editor can change them.
 
-`ParticipantsElement` (`type: 'participants'`, in the Add panel and the
-"Participating countries" starter) lists every country of the bound
+`ParticipantsElement` (`type: 'participants'`, in the Add panel and our
+Participants and Who's in designs) lists every country of the bound
 contest A–Z as `CountryRow`s as wide as their names, in centred lines
 (the official "participating countries" look). It reads
 `useDesignData().participants`: for `live` the Event Setup line-up
@@ -194,10 +198,9 @@ saved contest's stage line-ups (`resolveSnapshotParticipants`), else the
 manual / provided rows. `fitChips` picks the largest row height whose
 lines fit the box from the measured name widths, then spreads the chips
 evenly over that many lines (least-squares split), so the last line isn't
-left with one country. The starter exposes a Flags field (hearts or
-the theme's flags; `flagStyle` is a template field of draw and
-participants elements) and takes the app's "2026 style (white outline)"
-heart setting (`TemplateContext.white2026Hearts`). Designs without a scoreboard or stats element hide
+left with one country. `flagStyle` (hearts or the theme's flags) is a field
+of draw and participants elements. `look: 'hearts'` is another element inside
+it (§13). Designs without a scoreboard or stats element hide
 the stage select (sheet and Data panel, `usesStageData`): the
 participants list the whole contest.
 
@@ -642,13 +645,10 @@ size, down to half of it; then it wraps. `TextFitContext` turns this on, only
 for changed texts: everything else is drawn by the same code as ever and never
 measured. "Open in editor" gets the shown sizes.
 
-Built-ins (`templates/editor.ts`: results, running order, qualifiers, top
-10, announcement poster, stats) declare their fields and are validated in
-`templates/fields.test.ts`. Qualifiers, Top 10 and the poster carry
-`hidden: true` (pending a redesign): they are offered neither in Community nor
-in the editor's Starters panel, but the builders and their field tests stay.
-In the UI they are "starters"; the word
-"template" is gone from the UI (code identifiers keep it).
+Built-ins (`templates/editor.ts`: results, running order, stats) declare their
+fields and are validated in `templates/fields.test.ts`. In the UI they are
+"starters"; the word "template" is gone from the UI (code identifiers keep it).
+Our 12 designs (§14) stand beside them in Yours and in the editor.
 
 **Cloud.** Backend module `designs` (`douze-points-backend/src/designs`)
 mirrors `themes`: `Design` document (JSON + derived `sizeClass`,
@@ -918,7 +918,108 @@ What changed after the pre-release review in
 - Stats tables for saved-contest and manual sources (the inspector says so
   and offers "Switch to Live").
 
-- Our own templates, sets (one design, a picture for every country) and a new
-  shell for the editor: each has its own spec to come (Graphics v2 §13).
+- Sets (one design, a picture for every country) and a new shell for the
+  editor: each has its own spec to come (Graphics v2 §13).
 
 The first ones are Phase 3 leftovers and Phase 4 in the plan.
+
+## 13. Colours that follow, and the other looks
+
+**Every key here is optional and an addition.** `parseDesign` of an older app
+refuses an unknown element type or option value and drops unknown keys, so new
+things are keys, never values of an old option, and what the older app then
+draws has to be true. Check with `.scratch/graphics-v2/tools/old/`.
+
+**Colours** (`model/designColors.ts`). Any colour or gradient may name one,
+always with the colour it had when the design was saved:
+`var(--flag-1, #c60b1e)`.
+
+- `--flag-1…3` and `--flag-ink-1…3` (black or white, whichever reads on it):
+  the picked country's, or in a ranking the first row's. Built-in countries
+  come from `data/countries/flagColors.generated.ts` (`yarn gen:flag-colors`,
+  then look at them beside the hearts: Bulgaria's two files have different
+  greens, so it has colours per heart style). An entry with a picture has its
+  own read once (`helpers/dominantColors.ts`).
+- `--design-bg`, `-ink`, `-bar-1…3`, `-accent`, `-accent-ink`: from the
+  design's theme and `design.palette` (`flag`, `bright`, `dark`). They exist
+  because a design's theme doesn't reach `--p-*` and `--accent`, which are
+  worked out on `:root`. Don't put `dp-palette-scope` on the node: saved
+  designs with the `interface` tone would change.
+- `DesignStage` sets them as plain colours on the design's node, and only for
+  designs that use one.
+
+**What older apps get** (`model/shownAs.ts`). `asShown` writes the colours on
+screen into the fallbacks, the shown size into texts that shrink, and the first
+place into a flag that follows it. Done on saving, publishing and opening in the
+editor, never on a design that has none of these.
+
+**Texts that always fit:** `fit: 'shrink'` with `lines`, `maxHeight` and
+`maxSize`, measured in the same hidden copy as changed texts. Kept 1% free of
+the box's width, because an export lays the words out again. An empty one isn't
+drawn and takes no room in a stack (`isDrawn`).
+
+**Looks of `scoreboard`** (`look`; absent = board rows). `plain`: places, flags,
+names and points as text, the first `lead` large. `pills`: `CountryRow`s in
+columns, with `numbers`, or `only: 'qualified'` (always beside
+`showNextStage: true`, so an older app says who went through) and `alsoOut`.
+`fill`: the board's rows at `2xl`, scaled whole. Each has its own fit
+(`plainFit`, `pillsFit`), tested without a browser.
+
+**`participants`:** `align: 'start'` (from the left, pills up to 124 px) and
+`look: 'hearts'` with `names`, `statuses`, `extra` and `labels`
+(`heartsFit.ts`).
+
+**Every colour of words is the element's own** (`ink`, `color`), never
+inherited: an export loses what's around the design.
+
+## 14. Our designs (`templates/own/`, `page/own/`)
+
+Twelve functions, `OwnDesign.build(input) → Design`. `input` has what the open
+contest knows (`useOwnFacts`), the fan's choices, the picked entry, photos,
+lists, a few typed texts that change the layout, and the words. They need no
+server: everything they fill in is in the app.
+
+- **A choice** (shape, background, theme, message…) isn't in the document:
+  changing one builds the design again. What was typed stays, because **every
+  element has the same id in every shape and layout**. `own.test.ts` holds them
+  to it.
+- **The points scale** is what they share: ten bars as long as the points a
+  country gives (`pointsScale`).
+- **Nothing is made up about a country.** The sample contest fills lists only,
+  with its note. What isn't known isn't drawn, and the form says why in one
+  line.
+- **The winner** is the final's first in the board's order once it's over
+  (`FillEntry.final`); its points are the final's, whatever stage is in view.
+- **Dates and host cities:** `data/editionShows.generated.json`
+  (`yarn gen:edition-shows`); a year that's only announced is added by hand in
+  `editionShows.ts`. Shown only while the contest still is that edition.
+- **Words in the pictures** are in `pictureWords.ts`, apart from `messages/`,
+  because a fan can have them in English. Countries are in English and contests
+  are called what the fan called them, so no sentence may need either in
+  another case.
+- **Kept on the device:** the last picked country and My top 10's order, per
+  contest.
+- **Tiles** (`useOwnTiles`) are the live designs: the ones in sight are drawn
+  first, the others one at a time.
+
+**Copies.** Opened in the editor, one becomes an ordinary document with
+`madeFrom: { starter }` and, in `design.country`, what it fills (`artist`,
+`song`, `place`, `lead` and `words`, the language its place is written in).
+`isChanged` is worked out from the undo history when it's saved. A copy nobody
+changed is stored with its stacks (`editorStore.flowing`), so a longer name
+pushes the lines around it; publishing one says so and starts on Private.
+
+**Adding one:** a file in `templates/own/`, its id in `types.ts` and
+`index.ts`, its name in `graphics.own.name.*`, its words in all nine languages,
+pictures in `.scratch/graphics-v2/tools/own/jobs.mjs` (both shapes, four themes,
+a long name, unknown facts), and a look at what the older app draws.
+
+## 15. The photo window (`page/photo/`)
+
+Every photo field of a design's page opens it after a picture is chosen, and
+again with Edit. The place's shape, what's moved and zoomed, and Black and white
+end up in a **new picture** (`cutPhoto.ts`), at most twice the place's size:
+WebKit's exports ignore CSS filters. The original stays while the page is open,
+so another shape of the design gets the same photo cut again. An empty place is
+an image element with `EMPTY_PHOTO`, a see-through pixel, over what shows
+instead.

@@ -103,6 +103,36 @@ const waitForImage = (img: HTMLImageElement, timeoutMs: number) =>
     img.addEventListener('error', done('error'), { once: true });
   });
 
+/** Wider than any picture is drawn in an export at 2×. */
+const DRAWN_MAX = 3000;
+
+/**
+ * A picture the page shows but can't read again: the website keeps no flags in
+ * its cache, so offline they're only on the page. Null for one that isn't
+ * loaded, or from an address that forbids it.
+ */
+function pixelsOf(img: HTMLImageElement): string | null {
+  const { naturalWidth: w, naturalHeight: h } = img;
+
+  if (!img.complete || !w || !h) return null;
+  // A vector picture's own size can be small: as large as it's shown, twice.
+  const scale = Math.min(
+    Math.max(1, (img.offsetWidth * 2) / w, (img.offsetHeight * 2) / h),
+    DRAWN_MAX / Math.max(w, h),
+  );
+  const canvas = document.createElement('canvas');
+
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  try {
+    canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    return canvas.toDataURL('image/png');
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Inline images under `node` and wait until they are decoded. Mutates the
  * live DOM; React only re-sets `src`/`style` on prop changes, so the
@@ -126,7 +156,13 @@ export async function inlineResources(
       const prevLoading = img.getAttribute('loading');
 
       try {
-        const dataUrl = await toDataUrl(src);
+        const dataUrl = await toDataUrl(src).catch((e) => {
+          const drawn = pixelsOf(img);
+
+          if (!drawn) throw e;
+
+          return drawn;
+        });
 
         img.removeAttribute('srcset');
         img.removeAttribute('sizes');
@@ -264,6 +300,8 @@ async function captureHtmlToImage(
   return { canvas, retries: 0 };
 }
 
+export const loadEngine = () => import('@zumer/snapdom');
+
 async function captureSnapdom(
   node: HTMLElement,
   width: number,
@@ -272,7 +310,7 @@ async function captureSnapdom(
   warnings: string[],
   fonts: ExportFontFace[],
 ): Promise<Capture> {
-  const { snapdom } = await import('@zumer/snapdom');
+  const { snapdom } = await loadEngine();
   // Tables and inline text can re-wrap once fonts are embedded; snapdom can
   // verify the layout (`reconcile`) at roughly twice the capture time. Only
   // pay for it where it matters.

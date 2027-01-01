@@ -538,6 +538,23 @@ the server's fact check; otherwise the call keeps its template line.
 A picture a fan makes in Graphics and can publish for others to fill in.
 _Avoid_: template, graphic, artwork
 
+**Our design**:
+One of the 12 the app brings: it fills itself in from the open contest and
+follows the fan's choices until it's opened in the editor.
+_Avoid_: template, starter (only Blank, Results, Running order and Stats)
+
+**Copy**:
+A design made from one of ours, a fan's own from then on. It no longer changes
+with ours.
+
+**Choice**:
+Something one of our designs' pages offers that isn't in the document, such as
+its shape or message.
+
+**Points scale**:
+The ten bars behind our designs, as long as the points a country gives
+(12, 10, 8, 7 … 1).
+
 **Country field**:
 The one choice on a design's page that fills everything belonging to an entry:
 its flag, name, artist, song, number and points. In the form it's called

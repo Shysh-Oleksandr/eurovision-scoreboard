@@ -615,7 +615,8 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
         ))}
       <div className="gfx-page-t">
         <h2>{title}</h2>
-        {!cloud ? (
+        {/* Ours say who made them below; a phone's header has no room. */}
+        {source.kind === 'own' && phone ? null : !cloud ? (
           <span className="gfx-chip gfx-chip--built">
             <Sparkles className="size-[13px]" />
             {tg('builtIn')}
