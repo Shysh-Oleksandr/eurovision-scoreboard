@@ -3134,7 +3134,18 @@
         "fitCanvasWidth": "Fit canvas width",
         "order": "Order",
         "ranked": "Ranked",
-        "runningOrder": "Running order"
+        "runningOrder": "Running order",
+        "look": "Look",
+        "looks": {
+          "board": "Board rows",
+          "fill": "Board rows, filling the box",
+          "plain": "Plain",
+          "pills": "Pills"
+        },
+        "lead": "Large rows",
+        "numbers": "Numbers",
+        "onlyQualified": "Only who goes through",
+        "alsoOut": "Also show who’s out"
       },
       "stats": {
         "tableType": "Table type",
@@ -3216,7 +3227,9 @@
         "fitHint": "Rows, headings and gaps grow and shrink together to fit the box."
       },
       "participants": {
-        "fitHint": "{count, plural, =1 {# country} other {# countries}} from the data source, A–Z. Rows grow and shrink together to fit the box."
+        "fitHint": "{count, plural, =1 {# country} other {# countries}} from the data source, A–Z. Rows grow and shrink together to fit the box.",
+        "names": "Names",
+        "onThePage": "Who’s in and who’s out is set on the design’s page, before it’s opened here."
       }
     },
     "export": {

@@ -3134,7 +3134,18 @@
         "fitCanvasWidth": "Adatta alla larghezza della tela",
         "order": "Ordine",
         "ranked": "Per classifica",
-        "runningOrder": "Ordine di partenza"
+        "runningOrder": "Ordine di partenza",
+        "look": "Aspetto",
+        "looks": {
+          "board": "Righe del tabellone",
+          "fill": "Righe del tabellone, a tutto riquadro",
+          "plain": "Semplice",
+          "pills": "Pillole"
+        },
+        "lead": "Righe grandi",
+        "numbers": "Numeri",
+        "onlyQualified": "Solo chi passa",
+        "alsoOut": "Mostra anche chi è fuori"
       },
       "stats": {
         "tableType": "Tipo di tabella",
@@ -3216,7 +3227,9 @@
         "fitHint": "Righe, titoli e spazi crescono e si riducono insieme per stare nel riquadro."
       },
       "participants": {
-        "fitHint": "{count, plural, =1 {# paese} other {# paesi}} dalla fonte dati, A–Z. Le righe crescono e si riducono insieme per stare nel riquadro."
+        "fitHint": "{count, plural, =1 {# paese} other {# paesi}} dalla fonte dati, A–Z. Le righe crescono e si riducono insieme per stare nel riquadro.",
+        "names": "Nomi",
+        "onThePage": "Chi c’è e chi no si sceglie nella pagina del design, prima di aprirlo qui."
       }
     },
     "export": {

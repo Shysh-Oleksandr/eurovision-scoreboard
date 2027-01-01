@@ -3134,7 +3134,18 @@
         "fitCanvasWidth": "Dopasuj do szerokości płótna",
         "order": "Kolejność",
         "ranked": "Według miejsc",
-        "runningOrder": "Kolejność startowa"
+        "runningOrder": "Kolejność startowa",
+        "look": "Wygląd",
+        "looks": {
+          "board": "Wiersze tablicy",
+          "fill": "Wiersze tablicy na całą ramkę",
+          "plain": "Prosty",
+          "pills": "Pigułki"
+        },
+        "lead": "Duże wiersze",
+        "numbers": "Numery",
+        "onlyQualified": "Tylko ci, którzy przechodzą",
+        "alsoOut": "Pokaż też, kto odpadł"
       },
       "stats": {
         "tableType": "Typ tabeli",
@@ -3216,7 +3227,9 @@
         "fitHint": "Wiersze, nagłówki i odstępy rosną i maleją razem, by zmieścić się w ramce."
       },
       "participants": {
-        "fitHint": "{count, plural, =1 {# kraj} few {# kraje} many {# krajów} other {# kraju}} ze źródła danych, A–Z. Wiersze rosną i maleją razem, by zmieścić się w ramce."
+        "fitHint": "{count, plural, =1 {# kraj} few {# kraje} many {# krajów} other {# kraju}} ze źródła danych, A–Z. Wiersze rosną i maleją razem, by zmieścić się w ramce.",
+        "names": "Nazwy",
+        "onThePage": "Kto jest, a kogo nie ma, ustawiasz na stronie projektu, zanim otworzysz go tutaj."
       }
     },
     "export": {

@@ -22,7 +22,7 @@ import {
 import type { Country } from '@/models';
 
 /** How many stand large before the rest. */
-const LEAD = 10;
+export const LEAD = 10;
 
 /** In row heights. */
 const LARGE = { font: 0.62, place: 1.14, flag: 0.56 };

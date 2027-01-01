@@ -3134,7 +3134,18 @@
         "fitCanvasWidth": "Ajustar à largura da tela",
         "order": "Ordem",
         "ranked": "Classificação",
-        "runningOrder": "Ordem de atuação"
+        "runningOrder": "Ordem de atuação",
+        "look": "Aspeto",
+        "looks": {
+          "board": "Linhas do placar",
+          "fill": "Linhas do placar, a encher a caixa",
+          "plain": "Simples",
+          "pills": "Cápsulas"
+        },
+        "lead": "Linhas grandes",
+        "numbers": "Números",
+        "onlyQualified": "Só quem passa",
+        "alsoOut": "Mostrar também quem ficou de fora"
       },
       "stats": {
         "tableType": "Tipo de tabela",
@@ -3216,7 +3227,9 @@
         "fitHint": "Linhas, títulos e espaços crescem e encolhem juntos para caber na caixa."
       },
       "participants": {
-        "fitHint": "{count, plural, =1 {# país} other {# países}} da fonte de dados, de A a Z. As linhas crescem e encolhem juntas para caber na caixa."
+        "fitHint": "{count, plural, =1 {# país} other {# países}} da fonte de dados, de A a Z. As linhas crescem e encolhem juntas para caber na caixa.",
+        "names": "Nomes",
+        "onThePage": "Quem está e quem não está escolhe-se na página do design, antes de o abrir aqui."
       }
     },
     "export": {

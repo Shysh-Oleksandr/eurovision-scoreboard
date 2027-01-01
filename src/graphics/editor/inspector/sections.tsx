@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
 import { BRANDING_DEFAULTS } from '../../elements/BrandingElement';
+import { LEAD } from '../../elements/PlainRowsElement';
 import { useStatsSource } from '../../elements/StatsElement';
 import {
   BrandingElement,
@@ -47,6 +48,7 @@ import {
 } from '../../render/DesignDataContext';
 import { useEditorStore } from '../editorStore';
 import DataSourceEditor from '../panels/DataSourceEditor';
+import { useShownAsStore } from '../shownAsStore';
 import {
   Chip,
   ColorField,
@@ -372,6 +374,9 @@ const TextStyle: React.FC<{ el: TextElement }> = ({ el }) => {
   const t = useTranslations('graphics.inspector.text');
   const update = useEditorStore((s) => s.updateElement);
   const set = (patch: Partial<TextElement>) => update(el.id, patch);
+  const shownSize = useShownAsStore((s) =>
+    el.fit ? s.sizes.get(el.id) : undefined,
+  );
 
   return (
     <>
@@ -384,12 +389,25 @@ const TextStyle: React.FC<{ el: TextElement }> = ({ el }) => {
       <Row>
         <Field label={t('size')}>
           <NumberField
-            value={el.fontSize}
+            value={Math.round(shownSize ?? el.fontSize)}
             step={2}
             min={8}
             max={400}
             unit="px"
-            onChange={(fontSize) => set({ fontSize })}
+            // One that always fits has a size of its own from here on.
+            onChange={(fontSize) =>
+              set({
+                fontSize,
+                ...(el.fit
+                  ? {
+                      fit: undefined,
+                      maxSize: undefined,
+                      maxHeight: undefined,
+                      lines: undefined,
+                    }
+                  : {}),
+              })
+            }
             ariaLabel={t('size')}
           />
         </Field>
@@ -663,6 +681,114 @@ const ShapeStyle: React.FC<{
   );
 };
 
+const LOOKS = ['board', 'fill', 'plain', 'pills'] as const;
+
+type Look = (typeof LOOKS)[number];
+
+/** What each of the looks that aren't board rows has to change. */
+const LookRows: React.FC<{
+  el: ScoreboardModel;
+  look: Exclude<Look, 'board'>;
+  set: (patch: Partial<ScoreboardModel>) => void;
+  hasNextStages: boolean;
+}> = ({ el, look, set, hasNextStages }) => {
+  const t = useTranslations('graphics.inspector.scoreboard');
+  const ti = useTranslations('graphics.inspector');
+  const ink = (
+    <Field label={ti('text.colour')}>
+      <ColorField
+        value={el.ink ?? '#ffffff'}
+        onChange={(value) => set({ ink: value })}
+        ariaLabel={ti('text.colour')}
+      />
+    </Field>
+  );
+  const points = (
+    <Toggle
+      label={t('showPoints')}
+      checked={el.showPoints}
+      onChange={(showPoints) => set({ showPoints })}
+    />
+  );
+  const songs = (
+    <Toggle
+      label={t('showSongs')}
+      checked={!!el.showSongs}
+      onChange={(showSongs) => set({ showSongs })}
+    />
+  );
+
+  switch (look) {
+    case 'plain':
+      return (
+        <>
+          <Field label={t('lead')}>
+            <NumberField
+              value={el.lead ?? LEAD}
+              step={1}
+              min={1}
+              max={30}
+              onChange={(lead) => set({ lead })}
+              ariaLabel={t('lead')}
+            />
+          </Field>
+          {points}
+          {ink}
+        </>
+      );
+    case 'fill':
+      return (
+        <>
+          {points}
+          <Toggle
+            label={t('showRankings')}
+            checked={el.showRankings}
+            onChange={(showRankings) => set({ showRankings })}
+          />
+          {songs}
+        </>
+      );
+    case 'pills':
+    default:
+      return (
+        <>
+          <Toggle
+            label={t('numbers')}
+            checked={!!el.numbers}
+            onChange={(numbers) => set({ numbers })}
+          />
+          {songs}
+          {(hasNextStages || el.only) && (
+            <Toggle
+              label={t('onlyQualified')}
+              checked={!!el.only}
+              onChange={(isOn) =>
+                set({
+                  only: isOn ? 'qualified' : undefined,
+                  // An older app draws everyone, and says who went on.
+                  showNextStage: isOn,
+                })
+              }
+            />
+          )}
+          {el.only && (
+            <Toggle
+              label={t('alsoOut')}
+              checked={!!el.alsoOut}
+              onChange={(alsoOut) => set({ alsoOut })}
+            />
+          )}
+          <Toggle
+            label={ti('flag.use2026WhiteHeart')}
+            checked={!!el.use2026WhiteHeart}
+            onChange={(use2026WhiteHeart) => set({ use2026WhiteHeart })}
+          />
+          {ink}
+        </>
+      );
+  }
+};
+
 /** Columns and row size an auto-fit scoreboard resolves to in `box`. */
 const resolvedFit = (el: ScoreboardModel, box: ElementBox, rows: number) =>
   fitScoreboard(rows, box.w, rowsHeightIn(el.h ?? box.h, el.paddingY));
@@ -679,9 +805,56 @@ const ScoreboardRows: React.FC<{
   const shown = el.limit > 0 ? Math.min(el.limit, total) : total;
   const set = (patch: Partial<typeof el>) => update(el.id, patch);
   const auto = el.fit === 'auto';
+  const look = el.look ?? 'board';
+  const lookField = (
+    <Field label={t('look')}>
+      <SelectInput<Look>
+        value={look}
+        onChange={(next) =>
+          set({
+            look: next === 'board' ? undefined : next,
+            // The others fill a box; so do board rows in their place.
+            fit: 'auto',
+            h: box.inFlow ? el.h : Math.round(el.h ?? box.h),
+          })
+        }
+        options={LOOKS.map((value) => ({ value, label: t(`looks.${value}`) }))}
+        ariaLabel={t('look')}
+      />
+    </Field>
+  );
+
+  if (look !== 'board') {
+    return (
+      <>
+        {lookField}
+        <LookRows el={el} look={look} set={set} hasNextStages={hasNextStages} />
+        {look !== 'pills' && (
+          <Field
+            label={t('rowLimit')}
+            hint={
+              el.limit > 0
+                ? t('nOfTotal', { n: shown, total })
+                : t('allN', { total })
+            }
+          >
+            <NumberField
+              value={el.limit}
+              step={1}
+              min={0}
+              max={Math.max(total, 1)}
+              onChange={(limit) => set({ limit })}
+              ariaLabel={t('rowLimit')}
+            />
+          </Field>
+        )}
+      </>
+    );
+  }
 
   return (
     <>
+      {lookField}
       <Field label={t('layout')}>
         <Seg<'auto' | 'fixed'>
           value={el.fit}
@@ -832,15 +1005,17 @@ const ScoreboardSize: React.FC<{
         )
       }
     >
-      <b>{t(auto ? 'fitsToBox' : 'sizesToContent')}</b>{' '}
-      {t.rich(auto ? 'fitSummary' : 'sizeSummary', {
-        rows: shown,
-        columns: auto ? fit.columns : el.columns,
-        size: ROW_SIZE_LABELS[auto ? fit.itemSize : el.itemSize],
-        w: Math.round(box.w),
-        h: Math.round(box.h),
-        b: (chunks) => <b>{chunks}</b>,
-      })}
+      <b>{t(auto || el.look ? 'fitsToBox' : 'sizesToContent')}</b>{' '}
+      {el.look
+        ? null
+        : t.rich(auto ? 'fitSummary' : 'sizeSummary', {
+            rows: shown,
+            columns: auto ? fit.columns : el.columns,
+            size: ROW_SIZE_LABELS[auto ? fit.itemSize : el.itemSize],
+            w: Math.round(box.w),
+            h: Math.round(box.h),
+            b: (chunks) => <b>{chunks}</b>,
+          })}
     </Note>
   );
 };
@@ -1031,13 +1206,59 @@ const RowFlagsStyle: React.FC<{
   );
 };
 
-const ParticipantsStyle: React.FC<{ el: ParticipantsElement }> = ({ el }) => {
+const ParticipantsStyle: React.FC<{
+  el: ParticipantsElement;
+  box: ElementBox;
+}> = ({ el, box }) => {
   const t = useTranslations('graphics.inspector.participants');
+  const ti = useTranslations('graphics.inspector');
+  const update = useEditorStore((s) => s.updateElement);
   const { participants = [] } = useDesignData();
+  const isHearts = el.look === 'hearts';
 
   return (
     <>
-      <RowFlagsStyle el={el} />
+      <Field label={ti('scoreboard.look')}>
+        <Seg<'pills' | 'hearts'>
+          value={isHearts ? 'hearts' : 'pills'}
+          onChange={(look) =>
+            update(el.id, {
+              look: look === 'hearts' ? look : undefined,
+              h: box.inFlow ? el.h : Math.round(el.h ?? box.h),
+            })
+          }
+          options={[
+            { value: 'pills', label: ti('scoreboard.looks.pills') },
+            { value: 'hearts', label: ti('draw.hearts') },
+          ]}
+        />
+      </Field>
+      {isHearts ? (
+        <>
+          <Toggle
+            label={t('names')}
+            checked={!!el.names}
+            onChange={(names) => update(el.id, { names })}
+          />
+          <Toggle
+            label={ti('flag.use2026WhiteHeart')}
+            checked={el.use2026WhiteHeart}
+            onChange={(use2026WhiteHeart) =>
+              update(el.id, { use2026WhiteHeart })
+            }
+          />
+          <Field label={ti('text.colour')}>
+            <ColorField
+              value={el.ink ?? '#ffffff'}
+              onChange={(ink) => update(el.id, { ink })}
+              ariaLabel={ti('text.colour')}
+            />
+          </Field>
+          <Hint>{t('onThePage')}</Hint>
+        </>
+      ) : (
+        <RowFlagsStyle el={el} />
+      )}
       <Hint>{t('fitHint', { count: participants.length })}</Hint>
     </>
   );
@@ -1342,7 +1563,7 @@ export function useElementSections(
       out.push({
         id: 'style',
         title: t('sections.style'),
-        content: <ParticipantsStyle el={el} />,
+        content: <ParticipantsStyle el={el} box={ctx.box} />,
       });
       out.push({
         id: 'rowstyle',

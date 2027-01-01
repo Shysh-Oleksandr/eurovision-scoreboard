@@ -3134,7 +3134,18 @@
         "fitCanvasWidth": "An Leinwandbreite anpassen",
         "order": "Reihenfolge",
         "ranked": "Nach Platzierung",
-        "runningOrder": "Startreihenfolge"
+        "runningOrder": "Startreihenfolge",
+        "look": "Aussehen",
+        "looks": {
+          "board": "Zeilen der Tafel",
+          "fill": "Zeilen der Tafel, so groß wie der Kasten",
+          "plain": "Schlicht",
+          "pills": "Pillen"
+        },
+        "lead": "Große Zeilen",
+        "numbers": "Nummern",
+        "onlyQualified": "Nur wer weiterkommt",
+        "alsoOut": "Auch zeigen, wer draußen ist"
       },
       "stats": {
         "tableType": "Tabellentyp",
@@ -3216,7 +3227,9 @@
         "fitHint": "Zeilen, Überschriften und Abstände wachsen und schrumpfen gemeinsam, damit alles in den Rahmen passt."
       },
       "participants": {
-        "fitHint": "{count, plural, =1 {# Land} other {# Länder}} aus der Datenquelle, A–Z. Zeilen wachsen und schrumpfen gemeinsam, damit alles in den Rahmen passt."
+        "fitHint": "{count, plural, =1 {# Land} other {# Länder}} aus der Datenquelle, A–Z. Zeilen wachsen und schrumpfen gemeinsam, damit alles in den Rahmen passt.",
+        "names": "Namen",
+        "onThePage": "Wer dabei ist und wer nicht, stellst du auf der Seite des Designs ein, bevor du es hier öffnest."
       }
     },
     "export": {

@@ -3134,7 +3134,18 @@
         "fitCanvasWidth": "Ajustar al ancho del lienzo",
         "order": "Orden",
         "ranked": "Por posición",
-        "runningOrder": "Orden de actuación"
+        "runningOrder": "Orden de actuación",
+        "look": "Aspecto",
+        "looks": {
+          "board": "Filas del marcador",
+          "fill": "Filas del marcador, llenando el cuadro",
+          "plain": "Sencillo",
+          "pills": "Cápsulas"
+        },
+        "lead": "Filas grandes",
+        "numbers": "Números",
+        "onlyQualified": "Solo quienes pasan",
+        "alsoOut": "Mostrar también a los eliminados"
       },
       "stats": {
         "tableType": "Tipo de tabla",
@@ -3216,7 +3227,9 @@
         "fitHint": "Filas, títulos y espacios crecen y se reducen juntos para caber en el recuadro."
       },
       "participants": {
-        "fitHint": "{count, plural, =1 {# país} other {# países}} de la fuente de datos, A–Z. Las filas crecen y se reducen juntas para caber en el recuadro."
+        "fitHint": "{count, plural, =1 {# país} other {# países}} de la fuente de datos, A–Z. Las filas crecen y se reducen juntas para caber en el recuadro.",
+        "names": "Nombres",
+        "onThePage": "Quién está y quién no se elige en la página del diseño, antes de abrirlo aquí."
       }
     },
     "export": {

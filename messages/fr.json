@@ -3134,7 +3134,18 @@
         "fitCanvasWidth": "Ajuster à la largeur du canevas",
         "order": "Ordre",
         "ranked": "Classement",
-        "runningOrder": "Ordre de passage"
+        "runningOrder": "Ordre de passage",
+        "look": "Apparence",
+        "looks": {
+          "board": "Lignes du tableau",
+          "fill": "Lignes du tableau, remplissant le cadre",
+          "plain": "Simple",
+          "pills": "Pastilles"
+        },
+        "lead": "Grandes lignes",
+        "numbers": "Numéros",
+        "onlyQualified": "Seulement les qualifiés",
+        "alsoOut": "Montrer aussi les éliminés"
       },
       "stats": {
         "tableType": "Type de tableau",
@@ -3216,7 +3227,9 @@
         "fitHint": "Lignes, titres et espacements grandissent et rétrécissent ensemble pour tenir dans le cadre."
       },
       "participants": {
-        "fitHint": "{count, plural, =1 {# pays} other {# pays}} de la source de données, de A à Z. Les lignes grandissent et rétrécissent ensemble pour tenir dans le cadre."
+        "fitHint": "{count, plural, =1 {# pays} other {# pays}} de la source de données, de A à Z. Les lignes grandissent et rétrécissent ensemble pour tenir dans le cadre.",
+        "names": "Noms",
+        "onThePage": "Qui participe ou non se choisit sur la page du design, avant de l’ouvrir ici."
       }
     },
     "export": {
