@@ -353,6 +353,7 @@ modal") means the row below.
 | Trivia | `trivia.md` |
 | Your year | `your-year.md` |
 | What's new and Upcoming, Feedback | `whats-new.md` |
+| Help | `help.md` |
 | Error page, About, Privacy, Terms, admin pages | `pages.md` |
 | Winter effects | `winter-effects.md` |
 
@@ -476,7 +477,7 @@ the title (with a flag or a Beta pill beside it when the modal has one),
 the tabs as the simulation's segmented well beside it, × to close. No Close
 bar, no in-content title, no old pill tabs. Phones get the whole screen.
 Each tab mounts on its first visit, scrolls on its own and keeps its scroll.
-Used by Graphics, the Guide, Feedback, the theme editor, the graphics
+Used by Graphics, Help, Feedback, the theme editor, the graphics
 studio's font window, country stats and both leaderboards.
 
 - **Places go to the bottom** (`placement: 'bar'`: Graphics' Yours / Saved /
@@ -486,7 +487,7 @@ studio's font window, country stats and both leaderboards.
   beside the title, else on a row under it; on phones a tab bar at the bottom,
   an icon over each name, only the open one's name when they don't fit. Its
   Save, Undo and ⋯ are in the header.
-- **Sections stack** (`placement: 'stack'`: the Guide's five tabs): beside the title, else on a
+- **Sections stack** (`placement: 'stack'`: Trivia, predefined votes): beside the title, else on a
   row under it (always on phones), then with less padding.
 
 ### Menus (`AnchoredMenu`)

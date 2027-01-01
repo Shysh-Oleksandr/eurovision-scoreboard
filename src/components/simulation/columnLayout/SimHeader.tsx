@@ -2,6 +2,7 @@
 import {
   Ban,
   CalendarPlus,
+  CircleQuestionMark,
   Expand,
   FastForward,
   Flag,
@@ -57,6 +58,7 @@ import { useSeasonStore } from '@/seasons/seasonStore';
 import type { ShortcutId } from '@/shortcuts/actions';
 import { ShortcutHintText, useShortcutHintFormatter } from '@/shortcuts/hints';
 import { useGeneralStore } from '@/state/generalStore';
+import { openHelp } from '@/state/helpStore';
 import { openNextYear } from '@/state/nextYearStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { getWithdrawableStagesOnBoard } from '@/state/withdrawEntryOnBoard';
@@ -219,6 +221,11 @@ const QuickActionsSheet = ({
 
   if (!(open || mounted) || typeof document === 'undefined') return null;
 
+  // The sheet doesn't scroll (a pull closes it): on a short phone its rows
+  // give way instead, so the first ones stay on the screen.
+  const rows = Math.ceil(items.length / (twoColumns ? 2 : 1));
+  const rowHeight = `clamp(40px, calc((100dvh - 96px) / ${rows}), 52px)`;
+
   return createPortal(
     <div
       className="dp-sim-menu fixed inset-0 z-[9000]"
@@ -281,7 +288,8 @@ const QuickActionsSheet = ({
                   onClose();
                   item.onClick?.();
                 }}
-                className={`flex h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-bold transition-colors hover:bg-white/[0.07] focus-visible:bg-white/[0.07] focus-visible:outline-none disabled:opacity-40 ${
+                style={{ height: rowHeight }}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-bold transition-colors hover:bg-white/[0.07] focus-visible:bg-white/[0.07] focus-visible:outline-none disabled:opacity-40 ${
                   item.variant === 'danger' ? 'text-[var(--badge-red-ink)]' : ''
                 }`}
               >
@@ -609,6 +617,11 @@ export const SimHeaderActions = React.memo(
             },
           ]
         : []),
+      {
+        label: tRoot('help.title'),
+        icon: <CircleQuestionMark className={iconClass} />,
+        onClick: openHelp,
+      },
       'hr',
       {
         label: t('header.cancelSimulation'),

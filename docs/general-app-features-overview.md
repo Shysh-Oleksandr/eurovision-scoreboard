@@ -30,7 +30,7 @@ The app is essentially a **single-page application** -- everything happens at `/
    - **Theme dropdown** (year themes + user custom themes)
    - **Sync theme button** (when theme is out of sync with year)
    - **Settings gear icon** (opens SettingsModal)
-   - **GuideButton** (`BookOpen` icon, opens GuideModal — 5-tab feature guide)
+   - **HelpButton** (question mark, opens Help)
    - **FeedbackInfoButton** (info/megaphone icon, top-right; pulsing dot when new updates exist)
 
 5. **Copyright footer**: A simple `© Copyright` line at the bottom of the setup modal content.
@@ -250,20 +250,14 @@ Three tabs: **General**, **Odds** and **Relations**, in the libraries' frame: th
 - Randomness and Points spread sliders
 - The same tab is Edit stage → Odds on a per-stage draft, where "Global odds" leads the menu (`docs/stage-odds-override.md`)
 
-### 5. Feedback & Info (`components/feedbackInfo/`, `components/guide/`)
+### 5. Feedback & Info (`components/feedbackInfo/`, `components/help/`)
 
 - **FeedbackInfoButton**: Icon button with "new updates" indicator (pulsing dot); lazy-loads `FeedbackModal`
 - **FeedbackModal** with three tabs:
   - **Feedback**: the developer's note, an email and a GitHub issues link, Rate DouzePoints (apps only), links to About, Privacy and Terms
   - **What's New**: Chronological changelog (extensive, going back to June 2025)
   - **Upcoming Features**: Roadmap items with approximate dates
-- **GuideButton**: `BookOpen` icon button in SetupHeader; lazy-loads `GuideModal`
-- **GuideModal** with five tabs (all content driven from `messages/en.json` under `"guide"`):
-  - **Start**: App overview / full flow walkthrough, sign-in & what it unlocks, saving contests, custom entries
-  - **Setup**: Year data, country assignment, GF Only, custom stages, voting modes, voting countries, running order
-  - **Voting**: Custom points system, predefined voting, odds, presentation mode, pick qualifiers, more options
-  - **Themes**: Year themes & sync, community themes, custom theme builder, sound effects, visual details
-  - **More**: Final stats, split stats, share scoreboard, share stats, leaderboard, my stats, following, UI preferences, confirmations, language, feedback
+- **Help** (`docs/help.md`): short answers with buttons that open the thing, and a search that also finds settings. From the setup's header, the simulation's ⋯ and Feedback
 
 ### 6. Effects (`components/effects/`)
 - **snow/**: winter effects (docs/winter-effects.md): `SnowfallAnimation` (falling snow on two canvases, behind and in front of modals), `SnowCap` (snow drawn on modal tops, the spokesperson column and show-forward buttons), the once-a-winter toast

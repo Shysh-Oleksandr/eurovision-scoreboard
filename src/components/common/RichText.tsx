@@ -18,15 +18,6 @@ export const RICH_TEXT_COMPONENTS: RichTextComponents = {
   ),
 };
 
-export const GUIDE_RICH_TEXT_COMPONENTS: RichTextComponents = {
-  ...RICH_TEXT_COMPONENTS,
-  list: (chunks: ReactNode) => (
-    <ul className="list-disc list-inside mt-2 space-y-1.5 text-white/90">
-      {chunks}
-    </ul>
-  ),
-};
-
 type RichTextProps = {
   content: string;
   className?: string;

@@ -26,6 +26,8 @@ request for money (owner, 2026-12-31).
   or shorten it; a translation changes only with it.
 - The email address is on the button itself: it can be read and typed where no
   mail app opens. GitHub comes second, since most fans have no account there.
+- One line under them leads to Help: many fans ask for what's already there. Not
+  over another window (Graphics), which could cover it.
 - Rate DouzePoints only in the apps.
 - About, Privacy and Terms are a quiet line of links under a hairline. About
   has the credits that the flags' licences ask for, so its link stays.

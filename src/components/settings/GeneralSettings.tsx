@@ -8,17 +8,14 @@ import { SideNav, TopNav } from './general/SettingsNav';
 import { SettingsSearch } from './general/SettingsSearch';
 import { useSectionInView } from './general/useSectionInView';
 import { useSettingJump } from './general/useSettingJump';
+import { useSettingsEnv } from './general/useSettingsEnv';
 import { useSettingsSearch } from './general/useSettingsSearch';
 
-import { useHasFinePointer } from '@/hooks/useHasFinePointer';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { isDisplaySizeSupported } from '@/native/displaySize';
-import { IS_NATIVE_APP } from '@/native/platform';
 import {
   GeneralSettingsCategoryId,
   useGeneralStore,
 } from '@/state/generalStore';
-import { useThemeSoundState } from '@/theme/sound/source';
 
 interface GeneralSettingsProps {
   /** Small screens: the search field is open (its button is in the header). */
@@ -43,17 +40,7 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
   const paneRef = useRef<HTMLDivElement>(null);
   const isSmall = useMediaQuery('(max-width: 720px)');
 
-  const { hasMusic } = useThemeSoundState();
-  const hasFinePointer = useHasFinePointer();
-  const env = useMemo(
-    () => ({
-      hasThemeMusic: hasMusic,
-      isNativeApp: IS_NATIVE_APP,
-      hasFinePointer,
-      displaySizeSupported: isDisplaySizeSupported(),
-    }),
-    [hasMusic, hasFinePointer],
-  );
+  const env = useSettingsEnv();
 
   const categories = useMemo(
     () => CATEGORIES.filter((category) => !category.when || category.when(env)),

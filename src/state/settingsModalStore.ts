@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import {
   GeneralSettingsCategoryId,
+  SettingsModalTab,
   useGeneralStore,
 } from '@/state/generalStore';
 
@@ -13,8 +14,10 @@ interface SettingsModalState {
   openGroup: (group: GeneralSettingsCategoryId) => void;
   /** Opens it on one setting (What's new's links), wherever that is. */
   openSetting: (settingId: string) => void;
+  /** Opens it on Odds or Relations. */
+  openTab: (tab: SettingsModalTab) => void;
   /**
-   * Counts both. Settings stays mounted between opens (search, scroll); a
+   * Counts both jumps into General. Settings stays mounted between opens (search, scroll); a
    * jump starts General afresh instead.
    */
   jumps: number;
@@ -45,5 +48,9 @@ export const useSettingsModalStore = create<SettingsModalState>((set) => ({
       jumps: state.jumps + 1,
       target: settingId,
     }));
+  },
+  openTab: (tab) => {
+    useGeneralStore.getState().setSettings({ lastOpenedSettingsTab: tab });
+    set({ isOpen: true });
   },
 }));

@@ -111,7 +111,7 @@ Example: JESC 2027 (single show).
 7. **Theme (optional and separate):** a built-in theme for the edition is a separate design task. See `docs/theme-animations-and-specifics.md`. The edition works without one. A new background in `public/bgImages/` needs its picker thumbnail: run `node scripts/theme-thumbnails.mjs` (`src/theme/themeThumbnails.test.ts` fails until you do).
 8. **User-facing copy:**
    - Add an entry at the top of `WHATS_NEW` in `src/components/feedbackInfo/data.ts`: `{ date: 'YYYY-MM-DD', title: 'Added JESC 2027' }`. This shows the "new updates" dot to users.
-   - The guidebook in `messages/*.json` (9 locales) states the year range of each series, for example `"JESC (2003–2026)"`. Find it with `grep -n "2003–20" messages/*.json` and update every locale, then run `yarn gen:messages` (this regenerates `src/i18n/messagesManifest.generated.ts` and `public/messages/`).
+   - Help names only the years a series starts (`help.answers.real`), so a new year changes nothing there. After any change to `messages/*.json`, run `yarn gen:messages` (this regenerates `src/i18n/messagesManifest.generated.ts` and `public/messages/`).
 9. **Verify** (§6).
 
 ## 4. Task B: updating an existing edition

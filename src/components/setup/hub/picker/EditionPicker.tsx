@@ -32,6 +32,7 @@ import { ContestType } from '@/data/contestTypes';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useTouchDevice } from '@/hooks/useTouchDevice';
 import { playHaptic } from '@/native/haptics';
+import { useHelpRequest } from '@/state/helpStore';
 
 /** Phones, upright or on their side: the picker opens as a bottom sheet. */
 const SHEET_QUERY = '(max-width: 575px), (max-height: 520px)';
@@ -132,6 +133,19 @@ const EditionPicker: React.FC<EditionPickerProps> = ({
     setTab(getInitialTab(tabs, value, pinned, editions, fallbackSeries));
     setOpen(true);
   };
+
+  useHelpRequest(
+    'nationalFinals',
+    () => {
+      triggerRef.current?.scrollIntoView({ block: 'nearest' });
+      // The scroll's own event comes first: it would close the panel.
+      setTimeout(() => {
+        openPicker();
+        setTab('finals');
+      }, 60);
+    },
+    withNationalFinals,
+  );
 
   const close = useCallback((restoreFocus = false) => {
     restoreFocusRef.current = restoreFocus;

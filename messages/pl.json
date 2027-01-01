@@ -2086,7 +2086,8 @@
     "new": "Nowe",
     "alsoNew": "Również nowe",
     "changeInSettings": "Zmień w ustawieniach",
-    "showOlder": "Pokaż starsze aktualizacje"
+    "showOlder": "Pokaż starsze aktualizacje",
+    "helpFirst": "Szukasz czegoś w aplikacji? Zajrzyj najpierw do <link>Pomocy</link>."
   },
   "share": {
     "titleResults": "Udostępnij wyniki",
@@ -2145,179 +2146,138 @@
     "linkCopied": "Link skopiowany",
     "linkCopyFailed": "Nie udało się skopiować linku"
   },
-  "guide": {
-    "title": "Przewodnik po funkcjach",
-    "tabs": {
-      "start": "Start",
-      "setup": "Konfiguracja",
-      "voting": "Głosowanie",
-      "themes": "Motywy",
-      "more": "Więcej"
+  "help": {
+    "title": "Pomoc",
+    "search": "Pomoc i ustawienia",
+    "inSettings": "Otwórz w ustawieniach",
+    "nothing": "Brak wyników dla „{query}”.",
+    "found": "{count, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}",
+    "contact": "Nie ma tu tego, czego szukasz? Napisz do mnie: <email></email>",
+    "groups": {
+      "show": "Koncert",
+      "contest": "Twój konkurs",
+      "after": "Wyniki i zapisywanie"
     },
-    "start": {
-      "gettingStarted": {
-        "title": "Szybki start",
-        "content": "<list><item>Wybierz rok z menu rozwijanego w lewym górnym rogu, aby załadować oficjalną lineup Eurovision, następnie naciśnij Start, aby uruchomić symulację.</item><item>Podczas głosowania kliknij dowolny kraj na tablicy wyników, aby przyznać mu bieżące punkty, lub użyj « Głosuj losowo », aby aplikacja zdecydowała.</item><item>Przechodź przez każdy etap, przyznając wszystkie głosy i klikając Kontynuuj</item><item>Po zakończeniu wszystkich etapów zobacz szczegółowe statystyki lub wygeneruj obraz tablicy do udostępnienia.</item></list>"
+    "answers": {
+      "watch": {
+        "title": "Niech koncert toczy się sam",
+        "text": "Podczas głosowania naciśnij <b>{present}</b> i oglądaj. Tempo zmienisz pod <gear></gear> obok. W ustawieniach możesz też sprawić, by każdy koncert zaczynał się sam.",
+        "words": "automatycznie prezentacja autoplay tempo prędkość stream nagrywanie"
       },
-      "signIn": {
-        "title": "Odblokowanie większej liczby funkcji z kontem",
-        "content": "<list><item>Kliknij ikonę profilu w sekcji widgetów, aby zalogować się przez Google.</item><item>Logowanie odblokowuje zapisywanie konkursów w chmurze, tworzenie i publikowanie własnych motywów, dodawanie własnych uczestników oraz funkcje społecznościowe.</item><item>Bez konta nadal możesz przeglądać i stosować publiczne motywy i konkursy, ale nie możesz zapisywać, kopiować, lajkować ani tworzyć własnych.</item><item>Twoje istniejące dane lokalne są zachowane po zalogowaniu.</item></list>"
+      "points": {
+        "title": "Przyznawanie punktów samodzielnie",
+        "text": "W głosowaniu jury wybierz kraj na tablicy, a dostanie kolejne punkty. W televotingu wpisz, ile punktów dostaje każdy kraj. Aby ustalić wszystkie głosy przed koncertem, włącz <b>{ownVotes}</b>.",
+        "words": "ręcznie własne głosy sumy tabela excel import"
       },
-      "savingContests": {
-        "title": "Zapisywanie i ładowanie konkursów",
-        "content": "Kliknij ikonę zapisu po prawej stronie karty bieżącego konkursu lub otwórz widget Konkursy i kliknij « Utwórz konkurs », aby zapisać bieżącą konfigurację i wyniki symulacji w chmurze. Możesz później ponownie załadować zapisany konkurs, zresetować go do ostatniej zapisanej wersji lub udostępnić linkiem. Publiczne konkursy mogą być przeglądane i ładowane przez innych użytkowników."
+      "odds": {
+        "title": "Niech jakiś kraj wygrywa częściej lub rzadziej",
+        "text": "Głosy aplikacji zależą od szans każdego kraju: im wyższe, tym więcej punktów. Jeśli ciągle wygrywają ci sami, zwiększ <b>{randomness}</b>. Sąsiedzi i przyjaciele też sobie pomagają, i to również możesz zmienić.",
+        "words": "losowo szanse faworyci prawdopodobieństwo diaspora relacje bloki zawsze"
       },
-      "customEntries": {
-        "title": "Własni uczestnicy",
-        "content": "Zalogowani użytkownicy mogą tworzyć fikcyjnych lub niestandardowych uczestników — na przykład kraj, który nigdy nie brał udziału w Eurovision, lub wymyślony — z własną nazwą i flagą (upload lub URL). Własnych uczestników można organizować w grupy i importować z konkursów innych użytkowników."
-      }
-    },
-    "setup": {
-      "yearData": {
-        "title": "Wybór roku i dane oficjalne",
-        "content": "Użyj menu rozwijanego w lewym górnym rogu, aby wybrać edycję ESC (1956–2027), JESC (2003–2026) lub ESC Asia (2026). Wybór roku automatycznie ładuje oficjalną lineup tej edycji. To samo menu pozwala też szybko załadować jeden z zapisanych konkursów. Edycja, której nie zmienisz, jest ustawiona jak prawdziwy koncert: ma swoich głosujących, kolejność występów i system głosowania, a głosy są za każdym razem nowe. Gdy coś zmienisz, staje się twoją wersją; „Wróć do prawdziwych ustawień” na karcie konkursu to cofa."
+      "qualifiers": {
+        "title": "Wybieranie awansujących bez punktów",
+        "text": "Włącz <b>{pickQualifiers}</b>. W półfinale wybierasz wtedy tylko, kto przechodzi dalej.",
+        "words": "półfinał awans podzielony ekran finaliści"
       },
-      "countryAssignment": {
-        "title": "Przypisanie krajów",
-        "content": "Kraje pokazane po wyborze roku to punkt wyjścia, a nie stała lista. W oknie Konfiguracja przeciągaj i upuszczaj kraje między etapami (Półfinał 1, Półfinał 2, Finał) a listą Nie bierze udziału albo kliknij kraj, aby go przenieść. Możesz też dodać kraje z innych lat, kontynentów lub własnych uczestników."
+      "quick": {
+        "title": "Przejście od razu do wyniku",
+        "text": "Podczas koncertu otwórz <more></more> i wybierz <b>{stage}</b> albo <b>{contest}</b>. Głosowanie i tak możesz obejrzeć później.",
+        "words": "szybki wynik natychmiast symulacja pomiń"
       },
-      "allocationDraw": {
+      "reveal": {
+        "title": "Zmiana sposobu ogłoszenia zwycięzcy",
+        "text": "Televoting ostatniego kraju może pojawić się jako <b>{ladder}</b>, <b>{bar}</b> albo od razu na tablicy. Działa to z każdym motywem.",
+        "words": "finałowe ujawnienie ostatnie głosowanie podzielony ekran dwa kraje 2026 animacja"
+      },
+      "real": {
+        "title": "Prawdziwe głosy i wyniki",
+        "text": "<b>{history}</b> zawiera każdą Eurowizję od 1956 roku i każdą Eurowizję Junior od 2003. Każdą Eurowizję od 2004 roku możesz odtworzyć z prawdziwymi głosami. <b>{whatIf}</b> liczy je jeszcze raz bez jury, bez televotingu albo bez wybranych krajów.",
+        "words": "powtórka prawdziwy koncert oficjalne dawne statystyki rekordy historia junior"
+      },
+      "quiz": {
+        "title": "Quiz i odliczanie do koncertu",
+        "text": "<b>{trivia}</b> to nowe zagadki każdego dnia i quiz. <b>{calendar}</b> odlicza dni do prawdziwych i zmyślonych koncertów. Oba są w konfiguracji, nad twoim konkursem.",
+        "words": "trivia zagadka gra codziennie zgadywanie wydarzenie data"
+      },
+      "countries": {
+        "title": "Dodawanie i usuwanie krajów",
+        "text": "W konfiguracji wybierz kraj, a potem <b>{moveTo}</b>. Możesz go też przeciągnąć. Kraje, które nie biorą udziału, są pod koncertami, w sekcji <b>{pool}</b>.",
+        "words": "uczestnicy półfinał przenieść brakuje"
+      },
+      "madeUp": {
+        "title": "Wymyślenie własnego kraju",
+        "text": "Nadaj mu nazwę, flagę i kolory. Znajdziesz go w sekcji <b>{pool}</b>, w grupie <b>{custom}</b>, i użyjesz w każdym konkursie. Potrzebujesz do tego konta.",
+        "words": "własny wpis fikcyjny region prześlij flagę"
+      },
+      "rename": {
+        "title": "Zmiana nazwy lub flagi kraju",
+        "text": "W konfiguracji wybierz kraj, a potem <b>{edit}</b>. Zmieni się tylko w tym konkursie, chyba że zaznaczysz <b>{useByDefault}</b>.",
+        "words": "zmień nazwę stara historyczna macedonia turcja reszta świata"
+      },
+      "songs": {
+        "title": "Dodawanie artystów i piosenek",
+        "text": "Wpisz ich samodzielnie albo niech wymyśli ich aplikacja. Widać ich w kolejności występów, przy zwycięzcy i na udostępnianych obrazach.",
+        "words": "piosenkarz tytuł generuj losowe nazwiska utwory"
+      },
+      "details": {
+        "title": "Zmiana nazwy, roku, gospodarza lub logo konkursu",
+        "text": "W konfiguracji naciśnij logo albo serce na karcie konkursu. Nazwa, rok i gospodarz są obok, w <more></more>, w opcji <b>{edit}</b>.",
+        "words": "zmień nazwę konkursu kraj gospodarz miasto baner serce tytuł"
+      },
+      "stages": {
+        "title": "Dodawanie kolejnych etapów",
+        "text": "Dodaj eliminacje, ćwierćfinały, drugą szansę albo coś innego. Dla każdego etapu wybierasz, ile krajów przechodzi dalej i dokąd.",
+        "words": "półfinał kwalifikacje runda koncert grupa"
+      },
+      "voters": {
+        "title": "Wybór głosujących",
+        "text": "Przed rozpoczęciem koncertu naciśnij strzałkę na jego przycisku, aby go ustawić. <b>{voters}</b> to wszyscy, którzy głosują. Opcja <b>{channels}</b> pozwala krajowi głosować tylko w jury albo tylko w televotingu.",
+        "words": "kraje głosujące jury televoting reszta świata kolejność sekretarze jurorzy"
+      },
+      "draw": {
         "title": "Losowanie półfinałów",
-        "content": "Włącz « Losowanie półfinałów » (przycisk z kostką) w oknie Konfiguracja, aby rozlosować półfinalistów do półfinałów koszyk po koszyku, tak jak robi to EBU. Przeprowadź losowanie krok po kroku lub przejdź od razu do wyniku, a następnie kliknij « Zastosuj do składu », aby wypełnić półfinały i połowy ich kolejności występów. Domyślnie obowiązują oficjalne koszyki i zasady; w « Dostosuj » zmienisz koszyki, wielkość półfinałów, połowy oraz to, gdzie głosują kraje z zapewnionym awansem. Wymaga co najmniej dwóch półfinałów."
+        "text": "Włącz <b>{draw}</b>, a kraje trafią do półfinałów koszyk po koszyku, jak w prawdziwym losowaniu. Potrzebne są co najmniej dwa półfinały.",
+        "words": "koszyki połowy przydział losowo"
       },
-      "grandFinalOnly": {
-        "title": "Tryb tylko finał",
-        "content": "Włącz przełącznik « Tylko finał » w konfiguracji, aby pominąć Półfinały i przeprowadzić samodzielny Finał ze wszystkimi uczestnikami umieszczonymi bezpośrednio w nim. Wyłączenie przywraca pełną strukturę trzech show (Półfinał 1, Półfinał 2, Finał)."
+      "finals": {
+        "title": "Rozegranie preselekcji",
+        "text": "Prawdziwe preselekcje są u góry, na liście konkursów, w zakładce <b>{tab}</b>. Sezon łączy je z głównym konkursem, a każdy zwycięzca tam trafia.",
+        "words": "sezon finał narodowy krajowy melodifestivalen sanremo artyści"
       },
-      "customStages": {
-        "title": "Własne etapy",
-        "content": "Oprócz standardowych Półfinałów i Finału możesz utworzyć dowolną liczbę dodatkowych etapów — Heats, Quarter-Finals i inne. Każdy etap ma własną nazwę, tryb głosowania (Jury + Televote, Tylko Televote lub Łącznie) oraz zasady kwalifikacji określające, ilu uczestników awansuje i do jakiego etapu. Opcja „Które miejsca” pozwala wysyłać różne miejsca do różnych kolejnych etapów."
+      "next": {
+        "title": "Przejście do kolejnego roku",
+        "text": "Gdy konkurs ma zwycięzcę, naciśnij <b>{next}</b>. Zwycięzca jest gospodarzem, a kraje wracają, jeśli chcesz, z nowymi piosenkami i szansami.",
+        "words": "gospodarz kontynuacja seria znowu następny"
       },
-      "votingModes": {
-        "title": "Tryb głosowania na etap",
-        "content": "Każdy etap może używać innego systemu głosowania, skonfigurowanego w zakładce Ustawienia edytora etapu:<list><item><strong>Jury i Televote</strong> — dwie osobne rundy: najpierw przyznawane są wszystkie głosy jury kraj po kraju, potem ujawniane są razem wszystkie punkty televote</item><item><strong>Tylko Televote</strong> — pomiń głosowanie jury; przyznawane są tylko punkty televote</item><item><strong>Tylko Jury</strong> — pomiń televote; przyznawane są tylko punkty jury</item><item><strong>Łącznie</strong> — punkty jury i televote przyznawane są w jednej rundzie na kraj głosujący (obecnie może działać niedokładnie)</item></list>Domyślnie dla Finału jest Jury i Televote, zgodnie ze standardowym formatem Eurovision."
+      "theme": {
+        "title": "Tworzenie własnego motywu",
+        "text": "Wybierasz tło, kolory, czcionki, wiersze, animację 12 punktów i dźwięki. Potrzebujesz do tego konta, ale z motywów w zakładce <b>{community}</b> może korzystać każdy.",
+        "words": "projekt dostosuj tło wideo czcionka muzyka dźwięk douze points wygląd"
       },
-      "votingCountries": {
-        "title": "Kraje głosujące",
-        "content": "Aby otworzyć te karty, naciśnij strzałkę przy Start lub Kontynuuj, a potem „Najpierw ustaw: …”. W zakładce « Głosujący » każdego etapu wybierz dokładnie, które kraje głosują na tym etapie, w kolejności, w jakiej wywoływani są ich rzecznicy. Dodawaj kraje z listy « Dodaj głosujących » (na telefonie przyciskiem Dodaj) i usuwaj je przyciskiem ×, albo zastąp całą listę w « Ustaw głosujących », na przykład prawdziwymi głosującymi z danego roku. Zestawy głosujących są konfigurowane osobno na etap, więc Półfinały i Finał mogą mieć zupełnie innych głosujących, a « Rest of the World » można dodać jako dodatkowego głosującego."
+      "save": {
+        "title": "Zapisywanie konkursu",
+        "text": "<b>{save}</b> jest na karcie konkursu w konfiguracji, a podczas koncertu w <more></more>. Zapisują się też wyniki. Nowy konkurs jest publiczny i inni mogą go znaleźć, chyba że ustawisz <b>{private}</b>.",
+        "words": "wczytaj otwórz link udostępnij konto zniknął usuń"
       },
-      "voterChannels": {
-        "title": "Głosujący jury vs. televote",
-        "content": "Na etapie « Jury i Televote » każdy głosujący głosuje domyślnie w obu kanałach, z wyjątkiem « Rest of the World », które głosuje tylko w televote. Naciśnij « Kanały » w zakładce Głosujący, aby zmienić to dla każdego głosującego: lista zmienia się w tabelę z kolumną Jury i kolumną Televote, więc kraj może głosować w televote, ale nie w jury, a « Rest of the World » może też otrzymać głos jury. Głosujący, który głosuje tylko w jednym kanale, ma to napisane pod nazwą. Kolejność rzeczników jury nadal wynika z kolejności listy. W innych trybach głosowania te ustawienia są zachowane, ale wstrzymane."
+      "image": {
+        "title": "Udostępnianie wyniku jako obrazu",
+        "text": "Naciśnij <b>{share}</b> przy wynikach albo w <more></more>. Plakaty, top 10 i inne obrazy zrobisz w sekcji <b>{graphics}</b>.",
+        "words": "zdjęcie pobierz zrzut ekranu eksport tablica instagram"
       },
-      "runningOrder": {
-        "title": "Kolejność startowa",
-        "content": "Aby otworzyć te karty, naciśnij strzałkę przy Start lub Kontynuuj, a potem „Najpierw ustaw: …”. Przed rozpoczęciem etapu otwórz zakładkę Kolejność startowa, aby przeciągnąć uczestników w preferowanej kolejności występów. Kolejność startowa służy też jako kryterium remisu: jeśli dwóch uczestników ma identyczne punkty łączne i televote, wyżej jest ten, który wystąpił wcześniej."
+      "stats": {
+        "title": "Kto na kogo głosował",
+        "text": "Gdy koncert się skończy, otwórz <b>{stats}</b>. <b>{breakdown}</b> pokazuje wszystkie głosy, a <b>{votingData}</b> także pełny ranking każdego kraju.",
+        "words": "statystyki tabela 12 punktów szczegóły jurorzy procent"
       },
-      "seasons": {
-        "title": "Sezony: preselekcje i główny konkurs",
-        "content": "Sezon zbiera w jednym miejscu preselekcje danego roku i główny konkurs, do którego prowadzą, do grania w dowolnej kolejności.<list><item><strong>Zacznij sezon</strong> z menu ⋯ karty konkursu → «Zrób z tego sezon» albo w Konkursy → «Nowy sezon». Konkurs na ekranie staje się głównym konkursem.</item><item><strong>Rząd</strong> pod kartą konkursu zawiera Kraje, główny konkurs i kafelek każdej preselekcji. Dotknij kafelka, by przełączyć: otwarty konkurs zostaje najpierw zapisany, a drugi otwiera się tam, gdzie go zostawiłeś.</item><item><strong>+ Preselekcja</strong> zaczyna preselekcję kraju: z oficjalnego składu z biblioteki, z formatu z zeszłego roku z wymyślonymi zgłoszeniami, z formatu ogólnego albo od zera. Jej zgłoszenia należą do tej preselekcji; «Zapisz do moich wpisów» w menu zgłoszenia kopiuje je do twoich własnych wpisów.</item><item><strong>Kraje</strong> pokazuje, co wysyła każdy kraj: zwycięzcę swojej preselekcji, oficjalne zgłoszenie, piosenkę z edycji albo wymyśloną. Zmień piosenkę, wycofaj kraj albo uzyskaj naraz wyniki wszystkich niezakończonych preselekcji.</item><item>Sezon zapisuje się sam, gdy kończy się etap, gdy rozstrzygnie się zwycięzca i kilka sekund po zmianie konfiguracji: najpierw na tym urządzeniu, a gdy jesteś zalogowany, także na koncie.</item></list>"
-      }
-    },
-    "voting": {
-      "customPointsSystem": {
-        "title": "Własny system punktów",
-        "content": "Przejdź do « Ustawienia → Głosowanie », aby skonfigurować punkty przyznawane na każdej pozycji. Możesz dodawać, usuwać lub zmieniać kolejność wartości. Włącz « Osobny system punktów jury/televote », aby użyć zupełnie innej skali dla jury i televote. Kliknij ikonę iskier, aby włączyć/wyłączyć animację Douze Points dla konkretnej wartości punktów."
+      "records": {
+        "title": "Statystyki twoich konkursów",
+        "text": "Liczy się każdy konkurs zapisany z wynikiem. Zwycięstwa, miejsca i rekordy znajdziesz w sekcji <b>{history}</b>, w zakładce <b>{yours}</b>.",
+        "words": "moje statystyki ranking najlepsze wygrane historia"
       },
-      "predefinedVoting": {
-        "title": "Głosowanie predefiniowane i presety",
-        "content": "Włącz « Włącz predefiniowane głosowanie » w « Ustawienia → Głosowanie », aby ustawić głosy każdego kraju przed rozpoczęciem symulacji. Trzy tryby — Szczegółowy, Ranking i Sumy — zapisują do tej samej macierzy: edytuj pełną siatkę głosujący×uczestnik, przeciągnij uczestników do docelowej kolejności i wygeneruj pasujący podział punktów, lub wpisz docelowe sumy per kraj i wygeneruj najbliższy możliwy podział. Przełączaj tryby w dowolnym momencie bez utraty danych. Zapisuj presety szczegółowe lub sum lokalnie albo importuj/eksportuj arkusze w trybie Szczegółowym — idealne do odtwarzania oficjalnych wyników Eurovision lub udostępniania konkretnego scenariusza."
-      },
-      "oddsRandomness": {
-        "title": "Szanse i losowość",
-        "content": "W « Ustawienia → Szanse » przypisz szanse jury i televote (0–100) każdemu krajowi, aby wpływać na rozkład losowych głosów. Wyższe szanse oznaczają większą szansę na więcej punktów. Suwak Poziom losowości kontroluje, jak ściśle symulacja podąża za tymi szansami: w lewo dla przewidywalnych wyników zgodnych ze szansami, w prawo dla chaotycznej symulacji, w której wszystko może się zdarzyć."
-      },
-      "diasporaAffinity": {
-        "title": "Diaspora i powinowactwo",
-        "content": "W « Ustawienia → Relacje » bloki głosowania, sąsiedztwo, diaspora i rywalizacje przesuwają losowe głosy w stronę wybranych krajów (lub od nich), na podstawie ponad 20 lat prawdziwych danych z głosowań. Suwakiem Siła skalujesz efekt; możesz też dostroić pojedyncze pary lub dodać własne pary i bloki."
-      },
-      "presentationMode": {
-        "title": "Tryb prezentacji",
-        "content": "Włącz « Włącz tryb prezentacji » w « Ustawienia → Głosowanie », aby dodać panel auto-play pod tablicą wyników. Ustaw prędkość (0,5–7,5 sekundy na akcję) i naciśnij Odtwórz, aby symulacja działała bez interwencji — idealne do streamingu lub nagrywania. Włącz « Automatyczne uruchomienie prezentacji », aby rozpoczęła się automatycznie po starcie głosowania."
-      },
-      "pickQualifiers": {
-        "title": "Wybierz kwalifikantów bez przyznawania punktów",
-        "content": "Włącz « Wybierz kwalifikantów bez przyznawania punktów » w « Ustawienia → Głosowanie », aby wybrać, którzy uczestnicy przechodzą do następnego etapu bez pełnego procesu głosowania. W Półfinale kliknij uczestnika na tablicy, aby zakwalifikować go bezpośrednio, lub naciśnij « Losuj ». Idealne, gdy liczy się tylko kto przechodzi, a nie szczegółowe wyniki. Uwaga: tryb głosowania etapu nadal wpływa na losowy wybór kwalifikantów. Pojedynczy etap też może sam wybierać kwalifikantów: „Wybierz kwalifikantów” na karcie Ogólne jego ustawień. Oficjalne składy preselekcji robią tak z internetowymi dzikimi kartami."
-      },
-      "moreOptions": {
-        "title": "Więcej opcji głosowania",
-        "content": "Dodatkowe opcje w Ustawienia → Głosowanie i nagłówku symulacji:<list><item><strong>Tryb ujawniania kwalifikantów w split-screen</strong> — moment w stylu ESC 2025, gdy kilku kandydatów pojawia się obok siebie i wybierasz jednego do kwalifikacji. Skonfiguruj 2–6 kandydatów na ujawnienie i czy ostatni kwalifikant też używa split-screen.</item><item><strong>Punkty dla tej samej wpisu wiele razy</strong> — umożliwia państwu głosującemu przyznawanie wielu tokenów punktów do tej samej wpisu. To symuluje system głosowania Eurovision przed 1975 rokiem, w którym każda jury rozdawała dziesięć równych tokenów całkowicie swobodnie.</item><item><strong>Kolejność ujawniania televote</strong> — ustaw od najmniejszych do największych, aby ogłaszać wyniki televote od najmniejszej do największej liczby punktów, jak w ESC 2016–2018.</item><item><strong>Punkty jury</strong> — jak pojawiają się punkty jury danego kraju, w prezentacjach i gdy losowanie przyznaje całe głosowanie: indywidualnie, w grupach (niższe punkty, a potem 12) albo niższe punkty najpierw na osobnej liście, jak na Eurowizji. Jest też w opcjach prezentacji.</item><item><strong>Cofnij i Restart</strong> — Cofnij cofa do 100 akcji; Restart resetuje całą symulację.</item><item><strong>Ujawnianie głosów jury z odliczaniem skali</strong> — format JESC 2024: głosy jury pokazywane są na wykresie słupkowym, który najpierw odsłania naraz wszystkie 1 punkty od wszystkich jury, potem wszystkie 2 i tak dalej, zanim rzecznicy ogłoszą swoje 12 punktów.</item></list>"
-      }
-    },
-    "themes": {
-      "yearThemes": {
-        "title": "Motywy roczne i auto-sync",
-        "content": "Wiele edycji ESC i JESC ma wbudowany motyw inspirowany tożsamością wizualną danego roku — kolory, czcionki, style flag i animacje. Wybór roku w menu automatycznie sugeruje pasujący motyw. Jeśli zmienisz rok przy już aktywnym motywie, w nagłówku pojawi się przycisk Sync, aby zastosować właściwy motyw roku."
-      },
-      "browseThemes": {
-        "title": "Przeglądanie motywów społeczności",
-        "content": "Otwórz widget Motywy, aby przeglądać publiczne motywy innych użytkowników — konto nie jest wymagane do przeglądania ani stosowania. Zaloguj się, aby polubić motyw, zapisać go w kolekcji, skopiować jako punkt wyjścia lub stworzyć własny od zera."
-      },
-      "customThemeBuilder": {
-        "title": "Kreator własnych motywów",
-        "content": "Po zalogowaniu stworzysz własny motyw w edytorze motywów, z kawałkiem prawdziwej tablicy obok. W sekcji Wygląd wybierasz motyw wyjściowy, obraz lub film w tle i kolor interfejsu. W sekcji Kolory zmieniasz kolor wszędzie, gdzie jest użyty, albo dotykasz części tablicy i zmieniasz tylko ją. Cofnij wraca krok po kroku, a niedokończony motyw może zostać na urządzeniu jako szkic."
-      },
-      "customFonts": {
-        "title": "Własne czcionki",
-        "content": "W kreatorze motywów wybierz wbudowaną czcionkę lub prześlij własną (WOFF2, WOFF, TTF lub OTF — do czterech grubości lub jedna czcionka zmienna). Przesłane czcionki trafiają do Twojej biblioteki czcionek i można ich użyć w dowolnym motywie; możesz też dodać do niej publiczne czcionki innych użytkowników. Motyw może mieć osobną czcionkę tablicy wyników dla wierszy krajów, a menu i nagłówki zachowują czcionkę interfejsu."
-      },
-      "soundEffects": {
-        "title": "Efekty dźwiękowe i audio w tle",
-        "content": "Na karcie Dźwięk w kreatorze motywów wybierz zestaw dźwięków dla całego show albo osobny dźwięk na każdy moment: muzykę w tle, paradę flag, 12 punktów, televoting, zwycięzcę i inne. W bibliotece są dźwięki, których fani używają najczęściej. Możesz też przesłać własny plik (do 5 MB) albo podać link, a każdy dźwięk może zacząć się z opóźnieniem."
-      },
-      "visualDetails": {
-        "title": "Wiersze i animacje",
-        "content": "W sekcji Wiersze edytora motywów wybierasz wygląd wiersza: prosty czy zaokrąglony, kształt flagi, pole punktów, miejsce ostatnich punktów i nazwy wielkimi literami. W sekcji Animacje wypróbujesz animacje 12 punktów z konkursów od 2013 do 2026 roku i zmienisz ich kolory, tempo i elementy. Tam też wybierasz, jak wiersz idzie w górę, i intro przed każdym głosowaniem. Dotknij tablicy, żeby zobaczyć wszystko w akcji."
-      }
-    },
-    "more": {
-      "finalStats": {
-        "title": "Statystyki końcowe i rozbicie głosowania",
-        "content": "Po zakończeniu etapu naciśnij « Statystyki » na pasku akcji fazy, aby otworzyć szczegółowe wyniki. Zakładka Breakdown pokazuje pełną macierz głosowania — dokładny podział punktów każdego głosującego na każdego uczestnika w kolumnach Jury, Televote i Suma."
-      },
-      "splitStats": {
-        "title": "Podział Jury vs. Televote",
-        "content": "Zakładka Split w oknie statystyk umieszcza ranking jury każdego uczestnika obok rankingu televote, ułatwiając wychwycenie największych rozbieżności między opinią ekspertów a głosem publiczności."
-      },
-      "shareScoreboard": {
-        "title": "Udostępnij tablicę jako obraz",
-        "content": "Naciśnij « Udostępnij » w nagłówku symulacji, aby otworzyć generator obrazów. Dostosuj układ (1–4 kolumny), proporcje (Landscape 16:9, Square 1:1 lub Portrait 3:4), tytuł, podtytuł oraz wyświetlanie rankingów i punktów. Pobierz wynik jako PNG lub użyj natywnego udostępniania na mobile."
-      },
-      "shareStats": {
-        "title": "Udostępnij statystyki jako obraz",
-        "content": "W oknie Statystyki przycisk udostępniania eksportuje pełną tabelę wyników (breakdown, split lub podsumowanie) jako PNG do pobrania. Świetne do udostępniania szczegółowych rozbitych wyników w social media lub społecznościach fanów Eurovision."
-      },
-      "graphics": {
-        "title": "Grafiki (Beta)",
-        "content": "Otwórz widget Grafiki, aby tworzyć własne obrazy: karty wyników, top 10, plakaty, tabele statystyk i nie tylko.<list><item><strong>Zacznij</strong> od szablonu, projektu z zakładki Społeczność lub pustego płótna. Przycisk „Otwórz w edytorze” w oknie udostępniania obrazu również przenosi bieżący obraz do edytora.</item><item><strong>Edytuj</strong>: dodawaj tekst, obrazy, kształty, flagi, tablice wyników i tabele statystyk, a potem przesuwaj, skaluj i obracaj je. Ustaw rozmiar płótna, tło i motyw. W sekcji Dane wybierz, co pokazują tablice: tablicę na żywo, zapisany konkurs lub ręczną listę.</item><item><strong>Eksportuj</strong> obraz jako PNG lub JPEG, aby go pobrać, udostępnić lub skopiować.</item><item><strong>Opublikuj</strong> (wymaga zalogowania) jako publiczny, widoczny w zakładce Społeczność, lub prywatny, udostępniany przez link. Możesz wybrać pola do wypełnienia, aby inni zmieniali tylko je w krótkim formularzu przed wygenerowaniem obrazu. Polub i zapisz projekty innych użytkowników, aby znaleźć je w zakładce Zapisane.</item></list>Projekty są przechowywane w tej przeglądarce, więc użyj „Eksportuj (.json)” w zakładce Twoje, aby zrobić kopię zapasową."
-      },
-      "leaderboard": {
-        "title": "Globalna tablica krajów",
-        "content": "Tablica krajów (dostępna z « Konkursy → Publiczne konkursy ») agreguje wyniki wszystkich ukończonych publicznych konkursów. Śledzi zwycięstwa, top 3/5/10, średnie punkty w Finał i serie kwalifikacji. Użyj filtra roku lub « Tylko kraje Eurovision », aby wykluczyć niestandardowych uczestników."
-      },
-      "myStats": {
-        "title": "Twoje konkursy, kraje i rekordy",
-        "content": "Każdy konkurs, który zakończysz i zapiszesz, ma własną stronę w Historii, w zakładce „Twoje”, z wynikami i głosami. Każdy kraj i własny uczestnik ma tam cały swój bilans: zwycięstwa, miejsca, serie i nul points, a Rekordy zbierają to, co najlepsze ze wszystkich Twoich konkursów. Otworzysz to przez „Konkursy → Twoje rekordy”."
-      },
-      "communityFollowing": {
-        "title": "Obserwowanie innych użytkowników",
-        "content": "Na publicznym profilu użytkownika (dostępnym po kliknięciu nazwy przy publicznym motywie lub konkursie) możesz go obserwować. Nowe motywy i konkursy obserwowanych pojawiają się w połączonym feedzie « Obserwujący » na Twojej stronie profilu. Bez konta nadal możesz przeglądać zakładki Publiczne w widgetach Motywy i Konkursy."
-      },
-      "uiPreferences": {
-        "title": "Preferencje UI",
-        "content": "Dostosuj wygląd w Ustawienia → Preferencje UI:<list><item><strong>Style flag</strong> — ikony serca, minimalistyczne okrągłe/kwadratowe flagi lub domyślne prostokątne</item><item><strong>Zawsze pokazuj rankingi</strong> — stałe numery pozycji plus wskaźnik zmiany rankingu</item><item><strong>Popupy</strong> — niezależne włączanie popupu kwalifikantów, ogłoszenia zwycięzcy i confetti</item><item><strong>Tryb pełnoekranowy</strong> — pełnoekranowy, immersyjny widok tablicy</item><item><strong>Pasek postępu głosowania jury</strong> — ile krajów głosowało w bieżącej rundzie jury</item><item><strong>Nadpisanie czcionki motywu</strong> — stała czcionka niezależnie od aktywnego motywu</item><item><strong>Audio</strong> — osobne poziomy głośności efektów i muzyki w tle lub wyłączenie całego audio motywu</item><item><strong>Efekty zimowe</strong> — padający śnieg z regulowanym suwakiem intensywności</item></list>"
-      },
-      "confirmations": {
-        "title": "Popupy potwierdzeń",
-        "content": "W Ustawienia → Popupy potwierdzeń możesz włączać/wyłączać poszczególne okna potwierdzenia — np. anulowanie symulacji, usuwanie konkursu, wylogowanie. « Zresetuj wszystkie potwierdzenia » przywraca wszystkie wyłączone monity naraz."
-      },
-      "language": {
-        "title": "Obsługa języków",
-        "content": "DouzePoints obsługuje 8 języków: angielski, francuski, hiszpański, niemiecki, włoski, grecki, polski i ukraiński. Zmień aktywny język w « Ustawienia → Preferencje UI → Język ». Wszystkie języki oprócz angielskiego są obecnie tłumaczone maszynowo, więc mogą pojawiać się drobne niedokładności."
-      },
-      "feedback": {
-        "title": "Opinie i co nowego",
-        "content": "Znalazłeś błąd, masz pomysł na funkcję lub chcesz zostawić komentarz? Kliknij ikonę info w nagłówku (obok tego przycisku przewodnika), aby otworzyć panel Opinie. Pokazuje też pełny changelog (« Co nowego ») i roadmapę nadchodzących funkcji. Możesz zgłosić problem na GitHub Issues lub wysłać e-mail bezpośrednio do dewelopera."
+      "account": {
+        "title": "Do czego potrzebne jest konto",
+        "text": "Do zapisywania konkursów, tworzenia motywów i krajów oraz obserwowania innych fanów. Grać można bez niego. Zalogujesz się przez Google, Apple albo kodem wysłanym na e-mail. Możesz je też usunąć w swoim profilu.",
+        "words": "zaloguj logowanie rejestracja google apple email usuń konto skasuj"
       }
     }
   },

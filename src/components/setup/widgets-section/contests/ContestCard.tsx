@@ -70,6 +70,7 @@ import { saveOpenSeasonContest } from '@/seasons/seasonActions';
 import { useSeasonStore } from '@/seasons/seasonStore';
 import { openEntrySongsEditor } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { useHelpRequest } from '@/state/helpStore';
 import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { openWhatIf } from '@/state/whatIfStore';
@@ -198,6 +199,8 @@ const ContestCard: React.FC<ContestCardProps> = ({
     else
       setDetailsDialog((prev) => ({ key: (prev?.key ?? 0) + 1, open: true }));
   };
+
+  useHelpRequest('contestDetails', onDetailsClick);
 
   const { confirm: confirmResetContest } = useConfirmation();
   const realShow = useReplayRealShow();

@@ -15,7 +15,7 @@ import SyncIcon from '@/assets/icons/SyncIcon';
 import { TrophyIcon } from '@/assets/icons/TrophyIcon';
 import Button from '@/components/common/Button';
 import FeedbackInfoButton from '@/components/feedbackInfo/FeedbackInfoButton';
-import GuideButton from '@/components/guide/GuideButton';
+import HelpButton from '@/components/help/HelpButton';
 import {
   getContestKey,
   CONTEST_TYPE_NAMES,
@@ -53,7 +53,7 @@ type SetupHubHeaderProps = {
 
 /**
  * Header: Contest combo (+ Grand Final only chip), Theme combo (+ sync chip)
- * and the Profile / Settings / Guide / Feedback cluster.
+ * and the Profile / Settings / Help / Feedback cluster.
  */
 export const SetupHubHeader: React.FC<SetupHubHeaderProps> = ({
   openSettingsModal,
@@ -190,7 +190,7 @@ export const SetupHubHeader: React.FC<SetupHubHeaderProps> = ({
         >
           {t('common.settings')}
         </Button>
-        <GuideButton variant="hub" />
+        <HelpButton />
         <FeedbackInfoButton />
       </div>
     </div>
