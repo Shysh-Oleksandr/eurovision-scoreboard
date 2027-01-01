@@ -12,7 +12,7 @@ import {
 } from './legal/LegalPage';
 
 const PrivacyPolicy = () => (
-  <LegalPage title="Privacy Policy" updated="December 24, 2026">
+  <LegalPage title="Privacy Policy" path="/privacy" updated="December 24, 2026">
     <p>
       This policy explains what information DouzePoints collects when you use
       the website at <A href="https://douzepoints.app">douzepoints.app</A> and
@@ -292,7 +292,7 @@ const PrivacyPolicy = () => (
       You can delete your DouzePoints account and its data at any time, in the
       iOS or Android app or on the website:
     </p>
-    <ol className="list-decimal pl-6 space-y-2 marker:text-primary-400">
+    <ol className="list-decimal space-y-2 pl-6 marker:text-white/60">
       <li>Sign in and open your profile from the main screen.</li>
       <li>
         Choose <Strong>Edit profile</Strong>.

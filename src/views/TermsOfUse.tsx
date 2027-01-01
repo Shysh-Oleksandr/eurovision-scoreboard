@@ -11,7 +11,7 @@ import {
 } from './legal/LegalPage';
 
 const TermsOfUse = () => (
-  <LegalPage title="Terms of Use" updated="December 21, 2026">
+  <LegalPage title="Terms of Use" path="/terms" updated="December 21, 2026">
     <p>
       These terms are an agreement between you and the developer of DouzePoints
       (&quot;we&quot;, &quot;us&quot;) about using the website at{' '}

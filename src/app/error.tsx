@@ -2,11 +2,10 @@
 
 import isDeepEqual from 'fast-deep-equal';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 
-import { useCreateErrorMutation } from '@/api/errors';
-import { TriangleAlertIcon } from '@/assets/icons/TriangleAlertIcon';
-import Button from '@/components/common/Button';
+import { api } from '@/api/client';
+import type { CreateErrorInput } from '@/api/errors';
 import type { ErrorWithComponentStack } from '@/components/common/ComponentStackBoundary';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
 import {
@@ -19,6 +18,11 @@ import { LIVE_BUNDLE_VERSION } from '@/native/liveUpdate';
 import { noteReviewSetback } from '@/native/review';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+
+const EMAIL = 'sasha.shysh23@gmail.com';
+const UNKNOWN = 'Unknown error occurred';
+/** Mail apps cut (or refuse) links past about 2000 characters. */
+const MAIL_DETAILS_LENGTH = 1200;
 
 // The trail of store writes goes into the report (React's #185 names only
 // the last update). Started when this module loads, with the app.
@@ -72,262 +76,260 @@ function summarizeStages(stages: EventStage[] | unknown) {
   }
 }
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error;
-  reset: () => void;
-}) {
-  const t = useTranslations();
+/** The settings that shape the show, for the report. */
+function summarizeGeneral() {
+  const state = useGeneralStore.getState();
 
-  const generalState = useGeneralStore((state) => state);
-  const scoreboardState = useScoreboardStore((state) => state);
-  const createErrorMutation = useCreateErrorMutation();
-
-  // Generate a unique key for this error to track if it's been reported
-  const errorKey = useMemo(() => {
-    const message = error.message || 'Unknown error occurred';
-    const stack = error.stack || '';
-
-    // Create a stable key based on error message, and first line of stack
-    const stackFirstLine = stack.split('\n')[0] || '';
-    const keyContent = `${message}|${stackFirstLine}`;
-
-    // Create a simple hash from the content
-    let hash = 0;
-
-    for (let i = 0; i < keyContent.length; i += 1) {
-      const char = keyContent.charCodeAt(i);
-
-      hash = (hash << 5) - hash + char;
-      hash = hash & hash; // Convert to 32-bit integer
-    }
-
-    return `error_reported_${Math.abs(hash).toString(36)}`;
-  }, [error.message, error.stack]);
-
-  const isSameSettingsPointsSystem = isDeepEqual(
-    generalState.pointsSystem,
-    generalState.settingsPointsSystem,
-  );
-  const isDefaultPointsSystem = isDeepEqual(
-    generalState.pointsSystem,
-    PREDEFINED_SYSTEMS_MAP.default,
-  );
-  const generalInfo = {
-    pointsSystem: isDefaultPointsSystem ? 'Default' : generalState.pointsSystem,
-    settingsPointsSystem: isSameSettingsPointsSystem
+  return {
+    pointsSystem: isDeepEqual(
+      state.pointsSystem,
+      PREDEFINED_SYSTEMS_MAP.default,
+    )
+      ? 'Default'
+      : state.pointsSystem,
+    settingsPointsSystem: isDeepEqual(
+      state.pointsSystem,
+      state.settingsPointsSystem,
+    )
       ? 'Same'
-      : generalState.settingsPointsSystem,
-    settings: generalState.settings,
-    theme: generalState.customTheme || generalState.themeYear,
+      : state.settingsPointsSystem,
+    settings: state.settings,
+    theme: state.customTheme || state.themeYear,
     // [ms before the last write, store, changed keys], oldest first.
     recentStoreUpdates: storeTrail.read(),
   };
+}
 
-  const scoreboardInfo = {
-    currentStageId: scoreboardState.currentStageId,
-    votingCountryIndex: scoreboardState.votingCountryIndex,
-    votingPointsIndex: scoreboardState.votingPointsIndex,
-    televotingProgress: scoreboardState.televotingProgress,
-    startCounter: scoreboardState.startCounter,
-    restartCounter: scoreboardState.restartCounter,
+function summarizeScoreboard() {
+  const state = useScoreboardStore.getState();
+
+  return {
+    currentStageId: state.currentStageId,
+    votingCountryIndex: state.votingCountryIndex,
+    votingPointsIndex: state.votingPointsIndex,
+    televotingProgress: state.televotingProgress,
+    startCounter: state.startCounter,
+    restartCounter: state.restartCounter,
     // The crash may come from malformed saved stages; summarizing them must
     // not crash the error page too, or the report never goes out.
-    eventStages: summarizeStages(scoreboardState.eventStages),
+    eventStages: summarizeStages(state.eventStages),
   };
+}
 
-  const messageToShare =
-    (error.stack || error.message || 'Unknown error occurred') +
-    '\n\n' +
-    'User Details: ' +
-    JSON.stringify(getUserDetails());
+/** A broken store must not stop the report (or this page). */
+const readable = <T,>(read: () => T) => {
+  try {
+    return read();
+  } catch (readError) {
+    return { unreadable: String(readError) };
+  }
+};
+
+/** localStorage that is full or blocked throws; nothing here may. */
+const stored = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+const store = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Carry on without it.
+  }
+};
+
+/** Names an error by its message and first stack line, to report it once. */
+function reportedKey(error: Error) {
+  const stackFirstLine = (error.stack || '').split('\n')[0] || '';
+  const content = `${error.message || UNKNOWN}|${stackFirstLine}`;
+  let hash = 0;
+
+  for (let i = 0; i < content.length; i += 1) {
+    hash = (hash << 5) - hash + content.charCodeAt(i);
+    hash = hash & hash; // Convert to 32-bit integer
+  }
+
+  return `error_reported_${Math.abs(hash).toString(36)}`;
+}
+
+/** Sends the error to the backend, signed in or not, once per device. */
+function report(error: Error) {
+  if (process.env.NODE_ENV === 'development') return;
+
+  const message = error.message || UNKNOWN;
+
+  if (message.includes('Failed to load chunk ')) {
+    if (shouldReloadForChunkError(stored(CHUNK_RELOAD_KEY), Date.now())) {
+      store(CHUNK_RELOAD_KEY, String(Date.now()));
+      window.location.reload();
+    }
+
+    return;
+  }
+
+  const key = reportedKey(error);
+
+  if (stored(key)) return;
+  // Marked before sending, so two runs don't both send it.
+  store(key, String(Date.now()));
+
+  api
+    .post('/errors', {
+      message,
+      stack: error.stack,
+      // Attached by ComponentStackBoundary around the main view; the API
+      // takes up to 20 000 characters.
+      componentStack: (error as ErrorWithComponentStack).componentStack?.slice(
+        0,
+        20000,
+      ),
+      userDetails: getUserDetails(),
+      generalInfo: readable(summarizeGeneral),
+      scoreboardInfo: readable(summarizeScoreboard),
+    } satisfies CreateErrorInput)
+    .catch(() => {
+      // Offline, or the API is down: nothing to tell the fan about it.
+    });
+}
+
+const QUIET = 'dp-act dp-act--quiet text-white';
+const BUTTON =
+  'inline-flex h-[46px] flex-auto items-center justify-center rounded-xl px-4 text-[13.5px] font-extrabold leading-none 2cols:flex-none';
+
+/**
+ * What shows when a page crashes, inside the root layout and so in the fan's
+ * own theme. The crash may come from a store, a shared part or a saved
+ * setting, so this page uses none of them: plain buttons, `<details>`, and
+ * stores read only for the report.
+ */
+export default function Error({ error }: { error: Error }) {
+  const t = useTranslations();
+  const [isAsking, setIsAsking] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   // A crash: the apps won't ask for a store rating this session.
   useEffect(() => noteReviewSetback(), []);
 
-  // Silently report error to backend (for both authenticated and unauthenticated users)
-  // Use localStorage to prevent duplicate reports on page refresh
-  useEffect(() => {
-    const isDev = process.env.NODE_ENV === 'development';
+  useEffect(() => report(error), [error]);
 
-    if (isDev) {
-      return;
+  const details = error.stack?.includes(error.message)
+    ? error.stack
+    : [error.message || UNKNOWN, error.stack].filter(Boolean).join('\n');
+
+  const withDevice = () =>
+    `${details}\n\nUser Details: ${JSON.stringify(getUserDetails())}`;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(withDevice());
+      setCopied(true);
+    } catch {
+      // No clipboard: the text above can be selected.
     }
+  };
 
-    const isFailedToLoadChunkError = error.message.includes(
-      'Failed to load chunk ',
-    );
-
-    if (
-      isFailedToLoadChunkError &&
-      shouldReloadForChunkError(
-        localStorage.getItem(CHUNK_RELOAD_KEY),
-        Date.now(),
-      )
-    ) {
-      // A full localStorage throws here; the error page must not.
-      try {
-        localStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
-      } catch {
-        // Reload anyway.
-      }
-      window.location.reload();
-
-      return;
+  const resetApp = () => {
+    try {
+      localStorage.clear();
+    } catch {
+      // Storage is blocked, so there was nothing in it.
     }
-
-    // Check if this error has already been reported
-    const hasBeenReported = localStorage.getItem(errorKey);
-
-    if (!hasBeenReported && !isFailedToLoadChunkError) {
-      // Mark as reported before sending to prevent race conditions
-      try {
-        localStorage.setItem(errorKey, Date.now().toString());
-      } catch {
-        // Storage full or blocked: report anyway.
-      }
-
-      createErrorMutation.mutate({
-        message: error.message || 'Unknown error occurred',
-        stack: error.stack,
-        // Attached by ComponentStackBoundary around the main view; the API
-        // takes up to 20 000 characters.
-        componentStack: (
-          error as ErrorWithComponentStack
-        ).componentStack?.slice(0, 20000),
-        userDetails: getUserDetails(),
-        generalInfo,
-        scoreboardInfo,
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [errorKey]);
-
-  if (window.innerWidth < 768) {
-    document.querySelector('#root')?.classList.add('!h-auto', '!overflow-auto');
-    document.querySelector('html')?.classList.add('!h-auto', '!overflow-auto');
-    document.querySelector('body')?.classList.add('!h-auto', '!overflow-auto');
-  }
+    window.location.reload();
+  };
 
   return (
-    <html data-theme="2022" suppressHydrationWarning>
-      <body>
-        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 p-6 text-white overflow-y-auto">
-          <div className="max-w-2xl w-full">
-            {/* Error Card */}
-            <div className="bg-primary-800/50 backdrop-blur-sm rounded-2xl border border-white/10 shadow-2xl overflow-hidden">
-              {/* Header Section */}
-              <div className="bg-gradient-to-br from-white/10 to-primary-800/60 px-8 py-10 text-center border-b border-white/10">
-                <div className="flex justify-center mb-6">
-                  <div className="relative">
-                    {/* Pulsing background circle */}
-                    <div className="absolute inset-0 bg-red-500/20 rounded-full animate-pulse blur-xl"></div>
-                    {/* Icon container */}
-                    <div className="relative bg-red-500/20 rounded-full p-6 border-2 border-red-500/50">
-                      <TriangleAlertIcon className="w-16 h-16 text-red-400" />
-                    </div>
-                  </div>
-                </div>
+    <main className="h-full overflow-y-auto bg-p-950 text-white safe-area-padding">
+      <div className="dp-flat mx-auto flex min-h-full max-w-[560px] flex-col justify-center px-5 py-10">
+        <h1 className="text-[24px] font-extrabold leading-[1.25] tracking-[-0.022em] text-balance">
+          {t('error.title')}
+        </h1>
+        <p className="mt-2 text-[15px] font-medium leading-[1.5] text-white/85 text-pretty">
+          {t('error.text')}
+        </p>
 
-                <h1 className="text-3xl font-bold text-white mb-3">
-                  {t('error.title')}
-                </h1>
-                <p className="text-primary-300 text-base">
-                  {t('error.description')}
-                </p>
-              </div>
-
-              {/* Error Details Section */}
-              <div className="px-8 py-8">
-                <div className="flex items-center justify-between mb-2">
-                  {/* Error Message */}
-                  <h3 className="text-primary-300 text-sm font-medium">
-                    {t('error.error')}:
-                  </h3>
-                  <Button
-                    variant="surface"
-                    onClick={() => {
-                      navigator.clipboard.writeText(messageToShare);
-                    }}
-                  >
-                    {t('common.copy')}
-                  </Button>
-                </div>
-                <div className="bg-primary-900/60 rounded-lg flex items-center justify-between border border-white/10 p-5 mb-6 max-h-[150px] overflow-auto">
-                  <p className="text-sm font-mono text-red-300 break-words">
-                    {error.message || 'Unknown error occurred'}
-                  </p>
-                </div>
-
-                {/* Info Section */}
-                <div className="space-y-4 mb-8">
-                  <div className="flex items-start gap-3 text-primary-200">
-                    <div className="mt-0.5 text-primary-400">•</div>
-                    <p className="text-sm leading-relaxed">
-                      {t('error.errorInfoReloadPage')}
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-3 text-primary-200">
-                    <div className="mt-0.5 text-primary-400">•</div>
-                    <p className="text-sm leading-relaxed">
-                      {t('error.errorInfoResetApplication')}
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-3 text-primary-200">
-                    <div className="mt-0.5 text-primary-400">•</div>
-                    <p className="text-sm leading-relaxed">
-                      {t('error.errorInfoNotAffected')}
-                    </p>
-                  </div>
-                  <div className="flex items-start gap-3 text-primary-200">
-                    <div className="mt-0.5 text-primary-400">•</div>
-                    <p className="text-sm leading-relaxed">
-                      {t('error.errorInfoReport')}{' '}
-                      <a
-                        href={`mailto:sasha.shysh23@gmail.com?subject=Error Report&body=${messageToShare}`}
-                        className="text-primary-300 hover:text-white underline transition-colors"
-                      >
-                        sasha.shysh23@gmail.com
-                      </a>
-                      .
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex justify-center items-center gap-4">
-                  <Button
-                    variant="cta"
-                    size="lg"
-                    onClick={() => window.location.reload()}
-                  >
-                    {t('error.reloadPage')}
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      reset();
-                      window.location.reload();
-                      localStorage.clear();
-                    }}
-                    variant="danger"
-                    size="lg"
-                  >
-                    {t('error.resetApplication')}
-                  </Button>
-                </div>
-              </div>
-
-              {/* Footer */}
-              <div className="bg-primary-900/40 px-8 py-4 border-t border-white/10">
-                <p className="text-xs text-center text-primary-400">
-                  Error ID: {Date.now().toString(36).toUpperCase()}
-                </p>
-              </div>
+        {isAsking ? (
+          <div
+            role="group"
+            aria-label={t('error.reset')}
+            className="mt-6 rounded-[14px] border border-hair bg-p-900 p-4"
+          >
+            <p className="text-[14px] font-medium leading-[1.5] text-white/85 text-pretty">
+              {t('error.resetText')}
+            </p>
+            <div className="mt-4 flex flex-wrap-reverse justify-end gap-2">
+              <button
+                type="button"
+                // The question took the pressed button's place.
+                autoFocus
+                onClick={() => setIsAsking(false)}
+                className={`${BUTTON} ${QUIET}`}
+              >
+                {t('error.keep')}
+              </button>
+              <button
+                type="button"
+                onClick={resetApp}
+                className={`${BUTTON} dp-danger text-white`}
+              >
+                {t('error.reset')}
+              </button>
             </div>
           </div>
-        </div>
-      </body>
-    </html>
+        ) : (
+          <div className="mt-6 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className={`${BUTTON} dp-cta !px-6 uppercase`}
+            >
+              {t('error.reload')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAsking(true)}
+              className={`${BUTTON} ${QUIET}`}
+            >
+              {t('error.reset')}
+            </button>
+          </div>
+        )}
+
+        <p className="mt-8 text-[14px] font-medium leading-[1.5] text-white/75 text-pretty">
+          {t('error.writeToMe')}{' '}
+          <a
+            href={`mailto:${EMAIL}?subject=${encodeURIComponent(
+              'DouzePoints error',
+            )}&body=${encodeURIComponent(
+              `\n\n\n${details.slice(0, MAIL_DETAILS_LENGTH)}`,
+            )}`}
+            className="whitespace-nowrap font-bold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
+          >
+            {EMAIL}
+          </a>
+        </p>
+
+        <details className="mt-3 border-t border-hair">
+          <summary className="cursor-pointer rounded-lg text-[13px] font-semibold leading-[44px] text-white/75 marker:text-white/50 hover:text-white">
+            {t('error.details')}
+          </summary>
+          <pre className="max-h-[220px] select-text overflow-auto whitespace-pre-wrap break-words rounded-xl bg-black/25 p-3 font-mono text-[12px] leading-[1.5] text-white/85">
+            {details}
+          </pre>
+          <button
+            type="button"
+            onClick={copy}
+            className={`${BUTTON} dp-act mt-2 !h-[40px] !px-3 !text-[13px] text-white`}
+          >
+            <span aria-live="polite">
+              {copied ? t('error.copied') : t('common.copy')}
+            </span>
+          </button>
+        </details>
+      </div>
+    </main>
   );
 }
