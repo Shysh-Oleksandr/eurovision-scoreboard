@@ -1,14 +1,14 @@
 # Jury "scale countdown" reveal (JESC 2024 format)
 
 An opt-in alternative presentation of **jury** voting, modelled on Junior
-Eurovision 2024. Off by default; enabled with **Settings → Voting → "Scale
-countdown jury reveal"** (`settings.enableJuryScaleReveal`).
+Eurovision 2024. Off by default; picked in **Settings → The show → Jury
+points → Scale countdown** (`settings.enableJuryScaleReveal`).
 
 1. **Scale phase** — the board reveals *every* 1 point awarded by *every* jury at
    once, then every 2, and so on up to the last non-douze value. Countries that
    scored show the amount received in that step plus the flags of the juries that
-   awarded it; that overlay clears after `ANIMATION_DURATION` (3s), or stays until
-   the next set replaces it with `settings.keepJuryScaleRevealAwards`.
+   awarded it; that overlay stays until the
+   next set replaces it.
 2. **Douze phase** — spokespersons appear one at a time, each announcing their 12.
    Here the overlay **persists for the whole phase** and **accumulates** (five 12s
    → `60`), and only the country the latest spokesperson picked shows a flag.
@@ -52,7 +52,6 @@ replay of every step and every spokesperson equals the matrix column sums.
 ```ts
 juryScaleReveal: { stageId, phase: 'scale' | 'douze' | 'awaitingFinish' | 'done', stepIndex, given?, byHand? } | null
 juryScaleRevealAwardsHidden: boolean            // transient
-juryScaleRevealHideTimerId: NodeJS.Timeout | null // transient
 ```
 
 **`votingCountryIndex` is reused as the spokesperson cursor** during the douze
@@ -69,7 +68,7 @@ Two things that are easy to get wrong and are load-bearing, both in
 - `juryScaleReveal` is in the **zundo (`temporal`)** `partialize`, so the undo
   button in `SimulationHeader` rolls the cursor back together with the points.
 - `juryScaleRevealAwardsHidden` is deliberately a *separate* field excluded from
-  both. Inside the cursor object, the hide timer firing would push a junk
+  both. Inside the cursor object, hiding them would push a junk
   past-state that "undo" would consume instead of undoing a step.
 
 The cursor self-initialises: `resolveJuryScaleRevealCursor` returns a fresh

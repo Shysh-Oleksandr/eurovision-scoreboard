@@ -1,11 +1,7 @@
 import { languageTag } from '@/i18n/catalog';
-import type { GeneralSettingsCategoryId } from '@/state/generalStore';
 
-/** A setting in Settings → General: its category and its `SettingsItem` id. */
-export interface UpdateSetting {
-  category: GeneralSettingsCategoryId;
-  id: string;
-}
+/** A setting in Settings → General, by its `SettingsItem` id. */
+export type UpdateSetting = string;
 
 /** A change shown in full: its name, then a sentence or two. */
 export interface UpdateFeature {

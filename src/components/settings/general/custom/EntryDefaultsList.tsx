@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
-import { Highlight } from '../rows/Highlight';
+import { RowText } from '../rows/SettingsRow';
 
 import {
   getCanonicalCountry,
@@ -20,7 +20,7 @@ export const ENTRY_DEFAULTS_SEARCH_KEYS = [
 ];
 
 /**
- * Settings → Contest: the account's own names and flags new contests start
+ * Settings → Scoreboard: the account's own names and flags new contests start
  * with (`settings.defaultEntryOverrides`, docs/entry-overrides.md). They're
  * set from the name and flag editor's "Use in my new contests"; here they
  * can only be removed, which leaves contests that already use them alone.
@@ -55,20 +55,16 @@ export const EntryDefaultsList = ({ query = '' }: { query?: string }) => {
   );
 
   return (
-    <div className="flex flex-col">
-      <div className="px-3 pb-1 pt-[11px]">
-        <div className="text-[14.5px] font-semibold text-white">
-          <Highlight text={t('yourNamesAndFlags')} query={query} />
-        </div>
-        <p className="mt-0.5 text-[12.5px] text-white/50">
-          {rows.length > 0 ? t('yourNamesAndFlagsDesc') : t('noNamesAndFlags')}
-        </p>
-      </div>
+    <>
+      <RowText
+        label={t('yourNamesAndFlags')}
+        hint={
+          rows.length > 0 ? t('yourNamesAndFlagsDesc') : t('noNamesAndFlags')
+        }
+        query={query}
+      />
       {rows.map((row) => (
-        <div
-          key={row.code}
-          className="flex items-center gap-3 rounded-[10px] px-3 py-[9px]"
-        >
+        <div key={row.code} className="dp-set-line" data-beside="">
           <img
             src={row.flag}
             alt=""
@@ -84,14 +80,7 @@ export const EntryDefaultsList = ({ query = '' }: { query?: string }) => {
               }
             }}
           />
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[14.5px] font-semibold text-white">
-              {row.name}
-            </div>
-            <p className="mt-0.5 truncate text-[12.5px] text-white/50">
-              {row.detail}
-            </p>
-          </div>
+          <RowText label={row.name} hint={row.detail} />
           <button
             type="button"
             title={t('removeDefault', { name: row.name })}
@@ -105,12 +94,12 @@ export const EntryDefaultsList = ({ query = '' }: { query?: string }) => {
                 ),
               })
             }
-            className="grid size-[32px] shrink-0 place-items-center rounded-[9px] text-white/60 transition-colors hover:bg-white/[0.08] hover:text-white"
+            className="dp-set-x"
           >
-            <X className="size-4" />
+            <X className="size-[18px]" aria-hidden="true" />
           </button>
         </div>
       ))}
-    </div>
+    </>
   );
 };

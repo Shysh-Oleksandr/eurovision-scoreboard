@@ -1,24 +1,32 @@
 import { type RefObject, useEffect } from 'react';
 
-import { findSettingPath } from './model/settingPath';
+import { findSetting } from './model/settingPath';
 import { CATEGORIES } from './model/settingsModel';
 
 import { useSettingsModalStore } from '@/state/settingsModalStore';
 
 /**
- * Scrolls General to the setting `openAt` asked for, moves focus to its row
- * and rings it for a moment (`.dp-set-row[data-found]`). A setting under a
- * switch that's off isn't there: its switch is shown instead.
+ * Opens the group of the setting a link asked for (`openSetting`), scrolls to
+ * its row, moves focus there and rings it for a moment
+ * (`.dp-set-row[data-found]`). A setting under one that's off isn't there:
+ * the one over it is shown instead.
  */
-export function useSettingJump(rootRef: RefObject<HTMLElement | null>) {
+export function useSettingJump(
+  rootRef: RefObject<HTMLElement | null>,
+  openCategory: (id: string) => void,
+) {
   const target = useSettingsModalStore((state) => state.target);
 
   useEffect(() => {
-    if (!target) return;
+    if (!target) return undefined;
 
-    // After the panel's own scroll reset and the pane for this width.
+    const found = findSetting(CATEGORIES, target);
+
+    if (found) openCategory(found.category);
+
+    // After the group is on the page and the panel's own scroll reset.
     const frame = requestAnimationFrame(() => {
-      const row = findSettingPath(CATEGORIES, target)
+      const row = found?.path
         .reverse()
         .map((id) =>
           rootRef.current?.querySelector<HTMLElement>(`[data-setting="${id}"]`),
@@ -38,5 +46,6 @@ export function useSettingJump(rootRef: RefObject<HTMLElement | null>) {
     });
 
     return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, rootRef]);
 }

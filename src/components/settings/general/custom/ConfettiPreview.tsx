@@ -15,16 +15,14 @@ import { useScoreboardStore } from '@/state/scoreboardStore';
  * Changes made while it plays show up on the next pieces. "Flag" colours use
  * the current winner, else the hosting country.
  */
-export const ConfettiPreviewItem: React.FC = () => {
-  const t = useTranslations('settings.ui');
+export const ConfettiPreview: React.FC = () => {
+  const t = useTranslations('settings');
+  const tCommon = useTranslations('common');
   const [run, setRun] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const winnerCountry = useScoreboardStore((state) => state.winnerCountry);
   const hostingCountryCode = useGeneralStore(
     (state) => state.settings.hostingCountryCode,
-  );
-  const isFlagColors = useGeneralStore(
-    (state) => state.settings.winnerConfettiColors === 'flag',
   );
   const getAllCountries = useCountriesStore((state) => state.getAllCountries);
 
@@ -44,11 +42,9 @@ export const ConfettiPreviewItem: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center gap-3 px-3 py-2">
+    <>
       <Button
-        variant="surface"
-        size="md"
-        className="shrink-0"
+        className="flex-none"
         Icon={
           isPlaying ? (
             <Square size={14} fill="currentColor" />
@@ -58,13 +54,8 @@ export const ConfettiPreviewItem: React.FC = () => {
         }
         onClick={toggle}
       >
-        {isPlaying ? t('winnerConfettiStop') : t('winnerConfettiPreview')}
+        {isPlaying ? t('ui.winnerConfettiStop') : tCommon('preview')}
       </Button>
-      {isFlagColors && country && (
-        <p className="min-w-0 text-[12.5px] text-white/50">
-          {t('winnerConfettiPreviewFlag', { country: country.name })}
-        </p>
-      )}
       {isPlaying &&
         createPortal(
           <ConfettiShower
@@ -75,6 +66,6 @@ export const ConfettiPreviewItem: React.FC = () => {
           />,
           document.body,
         )}
-    </div>
+    </>
   );
 };

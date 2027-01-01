@@ -272,5 +272,4 @@ export const namedFinalTarget = (
 export const shouldShowQualifierTargetLabels = (
   qualifiesTo: QualifierTarget[] | undefined,
   eventStages: EventStage[],
-  enabled = true,
-): boolean => enabled && !qualifiesOnlyToGrandFinal(qualifiesTo, eventStages);
+): boolean => !qualifiesOnlyToGrandFinal(qualifiesTo, eventStages);

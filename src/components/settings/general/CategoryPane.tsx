@@ -9,6 +9,7 @@ interface CategoryPaneProps {
   env: SettingsEnv;
 }
 
+/** One group's settings. The navigation names it, so it has no heading. */
 export const CategoryPane: React.FC<CategoryPaneProps> = ({
   category,
   env,
@@ -16,18 +17,28 @@ export const CategoryPane: React.FC<CategoryPaneProps> = ({
   const t = useTranslations();
 
   return (
-    <div className="st2-pane-fade min-w-0">
-      <div className="px-3">
-        <h3 className="text-[19px] font-extrabold tracking-[-0.02em] text-white">
-          {t(category.titleKey)}
-        </h3>
-        <p className="mt-1 text-[13px] text-white/50">{t(category.blurbKey)}</p>
-      </div>
-      <div className="mt-3 flex flex-col gap-0.5">
-        {category.items.map((item) => (
-          <ItemNode key={item.id} item={item} env={env} />
-        ))}
-      </div>
-    </div>
+    <>
+      {category.header && (
+        <div className="dp-set-header">{category.header()}</div>
+      )}
+      {category.sections.map((section) => {
+        const items = section.items.filter(
+          (item) => !item.when || item.when(env),
+        );
+
+        return (
+          <section
+            key={section.id}
+            data-section={section.id}
+            className="dp-set-section"
+          >
+            {section.titleKey && <h3>{t(section.titleKey)}</h3>}
+            {items.map((item) => (
+              <ItemNode key={item.id} item={item} env={env} />
+            ))}
+          </section>
+        );
+      })}
+    </>
   );
 };

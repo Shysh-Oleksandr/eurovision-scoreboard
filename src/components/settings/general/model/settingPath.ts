@@ -2,7 +2,7 @@ import type { Category, SettingsItem } from './types';
 
 const pathIn = (items: SettingsItem[], id: string): string[] | null => {
   for (const item of items) {
-    if (item.id === id) return [id];
+    if (item.id === id || item.aliases?.includes(id)) return [item.id];
 
     const below = item.children && pathIn(item.children, id);
 
@@ -12,16 +12,21 @@ const pathIn = (items: SettingsItem[], id: string): string[] | null => {
   return null;
 };
 
-/** The ids from a category's row down to the setting; empty when unknown. */
-export const findSettingPath = (
+/**
+ * Where a setting is: its group, and the ids from the group's row down to
+ * it. An id that was merged into another setting leads there.
+ */
+export const findSetting = (
   categories: Category[],
   id: string,
-): string[] => {
+): { category: string; path: string[] } | null => {
   for (const category of categories) {
-    const path = pathIn(category.items, id);
+    for (const section of category.sections) {
+      const path = pathIn(section.items, id);
 
-    if (path) return path;
+      if (path) return { category: category.id, path };
+    }
   }
 
-  return [];
+  return null;
 };

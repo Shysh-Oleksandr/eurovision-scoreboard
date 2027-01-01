@@ -226,7 +226,7 @@ const SimulationShortcuts = ({
   // ? opens the shortcuts' own settings, which exist with a mouse or trackpad.
   const hasFinePointer = useHasFinePointer();
   const openShortcutsSettings = useCallback(
-    () => useSettingsModalStore.getState().openAt('shortcuts'),
+    () => useSettingsModalStore.getState().openGroup('shortcuts'),
     [],
   );
 

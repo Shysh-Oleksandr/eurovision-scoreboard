@@ -37,8 +37,8 @@ const heat = (
 const later = (id: string, name: string, isLastStage = false) =>
   ({ ...heat([], 0, undefined), id, name, isLastStage } as EventStage);
 
-const read = (stage: EventStage, others: EventStage[], showTargets = true) =>
-  getQualifiers(stage, [stage, ...others], undefined, showTargets);
+const read = (stage: EventStage, others: EventStage[]) =>
+  getQualifiers(stage, [stage, ...others], undefined);
 
 const GF = later('GF', 'Grand Final', true);
 const F = later('F', 'Final', true);
@@ -77,11 +77,6 @@ describe('who is on it', () => {
         { stageName: 'Second chance', codes: ['A', 'E'] },
       ],
     });
-    // "Show qualifier target stages" off.
-    expect(read(stage, [SC, F], false)).toEqual({
-      title: { kind: 'stage', stageName: 'Heat 1' },
-      groups: [{ stageName: null, codes: ['A', 'B', 'D', 'E'] }],
-    });
   });
 
   it('two ranges to the same stage are one group', () => {
@@ -97,16 +92,12 @@ describe('who is on it', () => {
     ]);
   });
 
-  it('one destination that isn’t the final, only when it may be named', () => {
+  it('one destination that isn’t the final, by its name', () => {
     const stage = heat(BOARD, 2, [{ targetStageId: 'SC', amount: 2 }]);
 
     expect(read(stage, [SC, F])?.title).toEqual({
       kind: 'target',
       stageName: 'Second chance',
-    });
-    expect(read(stage, [SC, F], false)?.title).toEqual({
-      kind: 'stage',
-      stageName: 'Heat 1',
     });
   });
 

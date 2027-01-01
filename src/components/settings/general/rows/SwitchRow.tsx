@@ -3,48 +3,41 @@ import React from 'react';
 
 import { SwitchItem } from '../model/types';
 
-import { SettingsRow } from './SettingsRow';
+import { RowText } from './SettingsRow';
 
-import { ToggleButton } from '@/components/common/ToggleButton';
 import { playHaptic } from '@/native/haptics';
 import { Settings, useGeneralStore } from '@/state/generalStore';
 
 interface SwitchRowProps {
   item: SwitchItem;
+  hint?: string;
   query?: string;
 }
 
-export const SwitchRow: React.FC<SwitchRowProps> = ({ item, query }) => {
+/** On or off: the whole row takes the press. */
+export const SwitchRow: React.FC<SwitchRowProps> = ({ item, hint, query }) => {
   const t = useTranslations();
   const { on, off } = item.values ?? { on: true, off: false };
-  const value = useGeneralStore((s) => s.settings[item.settingKey] === on);
+  const isOn = useGeneralStore((s) => s.settings[item.settingKey] === on);
   const setSettings = useGeneralStore((s) => s.setSettings);
 
-  const label = t(item.labelKey ?? '');
-  const toggle = () => {
-    setSettings({ [item.settingKey]: value ? off : on } as Partial<Settings>);
-    item.onChange?.(!value);
-  };
-
   return (
-    <SettingsRow
-      label={label}
-      desc={item.descKey ? t(item.descKey) : undefined}
-      tipKey={item.tipKey}
-      query={query}
-      onRowClick={(event?: React.MouseEvent) => {
-        // A click on the switch itself bubbles here too; the switch plays
-        // its own haptic.
-        const onSwitch = (event?.target as HTMLElement | undefined)?.closest(
-          'button',
-        );
-
-        if (!onSwitch) playHaptic({ id: 'toggle', on: !value });
-        toggle();
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isOn}
+      onClick={() => {
+        playHaptic({ id: 'toggle', on: !isOn });
+        setSettings({
+          [item.settingKey]: isOn ? off : on,
+        } as Partial<Settings>);
+        item.onChange?.(!isOn);
       }}
-      control={
-        <ToggleButton isActive={value} onToggle={toggle} label={label} />
-      }
-    />
+      className="dp-set-line"
+      data-beside=""
+    >
+      <RowText label={t(item.labelKey)} hint={hint} query={query} />
+      <span aria-hidden="true" className="dp-switch" />
+    </button>
   );
 };

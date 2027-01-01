@@ -1,51 +1,93 @@
-import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { ItemControl } from './ItemRenderer';
-import { SearchGroup } from './useSettingsSearch';
+import { hasActiveChildren, ItemControl } from './ItemRenderer';
+import { SettingsRow } from './rows/SettingsRow';
+import { SearchMatch, SearchResult } from './useSettingsSearch';
 
-interface SearchResultsProps {
-  groups: SearchGroup[];
-  query: string;
-}
+import Button from '@/components/common/Button';
+import { useGeneralStore } from '@/state/generalStore';
 
-export const SearchResults: React.FC<SearchResultsProps> = ({
-  groups,
+const ResultRow: React.FC<{ match: SearchMatch; query: string }> = ({
+  match: { item, parent },
   query,
 }) => {
   const t = useTranslations();
+  const parentWorks = useGeneralStore(
+    (s) => !parent || hasActiveChildren(parent, s.settings),
+  );
+  const context = parent?.labelKey
+    ? t(parentWorks ? 'settings.search.partOf' : 'settings.search.partOfOff', {
+        setting: t(parent.labelKey),
+      })
+    : undefined;
 
-  if (groups.length === 0) {
+  return (
+    <div className="dp-set-row">
+      <ItemControl item={item} query={query} context={context} />
+    </div>
+  );
+};
+
+interface SearchResultsProps {
+  result: SearchResult;
+  query: string;
+}
+
+/** What a search found, by group; then what's in Odds and Relations. */
+export const SearchResults: React.FC<SearchResultsProps> = ({
+  result: { groups, elsewhere },
+  query,
+}) => {
+  const t = useTranslations();
+  const setSettings = useGeneralStore((s) => s.setSettings);
+
+  if (groups.length === 0 && elsewhere.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 py-16 text-center text-white/50">
-        <Search size={28} />
-        <p className="text-[13.5px]">
-          {t('settings.general2.noResults', { query })}
-        </p>
-      </div>
+      <p className="py-16 text-center text-[14px] font-semibold text-white/75">
+        {t('settings.search.nothing', { query })}
+      </p>
     );
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      {groups.map((group) => {
-        const Icon = group.category.icon;
-
-        return (
-          <div key={group.category.id}>
-            <div className="mb-1 flex items-center gap-2 px-3 text-[12px] font-extrabold uppercase tracking-[0.05em] text-white/45">
-              <Icon size={14} className="shrink-0" />
-              <span>{t(group.category.titleKey)}</span>
+    <>
+      {groups.map(({ category, matches }) => (
+        <section key={category.id} className="dp-set-section" data-results="">
+          <h3>{t(category.titleKey)}</h3>
+          {matches.map((match) => (
+            <ResultRow key={match.item.id} match={match} query={query} />
+          ))}
+        </section>
+      ))}
+      {elsewhere.map(({ tab, entries }) => (
+        <section key={tab} className="dp-set-section" data-results="">
+          <h3>
+            {t(
+              tab === 'Odds'
+                ? 'settings.general.odds'
+                : 'settings.general.relations',
+            )}
+          </h3>
+          {entries.map((entry) => (
+            <div key={entry.labelKey} className="dp-set-row">
+              <SettingsRow
+                label={t(entry.labelKey)}
+                hint={t(entry.hintKey)}
+                query={query}
+                keepBeside
+              >
+                <Button
+                  size="sm"
+                  onClick={() => setSettings({ lastOpenedSettingsTab: tab })}
+                >
+                  {t('settings.search.open')}
+                </Button>
+              </SettingsRow>
             </div>
-            <div className="flex flex-col gap-0.5">
-              {group.matches.map((item) => (
-                <ItemControl key={item.id} item={item} query={query} />
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </div>
+          ))}
+        </section>
+      ))}
+    </>
   );
 };

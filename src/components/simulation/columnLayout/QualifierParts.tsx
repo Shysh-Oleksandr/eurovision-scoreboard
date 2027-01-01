@@ -242,15 +242,12 @@ export const QualifierWindow = ({
   windowClassName?: string;
 }) => {
   const t = useTranslations('simulation');
-  const showProgress = useGeneralStore(
-    (state) => state.settings.shouldShowJuryVotingProgress,
-  );
   const contestName = useGeneralStore((state) => state.settings.contestName);
   const caption = useQualifiedCaption(q);
   const nextCaption = useQualifiedCaption(q, 'next');
   const showsGrid = useShowsClosingGrid(q);
   const sharedFlag = useSharedFlag();
-  const progress = showProgress && !q.isOver ? q.progress : undefined;
+  const progress = q.isOver ? undefined : q.progress;
   const frame = { className, windowClassName, caption, progress };
 
   if (showsGrid) {

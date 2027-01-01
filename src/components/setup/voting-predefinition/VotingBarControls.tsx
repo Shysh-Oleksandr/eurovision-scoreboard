@@ -4,7 +4,6 @@ import React, { useRef } from 'react';
 
 import IconButtonTooltip from '@/components/common/IconButtonTooltip';
 import { cn } from '@/helpers/utils';
-import { useGeneralStore } from '@/state/generalStore';
 import { useReadableForegroundFromCssVar } from '@/theme/useReadableForegroundFromCssVar';
 
 type BarButtonProps = {
@@ -100,17 +99,13 @@ type BarIconButtonProps = {
 };
 
 /**
- * Square icon-only command-bar button. Honours the user's
- * "icon button tooltips" preference the same way the shared `Button` does.
+ * Square icon-only command-bar button, with its
+ * name in a tooltip like the shared `Button`'s.
  */
 export const VotingBarIconButton = React.forwardRef<
   HTMLButtonElement,
   BarIconButtonProps
 >(({ icon, label, onClick, isActive, disabled, className }, ref) => {
-  const enableIconButtonTooltips = useGeneralStore(
-    (state) => state.settings.enableIconButtonTooltips,
-  );
-
   const button = (
     <button
       type="button"
@@ -119,7 +114,6 @@ export const VotingBarIconButton = React.forwardRef<
       disabled={disabled}
       aria-label={label}
       aria-pressed={isActive}
-      title={enableIconButtonTooltips ? undefined : label}
       className={cn(
         'inline-flex h-[38px] w-[38px] flex-none items-center justify-center rounded-[9px]',
         'border border-white/10 transition-colors duration-200',
@@ -133,8 +127,6 @@ export const VotingBarIconButton = React.forwardRef<
       {icon}
     </button>
   );
-
-  if (!enableIconButtonTooltips) return button;
 
   return <IconButtonTooltip content={label}>{button}</IconButtonTooltip>;
 });

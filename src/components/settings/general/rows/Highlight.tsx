@@ -5,7 +5,7 @@ interface HighlightProps {
   query?: string;
 }
 
-/** Wraps the first case-insensitive match of `query` within `text` in a themed <mark>. */
+/** Marks the first match of the search in a text. */
 export const Highlight: React.FC<HighlightProps> = ({ text, query }) => {
   const q = query?.trim();
 
@@ -18,9 +18,7 @@ export const Highlight: React.FC<HighlightProps> = ({ text, query }) => {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="rounded-[3px] bg-primary-700 px-[2px] text-white">
-        {text.slice(idx, idx + q.length)}
-      </mark>
+      <mark className="dp-set-mark">{text.slice(idx, idx + q.length)}</mark>
       {text.slice(idx + q.length)}
     </>
   );

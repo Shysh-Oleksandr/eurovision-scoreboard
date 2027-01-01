@@ -41,7 +41,7 @@ the JESC 2024 reveal, Pick qualifiers).
 
 ## 2. The setting
 
-"Flag parade" in Settings → Voting and in the presentation options, where it
+"Flag parade" in Settings → The show and in the presentation options, where it
 also shows before a televote-only stage. It syncs; a value this version
 doesn't know means the default. Its look is the vote intro's: "Intro style",
 else the theme's `voteIntroLook`.

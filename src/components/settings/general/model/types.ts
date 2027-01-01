@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 
-import { Option } from '@/components/common/customSelect/CustomSelect';
+import type { SettingChoice } from './choices';
+
 import { Settings } from '@/state/generalStore';
 
 /** A lucide-react icon (or any component accepting size/className). */
@@ -9,9 +10,8 @@ export type IconType = React.ComponentType<{
   className?: string;
 }>;
 
-/** Environment flags used by env-based `when` predicates (NOT parent-toggle gating). */
+/** What this device can do: which settings it has. */
 export interface SettingsEnv {
-  fullscreenEnabled: boolean;
   hasThemeMusic: boolean;
   isNativeApp: boolean;
   /** A mouse or trackpad is the main pointer (keyboard shortcuts). */
@@ -28,26 +28,26 @@ type BooleanSettingKey = {
 type NumberSettingKey = {
   [K in keyof Settings]: Settings[K] extends number ? K : never;
 }[keyof Settings];
-type StringSettingKey = {
-  [K in keyof Settings]: Settings[K] extends string ? K : never;
-}[keyof Settings];
 
 interface ItemBase {
+  /** What links open (`useSettingJump`): never renamed, see `aliases`. */
   id: string;
+  /** Ids of settings this one took in; links to them open it. */
+  aliases?: string[];
   labelKey?: string;
-  tipKey?: string;
+  /** One line under the name, always in sight. */
   descKey?: string;
-  /** Env-based visibility only (e.g. fullscreen support). Parent-toggle gating uses `children`. */
   when?: SettingsPredicate;
   /**
-   * Rendered indented when the parent switch is on, or for a segmented or
-   * select parent when `childrenWhen` accepts its value (non-search mode).
+   * Settings of this setting, under it: while a switch is on, or while
+   * `childrenWhen` accepts a choice's value.
    */
   children?: SettingsItem[];
 }
 
 export interface SwitchItem extends ItemBase {
   kind: 'switch';
+  labelKey: string;
   settingKey: BooleanSettingKey | 'officialThemeSound';
   /** What the setting holds when it isn't plainly true and false. */
   values?: { on: string | boolean; off: string | boolean };
@@ -55,103 +55,81 @@ export interface SwitchItem extends ItemBase {
   onChange?: (value: boolean) => void;
 }
 
-export interface SelectItem extends ItemBase {
-  kind: 'select';
-  settingKey: StringSettingKey;
-  /** `labelKey`: a label from messages instead of the one given. */
-  options: () => (Option | { value: string; labelKey: string })[];
-  /** Which values show the `children` (all of them when omitted). */
-  childrenWhen?: (value: string) => boolean;
-}
+/** A label from messages, or as it is ("75%", a font's name). */
+export type ChoiceOption = {
+  value: string;
+  /** While it's picked, in place of the item's own line. */
+  descKey?: string;
+  /** Under the name on a tile. */
+  captionKey?: string;
+  picture?: () => ReactNode;
+} & ({ labelKey: string; label?: never } | { label: string; labelKey?: never });
 
 /**
- * A few choices side by side (a segmented control). Labels come from
- * messages, or as they are (`label`) for ones that need no translation,
- * such as "75%".
+ * One of a few: `select` for long names or many, `segmented` when they're
+ * short and few, `tiles` when it's about how something looks.
  */
-export interface SegmentedItem extends ItemBase {
-  kind: 'segmented';
-  settingKey: StringSettingKey;
-  /** Which values show the `children` (all of them when omitted). */
+export interface ChoiceItem extends ItemBase {
+  kind: 'select' | 'segmented' | 'tiles';
+  labelKey: string;
+  choice: SettingChoice;
+  options: () => ChoiceOption[];
   childrenWhen?: (value: string) => boolean;
-  options: ({ value: string } & (
-    | { labelKey: string; label?: never }
-    | { label: string; labelKey?: never }
-  ))[];
+  /** The children wait behind this line until it's pressed. */
+  foldKey?: string;
+  /** Plays what's picked. */
+  preview?: (value: string) => ReactNode;
 }
 
 export interface SliderItem extends ItemBase {
   kind: 'slider';
+  labelKey: string;
   settingKey: NumberSettingKey;
   min: number;
   max: number;
   step: number;
+  /** The ends in words, for a value that means nothing as a number. */
   minLabelKey?: string;
   maxLabelKey?: string;
-  minLabel?: string;
-  maxLabel?: string;
-  displayValue?: boolean;
-  /**
-   * Message formatting the value (`{value}`, e.g. "{value} s"), for the value
-   * next to the label and the min/max labels when no other is given.
-   */
+  /** The value as text ("10 s"), for one that does. */
   valueKey?: string;
 }
 
-export interface FieldItem extends ItemBase {
-  kind: 'field';
-  settingKey: StringSettingKey | NumberSettingKey;
-  inputType: 'text' | 'number';
-  placeholderKey?: string;
-  /** When true, value is coerced to a number and clamped to [min, max] on blur. */
-  numeric?: boolean;
-  min?: number;
-  max?: number;
-  compact?: boolean;
-}
-
-export interface TwoColItem extends ItemBase {
-  kind: 'twocol';
-  items: FieldItem[];
-}
-
-export interface SubheadItem extends ItemBase {
-  kind: 'subhead';
-  noteKey?: string;
-}
-
-export interface NoteItem extends ItemBase {
-  kind: 'note';
-}
-
-export interface RenderCtx {
-  query: string;
+export interface StepperItem extends ItemBase {
+  kind: 'stepper';
+  labelKey: string;
+  settingKey: NumberSettingKey;
+  min: number;
+  max: number;
 }
 
 export interface CustomItem extends ItemBase {
   kind: 'custom';
-  /** i18n keys contributing to the search haystack for this composite. */
+  /** Message keys the search looks through. */
   searchTextKeys: string[];
-  render: (ctx: RenderCtx) => ReactNode;
+  render: (ctx: { query: string }) => ReactNode;
 }
 
 export type SettingsItem =
   | SwitchItem
-  | SelectItem
-  | SegmentedItem
+  | ChoiceItem
   | SliderItem
-  | FieldItem
-  | TwoColItem
-  | SubheadItem
-  | NoteItem
+  | StepperItem
   | CustomItem;
+
+/** A part of a group with a heading of its own (a moment of the show). */
+export interface SettingsSection {
+  id: string;
+  titleKey?: string;
+  items: SettingsItem[];
+}
 
 export interface Category {
   id: string;
   titleKey: string;
-  blurbKey: string;
   icon: IconType;
-  items: SettingsItem[];
-  /** Env-based visibility of the whole category (nav, search, panes). */
+  sections: SettingsSection[];
+  /** Stays in sight over the settings while they scroll. */
+  header?: () => ReactNode;
   when?: SettingsPredicate;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findSettingPath } from '../settings/general/model/settingPath';
+import { findSetting } from '../settings/general/model/settingPath';
 import { CATEGORIES } from '../settings/general/model/settingsModel';
 
 import { WHATS_NEW } from './data';
@@ -72,12 +72,7 @@ describe('links to settings', () => {
     ...(update.also ?? []),
   ]).flatMap(({ setting }) => setting ?? []);
 
-  it.each(links)('$id is in $category', ({ category, id }) => {
-    const path = findSettingPath(
-      CATEGORIES.filter((c) => c.id === category),
-      id,
-    );
-
-    expect(path[path.length - 1]).toBe(id);
+  it.each(links)('%s is there', (id) => {
+    expect(findSetting(CATEGORIES, id)).not.toBeNull();
   });
 });

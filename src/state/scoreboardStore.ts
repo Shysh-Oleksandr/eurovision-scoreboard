@@ -50,7 +50,7 @@ export const partializeUndoable = (state: ScoreboardState) => {
     qualificationOrder,
     // Undo must roll the reveal cursor back together with the points it
     // awarded. `juryScaleRevealAwardsHidden` is deliberately excluded —
-    // the hide timer would otherwise push a past-state that "undo" eats.
+    // hiding them would otherwise push a past-state that "undo" eats.
     juryScaleReveal,
   };
 };

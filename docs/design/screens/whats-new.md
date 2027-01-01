@@ -13,7 +13,7 @@ narrower, it's a line above. Either way it stays in view with its entry.
 - **Settings are links, never directions in the text**: "Change in Settings"
   under a feature, a quiet "Settings ›" at the end of a line. They open
   Settings with that row centred and ringed in the accent for two seconds
-  (`openAt(category, settingId)`, `.dp-set-row`).
+  (`openSetting(id)`, `.dp-set-row`).
 - "New" beside the date, in the accent, for entries since the last visit;
   nothing on a first visit.
 

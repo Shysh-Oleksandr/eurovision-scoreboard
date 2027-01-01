@@ -16,21 +16,20 @@ const useShortcutSettings = () =>
   useGeneralStore(
     useShallow((state) => ({
       enabled: state.settings.enableKeyboardShortcuts,
-      showHints: state.settings.showShortcutHints,
       overrides: state.settings.keyboardShortcuts,
     })),
   );
 
 /**
- * Hints show on the website with a mouse or trackpad, with shortcuts and
- * hints switched on: phones, tablets and the apps never see them (the keys
+ * Hints show on the website with a mouse or trackpad, with shortcuts
+ * switched on: phones, tablets and the apps never see them (the keys
  * still work with a keyboard attached).
  */
 export const useShortcutHintsVisible = () => {
-  const { enabled, showHints } = useShortcutSettings();
+  const { enabled } = useShortcutSettings();
   const hasFinePointer = useHasFinePointer();
 
-  return enabled && showHints && hasFinePointer && !IS_NATIVE_APP;
+  return enabled && hasFinePointer && !IS_NATIVE_APP;
 };
 
 /**
