@@ -345,6 +345,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Faces are in the upper half. */
+  object-position: 50% 25%;
 }
 
 .gfx-photo-t {

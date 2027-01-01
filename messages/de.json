@@ -3512,7 +3512,9 @@
         "resultsList": "Ergebnis: Top 10 zuerst",
         "myTop10": "Meine Top 10",
         "winner": "Sieger",
-        "song": "Songkarte"
+        "song": "Songkarte",
+        "recap": "Schnelldurchlauf",
+        "hosts": "Moderation"
       },
       "madeBy": "Von DouzePoints",
       "message": "Nachricht",
@@ -3543,7 +3545,11 @@
         "contest": "Wettbewerb",
         "city": "Stadt",
         "dates": "Termine",
-        "stage": "Show"
+        "stage": "Show",
+        "photo": "Foto {n}",
+        "host": "Moderation {n}",
+        "vote": "Aufruf zum Voting",
+        "address": "Adresse"
       },
       "names": "Namen",
       "stage": "Show",
@@ -3551,7 +3557,8 @@
       "noneOver": "Noch ist kein Halbfinale vorbei, deshalb sind das Beispielergebnisse.",
       "noSemis": "Dein Wettbewerb hat keine Halbfinals, deshalb sind das Beispielergebnisse.",
       "songs": "Interpreten und Songs",
-      "noResult": "Noch kein Ergebnis. Beende die Show oder tipp es selbst ein."
+      "noResult": "Noch kein Ergebnis. Beende die Show oder tipp es selbst ein.",
+      "hosts": "Wie viele moderieren"
     },
     "photo": {
       "title": "Foto einpassen",

@@ -56,6 +56,7 @@ const build = (
       names: false,
       alsoOut: false,
       songs: false,
+      hosts: 3,
       ...choices,
     },
     entry: own.country ? entry : null,

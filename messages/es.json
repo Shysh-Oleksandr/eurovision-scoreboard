@@ -3512,7 +3512,9 @@
         "resultsList": "Resultados: primero el top 10",
         "myTop10": "Mi top 10",
         "winner": "Ganador",
-        "song": "Ficha de canción"
+        "song": "Tarjeta de la canción",
+        "recap": "Resumen de la votación",
+        "hosts": "Presentadores"
       },
       "madeBy": "Hecho por DouzePoints",
       "message": "Mensaje",
@@ -3543,7 +3545,11 @@
         "contest": "Concurso",
         "city": "Ciudad",
         "dates": "Fechas",
-        "stage": "Fase"
+        "stage": "Fase",
+        "photo": "Foto {n}",
+        "host": "Presentador {n}",
+        "vote": "Llamada a votar",
+        "address": "Dirección"
       },
       "names": "Nombres",
       "stage": "Fase",
@@ -3551,7 +3557,8 @@
       "noneOver": "Aún no ha terminado ninguna semifinal, así que son resultados de ejemplo.",
       "noSemis": "Tu concurso no tiene semifinales, así que son resultados de ejemplo.",
       "songs": "Artistas y canciones",
-      "noResult": "Aún no hay resultado. Termina el festival o escríbelo."
+      "noResult": "Aún no hay resultado. Termina el festival o escríbelo.",
+      "hosts": "Cuántos presentan"
     },
     "photo": {
       "title": "Coloca la foto",

@@ -3512,7 +3512,9 @@
         "resultsList": "Wyniki: najpierw top 10",
         "myTop10": "Moje top 10",
         "winner": "Zwycięzca",
-        "song": "Karta piosenki"
+        "song": "Karta piosenki",
+        "recap": "Skrót głosowania",
+        "hosts": "Prowadzący"
       },
       "madeBy": "Autor: DouzePoints",
       "message": "Wiadomość",
@@ -3543,7 +3545,11 @@
         "contest": "Konkurs",
         "city": "Miasto",
         "dates": "Daty",
-        "stage": "Etap"
+        "stage": "Etap",
+        "photo": "Zdjęcie {n}",
+        "host": "Prowadzący {n}",
+        "vote": "Wezwanie do głosowania",
+        "address": "Adres"
       },
       "names": "Nazwy",
       "stage": "Etap",
@@ -3551,7 +3557,8 @@
       "noneOver": "Żaden półfinał się jeszcze nie skończył, więc to przykładowe wyniki.",
       "noSemis": "Twój konkurs nie ma półfinałów, więc to przykładowe wyniki.",
       "songs": "Wykonawcy i piosenki",
-      "noResult": "Nie ma jeszcze wyniku. Dokończ konkurs albo wpisz go."
+      "noResult": "Nie ma jeszcze wyniku. Dokończ konkurs albo wpisz go.",
+      "hosts": "Ilu prowadzących"
     },
     "photo": {
       "title": "Ustaw zdjęcie",

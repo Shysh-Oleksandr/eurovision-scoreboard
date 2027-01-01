@@ -51,6 +51,8 @@ export interface OwnChoices {
   stageId?: string;
   /** My top 10: artists and songs under the rows. */
   songs: boolean;
+  /** How many hosts. */
+  hosts: number;
   /** Qualifiers: the others too. */
   alsoOut: boolean;
 }
@@ -157,4 +159,7 @@ export type OwnLabel =
   | 'contest'
   | 'stage'
   | 'city'
-  | 'dates';
+  | 'dates'
+  | 'vote'
+  | 'address'
+  | 'host';

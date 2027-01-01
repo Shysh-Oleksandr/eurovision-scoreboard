@@ -3512,7 +3512,9 @@
         "resultsList": "Résultats : le top 10 d’abord",
         "myTop10": "Mon top 10",
         "winner": "Vainqueur",
-        "song": "Fiche chanson"
+        "song": "Carte de la chanson",
+        "recap": "Récap du vote",
+        "hosts": "Présentateurs"
       },
       "madeBy": "Créé par DouzePoints",
       "message": "Message",
@@ -3543,7 +3545,11 @@
         "contest": "Concours",
         "city": "Ville",
         "dates": "Dates",
-        "stage": "Étape"
+        "stage": "Étape",
+        "photo": "Photo {n}",
+        "host": "Présentateur {n}",
+        "vote": "Appel au vote",
+        "address": "Adresse"
       },
       "names": "Noms",
       "stage": "Étape",
@@ -3551,7 +3557,8 @@
       "noneOver": "Aucune demi-finale n’est terminée, ce sont donc des résultats d’exemple.",
       "noSemis": "Votre concours n’a pas de demi-finales, ce sont donc des résultats d’exemple.",
       "songs": "Artistes et chansons",
-      "noResult": "Pas encore de résultat. Terminez le concours ou écrivez-le vous-même."
+      "noResult": "Pas encore de résultat. Terminez le concours ou écrivez-le vous-même.",
+      "hosts": "Combien de présentateurs"
     },
     "photo": {
       "title": "Placez la photo",

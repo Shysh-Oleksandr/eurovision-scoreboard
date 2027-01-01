@@ -403,7 +403,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const fields = useMemo(
     () =>
       own
-        ? ownFields(own, (label) => to(`field.${label}`))
+        ? ownFields(own, (label, n) => to(`field.${label}`, { n }))
         : formFieldsOf(base),
     [own, base, to],
   );

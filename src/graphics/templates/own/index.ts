@@ -1,9 +1,11 @@
 import { contest } from './contest';
+import { hosts } from './hosts';
 import { myTop10 } from './myTop10';
 import { news } from './news';
 import { nfLineup } from './nfLineup';
 import { participants, status } from './participants';
 import { qualifiers } from './qualifiers';
+import { recap } from './recap';
 import { resultsList } from './resultsList';
 import { song } from './song';
 import type { OwnDesign } from './types';
@@ -14,6 +16,7 @@ export const OWN_DESIGNS: readonly OwnDesign[] = [
   news,
   winner,
   song,
+  recap,
   participants,
   status,
   qualifiers,
@@ -21,6 +24,7 @@ export const OWN_DESIGNS: readonly OwnDesign[] = [
   myTop10,
   nfLineup,
   contest,
+  hosts,
 ];
 
 export const getOwnDesign = (id: string): OwnDesign | undefined =>

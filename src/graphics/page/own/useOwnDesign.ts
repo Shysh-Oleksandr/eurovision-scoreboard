@@ -38,6 +38,7 @@ export const defaultChoices = (
   names: false,
   alsoOut: false,
   songs: false,
+  hosts: 3,
 });
 
 const NO_PHOTOS: OwnInput['photos'] = {};

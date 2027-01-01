@@ -7,10 +7,13 @@ import type { OwnInput, OwnLabel } from '../../templates/own/types';
 
 import type { OwnPage } from './useOwnDesign';
 
+/** "name-2" → 2. */
+const numberOf = (id: string) => Number(/\d+$/.exec(id)?.[0] ?? 1);
+
 /** What a design of ours has for its form, besides its choices. */
 export function ownFields(
   { own, design, choices }: OwnPage,
-  labelOf: (label: OwnLabel) => string,
+  labelOf: (label: OwnLabel | 'photo', n: number) => string,
 ): FormField[] {
   const places = own.photos?.(choices) ?? [];
   const photos = places.map(
@@ -20,6 +23,7 @@ export function ownFields(
       group: 'photo',
       control: { kind: 'image' },
       saved: undefined,
+      ...(places.length > 1 ? { name: labelOf('photo', numberOf(id)) } : {}),
     }),
   );
   // Its texts in the order they're written in the design, which is the order
@@ -39,13 +43,15 @@ export function ownFields(
     .map((f): FormField => {
       const label = own.labels?.[f.elementId ?? ''];
 
-      return label ? { ...f, name: labelOf(label) } : f;
+      return label
+        ? { ...f, name: labelOf(label, numberOf(f.elementId ?? '')) }
+        : f;
     });
 
   return [...photos, ...rest];
 }
 
-const TYPED = /^el\.(points|song|artist)\.text$/;
+const TYPED = /^el\.(points|song|artist|name-\d)\.text$/;
 const PHOTO = /^el\.(photo[\w-]*)\.src$/;
 
 /** What the typed values change in how ours are built. */

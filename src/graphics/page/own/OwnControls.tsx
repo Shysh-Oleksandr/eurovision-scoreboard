@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import React, { useId } from 'react';
 
 import { useThemeOptions } from '../../components/useThemeOptions';
+import { MAX_HOSTS } from '../../templates/own/hosts';
 import { openingStage } from '../../templates/own/nfLineup';
 import { finishedStages, lineupStages } from '../../templates/own/rows';
 import type { NewsMessage, OwnStage } from '../../templates/own/types';
@@ -114,6 +115,27 @@ const QualifiersChoice: React.FC<{ page: OwnPage }> = ({ page }) => {
   );
 };
 
+const HostsChoice: React.FC<{ page: OwnPage }> = ({ page }) => {
+  const t = useTranslations('graphics.own');
+
+  return (
+    <Labelled label={t('hosts')} isFirst>
+      {() => (
+        <Segmented
+          equal
+          value={String(page.choices.hosts)}
+          ariaLabel={t('hosts')}
+          options={Array.from({ length: MAX_HOSTS }, (_, i) => ({
+            value: String(i + 1),
+            label: String(i + 1),
+          }))}
+          onChange={(hosts) => page.choose({ hosts: Number(hosts) })}
+        />
+      )}
+    </Labelled>
+  );
+};
+
 /** A switch about the list, over it. */
 export const OwnListOption: React.FC<{ page: OwnPage }> = ({ page }) => {
   const t = useTranslations('graphics.own');
@@ -142,6 +164,8 @@ export const OwnFirst: React.FC<{ page: OwnPage }> = ({ page }) => {
   switch (page.own.id) {
     case 'news':
       return <MessageChoice page={page} />;
+    case 'hosts':
+      return <HostsChoice page={page} />;
     case 'qualifiers':
       return <QualifiersChoice page={page} />;
     case 'nfLineup':

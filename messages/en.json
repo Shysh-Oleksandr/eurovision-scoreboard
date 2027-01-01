@@ -3512,7 +3512,9 @@
         "resultsList": "Results: top 10 first",
         "myTop10": "My top 10",
         "winner": "Winner",
-        "song": "Song card"
+        "song": "Song title card",
+        "recap": "Voting recap",
+        "hosts": "Hosts"
       },
       "madeBy": "Made by DouzePoints",
       "message": "Message",
@@ -3543,7 +3545,11 @@
         "contest": "Contest",
         "city": "City",
         "dates": "Dates",
-        "stage": "Stage"
+        "stage": "Stage",
+        "photo": "Photo {n}",
+        "host": "Host {n}",
+        "vote": "Call to vote",
+        "address": "Address"
       },
       "names": "Names",
       "stage": "Stage",
@@ -3551,7 +3557,8 @@
       "noneOver": "No semi-final is over yet, so these are sample results.",
       "noSemis": "Your contest has no semi-finals, so these are sample results.",
       "songs": "Artists and songs",
-      "noResult": "No result yet. Finish the show, or type it in."
+      "noResult": "No result yet. Finish the show, or type it in.",
+      "hosts": "How many hosts"
     },
     "photo": {
       "title": "Place the photo",

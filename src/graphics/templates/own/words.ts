@@ -22,6 +22,9 @@ const EN = {
     points: '{count, plural, one {point} other {points}}',
     lead: '{count, plural, one {# point} other {# points}} ahead of {name}',
   },
+  recap: {
+    vote: 'Vote now',
+  },
   participants: {
     title: '{count, plural, one {# country} other {# countries}}',
   },
@@ -42,6 +45,9 @@ const EN = {
   },
   myTop10: {
     title: 'My top 10',
+  },
+  hosts: {
+    title: 'Your hosts',
   },
   nfLineup: {
     stage: '{stage}, {count, plural, one {# song} other {# songs}}',
