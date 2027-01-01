@@ -22,8 +22,8 @@ section. Backend paths are relative to `douze-points-backend/`.
   the next December.
 - Signed-in only. Signed out, the hub card says so and opens the Profile
   modal, which hosts sign-in.
-- Where it opens: the hub card (`YourYearHubCard`, beside the app promo
-  card in `EventSetupModal`), one button per year in your Profile
+- Where it opens: the hub card (`YourYearHubCard`, in the app promo
+  card's place while it's on: `SetupPromo`), one button per year in your Profile
   (`ProfileModal`, `profileRecapYears`: the year on offer, the last year
   that ended even if it was never opened, since the server builds past
   years on demand, and every built year from `GET /your-year`; so a recap

@@ -425,7 +425,7 @@ const ContestActions: React.FC<{ contest: MyContestResult }> = ({
         onClick={() => void open(contest.id)}
         disabled={offline || opening}
         title={needsConnection}
-        className="dp-cta inline-flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-xl px-4 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em] disabled:cursor-not-allowed disabled:opacity-40"
+        className="dp-cta inline-flex h-[40px] flex-none items-center gap-2 whitespace-nowrap rounded-xl px-4 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Tv className="size-4" aria-hidden />
         {t('openBoard')}
@@ -437,7 +437,7 @@ const ContestActions: React.FC<{ contest: MyContestResult }> = ({
           onClick={action.run}
           disabled={action.disabled}
           title={action.disabled ? needsConnection : undefined}
-          className="dp-act inline-flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none disabled:cursor-not-allowed disabled:opacity-40 [[data-actions=compact]_&]:hidden [&_svg]:text-[var(--accent)]"
+          className="dp-act inline-flex h-[40px] flex-none items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none disabled:cursor-not-allowed disabled:opacity-40 [[data-actions=compact]_&]:hidden [&_svg]:text-[var(--accent)]"
         >
           {action.icon}
           {action.label}
@@ -452,7 +452,7 @@ const ContestActions: React.FC<{ contest: MyContestResult }> = ({
           title={th('actions.more')}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
-          className="dp-act grid h-10 w-10 flex-none place-items-center rounded-xl [[data-actions=all]_&]:hidden"
+          className="dp-act grid h-[40px] w-[40px] flex-none place-items-center rounded-xl [[data-actions=all]_&]:hidden"
         >
           <MoreHorizontal className="size-5" aria-hidden />
         </button>

@@ -148,7 +148,7 @@ const NothingYet: React.FC<{ signedOut: boolean }> = ({ signedOut }) => {
             leave();
             openSetup(true);
           }}
-          className="dp-cta inline-flex h-11 w-full items-center justify-center rounded-xl px-5 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em] 2cols:w-auto"
+          className="dp-cta inline-flex h-[44px] w-full items-center justify-center rounded-xl px-5 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em] 2cols:w-auto"
         >
           {t('empty.start')}
         </button>

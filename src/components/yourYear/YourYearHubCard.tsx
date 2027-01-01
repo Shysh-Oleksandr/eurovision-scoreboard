@@ -18,6 +18,26 @@ import { offeredRecapYear } from '@/yourYear/window';
 /** One row while it fits; the action under the text otherwise. */
 const CARD_STEPS = [{ layout: 'row' }, { layout: 'stack' }] as const;
 
+/** The year the card offers now; null when there's no card. */
+export const useYourYearCardYear = (): number | null => {
+  const user = useAuthStore((state) => state.user);
+  const year = useMemo(
+    () =>
+      offeredRecapYear(
+        new Date(),
+        typeof window === 'undefined' ? '' : window.location.search,
+      ),
+    [],
+  );
+  const { data } = useYourYearQuery(year, false);
+  const hidden = useYourYearCardStore(
+    (state) => year !== null && state.hiddenYears.includes(year),
+  );
+  const waits = useFirstVisitStore(promotionsWait);
+
+  return hidden || waits || (user && data?.tier === 'none') ? null : year;
+};
+
 /**
  * The setup hub's "Your year" card (`.scratch/your-year/spec.md` §3), shown
  * from 1 December to 31 January (`offeredRecapYear`). Signed out it asks to
@@ -29,31 +49,18 @@ const CARD_STEPS = [{ layout: 'row' }, { layout: 'stack' }] as const;
 const YourYearHubCard: React.FC = () => {
   const t = useTranslations('yourYear');
   const user = useAuthStore((state) => state.user);
-  const year = useMemo(
-    () =>
-      offeredRecapYear(
-        new Date(),
-        typeof window === 'undefined' ? '' : window.location.search,
-      ),
-    [],
-  );
+  const year = useYourYearCardYear();
   // Cache only: the card never builds the recap by being on screen.
   const { data } = useYourYearQuery(year, false);
   const open = useYourYearUiStore((state) => state.open);
   const ref = useRef<HTMLDivElement>(null);
   const step = useFitStep(ref, CARD_STEPS);
-  const hidden = useYourYearCardStore(
-    (state) => year !== null && state.hiddenYears.includes(year),
-  );
   const hide = useYourYearCardStore((state) => state.hide);
-  const waits = useFirstVisitStore(promotionsWait);
   const { confirm } = useConfirmation();
 
-  if (year === null || hidden || waits) return null;
+  if (year === null) return null;
   // Once the recap is known, its champion's flag leads the card.
   const champion = user ? data?.facts.champion?.code : undefined;
-
-  if (user && data?.tier === 'none') return null;
 
   const title = t('title', { year });
 
@@ -88,7 +95,7 @@ const YourYearHubCard: React.FC = () => {
         <div className="dp-app-promo-actions flex items-center">
           <button
             type="button"
-            className="dp-act inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none text-white"
+            className="dp-act inline-flex h-[40px] shrink-0 items-center whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none text-white"
             onClick={() => (user ? open(year) : openSignIn('year'))}
           >
             {user ? t('hub.open') : t('hub.signIn')}

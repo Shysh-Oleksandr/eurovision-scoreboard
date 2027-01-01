@@ -180,7 +180,7 @@ const Newest: React.FC<{ contest: MyContestResult }> = ({ contest }) => {
       onClick={() => void open(contest.id)}
       disabled={offline || opening}
       title={offline ? tOffline('needsConnection') : undefined}
-      className="dp-act inline-flex h-10 items-center gap-2 rounded-xl px-3.5 text-[13px] font-extrabold leading-none disabled:cursor-not-allowed disabled:opacity-40"
+      className="dp-act inline-flex h-[40px] items-center gap-2 rounded-xl px-3.5 text-[13px] font-extrabold leading-none disabled:cursor-not-allowed disabled:opacity-40"
     >
       <Tv className="size-4 text-[var(--accent)]" aria-hidden />
       {label}
@@ -189,7 +189,7 @@ const Newest: React.FC<{ contest: MyContestResult }> = ({ contest }) => {
   const link = (className: string) => (
     <HistoryLink
       to={path}
-      className={`dp-cta inline-flex h-10 items-center justify-center rounded-xl px-4 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em] ${className}`}
+      className={`dp-cta inline-flex h-[40px] items-center justify-center rounded-xl px-4 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em] ${className}`}
     >
       {th('front.open')}
     </HistoryLink>

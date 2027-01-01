@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import React, { useRef } from 'react';
 
 import ContentTypeBadges from '../ContentTypeBadges';
-import WidgetSearchHeader from '../WidgetSearchHeader';
+import LibrarySearchField from '../library/LibrarySearchField';
 import WidgetSortBadges from '../WidgetSortBadges';
 
 import type { ContentListState } from './useContentListState';
@@ -54,13 +54,11 @@ const ContentListToolbar: React.FC<ContentListToolbarProps> = ({
           onChange={state.setContentType}
         />
         <div className="dp-list-search">
-          <div className="flex-1 min-w-0">
-            <WidgetSearchHeader
-              search={state.search}
-              onSearchChange={state.setSearch}
-              placeholder={t('common.searchPlaceholder')}
-            />
-          </div>
+          <LibrarySearchField
+            value={state.search}
+            onChange={state.setSearch}
+            placeholder={t('common.searchPlaceholder')}
+          />
           {searchAction}
         </div>
       </div>

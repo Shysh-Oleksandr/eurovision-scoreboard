@@ -27,7 +27,7 @@ export function ActionToast({
         <Button
           size="sm"
           variant="surface"
-          className="dp-act--quiet !text-[13px] !font-bold !text-white/70 hover:!text-white"
+          className="dp-act--quiet !text-[13px] !text-white/70 hover:!text-white"
           label={later}
           onClick={onLater}
         />

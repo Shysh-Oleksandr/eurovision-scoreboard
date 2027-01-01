@@ -16,7 +16,7 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { safeTimeZone, utcToZoned } from '../eventTime';
-import { useEventText } from '../useEventText';
+import { lowerFirst, useEventText } from '../useEventText';
 
 import { EventMark } from './EventFlag';
 
@@ -125,7 +125,7 @@ export const AgendaRow: React.FC<AgendaRowProps> = ({
           </span>
           <span className="mt-0.5 block text-[12.5px] font-semibold text-white/70 2cols:hidden">
             {text.cardWhen(event, now)}
-            {!ended && `, ${text.leftText(event, now).toLocaleLowerCase()}`}
+            {!ended && `, ${lowerFirst(text.leftText(event, now))}`}
           </span>
           <span className="mt-1 flex gap-3 overflow-hidden whitespace-nowrap text-[12px] font-semibold text-white/55 2cols:mt-[5px] 2cols:gap-3.5 2cols:text-[12.5px]">
             {event.timeKnown && (

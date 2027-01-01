@@ -216,6 +216,9 @@ export const queryKeys = {
     /** The setup's calendar row; keyed by viewer so a sign-in refetches it. */
     calendarRow: (params: Record<string, unknown>) =>
       ['public', 'calendar-events', 'row', params] as const,
+    /** The Calendar's Month tab: one month of official and saved events. */
+    calendarMonth: (params: Record<string, unknown>) =>
+      ['public', 'calendar-events', 'month', params] as const,
     calendarMatches: (params: Record<string, unknown>) =>
       ['public', 'calendar-events', 'matches', params] as const,
     /** Prefix for the national final library (official lineups and entries). */

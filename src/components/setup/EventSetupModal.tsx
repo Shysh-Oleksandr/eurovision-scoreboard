@@ -8,14 +8,12 @@ import { useShallow } from 'zustand/shallow';
 import { BaseCountry, EventStage } from '../../models';
 import { useCountriesStore } from '../../state/countriesStore';
 import { useScoreboardStore } from '../../state/scoreboardStore';
-import AppPromoCard from '../appPromo/AppPromoCard';
 import Modal from '../common/Modal/Modal';
 import HelpHost from '../help/HelpHost';
 import SuggestLineupHost from '../lineupLibrary/SuggestLineupHost';
 import SyncOfficialEntries from '../lineupLibrary/SyncOfficialEntries';
 import { useCanStartNextYear } from '../nextYear/useCanStartNextYear';
 import { useContinueToNextPhase } from '../simulation/hooks/useContinueToNextPhase';
-import YourYearHubCard from '../yourYear/YourYearHubCard';
 
 import { AllocationDrawProvider } from './allocation-draw/AllocationDrawContext';
 import DrawModeDialogs from './allocation-draw/DrawModeDialogs';
@@ -38,6 +36,7 @@ import StageList from './hub/lineup/StageList';
 import { useLineupModel } from './hub/lineup/useLineupModel';
 import SetupFooter from './hub/SetupFooter';
 import SetupHubHeader from './hub/SetupHubHeader';
+import SetupPromo from './hub/SetupPromo';
 import { useSetupUiStore } from './hub/state/setupUiStore';
 import { useStageAccordionStore } from './hub/state/stageAccordionStore';
 import { SyncCustomEntries } from './SyncCustomEntries';
@@ -700,8 +699,7 @@ const EventSetupModal = () => {
           openSettingsModal={() => setIsSettingsModalOpen(true)}
         />
 
-        <AppPromoCard />
-        <YourYearHubCard />
+        <SetupPromo />
 
         {isCustomCountryModalOpen && (
           <CustomCountryModal

@@ -3807,7 +3807,7 @@ button .loader {
 
   /* ---------- Custom entry editor (CustomCountryModal) ----------
      The entry drawn as the theme's board row on top (EntryRowPreview), one
-     flag picker of 3:2 tiles (FlagPicker), a fitted footer (EntryActionBar). */
+     flag picker of 3:2 tiles (FlagPicker). */
   .dp-entry-row {
     box-shadow: 0 2px 6px rgb(0 0 0 / 18%);
   }
@@ -4009,6 +4009,18 @@ button .loader {
     justify-content: center;
   }
 
+  /* Narrower still (a long "Settings" at 320px): the gear alone, and the
+     profile's name takes the room back. */
+  .dp-hub-header[data-settings='icon'] .dp-hub-settings {
+    flex: none;
+    width: 46px;
+    padding: 0;
+  }
+
+  .dp-hub-header[data-settings='icon'] .dp-hub-settings-label {
+    display: none;
+  }
+
   /* Beats the layout rules above while measuring. */
   .dp-hub-header[data-fit-measuring] > *,
   .dp-hub-header[data-fit-measuring] .dp-hub-tools > * {
@@ -4019,48 +4031,6 @@ button .loader {
      in them and whether one is open. */
   .dp-hub-header[data-fit-measuring][data-layout='row'] .dp-combo-field {
     width: 220px;
-  }
-
-  /* Custom entry editor footer (EntryActionBar): one row; then Delete as
-     its icon; then the leading action on a row of its own above Cancel and
-     Save. */
-  .dp-entry-bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .dp-entry-bar-lead {
-    display: flex;
-    min-width: 0;
-  }
-
-  .dp-entry-bar-main {
-    display: flex;
-    flex: 1 1 0%;
-    min-width: 0;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-
-  .dp-entry-bar[data-bar='icon'] .dp-entry-bar-label {
-    display: none;
-  }
-
-  .dp-entry-bar[data-bar='stack'] {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-  }
-
-  .dp-entry-bar[data-bar='stack'] > .dp-entry-bar-lead {
-    align-self: flex-start;
-  }
-
-  .dp-entry-bar[data-fit-measuring] > .dp-entry-bar-lead,
-  .dp-entry-bar[data-fit-measuring] > .dp-entry-bar-main,
-  .dp-entry-bar[data-fit-measuring] .dp-entry-bar-btn {
-    flex: none;
   }
 
   /* Stage editor, "Who goes through" (QualifierTargetsSection): one row per
@@ -4432,6 +4402,13 @@ button .loader {
       padding-bottom: calc(18px + var(--safe-bottom-bar, 0px));
     }
 
+    .dp-dialog.is-tall .dp-dialog-body {
+      min-height: calc(
+        100dvh - var(--safe-top) - 24px - var(--dialog-chrome, 170px) -
+          var(--keyboard-h, 0px)
+      );
+    }
+
     .dp-dialog-foot {
       padding: 16px 16px calc(16px + var(--safe-bottom-bar, 0px));
     }
@@ -4472,6 +4449,20 @@ button .loader {
   .dp-field:focus-within {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+  }
+
+  /* Native date and time pickers: a light icon at the ink's quiet tone. */
+  .dp-field input:is([type='date'], [type='time']) {
+    color-scheme: dark;
+  }
+
+  .dp-field input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
+  }
+
+  .dp-field input::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
   }
 
   .dp-field :focus,
@@ -5095,7 +5086,7 @@ button .loader {
     border: 1px solid var(--hair);
   }
 
-  .dp-sim-seg > button.is-on {
+  .dp-sim-seg > :is(button, a).is-on {
     background: var(--p-750);
     color: var(--ink);
     box-shadow: 0 0 0 1px var(--accent);
@@ -6470,6 +6461,12 @@ button .loader {
   .dp-frame-row[data-tabs='scroll'] .dp-frame-tabs > [role='tab'] {
     flex: none;
     padding: 0 7px;
+  }
+
+  @media (width < 576px) {
+    .dp-frame-row[data-mode='stack'] {
+      padding-top: 6px;
+    }
   }
 
   /* The theme editor's six tabs on a 390px phone, in English. */
@@ -9281,32 +9278,10 @@ button .loader {
      scrolls on its own. Odds lays out like the simulation: the countries
      on the left, one column of controls on the right that stays put
      (sticky); narrower than 700px the column folds above the list. */
-  .dp-settings-surface {
-    background: var(--p-950);
-    border: 1px solid var(--hair-2);
-  }
-
-  .dp-settings-head {
-    border-bottom: 1px solid var(--hair);
-  }
-
-  .dp-settings-foot {
-    background: var(--p-900);
-    border-top: 1px solid var(--hair);
-  }
-
   /* ---------- Settings: General (settings/general/) ----------
      The groups beside one group's settings, which scroll on their own; on
      small screens the groups are a row over them. A setting is a line: its
      name and one line about it, then its control. */
-  .dp-settings-close {
-    margin-left: auto;
-  }
-
-  .dp-settings-find + .dp-settings-close {
-    margin-left: -12px;
-  }
-
   .dp-set {
     display: flex;
     flex-direction: column;
@@ -10148,125 +10123,6 @@ button .loader {
      under the title when they don't fit: useFitStep, always on phones), a
      footer that reads the stage back beside Start. Each tab scrolls on its
      own; Voters keeps its pool in a column of its own. */
-  .dp-ss-surface {
-    background: var(--p-950);
-    border: 1px solid var(--hair-2);
-  }
-
-  .dp-ss-head {
-    border-bottom: 1px solid var(--hair);
-  }
-
-  .dp-ss-head-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 16px;
-    min-height: 56px;
-  }
-
-  .dp-ss-title {
-    order: 1;
-    flex: 1 1 0;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    line-height: 1.2;
-    text-wrap: balance;
-  }
-
-  .dp-ss-close {
-    order: 2;
-    margin-left: auto;
-  }
-
-  /* Stacked: the tabs share a row of their own, each sized to its label. */
-  .dp-ss-tabs {
-    order: 3;
-    flex: 1 1 100%;
-    margin: 0 6px 10px 0;
-  }
-
-  .dp-ss-tabs > [role='tab'] {
-    flex: 1 1 auto;
-    height: 44px;
-    padding: 0 12px;
-    font-size: 14px;
-  }
-
-  .dp-ss-head-row[data-fit-measuring] .dp-ss-tabs > [role='tab'] {
-    flex: none;
-  }
-
-  /* A near fit counts as overflow: useFitStep forgives 4px, and the
-     labels would truncate to share them. */
-  .dp-ss-head-row[data-fit-measuring] .dp-ss-tabs::after {
-    content: '';
-    flex: none;
-    width: 16px;
-  }
-
-  .dp-ss-tab-short {
-    display: none;
-  }
-
-  .dp-ss-head-row:is([data-tabs='short'], [data-tabs='tight']) .dp-ss-tab-long {
-    display: none;
-  }
-
-  .dp-ss-head-row:is([data-tabs='short'], [data-tabs='tight'])
-    .dp-ss-tab-short {
-    display: inline;
-  }
-
-  .dp-ss-head-row[data-tabs='tight'] .dp-ss-tabs > [role='tab'] {
-    padding: 0 7px;
-    font-size: 13.5px;
-  }
-
-  @media (width >= 576px) {
-    .dp-ss-head-row {
-      min-height: 66px;
-    }
-
-    .dp-ss-tabs {
-      margin-right: 10px;
-    }
-
-    .dp-ss-tabs > [role='tab'] {
-      height: 36px;
-      padding: 0 16px;
-      font-size: 13.5px;
-    }
-
-    .dp-ss-head-row[data-layout='row'] {
-      flex-wrap: nowrap;
-    }
-
-    .dp-ss-head-row[data-layout='row'] .dp-ss-title {
-      flex: none;
-      max-width: 100%;
-      display: block;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    .dp-ss-head-row[data-layout='row'] .dp-ss-tabs {
-      order: 2;
-      flex: none;
-      margin: 0;
-    }
-
-    .dp-ss-head-row[data-layout='row'] .dp-ss-tabs > [role='tab'] {
-      flex: none;
-    }
-
-    .dp-ss-head-row[data-layout='row'] .dp-ss-close {
-      order: 3;
-    }
-  }
-
   .dp-ss-foot {
     background: var(--p-950);
     border-top: 1px solid var(--hair);
@@ -10776,41 +10632,6 @@ button .loader {
      right-aligned tabular numbers; each view scrolls in its own box, so the
      header row (and the Breakdown's country column) stays in place. The
      share image draws its own tables (SummaryStats, SplitStats, StatsTable). */
-  .dp-stats-surface {
-    background: var(--p-950);
-    border: 1px solid var(--hair);
-  }
-
-  .dp-stats-head {
-    border-bottom: 1px solid var(--hair);
-  }
-
-  /* The views (useFitStep): every tab stretched, then tighter tabs, then a
-     strip that scrolls. Measuring gives each tab its natural width. */
-  .dp-stats-tabs[data-fit-measuring] > [role='tab'],
-  .dp-stats-tabs[data-tabs='scroll'] > [role='tab'] {
-    flex: none;
-  }
-
-  .dp-stats-tabs:is([data-tabs='tight'], [data-tabs='scroll']) > [role='tab'] {
-    padding-inline: 7px;
-    font-size: 13.5px;
-  }
-
-  .dp-stats-tabs[data-tabs='scroll'] {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .dp-stats-tabs[data-tabs='scroll']::-webkit-scrollbar {
-    display: none;
-  }
-
-  .dp-stats-foot {
-    background: var(--p-950);
-    border-top: 1px solid var(--hair);
-  }
-
   .dp-stats {
     container: dp-stats / inline-size;
   }
@@ -14366,55 +14187,6 @@ button .loader {
     display: none;
   }
 
-  /* Your profile / Following feed. */
-  .dp-profile-views {
-    display: flex;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 12px;
-  }
-
-  .dp-profile-views > button {
-    flex: 1 1 0;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-height: 40px;
-    padding: 4px 12px;
-    border-radius: 9px;
-    font-size: 13.5px;
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
-    transition: color 0.14s;
-  }
-
-  .dp-profile-views > button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-  }
-
-  .dp-profile-views.is-bar > button {
-    min-height: 44px;
-    font-size: 14px;
-  }
-
-  .dp-profile-foot {
-    background: var(--p-900);
-    border-top: 1px solid var(--hair);
-  }
-
-  /* In the header beside the title (from 2cols), like the libraries'
-     places. */
-  .dp-profile-views.is-header > button {
-    flex: none;
-    min-height: 36px;
-    padding: 0 16px;
-    white-space: nowrap;
-  }
-
   @media (width >= 64rem) {
     .dp-profile-layout {
       flex-direction: row;
@@ -14975,36 +14747,232 @@ button .loader {
     background: transparent;
   }
 
+  /* Four places in a phone's bar: closer together, so none is cut short
+     ("Gespeichert", "Αποθηκευμένα"). */
+  @media (width < 430px) {
+    .dp-cal-library .dp-frame-foot [role='tab'] {
+      padding-inline: 4px;
+      font-size: 13px;
+    }
+  }
+
+  @media (width < 375px) {
+    .dp-cal-library .dp-frame-foot [role='tab'] {
+      padding-inline: 2px;
+      font-size: 12px;
+    }
+  }
+
+  /* The Month tab. Wide: days with their events by name. */
+  .dp-cal-month {
+    display: grid;
+    flex: 1 0 auto;
+    grid-auto-rows: minmax(76px, auto);
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    background: var(--p-900);
+  }
+
+  .dp-cal-month-week {
+    display: grid;
+  }
+
+  .dp-cal-month-week + .dp-cal-month-week {
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-cal-month-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding: 5px 4px 6px;
+  }
+
+  .dp-cal-month-cell + .dp-cal-month-cell {
+    border-left: 1px solid var(--hair);
+  }
+
+  .dp-cal-month-cell.is-out {
+    background: var(--p-950);
+  }
+
+  .dp-cal-month-number {
+    display: inline-grid;
+    place-items: center;
+    height: 22px;
+    color: var(--ink-70);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-cal-month-number.is-today {
+    min-width: 22px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 800;
+  }
+
+  .dp-cal-month-cell > .dp-cal-month-number {
+    align-self: flex-start;
+    margin: 0 0 1px 5px;
+  }
+
+  .dp-cal-month-cell > .dp-cal-month-number.is-today {
+    margin-left: 0;
+  }
+
+  .dp-cal-month-event {
+    display: block;
+    width: 100%;
+    padding: 4px 2px 5px 5px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    line-height: 1.28;
+    text-align: left;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+    transition: background 0.14s;
+  }
+
+  .dp-cal-month-event:hover {
+    background: rgb(255 255 255 / 11%);
+  }
+
+  .dp-cal-month-event:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* In the line with the name, so a long first word goes under it whole. */
+  .dp-cal-month-event > img {
+    display: inline-block;
+    margin: -2px 2px 0 0;
+    border-radius: 4px;
+    vertical-align: -4px;
+  }
+
+  .dp-cal-month-event > b {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .dp-cal-month-event > small {
+    color: var(--ink-70);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .dp-cal-month-event > small > svg {
+    display: inline;
+    width: 12px;
+    height: 12px;
+    margin-left: 3px;
+    fill: var(--accent);
+    color: var(--accent);
+    vertical-align: -1.5px;
+  }
+
+  .dp-cal-month-event[data-ended='true'] > :not(small) {
+    opacity: 0.62;
+  }
+
+  /* The Month tab on phones: days with hearts. */
+  .dp-cal-month-step {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    color: var(--ink-70);
+  }
+
+  .dp-cal-hearts {
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-cal-hearts > * + * {
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-cal-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    height: 58px;
+    padding-top: 3px;
+    border-radius: 11px;
+  }
+
+  .dp-cal-day[aria-pressed='true'] {
+    background: var(--p-750);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+
+  .dp-cal-day .dp-cal-month-number {
+    height: 20px;
+    font-size: 12.5px;
+  }
+
+  .dp-cal-day .dp-cal-month-number.is-today {
+    min-width: 20px;
+  }
+
+  .dp-cal-day-hearts {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    place-content: center;
+    gap: 0 2px;
+    width: 44px;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+
+  .dp-cal-day-hearts > img {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+  }
+
+  /* Two side by side, also in a 320px phone's 42px columns. */
+  .dp-cal-day-hearts[data-count='2'] > img {
+    width: min(20px, calc(50% - 1px));
+    height: 20px;
+  }
+
+  .dp-cal-day-hearts[data-count='3'] {
+    width: 36px;
+  }
+
+  .dp-cal-day-hearts[data-count='3'] > * {
+    width: 16.5px;
+    height: 16.5px;
+  }
+
+  .dp-cal-day-hearts > .dp-cal-day-more {
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .dp-cal-day[data-ended='true'] img {
+    opacity: 0.62;
+  }
+
   /* The form: the event as the row will draw it, in a dark well. */
   .dp-cal-preview {
     border: 1px solid var(--hair);
     border-radius: 14px;
     background: rgb(0 0 0 / 25%);
-  }
-
-  .dp-cal-field {
-    border: 1px solid var(--hair-2);
-    border-radius: 12px;
-    background: rgb(0 0 0 / 28%);
-  }
-
-  .dp-cal-field:focus-within {
-    border-color: transparent;
-    outline: 2px solid var(--accent);
-  }
-
-  /* Native date and time pickers: a light icon at the ink's quiet tone. */
-  .dp-cal-field input {
-    color-scheme: dark;
-  }
-
-  .dp-cal-field input::-webkit-calendar-picker-indicator {
-    cursor: pointer;
-    opacity: 0.7;
-  }
-
-  .dp-cal-field input::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
   }
 
   /* The row's last tile: a quiet way to find more events. */

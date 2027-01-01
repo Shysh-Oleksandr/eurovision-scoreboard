@@ -124,6 +124,11 @@
     "keep": "Tout garder",
     "details": "Détails de l’erreur",
     "copied": "Copié",
+    "noPage": {
+      "title": "Il n’y a pas de page ici",
+      "text": "L’adresse contient peut-être une faute de frappe, ou la page a été déplacée.",
+      "home": "Ouvrir DouzePoints"
+    },
     "imageUpload": {
       "error": "Échec du traitement de l’image",
       "errorUnsupportedImageType": "Type d’image non pris en charge. Autorisés : PNG, JPEG, WEBP, SVG",
@@ -1371,7 +1376,7 @@
       "joinedOn": "Inscrit le",
       "followers": "{count} {count, plural, =1 {abonné} few {abonnés} other {abonnés}}",
       "yourProfile": "Votre profil",
-      "following": "Suivant",
+      "following": "Suivi",
       "followedUser": "Suivi avec succès !",
       "unfollowedUser": "Suivi avec succès !",
       "follow": "Suivre",
@@ -1407,7 +1412,7 @@
       "contests": "Concours",
       "designs": "Designs"
     },
-    "foundNItems": "{count} {count, plural, =1 {élément} other {éléments}} trouvé(s)",
+    "foundNItems": "{count} {count, plural, =1 {élément} other {éléments}}",
     "userProfile": {
       "noContentFound": "Aucun contenu ne correspond à votre recherche.",
       "noFollowingContent": "Aucun contenu de personnes que vous suivez encore. Suivez des personnes pour voir leurs thèmes et concours ici."
@@ -3856,6 +3861,15 @@
     "settings": {
       "showRow": "Afficher le calendrier dans la configuration",
       "showRowTip": "La rangée d’événements enregistrés et officiels sous Thèmes, Concours et Visuels."
+    },
+    "month": {
+      "tab": "Mois",
+      "previous": "Mois précédent",
+      "following": "Mois suivant",
+      "empty": "Rien d’officiel ni d’enregistré ce mois-ci.",
+      "emptyDay": "Rien d’officiel ni d’enregistré ce jour-là.",
+      "next": "Prochain : {date}",
+      "noTime": "Heure à confirmer"
     },
     "addEvents": "Trouver des événements à ajouter",
     "addEventFromContest": "Ajouter un événement",

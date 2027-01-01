@@ -70,6 +70,7 @@ uploads), `countryCode` (real events: the flag's, or picked for an image),
 | `GET /me/saved` | signed in | upcoming saves |
 | `GET /state?ids=` | signed in | `{ savedIds }` |
 | `GET /row?official=next\|all\|none&ids=` | anyone | `{ saved, resolved, official, defaultPinned }` |
+| `GET /month?from=&to=&ids=` | anyone | `{ events, savedIds, next }`: every official, saved or asked-for event overlapping the range (62 days at most), ended ones too, and the first one after it |
 | `GET /matches?name=&startsAt?&countryCode?&exclude?` | signed in | "Already in Community": up to 5 |
 
 Blocked users' events stay out of Community, the official layer and the
@@ -108,8 +109,8 @@ Under the library buttons in `WidgetsSection`. One request
   time yet": a date-only event drops the weekday) and a count box like the
   board's points box (`cardCountdown`: days, then hours and minutes, then
   minutes, then Live with a dot). Numbers change once a minute (`useNow`).
-- **First tile** opens the library (Saved, or Community when the row is
-  empty); a quiet dashed **+** at the end opens Community. No card menu:
+- **First tile** opens the library where it was left, Month the first time
+  (Saved with the events hidden: the way to show them again is there); a quiet dashed **+** at the end opens Community. No card menu:
   a card opens its event.
 - Scrolls sideways; phones run it edge to edge, mouse users get ‹ › over a
   fade (`(hover: hover) and (pointer: fine)` only).
@@ -142,7 +143,10 @@ official events, Edit and Delete for the owner, Report for others).
 
 ## 6. The library (`CalendarModal`)
 
-The Themes and Contests frame (`LibraryModal`):
+The Themes and Contests frame (`LibraryModal`), with a tab of its own before
+Yours (`firstTabs`):
+
+- **Month** (`MonthPlace`): §6.1.
 
 - **Yours**: upcoming events by month, then Ended (greyed) for copying next
   year. Signed out: the sign-in panel.
@@ -156,6 +160,33 @@ The Themes and Contests frame (`LibraryModal`):
   select (the libraries' `useCreatedFilter`: when the event was added, not
   its own date, in whole local days). To find events worth the label: Real,
   not official yet + Created + Most saved.
+
+### 6.1 Month (`MonthPlace`, `src/calendar/month.ts`, tested)
+
+Official events and the fan's saved ones as a month (spec:
+`.scratch/calendar/spec-month.md`). Nothing else: Community has too many
+copies of one show. Official events hidden from the row still show, because
+hiding is about the row.
+
+- **Data:** `GET /month` for the month in the fan's zone with a day's margin;
+  the client sorts events into days (`eventsByDay`). The months next to it
+  are prefetched. Saved ones come from `savedIds`, since the row only knows
+  upcoming events; signed out, from `localSaves`.
+- **Days** (`eventDays`): a timed event is on the fan's day, a date-only one
+  on its own zone's. One that lasts 24 hours or more is on each of its days
+  (a last night that ends before 6 counts as the day before); a show that
+  ends after midnight stays on its evening.
+- **Opens** on this month, or the next with events when nothing is left
+  (`openingMonth`), then stays where the fan goes.
+- **Weeks** start where the device's language says (`firstWeekDay`), not the
+  app's: "en" alone would mean Sunday for all of Europe. `en-US` outside
+  America counts as Monday.
+- **Two layouts by its own width** (`useHasNames`, 720px): names in the days,
+  or hearts with the picked day's events listed below. The year is dropped
+  from a name when it's the month's (`shortEventName`), and a last number
+  stays with its word (`splitLastNumber`).
+- An older backend has no `/month`: the tab shows the load error and the
+  other tabs work, so the backend deploys first.
 
 ## 7. The form (`EventFormModal`)
 
@@ -179,6 +210,7 @@ submit it): Enter in a text, date or time field saves.
 
 ## 8. Not yet
 
-Your-country-first ranking (every real event stores `countryCode` for it),
+Swiping between months and adding an event on a day, your-country-first
+ranking (every real event stores `countryCode` for it),
 reminders, home-screen widgets, events on profile pages, "compare with your
 prediction", and `?event=` universal links (store build).

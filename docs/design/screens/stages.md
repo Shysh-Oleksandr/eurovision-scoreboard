@@ -29,8 +29,8 @@ result back ("10 of 15 entries go through.", "Places 1–10: Grand Final,
 - **Order is dragged by the grip** (`SortableKnob`, so rows scroll on
   touch). A move that leaves a target running earlier says so under the
   rows, with Undo.
-- Save waits for a change; Enter in any field saves; Delete stage is quiet
-  red text in `EntryActionBar`.
+- A small dialog (`Dialog`). Save waits for a change; Enter in any field
+  saves; Delete stage is quiet red text at the far left.
 
 ## Reorder stages (`StageReorderModal`)
 

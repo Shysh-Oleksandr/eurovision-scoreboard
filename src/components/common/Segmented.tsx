@@ -24,6 +24,8 @@ interface SegmentedProps<T extends string> {
   equal?: boolean;
   /** Labels take two lines instead of being cut. */
   wrap?: boolean;
+  /** More than a phone's width holds: they scroll sideways, never cut. */
+  scrolls?: boolean;
   disabled?: boolean;
   className?: string;
 }
@@ -46,6 +48,7 @@ function Segmented<T extends string>({
   size = 'md',
   equal = false,
   wrap = false,
+  scrolls = false,
   disabled = false,
   className = '',
 }: SegmentedProps<T>) {
@@ -87,6 +90,8 @@ function Segmented<T extends string>({
       onKeyDown={onKeyDown}
       className={`dp-sim-seg flex min-w-0 gap-0.5 rounded-xl p-[3px] ${
         disabled ? 'opacity-55' : ''
+      } ${
+        scrolls ? 'max-w-full overflow-x-auto [scrollbar-width:none]' : ''
       } ${className}`}
     >
       {options.map((option, i) => {
@@ -107,7 +112,7 @@ function Segmented<T extends string>({
             onClick={() => pick(i)}
             className={`${isOn ? 'is-on' : 'text-white/70 hover:text-white'} ${
               SIZE[size]
-            } ${equal ? 'flex-1' : 'flex-auto'} ${
+            } ${scrolls ? 'flex-none' : equal ? 'flex-1' : 'flex-auto'} ${
               wrap ? '!px-1 leading-[1.15]' : 'whitespace-nowrap'
             } flex min-w-0 items-center justify-center gap-1.5 rounded-[9px] font-bold transition-colors disabled:cursor-default disabled:text-white/35`}
           >

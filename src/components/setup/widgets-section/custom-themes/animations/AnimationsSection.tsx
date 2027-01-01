@@ -5,7 +5,6 @@ import React, { useMemo, useState } from 'react';
 import ColorEditor from '../colors/ColorEditor';
 import { douzeColors } from '../colors/themeColors';
 import { useThemeDraft } from '../draft/ThemeDraftProvider';
-import ChoiceTiles from '../editor/ChoiceTiles';
 import EditorToggle from '../editor/EditorToggle';
 import { SectionLook, usePreviewLook } from '../editor/PreviewLook';
 import { useRowLook } from '../editor/RowPicture';
@@ -21,6 +20,7 @@ import MovePicture from './MovePicture';
 import { useDouzeColorName } from './useDouzeColorName';
 
 import Button from '@/components/common/Button';
+import ChoiceTiles from '@/components/common/ChoiceTiles';
 import { getThemeForYear } from '@/theme/themes';
 import type { BoardAnimationMode } from '@/theme/types';
 import { VOTE_INTRO_LOOKS } from '@/voteIntro/looks';

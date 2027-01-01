@@ -1,14 +1,14 @@
-import { Check, Link2, Trash2, Upload, X } from 'lucide-react';
+import { Link2, Trash2, Upload, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { BaseCountry } from '../../models';
 import Button from '../common/Button';
+import { Checkbox } from '../common/Checkbox';
 import CustomSelect from '../common/customSelect/CustomSelect';
-import Modal from '../common/Modal/Modal';
-import { Input } from '../Input';
+import { FieldError, FieldHint, TextField } from '../common/Field';
+import Dialog from '../common/Modal/Dialog';
 
-import EntryActionBar from './custom-entry/EntryActionBar';
 import EntryColorsField from './custom-entry/EntryColorsField';
 import EntryRowPreview from './custom-entry/EntryRowPreview';
 import FlagPicker, { FlagTab } from './custom-entry/FlagPicker';
@@ -52,9 +52,6 @@ interface CustomCountryModalProps {
 }
 
 const ACCEPTED_IMAGES = 'image/png, image/jpeg, image/webp, image/svg+xml';
-const ERROR_TEXT =
-  'text-sm leading-snug text-balance text-[color:var(--badge-red-ink)]';
-
 /** "Add another" stays on for the rest of the session once a host turns it on. */
 let addAnotherPreference = false;
 
@@ -303,7 +300,7 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
   /** After a save with "Add another" on: a fresh entry in the same group. */
   const startNext = () => {
     resetTo({ ...draftFor(undefined, groupId) });
-    contentRef.current?.closest('.overflow-y-auto')?.scrollTo({ top: 0 });
+    contentRef.current?.closest('.dp-dialog-body')?.scrollTo({ top: 0 });
     nameInputRef.current?.focus();
   };
 
@@ -422,15 +419,6 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
     });
   };
 
-  // Enter in Name or Short code saves, like any form.
-  const onFormKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
-    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
-    if (!(e.target instanceof HTMLInputElement)) return;
-
-    e.preventDefault();
-    void handleSave();
-  };
-
   // Desktop: an image dropped anywhere on the modal becomes the flag.
   const hasFiles = (e: React.DragEvent) =>
     Array.from(e.dataTransfer.types).includes('Files');
@@ -461,9 +449,9 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
     : {};
 
   const flagStatus = flagError ? (
-    <p className={ERROR_TEXT}>{flagError}</p>
+    <FieldError id="entryFlag-error">{flagError}</FieldError>
   ) : file ? (
-    <p className="flex items-baseline gap-2 text-sm leading-snug text-white/70 min-w-0">
+    <p className="flex items-baseline gap-2 px-0.5 text-[12.5px] font-semibold leading-[1.4] text-white/75 min-w-0">
       <span className="min-w-0 break-words">
         {t('uploadStaged', { fileName: file.name })}
       </span>
@@ -476,142 +464,85 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
       </button>
     </p>
   ) : (
-    <p className="text-sm leading-snug text-balance text-white/60">
-      {canDrop ? t('uploadHintDrop') : t('uploadHint')}
-    </p>
-  );
-
-  const leadingAction = isEditMode ? (
-    <Button
-      variant="surface"
-      size="lg"
-      className="dp-act--quiet dp-act--danger -ml-2.5"
-      Icon={<Trash2 className="size-[18px]" />}
-      onClick={handleDelete}
-      aria-label={t('deleteEntry')}
-    >
-      <span className="dp-entry-bar-label">{t('deleteEntry')}</span>
-    </Button>
-  ) : (
-    <button
-      type="button"
-      aria-pressed={addAnother}
-      onClick={() => {
-        addAnotherPreference = !addAnother;
-        setAddAnother(!addAnother);
-      }}
-      className="flex items-center gap-2 h-[46px] -ml-2.5 px-2.5 rounded-xl text-[13px] font-bold whitespace-nowrap text-white/80 hover:text-white hover:bg-white/[.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-    >
-      <span
-        className={`dp-check ${
-          addAnother ? 'is-on' : ''
-        } w-[17px] h-[17px] rounded-[5px] grid place-items-center flex-none`}
-        aria-hidden="true"
-      >
-        <Check className="size-3" strokeWidth={3} />
-      </span>
-      {t('addAnother')}
-    </button>
+    <FieldHint>{canDrop ? t('uploadHintDrop') : t('uploadHint')}</FieldHint>
   );
 
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      overlayClassName="!z-[1001]"
-      containerClassName="!w-[min(100%,500px)]"
-      contentClassName="text-white narrow-scrollbar dp-flat"
-      fullScreenOnPhone
-      ariaLabelledBy="entryModal-title"
-      bottomContent={
-        <EntryActionBar
-          leading={leadingAction}
-          onCancel={onClose}
-          onSave={handleSave}
-          isSaving={isSaving}
-          saveDisabled={!hasChanges}
-        />
+      width={500}
+      tall
+      title={isEditMode ? t('editEntry') : t('newEntry')}
+      action={{
+        label: tCommon('save'),
+        onClick: () => void handleSave(),
+        isLoading: isSaving,
+        disabled: !hasChanges,
+      }}
+      lead={
+        isEditMode
+          ? {
+              label: t('deleteEntry'),
+              icon: <Trash2 className="size-[18px]" />,
+              onClick: handleDelete,
+              tone: 'danger',
+            }
+          : undefined
+      }
+      footStart={
+        !isEditMode && (
+          <Checkbox
+            id="entryAnother"
+            label={t('addAnother')}
+            checked={addAnother}
+            onChange={() => {
+              addAnotherPreference = !addAnother;
+              setAddAnother(!addAnother);
+            }}
+          />
+        )
       }
     >
       <div ref={contentRef} className="flex flex-col" {...dropHandlers}>
-        <h2 id="entryModal-title" className="text-2xl font-bold mb-4">
-          {isEditMode ? t('editEntry') : t('newEntry')}
-        </h2>
-
         <EntryRowPreview
           name={trimmedName}
           flag={previewFlag}
           placeholder={t('previewName')}
         />
 
-        <form
-          className="mt-6 flex flex-col gap-2"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            void handleSave();
-          }}
-          onKeyDown={onFormKeyDown}
-        >
-          {/* Fields line up even when a long label ("Código curto") wraps. */}
-          <div className="flex items-end gap-2.5">
-            <div className="flex flex-col gap-2 flex-1 min-w-0">
-              <label htmlFor="entryName" className="text-white font-medium">
-                {tCommon('name')}
-              </label>
-              <Input
-                id="entryName"
-                ref={nameInputRef}
-                type="text"
-                value={name}
-                maxLength={100}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (e.target.value.trim()) setNameError(null);
-                }}
-                placeholder={tCommon('enterName')}
-                autoComplete="off"
-                aria-invalid={nameError ? true : undefined}
-                aria-describedby={nameError ? 'entryName-error' : undefined}
-                className="h-12"
-              />
-            </div>
-            <div className="flex flex-col gap-2 flex-none w-[6.5rem]">
-              <label
-                htmlFor="entryShortCode"
-                className="text-white font-medium"
-              >
-                {t('shortCode')}
-              </label>
-              <Input
-                id="entryShortCode"
-                type="text"
-                value={shortCode}
-                onChange={(e) =>
-                  setShortCode(normalizeShortCode(e.target.value))
-                }
-                placeholder={suggestShortCode(name)}
-                autoCapitalize="characters"
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                aria-describedby="entryShortCode-hint"
-                className="h-12 font-semibold tracking-wider placeholder:font-normal"
-              />
-            </div>
+        <div className="mt-5 flex flex-col gap-1.5">
+          <div className="flex items-start gap-2.5">
+            <TextField
+              id="entryName"
+              ref={nameInputRef}
+              label={tCommon('name')}
+              value={name}
+              onValue={(value) => {
+                setName(value);
+                if (value.trim()) setNameError(null);
+              }}
+              error={nameError}
+              maxLength={100}
+              placeholder={tCommon('enterName')}
+              autoComplete="off"
+              className="flex-1"
+            />
+            <TextField
+              id="entryShortCode"
+              label={t('shortCode')}
+              value={shortCode}
+              onValue={(value) => setShortCode(normalizeShortCode(value))}
+              placeholder={suggestShortCode(name)}
+              autoCapitalize="characters"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              className="w-[112px] flex-none"
+            />
           </div>
-          {nameError && (
-            <span id="entryName-error" className={ERROR_TEXT}>
-              {nameError}
-            </span>
-          )}
-          <span
-            id="entryShortCode-hint"
-            className="text-white/60 text-sm leading-snug text-balance"
-          >
-            {t('shortCodeHint')}
-          </span>
-        </form>
+          <FieldHint>{t('shortCodeHint')}</FieldHint>
+        </div>
 
         <section
           aria-labelledby="entryFlag-label"
@@ -619,7 +550,10 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
         >
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-3">
-              <h3 id="entryFlag-label" className="text-white font-medium">
+              <h3
+                id="entryFlag-label"
+                className="text-[15px] font-extrabold leading-[1.3] tracking-[-.01em]"
+              >
                 {t('flag')}
               </h3>
               <Button
@@ -658,64 +592,41 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
           />
 
           {linkOpen ? (
-            <div className="flex flex-col gap-2">
-              <label htmlFor="entryFlagLink" className="text-white font-medium">
-                {t('imageLink')}
-              </label>
-              <div className="relative">
-                <Input
-                  id="entryFlagLink"
-                  ref={linkInputRef}
-                  type="url"
-                  inputMode="url"
-                  value={linkValue}
-                  onChange={(e) => {
-                    setLinkValue(e.target.value);
-                    setLinkTouched(false);
-                    setFlagError(null);
-                    // The last flag chosen wins: a typed link replaces a
-                    // staged upload, as a picked tile does.
-                    if (e.target.value.trim() && file) clearFile();
-                  }}
-                  onBlur={() => setLinkTouched(true)}
-                  onKeyDown={(e) => {
-                    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
-                    e.preventDefault();
-                    void handleSave();
-                  }}
-                  placeholder="https://"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  aria-invalid={linkError ? true : undefined}
-                  aria-describedby={
-                    linkError ? 'entryFlagLink-error' : 'entryFlagLink-hint'
-                  }
-                  className="h-12 !pr-12"
-                />
-                <button
-                  type="button"
-                  onClick={closeLink}
-                  aria-label={t('removeLink')}
-                  title={t('removeLink')}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-lg text-white/60 hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-              {linkError ? (
-                <span id="entryFlagLink-error" className={ERROR_TEXT}>
-                  {linkError}
-                </span>
-              ) : (
-                <span
-                  id="entryFlagLink-hint"
-                  className="text-white/60 text-sm leading-snug text-balance"
-                >
-                  {t('linkHint')}
-                </span>
-              )}
+            <div className="relative">
+              <TextField
+                id="entryFlagLink"
+                ref={linkInputRef}
+                label={t('imageLink')}
+                type="url"
+                inputMode="url"
+                value={linkValue}
+                onValue={(value) => {
+                  setLinkValue(value);
+                  setLinkTouched(false);
+                  setFlagError(null);
+                  // The last flag chosen wins: a typed link replaces a
+                  // staged upload, as a picked tile does.
+                  if (value.trim() && file) clearFile();
+                }}
+                onBlur={() => setLinkTouched(true)}
+                placeholder="https://"
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                inputClassName="!pr-9"
+                hint={t('linkHint')}
+                error={linkError}
+              />
+              <button
+                type="button"
+                onClick={closeLink}
+                aria-label={t('removeLink')}
+                title={t('removeLink')}
+                className="absolute right-2 top-2 grid size-9 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white"
+              >
+                <X className="size-4" />
+              </button>
               {usesLink && linkIsValid && (
                 // Finds out whether the link is an image the board can draw.
                 <img
@@ -768,7 +679,7 @@ const CustomCountryModal: React.FC<CustomCountryModalProps> = ({
           />
         </div>
       </div>
-    </Modal>
+    </Dialog>
   );
 };
 

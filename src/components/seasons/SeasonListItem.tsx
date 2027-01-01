@@ -199,7 +199,7 @@ const SeasonListItem: React.FC<{
             <Button
               variant="cta"
               size="lg"
-              className="flex-1 min-w-[120px] justify-center !uppercase"
+              className="flex-1 min-w-[120px] justify-center"
               disabled={offline || openId === season._id}
               isLoading={busy === 'season'}
               onClick={() => void open()}

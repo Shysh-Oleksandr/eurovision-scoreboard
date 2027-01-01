@@ -119,7 +119,9 @@ const ButtonBase = ({
     tertiary: `${legacyGradient} bg-primary-800 from-primary-800 to-gray-600/70 text-white hover:bg-gray-500`,
     destructive: `${legacyGradient} bg-red-900 from-red-900 to-red-600/40 text-white hover:bg-red-700`,
     // Hue-derived design-system surfaces (src/styles.css `dp-*`, tokens.css).
-    cta: 'dp-cta normal-case',
+    // In capitals, the only ones in the app (`uppercase` above); a long
+    // translation takes two lines.
+    cta: 'dp-cta !leading-[1.15]',
     surface: 'dp-act text-white normal-case',
     surfaceStrong: 'dp-act dp-act--strong text-white normal-case',
     quiet: 'dp-act dp-act--quiet text-white normal-case',

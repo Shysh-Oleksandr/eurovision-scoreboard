@@ -104,6 +104,7 @@ const IconButtonTooltip = ({ content, children, className = '' }: Props) => {
 
   const child = React.Children.only(children) as ReactElement<{
     className?: string;
+    onClick?: React.MouseEventHandler<HTMLElement>;
     onMouseEnter?: React.MouseEventHandler<HTMLElement>;
     onMouseLeave?: React.MouseEventHandler<HTMLElement>;
     ref?: React.Ref<HTMLElement>;
@@ -113,6 +114,12 @@ const IconButtonTooltip = ({ content, children, className = '' }: Props) => {
     // React 19 moved `ref` into props; reading `element.ref` warns.
     ref: mergeRefs(triggerRef, child.props.ref),
     className: [child.props.className, className].filter(Boolean).join(' '),
+    // A press answers what the tooltip says, and often opens a window the
+    // tooltip would stay on top of (the pointer never leaves the button).
+    onClick: (event: React.MouseEvent<HTMLElement>) => {
+      handleMouseLeave();
+      child.props.onClick?.(event);
+    },
     onMouseEnter: (event: React.MouseEvent<HTMLElement>) => {
       child.props.onMouseEnter?.(event);
       handleMouseEnter();

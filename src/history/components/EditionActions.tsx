@@ -162,7 +162,7 @@ const EditionActions: React.FC<{ summary: EditionSummary }> = ({ summary }) => {
       onClick: action.run,
     }));
   const button =
-    'dp-act inline-flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none [&_svg]:text-[var(--accent)]';
+    'dp-act inline-flex h-[40px] flex-none items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none [&_svg]:text-[var(--accent)]';
 
   return (
     <div
@@ -174,7 +174,7 @@ const EditionActions: React.FC<{ summary: EditionSummary }> = ({ summary }) => {
         <button
           type="button"
           onClick={() => replay(year)}
-          className="dp-cta inline-flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-xl px-4 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em]"
+          className="dp-cta inline-flex h-[40px] flex-none items-center gap-2 whitespace-nowrap rounded-xl px-4 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em]"
         >
           <Play className="size-4" aria-hidden />
           {t('front.replay')}
@@ -205,7 +205,7 @@ const EditionActions: React.FC<{ summary: EditionSummary }> = ({ summary }) => {
             title={t('actions.more')}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            className="dp-act grid h-10 w-10 flex-none place-items-center rounded-xl [[data-actions=all]_&]:hidden"
+            className="dp-act grid h-[40px] w-[40px] flex-none place-items-center rounded-xl [[data-actions=all]_&]:hidden"
           >
             <MoreHorizontal className="size-5" aria-hidden />
           </button>

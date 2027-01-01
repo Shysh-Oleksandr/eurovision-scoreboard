@@ -31,7 +31,7 @@ export const ANIMATION_DURATION = 200;
  * while the status bar is opaque; the native apps draw under it), and
  * exposes the home-indicator inset (`--safe-bottom-bar`) as
  * `--modal-safe-bottom` for the footer (`ModalBottomContent`,
- * `ModalBottomCloseButton`, …) to add to its padding, so the footer's own
+ * …) to add to its padding, so the footer's own
  * background runs to the screen edge.
  */
 const FULL_SCREEN_CONTAINER =

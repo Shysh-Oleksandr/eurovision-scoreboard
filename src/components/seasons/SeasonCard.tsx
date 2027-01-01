@@ -346,7 +346,7 @@ const SeasonCard: React.FC<SeasonCardProps> = ({
               <Button
                 variant="cta"
                 size="lg"
-                className="flex-1 min-w-[120px] justify-center !uppercase"
+                className="flex-1 min-w-[120px] justify-center"
                 disabled={(offline && !local) || openId === season._id}
                 isLoading={busy === 'season'}
                 onClick={() => void openMine()}
@@ -357,7 +357,7 @@ const SeasonCard: React.FC<SeasonCardProps> = ({
               <Button
                 variant="cta"
                 size="lg"
-                className="flex-1 min-w-[120px] justify-center !uppercase"
+                className="flex-1 min-w-[120px] justify-center"
                 Icon={<CopyPlus className="size-[18px]" />}
                 disabled={offline}
                 onClick={makeItYours}

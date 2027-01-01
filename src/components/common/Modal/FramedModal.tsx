@@ -74,6 +74,11 @@ interface FramedModalProps<T extends string> {
   renderPanel?: (tab: T) => React.ReactNode;
   /** A new key (another page) scrolls that tab's panel back to its top. */
   panelResetKey?: (tab: T) => unknown;
+  /**
+   * False for a tab that lays itself out: a column that fills the panel,
+   * with its own padding and scrolling.
+   */
+  panelScrolls?: (tab: T) => boolean;
   /** The padding inside each scrolling panel (and the body). */
   panelClassName?: string;
   /**
@@ -94,6 +99,8 @@ interface FramedModalProps<T extends string> {
   withBlur?: boolean;
   /** Keep the tree after the first open: it reopens where it was left. */
   keepMounted?: boolean;
+  /** With `keepMounted` and a body of its own: it reopens where it was. */
+  rememberScroll?: boolean;
 }
 
 /**
@@ -113,6 +120,7 @@ function FramedModal<T extends string>({
   tabs,
   renderPanel,
   panelResetKey,
+  panelScrolls,
   panelClassName = DEFAULT_PANEL_CLASS,
   children,
   bodyScrolls = true,
@@ -123,6 +131,7 @@ function FramedModal<T extends string>({
   dataTheme,
   withBlur,
   keepMounted = false,
+  rememberScroll,
 }: FramedModalProps<T>) {
   const baseId = useId();
   const titleId = `${baseId}-title`;
@@ -148,6 +157,7 @@ function FramedModal<T extends string>({
           active={value === tabs.value}
           resetKey={panelResetKey?.(value)}
           className={panelClassName}
+          scrolls={panelScrolls?.(value) ?? true}
         >
           {visited.includes(value) && renderPanel(value)}
         </FramedModalPanel>
@@ -181,6 +191,7 @@ function FramedModal<T extends string>({
       isOpen={isOpen}
       onClose={onClose}
       keepMounted={keepMounted}
+      rememberScroll={rememberScroll}
       unstyledSurface
       fullScreenOnPhone
       withBlur={withBlur}
@@ -221,6 +232,7 @@ function FramedModal<T extends string>({
                   onChange={tabs.onChange}
                   ariaLabelledBy={titleId}
                   large
+                  fill
                 />
               </div>
             )}
@@ -337,6 +349,7 @@ interface FramedModalPanelProps {
   ariaLabelledBy: string;
   active: boolean;
   resetKey?: unknown;
+  scrolls: boolean;
   className: string;
   children: React.ReactNode;
 }
@@ -347,6 +360,7 @@ const FramedModalPanel: React.FC<FramedModalPanelProps> = ({
   ariaLabelledBy,
   active,
   resetKey,
+  scrolls,
   className,
   children,
 }) => {
@@ -360,12 +374,14 @@ const FramedModalPanel: React.FC<FramedModalPanelProps> = ({
       aria-labelledby={ariaLabelledBy}
       hidden={!active}
       className={
-        active
+        !active
+          ? undefined
+          : scrolls
           ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain narrow-scrollbar'
-          : undefined
+          : 'flex min-h-0 flex-1 flex-col'
       }
     >
-      <div className={className}>{children}</div>
+      {scrolls ? <div className={className}>{children}</div> : children}
     </div>
   );
 };

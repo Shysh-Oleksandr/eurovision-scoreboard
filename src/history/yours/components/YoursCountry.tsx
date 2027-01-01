@@ -15,6 +15,7 @@ import ContestStrip, { ContestCell, useStripCells } from './ContestStrip';
 import EntryFlagImage from './EntryFlagImage';
 import YoursFilter from './YoursFilter';
 
+import Segmented from '@/components/common/Segmented';
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
 import { buildCountryDesign } from '@/graphics/templates/history';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
@@ -396,26 +397,19 @@ const ContestList: React.FC<{ code: string; stats: YoursEntryStats }> = ({
           {t('country.list')}
         </h3>
         {stats.hosted.length > 0 && stats.participations.length > 0 && (
-          <div
-            role="tablist"
-            aria-label={t('country.list')}
-            className="dp-sim-seg inline-flex gap-0.5 rounded-xl p-[3px]"
-          >
-            {(['all', 'hosted'] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={value === tab}
-                onClick={() => setPicked(value)}
-                className={`${
-                  value === tab ? 'is-on' : 'text-white/70 hover:text-white'
-                } h-[32px] whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-              >
-                {t(value === 'all' ? 'country.listAll' : 'country.listHosted')}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            size="sm"
+            className="flex-none"
+            ariaLabel={t('country.list')}
+            value={tab}
+            options={(['all', 'hosted'] as const).map((value) => ({
+              value,
+              label: t(
+                value === 'all' ? 'country.listAll' : 'country.listHosted',
+              ),
+            }))}
+            onChange={setPicked}
+          />
         )}
       </div>
       <ul className="lg:columns-2 lg:gap-11">

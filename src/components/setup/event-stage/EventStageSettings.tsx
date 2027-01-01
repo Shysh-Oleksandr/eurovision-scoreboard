@@ -31,14 +31,12 @@ interface EventStageSettingsProps {
   isEditMode: boolean;
   isLastStage: boolean;
   eventStageToEdit?: EventStage;
-  titleId: string;
 }
 
 const EventStageSettings: React.FC<EventStageSettingsProps> = ({
   isEditMode,
   isLastStage,
   eventStageToEdit,
-  titleId,
 }) => {
   const {
     register,
@@ -63,14 +61,7 @@ const EventStageSettings: React.FC<EventStageSettingsProps> = ({
 
   return (
     <div className="flex flex-col">
-      <h2
-        id={titleId}
-        className="m-0 text-[20px] font-extrabold leading-[1.25] tracking-[-.02em] text-balance"
-      >
-        {isEditMode ? t('editStage') : t('addStage')}
-      </h2>
-
-      <div className="mt-4 flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5">
         <Field label={tCommon('name')} htmlFor={nameId} invalid={!!errors.name}>
           <input
             id={nameId}

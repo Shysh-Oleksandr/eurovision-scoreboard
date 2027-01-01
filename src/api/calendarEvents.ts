@@ -12,6 +12,7 @@ import type {
   CalendarEvent,
   CalendarEventInput,
   CalendarEventListResponse,
+  CalendarMonthResponse,
   CalendarRowResponse,
   CalendarShow,
   CalendarSort,
@@ -185,6 +186,71 @@ export function useCalendarRowQuery({
   });
 }
 
+export interface CalendarMonthParams {
+  /** The range as ISO instants (`monthRange`). */
+  from: string;
+  to: string;
+  /** A signed-out fan's saves. */
+  ids: string[];
+  /** The signed-in viewer (part of the key, so a sign-in refetches). */
+  viewerId: string | null;
+}
+
+/** The server resolves this many ids at once. */
+const MAX_IDS = 60;
+
+const calendarMonthOptions = ({
+  from,
+  to,
+  ids,
+  viewerId,
+}: CalendarMonthParams) => {
+  const sortedIds = [...new Set(ids)].slice(-MAX_IDS).sort();
+
+  return {
+    queryKey: queryKeys.public.calendarMonth({
+      from,
+      to,
+      ids: sortedIds,
+      viewerId,
+    }),
+    queryFn: async () => {
+      const q = new URLSearchParams({ from, to });
+
+      if (sortedIds.length) q.append('ids', sortedIds.join(','));
+      const { data } = await api.get(`/calendar-events/month?${q.toString()}`);
+
+      return data as CalendarMonthResponse;
+    },
+  };
+};
+
+/** The Month tab: one month of official and saved events, ended ones too. */
+export function useCalendarMonthQuery(params: CalendarMonthParams) {
+  return useQuery<CalendarMonthResponse>({
+    ...calendarMonthOptions(params),
+    // A signed-out save changes the key: keep the month on screen, but never
+    // another month's events.
+    placeholderData: (previous, query) =>
+      (query?.queryKey[3] as { from?: string } | undefined)?.from ===
+      params.from
+        ? previous
+        : undefined,
+    refetchOnMount: 'always',
+  });
+}
+
+/** Loads the months next to the one on screen, so ‹ › show them at once. */
+export function usePrefetchCalendarMonth() {
+  const qc = useQueryClient();
+
+  return (params: CalendarMonthParams) =>
+    void qc.prefetchQuery({
+      ...calendarMonthOptions(params),
+      staleTime: 5 * 60_000,
+    });
+}
+
 export interface CalendarMatchesParams {
   name: string;
   startsAt: string | null;
@@ -355,6 +421,7 @@ export function useToggleSaveCalendarEventMutation() {
         ['user', 'calendar-events', 'saved'],
         ['user', 'calendar-events-state'],
         ['public', 'calendar-events', 'row'],
+        ['public', 'calendar-events', 'month'],
       ]) {
         qc.removeQueries({ queryKey, type: 'inactive' });
         qc.invalidateQueries({ queryKey });

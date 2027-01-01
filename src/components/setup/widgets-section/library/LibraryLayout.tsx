@@ -40,7 +40,7 @@ export const LibraryPlaceLayout: React.FC<LibraryPlaceLayoutProps> = ({
       ref={scrollMemoryRef}
       className="narrow-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-6 2cols:px-5"
     >
-      <div className="flex flex-col gap-2.5 pt-1">
+      <div className="flex flex-col gap-2.5 pt-3">
         {toolbar}
         {rail}
       </div>

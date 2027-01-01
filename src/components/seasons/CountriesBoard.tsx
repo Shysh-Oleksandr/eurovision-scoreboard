@@ -335,7 +335,7 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
       type="button"
       onClick={() => openAddNationalFinal()}
       disabled={working}
-      className="dp-season-board-add flex h-10 items-center gap-1.5 self-start rounded-xl px-3.5 text-[13px] font-bold"
+      className="dp-season-board-add flex h-[40px] items-center gap-1.5 self-start rounded-xl px-3.5 text-[13px] font-bold"
     >
       <Plus className="size-[18px] flex-none" aria-hidden="true" />
       {t('addFinal')}
@@ -365,7 +365,7 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
             <Button
               variant="surface"
               size="md"
-              className="!h-10 px-3.5 dp-act--quiet flex-none"
+              className="!h-[40px] px-3.5 dp-act--quiet flex-none"
               onClick={() => {
                 stopRef.current = true;
               }}
@@ -386,7 +386,7 @@ const Board: React.FC<{ season: ContestSeason }> = ({ season }) => {
             }}
             className={`dp-act ${
               bulkAnchor ? 'is-on' : ''
-            } flex h-10 flex-none items-center gap-2 rounded-xl pl-3 pr-2.5 text-[13.5px] font-extrabold normal-case`}
+            } flex h-[40px] flex-none items-center gap-2 rounded-xl pl-3 pr-2.5 text-[13.5px] font-extrabold normal-case`}
           >
             {progress
               ? t('progress', { done: progress.done, total: progress.total })
@@ -669,7 +669,7 @@ const CountryRow: React.FC<{
           <Button
             variant="surface"
             size="md"
-            className="!h-9 !w-9 flex-none"
+            className="!h-[34px] !w-[34px] flex-none"
             title={t('otherSongs', { country: name })}
             aria-label={t('otherSongs', { country: name })}
             Icon={<RefreshCw className="size-4" />}
@@ -682,7 +682,7 @@ const CountryRow: React.FC<{
             <Button
               variant="surface"
               size="md"
-              className={`!h-9 px-3 ${final ? '!rounded-r-none' : ''}`}
+              className={`!h-[34px] px-3 ${final ? '!rounded-r-none' : ''}`}
               disabled={disabled}
               onClick={() => void openFinal()}
             >
@@ -692,7 +692,7 @@ const CountryRow: React.FC<{
               <Button
                 variant="surface"
                 size="md"
-                className="!h-9 !w-7 !rounded-l-none border-l border-[var(--hair)] !px-0"
+                className="!h-[34px] !w-7 !rounded-l-none border-l border-[var(--hair)] !px-0"
                 title={t('finalMenu', { final: contestTitle(final) })}
                 aria-label={t('finalMenu', { final: contestTitle(final) })}
                 aria-haspopup="menu"
@@ -711,7 +711,7 @@ const CountryRow: React.FC<{
           <Button
             variant="surface"
             size="md"
-            className="!h-9 px-3 dp-act--quiet flex-none"
+            className="!h-[34px] px-3 dp-act--quiet flex-none"
             Icon={<Undo2 className="size-4" />}
             disabled={disabled}
             onClick={() => void run(() => setCountryWithdrawn(code, false))}
@@ -726,7 +726,7 @@ const CountryRow: React.FC<{
           title={howLabel}
           aria-label={howLabel}
           aria-haspopup="dialog"
-          className="dp-act flex h-9 w-9 flex-none items-center justify-center gap-1 rounded-xl text-[13px] font-bold normal-case 2cols:w-auto 2cols:min-w-[104px] 2cols:justify-between 2cols:pl-3 2cols:pr-2"
+          className="dp-act flex h-[34px] w-[34px] flex-none items-center justify-center gap-1 rounded-xl text-[13px] font-bold normal-case 2cols:w-auto 2cols:min-w-[104px] 2cols:justify-between 2cols:pl-3 2cols:pr-2"
         >
           <ListChecks
             className="size-4 flex-none 2cols:hidden"

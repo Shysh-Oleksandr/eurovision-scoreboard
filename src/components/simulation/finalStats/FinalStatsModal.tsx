@@ -1,5 +1,4 @@
 'use client';
-import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, {
   useCallback,
@@ -11,7 +10,7 @@ import React, {
 
 import dynamic from 'next/dynamic';
 
-import Modal from '../../common/Modal/Modal';
+import FramedModal from '../../common/Modal/FramedModal';
 
 import BreakdownView from './BreakdownView';
 import { buildScoreTable } from './scoreTableData';
@@ -109,13 +108,6 @@ const TABLE_TYPES: Record<FinalStatsTab, StatsTableType> = {
 /** The controls row: everything on one line, else the switch on its own. */
 const CONTROL_STEPS = [{ layout: 'row' }, { layout: 'stack' }] as const;
 
-/** The views' tabs: stretched, then tighter, then a strip that scrolls. */
-const TAB_STEPS = [
-  { tabs: 'fill' },
-  { tabs: 'tight' },
-  { tabs: 'scroll' },
-] as const;
-
 interface FinalStatsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -138,8 +130,8 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
   onLoaded,
 }) => {
   const t = useTranslations('simulation.finalStats');
-  const tCommon = useTranslations('common');
   const tHeader = useTranslations('simulation.header');
+  const tPhase = useTranslations('simulation.phaseActions');
 
   const viewedStageId = useScoreboardStore((state) => state.viewedStageId);
   const eventStages = useScoreboardStore((state) => state.eventStages);
@@ -388,42 +380,6 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     selectTab(FinalStatsTab.VOTING_DATA);
   };
 
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const tabListRef = useRef<HTMLDivElement>(null);
-  const tabStep = useFitStep(tabListRef, TAB_STEPS);
-
-  // A strip that scrolls keeps the active tab in sight.
-  useEffect(() => {
-    const list = tabListRef.current;
-    const tab = tabRefs.current[TAB_ORDER.indexOf(activeTab)];
-
-    if (!list || !tab || TAB_STEPS[tabStep].tabs !== 'scroll') return;
-    const left =
-      tab.getBoundingClientRect().left -
-      list.getBoundingClientRect().left +
-      list.scrollLeft;
-    const right = left + tab.offsetWidth;
-
-    if (left < list.scrollLeft) {
-      list.scrollTo({ left: left - 8 });
-    } else if (right > list.scrollLeft + list.clientWidth) {
-      list.scrollTo({ left: right - list.clientWidth + 8 });
-    }
-  }, [activeTab, tabStep]);
-  const handleTabKeyDown = (event: React.KeyboardEvent) => {
-    const step =
-      event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-
-    if (!step) return;
-    event.preventDefault();
-    const index =
-      (TAB_ORDER.indexOf(activeTab) + step + TAB_ORDER.length) %
-      TAB_ORDER.length;
-
-    selectTab(TAB_ORDER[index]);
-    tabRefs.current[index]?.focus();
-  };
-
   const controlsRef = useRef<HTMLDivElement>(null);
   const controlStep = useFitStep(controlsRef, CONTROL_STEPS);
 
@@ -499,98 +455,37 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     })),
   ];
 
-  const topBar = (
-    <header className="dp-stats-head flex items-center gap-2 2cols:gap-3 px-3 py-2.5 2cols:px-4 2cols:py-3">
-      <div
-        ref={tabListRef}
-        role="tablist"
-        aria-label={t('statsViews')}
-        onKeyDown={handleTabKeyDown}
-        {...fitStepAttributes(TAB_STEPS[tabStep])}
-        className="dp-sim-seg dp-stats-tabs flex flex-1 min-w-0 2cols:flex-none 2cols:w-[min(100%,560px)] gap-0.5 rounded-xl p-[3px]"
-      >
-        {TAB_ORDER.map((tab, index) => {
-          const isOn = tab === activeTab;
+  const viewClass = (tab: FinalStatsTab) =>
+    tab === activeTab ? 'h-full' : 'hidden';
 
-          return (
-            <button
-              key={tab}
-              ref={(el) => {
-                tabRefs.current[index] = el;
-              }}
-              type="button"
-              role="tab"
-              aria-selected={isOn}
-              tabIndex={isOn ? 0 : -1}
-              onClick={() => selectTab(tab)}
-              className={`${
-                isOn ? 'is-on' : 'text-white/70 hover:text-white'
-              } h-[40px] 2cols:h-[36px] min-w-0 flex-auto truncate rounded-[9px] px-2.5 2cols:px-3 text-[14px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-            >
-              {tabLabels[tab]}
-            </button>
-          );
-        })}
-      </div>
-      <div className="hidden 2cols:flex items-center gap-2 ml-auto">
-        {canShare && (
+  return (
+    <FramedModal
+      isOpen={isOpen}
+      onClose={onClose}
+      withBlur
+      title={tPhase('viewStats')}
+      headerAction={
+        canShare && (
           <Button
             variant="cta"
             size="md"
+            className="mx-1.5"
             onClick={handleShareClick}
             Icon={<ShareIcon className="size-[17px]" />}
           >
             {tHeader('share')}
           </Button>
-        )}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={tCommon('close')}
-          title={tCommon('close')}
-          className="dp-icon-btn size-10 rounded-xl grid place-items-center flex-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          <X className="size-[18px]" />
-        </button>
-      </div>
-    </header>
-  );
-
-  // Phones: the actions sit under the thumb.
-  const footer = (
-    <footer className="dp-stats-foot 2cols:hidden flex items-center gap-2 px-3.5 pt-2.5 pb-[calc(10px+var(--modal-safe-bottom,0px))]">
-      <Button variant="surface" size="lg" className="flex-1" onClick={onClose}>
-        {tCommon('close')}
-      </Button>
-      {canShare && (
-        <Button
-          variant="cta"
-          size="lg"
-          className="flex-1 justify-center"
-          onClick={handleShareClick}
-          Icon={<ShareIcon className="size-[18px]" />}
-        >
-          {tHeader('share')}
-        </Button>
-      )}
-    </footer>
-  );
-
-  const viewClass = (tab: FinalStatsTab) =>
-    tab === activeTab ? 'h-full' : 'hidden';
-
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      containerClassName="dp-hub dp-stats-surface 2cols:!w-[calc(100%-2.5rem)] !max-w-[1240px] !mx-0 !rounded-2xl"
-      contentClassName="!p-0 !overflow-hidden flex flex-col 2cols:!h-[calc(100dvh-150px)] 2cols:!min-h-[420px] 2cols:!max-h-[880px]"
-      overlayClassName="!z-[1001]"
-      unstyledSurface
-      fullScreenOnPhone
-      withBlur
-      topContent={topBar}
-      bottomContent={footer}
+        )
+      }
+      tabs={{
+        items: TAB_ORDER.map((tab) => ({ value: tab, label: tabLabels[tab] })),
+        value: activeTab,
+        onChange: setActiveTab,
+        placement: 'stack',
+      }}
+      bodyScrolls={false}
+      widthClassName="dp-hub 2cols:!mx-0 2cols:!w-[calc(100%-2.5rem)] 2cols:!max-w-[1240px]"
+      heightClassName="2cols:!h-[calc(100dvh-150px)] 2cols:!min-h-[420px] 2cols:!max-h-[880px]"
     >
       <SharedFlagScope entries={selectedStage?.countries ?? null}>
         <div className="dp-stats flex flex-1 min-h-0 flex-col">
@@ -829,7 +724,7 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
           votesView={votesShown}
         />
       )}
-    </Modal>
+    </FramedModal>
   );
 };
 

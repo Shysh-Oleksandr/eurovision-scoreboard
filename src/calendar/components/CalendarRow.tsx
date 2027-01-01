@@ -71,7 +71,8 @@ const CalendarRow: React.FC = () => {
   const calendarTile = (
     <button
       type="button"
-      onClick={() => openLibrary(items.length || !show ? 'saved' : 'community')}
+      // With the events hidden, Saved has the setting that brings them back.
+      onClick={() => openLibrary(show ? undefined : 'saved')}
       className="dp-cal-tile flex items-center gap-2 pl-[13px] pr-[15px] 2cols:gap-[11px] 2cols:pl-[15px] 2cols:pr-[18px]"
     >
       <CalendarHeart

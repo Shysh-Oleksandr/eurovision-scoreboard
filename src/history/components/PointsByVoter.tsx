@@ -2,6 +2,8 @@
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
+import Segmented from '@/components/common/Segmented';
+
 /** A voter in the list; `VOTER_CHIP_LINK` when it opens something. */
 export const VOTER_CHIP =
   'inline-flex h-6 items-center gap-[5px] rounded-full bg-white/[0.06] pl-1 pr-2 text-[12px] font-bold';
@@ -42,26 +44,14 @@ const PointsByVoter: React.FC<{
         </span>
       </h4>
       {channels.length > 1 && (
-        <div
-          role="tablist"
-          aria-label={t('entry.received')}
-          className="dp-sim-seg mt-2.5 inline-flex gap-0.5 rounded-xl p-[3px]"
-        >
-          {channels.map((c) => (
-            <button
-              key={c.value}
-              type="button"
-              role="tab"
-              aria-selected={c.value === channel}
-              onClick={() => onChannel(c.value)}
-              className={`${
-                c.value === channel ? 'is-on' : 'text-white/70 hover:text-white'
-              } h-[32px] whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          size="sm"
+          className="mt-2.5 w-fit max-w-full"
+          ariaLabel={t('entry.received')}
+          value={channel ?? channels[0].value}
+          options={channels}
+          onChange={onChannel}
+        />
       )}
       {!channels.length ? (
         <p className="mt-2 text-[12.5px] font-semibold text-white/55">

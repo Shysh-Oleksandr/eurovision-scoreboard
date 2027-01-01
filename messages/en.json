@@ -124,6 +124,11 @@
     "keep": "Keep everything",
     "details": "Error details",
     "copied": "Copied",
+    "noPage": {
+      "title": "There’s no page here",
+      "text": "The address may have a typo, or the page has moved.",
+      "home": "Open DouzePoints"
+    },
     "imageUpload": {
       "error": "Failed to process image",
       "errorUnsupportedImageType": "Unsupported image type. Allowed: PNG, JPEG, WEBP, SVG",
@@ -1407,7 +1412,7 @@
       "contests": "Contests",
       "designs": "Designs"
     },
-    "foundNItems": "Found {count} {count, plural, =1 {item} other {items}}",
+    "foundNItems": "{count} {count, plural, =1 {item} other {items}}",
     "userProfile": {
       "noContentFound": "No content found matching your search.",
       "noFollowingContent": "No content from people you follow yet. Follow users to see their themes and contests here."
@@ -3856,6 +3861,15 @@
     "settings": {
       "showRow": "Show the calendar in the setup",
       "showRowTip": "The row of saved and official events under Themes, Contests and Graphics."
+    },
+    "month": {
+      "tab": "Month",
+      "previous": "Previous month",
+      "following": "Next month",
+      "empty": "Nothing official or saved this month.",
+      "emptyDay": "Nothing official or saved on this day.",
+      "next": "Next: {date}",
+      "noTime": "No time yet"
     },
     "addEvents": "Find events to add",
     "addEventFromContest": "Add an event",

@@ -24,6 +24,7 @@ import { HistoryRow, PlaceBadge } from './HistoryRow';
 import { usePageImage } from './historyShare';
 import { useElementWidth } from './useElementWidth';
 
+import Segmented from '@/components/common/Segmented';
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
 import { buildCountryDesign } from '@/graphics/templates/history';
 import { getFlagPath } from '@/helpers/getFlagPath';
@@ -43,7 +44,7 @@ const CHANNELS: VoteChannel[] = ['combined', 'jury', 'televote'];
 const segButton = (on: boolean) =>
   `${
     on ? 'is-on' : 'text-white/70 hover:text-white'
-  } h-[32px] whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent inline-flex items-center`;
+  } h-[38px] 2cols:h-[30px] whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent inline-flex items-center`;
 
 const useFormatters = () => {
   const locale = useLocale();
@@ -625,24 +626,17 @@ const VotesSection: React.FC<{
         <h3 className="text-[17px] font-extrabold tracking-[-0.02em] 2cols:text-[19px]">
           {t('country.votes.title')}
         </h3>
-        <div
-          role="tablist"
-          aria-label={t('country.votes.channels')}
-          className="dp-sim-seg inline-flex gap-0.5 rounded-xl p-[3px]"
-        >
-          {CHANNELS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="tab"
-              aria-selected={c === channel}
-              onClick={() => setChannel(c)}
-              className={segButton(c === channel)}
-            >
-              {t(`country.votes.${c}`)}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          size="sm"
+          className="flex-none"
+          ariaLabel={t('country.votes.channels')}
+          value={channel}
+          options={CHANNELS.map((c) => ({
+            value: c,
+            label: t(`country.votes.${c}`),
+          }))}
+          onChange={setChannel}
+        />
       </div>
       {failed ? (
         <p className="py-4 text-[13px] font-semibold text-white/70">

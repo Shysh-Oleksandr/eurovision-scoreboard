@@ -22,6 +22,10 @@ export interface CountBox {
   live?: boolean;
 }
 
+/** "Today" after a comma: only its first letter, as German keeps "Tagen". */
+export const lowerFirst = (text: string) =>
+  text.charAt(0).toLocaleLowerCase() + text.slice(1);
+
 /**
  * Words and dates for calendar events in the fan's language and zone: the
  * card's date line and number box, the event view's long line, the

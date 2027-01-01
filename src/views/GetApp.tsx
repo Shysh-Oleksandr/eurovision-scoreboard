@@ -55,7 +55,7 @@ const GetApp = async () => {
 
           <a
             href="/"
-            className="dp-act mt-7 inline-flex h-10 items-center rounded-xl px-3.5 text-[13px] font-extrabold leading-none text-white"
+            className="dp-act mt-7 inline-flex h-[40px] items-center rounded-xl px-3.5 text-[13px] font-extrabold leading-none text-white"
           >
             {t('page.back')}
           </a>

@@ -18,6 +18,11 @@ own theme, flat on `--p-950`, no card, no icon.
   the last way out of a crash that keeps coming back.
 - The error itself is folded, with Copy (the text and the device).
 
+## No page here (`app/not-found.tsx`, `views/NoPage.tsx`)
+
+An address without a page (404): the error page's look, one sentence and the
+way home, in the fan's language.
+
 ## About, Privacy, Terms (`views/legal/LegalPage.tsx`)
 
 **Pages to read**, English only, on the website. One 700px column of 15px text

@@ -6,6 +6,8 @@ import type { EditionSeries } from '../editionsData';
 import { pushHistoryPath } from '../navigation';
 import { historyPath, yoursPath } from '../route';
 
+import Segmented from '@/components/common/Segmented';
+
 const TABS: {
   value: EditionSeries | 'yours';
   label: string;
@@ -35,26 +37,18 @@ const SeriesTabs: React.FC<{ value: EditionSeries | 'yours' }> = ({
   const t = useTranslations('history');
 
   return (
-    <div
-      role="tablist"
-      aria-label={t('front.seriesSwitch')}
-      className="dp-sim-seg flex w-full flex-none gap-0.5 rounded-xl p-[3px] 2cols:w-auto"
-    >
-      {TABS.map((tab) => (
-        <button
-          key={tab.value}
-          type="button"
-          role="tab"
-          aria-selected={tab.value === value}
-          onClick={() => pushHistoryPath(tab.to)}
-          className={`${
-            tab.value === value ? 'is-on' : 'text-white/70 hover:text-white'
-          } h-[34px] min-w-0 flex-auto whitespace-nowrap rounded-[9px] px-2 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent 2cols:flex-none 2cols:px-3.5`}
-        >
-          {t(tab.label as never)}
-        </button>
-      ))}
-    </div>
+    <Segmented
+      className="w-full flex-none 2cols:w-auto"
+      ariaLabel={t('front.seriesSwitch')}
+      value={value}
+      options={TABS.map((tab) => ({
+        value: tab.value,
+        label: t(tab.label as never),
+      }))}
+      onChange={(next) =>
+        pushHistoryPath(TABS.find((tab) => tab.value === next)!.to)
+      }
+    />
   );
 };
 

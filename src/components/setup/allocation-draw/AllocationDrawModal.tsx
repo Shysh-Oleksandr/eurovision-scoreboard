@@ -458,7 +458,7 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
               <Button
                 variant="cta"
                 size="lg"
-                className="order-first basis-full md:basis-auto md:order-last justify-center !uppercase h-[50px] md:!h-[42px]"
+                className="order-first basis-full md:basis-auto md:order-last justify-center h-[50px] md:!h-[42px]"
                 disabled={phase === 'error'}
                 Icon={<Play className="size-4" />}
                 onClick={() => ceremony.start(true)}
@@ -516,7 +516,7 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
               <Button
                 variant="cta"
                 size="lg"
-                className={`order-first basis-full md:basis-auto md:order-last justify-center !uppercase h-[50px] md:!h-[42px] ${
+                className={`order-first basis-full md:basis-auto md:order-last justify-center h-[50px] md:!h-[42px] ${
                   showSpaceHint ? '!pr-[26px]' : ''
                 }`}
                 Icon={<Dices className="size-4" />}
@@ -578,7 +578,7 @@ const AllocationDrawModal: React.FC<AllocationDrawModalProps> = ({
               <Button
                 variant="cta"
                 size="lg"
-                className="order-first basis-full md:basis-auto md:order-last justify-center !uppercase h-[50px] md:!h-[42px]"
+                className="order-first basis-full md:basis-auto md:order-last justify-center h-[50px] md:!h-[42px]"
                 Icon={<Check className="size-4" />}
                 onClick={apply}
               >

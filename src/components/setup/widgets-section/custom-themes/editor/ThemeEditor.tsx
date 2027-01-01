@@ -283,7 +283,7 @@ const ThemeEditor: React.FC<ThemeEditorProps> = ({
         ) : (
           <Button
             variant="cta"
-            className="dp-te-save !uppercase"
+            className="dp-te-save"
             size="md"
             onClick={saving.save}
             isLoading={isSaving}

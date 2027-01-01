@@ -83,7 +83,7 @@ export const VotingFooter: React.FC<Props> = ({
           variant="cta"
           size="lg"
           snowCap="stage-start"
-          className="dp-ss-start min-w-0 flex-1 justify-center gap-2 !uppercase !font-bold 2cols:flex-[0_1_360px]"
+          className="dp-ss-start min-w-0 flex-1 justify-center gap-2 2cols:flex-[0_1_360px]"
           onClick={onStart}
           disabled={!canStart}
           Icon={<PlayIcon className="size-4 flex-none" />}

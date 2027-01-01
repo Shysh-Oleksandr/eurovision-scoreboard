@@ -124,6 +124,11 @@
     "keep": "Manter tudo",
     "details": "Detalhes do erro",
     "copied": "Copiado",
+    "noPage": {
+      "title": "Não há nenhuma página aqui",
+      "text": "O endereço pode ter um erro, ou a página mudou de sítio.",
+      "home": "Abrir o DouzePoints"
+    },
     "imageUpload": {
       "error": "Falha ao processar imagem",
       "errorUnsupportedImageType": "Tipo de imagem não suportado. Permitido: PNG, JPEG, WEBP, SVG",
@@ -1407,7 +1412,7 @@
       "contests": "Concursos",
       "designs": "Designs"
     },
-    "foundNItems": "Encontrados {count} {count, plural, =1 {item} other {itens}}",
+    "foundNItems": "{count} {count, plural, =1 {item} other {itens}}",
     "userProfile": {
       "noContentFound": "Nenhum conteúdo encontrado que corresponda à sua pesquisa.",
       "noFollowingContent": "Ainda não há conteúdo das pessoas que segue. Siga utilizadores para ver os seus temas e concursos aqui."
@@ -3856,6 +3861,15 @@
     "settings": {
       "showRow": "Mostrar o calendário na configuração",
       "showRowTip": "A fila de eventos guardados e oficiais por baixo de Temas, Concursos e Gráficos."
+    },
+    "month": {
+      "tab": "Mês",
+      "previous": "Mês anterior",
+      "following": "Mês seguinte",
+      "empty": "Nada oficial ou guardado este mês.",
+      "emptyDay": "Nada oficial ou guardado neste dia.",
+      "next": "A seguir: {date}",
+      "noTime": "Hora por confirmar"
     },
     "addEvents": "Encontrar eventos para adicionar",
     "addEventFromContest": "Adicionar um evento",

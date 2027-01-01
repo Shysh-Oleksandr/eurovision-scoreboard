@@ -383,13 +383,14 @@ screen needs, change the part.
 
 | `variant` | For |
 |---|---|
-| `cta` | the one main action of a screen: a flat accent fill with its ink, uppercase, no glow or gradient |
+| `cta` | the one main action of a screen: a flat accent fill with its ink, no glow or gradient. In capitals everywhere (the variant does it; don't add `uppercase`), two lines when a translation is long |
 | `surface` (default) | every other action; `surfaceStrong` one step louder |
 | `quiet` | rare ones: no fill until hovered (Undo, Cancel, Remove). `dp-act--danger` makes the words red |
 | `danger` | the button that deletes for good, only in the dialog that asks. **The one red button in the app** |
 
 - Sizes `sm` 34, `md` 40 (default), `lg` 46, `xl` 50px. A press scales to
-  0.985. `.is-on` shows a toggle's state (accent border and ring).
+  0.985. `.is-on` shows a toggle's state (accent border and ring). A hand-made
+  one (a link) takes the same heights in px: `h-10` is 35px here, not 40.
 - On a card in another theme's colours (theme and contest cards) buttons take
   `dp-act--soft`: a see-through fill instead of the app's surface.
 - A quiet button at a column's edge shifts by its padding so its label lines
@@ -413,6 +414,10 @@ A question, a short form, a short list. Screens use `FramedModal`.
 - **Phones: a sheet from the bottom**, its buttons sharing the width. When they
   don't fit, the main one takes the top line. It stays above the keyboard.
 - Enter in a field presses the main button, except one that deletes.
+- **Long forms too** (stage, entries, name and flag, calendar event). `tall`
+  keeps a phone's sheet as high as the screen allows, so what it shows can
+  change without moving the buttons. `footStart` takes something to tick
+  beside them ("Add another").
 - Every modal closes on Esc (only the innermost layer), takes the focus, keeps
   Tab inside and gives the focus back (`Modal`, `useModalFocus`). Don't write
   key listeners for that. Menus and lists have an Esc of their own.
@@ -426,7 +431,7 @@ Ask only about something that can't come back.
 - **`type: 'danger'`** (deletes for good) always asks, whatever was ticked
   before. `alwaysAsk` does the same where nothing is deleted (Block, Publish).
 - Others offer "Don't ask again". A new key needs its name in
-  `ConfirmationsSettings`, where it can be brought back.
+  `settings/general/custom/TurnedOffQuestions.tsx`, where it can be brought back.
 - `once`: something to know rather than to weigh, shown the first time only.
 
 ### Fields, selects, switches
@@ -442,7 +447,10 @@ Ask only about something that can't come back.
   knob or tick. Off is a dark well with a line around it. Never
   `primary-700`: it's invisible in half the themes.
 - **`Segmented`** for two to five short choices, `sm` / `md` / `lg` by where it
-  stands; **`SegmentedTabs`** for a modal's places. Both move with the arrows.
+  stands, `scrolls` when a phone can't hold them; **`SegmentedTabs`** for a
+  modal's places. Both move with the arrows. Places that are links use
+  `.dp-sim-seg` with `a.is-on`.
+- **`ChoiceTiles`** for choices as pictures (the theme editor, Settings).
 - 44px to press on phones. Tailwind's `h-11` is 38.5px here: write px.
 
 ### People (`UserInfo`, `UserAvatar`, `PeopleDialog`)
@@ -472,22 +480,23 @@ dialog with its reason (`openSignIn`, `docs/design/screens/profile.md`).
 
 ### Modal frame (`src/components/common/Modal/FramedModal.tsx`, `.dp-frame-*`)
 
-**The libraries' frame for every other modal.** A flat `--p-950` surface,
+**One frame for every screen in a window.** A flat `--p-950` surface,
 the title (with a flag or a Beta pill beside it when the modal has one),
 the tabs as the simulation's segmented well beside it, × to close. No Close
 bar, no in-content title, no old pill tabs. Phones get the whole screen.
 Each tab mounts on its first visit, scrolls on its own and keeps its scroll.
-Used by Graphics, Help, Feedback, the theme editor, the graphics
-studio's font window, country stats and both leaderboards.
+Don't copy it: Settings, the libraries, the profiles, the stage setup and the
+stats use it too. A tab that lays itself out takes `panelScrolls`. The share
+window and the draw have headers of their own with the same title and ×.
 
 - **Places go to the bottom** (`placement: 'bar'`: Graphics' Yours / Saved /
-  Community, Feedback): beside the title when they fit,
+  Community, Settings, Profile, Feedback): beside the title when they fit,
   else in a bar at the bottom, always on phones. Never truncated.
 - **An editor's sections dock** (`placement: 'dock'`: the theme editor):
   beside the title, else on a row under it; on phones a tab bar at the bottom,
   an icon over each name, only the open one's name when they don't fit. Its
   Save, Undo and ⋯ are in the header.
-- **Sections stack** (`placement: 'stack'`: Trivia, predefined votes): beside the title, else on a
+- **Sections stack** (`placement: 'stack'`: Trivia, predefined votes, the stage setup, Stats): beside the title, else on a
   row under it (always on phones), then with less padding.
 
 ### Menus (`AnchoredMenu`)

@@ -55,7 +55,7 @@ const ModalBottomContent: React.FC<ModalBottomContentProps> = ({
         <Button
           variant="quiet"
           size="lg"
-          className="px-[18px]"
+          className="max-2cols:flex-1 justify-center px-[18px]"
           onClick={onClose}
         >
           {t('cancel')}
@@ -63,7 +63,7 @@ const ModalBottomContent: React.FC<ModalBottomContentProps> = ({
         <Button
           variant="cta"
           size="lg"
-          className="flex-1 min-w-0 justify-center gap-2 !uppercase !font-bold"
+          className="max-2cols:flex-1 min-w-0 justify-center gap-2 px-[18px]"
           onClick={onSave}
           isLoading={isSaving}
           disabled={isSaving || saveButtonDisabled}
