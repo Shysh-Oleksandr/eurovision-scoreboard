@@ -3,7 +3,7 @@
 | Route | View | Purpose |
 |-------|------|---------|
 | `/` (main) | `Main.tsx` | The single-page app core -- setup + simulation |
-| `/about` | `About.tsx` | Google OAuth2 disclosure, copyright, contact info |
+| `/about` | `About.tsx` | What it is, who makes it, what sign-in uses (Google's review reads it), credits, copyright, contact |
 | `/privacy` | `PrivacyPolicy.tsx` | Privacy policy page |
 | `/admin/errors` | Admin-only | Error monitoring dashboard |
 | `/api/image-proxy` | API route | Proxies images (for CORS) |
@@ -254,7 +254,7 @@ Three tabs: **General**, **Odds** and **Relations**, in the libraries' frame: th
 
 - **FeedbackInfoButton**: Icon button with "new updates" indicator (pulsing dot); lazy-loads `FeedbackModal`
 - **FeedbackModal** with three tabs:
-  - **Feedback**: Bug report instructions (GitHub Issues link, email), GitHub Discussions link, translation issue reporting
+  - **Feedback**: the developer's note, an email and a GitHub issues link, Rate DouzePoints (apps only), links to About, Privacy and Terms
   - **What's New**: Chronological changelog (extensive, going back to June 2025)
   - **Upcoming Features**: Roadmap items with approximate dates
 - **GuideButton**: `BookOpen` icon button in SetupHeader; lazy-loads `GuideModal`

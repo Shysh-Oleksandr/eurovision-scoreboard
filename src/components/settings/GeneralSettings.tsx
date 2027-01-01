@@ -1,12 +1,12 @@
 'use client';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 
 import { CategoryPane } from './general/CategoryPane';
 import { CATEGORIES } from './general/model/settingsModel';
 import { SearchResults } from './general/SearchResults';
-import { SettingsSearchBar } from './general/SettingsSearchBar';
-import { SidebarNav } from './general/SidebarNav';
-import { SubTabStrip } from './general/SubTabStrip';
+import { SideNav, TopNav } from './general/SettingsNav';
+import { SettingsSearch } from './general/SettingsSearch';
+import { useSectionInView } from './general/useSectionInView';
 import { useSettingJump } from './general/useSettingJump';
 import { useSettingsSearch } from './general/useSettingsSearch';
 
@@ -20,31 +20,33 @@ import {
 } from '@/state/generalStore';
 import { useThemeSoundState } from '@/theme/sound/source';
 
-const DEFAULT_CATEGORY_ID = CATEGORIES[0].id;
+interface GeneralSettingsProps {
+  /** Small screens: the search field is open (its button is in the header). */
+  searchOpen: boolean;
+  onSearchClose: () => void;
+}
 
-export const GeneralSettings: React.FC = () => {
-  const lastOpenedGeneralSettingsCategory = useGeneralStore(
+/**
+ * The General tab: the groups beside one group's settings, which scroll on
+ * their own; on small screens the groups are a row over them. A search
+ * replaces the settings with what it found.
+ */
+export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
+  searchOpen,
+  onSearchClose,
+}) => {
+  const lastOpened = useGeneralStore(
     (state) => state.settings.lastOpenedGeneralSettingsCategory,
   );
   const setSettings = useGeneralStore((state) => state.setSettings);
   const [query, setQuery] = useState('');
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useSettingJump(rootRef);
-
-  // Search can temporarily highlight a matching category without persisting it.
-  const [searchHighlight, setSearchHighlight] = useState<string | null>(null);
-  const isMobile = useMediaQuery('(max-width: 720px)');
+  const paneRef = useRef<HTMLDivElement>(null);
+  const isSmall = useMediaQuery('(max-width: 720px)');
 
   const { hasMusic } = useThemeSoundState();
   const hasFinePointer = useHasFinePointer();
   const env = useMemo(
     () => ({
-      // The apps are full-screen already, and WKWebView has no Fullscreen API.
-      fullscreenEnabled:
-        !IS_NATIVE_APP &&
-        typeof document !== 'undefined' &&
-        document.fullscreenEnabled,
       hasThemeMusic: hasMusic,
       isNativeApp: IS_NATIVE_APP,
       hasFinePointer,
@@ -53,96 +55,70 @@ export const GeneralSettings: React.FC = () => {
     [hasMusic, hasFinePointer],
   );
 
-  // Categories this device has (Keyboard shortcuts: website, mouse only).
   const categories = useMemo(
     () => CATEGORIES.filter((category) => !category.when || category.when(env)),
     [env],
   );
-  const categoryIds = useMemo(
-    () => new Set(categories.map((category) => category.id)),
-    [categories],
-  );
-  const resolveCategory = (id: string | undefined): string =>
-    id && categoryIds.has(id) ? id : DEFAULT_CATEGORY_ID;
-
+  // One this device doesn't have, or an older version's: the first.
+  const category =
+    categories.find(({ id }) => id === lastOpened) ?? categories[0];
   const search = useSettingsSearch(categories, query, env);
-  const persistedCategory = resolveCategory(lastOpenedGeneralSettingsCategory);
-  const activeCategory = searchHighlight ?? persistedCategory;
 
-  const persistCategory = (id: string) => {
-    setSearchHighlight(null);
+  const open = useCallback(
+    (id: string) => {
+      setQuery('');
+      onSearchClose();
+      setSettings({
+        lastOpenedGeneralSettingsCategory: id as GeneralSettingsCategoryId,
+      });
+    },
+    [onSearchClose, setSettings],
+  );
 
-    if (!categoryIds.has(id) || id === lastOpenedGeneralSettingsCategory) {
-      return;
-    }
+  useSettingJump(paneRef, open);
 
-    setSettings({
-      lastOpenedGeneralSettingsCategory: id as GeneralSettingsCategoryId,
-    });
-  };
-
-  // In search mode, keep the highlighted category following the first match.
-  useEffect(() => {
-    if (!search.active) {
-      setSearchHighlight(null);
-
-      return;
-    }
-
-    if (
-      search.groups.length > 0 &&
-      !search.groups.some((group) => group.category.id === activeCategory)
-    ) {
-      setSearchHighlight(search.groups[0].category.id);
-    }
-  }, [search, activeCategory]);
-
-  const activeCat =
-    categories.find((category) => category.id === activeCategory) ??
-    categories[0];
-
-  const selectAndClear = (id: string) => {
-    persistCategory(id);
-    setQuery('');
-  };
+  const shown = search.active ? null : category.id;
+  const { section, goTo } = useSectionInView(paneRef, shown);
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-1 text-white">
-      <SettingsSearchBar value={query} onChange={setQuery} />
-
-      {search.active ? (
-        isMobile ? (
-          <SearchResults groups={search.groups} query={query} />
+    <div className="dp-set">
+      {isSmall ? (
+        searchOpen || query ? (
+          <SettingsSearch
+            value={query}
+            onChange={setQuery}
+            onClose={onSearchClose}
+            autoFocus
+            className="mx-3 my-2 flex-none"
+          />
         ) : (
-          <div className="grid grid-cols-[200px_1fr] items-start gap-[18px]">
-            <SidebarNav
-              categories={search.groups.map((group) => group.category)}
-              counts={search.counts}
-              activeId={activeCategory}
-              onSelect={selectAndClear}
-            />
-            <SearchResults groups={search.groups} query={query} />
-          </div>
+          <TopNav categories={categories} activeId={shown} onSelect={open} />
         )
-      ) : isMobile ? (
-        <>
-          <SubTabStrip
-            categories={categories}
-            activeId={activeCategory}
-            onSelect={persistCategory}
-          />
-          <CategoryPane key={activeCat.id} category={activeCat} env={env} />
-        </>
       ) : (
-        <div className="grid grid-cols-[200px_1fr] items-start gap-[18px]">
-          <SidebarNav
+        <div className="dp-set-side narrow-scrollbar">
+          <SettingsSearch value={query} onChange={setQuery} className="mb-3" />
+          <SideNav
             categories={categories}
-            activeId={activeCategory}
-            onSelect={persistCategory}
+            activeId={shown}
+            onSelect={open}
+            activeSection={section}
+            onSection={goTo}
+            counts={search.active ? search.counts : undefined}
           />
-          <CategoryPane key={activeCat.id} category={activeCat} env={env} />
         </div>
       )}
+      <div
+        // Another group starts at its top.
+        key={shown ?? 'search'}
+        ref={paneRef}
+        className="dp-set-pane narrow-scrollbar"
+      >
+        {search.active ? (
+          <SearchResults result={search} query={query} />
+        ) : (
+          <CategoryPane category={category} env={env} />
+        )}
+      </div>
     </div>
   );
 };

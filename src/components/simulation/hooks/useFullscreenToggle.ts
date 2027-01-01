@@ -4,8 +4,8 @@ import { IS_NATIVE_APP } from '@/native/platform';
 import { useGeneralStore } from '@/state/generalStore';
 
 /**
- * The browser's fullscreen, the same switch as Settings → "Enable fullscreen
- * mode" (`useFullscreen` applies it). Not in the apps (full screen already)
+ * The browser's fullscreen (`settings.enableFullscreen`; `useFullscreen`
+ * applies it): only here, not in Settings. Not in the apps (full screen already)
  * nor where the browser has no Fullscreen API (iPhone Safari).
  */
 export const useFullscreenToggle = () => {

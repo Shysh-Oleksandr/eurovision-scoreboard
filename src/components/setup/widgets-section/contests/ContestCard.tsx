@@ -75,6 +75,9 @@ import { useAuthStore } from '@/state/useAuthStore';
 import { openWhatIf } from '@/state/whatIfStore';
 import { getHostingCountryLogo } from '@/theme/hosting';
 
+const DeviceDetailsDialog = dynamic(() => import('./DeviceDetailsDialog'), {
+  ssr: false,
+});
 const LogoDialog = dynamic(() => import('@/contestLogo/LogoDialog'), {
   ssr: false,
 });
@@ -184,6 +187,18 @@ const ContestCard: React.FC<ContestCardProps> = ({
     else setLogoDialog((prev) => ({ key: (prev?.key ?? 0) + 1, open: true }));
   };
 
+  // Its name, year and host: the same two ways. Offline a saved contest's
+  // stay on this device too, until the next save.
+  const [detailsDialog, setDetailsDialog] = useState<{
+    key: number;
+    open: boolean;
+  } | null>(null);
+  const onDetailsClick = () => {
+    if (ownsOpenContest && !offline) openSaveDialog('details');
+    else
+      setDetailsDialog((prev) => ({ key: (prev?.key ?? 0) + 1, open: true }));
+  };
+
   const { confirm: confirmResetContest } = useConfirmation();
   const realShow = useReplayRealShow();
   const year = useGeneralStore((state) => state.year);
@@ -284,8 +299,14 @@ const ContestCard: React.FC<ContestCardProps> = ({
 
   const secondaryInMenu = step.tools !== 'all';
   const drawInMenu = step.draw === 'menu';
+  const detailsItem: AnchoredMenuEntry = {
+    label: t('widgets.contests.saveDialog.menuEditDetails'),
+    icon: <PencilLine className="size-4" />,
+    onClick: onDetailsClick,
+  };
   const seasonItems: AnchoredMenuEntry[] = inSeason
     ? [
+        detailsItem,
         {
           label: t('seasons.card.saveCopy'),
           icon: <CopyPlus className="size-4" />,
@@ -308,13 +329,7 @@ const ContestCard: React.FC<ContestCardProps> = ({
     ? seasonItems
     : ownsOpenContest
     ? [
-        {
-          label: t('widgets.contests.saveDialog.menuEditDetails'),
-          icon: <PencilLine className="size-4" />,
-          description: offline ? t('offline.needsConnection') : undefined,
-          disabled: offline,
-          onClick: () => openSaveDialog('details'),
-        },
+        detailsItem,
         {
           label: t('widgets.contests.saveDialog.menuSaveAsNew'),
           icon: <CopyPlus className="size-4" />,
@@ -352,7 +367,7 @@ const ContestCard: React.FC<ContestCardProps> = ({
           onClick: () => activeContest && openEventFromContest(activeContest),
         },
       ]
-    : [];
+    : [detailsItem];
   const toolItems: AnchoredMenuEntry[] = [
     ...(drawInMenu
       ? [
@@ -724,6 +739,18 @@ const ContestCard: React.FC<ContestCardProps> = ({
       </div>
 
       {saveDialogElement}
+      {detailsDialog && (
+        <DeviceDetailsDialog
+          key={`details-${detailsDialog.key}`}
+          isOpen={detailsDialog.open}
+          onClose={() =>
+            setDetailsDialog(
+              (current) => current && { ...current, open: false },
+            )
+          }
+          returnFocusTo={() => moreRef.current?.querySelector('button')}
+        />
+      )}
       {logoDialog && (
         <LogoDialog
           key={`logo-${logoDialog.key}`}

@@ -40,7 +40,7 @@ adoptLegacyChoice();
 
 /**
  * Which simulation layout to render: the column layout, unless the user
- * turned on "Use the classic simulation layout" (Settings → Look & feel).
+ * turned on "Old simulation layout" (Settings → Scoreboard).
  * The classic layout is deprecated: new work targets the column layout only.
  */
 export const useSimLayout = (): SimLayout =>

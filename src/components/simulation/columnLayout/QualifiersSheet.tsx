@@ -55,9 +55,6 @@ const QualifiersSheet = ({
   const presentationModeEnabled = useGeneralStore(
     (state) => state.settings.presentationModeEnabled,
   );
-  const showProgress = useGeneralStore(
-    (state) => state.settings.shouldShowJuryVotingProgress,
-  );
   const isSplit = q.splitCandidates.length > 0;
 
   const pauseButton = (
@@ -169,7 +166,7 @@ const QualifiersSheet = ({
       peek={peek}
       // Once it's over, pulled up: the qualifiers as on the desktop column.
       body={q.isOver ? <QualifiedList q={q} /> : body}
-      progress={showProgress && !q.isOver ? q.progress : undefined}
+      progress={q.isOver ? undefined : q.progress}
       resetKey={`${q.isOver}|${isPresenting}`}
       onPeekHeight={onPeekHeight}
     />

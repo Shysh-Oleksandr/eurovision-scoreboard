@@ -99,6 +99,6 @@ button.
 
 ## 6. The setting
 
-`settings.showBrandMark`, on by default, synced: Settings → Look & feel →
+`settings.showBrandMark`, on by default, synced: Settings → Scoreboard →
 Show the DouzePoints logo. Off removes it from the scoreboard and the winner
 popup.

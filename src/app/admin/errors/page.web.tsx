@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   ColumnDef,
@@ -25,16 +25,65 @@ import {
   type ErrorData,
 } from '@/api/errors';
 import Button from '@/components/common/Button';
-import Modal from '@/components/common/Modal/Modal';
+import { Checkbox } from '@/components/common/Checkbox';
+import { TextField } from '@/components/common/Field';
+import FramedModal from '@/components/common/Modal/FramedModal';
+import Segmented from '@/components/common/Segmented';
+import { useConfirmation } from '@/hooks/useConfirmation';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useAuthStore } from '@/state/useAuthStore';
 
 const ReactJson = dynamic(() => import('react-json-view'), { ssr: false });
 
+const STATUSES = [
+  { value: 'all', label: 'All' },
+  { value: 'unfixed', label: 'Unfixed' },
+  { value: 'fixed', label: 'Fixed' },
+] as const;
+
+type Status = (typeof STATUSES)[number]['value'];
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+const Section: React.FC<{ title: string; children: React.ReactNode }> = ({
+  title,
+  children,
+}) => (
+  <section>
+    <h3 className="mb-1.5 text-[13px] font-bold text-white/75">{title}</h3>
+    {children}
+  </section>
+);
+
+const Code: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <pre className="narrow-scrollbar max-h-60 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-black/25 p-3 font-mono text-[12px] leading-[1.5]">
+    {children}
+  </pre>
+);
+
+const Json: React.FC<{ src: object }> = ({ src }) => (
+  <div className="min-h-[50px] rounded-xl bg-black/25 p-3 text-[12px]">
+    <ReactJson
+      theme="bright"
+      src={src}
+      collapsed
+      style={{ minHeight: '26px', backgroundColor: 'transparent' }}
+    />
+  </div>
+);
+
 function AdminErrorsPage() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const accessToken = useAuthStore((state) => state.accessToken);
+  const { confirm } = useConfirmation();
 
   // Admin check - redirect if not admin
   useEffect(() => {
@@ -49,7 +98,7 @@ function AdminErrorsPage() {
   const [userIdFilter, setUserIdFilter] = useState('');
   const [dateFromFilter, setDateFromFilter] = useState('');
   const [dateToFilter, setDateToFilter] = useState('');
-  const [isFixedFilter, setIsFixedFilter] = useState<string>('all');
+  const [isFixedFilter, setIsFixedFilter] = useState<Status>('all');
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'createdAt', desc: true },
   ]);
@@ -116,15 +165,6 @@ function AdminErrorsPage() {
   // Handle select all
   const allSelected =
     data && data.data.length > 0 && selectedIds.size === data.data.length;
-  const someSelected = selectedIds.size > 0 && !allSelected;
-
-  const selectAllCheckboxRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (selectAllCheckboxRef.current) {
-      selectAllCheckboxRef.current.indeterminate = someSelected;
-    }
-  }, [someSelected]);
 
   const toggleSelectAll = useCallback(() => {
     if (!data) return;
@@ -150,19 +190,28 @@ function AdminErrorsPage() {
     });
   }, []);
 
+  const isBulkPending =
+    bulkUpdateMutation.isPending || bulkDeleteMutation.isPending;
+  const hasFilters =
+    !!(messageFilter || userIdFilter || dateFromFilter || dateToFilter) ||
+    isFixedFilter !== 'all';
+
   // Bulk actions
   const handleBulkDelete = () => {
     if (selectedIds.size === 0) return;
 
-    if (
-      confirm(`Are you sure you want to delete ${selectedIds.size} error(s)?`)
-    ) {
-      bulkDeleteMutation.mutate(Array.from(selectedIds), {
-        onSuccess: () => {
-          setSelectedIds(new Set());
-        },
-      });
-    }
+    confirm({
+      key: 'admin-delete-errors',
+      type: 'danger',
+      title: `Delete ${selectedIds.size} error report${
+        selectedIds.size === 1 ? '' : 's'
+      }?`,
+      confirmText: 'Delete',
+      onConfirm: () =>
+        bulkDeleteMutation.mutate(Array.from(selectedIds), {
+          onSuccess: () => setSelectedIds(new Set()),
+        }),
+    });
   };
 
   const handleBulkToggleFixed = (isFixed: boolean) => {
@@ -184,62 +233,48 @@ function AdminErrorsPage() {
       {
         id: 'select',
         header: () => (
-          <input
-            ref={selectAllCheckboxRef}
-            type="checkbox"
-            checked={allSelected}
+          <Checkbox
+            id="errors-all"
+            label="Select all"
+            labelClassName="sr-only"
+            checked={!!allSelected}
             onChange={toggleSelectAll}
-            className="w-4 h-4 cursor-pointer"
-            title={someSelected ? 'Partially selected' : 'Select all'}
           />
         ),
-        size: 50,
-        minSize: 50,
         cell: (info) => {
           const error = info.row.original;
 
           return (
-            <input
-              type="checkbox"
-              checked={selectedIds.has(error._id)}
-              onChange={() => toggleSelect(error._id)}
-              onClick={(e) => e.stopPropagation()}
-              className="w-4 h-4 cursor-pointer"
-            />
+            // The row opens the error; the box only ticks.
+            <span className="block" onClick={(e) => e.stopPropagation()}>
+              <Checkbox
+                id={`error-${error._id}`}
+                label="Select"
+                labelClassName="sr-only"
+                checked={selectedIds.has(error._id)}
+                onChange={() => toggleSelect(error._id)}
+              />
+            </span>
           );
         },
       },
       {
         accessorKey: 'createdAt',
         header: 'Date',
-        size: 180,
-        minSize: 160,
-        cell: (info) => {
-          const date = new Date(info.getValue() as string);
-
-          return (
-            <span className="text-sm text-white whitespace-nowrap">
-              {date.toLocaleString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </span>
-          );
-        },
+        cell: (info) => (
+          <span className="whitespace-nowrap">
+            {formatDate(info.getValue() as string)}
+          </span>
+        ),
       },
       {
         accessorKey: 'message',
         header: 'Message',
-        size: 300,
-        maxSize: 350,
         cell: (info) => {
           const message = info.getValue() as string;
 
           return (
-            <span className="text-sm text-white max-w-xs block" title={message}>
+            <span className="block break-words font-bold" title={message}>
               {message}
             </span>
           );
@@ -247,10 +282,8 @@ function AdminErrorsPage() {
       },
       {
         accessorKey: 'stack',
-        header: 'Stack Trace',
+        header: 'Stack trace',
         enableSorting: false,
-        size: 250,
-        maxSize: 300,
         cell: (info) => {
           const stack = info.getValue() as string | undefined;
 
@@ -262,20 +295,16 @@ function AdminErrorsPage() {
             : stackFirstLine;
 
           return (
-            <span
-              className="text-sm text-white max-w-xs break-words block"
-              title={stack}
-            >
-              <span className="font-medium">{modifiedStackFirstLine}</span>
+            <span className="block break-words" title={stack}>
+              {modifiedStackFirstLine}
             </span>
           );
         },
       },
       {
         accessorKey: 'userDetails',
-        header: 'User Details',
+        header: 'Device',
         enableSorting: false,
-        size: 150,
         cell: (info) => {
           const userDetails = info.getValue() as
             | Record<string, any>
@@ -283,17 +312,15 @@ function AdminErrorsPage() {
 
           return (
             <span
-              className="text-sm text-white truncate block"
+              className="block truncate"
               title={
                 userDetails
                   ? `${userDetails?.platform} | ${userDetails?.userAgent}`
                   : ''
               }
             >
-              <span className="font-medium">
-                {userDetails?.platform} | {userDetails?.screenWidth}x
-                {userDetails?.screenHeight}
-              </span>
+              {userDetails?.platform}, {userDetails?.screenWidth}x
+              {userDetails?.screenHeight}
             </span>
           );
         },
@@ -303,16 +330,14 @@ function AdminErrorsPage() {
         id: 'actions',
         header: 'Actions',
         enableSorting: false,
-        size: 180,
-        minSize: 180,
         cell: (info) => {
           const error = info.row.original;
 
           return (
             <div className="flex items-center gap-2">
               <Button
-                variant="surface"
-                className="!px-3 w-20 !py-2 text-xs capitalize"
+                size="sm"
+                className="w-[70px]"
                 onClick={(e) => {
                   e.stopPropagation();
 
@@ -325,15 +350,20 @@ function AdminErrorsPage() {
                 {error.isFixed ? 'Unfix' : 'Fix'}
               </Button>
               <Button
-                variant="danger"
+                variant="quiet"
+                size="sm"
+                className="dp-act--danger"
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (confirm('Are you sure you want to delete this error?')) {
-                    deleteMutation.mutate(error._id);
-                  }
+                  confirm({
+                    key: 'admin-delete-errors',
+                    type: 'danger',
+                    title: 'Delete this error report?',
+                    confirmText: 'Delete',
+                    onConfirm: () => deleteMutation.mutate(error._id),
+                  });
                 }}
                 disabled={deleteMutation.isPending}
-                className="!px-3 !py-2 text-xs capitalize"
               >
                 Delete
               </Button>
@@ -347,10 +377,9 @@ function AdminErrorsPage() {
       updateMutation,
       selectedIds,
       allSelected,
-      someSelected,
       toggleSelectAll,
       toggleSelect,
-      selectAllCheckboxRef,
+      confirm,
     ],
   );
 
@@ -372,195 +401,149 @@ function AdminErrorsPage() {
     onSortingChange: setSorting,
   });
 
-  // Show loading or redirect
   if (!accessToken || !user || !user.isAdmin) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 p-6 text-white">
-        <span className="loader" />
+      <div className="min-h-screen bg-p-950 p-8 text-white">
+        Checking access…
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 p-6 text-white">
-        <div className="text-center">
-          <p className="text-lg text-red-400">
-            Error loading errors: {String(error)}
-          </p>
-        </div>
+      <div className="min-h-screen bg-p-950 p-8 text-white">
+        Couldn&apos;t load the errors: {String(error)}
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full bg-gradient-to-br from-primary-950 via-primary-900 to-primary-800 p-6 text-white overflow-y-auto">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-6 flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Error Dashboard</h1>
-          <Button variant="cta" onClick={() => router.push('/')}>
-            Back to Scoreboard
+    <div className="safe-area-padding h-full overflow-y-auto bg-p-950 text-white">
+      <main className="dp-flat mx-auto max-w-[1240px] px-3 pb-[60px] pt-4 text-[13.5px] font-medium md:px-7 md:pb-[90px] md:pt-[26px]">
+        <header className="mb-5 flex flex-wrap items-center gap-x-[22px] gap-y-3">
+          <h1 className="text-[24px] font-extrabold tracking-[-0.022em]">
+            Errors
+          </h1>
+          <Segmented
+            ariaLabel="Status"
+            value={isFixedFilter}
+            options={STATUSES}
+            onChange={(value) => {
+              setIsFixedFilter(value);
+              setPage(1);
+            }}
+          />
+          <Button className="ml-auto" onClick={() => router.push('/')}>
+            Back to the scoreboard
           </Button>
+        </header>
+
+        <div className="grid grid-cols-1 gap-2 2cols:grid-cols-2 lg:grid-cols-4">
+          <TextField
+            label="Message"
+            value={messageFilter}
+            onValue={(value) => {
+              setMessageFilter(value);
+              setPage(1);
+            }}
+          />
+          <TextField
+            label="User ID"
+            value={userIdFilter}
+            onValue={(value) => {
+              setUserIdFilter(value);
+              setPage(1);
+            }}
+          />
+          <TextField
+            type="date"
+            label="From"
+            inputClassName="[color-scheme:dark]"
+            value={dateFromFilter}
+            onValue={(value) => {
+              setDateFromFilter(value);
+              setPage(1);
+            }}
+          />
+          <TextField
+            type="date"
+            label="To"
+            inputClassName="[color-scheme:dark]"
+            value={dateToFilter}
+            onValue={(value) => {
+              setDateToFilter(value);
+              setPage(1);
+            }}
+          />
         </div>
 
-        {/* Bulk Actions */}
-        {selectedIds.size > 0 && (
-          <div className="bg-primary-800/70 backdrop-blur-sm rounded-lg border border-primary-700/70 p-4 mb-4 flex items-center justify-between">
-            <div className="text-sm text-white">
-              {selectedIds.size} error(s) selected
-            </div>
-            <div className="flex items-center gap-2">
+        {/* One line over the table: what was found, or what is selected. */}
+        <div className="my-2 flex min-h-[44px] flex-wrap items-center gap-2">
+          {selectedIds.size > 0 ? (
+            <>
+              <p className="mr-auto font-bold">{selectedIds.size} selected</p>
               <Button
-                variant="surface"
+                size="sm"
                 onClick={() => handleBulkToggleFixed(true)}
-                disabled={
-                  bulkUpdateMutation.isPending || bulkDeleteMutation.isPending
-                }
-                className="!px-4 !py-2"
+                disabled={isBulkPending}
               >
-                Mark as Fixed
+                Mark as fixed
               </Button>
               <Button
-                variant="surface"
+                size="sm"
                 onClick={() => handleBulkToggleFixed(false)}
-                disabled={
-                  bulkUpdateMutation.isPending || bulkDeleteMutation.isPending
-                }
-                className="!px-4 !py-2"
+                disabled={isBulkPending}
               >
-                Mark as Unfixed
+                Mark as unfixed
               </Button>
               <Button
-                variant="danger"
+                variant="quiet"
+                size="sm"
+                className="dp-act--danger"
                 onClick={handleBulkDelete}
-                disabled={
-                  bulkUpdateMutation.isPending || bulkDeleteMutation.isPending
-                }
-                className="!px-4 !py-2"
+                disabled={isBulkPending}
               >
-                Delete Selected
+                Delete
               </Button>
               <Button
+                variant="quiet"
+                size="sm"
                 onClick={() => setSelectedIds(new Set())}
-                className="!px-4 !py-2"
               >
-                Clear Selection
+                Clear selection
               </Button>
-            </div>
-          </div>
-        )}
-
-        {/* Filters */}
-        <div className="bg-primary-800/70 backdrop-blur-sm rounded-lg border border-primary-700/70 p-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-2 text-primary-200">
-                Message
-              </label>
-              <input
-                type="text"
-                value={messageFilter}
-                onChange={(e) => {
-                  setMessageFilter(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search message..."
-                className="w-full px-3 py-2 bg-primary-900 border border-primary-700/40 rounded-md text-white placeholder-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2 text-primary-200">
-                User ID
-              </label>
-              <input
-                type="text"
-                value={userIdFilter}
-                onChange={(e) => {
-                  setUserIdFilter(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Filter by user..."
-                className="w-full px-3 py-2 bg-primary-900 border border-primary-700/40 rounded-md text-white placeholder-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2 text-primary-200">
-                Date From
-              </label>
-              <input
-                type="date"
-                value={dateFromFilter}
-                onChange={(e) => {
-                  setDateFromFilter(e.target.value);
-                  setPage(1);
-                }}
-                className="w-full px-3 py-2 bg-primary-900 border border-primary-700/40 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2 text-primary-200">
-                Date To
-              </label>
-              <input
-                type="date"
-                value={dateToFilter}
-                onChange={(e) => {
-                  setDateToFilter(e.target.value);
-                  setPage(1);
-                }}
-                className="w-full px-3 py-2 bg-primary-900 border border-primary-700/40 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2 text-primary-200">
-                Status
-              </label>
-              <select
-                value={isFixedFilter}
-                onChange={(e) => {
-                  setIsFixedFilter(e.target.value);
-                  setPage(1);
-                }}
-                className="w-full px-3 py-2 bg-primary-900 border border-primary-700/40 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-              >
-                <option value="all">All</option>
-                <option value="fixed">Fixed</option>
-                <option value="unfixed">Unfixed</option>
-              </select>
-            </div>
-          </div>
-          {(messageFilter ||
-            userIdFilter ||
-            dateFromFilter ||
-            dateToFilter ||
-            isFixedFilter !== 'all') && (
-            <div className="mt-4">
-              <Button
-                variant="surface"
-                onClick={() => {
-                  setMessageFilter('');
-                  setUserIdFilter('');
-                  setDateFromFilter('');
-                  setDateToFilter('');
-                  setIsFixedFilter('all');
-                  setPage(1);
-                }}
-                className="!px-4 !py-2"
-              >
-                Clear Filters
-              </Button>
-            </div>
+            </>
+          ) : (
+            <>
+              <p className="text-white/75">
+                {data
+                  ? `${data.total.toLocaleString('en-US')} error${
+                      data.total === 1 ? '' : 's'
+                    }`
+                  : ''}
+              </p>
+              {hasFilters && (
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  onClick={() => {
+                    setMessageFilter('');
+                    setUserIdFilter('');
+                    setDateFromFilter('');
+                    setDateToFilter('');
+                    setIsFixedFilter('all');
+                    setPage(1);
+                  }}
+                >
+                  Clear filters
+                </Button>
+              )}
+            </>
           )}
         </div>
 
-        {data && (
-          <div className="px-4 py-2">
-            <div className="text-sm">Found {data.total} errors</div>
-          </div>
-        )}
-
         {/* Table */}
-        <div className="bg-primary-800/70 backdrop-blur-sm rounded-lg border border-primary-700/70 overflow-hidden">
+        <div className="overflow-hidden rounded-[14px] border border-hair bg-p-900">
           {isLoading ? (
             <div className="p-8 text-center">
               <span className="loader" />
@@ -568,34 +551,28 @@ function AdminErrorsPage() {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full table-fixed">
+                <table className="w-full min-w-[1000px] table-fixed leading-[1.4]">
                   <colgroup>
-                    <col style={{ width: '50px', minWidth: '50px' }} />
-                    <col style={{ width: '180px', minWidth: '160px' }} />
-                    <col style={{ width: '300px', maxWidth: '350px' }} />
-                    <col style={{ width: '250px', maxWidth: '300px' }} />
-                    <col style={{ width: '150px' }} />
-                    <col style={{ width: '180px', minWidth: '180px' }} />
+                    <col style={{ width: '48px' }} />
+                    <col style={{ width: '186px' }} />
+                    <col />
+                    <col style={{ width: '210px' }} />
+                    <col style={{ width: '160px' }} />
+                    <col style={{ width: '176px' }} />
                   </colgroup>
-                  <thead className="bg-primary-900 border-b border-primary-700/70">
+                  <thead className="border-b border-hair-2">
                     {table.getHeaderGroups().map((headerGroup) => (
                       <tr key={headerGroup.id}>
                         {headerGroup.headers.map((header) => (
                           <th
                             key={header.id}
-                            className="px-4 py-3 text-left text-sm font-medium text-primary-200"
-                            style={{
-                              width:
-                                header.getSize() !== 150
-                                  ? `${header.getSize()}px`
-                                  : undefined,
-                            }}
+                            className="px-3 py-1.5 text-left text-[13px] font-bold text-white/75"
                           >
                             {header.isPlaceholder ? null : (
                               <div
                                 className={`flex items-center gap-2 ${
                                   header.column.getCanSort()
-                                    ? 'cursor-pointer select-none hover:text-primary-100'
+                                    ? 'cursor-pointer select-none hover:text-white'
                                     : ''
                                 }`}
                                 onClick={header.column.getToggleSortingHandler()}
@@ -616,15 +593,15 @@ function AdminErrorsPage() {
                       </tr>
                     ))}
                   </thead>
-                  <tbody className="divide-y divide-primary-700/30">
+                  <tbody className="divide-y divide-white/10">
                     {table.getRowModel().rows.map((row) => (
                       <tr
                         key={row.id}
-                        className="hover:bg-primary-700/30 transition-colors cursor-pointer"
+                        className="cursor-pointer transition-colors hover:bg-white/[0.06]"
                         onClick={() => setSelectedError(row.original)}
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id} className="px-4 py-3">
+                          <td key={cell.id} className="px-3 py-1.5">
                             {flexRender(
                               cell.column.columnDef.cell,
                               cell.getContext(),
@@ -639,30 +616,28 @@ function AdminErrorsPage() {
 
               {/* Pagination */}
               {data && data.totalPages > 1 && (
-                <div className="px-4 py-4 bg-primary-900/40 border-t border-primary-700/70 flex items-center justify-between">
-                  <div className="text-sm ">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hair px-3 py-2.5">
+                  <div className="text-white/75">
                     Showing {(page - 1) * 20 + 1} to{' '}
                     {Math.min(page * 20, data.total)} of {data.total} errors
                   </div>
                   <div className="flex items-center gap-2">
                     <Button
-                      variant="surface"
+                      size="sm"
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page === 1}
-                      className="!px-4 !py-2"
                     >
                       Previous
                     </Button>
-                    <span className="text-sm ">
+                    <span className="px-1 tabular-nums">
                       Page {page} of {data.totalPages}
                     </span>
                     <Button
-                      variant="surface"
+                      size="sm"
                       onClick={() =>
                         setPage((p) => Math.min(data.totalPages, p + 1))
                       }
                       disabled={page >= data.totalPages}
-                      className="!px-4 !py-2"
                     >
                       Next
                     </Button>
@@ -672,159 +647,78 @@ function AdminErrorsPage() {
 
               {data && data.data.length === 0 && (
                 <div className="p-8 text-center">
-                  <p className="">No errors found</p>
+                  <p>No errors found</p>
                 </div>
               )}
             </>
           )}
         </div>
 
-        {/* Error Details Modal */}
-        <Modal
+        <FramedModal
           isOpen={!!selectedError}
           onClose={() => setSelectedError(null)}
-          containerClassName="!w-[min(100%,900px)]"
-          overlayClassName="!z-[1001]"
-          topContent={
-            selectedError && (
-              <div className="bg-primary-900 px-6 py-4 border-b border-primary-700/70">
-                <h2 className="text-2xl font-bold text-white">Error Details</h2>
-              </div>
-            )
-          }
-          bottomContent={
-            selectedError && (
-              <div className="bg-primary-900/40 px-6 py-4 border-t border-primary-700/70 flex justify-end">
-                <Button
-                  variant="surface"
-                  onClick={() => setSelectedError(null)}
-                >
-                  Close
-                </Button>
-              </div>
-            )
-          }
+          title="Error details"
+          withBlur
+          widthClassName="2cols:!w-[min(100%,900px)] 2cols:!max-w-[900px]"
+          heightClassName="2cols:!max-h-[calc(100dvh-80px)]"
         >
           {selectedError && (
-            <div className="space-y-6 text-white">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <h3 className="text-sm font-medium  mb-2">ID</h3>
-                  <p className="text-sm text-white font-mono bg-primary-900 p-2 rounded">
-                    {selectedError._id}
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="text-sm font-medium  mb-2">Timestamp</h3>
-                  <p className="text-sm text-white">
-                    {new Date(selectedError.createdAt).toLocaleString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-sm font-medium  mb-2">Message</h3>
-                <p className="text-sm text-white bg-primary-900 p-3 rounded break-words">
-                  {selectedError.message}
-                </p>
-              </div>
-
+            <div className="space-y-5 text-[14px] text-white">
+              <p className="break-words text-[16px] font-bold leading-[1.4]">
+                {selectedError.message}
+              </p>
+              <p className="text-white/75">
+                {formatDate(selectedError.createdAt)}, ID{' '}
+                <span className="select-text break-all font-mono text-[13px]">
+                  {selectedError._id}
+                </span>
+                {selectedError.userId && (
+                  <>
+                    , user{' '}
+                    <span className="select-text break-all font-mono text-[13px]">
+                      {selectedError.userId}
+                    </span>
+                  </>
+                )}
+              </p>
               {selectedError.stack && (
-                <div>
-                  <h3 className="text-sm font-medium  mb-2">Stack Trace</h3>
-                  <pre className="text-xs text-white bg-primary-900 p-3 rounded overflow-x-auto max-h-60 overflow-y-auto whitespace-pre-wrap break-words">
-                    {selectedError.stack}
-                  </pre>
-                </div>
+                <Section title="Stack trace">
+                  <Code>{selectedError.stack}</Code>
+                </Section>
               )}
-
               {selectedError.componentStack && (
-                <div>
-                  <h3 className="text-sm font-medium  mb-2">Component stack</h3>
-                  <pre className="text-xs text-white bg-primary-900 p-3 rounded overflow-x-auto max-h-60 overflow-y-auto whitespace-pre-wrap break-words">
-                    {selectedError.componentStack}
-                  </pre>
-                </div>
+                <Section title="Component stack">
+                  <Code>
+                    {selectedError.componentStack.replace(/^\n+/, '')}
+                  </Code>
+                </Section>
               )}
-
               {selectedError.userDetails && (
-                <div>
-                  <h3 className="text-sm font-medium  mb-2">User Details</h3>
-                  <pre className="text-xs text-white bg-primary-900 p-3 rounded overflow-x-auto max-h-60 overflow-y-auto">
+                <Section title="Device">
+                  <Code>
                     {JSON.stringify(selectedError.userDetails, null, 2)}
-                  </pre>
-                </div>
+                  </Code>
+                </Section>
               )}
-
               {selectedError.generalInfo && (
-                <div>
-                  <h3 className="text-sm font-medium  mb-2">General Info</h3>
-                  <div className="bg-primary-800 p-3 rounded min-h-20">
-                    <ReactJson
-                      theme="bright"
-                      src={selectedError.generalInfo}
-                      collapsed
-                      style={{
-                        minHeight: '50px',
-                        backgroundColor: 'transparent',
-                      }}
-                    />
-                  </div>
-                </div>
+                <Section title="General">
+                  <Json src={selectedError.generalInfo} />
+                </Section>
               )}
-
               {selectedError.countriesInfo && (
-                <div>
-                  <h3 className="text-sm font-medium  mb-2">Countries Info</h3>
-                  <div className="bg-primary-800 p-3 rounded min-h-20">
-                    <ReactJson
-                      theme="bright"
-                      src={selectedError.countriesInfo}
-                      collapsed
-                      style={{
-                        minHeight: '50px',
-                        backgroundColor: 'transparent',
-                      }}
-                    />
-                  </div>
-                </div>
+                <Section title="Countries">
+                  <Json src={selectedError.countriesInfo} />
+                </Section>
               )}
-
               {selectedError.scoreboardInfo && (
-                <div>
-                  <h3 className="text-sm font-medium  mb-2">Scoreboard Info</h3>
-                  <div className="bg-primary-800 p-3 rounded min-h-20">
-                    <ReactJson
-                      theme="bright"
-                      src={selectedError.scoreboardInfo}
-                      collapsed
-                      style={{
-                        minHeight: '50px',
-                        backgroundColor: 'transparent',
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-              {selectedError.userId && (
-                <div>
-                  <h3 className="text-sm font-medium  mb-2">User ID</h3>
-                  <p className="text-sm text-white font-mono bg-primary-900 p-2 rounded">
-                    {selectedError.userId}
-                  </p>
-                </div>
+                <Section title="Scoreboard">
+                  <Json src={selectedError.scoreboardInfo} />
+                </Section>
               )}
             </div>
           )}
-        </Modal>
-      </div>
+        </FramedModal>
+      </main>
     </div>
   );
 }

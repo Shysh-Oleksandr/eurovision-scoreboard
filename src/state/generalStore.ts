@@ -115,23 +115,21 @@ export type WinnerConfettiColors = 'rainbow' | 'theme' | 'flag';
 export type WinnerPopupStyle = 'flag' | 'row';
 
 export type GeneralSettingsCategoryId =
-  | 'contest'
-  | 'voting'
-  | 'look'
-  | 'effects'
-  | 'audio'
-  | 'shortcuts'
-  | 'confirmations';
+  | 'show'
+  | 'points'
+  | 'scoreboard'
+  | 'sound'
+  | 'app'
+  | 'shortcuts';
 
 export const INITIAL_YEAR = '2026' as Year;
 export const INITIAL_THEME_YEAR = '2026' as Year;
 
-const DEFAULT_SETTINGS: Settings = {
+export const DEFAULT_SETTINGS: Settings = {
   alwaysShowRankings: true,
   alwaysShowFullCountryNames: false,
   enableClassicSimulationLayout: false,
   showQualificationModal: true,
-  showQualifierTargetStages: true,
   showWinnerModal: true,
   winnerPopupStyle: 'flag',
   showBrandMark: true,
@@ -154,12 +152,11 @@ const DEFAULT_SETTINGS: Settings = {
   contestType: 'esc',
   contestYear: INITIAL_YEAR,
   shouldLimitManualTelevotePoints: true,
-  shouldShowJuryVotingProgress: true,
   randomnessLevel: 50, // 0-100
   pointsSpread: 50, // 0-100; controls the points gap between winners and losers
   diaspora: DEFAULT_DIASPORA_SETTINGS,
   lastOpenedSettingsTab: 'General',
-  lastOpenedGeneralSettingsCategory: 'contest',
+  lastOpenedGeneralSettingsCategory: 'show',
   isPickQualifiersMode: false,
   enableSplitScreenQualifierRevealMode: false,
   enableSplitScreenForLastQualifier: false,
@@ -174,7 +171,6 @@ const DEFAULT_SETTINGS: Settings = {
   voteIntroLook: DEFAULT_VOTE_INTRO_LOOK,
   votePopups: DEFAULT_VOTE_POPUPS,
   enableJuryScaleReveal: false,
-  keepJuryScaleRevealAwards: true,
   autoStartPresentation: false,
   enablePredefinedVotes: false,
   showStageSetup: false,
@@ -200,7 +196,6 @@ const DEFAULT_SETTINGS: Settings = {
   splitPointsSystem: false,
   allowMultiplePointsToSameEntry: false,
   hideVotingHints: false,
-  enableIconButtonTooltips: true,
   showContenders: true,
   enableFinalReveal: true,
   finalRevealAnimationSpeed: 1.0,
@@ -209,13 +204,12 @@ const DEFAULT_SETTINGS: Settings = {
   overrideThemeFont: false,
   overrideThemeFontAlias: 'montserrat',
   enableKeyboardShortcuts: true,
-  showShortcutHints: true,
   keyboardShortcuts: {},
   useHistoricalNames: true,
   defaultEntryOverrides: {},
 };
 
-const DEFAULT_PRESENTATION_SETTINGS: PresentationSettings = {
+export const DEFAULT_PRESENTATION_SETTINGS: PresentationSettings = {
   isPresenting: false,
   presentationSpeedSeconds: 5,
   presentationJuryGrouping: PresentationPointsGrouping.INDIVIDUAL,
@@ -279,7 +273,6 @@ export interface Settings {
    */
   enableClassicSimulationLayout: boolean;
   showQualificationModal: boolean;
-  showQualifierTargetStages: boolean;
   showWinnerModal: boolean;
   /** The winner popup: a raised flag, or the winner's board row (docs/winner-popup.md). */
   winnerPopupStyle: WinnerPopupStyle;
@@ -315,14 +308,13 @@ export interface Settings {
   contestType: ContestType;
   contestYear: string;
   shouldLimitManualTelevotePoints: boolean;
-  shouldShowJuryVotingProgress: boolean;
   randomnessLevel: number;
   pointsSpread: number;
   /** Diaspora / country-affinity realism layer for random votes. */
   diaspora: DiasporaSettings;
   /** Last Settings modal tab (General / Odds / Relations). */
   lastOpenedSettingsTab: SettingsModalTab;
-  /** Last General settings category (Contest / Voting / Look & feel / …). */
+  /** Last General settings category (The show / Points / Scoreboard / …). */
   lastOpenedGeneralSettingsCategory: GeneralSettingsCategoryId;
   isPickQualifiersMode: boolean;
   enableSplitScreenQualifierRevealMode: boolean;
@@ -356,12 +348,6 @@ export interface Settings {
    * See `state/scoreboard/juryScaleReveal.ts`.
    */
   enableJuryScaleReveal: boolean;
-  /**
-   * Scale-countdown only: keep each revealed set of points (and the jury flags)
-   * on screen until the next set replaces it, instead of clearing after a few
-   * seconds. Does not affect the douze phase, which always persists.
-   */
-  keepJuryScaleRevealAwards: boolean;
   autoStartPresentation: boolean;
   enablePredefinedVotes: boolean;
   /** The stage setup opens before every stage (docs/first-visit.md §3). */
@@ -418,7 +404,6 @@ export interface Settings {
   officialThemeSound: 'ask' | 'on' | 'off';
   enableMinimalisticFlags: boolean;
   hideVotingHints: boolean;
-  enableIconButtonTooltips: boolean;
   splitPointsSystem: boolean;
   allowMultiplePointsToSameEntry: boolean;
   /** "Who can still win?" near the end of a final's televote (docs/contenders.md). */
@@ -433,8 +418,6 @@ export interface Settings {
   overrideThemeFontAlias: string;
   /** Keyboard shortcuts in the simulation (`src/shortcuts/`). */
   enableKeyboardShortcuts: boolean;
-  /** The key on buttons and menu rows (website, mouse or trackpad only). */
-  showShortcutHints: boolean;
   /** Only the keys the user changed; the rest follow `SHORTCUT_ACTIONS`. */
   keyboardShortcuts: ShortcutOverrides;
   /**
@@ -544,7 +527,6 @@ export interface GeneralState {
   setTelevotePointsSystem: (points: PointsItem[]) => void;
   setSettingsTelevotePointsSystem: (points: PointsItem[]) => void;
   getHostingCountry: () => BaseCountry;
-  resetAllSettings: () => void;
   setPresentationSettings: (settings: Partial<PresentationSettings>) => void;
   // Transient flag to suppress applying profile active theme once
   suppressActiveThemeOnce: boolean;
@@ -596,7 +578,15 @@ export interface GeneralState {
   setContestToEdit: (contest: Contest | null) => void;
 }
 
-const initialPointsSystem = POINTS_ARRAY.map((value, index) => ({
+const RETIRED_SETTINGS = [
+  'showQualifierTargetStages',
+  'shouldShowJuryVotingProgress',
+  'enableIconButtonTooltips',
+  'showShortcutHints',
+  'keepJuryScaleRevealAwards',
+];
+
+export const DEFAULT_POINTS_SYSTEM = POINTS_ARRAY.map((value, index) => ({
   value,
   showDouzePoints: value === 12,
   id: index,
@@ -617,10 +607,10 @@ export const useGeneralStore = create<GeneralState>()(
         loadedContestFingerprint: null,
         draftLogo: null,
         importedCustomEntries: [],
-        pointsSystem: initialPointsSystem,
-        settingsPointsSystem: initialPointsSystem,
-        televotePointsSystem: initialPointsSystem,
-        settingsTelevotePointsSystem: initialPointsSystem,
+        pointsSystem: DEFAULT_POINTS_SYSTEM,
+        settingsPointsSystem: DEFAULT_POINTS_SYSTEM,
+        televotePointsSystem: DEFAULT_POINTS_SYSTEM,
+        settingsTelevotePointsSystem: DEFAULT_POINTS_SYSTEM,
         settings: DEFAULT_SETTINGS,
         presentationSettings: DEFAULT_PRESENTATION_SETTINGS,
         imageCustomization: DEFAULT_IMAGE_CUSTOMIZATION,
@@ -1025,23 +1015,6 @@ export const useGeneralStore = create<GeneralState>()(
             ) || countries[0]
           );
         },
-        resetAllSettings: () => {
-          get().setYear(INITIAL_YEAR);
-
-          set({
-            themeYear: INITIAL_THEME_YEAR,
-            theme: getThemeForYear(INITIAL_THEME_YEAR),
-            settings: DEFAULT_SETTINGS,
-            pointsSystem: initialPointsSystem,
-            settingsPointsSystem: initialPointsSystem,
-            televotePointsSystem: initialPointsSystem,
-            settingsTelevotePointsSystem: initialPointsSystem,
-            presentationSettings: DEFAULT_PRESENTATION_SETTINGS,
-            imageCustomization: DEFAULT_IMAGE_CUSTOMIZATION,
-          });
-
-          localStorage.clear();
-        },
         setPresentationSettings: (settings: Partial<PresentationSettings>) => {
           set((state) => ({
             presentationSettings: {
@@ -1110,13 +1083,13 @@ export const useGeneralStore = create<GeneralState>()(
           const themeYear = state.themeYear ?? INITIAL_THEME_YEAR;
 
           const pointsSystem: PointsItem[] =
-            state.pointsSystem || initialPointsSystem;
+            state.pointsSystem || DEFAULT_POINTS_SYSTEM;
           const settingsPointsSystem: PointsItem[] =
-            state.settingsPointsSystem || initialPointsSystem;
+            state.settingsPointsSystem || DEFAULT_POINTS_SYSTEM;
           const televotePointsSystem: PointsItem[] =
-            state.televotePointsSystem || initialPointsSystem;
+            state.televotePointsSystem || DEFAULT_POINTS_SYSTEM;
           const settingsTelevotePointsSystem: PointsItem[] =
-            state.settingsTelevotePointsSystem || initialPointsSystem;
+            state.settingsTelevotePointsSystem || DEFAULT_POINTS_SYSTEM;
 
           // Settings persisted before `contestType` replaced `isJuniorContest`,
           // or before the custom background image setting was removed
@@ -1149,6 +1122,11 @@ export const useGeneralStore = create<GeneralState>()(
           // The winter switch became a mode: an old `true`/`false` keeps
           // its choice as `on`/`off`; a new install starts on `auto`.
           delete persistedSettings.enableWinterEffects;
+          // Settings the app no longer has (2027-01): everyone has their
+          // default. An account may still carry them for older versions.
+          RETIRED_SETTINGS.forEach((key) => {
+            delete (persistedSettings as Record<string, unknown>)[key];
+          });
 
           const settings = {
             ...persistedSettings,
@@ -1164,14 +1142,12 @@ export const useGeneralStore = create<GeneralState>()(
             overrideThemeFontAlias: normalizeFontAlias(
               persistedSettings.overrideThemeFontAlias,
             ),
-            showQualifierTargetStages:
-              persistedSettings.showQualifierTargetStages ?? true,
             syncThemeWithContest:
               persistedSettings.syncThemeWithContest ?? true,
             lastOpenedSettingsTab:
               persistedSettings.lastOpenedSettingsTab ?? 'General',
             lastOpenedGeneralSettingsCategory:
-              persistedSettings.lastOpenedGeneralSettingsCategory ?? 'contest',
+              persistedSettings.lastOpenedGeneralSettingsCategory ?? 'show',
             winterEffects:
               resolveWinterEffectsMode(legacySettings ?? {}) ??
               currentState.settings.winterEffects,

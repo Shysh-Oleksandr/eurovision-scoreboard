@@ -135,7 +135,7 @@ What the references show:
 ## 6. Settings
 
 One setting, **Jury points** (`settings.juryPointsReveal`), shown in the
-presentation options and in Settings → Voting. It decides presentations and
+presentation options and in Settings → The show. It decides presentations and
 Random's whole vote alike:
 
 | | Presentation | Random's whole vote |

@@ -2,20 +2,18 @@ import { describe, expect, it } from 'vitest';
 
 import en from '../../../../../messages/en.json';
 
+import { findSetting } from './settingPath';
 import { CATEGORIES } from './settingsModel';
 import type { SettingsItem } from './types';
 
-import { useGeneralStore } from '@/state/generalStore';
+import { DEFAULT_SETTINGS, Settings } from '@/state/generalStore';
 
-/** Flatten every item, descending into conditional children and two-col fields. */
 const flatten = (items: SettingsItem[]): SettingsItem[] =>
-  items.flatMap((item) => [
-    item,
-    ...(item.children ? flatten(item.children) : []),
-    ...(item.kind === 'twocol' ? item.items : []),
-  ]);
+  items.flatMap((item) => [item, ...flatten(item.children ?? [])]);
 
-const allItems = CATEGORIES.flatMap((category) => flatten(category.items));
+const allItems = CATEGORIES.flatMap((category) =>
+  category.sections.flatMap((section) => flatten(section.items)),
+);
 
 const resolveKey = (path: string): unknown =>
   path
@@ -29,72 +27,115 @@ const resolveKey = (path: string): unknown =>
     );
 
 describe('general settings model', () => {
-  it('has unique item ids', () => {
-    const ids = allItems.map((item) => item.id);
-    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+  it('has unique ids, the ones it took in too', () => {
+    const ids = allItems.flatMap((item) => [item.id, ...(item.aliases ?? [])]);
 
-    expect(duplicates).toEqual([]);
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
   });
 
-  it('binds every control to a real settings key', () => {
-    const settings = useGeneralStore.getState().settings as unknown as Record<
-      string,
-      unknown
-    >;
-
+  it('binds every control to a real setting', () => {
     for (const item of allItems) {
-      if (
-        item.kind === 'switch' ||
-        item.kind === 'slider' ||
-        item.kind === 'select' ||
-        item.kind === 'segmented' ||
-        item.kind === 'field'
-      ) {
-        expect(
-          Object.prototype.hasOwnProperty.call(settings, item.settingKey),
-        ).toBe(true);
+      if ('settingKey' in item) {
+        expect(DEFAULT_SETTINGS).toHaveProperty(item.settingKey);
       }
     }
   });
 
-  it('references only i18n keys that exist in en.json', () => {
-    const keys = new Set<string>();
+  it.each(
+    allItems.flatMap((item) =>
+      'choice' in item
+        ? item.options().map((option) => [item.id, option.value, item] as const)
+        : [],
+    ),
+  )('%s keeps %s as picked', (_id, value, item) => {
+    if (!('choice' in item)) return;
 
-    for (const category of CATEGORIES) {
-      keys.add(category.titleKey);
-      keys.add(category.blurbKey);
-    }
+    const patch = item.choice.set(value);
+    const picked: Settings = { ...DEFAULT_SETTINGS, ...patch };
 
-    for (const item of allItems) {
-      if (item.labelKey) keys.add(item.labelKey);
-      if (item.tipKey) keys.add(item.tipKey);
-      if (item.descKey) keys.add(item.descKey);
-      if (item.kind === 'subhead' && item.noteKey) keys.add(item.noteKey);
-      if (item.kind === 'field' && item.placeholderKey) {
-        keys.add(item.placeholderKey);
-      }
-      if (item.kind === 'slider') {
-        if (item.minLabelKey) keys.add(item.minLabelKey);
-        if (item.maxLabelKey) keys.add(item.maxLabelKey);
-        if (item.valueKey) keys.add(item.valueKey);
-      }
-      if (item.kind === 'custom') {
-        item.searchTextKeys.forEach((key) => keys.add(key));
-      }
-      if (item.kind === 'select') {
-        item.options().forEach((option) => {
-          if ('labelKey' in option) keys.add(option.labelKey);
-        });
-      }
-      if (item.kind === 'segmented') {
-        item.options.forEach((option) => {
-          if (option.labelKey) keys.add(option.labelKey);
-        });
-      }
-    }
+    Object.keys(patch).forEach((key) =>
+      expect(DEFAULT_SETTINGS).toHaveProperty(key),
+    );
+    expect(item.choice.get(picked)).toBe(value);
+  });
 
-    const missing = [...keys].filter((key) => resolveKey(key) === undefined);
+  it('shows what accounts saved before settings were merged', () => {
+    const get = (id: string, saved: Partial<Settings>) => {
+      const item = allItems.find((i) => i.id === id);
 
-    expect(missing).toEqual([]);
+      return (
+        item &&
+        'choice' in item &&
+        item.choice.get({ ...DEFAULT_SETTINGS, ...saved })
+      );
+    };
+
+    expect(
+      get('juryPointsReveal', {
+        enableJuryScaleReveal: true,
+        juryPointsReveal: 'grouped',
+      }),
+    ).toBe('scale');
+    expect(
+      get('presentationModeEnabled', {
+        presentationModeEnabled: false,
+        autoStartPresentation: true,
+      }),
+    ).toBe('off');
+    expect(
+      get('alwaysShowRankings', {
+        alwaysShowRankings: false,
+        showRankChangeIndicator: true,
+      }),
+    ).toBe('end');
+    expect(
+      get('showEditionLogos', {
+        showHostingCountryLogo: false,
+        showEditionLogos: true,
+      }),
+    ).toBe('none');
+    expect(
+      get('winnerPopupStyle', {
+        showWinnerModal: false,
+        winnerPopupStyle: 'row',
+      }),
+    ).toBe('off');
+  });
+
+  it('opens a merged setting by its old id', () => {
+    expect(findSetting(CATEGORIES, 'enableJuryScaleReveal')).toEqual({
+      category: 'show',
+      path: ['juryPointsReveal'],
+    });
+    expect(findSetting(CATEGORIES, 'finalRevealAnimationSpeed')?.path).toEqual([
+      'enableFinalReveal',
+      'finalRevealAnimationSpeed',
+    ]);
+    expect(findSetting(CATEGORIES, 'nothing')).toBeNull();
+  });
+
+  it('references only messages that exist', () => {
+    const keys = [
+      ...CATEGORIES.flatMap((c) => [
+        c.titleKey,
+        ...c.sections.map((s) => s.titleKey),
+      ]),
+      ...allItems.flatMap((item) => [
+        item.labelKey,
+        item.descKey,
+        ...('foldKey' in item ? [item.foldKey] : []),
+        ...('valueKey' in item ? [item.valueKey] : []),
+        ...('minLabelKey' in item ? [item.minLabelKey] : []),
+        ...('maxLabelKey' in item ? [item.maxLabelKey] : []),
+        ...(item.kind === 'custom' ? item.searchTextKeys : []),
+        ...('options' in item
+          ? item.options().flatMap((o) => [o.labelKey, o.descKey, o.captionKey])
+          : []),
+      ]),
+    ].filter((key) => key !== undefined);
+
+    expect(keys.filter((key) => typeof resolveKey(key) !== 'string')).toEqual(
+      [],
+    );
   });
 });

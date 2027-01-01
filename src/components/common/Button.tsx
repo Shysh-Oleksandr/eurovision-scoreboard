@@ -1,7 +1,6 @@
 'use client';
 import React, { ReactNode } from 'react';
 
-import { useGeneralStore } from '../../state/generalStore';
 import { SnowCap } from '../effects/snow/SnowCap';
 
 import IconButtonTooltip from './IconButtonTooltip';
@@ -135,9 +134,6 @@ const ButtonBase = ({
     (children !== null &&
       children !== undefined &&
       typeof children !== 'string');
-  const enableIconButtonTooltips = useGeneralStore(
-    (state) => state.settings.enableIconButtonTooltips,
-  );
   const isIconOnly = !label && hasIconOnlyContent;
   // The shortcut's key: in the corner of a labelled button, in the tooltip
   // of an icon.
@@ -149,9 +145,7 @@ const ButtonBase = ({
     hint && hasText && (!size || size === 'sm' || size === 'md')
       ? '!pr-[22px]'
       : '';
-  const showTooltip = Boolean(
-    titleText && isIconOnly && enableIconButtonTooltips,
-  );
+  const showTooltip = Boolean(titleText && isIconOnly);
 
   const button = (
     <button

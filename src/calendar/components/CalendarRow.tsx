@@ -67,11 +67,39 @@ const CalendarRow: React.FC = () => {
     };
   }, [syncEdges, items.length, show]);
 
-  // The calendar switched off still leaves Trivia's and History's cards.
+  const savedCount = savedIds.size;
+  const calendarTile = (
+    <button
+      type="button"
+      onClick={() => openLibrary(items.length || !show ? 'saved' : 'community')}
+      className="dp-cal-tile flex items-center gap-2 pl-[13px] pr-[15px] 2cols:gap-[11px] 2cols:pl-[15px] 2cols:pr-[18px]"
+    >
+      <CalendarHeart
+        className="size-4 flex-none text-accent 2cols:size-[22px]"
+        aria-hidden="true"
+      />
+      <span className="text-left">
+        <span className="block whitespace-nowrap text-[14.5px] font-extrabold tracking-[-0.01em] 2cols:text-[15px]">
+          {t('title')}
+        </span>
+        {signedIn && show && (
+          <span className="mt-0.5 block whitespace-nowrap text-[12.5px] font-semibold text-white/70">
+            {t('savedStat', { count: savedCount })}
+          </span>
+        )}
+      </span>
+    </button>
+  );
+
+  // Its events hidden (Calendar → Saved): the way back in stays, beside
+  // Trivia's and History's cards.
   if (!show) {
     return (
       <div className="dp-cal-row">
         <div className="dp-cal-scroll" role="list" aria-label={t('rowLabel')}>
+          <div role="listitem" className="flex flex-none">
+            {calendarTile}
+          </div>
           <div role="listitem" className="flex flex-none">
             <TriviaCard />
           </div>
@@ -94,7 +122,6 @@ const CalendarRow: React.FC = () => {
     });
   };
 
-  const savedCount = savedIds.size;
   const empty = !query.isPending && items.length === 0;
 
   return (
@@ -119,26 +146,7 @@ const CalendarRow: React.FC = () => {
         data-fade-end={edges.end || undefined}
       >
         <div role="listitem" className="flex flex-none">
-          <button
-            type="button"
-            onClick={() => openLibrary(items.length ? 'saved' : 'community')}
-            className="dp-cal-tile flex items-center gap-2 pl-[13px] pr-[15px] 2cols:gap-[11px] 2cols:pl-[15px] 2cols:pr-[18px]"
-          >
-            <CalendarHeart
-              className="size-4 flex-none text-accent 2cols:size-[22px]"
-              aria-hidden="true"
-            />
-            <span className="text-left">
-              <span className="block whitespace-nowrap text-[14.5px] font-extrabold tracking-[-0.01em] 2cols:text-[15px]">
-                {t('title')}
-              </span>
-              {signedIn && (
-                <span className="mt-0.5 block whitespace-nowrap text-[12.5px] font-semibold text-white/70">
-                  {t('savedStat', { count: savedCount })}
-                </span>
-              )}
-            </span>
-          </button>
+          {calendarTile}
         </div>
         <div role="listitem" className="flex flex-none">
           <TriviaCard />

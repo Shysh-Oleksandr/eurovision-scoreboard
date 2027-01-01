@@ -1,7 +1,7 @@
 'use client';
-import { X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useState } from 'react';
 
 import dynamic from 'next/dynamic';
 
@@ -12,6 +12,7 @@ import { GeneralSettings } from './GeneralSettings';
 import { useGlobalOddsController } from './useGlobalOddsController';
 
 import { useEffectOnce } from '@/hooks/useEffectOnce';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useScrollMemory } from '@/hooks/useScrollMemory';
 import { BaseCountry } from '@/models';
 import { SettingsModalTab, useGeneralStore } from '@/state/generalStore';
@@ -59,6 +60,8 @@ interface SettingsPanelProps {
   active: boolean;
   /** A new one starts the panel at its top. */
   resetKey?: number;
+  /** Its content scrolls inside it (General's list beside its groups). */
+  scrollsInside?: boolean;
   children: React.ReactNode;
 }
 
@@ -68,6 +71,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
   ariaLabelledBy,
   active,
   resetKey,
+  scrollsInside = false,
   children,
 }) => {
   const scrollMemoryRef = useScrollMemory(active, resetKey);
@@ -81,7 +85,11 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
       hidden={!active}
       className={
         active
-          ? 'min-h-0 flex-1 overflow-y-auto overscroll-none narrow-scrollbar'
+          ? `min-h-0 flex-1 ${
+              scrollsInside
+                ? 'overflow-hidden'
+                : 'overflow-y-auto overscroll-none narrow-scrollbar'
+            }`
           : undefined
       }
     >
@@ -122,6 +130,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const jumps = useSettingsModalStore((state) => state.jumps);
 
+  // Small screens: General's search waits behind a button in the header.
+  const isSmall = useMediaQuery('(max-width: 720px)');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+
   const oddsController = useGlobalOddsController();
 
   const tabs = useMemo(
@@ -160,11 +173,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       default:
         return (
           // A shortcut's jump to a category starts afresh (no old search).
-          <div key={jumps} className="px-2">
-            <div className="py-4 px-2">
-              <GeneralSettings />
-            </div>
-          </div>
+          <GeneralSettings
+            key={jumps}
+            searchOpen={searchOpen}
+            onSearchClose={closeSearch}
+          />
         );
     }
   };
@@ -177,7 +190,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       unstyledSurface
       fullScreenOnPhone
       ariaLabelledBy={titleId}
-      containerClassName="dp-flat dp-settings-surface 2cols:!w-[min(100%,900px)] 2cols:!max-w-[900px] 2cols:!rounded-2xl"
+      containerClassName="dp-flat dp-settings-surface 2cols:!w-[min(100%,940px)] 2cols:!max-w-[940px] 2cols:!rounded-2xl"
       contentClassName="!p-0 !overflow-hidden flex flex-col text-white 2cols:!h-[calc(100dvh-170px)] 2cols:!max-h-[740px] 2cols:!min-h-[440px]"
       overlayClassName="!z-[1001]"
       topContent={
@@ -197,11 +210,21 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             tabId={tabId}
             panelId={panelId}
           />
+          {isSmall && activeTab === SettingsTab.GENERAL && !searchOpen && (
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label={t('settings.search.placeholder')}
+              className="dp-settings-find ml-auto grid size-11 flex-none place-items-center rounded-xl text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white"
+            >
+              <Search className="size-[21px]" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="ml-auto grid size-11 flex-none place-items-center rounded-xl text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            className="dp-settings-close grid size-11 flex-none place-items-center rounded-xl text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white"
           >
             <X className="size-[22px]" aria-hidden="true" />
           </button>
@@ -227,6 +250,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           ariaLabelledBy={tabId(tab)}
           active={tab === activeTab}
           resetKey={tab === SettingsTab.GENERAL ? jumps : undefined}
+          scrollsInside={tab === SettingsTab.GENERAL}
         >
           {visited.includes(tab) && renderTab(tab)}
         </SettingsPanel>

@@ -3,23 +3,53 @@ import { useMemo } from 'react';
 
 import { Category, SettingsEnv, SettingsItem } from './model/types';
 
-export interface SearchGroup {
-  category: Category;
-  matches: SettingsItem[];
+export interface SearchMatch {
+  item: SettingsItem;
+  /** The setting it belongs to. */
+  parent?: SettingsItem;
 }
+
+interface OtherTab {
+  tab: 'Odds' | 'Relations';
+  entries: { labelKey: string; hintKey: string }[];
+}
+
+/** What the other two tabs have, so a search here finds it too. */
+const OTHER_TABS: OtherTab[] = [
+  {
+    tab: 'Odds',
+    entries: ['odds', 'randomness', 'spread'].map((id) => ({
+      labelKey: `settings.search.${id}`,
+      hintKey: `settings.search.${id}Hint`,
+    })),
+  },
+  {
+    tab: 'Relations',
+    entries: ['relations', 'blocs'].map((id) => ({
+      labelKey: `settings.search.${id}`,
+      hintKey: `settings.search.${id}Hint`,
+    })),
+  },
+];
 
 export interface SearchResult {
   active: boolean;
-  groups: SearchGroup[];
+  groups: { category: Category; matches: SearchMatch[] }[];
+  elsewhere: OtherTab[];
   counts: Record<string, number>;
-  total: number;
 }
 
+const NOTHING: SearchResult = {
+  active: false,
+  groups: [],
+  elsewhere: [],
+  counts: {},
+};
+
 /**
- * Filters the settings model by a query, matching each item's resolved
- * label + tooltip + description (+ custom search text). Env-hidden items
- * (e.g. unsupported fullscreen) are excluded; conditional children are matched
- * flat regardless of their parent toggle.
+ * The settings whose name, line, options or own words match, each with the
+ * setting it belongs to, whether that one is on or not. Settings this device
+ * doesn't have are left out.
  */
 export function useSettingsSearch(
   categories: Category[],
@@ -30,65 +60,59 @@ export function useSettingsSearch(
   const q = query.trim().toLowerCase();
 
   return useMemo(() => {
-    if (!q) {
-      return { active: false, groups: [], counts: {}, total: 0 };
-    }
+    if (!q) return NOTHING;
 
-    const safeT = (key?: string) => {
-      if (!key) return '';
-      try {
-        return t(key);
-      } catch {
-        return '';
-      }
-    };
-
-    const haystack = (item: SettingsItem): string => {
-      const parts: string[] = [safeT(item.labelKey), safeT(item.descKey)];
-
-      if (item.tipKey) parts.push(safeT(item.tipKey));
-      if (item.kind === 'subhead' && item.noteKey)
-        parts.push(safeT(item.noteKey));
-      if (item.kind === 'twocol') {
-        item.items.forEach((f) =>
-          parts.push(safeT(f.labelKey), safeT(f.placeholderKey)),
-        );
-      }
-      if (item.kind === 'custom') {
-        item.searchTextKeys.forEach((k) => parts.push(safeT(k)));
-      }
-      if (item.kind === 'segmented') {
-        item.options.forEach((o) => parts.push(o.label ?? safeT(o.labelKey)));
-      }
-
-      return parts
+    const has = (keys: (string | undefined)[], words: string[] = []) =>
+      [...keys.map((key) => (key ? t(key) : '')), ...words]
         .join(' ')
-        .replace(/<[^>]*>/g, ' ')
-        .toLowerCase();
+        .toLowerCase()
+        .includes(q);
+
+    const matches = (item: SettingsItem) => {
+      const keys = [item.labelKey, item.descKey];
+
+      if (item.kind === 'custom') keys.push(...item.searchTextKeys);
+      if (!('options' in item)) return has(keys);
+
+      const options = item.options();
+
+      return has(
+        [
+          ...keys,
+          ...options.flatMap((o) => [o.labelKey, o.descKey, o.captionKey]),
+        ],
+        options.map((o) => o.label ?? ''),
+      );
     };
 
-    const collect = (items: SettingsItem[]): SettingsItem[] => {
-      const out: SettingsItem[] = [];
-
-      for (const item of items) {
-        if (item.when && !item.when(env)) continue;
-        if (item.kind !== 'subhead' && item.kind !== 'note') {
-          if (haystack(item).includes(q)) out.push(item);
-        }
-        if (item.children) out.push(...collect(item.children));
-      }
-
-      return out;
-    };
+    const collect = (
+      items: SettingsItem[],
+      parent?: SettingsItem,
+    ): SearchMatch[] =>
+      items
+        .filter((item) => !item.when || item.when(env))
+        .flatMap((item) => [
+          ...(matches(item) ? [{ item, parent }] : []),
+          ...collect(item.children ?? [], item),
+        ]);
 
     const groups = categories
-      .map((category) => ({ category, matches: collect(category.items) }))
+      .map((category) => ({
+        category,
+        matches: category.sections.flatMap((s) => collect(s.items)),
+      }))
       .filter((group) => group.matches.length > 0);
-    const counts = Object.fromEntries(
-      groups.map((group) => [group.category.id, group.matches.length]),
-    );
-    const total = groups.reduce((n, group) => n + group.matches.length, 0);
 
-    return { active: true, groups, counts, total };
+    return {
+      active: true,
+      groups,
+      elsewhere: OTHER_TABS.map(({ tab, entries }) => ({
+        tab,
+        entries: entries.filter((e) => has([e.labelKey, e.hintKey])),
+      })).filter(({ entries }) => entries.length > 0),
+      counts: Object.fromEntries(
+        groups.map((group) => [group.category.id, group.matches.length]),
+      ),
+    };
   }, [q, categories, env, t]);
 }

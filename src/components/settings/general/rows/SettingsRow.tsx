@@ -1,56 +1,42 @@
 import React, { ReactNode } from 'react';
 
 import { Highlight } from './Highlight';
-import { InlineTip } from './InlineTip';
 
 interface SettingsRowProps {
   label: string;
-  desc?: string;
-  tipKey?: string;
+  hint?: string;
   query?: string;
-  control?: ReactNode;
-  onRowClick?: () => void;
+  /** The control: beside the words while both fit, else under them. */
+  children?: ReactNode;
+  /** The control stays beside the words at any width (a switch, a button). */
+  keepBeside?: boolean;
+  labelId?: string;
 }
 
-/**
- * Unified settings-row shell: label (+ optional ℹ tooltip and description) on the
- * left, a control on the right. The whole row is clickable when `onRowClick` is set.
- */
+/** A setting's name and what it does. */
+export const RowText: React.FC<
+  Pick<SettingsRowProps, 'label' | 'hint' | 'query' | 'labelId'>
+> = ({ label, hint, query, labelId }) => (
+  <span className="dp-set-text">
+    <b id={labelId}>
+      <Highlight text={label} query={query} />
+    </b>
+    {hint && (
+      <small>
+        <Highlight text={hint} query={query} />
+      </small>
+    )}
+  </span>
+);
+
+/** One setting: its name, one line about it, its control. */
 export const SettingsRow: React.FC<SettingsRowProps> = ({
-  label,
-  desc,
-  tipKey,
-  query,
-  control,
-  onRowClick,
+  children,
+  keepBeside = false,
+  ...text
 }) => (
-  <div
-    className={`flex items-center gap-4 rounded-[10px] px-3 py-[11px] transition-colors ${
-      onRowClick ? 'cursor-pointer hover:bg-white/[0.06]' : ''
-    }`}
-    onClick={onRowClick}
-  >
-    <div className="min-w-0 flex-1">
-      <div className="flex items-center gap-[7px] text-[14.5px] font-semibold text-white">
-        <span>
-          <Highlight text={label} query={query} />
-        </span>
-        {tipKey && (
-          <span
-            className="flex"
-            onClick={(e) => e.stopPropagation()}
-            role="presentation"
-          >
-            <InlineTip tipKey={tipKey} />
-          </span>
-        )}
-      </div>
-      {desc && (
-        <p className="mt-0.5 text-[12.5px] text-white/50">
-          <Highlight text={desc} query={query} />
-        </p>
-      )}
-    </div>
-    {control && <div className="shrink-0">{control}</div>}
+  <div className="dp-set-line" data-beside={keepBeside || undefined}>
+    <RowText {...text} />
+    {children}
   </div>
 );

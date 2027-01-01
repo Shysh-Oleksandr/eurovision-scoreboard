@@ -97,22 +97,24 @@ const PresetSelect: React.FC<PresetSelectProps> = ({
 
 interface StagePointsSectionProps {
   controller: PointsSystemController;
-  /** The points differ from Settings'. */
-  overridden: boolean;
-  onUseSettings: () => void;
+  /** In a stage's setup; without it these are Settings' own, for every stage. */
+  stage?: {
+    /** The points differ from Settings'. */
+    overridden: boolean;
+    onUseSettings: () => void;
+  };
   /** The stage's voting mode: combined stages give each entry one slot. */
   votingMode?: StageVotingMode;
 }
 
 /**
- * The stage's points: whether they're its own or Settings' (with a way
- * back), the preset, separate jury and televote points, the values as a
+ * The points of a stage, or of every stage (Settings): for a stage whether
+ * they're its own or Settings' (with a way back), then the preset, separate jury and televote points, the values as a
  * strip, and the pre-1975 "several points to one entry" rule.
  */
 const StagePointsSection: React.FC<StagePointsSectionProps> = ({
   controller,
-  overridden,
-  onUseSettings,
+  stage,
   votingMode,
 }) => {
   const t = useTranslations('setup.stageSetup');
@@ -152,12 +154,14 @@ const StagePointsSection: React.FC<StagePointsSectionProps> = ({
           {t('points')}
         </h3>
         <p className="text-[13px] font-bold text-white/55">
-          {overridden ? (
+          {!stage ? (
+            t('pointsEveryStage')
+          ) : stage.overridden ? (
             <>
               {t('pointsOwn')}{' '}
               <button
                 type="button"
-                onClick={onUseSettings}
+                onClick={stage.onUseSettings}
                 className="dp-lib-link rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               >
                 {t('useSettingsPoints')}

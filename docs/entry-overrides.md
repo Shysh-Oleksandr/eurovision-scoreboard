@@ -174,8 +174,8 @@ under before a rename, with the last year of each:
 `historicalNamesFor(year)` gives a year's names. They are ordinary overrides
 once seeded (the user can rename them again or use the original), and the
 setting **Historical names** (`settings.useHistoricalNames`, Settings →
-Contest, synced, on by default) decides whether new editions get them.
-Flipping the switch (`SwitchItem.onChange`) also moves the open contest:
+Scoreboard, synced, on by default) decides whether new editions get them.
+Flipping the switch (`applyHistoricalNames`) also moves the open contest:
 `swapHistoricalNames({}, names)` on, `swapHistoricalNames(names, {})` off.
 `rebaseHistoricalNames` only removes a name that is still the period's own
 and only adds one where the user has no name, so their own names and every
@@ -190,7 +190,7 @@ user wants in every new contest, by code. The editor's "Use in my new
 contests" check sets the default to what Save stores (or removes it when the
 country is back to its original). It starts ticked when the contest already
 shows the country the way the default does; unticking it then removes the
-default. Settings → Contest → "Your names and flags" (`EntryDefaultsList`)
+default. Settings → Scoreboard → "Your names and flags" (`EntryDefaultsList`)
 lists them with a remove button; removing one leaves contests that use it
 alone. Defaults win over historical names field by field (a default with
 only a flag keeps the historical name).

@@ -1,7 +1,6 @@
 import React from 'react';
 
 import IconButtonTooltip from '@/components/common/IconButtonTooltip';
-import { useGeneralStore } from '@/state/generalStore';
 
 type ComboChipProps = {
   icon: React.ReactNode;
@@ -21,9 +20,6 @@ const ComboChip = ({
   disabledTitle,
   onClick,
 }: ComboChipProps) => {
-  const enableIconButtonTooltips = useGeneralStore(
-    (state) => state.settings.enableIconButtonTooltips,
-  );
   const tooltip = disabled && disabledTitle ? disabledTitle : title;
 
   const button = (
@@ -33,7 +29,6 @@ const ComboChip = ({
       disabled={disabled}
       aria-pressed={active}
       aria-label={tooltip}
-      title={enableIconButtonTooltips ? undefined : tooltip}
       className={`dp-combo-chip ${
         active ? 'is-on' : ''
       } w-[44px] 2cols:w-9 flex-none grid place-items-center disabled:opacity-40 disabled:cursor-not-allowed`}
@@ -41,8 +36,6 @@ const ComboChip = ({
       {icon}
     </button>
   );
-
-  if (!enableIconButtonTooltips) return button;
 
   return <IconButtonTooltip content={tooltip}>{button}</IconButtonTooltip>;
 };

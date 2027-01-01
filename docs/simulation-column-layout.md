@@ -22,8 +22,8 @@ mode's options: `.impeccable/mocks/sim-pick-qualifiers.html` (option A built,
 
 `useSimLayout()` (`useSimLayout.ts`) picks `classic` or `column`:
 
-- The setting `enableClassicSimulationLayout` (Settings → Look & feel →
-  Popups & chrome, off by default, synced with the account) turns on
+- The setting `enableClassicSimulationLayout` (Settings → Scoreboard →
+  Old simulation layout, off by default, synced with the account) turns on
   `classic`. It applies at once: the open simulation switches layouts
   without a reload.
 - `?simLayout=classic` / `?simLayout=column` in the URL still set the
@@ -296,7 +296,7 @@ only when the line-up, the space or the fonts change (never on awards):
    Montenegro, Luxembourg, Bosnia & Herzegovina) by about 1em and keep
    names; the 2026 theme leaves a name about 41px at 390px (60px at 430px),
    so it still shows codes on most phones.
-   **Always show full country names** (Settings → Look & feel,
+   **Always show full country names** (Settings → Scoreboard,
    `alwaysShowFullCountryNames`, synced with the account) turns two columns
    asked for into `TWO_FULL_NAMES` (just `two`): names in two columns
    however many end in an ellipsis, never codes and never one column. The

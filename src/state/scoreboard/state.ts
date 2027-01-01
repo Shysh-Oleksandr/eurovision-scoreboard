@@ -52,5 +52,4 @@ export const initialScoreboardState: Partial<ScoreboardState> = {
   splitScreenQualifierLastShownByStage: {},
   juryScaleReveal: null,
   juryScaleRevealAwardsHidden: false,
-  juryScaleRevealHideTimerId: null,
 };

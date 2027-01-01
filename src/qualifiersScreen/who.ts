@@ -79,12 +79,11 @@ export const hasQualifiers = (stage: EventStage | undefined): boolean =>
     country.qualifiedFromStageIds?.includes(stage.id),
   );
 
-/** `showTargets`: the setting "Show qualifier target stages". */
+/** A heading for each stage they go to, when it isn't only the final. */
 export const getQualifiers = (
   stage: EventStage | undefined,
   eventStages: EventStage[],
   stageVotes: Partial<StageVotes> | undefined,
-  showTargets: boolean,
 ): Qualifiers | null => {
   if (!stage || !hasQualifiers(stage)) return null;
 
@@ -111,8 +110,6 @@ export const getQualifiers = (
   }
 
   const title: QualifiersTitle = { kind: 'stage', stageName: stage.name };
-
-  if (!showTargets) return { title, groups: everyone };
 
   // Two ranges of places can go to the same stage: one heading for both.
   const byTarget = new Map<string, QualifiersGroup>();

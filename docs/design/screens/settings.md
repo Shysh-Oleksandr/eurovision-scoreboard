@@ -8,7 +8,7 @@ DESIGN.md's rules come first. This file only has what's particular to these scre
 libraries' frame (`SettingsModal`, `SegmentedTabs`): the title with
 General / Odds / Relations beside it and × in the header; on phones the
 tabs sit in a bar at the bottom. Each tab scrolls on its own and is
-remembered. General and Relations keep their own content inside it.
+remembered. Relations keeps its own content inside it.
 
 - **Odds is the board with its column** (`OddsSettings`): the countries on
   the left, one 288px column of controls on the right that stays put
@@ -38,3 +38,47 @@ remembered. General and Relations keep their own content inside it.
   copy directions, and in a stage's override Global odds first. Each leaves
   a line ("Every country is at 50. Undo") until the next change; never a
   row of equal uppercase buttons.
+
+## General (`settings/general/`, `.dp-set-*`)
+
+One list, `model/settingsModel.tsx`, drives the groups, the search, What's
+new's links and the rows. Adding a setting is an entry there, with its texts
+in nine languages.
+
+- **Six groups:** The show, Points, Scoreboard, Sound, App, Keyboard shortcuts.
+  The show runs **in show order** (before the vote, jury vote, televote,
+  qualifiers and winner) on one page; its parts are in the navigation too and
+  follow the scroll. A new screen or popup of the show goes where it happens.
+- **The groups stand beside the settings, which scroll alone.** Up to 720px
+  they're a row over them, words only, and the search waits behind an icon in
+  the header.
+- **A setting is a line:** its name, one line of plain words about it, its
+  control at the right. When both don't fit, the control goes under the words
+  and takes the line. No ⓘ: if a line isn't enough, the setting is too
+  complicated. No line that repeats the name.
+- **A switch and its style are one choice** ("Raised flag / Scoreboard row /
+  Off"), not a switch with a list under it. The stored keys stay
+  (`model/choices.ts`), so accounts and older versions keep working. A merged
+  id becomes an alias, so old links still open it.
+- **Which control:** a switch for on and off; side by side for two to four
+  short names; a list for more or longer ones; **pictures when it's about how
+  something looks** (Jury points, Final reveal, Winner). Off comes last.
+- **Pictures** (`pictures/`) are small drawings in the theme's jury colours and
+  row shape, on a darkened page. They show the difference, not the screen.
+- **Settings of a setting** sit under it, indented, only while they do
+  something. Rare ones wait behind a line ("Amount, length and speed").
+- **Preview** plays what's picked, over the window, next to the choice.
+- **Scoreboard keeps a preview in sight** (`ScoreboardPreview`): the open
+  contest's header, the theme's own rows, and flags as lists show them. Every
+  setting of that group that can be seen shows there at once.
+- **The search** looks through names, lines and options, in Odds and Relations
+  too. A setting of another one says which, and whether that one is off.
+- **What belongs to a contest isn't here:** its name, year and host are in the
+  contest card's Edit details, for every contest (`DeviceDetailsDialog` when
+  the account has none to edit).
+- **Reset** (`state/resetSettings.ts`) puts back settings, points, odds,
+  relations and presentation options. The open contest, the show and what the
+  fan made stay. Something new kept among the settings that isn't a setting
+  goes in its `KEPT_KEYS`.
+- **Taking a setting out:** remove its key and code, and list the key in
+  `RETIRED_SETTINGS` (`generalStore.ts`).

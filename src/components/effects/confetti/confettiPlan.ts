@@ -1,5 +1,5 @@
 /**
- * Turns the winner confetti settings (Settings → Effects) into react-confetti
+ * Turns the winner confetti settings (Settings → The show) into react-confetti
  * options. The middle of every scale reproduces the original shower: 300
  * pieces, gravity 0.1, ten seconds of rain.
  */

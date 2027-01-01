@@ -25,15 +25,8 @@ import { useScoreboardStore } from '@/state/scoreboardStore';
 // ---------------------------------------------------------------------------
 // Who gives, and what
 
-/** The round's progress, or undefined while its setting is off. */
-export const useScaleProgress = () => {
-  const { progress } = useScaleReveal();
-  const showProgress = useGeneralStore(
-    (state) => state.settings.shouldShowJuryVotingProgress,
-  );
-
-  return showProgress ? progress : undefined;
-};
+/** The round's progress. */
+export const useScaleProgress = () => useScaleReveal().progress;
 
 /**
  * The value every jury gives, as big as its box takes, in the colours the

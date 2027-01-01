@@ -13,7 +13,6 @@ import {
   qualifiesOnlyToGrandFinal,
   shouldShowQualifierTargetLabels,
 } from '@/helpers/qualifierTargetResolution';
-import { useGeneralStore } from '@/state/generalStore';
 import { useQualifiedCountriesPanelGlowStyle } from '@/theme/useQualifiedCountriesPanelGlowStyle';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
@@ -22,9 +21,6 @@ const PANEL_INNER_CLASSNAME =
 
 const QualifiedCountriesList = () => {
   const t = useTranslations('simulation');
-  const showQualifierTargetStages = useGeneralStore(
-    (state) => state.settings.showQualifierTargetStages,
-  );
   const getCurrentStage = useScoreboardStore((state) => state.getCurrentStage);
   const eventStages = useScoreboardStore((state) => state.eventStages);
   const qualificationOrder = useScoreboardStore(
@@ -80,7 +76,6 @@ const QualifiedCountriesList = () => {
   const showTargetLabels = shouldShowQualifierTargetLabels(
     qualifiesTo,
     eventStages,
-    showQualifierTargetStages,
   );
 
   const headerContent = useMemo(() => {
@@ -91,10 +86,7 @@ const QualifiedCountriesList = () => {
     );
     const br = () => <br />;
 
-    if (
-      !showQualifierTargetStages ||
-      qualifiesOnlyToGrandFinal(qualifiesTo, eventStages)
-    ) {
+    if (qualifiesOnlyToGrandFinal(qualifiesTo, eventStages)) {
       // A national final's last stage is called by its own name.
       const named = namedFinalTarget(qualifiesTo, eventStages);
 
@@ -118,13 +110,7 @@ const QualifiedCountriesList = () => {
       span,
       br,
     });
-  }, [
-    t,
-    targetStageNames,
-    showQualifierTargetStages,
-    qualifiesTo,
-    eventStages,
-  ]);
+  }, [t, targetStageNames, qualifiesTo, eventStages]);
 
   const countriesContainerRef = useRef<HTMLDivElement>(null);
   const { roundedCountryContainer } = useThemeSpecifics();

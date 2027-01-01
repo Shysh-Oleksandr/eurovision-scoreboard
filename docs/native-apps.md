@@ -198,7 +198,7 @@ yarn cap:dev ios --lan          # real iPhone on the same Wi-Fi
   patching: it changes upload, cookie and blob semantics app-wide.
 - **Storage** is the WebView's localStorage / IndexedDB. iOS 17.4+ has a
   WKWebView bug where IndexedDB connections drop after long backgrounding.
-  IndexedDB holds graphics drafts and voting presets; `getDB()`
+  IndexedDB holds graphics and theme drafts and seasons; `getDB()`
   (`src/helpers/indexedDB.ts`) opens a fresh connection per call, which is
   the usual workaround. "Clear data" (`localStorage.clear()`) also wipes the
   app's saved language, which then falls back to the device language.
@@ -207,11 +207,12 @@ yarn cap:dev ios --lan          # real iPhone on the same Wi-Fi
   row, and `useFullscreen` does nothing, so the account-synced
   `enableFullscreen` is never reset by the app) and vote spreadsheet
   import/export (`.xlsx`: the Voting Predefinition menu and the Final Stats
-  export button), and the Patreon donation card in the Feedback modal (an
-  in-app donation link is an unpaid digital purchase under App Store 3.1.1).
+  export button). Nothing in the app or on the website asks for donations
+  (the Patreon card went on 2026-12-31); an in-app donation link would be an
+  unpaid digital purchase under App Store 3.1.1.
   The about, privacy, terms, admin and dev pages are `page.web.tsx` and
   absent from the export (§1); the apps open the privacy policy and terms
-  on the website (`PRIVACY_POLICY_URL` / `TERMS_OF_USE_URL` in
+  on the website (`ABOUT_URL`, `PRIVACY_POLICY_URL`, `TERMS_OF_USE_URL` in
   `src/helpers/shareUrl.ts`). Add to this list rather than porting a
   desktop-shaped feature by default.
 - **Files and links go through `src/helpers/fileActions.ts`.** Never use
@@ -548,8 +549,8 @@ Google, including iPhone users who signed in with Apple. Details:
     questions before or around the prompt, and routing unhappy users
     elsewhere breaks both stores' rules. Never call it from a button
     either: iOS may show nothing.
-  - **Always there:** Feedback → "Rate DouzePoints" (`RateAppCard`, apps
-    only, where the website has the donation card) links to Apple's
+  - **Always there:** Feedback → "Rate DouzePoints" (`RateApp`, apps
+    only) links to Apple's
     write-a-review sheet (`?action=write-review`) or the Play listing
     (`STORE_REVIEW_URLS`).
   - **Testing:** iOS builds run from Xcode always show the sheet (Submit
@@ -1040,7 +1041,7 @@ custom URL scheme. To try it locally:
   names, not badges.
 - **The reminder under the winner** (`AppPromoReminder` in `WinnerModal`):
   one line and a store link, on phones only.
-- **Settings → Look & feel → DouzePoints app**: both store links for good.
+- **Settings → App → DouzePoints app**: both store links for good.
 - **What's new**: an entry dated by the flag, slotted in by date
   (`insertByDate` in `feedbackInfo/data.ts`); the "Mobile app" upcoming item
   disappears.

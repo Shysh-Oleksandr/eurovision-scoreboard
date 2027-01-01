@@ -100,7 +100,7 @@ first heartbeat at 120 ms) is sent only at that moment
 (`rebasePattern`), so it doesn't cut the cue still playing (the douze hit a
 frame earlier) before it has anything to play.
 
-**Strength**: `settings.hapticsStrength` (0.3–1, Settings → Effects, under
+**Strength**: `settings.hapticsStrength` (0.3–1, Settings → App, under
 "Haptic feedback") multiplies every intensity. Below 0.5 the fallback presets
 step down one level.
 
@@ -184,7 +184,7 @@ and flip themes, a whole jury at presentation pace, the winner, both final
 reveal outcomes), the strength setting, a pattern editor (edit the JSON, play
 it, copy it into `cues.ts`) and a log of what played or was dropped. In the
 app shell: `yarn dev:native` + `yarn cap:dev ios --lan` (or `android`), then
-Settings → Effects → Haptics lab (dev builds only).
+Settings → App → Haptics lab (dev builds only).
 
 `localStorage['dp-haptics-debug'] = '1'` (development only) logs every cue to
 the console and `window.__dpHapticsLog` with its `performance.now()` time,
