@@ -74,6 +74,16 @@ async function toDataUrl(url: string): Promise<string> {
   return pending;
 }
 
+/**
+ * Whether an export could draw this picture: offline, or from an address that
+ * refuses, it would come out grey.
+ */
+export const isImageReadable = (url: string): Promise<boolean> =>
+  toDataUrl(url).then(
+    () => true,
+    () => false,
+  );
+
 const URL_RE = /url\((['"]?)(.*?)\1\)/g;
 
 const waitForImage = (img: HTMLImageElement, timeoutMs: number) =>

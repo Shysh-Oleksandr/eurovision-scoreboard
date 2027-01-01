@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { Design } from '../model/design';
+import type { OwnId } from '../templates/own/types';
 
 import type { CloudDesign } from '@/types/design';
 
@@ -23,9 +24,13 @@ export interface OpenEditorRequest {
   publish?: boolean;
 }
 
-/** What the design sheet (handoff §3) is showing: a built-in starter or a cloud design. */
+/**
+ * What the design sheet (handoff §3) is showing: a built-in starter, one of
+ * our designs (built again with every choice), or a cloud design.
+ */
 export type TemplateSheetSource =
   | { kind: 'builtin'; templateId: string }
+  | { kind: 'own'; id: OwnId }
   | { kind: 'cloud'; record: CloudDesign };
 
 export interface TemplateSheetRequest {

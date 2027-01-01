@@ -3475,6 +3475,39 @@
       "ink": "Text des Designs",
       "accent": "Akzentfarbe des Themes",
       "bar": "Theme-Farbe {n}"
+    },
+    "own": {
+      "name": {
+        "news": "Neues aus einem Land"
+      },
+      "madeBy": "Von DouzePoints",
+      "message": "Nachricht",
+      "messages": {
+        "in": "Dabei",
+        "back": "Wieder dabei",
+        "debut": "Zum ersten Mal",
+        "out": "Nicht dabei"
+      },
+      "shape": "Format",
+      "shapes": {
+        "portrait": "Hochformat",
+        "wide": "Querformat"
+      },
+      "background": "Hintergrund",
+      "backgrounds": {
+        "flag": "Flagge",
+        "theme": "Theme",
+        "picture": "Bild des Themes",
+        "bright": "Leuchtend",
+        "dark": "Dunkel"
+      },
+      "theme": "Theme, nur für dieses Bild",
+      "pictureOffline": "Das Bild des Themes lässt sich offline nicht laden, deshalb ist unser Hintergrund drin.",
+      "field": {
+        "heading": "Überschrift",
+        "message": "Text",
+        "contest": "Wettbewerb"
+      }
     }
   },
   "moderation": {

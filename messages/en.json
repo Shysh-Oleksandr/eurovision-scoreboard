@@ -3475,6 +3475,39 @@
       "ink": "Design’s text",
       "accent": "Theme’s accent",
       "bar": "Theme colour {n}"
+    },
+    "own": {
+      "name": {
+        "news": "A country’s news"
+      },
+      "madeBy": "Made by DouzePoints",
+      "message": "Message",
+      "messages": {
+        "in": "Confirmed",
+        "back": "Welcome back",
+        "debut": "First time",
+        "out": "Not taking part"
+      },
+      "shape": "Shape",
+      "shapes": {
+        "portrait": "Portrait",
+        "wide": "Wide"
+      },
+      "background": "Background",
+      "backgrounds": {
+        "flag": "Flag",
+        "theme": "Theme",
+        "picture": "Theme’s picture",
+        "bright": "Bright",
+        "dark": "Dark"
+      },
+      "theme": "Theme, for this picture only",
+      "pictureOffline": "The theme’s picture can’t be loaded offline, so ours is used.",
+      "field": {
+        "heading": "Heading",
+        "message": "Text",
+        "contest": "Contest"
+      }
     }
   },
   "moderation": {

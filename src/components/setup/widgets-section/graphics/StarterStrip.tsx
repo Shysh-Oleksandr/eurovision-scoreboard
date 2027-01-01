@@ -8,6 +8,7 @@ import { LibraryListHeader } from '../library/LibraryLayout';
 import DesignThumb from '@/graphics/components/DesignThumb';
 import { useTemplateContext } from '@/graphics/editor/useEditorContext';
 import { Design } from '@/graphics/model/design';
+import { useOwnTiles } from '@/graphics/page/own/useOwnTiles';
 import { useDesignData } from '@/graphics/render/DesignDataContext';
 import { useGraphicsStudioStore } from '@/graphics/state/graphicsStudioStore';
 import { EDITOR_TEMPLATES } from '@/graphics/templates/editor';
@@ -52,6 +53,7 @@ const StarterStrip: React.FC = () => {
   const openSheet = useGraphicsStudioStore((s) => s.openSheet);
   const ctx = useTemplateContext();
   const { isSample } = useDesignData();
+  const ours = useOwnTiles();
   const starters = useMemo(
     () =>
       EDITOR_TEMPLATES.filter((tpl) => tpl.id !== 'blank' && !tpl.hidden).map(
@@ -82,6 +84,17 @@ const StarterStrip: React.FC = () => {
           </span>
           <span className="gfx-starter-name">{t('templates.blank.name')}</span>
         </button>
+        {ours.map(({ own, design }) => (
+          <StarterTile
+            key={own.id}
+            name={design.name}
+            title={design.name}
+            design={design}
+            onUse={() =>
+              openSheet({ design, source: { kind: 'own', id: own.id } })
+            }
+          />
+        ))}
         {starters.map(({ tpl, design }) => (
           <StarterTile
             key={tpl.id}

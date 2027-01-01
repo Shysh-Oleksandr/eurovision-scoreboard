@@ -1015,3 +1015,33 @@
     border-left: 1px solid var(--hair);
   }
 }
+
+/* ---------------- our designs' own choices (page/own) ---------------- */
+.gfx-own-f {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gfx-own-four {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.gfx-own-four .dp-act {
+  min-height: 44px;
+  padding-inline: 8px;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+/* What's about the whole picture, apart from what's in it. */
+.gfx-own-last {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}

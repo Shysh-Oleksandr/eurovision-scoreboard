@@ -60,11 +60,14 @@ const FittedText: React.FC<{ el: TextElementModel; saved: string }> = ({
   return <TextBox el={el} boxRef={boxRef} {...fit} />;
 };
 
+/** The usual air on a capital's left, in em. */
+const SIDE_BEARING = 0.045;
+
 /** A text that always fits: as few lines as it can have, evenly filled. */
 const ShrinkText: React.FC<{ el: TextElementModel }> = ({ el }) => {
   const font = useElementFont(el.fontSlot, el.font);
   const boxRef = useRef<HTMLDivElement>(null);
-  const { size, pending } = useShrinkFit(boxRef, el);
+  const { size, fits, pending } = useShrinkFit(boxRef, el);
 
   return (
     <div
@@ -80,17 +83,21 @@ const ShrinkText: React.FC<{ el: TextElementModel }> = ({ el }) => {
         textShadow: el.shadow ?? 'none',
         lineHeight: el.lineHeight,
         marginTop: el.marginTop ? `${el.marginTop}px` : undefined,
+        // Letters have air on their left that grows with them: a large name
+        // would start to the right of the line under it.
+        marginLeft: el.align === 'left' ? `${-SIDE_BEARING}em` : undefined,
         whiteSpace: 'pre-wrap',
-        overflowWrap: 'anywhere',
+        // Only what doesn't fit at any size breaks inside a word.
+        overflowWrap: fits ? 'normal' : 'anywhere',
         ...font.style,
       }}
     >
       <span
         style={{
-          display: 'inline-block',
-          maxWidth: '100%',
+          // Not inline: its width would be rounded in an export, and a word
+          // could go to the next line there.
+          display: 'block',
           textWrap: 'balance',
-          verticalAlign: 'top',
         }}
       >
         {el.text}

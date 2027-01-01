@@ -39,6 +39,10 @@ export interface OneCountryField {
   /** Null while the maker's own country is shown. */
   picked: FillEntry | null;
   onPick: (entry: FillEntry) => void;
+  /** Nobody to show yet (our Winner before there's a result). */
+  isEmpty?: boolean;
+  /** The line under Country, when it isn't about what Country fills. */
+  note?: string;
 }
 
 /** The countries of a design with several flags, in reading order. */
@@ -63,6 +67,9 @@ interface Props {
   onFocusField?: (field: string | null) => void;
   /** Lets the picture put the focus into a field. */
   handleRef?: React.Ref<DesignFormHandle>;
+  /** Our designs' own choices: after Country, and after everything else. */
+  first?: React.ReactNode;
+  last?: React.ReactNode;
 }
 
 export interface DesignFormHandle {
@@ -112,6 +119,8 @@ const DesignForm: React.FC<Props> = ({
   onStartAgain,
   onFocusField,
   handleRef,
+  first,
+  last,
 }) => {
   const t = useTranslations('graphics.page');
   const ts = useTranslations('graphics.sheet');
@@ -198,7 +207,9 @@ const DesignForm: React.FC<Props> = ({
     switch (to.kind) {
       case 'country':
         return {
-          current: country?.picked?.code ?? country?.parts.home.code,
+          current: country?.isEmpty
+            ? undefined
+            : country?.picked?.code ?? country?.parts.home.code,
           onPick: (entry) => {
             country?.onPick(entry);
             close();
@@ -464,6 +475,7 @@ const DesignForm: React.FC<Props> = ({
         </div>
         {countryField()}
         {slotFields()}
+        {first}
         {rest.map((field, i) => (
           <div
             key={field.path}
@@ -478,6 +490,7 @@ const DesignForm: React.FC<Props> = ({
             {controlOf(field)}
           </div>
         ))}
+        {last}
       </section>
     </div>
   );

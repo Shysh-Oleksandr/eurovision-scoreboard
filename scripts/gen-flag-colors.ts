@@ -3,9 +3,9 @@
  * every built-in flag, for designs that take a picked country's colours
  * (docs/graphics-studio.md, "Colours that follow the country").
  *
- * The order and the shares come from the flag's file, each colour from the
- * 2026 heart where it has the same one in another shade: a design shows the
- * heart on these colours, and the two files differ (Bulgaria's green).
+ * The order and the shares come from the flag's file. A colour the 2026 heart
+ * has in another hue is taken from the heart, because a design shows the heart
+ * on these colours (North Macedonia's yellow).
  * CORRECTIONS are made by eye: run with --sheet <folder> for a page with
  * every heart beside its colours.
  *
@@ -20,6 +20,7 @@ import {
   orderFlagColors,
   pickDominantColors,
 } from '../src/helpers/dominantColors';
+import { hueDelta, oklchFromRgb, parseCssColorToRgb } from '../src/theme/oklch';
 
 const ROOT = path.join(__dirname, '..');
 const FLAGS = path.join(ROOT, 'public', 'flags');
@@ -39,6 +40,8 @@ const CORRECTIONS: Record<string, string[]> = {
   // Small on the flag, but its colours.
   CN: ['#ee1c25', '#ffde00', '#ffffff'],
   KR: ['#cd2e3a', '#0047a0', '#ffffff'],
+  // The sun is a warmer yellow on the heart.
+  MK: ['#d82126', '#f9d616'],
   MA: ['#c1272d', '#006233', '#ffffff'],
   // The Rest of the World's heart is purple, its flag blue.
   WW: ['#5a22a9', '#ffffff'],
@@ -53,6 +56,25 @@ const distance = (a: string, b: string) => {
   const [x, y] = [rgb(a), rgb(b)];
 
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+};
+
+/** Hues further apart than this are seen side by side. */
+const SAME_HUE = 5;
+
+/**
+ * The flag's colour beside the heart: the heart's where the hue is another
+ * one, else whichever of the two is more vivid.
+ */
+const matched = (flag: string, heart: string) => {
+  const [a, b] = [flag, heart].map((hex) =>
+    oklchFromRgb(parseCssColorToRgb(hex)!),
+  );
+
+  // White, black and grey.
+  if (a.C < 0.04) return flag;
+  const apart = Math.abs(hueDelta(a.H ?? 0, b.H ?? 0));
+
+  return apart > SAME_HUE || b.C > a.C ? heart : flag;
 };
 
 const pixels = async (svg: string, width: number, height: number) =>
@@ -83,7 +105,7 @@ const colorsOf = async (code: string): Promise<string[]> => {
       227,
       234,
     ),
-    { max: 10, minShare: 0.01, minDistance: 24 },
+    { max: 10, minShare: 0.03, minDistance: 24 },
   );
 
   return orderFlagColors(
@@ -93,7 +115,7 @@ const colorsOf = async (code: string): Promise<string[]> => {
       );
 
       return nearest && distance(nearest, color) < SAME_COLOUR
-        ? nearest
+        ? matched(color, nearest)
         : color;
     }),
   );

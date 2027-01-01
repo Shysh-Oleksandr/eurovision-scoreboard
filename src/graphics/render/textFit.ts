@@ -148,9 +148,18 @@ const measureFit = (
     );
   });
 
+/**
+ * Kept free of a line's width: an export lays the words out again, a fraction
+ * of a pixel wider, and must not break them elsewhere.
+ */
+const EXPORT_SLACK = 0.01;
+
 const measureShrink = (shown: HTMLElement, el: TextElement): TextFitResult =>
-  measureIn(shown, el, (words, linesAt, width) => {
+  measureIn(shown, el, (words, linesAt, full) => {
     const most = el.lines ?? 1;
+    const width = Math.floor(full * (1 - EXPORT_SLACK));
+
+    words.style.width = `${width}px`;
 
     words.textContent = el.text;
 
@@ -162,7 +171,6 @@ const measureShrink = (shown: HTMLElement, el: TextElement): TextFitResult =>
         return (
           lines <= most &&
           // A word wider than the box sticks out of it.
-          words.offsetWidth <= width &&
           words.scrollWidth <= width &&
           (!el.maxHeight || lines * size * el.lineHeight <= el.maxHeight)
         );
@@ -265,10 +273,13 @@ export function useTextFit(
 export function useShrinkFit(
   ref: RefObject<HTMLElement | null>,
   el: TextElement,
-): { size: number; pending: boolean } {
+): TextFitResult & { pending: boolean } {
   const onFit = useContext(ShrinkFitContext);
   const ready = useFontReady(ref, el.text);
-  const [size, setSize] = useState(el.fontSize);
+  const [fit, setFit] = useState<TextFitResult>({
+    size: el.fontSize,
+    fits: true,
+  });
   const key = JSON.stringify([
     el.text,
     el.maxSize ?? el.fontSize,
@@ -284,13 +295,15 @@ export function useShrinkFit(
 
   useLayoutEffect(() => {
     if (!ref.current) return;
-    const next = measureShrink(ref.current, el).size;
+    const next = measureShrink(ref.current, el);
 
-    setSize(next);
-    if (ready) onFit?.(el.id, next);
+    setFit((prev) =>
+      prev.size === next.size && prev.fits === next.fits ? prev : next,
+    );
+    if (ready) onFit?.(el.id, next.size);
     // `key` holds everything of `el` that changes the result.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, ready, onFit]);
 
-  return { size, pending: !ready };
+  return { ...fit, pending: !ready };
 }

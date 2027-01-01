@@ -69,5 +69,10 @@ export function useFillGroups(): FillData {
     [customCountries, entryOverrides],
   );
 
-  return { groups, own, contestName, hasOrder: !!stage?.runningOrder?.length };
+  const hasOrder = !!stage?.runningOrder?.length;
+
+  return useMemo(
+    () => ({ groups, own, contestName, hasOrder }),
+    [groups, own, contestName, hasOrder],
+  );
 }

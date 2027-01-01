@@ -3475,6 +3475,39 @@
       "ink": "Testo del design",
       "accent": "Accento del tema",
       "bar": "Colore del tema {n}"
+    },
+    "own": {
+      "name": {
+        "news": "Notizie da un paese"
+      },
+      "madeBy": "Creato da DouzePoints",
+      "message": "Messaggio",
+      "messages": {
+        "in": "Confermato",
+        "back": "Bentornato",
+        "debut": "Prima volta",
+        "out": "Non partecipa"
+      },
+      "shape": "Formato",
+      "shapes": {
+        "portrait": "Verticale",
+        "wide": "Orizzontale"
+      },
+      "background": "Sfondo",
+      "backgrounds": {
+        "flag": "Bandiera",
+        "theme": "Tema",
+        "picture": "Immagine del tema",
+        "bright": "Vivace",
+        "dark": "Scuro"
+      },
+      "theme": "Tema, solo per questa immagine",
+      "pictureOffline": "L’immagine del tema non si carica offline, quindi c’è il nostro sfondo.",
+      "field": {
+        "heading": "Titolo",
+        "message": "Testo",
+        "contest": "Concorso"
+      }
     }
   },
   "moderation": {

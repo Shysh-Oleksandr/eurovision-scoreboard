@@ -3475,6 +3475,39 @@
       "ink": "Tekst projektu",
       "accent": "Akcent motywu",
       "bar": "Kolor motywu {n}"
+    },
+    "own": {
+      "name": {
+        "news": "Wieści z kraju"
+      },
+      "madeBy": "Autor: DouzePoints",
+      "message": "Wiadomość",
+      "messages": {
+        "in": "Potwierdzone",
+        "back": "Powrót",
+        "debut": "Pierwszy raz",
+        "out": "Nie bierze udziału"
+      },
+      "shape": "Kształt",
+      "shapes": {
+        "portrait": "Pionowy",
+        "wide": "Poziomy"
+      },
+      "background": "Tło",
+      "backgrounds": {
+        "flag": "Flaga",
+        "theme": "Motyw",
+        "picture": "Obraz motywu",
+        "bright": "Jasne",
+        "dark": "Ciemne"
+      },
+      "theme": "Motyw, tylko dla tego obrazka",
+      "pictureOffline": "Obrazu motywu nie da się wczytać offline, więc użyliśmy naszego tła.",
+      "field": {
+        "heading": "Nagłówek",
+        "message": "Tekst",
+        "contest": "Konkurs"
+      }
     }
   },
   "moderation": {

@@ -42,6 +42,13 @@ const flagOf = (country: BaseCountry): Pick<FillEntry, 'flag' | 'flagCode'> => {
   };
 };
 
+/** A country as an entry of the list, without what a contest adds. */
+export const toFillEntry = (country: BaseCountry): FillEntry => ({
+  code: country.code,
+  name: country.name,
+  ...flagOf(country),
+});
+
 const byName = (a: FillEntry, b: FillEntry) => a.name.localeCompare(b.name);
 
 export function buildFillGroups({
@@ -53,11 +60,6 @@ export function buildFillGroups({
   const order = stage?.runningOrder ?? [];
   const hasVotes = !!stage?.countries.some((c) => c.points > 0);
   const inContest = new Set(participants.map((c) => c.code));
-  const plain = (country: BaseCountry): FillEntry => ({
-    code: country.code,
-    name: country.name,
-    ...flagOf(country),
-  });
   const contest = participants.map((country): FillEntry => {
     const song = songOf(country.code);
     const place = order.indexOf(country.code);
@@ -66,7 +68,7 @@ export function buildFillGroups({
       : undefined;
 
     return {
-      ...plain(country),
+      ...toFillEntry(country),
       ...(song?.artist ? { artist: song.artist } : {}),
       ...(song?.song ? { song: song.song } : {}),
       ...(place >= 0 ? { number: place + 1 } : {}),
@@ -76,12 +78,15 @@ export function buildFillGroups({
   const rest = countries.filter((c) => !inContest.has(c.code));
   const groups: FillGroup[] = [
     { id: 'contest', entries: contest.sort(byName) },
-    { id: 'own', entries: rest.filter(isOwnEntry).map(plain).sort(byName) },
+    {
+      id: 'own',
+      entries: rest.filter(isOwnEntry).map(toFillEntry).sort(byName),
+    },
     {
       id: 'all',
       entries: rest
         .filter((c) => !isOwnEntry(c))
-        .map(plain)
+        .map(toFillEntry)
         .sort(byName),
     },
   ];
