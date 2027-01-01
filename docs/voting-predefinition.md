@@ -7,8 +7,8 @@ saved and replayed by the simulation.
 
 > Related reading: [voting-simulation-engine-and-diaspora.md](./voting-simulation-engine-and-diaspora.md)
 > (the random engine these modes reuse), [running-order-and-tiebreaking.md](./running-order-and-tiebreaking.md)
-> (the tiebreakers standings use), and [design/voting-predefinition-modal-spec.md](./design/voting-predefinition-modal-spec.md)
-> (the UI/UX brief).
+> (the tiebreakers standings use), and [design/screens/voting-predefinition.md](./design/screens/voting-predefinition.md)
+> (how it looks). `design/voting-predefinition-modal-spec.md` is the brief of the version before 2026-12-31.
 
 ---
 
@@ -70,31 +70,31 @@ reads a `predefinedVotes` saved the old way.
 ## 2. Architecture at a glance
 
 ```
-VotingPredefinitionModal.tsx         ← shell: command bar wiring, menus, save/close
+VotingPredefinitionModal.tsx         ← shell: FramedModal, toolbars, menus, share images
 ├── useVotingPredefinition.ts        ← the state hook (the brain)
-│     • votes matrix (source of truth for the session)
+│     • votes matrix (source of truth for the session), getProgress
 │     • Detailed editing (applyInputValue, getCellValue, validity)
-│     • Rank trio      (rankOrder / generateRankVotes / getRankTotals)
-│     • Totals trio    (generateFromTotals / totalsStatus / adjustments)
-│     → delegates generation to the two algorithm modules ↓
+│     • Rank     (getRankOrder / rankInOrder / getRankTotals)
+│     • Totals   (setTotal / redrawTotals / loadTotals / getChannelTotals)
+│     • Undo     (takeSnapshot / noteChange / undoChange)
+│     → delegates generation to the algorithm modules ↓
 │
-├── Shell          → VotingPredefinitionHeader (command bar + hero)
-│                    VotingBarControls (button / icon-button / segmented control)
-│                    VotingBarMenu (anchored popover + menu rows)
-│                    VotingCallout (info / warning notices)
+├── Every tab      → VotingToolbar (fitted row), VotingMenuButton,
+│                    VotingChangeLine (help, or the last change with Undo),
+│                    VotingFooter (where the votes stand, Fill the rest, Start)
 ├── Detailed mode  → VotingPredefinitionTable (the matrix)
 │                    VotingPointsBar (readout + points chips under it)
 │                    ballotEdits.ts (pure cell / ballot edits)
-├── Rank mode      → VotingRankView (+ RankableCountryList)
-├── Totals mode    → TotalsPredefinitionView (+ BudgetBar + VotingTotalsShareTable)
+├── Rank mode      → VotingRankView (the theme's board rows)
+├── Totals mode    → VotingTotalsView (fields, one table or two)
 │
-├── Presets        → useVotingPresetsFlow.ts + presetMappers.ts (overflow menu)
-├── Spreadsheet    → voteSpreadsheet(.ts/Parse.ts) (overflow menu + drag-drop)
+├── Presets        → useVotingPresetsFlow.ts + presetMappers.ts + VotingPresetDialogs
+├── Spreadsheet    → voteSpreadsheet(.ts/Parse.ts) (⋯ menu + drag-drop)
 └── Sharing        → ShareResultsModal / ShareStatsModal fed by share adapters
 
 Algorithm modules (pure, framework-free, unit-tested):
   state/scoreboard/rankToStageVotes.ts    ← Rank: order → matrix
-  state/scoreboard/totalsToStageVotes.ts  ← Totals: target totals → matrix
+  state/scoreboard/totalsToStageVotes.ts  ← Totals: typed totals → matrix
   state/scoreboard/votesPredefinition.ts  ← the shared random engine
                                              (+ completeStageVotes: "Fill the rest")
 ```
@@ -184,15 +184,14 @@ bounding rects: the modal opens scaled to 95% and a transform resizes
 nothing, so a rect measured then would stick. The size is kept while Rank
 and Totals are open, so switching tabs doesn't resize the modal.
 
-**Header.** The command bar is fitted (`useFitStep`): one row; the tab's own
-controls on a second row; then (phones) stretched tabs, Reset only in the ⋯
-menu, Share and Randomize as icons, and no "Predefine votes" caption. On a
-narrow container the "can't save yet" callout gives a count instead of names
-(the dots mark the voters).
+**Start.** The window comes after the stage setup, whose button is "Next: votes"
+when predefined votes are on, and its own button starts the stage ("Start Grand
+Final", ⌘S). It's off until every voter gave all their points (`getProgress`);
+the footer says how many are complete, names the first who aren't and offers
+**Fill the rest** (`fillEveryVote`, every channel, whichever is open).
 
-Save is gated rather than allowed-then-erroring: `validateAllBeforeSave` runs on
-every `votes` change, disabling Save (with a tooltip) and — once the matrix has
-some votes in it — surfacing a callout naming the offending voters.
+**Closing keeps the votes.** The modal stays mounted between opens, so × and
+Close don't ask anything.
 
 **Combined voting** (`docs/combined-voting.md` §3): the halves decide the
 ballots. Editing a Jury or Televote cell works the voter's combined ballot out
@@ -204,12 +203,17 @@ hand.
 ### 3.2 Rank — `rankToStageVotes.ts`
 
 Drag participants into the desired final order; the app generates a realistic
-matrix that *respects that order*. Pipeline (`generateRankConsistentVotes`):
+matrix that *respects that order*. The channel switch (the same one as
+Detailed's) picks what's ranked: Total, or the jury or televote alone. Opening
+the tab makes no votes: without any, it shows the running order with empty points
+boxes, and the first drop (or Randomize) makes them. Randomize has "New order"
+(`randomizeAll`) and "Same order, new points" (`rankInOrder`). Pipeline
+(`generateRankConsistentVotes`):
 
 1. `resolveRankTarget(target, votingMode)` → which engine mode, which channels to
    keep (`mergeChannels`), which channel(s) define the ranking (`rankChannels`).
    For COMBINED: keep and rank only `combined`; the stage has no halves
-   afterwards (the modal asks first when it had some).
+   afterwards (the change line says so).
 2. `buildRankOdds` maps the drag order → an odds map (ordinal, via
    `rankToOdds.ts`), seeding the random engine so its natural output already
    roughly matches the order.
@@ -220,84 +224,78 @@ matrix that *respects that order*. Pipeline (`generateRankConsistentVotes`):
    which keeps every ballot valid. Bounded by `swapCap`.
 
 Guarantee: aggregate totals are non-increasing down the drag order (tail ties at
-0 accepted). Points stay hidden until "Randomize points" is pressed.
+0 accepted). The order is kept with the votes it made (`RankSession.result`), so
+ties stay where they were dropped; once the votes change elsewhere, it's read
+from their totals again.
 
 ### 3.3 Totals — `totalsToStageVotes.ts`
 
-Type a target total per participant (per channel); the app generates a best-fit
-valid matrix. **This is the subtle one** — arbitrary totals are not always
-achievable, because each voter hands out a fixed points set once. Pipeline
-(`generateVotesForTargets`):
+Type a country's total and the others follow at once: there's no separate
+"Generate" step (there was one until 2026-12-31). Typed numbers are **pinned**
+(bold); every other number is worked out (faint).
 
-1. **Resolve target channels** (`resolveTargetChannels`) — like the rank
-   resolver, but each channel also carries the *field* it reads
-   (`jury`/`televote`/`combined`) and its points system.
-2. **Clamp to feasibility** (`clampChannelTargets`) — a one-pass Gale–Ryser
-   prefix bound: sort targets desc and enforce `sum(top r) ≤ voters × sum(top r
-   point values)`. This single pass also caps any one country at `voters × 12`
-   (r=1) and the whole channel at its budget (r large).
-3. **Spread the leftover** (`buildEffectiveTargets`) — blank countries share
-   `budget − Σ(pinned)` evenly, so effective targets sum to the channel budget.
-4. **Construct** (`constructChannelTowardTargets`) — **largest-remainder
-   apportionment**: each voter gives its highest point value to the country
-   furthest below its (running) target, the next value to the next, and so on.
-   Deterministic, no local minima, one `O(voters × points × countries)` pass, and
-   every voter uses each point id once → always save-valid. For COMBINED only the
-   `combined` channel is built, so the stage has no halves afterwards (the modal
-   asks first when it had some).
-5. **Report adjustments** — a country is flagged only when its miss exceeds one
-   top point value (`tolerance = maxValue`); below that it's just apportionment
-   rounding, not a meaningful "we couldn't honor your number". Returns
-   `{ votes, achieved, adjustments }`.
+**A session** (`TotalsSession` in the hook) remembers `base`, the votes before
+anything was typed; `full`, the same with its missing ballots drawn at random
+(`completeStageVotes`: that's where the first numbers come from on an empty
+stage); and `typed`. Each number is fitted from `full` with everything typed so
+far, never from the last result, so the order of typing doesn't matter, and
+clearing every number brings `base` back, hand-made votes included. The session
+counts only while the votes are still the ones it made (`result`): an edit in
+Detailed, a new ranking or a preset ends it.
 
-> **Why largest-remainder, not the engine + a magnitude repair?** The first
-> implementation seeded odds from magnitudes, ran the random engine, then swapped
-> toward targets. It was ~500× slower (≈2.6 s at 26×37) and got stuck in local
-> minima, leaving feasible targets tens of points off. The constructor hits
-> targets within ~5 points in ≈5 ms. The swap primitive is still used by the
-> Rank feature, where only ordering matters.
+**The fit** (`fitChannelToTotals`), per channel; a channel without a typed number
+keeps its ballots:
 
-**`blank ≠ 0`**: an absent field means "let the engine decide" (shares leftover
-budget); a typed `0` pins the country to nul points. `handleTotalsCellChange`
-deletes the key on blank rather than writing `0`. The per-field `×` and the
-matching regression test enforce this distinction.
+1. **Targets.** A typed number, capped at what the country can get (`maxFor`:
+   every *other* voter's top value). The points left are shared by the others in
+   proportion to what they have now (or a preset's numbers), in whole points
+   (`shareOut`). When every number is typed and they don't add up to the budget,
+   they're scaled to it, and a line over the table says so.
+2. **Moves inside ballots.** A voter's 10 and 3 change places, or a value goes to
+   a country the voter had left out. Both keep a ballot valid. A move counts only
+   if it lowers the squared misses, where a miss on a typed number weighs 200
+   times one on a number that follows.
+3. **Three phases.** Random improving moves for the typed numbers, voters in random
+   order (so a big number is spread over the show, not over its first voters);
+   then each voter's best move; then moves that only pass a miss on, until two
+   misses meet and cancel.
 
----
+The seven real finals of 2016–2025 with every total typed come back **exactly**
+(`totalsToStageVotes.test.ts`), in a few ms each. The version before missed by 2
+points on average and changed 5–10 places, silently.
 
-## 4. Feedback & feasibility UI (Totals)
+The seed is one per open window, so the same numbers give the same ballots.
 
-- **`BudgetBar`** (one per channel): `used / budget` and a colour state (green /
-  amber near budget / red once the budget or the per-country cap is broken).
-  `TotalsPredefinitionView` owns the surrounding panel — one shared fill-count
-  line under the bars, and each concrete feasibility warning (a single entry over
-  `voters × 12`, or the channel over budget) as its own callout. All computed
-  without generating.
-- **Adjustment badge** on a row: "you entered X, closest achievable is Y".
-- **Breakdown freshness** state machine, gating Generate and Save:
-
-  ```
-  ungenerated ──generate──▶ fresh ──edit a total──▶ stale ──regenerate──▶ fresh
-  ```
-
-  `Generate` is disabled while `fresh` (regenerating deterministic targets only
-  rebuilds structure for the same totals — pure loss). `Save` requires `fresh`.
+**`blank ≠ 0`**: a typed `0` pins the country to nul points; emptying a field lets
+it follow again.
 
 ---
 
-## 5. Cross-mode sync
+## 4. The Totals table (`VotingTotalsView`)
 
-The three modes share `votes`, but Totals also has its own typed-target input
-state (`localTotals`, `ManualShareTotalsRow` per code). Entering the Totals tab
-seeds `localTotals` from the current matrix (`getTotalsFromVotes` +
-`markTotalsSynced`) so the tabs agree. This is skipped when:
+- **A number counts** 350 ms after the last key, on leaving the field, and on ⌘S.
+  Enter and the arrows go down the column.
+- **Rows keep their places while a field is in use** (the place numbers don't) and
+  sort when it's left; otherwise a row would jump away between its two fields.
+- **Not possible?** The field shows the number the country really gets, and a line
+  under the row says what was typed and what the most (or the closest) is.
+- **Points left** per channel stand in the toolbar: the budget minus the typed
+  numbers, or how many are too many.
+- **Two tables** that read down from 780px, one below. Codes instead of names
+  below 420px, unless full names are asked for.
+- **Randomize the rest** draws new numbers for everything that isn't typed.
 
-- there are **pending un-generated edits** (`totalsStatus === 'stale'`) — seeding
-  would silently discard them; or
-- the **matrix is empty** — seeding zeros would pin every country to 0.
+---
 
-`generateFromTotals` merges only the produced channels into `votes` (same
-`setVotes((prev) => ({ ...prev, [ch]: generated[ch] }))` merge Rank uses), so a
-generated Totals result is fully visible when you switch to Detailed.
+## 5. Undo
+
+Every change that rewrites many votes (randomize, a ranking, a typed total,
+clearing, a preset, an import) goes through the modal's `change()`: it takes a
+snapshot (`votes`, the rank and totals sessions), runs, and leaves a line with
+Undo under the toolbar of every tab. Typing one number is one step
+(`noteChange`'s `key`). 30 steps are kept. An edit by hand in the matrix ends
+the list, because undoing an older change would take the edit with it. That's
+why nothing here asks first, except "Set by hand" on combined stages.
 
 ---
 
@@ -307,31 +305,27 @@ Users can export images (podium, split table, summary table, breakdown grid)
 without running the simulation. The share components consume a small contract —
 `rankedCountries`, `getPoints(country, type?)`, and for the grid
 `getCellPoints(participant, voter)` — so any data source that produces those
-adapters works. There are **two** sources:
-
-| Source | Module | Used when |
-|---|---|---|
-| Typed totals | `manualShareTotalsHelpers.ts` | Totals tab (non-breakdown shares) |
-| Real matrix | `votesShareHelpers.ts` | Detailed/Rank tabs; **always** for the Breakdown grid |
-
-The modal picks per active tab + share type (`useVotesShareSource`). `Breakdown`
-needs real per-voter data, so it's disabled when the matrix is empty and always
-reads the matrix. `aggregateOnly` is passed for the typed-totals source and for
-a combined stage without halves (neither has a jury/televote split).
-
-The share menu names its source explicitly ("from this matrix" / "from typed
-totals"), so the tab-dependent switch is no longer silent.
+adapters works. Here they always read the matrix (`votesShareHelpers.ts`), also
+on Totals: a typed total has its votes at once. `aggregateOnly` is passed for a
+combined stage without halves (no jury/televote split). `Breakdown` is off while
+there are no votes.
 
 ---
 
 ## 7. Presets & spreadsheets
 
 - **Presets** (`useVotingPresetsFlow.ts`, `presetMappers.ts`,
-  `votingPresetsStore.ts`): named save/load, two kinds — `detailed` (the matrix)
-  and `totals` (typed targets). Stored client-side.
+  `votingPresetsStore.ts`), on the device only. Two kinds in one list: every vote
+  (`detailed`, saved on Detailed and Rank) and totals (`totals`, saved on
+  Totals: every country's numbers plus which were `typed`; older ones have no
+  `typed`, so all of theirs count as typed). Loading totals opens the Totals
+  tab. The pencil renames and leaves the votes alone (it used to save the votes
+  on screen over them); saving under a name that exists replaces that preset,
+  and the dialog says so first.
 - **Spreadsheets** (`voteSpreadsheet.ts`, `voteSpreadsheetParse.ts`,
   `VoteSpreadsheetButtons.tsx`): .xlsx/.xls/.csv import/export of the matrix,
-  including drag-and-drop onto the modal body (Detailed mode only).
+  including drag-and-drop onto the modal body (Detailed mode only). Their format is
+  explained in ⋯ → How it works.
 
 ---
 
@@ -342,11 +336,11 @@ totals"), so the tab-dependent switch is no longer silent.
   and `completeStageVotes` ("Fill the rest", `completeStageVotes.test.ts`)
 - `state/scoreboard/rankToStageVotes.ts` — Rank pipeline + `swapRecipients` repair
 - `state/scoreboard/rankToOdds.ts` — order → odds band
-- `state/scoreboard/totalsToStageVotes.ts` — Totals clamp + largest-remainder constructor
+- `state/scoreboard/totalsToStageVotes.ts` — typed totals → ballots (`fitVotesToTotals`)
 - `*.test.ts` for `rankToStageVotes` and `totalsToStageVotes`
 
 **Share adapters:**
-- `state/scoreboard/manualShareTotalsHelpers.ts` — from typed totals
+- `state/scoreboard/manualShareTotalsHelpers.ts` — `getDisplayTotal`
 - `state/scoreboard/votesShareHelpers.ts` — from the matrix
 
 **UI:**
@@ -355,14 +349,12 @@ totals"), so the tab-dependent switch is no longer silent.
 - `useVotingPredefinition.ts` — state hook
 - `ballotEdits.ts` — pure cell / ballot edits and their outcomes (`ballotEdits.test.ts`)
 - `VotingPointsBar.tsx` — the readout line and the points chips under the matrix
-- `VotingPredefinitionHeader.tsx` — command bar + hero (fixed shell header)
-- `VotingBarControls.tsx`, `VotingBarMenu.tsx`, `VotingCallout.tsx` — shell primitives
+- `VotingToolbar.tsx`, `VotingMenuButton.tsx`, `VotingChangeLine.tsx`,
+  `VotingFooter.tsx` — what every tab has
 - `VotingPredefinitionTable.tsx` — Detailed
-- `VotingRankView.tsx`, `components/common/rank/RankableCountryList.tsx` — Rank
-- `TotalsPredefinitionView.tsx`, `VotingTotalsShareTable.tsx`,
-  `components/common/BudgetBar.tsx` — Totals
-- `useVotingPresetsFlow.ts`, `presetMappers.ts`,
-  `VotingPredefinitionPresetModals.tsx` — presets
+- `VotingRankView.tsx` — Rank
+- `VotingTotalsView.tsx` — Totals
+- `useVotingPresetsFlow.ts`, `presetMappers.ts`, `VotingPresetDialogs.tsx` — presets
 - `VoteSpreadsheetButtons.tsx` (its format tooltip only; the buttons themselves
   are used by the simulation stats header), `voteSpreadsheet.ts`,
   `voteSpreadsheetParse.ts` — I/O
@@ -375,8 +367,10 @@ totals"), so the tab-dependent switch is no longer silent.
 ## 9. Testing & verification
 
 - **Unit** (Vitest, `Math.random` mocked with a seeded LCG for determinism):
-  `totalsToStageVotes.test.ts` covers budget/clamp math, the largest-remainder
-  fit, blank-vs-zero semantics, and save-readiness across all four voting modes;
+  `totalsToStageVotes.test.ts` covers the fit (real finals back exactly, valid
+  ballots, caps, spread over the voters, scaling);
+  `useVotingPredefinition.totals.test.ts` the sessions, Rank and Undo;
+  `useVotingPresetsFlow.test.tsx` the presets;
   `rankToStageVotes.test.ts` covers the monotonic-order guarantee, ballot
   validity, and the swap repair; `completeStageVotes.test.ts` covers "Fill
   the rest" (kept points, complete ballots untouched, voter filter, several
@@ -392,8 +386,8 @@ totals"), so the tab-dependent switch is no longer silent.
    channel — by default `WW` for jury — are skipped, see `voterChannels.ts`).
 2. Total channel points always equal `voters × Σ(pointsSystem)` — you can't add or
    remove points, only move them between recipients.
-3. Totals: `blank ≠ 0`; infeasible targets are clamped and surfaced, never
-   silently produce a broken matrix.
+3. Totals: `blank ≠ 0`; a number that isn't possible is said in its row, never
+   changed silently.
 4. The three modes stay in sync through the shared `votes` state.
 5. Algorithm modules stay pure (no React/store imports) so they remain unit-testable.
 6. A cell edit never changes a ballot silently: every outcome that isn't

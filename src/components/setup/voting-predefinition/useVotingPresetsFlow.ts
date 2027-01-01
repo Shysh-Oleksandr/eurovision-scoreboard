@@ -1,15 +1,15 @@
 import { useTranslations } from 'next-intl';
-import type { Dispatch, SetStateAction } from 'react';
-import { useCallback, useMemo, useState } from 'react';
+import { useState } from 'react';
 
 import {
   applyDetailedPresetToStageVotes,
-  applyTotalsPresetToLocalTotals,
   hasAnyStageVotes,
+  totalsPresetRows,
 } from './presetMappers';
+import type { VotingPreset } from './VotingPresetDialogs';
 
 import { toast } from '@/helpers/toast';
-import type { EventStage } from '@/models';
+import type { EventStage, VotingCountry } from '@/models';
 import type { PointsItem } from '@/state/generalStore';
 import type {
   ManualShareTotalsRow,
@@ -19,29 +19,34 @@ import {
   buildDefaultPresetName,
   buildDetailedPresetPayload,
   ensureUniquePresetName,
-  type DetailedVotingPreset,
-  type PointsSystemSnapshot,
-  type TotalsVotingPreset,
   useVotingPresetsStore,
 } from '@/state/votingPresetsStore';
 
-export type VotingPresetRow = DetailedVotingPreset | TotalsVotingPreset;
+type Rows = Record<string, ManualShareTotalsRow>;
 
 type UseVotingPresetsFlowArgs = {
+  /** The stage as it's played: its voting mode and voter channels up to date. */
   stage: EventStage;
   contestName: string;
   contestYear: string;
-  votingCountries: Array<{ code: string }>;
+  votingCountries: VotingCountry[];
   pointsSystem: PointsItem[];
   votes: Partial<StageVotes> | null;
-  setVotes: Dispatch<SetStateAction<Partial<StageVotes> | null>>;
-  localTotals: Record<string, ManualShareTotalsRow>;
-  setLocalTotals: Dispatch<
-    SetStateAction<Record<string, ManualShareTotalsRow>>
-  >;
-  clearDetailedCellEditing: () => void;
+  /** What a preset saved on the Totals tab holds. */
+  getTotals: () => { rows: Rows; typed: Rows };
+  onLoadVotes: (votes: Partial<StageVotes>, name: string) => void;
+  onLoadTotals: (rows: Rows, typed: Rows, name: string) => void;
 };
 
+/** Which name dialog is open: a new preset's, or a rename. */
+type Naming =
+  | { mode: 'create'; kind: VotingPreset['kind']; initialName: string }
+  | { mode: 'rename'; preset: VotingPreset; initialName: string };
+
+/**
+ * Presets (docs/voting-predefinition.md §7): the Totals tab saves totals, the
+ * others every vote. Loading goes through the same Undo as any other change.
+ */
 export function useVotingPresetsFlow({
   stage,
   contestName,
@@ -49,215 +54,136 @@ export function useVotingPresetsFlow({
   votingCountries,
   pointsSystem,
   votes,
-  setVotes,
-  localTotals,
-  setLocalTotals,
-  clearDetailedCellEditing,
+  getTotals,
+  onLoadVotes,
+  onLoadTotals,
 }: UseVotingPresetsFlowArgs) {
-  const tSetup = useTranslations('setup.votingPredefinition');
+  const t = useTranslations('setup.votingPredefinition.presets');
+  const store = useVotingPresetsStore();
+  const [naming, setNaming] = useState<Naming | null>(null);
+  const [isNaming, setIsNaming] = useState(false);
+  const [isListOpen, setIsListOpen] = useState(false);
 
-  const detailedPresets = useVotingPresetsStore((s) => s.detailedPresets);
-  const totalsPresets = useVotingPresetsStore((s) => s.totalsPresets);
-  const createDetailedPreset = useVotingPresetsStore(
-    (s) => s.createDetailedPreset,
-  );
-  const updateDetailedPreset = useVotingPresetsStore(
-    (s) => s.updateDetailedPreset,
-  );
-  const createTotalsPreset = useVotingPresetsStore((s) => s.createTotalsPreset);
-  const updateTotalsPreset = useVotingPresetsStore((s) => s.updateTotalsPreset);
+  const listOf = (kind: VotingPreset['kind']): VotingPreset[] =>
+    kind === 'detailed' ? store.detailedPresets : store.totalsPresets;
 
-  const [savePresetOpen, setSavePresetOpen] = useState(false);
-  const [loadPresetOpen, setLoadPresetOpen] = useState(false);
-  const [presetSaveMode, setPresetSaveMode] = useState<'create' | 'edit'>(
-    'create',
-  );
-  const [activePresetKind, setActivePresetKind] = useState<
-    'detailed' | 'totals'
-  >('detailed');
-  const [saveDefaultName, setSaveDefaultName] = useState('');
-  const [editingPreset, setEditingPreset] = useState<VotingPresetRow | null>(
-    null,
-  );
-  const [loadPresetKind, setLoadPresetKind] = useState<'detailed' | 'totals'>(
-    'detailed',
-  );
+  const openName = (next: Naming) => {
+    setNaming(next);
+    setIsNaming(true);
+  };
 
-  const pointsSystemSnapshot: PointsSystemSnapshot = useMemo(
-    () =>
-      pointsSystem.map((p) => ({
-        id: p.id,
-        value: p.value,
-        showDouzePoints: p.showDouzePoints,
-      })),
-    [pointsSystem],
-  );
+  const openSave = (kind: VotingPreset['kind']) =>
+    openName({
+      mode: 'create',
+      kind,
+      initialName: ensureUniquePresetName(
+        buildDefaultPresetName(stage.name, contestName, contestYear),
+        listOf(kind).map((preset) => preset.name),
+      ),
+    });
 
-  const presetMeta = useMemo(
-    () => ({
+  const rename = (preset: VotingPreset, name: string) => {
+    if (preset.kind === 'detailed') {
+      store.updateDetailedPreset(preset.id, { name });
+    } else {
+      store.updateTotalsPreset(preset.id, { name });
+    }
+  };
+
+  /** A preset of what's on screen; one of the same kind and name is replaced. */
+  const save = (kind: VotingPreset['kind'], name: string) => {
+    const meta = {
+      name,
       sourceStageId: stage.id,
       sourceStageName: stage.name,
       sourceContestName: contestName,
       sourceContestYear: contestYear,
       participantCount: stage.countries.length,
       votingCount: votingCountries.length,
-    }),
-    [
-      stage.id,
-      stage.name,
-      stage.countries.length,
-      contestName,
-      contestYear,
-      votingCountries.length,
-    ],
-  );
+    };
+    const old = listOf(kind).find((preset) => preset.name === name);
 
-  const openSavePresetCreate = useCallback(
-    (kind: 'detailed' | 'totals') => {
-      setPresetSaveMode('create');
-      setEditingPreset(null);
-      setActivePresetKind(kind);
-      const base = buildDefaultPresetName(stage.name, contestName, contestYear);
-      const existingNames =
-        kind === 'detailed'
-          ? detailedPresets.map((p) => p.name)
-          : totalsPresets.map((p) => p.name);
+    if (kind === 'detailed') {
+      const payload = buildDetailedPresetPayload(
+        votes,
+        stage.votingMode,
+        pointsSystem.map(({ id, value, showDouzePoints }) => ({
+          id,
+          value,
+          showDouzePoints,
+        })),
+      );
 
-      setSaveDefaultName(ensureUniquePresetName(base, existingNames));
-      setSavePresetOpen(true);
-    },
-    [stage.name, contestName, contestYear, detailedPresets, totalsPresets],
-  );
+      if (old) store.updateDetailedPreset(old.id, { ...meta, payload });
+      else store.createDetailedPreset({ ...meta, payload });
+    } else {
+      const { rows, typed } = getTotals();
+      const payload = {
+        votingMode: stage.votingMode,
+        rows,
+        ...(Object.keys(typed).length > 0 ? { typed } : {}),
+      };
 
-  const openSavePresetEdit = useCallback((preset: VotingPresetRow) => {
-    setPresetSaveMode('edit');
-    setEditingPreset(preset);
-    setActivePresetKind(preset.kind);
-    setSavePresetOpen(true);
-  }, []);
+      if (old) store.updateTotalsPreset(old.id, { ...meta, payload });
+      else store.createTotalsPreset({ ...meta, payload });
+    }
+    toast.success(t('toastPresetCreated', { name }));
+  };
 
-  const openLoadPresetModal = useCallback((kind: 'detailed' | 'totals') => {
-    setLoadPresetKind(kind);
-    setLoadPresetOpen(true);
-  }, []);
-
-  const closeSavePresetModal = useCallback(() => {
-    setSavePresetOpen(false);
-    setEditingPreset(null);
-  }, []);
-
-  const handleSavePresetConfirm = useCallback(
-    (name: string) => {
-      if (activePresetKind === 'detailed') {
-        const payload = buildDetailedPresetPayload(
-          votes,
-          stage.votingMode,
-          pointsSystemSnapshot,
-        );
-
-        if (presetSaveMode === 'create') {
-          createDetailedPreset({
-            ...presetMeta,
-            name,
-            payload,
-          });
-          toast.success(tSetup('presets.toastPresetCreated', { name }));
-        } else if (editingPreset?.kind === 'detailed') {
-          updateDetailedPreset(editingPreset.id, { name, payload });
-          toast.success(tSetup('presets.toastPresetUpdated', { name }));
-        }
-      } else {
-        const payload = {
-          votingMode: stage.votingMode,
-          rows: { ...localTotals },
-        };
-
-        if (presetSaveMode === 'create') {
-          createTotalsPreset({
-            ...presetMeta,
-            name,
-            payload,
-          });
-          toast.success(tSetup('presets.toastPresetCreated', { name }));
-        } else if (editingPreset?.kind === 'totals') {
-          updateTotalsPreset(editingPreset.id, { name, payload });
-          toast.success(tSetup('presets.toastPresetUpdated', { name }));
-        }
-      }
-      setEditingPreset(null);
-    },
-    [
-      activePresetKind,
-      votes,
-      stage.votingMode,
-      pointsSystemSnapshot,
-      presetMeta,
-      presetSaveMode,
-      editingPreset,
-      localTotals,
-      createDetailedPreset,
-      updateDetailedPreset,
-      createTotalsPreset,
-      updateTotalsPreset,
-      tSetup,
-    ],
-  );
-
-  const handleLoadDetailedPreset = useCallback(
-    (preset: DetailedVotingPreset) => {
-      const applied = applyDetailedPresetToStageVotes(
-        stage,
+  const load = (preset: VotingPreset) => {
+    if (preset.kind === 'detailed') {
+      const loaded = applyDetailedPresetToStageVotes(
+        { ...stage, votingCountries },
         preset.payload,
         pointsSystem,
       );
 
-      setVotes(hasAnyStageVotes(applied) ? applied : null);
-      clearDetailedCellEditing();
-      toast.success(
-        tSetup('presets.toastPresetLoadedDetailed', { name: preset.name }),
-      );
-    },
-    [stage, pointsSystem, setVotes, clearDetailedCellEditing, tSetup],
-  );
+      if (hasAnyStageVotes(loaded)) {
+        onLoadVotes(loaded, preset.name);
 
-  const handleLoadTotalsPreset = useCallback(
-    (preset: TotalsVotingPreset) => {
-      setLocalTotals(applyTotalsPresetToLocalTotals(stage, preset.payload));
-      toast.success(
-        tSetup('presets.toastPresetLoadedTotals', { name: preset.name }),
-      );
-    },
-    [stage, setLocalTotals, tSetup],
-  );
-
-  const handlePresetLoad = useCallback(
-    (preset: VotingPresetRow) => {
-      if (preset.kind === 'detailed') {
-        handleLoadDetailedPreset(preset);
-      } else {
-        handleLoadTotalsPreset(preset);
+        return;
       }
-    },
-    [handleLoadDetailedPreset, handleLoadTotalsPreset],
-  );
+    } else {
+      const rows = totalsPresetRows(stage, preset.payload);
+
+      if (Object.keys(rows).length > 0) {
+        onLoadTotals(
+          rows,
+          preset.payload.typed
+            ? totalsPresetRows(stage, preset.payload, preset.payload.typed)
+            : rows,
+          preset.name,
+        );
+
+        return;
+      }
+    }
+    toast.info(t('nothingFits', { name: preset.name }));
+  };
 
   return {
-    openSavePresetCreate,
-    openLoadPresetModal,
-    savePresetModalProps: {
-      isOpen: savePresetOpen,
-      onClose: closeSavePresetModal,
-      mode: presetSaveMode,
-      defaultName: saveDefaultName,
-      initialName: editingPreset?.name,
-      onConfirm: handleSavePresetConfirm,
+    openSave,
+    openList: () => setIsListOpen(true),
+    listProps: {
+      isOpen: isListOpen,
+      onClose: () => setIsListOpen(false),
+      onLoad: load,
+      onRename: (preset: VotingPreset) =>
+        openName({ mode: 'rename', preset, initialName: preset.name }),
     },
-    loadPresetModalProps: {
-      isOpen: loadPresetOpen,
-      onClose: () => setLoadPresetOpen(false),
-      presetKind: loadPresetKind,
-      onLoad: handlePresetLoad,
-      onEdit: openSavePresetEdit,
+    nameProps: {
+      isOpen: isNaming,
+      onClose: () => setIsNaming(false),
+      mode: naming?.mode ?? 'create',
+      initialName: naming?.initialName ?? '',
+      takenNames:
+        naming?.mode === 'create'
+          ? listOf(naming.kind).map((preset) => preset.name)
+          : [],
+      onConfirm: (name: string) => {
+        if (naming?.mode === 'rename') rename(naming.preset, name);
+        else if (naming) save(naming.kind, name);
+      },
     },
   };
 }

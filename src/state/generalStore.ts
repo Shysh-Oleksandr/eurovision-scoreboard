@@ -155,7 +155,6 @@ export const DEFAULT_SETTINGS: Settings = {
   randomnessLevel: 50, // 0-100
   pointsSpread: 50, // 0-100; controls the points gap between winners and losers
   diaspora: DEFAULT_DIASPORA_SETTINGS,
-  votingRankLayout: 'grid',
   lastOpenedSettingsTab: 'General',
   lastOpenedGeneralSettingsCategory: 'show',
   isPickQualifiersMode: false,
@@ -313,8 +312,6 @@ export interface Settings {
   pointsSpread: number;
   /** Diaspora / country-affinity realism layer for random votes. */
   diaspora: DiasporaSettings;
-  /** Voting predefinition rank view: list vs grid layout. */
-  votingRankLayout: 'list' | 'grid';
   /** Last Settings modal tab (General / Odds / Relations). */
   lastOpenedSettingsTab: SettingsModalTab;
   /** Last General settings category (The show / Points / Scoreboard / …). */

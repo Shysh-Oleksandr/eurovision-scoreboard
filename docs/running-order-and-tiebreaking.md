@@ -130,7 +130,7 @@ Additional sorts inside tables were updated to match Eurovision-style expectatio
 - `SplitStats.tsx` (share image):
   - “Total” column uses the `compareTotal` prop (the stats modal and the graphics stats element pass it, the predefinition modal passes `buildCompareTotalFromVotes` for its matrix); without it, televote then running order
   - jury/televote columns use running order for ties (fallback to name)
-- `votesShareHelpers.ts` (`buildRankedCountriesFromVotes`, the predefinition modal's share) ranks the matrix totals with the same steps. Typed totals (`manualShareTotalsHelpers.ts`) have no ballots: televote, then running order.
+- `votesShareHelpers.ts` (`buildRankedCountriesFromVotes`, the predefinition modal's share) ranks the matrix totals with the same steps. Typed totals have ballots of their own, so they're ranked the same way.
 
 ### Backend stats
 

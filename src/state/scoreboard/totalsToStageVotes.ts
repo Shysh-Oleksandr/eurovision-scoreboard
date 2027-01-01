@@ -1,444 +1,444 @@
 import {
-  BaseCountry,
-  Country,
   PointsItem,
   StageVotingMode,
   VoterChannels,
   VotingCountry,
 } from '../../models';
 
-import { RankChannel, totalsForChannels } from './rankToStageVotes';
+import { RankChannel } from './rankToStageVotes';
 import { ManualShareTotalsRow, StageVotes, Vote } from './types';
 import { filterVotersByChannel } from './voterChannels';
 
 /*
- * Totals-based voting predefinition.
+ * Totals-based voting predefinition (docs/voting-predefinition.md §3.3).
  *
- * The user types a target TOTAL per participant (per channel), and we generate a
- * per-voter matrix whose column sums best-fit those targets via largest-remainder
- * assignment: each voter hands its highest point value to the country furthest
- * below its target, and so on. This is a deterministic apportionment with no
- * local minima — unlike a random draw plus swap-repair, it hits the targets
- * tightly in a single O(voters × points × countries) pass. (On a combined stage
- * it sets the combined ballots directly, so the stage has no halves: ADR 0004.)
+ * The user types the total of some countries; everyone else's follows. We start
+ * from complete ballots (the ones already there, or a random draw) and move
+ * points inside them until the totals are the typed ones: a voter's 10 and 3
+ * change places, or a value goes to a country the voter had left out. Each
+ * move keeps every ballot valid, so there's nothing to repair afterwards, and
+ * ballots change only as far as the numbers ask for.
  *
- * Unlike the rank feature (which only enforces an ORDER), arbitrary target
- * magnitudes are not always achievable by a valid ballot matrix: each voter hands
- * out the fixed points set once, so a channel's total is fixed at
- * `voters × sum(pointsSystem)` and any single country tops out at `voters × 12`.
- * We therefore clamp infeasible targets up-front (Gale–Ryser prefix bound) and
- * report whatever the assignment still can't reach as an "adjustment", so the
- * caller can explain why a number changed.
+ * A channel's points are fixed (each voter gives the points system once), so
+ * not every set of totals exists. What can't be reached comes back in
+ * `totals`: the caller shows the real number next to the typed one.
  */
 
-/** Which manual-totals field a channel reads its target from. */
+/** Which totals field a channel reads its numbers from. */
 export type TargetField = 'jury' | 'televote' | 'combined';
 
-interface TargetChannelSpec {
+export interface TargetChannelSpec {
   channel: RankChannel;
   field: TargetField;
   pointsSystem: PointsItem[];
 }
 
-interface ResolvedTargetChannels {
-  engineMode: StageVotingMode;
-  /** Channels to keep from the engine output and write into `votes`. */
-  mergeChannels: RankChannel[];
-  /** Channels whose totals are fitted to the user's targets. */
-  targetChannels: TargetChannelSpec[];
-}
-
 /**
- * Resolve which engine mode a voting mode uses, which channels to keep, and which
- * channels are target-fitted. Mirrors `resolveRankTarget`: COMBINED fits and
- * keeps the `combined` channel only, so the stage has no halves (ADR 0004).
+ * The channels typed totals set. A combined stage sets its combined ballots
+ * directly, so it has no halves afterwards (ADR 0004).
  */
 export const resolveTargetChannels = (
   votingMode: StageVotingMode,
   juryPointsSystem: PointsItem[],
   televotePointsSystem: PointsItem[],
-): ResolvedTargetChannels => {
-  if (votingMode === StageVotingMode.COMBINED) {
-    return {
-      engineMode: StageVotingMode.COMBINED,
-      mergeChannels: ['combined'],
-      // The engine builds combined ballots from the jury points system.
-      targetChannels: [
+): TargetChannelSpec[] => {
+  const jury: TargetChannelSpec = {
+    channel: 'jury',
+    field: 'jury',
+    pointsSystem: juryPointsSystem,
+  };
+  const televote: TargetChannelSpec = {
+    channel: 'televote',
+    field: 'televote',
+    pointsSystem: televotePointsSystem,
+  };
+
+  switch (votingMode) {
+    case StageVotingMode.COMBINED:
+      return [
         {
           channel: 'combined',
           field: 'combined',
           pointsSystem: juryPointsSystem,
         },
-      ],
-    };
+      ];
+    case StageVotingMode.JURY_ONLY:
+      return [jury];
+    case StageVotingMode.TELEVOTE_ONLY:
+      return [televote];
+    default:
+      return [jury, televote];
   }
-  if (votingMode === StageVotingMode.JURY_ONLY) {
-    return {
-      engineMode: StageVotingMode.JURY_ONLY,
-      mergeChannels: ['jury'],
-      targetChannels: [
-        { channel: 'jury', field: 'jury', pointsSystem: juryPointsSystem },
-      ],
-    };
-  }
-  if (votingMode === StageVotingMode.TELEVOTE_ONLY) {
-    return {
-      engineMode: StageVotingMode.TELEVOTE_ONLY,
-      mergeChannels: ['televote'],
-      targetChannels: [
-        {
-          channel: 'televote',
-          field: 'televote',
-          pointsSystem: televotePointsSystem,
-        },
-      ],
-    };
-  }
-
-  // JURY_AND_TELEVOTE: two independent target channels.
-  return {
-    engineMode: StageVotingMode.JURY_AND_TELEVOTE,
-    mergeChannels: ['jury', 'televote'],
-    targetChannels: [
-      { channel: 'jury', field: 'jury', pointsSystem: juryPointsSystem },
-      {
-        channel: 'televote',
-        field: 'televote',
-        pointsSystem: televotePointsSystem,
-      },
-    ],
-  };
 };
 
-// Only voters eligible for the channel award points (by default the "WW"
-// Rest of the World voter is televote-only), mirroring the vote engine.
-const channelVoterCount = (
-  channel: RankChannel,
-  votingCountries: VotingCountry[],
-  voterChannels?: VoterChannels,
-): number =>
-  filterVotersByChannel(votingCountries, channel, voterChannels).length;
-
 export interface ChannelBudget {
-  /** Voters awarding in this channel. */
-  voters: number;
-  /** Points a single voter hands out (top `numAwardable` values). */
-  perVoterSum: number;
-  /** Total points across the channel: `voters × perVoterSum`. */
+  /** Every point the channel gives out. */
   budget: number;
-  /** prefixSum[r] = sum of the top r point values (r = 0..numAwardable). */
-  prefixSum: number[];
-  /** Points slots a voter can fill (min of points system size and rivals). */
-  numAwardable: number;
-  /** The highest single point value (e.g. 12). */
-  maxValue: number;
+  /** The most one country can get: every other voter's top value. */
+  maxFor: (countryCode: string) => number;
 }
 
-const sortedValuesDesc = (pointsSystem: PointsItem[]): number[] =>
-  pointsSystem.map((p) => p.value).sort((a, b) => b - a);
-
 export const computeChannelBudget = (
-  channel: RankChannel,
-  pointsSystem: PointsItem[],
+  {
+    channel,
+    pointsSystem,
+  }: Pick<TargetChannelSpec, 'channel' | 'pointsSystem'>,
   votingCountries: VotingCountry[],
   participantsCount: number,
   voterChannels?: VoterChannels,
 ): ChannelBudget => {
-  const voters = channelVoterCount(channel, votingCountries, voterChannels);
-  const values = sortedValuesDesc(pointsSystem);
-  // A voter can't award more distinct points than there are rival participants.
-  const numAwardable = Math.max(
-    0,
-    Math.min(values.length, participantsCount - 1),
+  // Not every voter votes in every channel (the Rest of the World has no jury).
+  const voters = new Set(
+    filterVotersByChannel(votingCountries, channel, voterChannels).map(
+      (voter) => voter.code,
+    ),
   );
-  const top = values.slice(0, numAwardable);
-  const prefixSum: number[] = [0];
-
-  top.forEach((v, i) => prefixSum.push(prefixSum[i] + v));
+  const values = pointsSystem
+    .map((item) => item.value)
+    .sort((a, b) => b - a)
+    .slice(0, Math.max(0, participantsCount - 1));
+  const top = values[0] ?? 0;
 
   return {
-    voters,
-    perVoterSum: prefixSum[numAwardable] ?? 0,
-    budget: voters * (prefixSum[numAwardable] ?? 0),
-    prefixSum,
-    numAwardable,
-    maxValue: top[0] ?? 0,
+    budget: voters.size * values.reduce((sum, value) => sum + value, 0),
+    maxFor: (code) => (voters.size - (voters.has(code) ? 1 : 0)) * top,
   };
 };
 
-/** Max total the top-r countries can jointly receive (Gale–Ryser prefix bound). */
-const prefixBound = (b: ChannelBudget, r: number): number => {
-  const slots = Math.min(r, b.numAwardable);
+/** A small seeded generator (mulberry32): the same seed gives the same votes. */
+const seeded = (seed: number) => {
+  let state = seed >>> 0;
 
-  return b.voters * b.prefixSum[slots];
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 };
 
-/** Max total any single country can receive: every voter's top value. */
-export const channelSingleMax = (b: ChannelBudget): number =>
-  b.voters * b.maxValue;
+/** `total` shared by `weights` in whole points, no share above its `caps`. */
+const shareOut = (
+  total: number,
+  weights: number[],
+  caps: number[],
+): number[] => {
+  const shares = weights.map(() => 0);
+  let open = weights.map((_, i) => i);
+  let left = Math.max(0, total);
 
-/**
- * Clamp pinned targets so every prefix sum is feasible. Sorting descending and
- * enforcing `sum(top r) ≤ prefixBound(r)` in one pass also caps each entry to the
- * single-country max (r = 1) and the whole channel to its budget (r large).
- */
-export const clampChannelTargets = (
-  pinned: Record<string, number>,
-  budget: ChannelBudget,
-): Record<string, number> => {
-  const entries = Object.entries(pinned).sort((a, b) => b[1] - a[1]);
-  const clamped: Record<string, number> = {};
-  let cum = 0;
+  // Whoever reaches their cap leaves the rest to the others.
+  while (open.length > 0 && left > 0) {
+    const sum = open.reduce((acc, i) => acc + weights[i], 0);
+    const shareOf = (i: number) =>
+      sum > 0 ? (left * weights[i]) / sum : left / open.length;
+    const full = open.filter((i) => shareOf(i) >= caps[i]);
 
-  entries.forEach(([code, value], i) => {
-    const allowedCum = prefixBound(budget, i + 1);
-    let v = Math.max(0, value);
-
-    if (cum + v > allowedCum) {
-      v = Math.max(0, allowedCum - cum);
+    if (full.length === 0) {
+      open.forEach((i) => {
+        shares[i] = shareOf(i);
+      });
+      break;
     }
-    clamped[code] = v;
-    cum += v;
-  });
+    full.forEach((i) => {
+      shares[i] = caps[i];
+      left -= caps[i];
+    });
+    open = open.filter((i) => !full.includes(i));
+  }
 
-  return clamped;
+  const whole = shares.map(Math.floor);
+  const missing = Math.round(
+    shares.reduce((sum, share) => sum + share, 0) -
+      whole.reduce((sum, share) => sum + share, 0),
+  );
+
+  shares
+    .map((share, i) => ({ i, part: share - whole[i] }))
+    .sort((a, b) => b.part - a.part)
+    .slice(0, missing)
+    .forEach(({ i }) => {
+      whole[i] += 1;
+    });
+
+  return whole;
 };
 
-// Spread the leftover budget (after pinned targets) evenly across the blank
-// countries so the effective targets sum to the channel budget.
-const buildEffectiveTargets = (
-  clamped: Record<string, number>,
-  codes: string[],
-  budget: number,
-): Record<string, number> => {
-  const pinnedSum = Object.values(clamped).reduce((s, v) => s + v, 0);
-  const freeCodes = codes.filter((c) => !(c in clamped));
-  const perFree =
-    freeCodes.length > 0
-      ? Math.max(0, budget - pinnedSum) / freeCodes.length
-      : 0;
-  const eff: Record<string, number> = {};
+/** A miss on a typed total counts this many times one on a total that follows. */
+const PINNED_WEIGHT = 200;
+/** Passes with a random improving move each: the change spreads over the voters. */
+const SPREAD_PASSES = 12;
+const MAX_PASSES = 160;
 
-  codes.forEach((c) => {
-    eff[c] = c in clamped ? clamped[c] : perFree;
-  });
+interface Slot {
+  item: PointsItem;
+  /** The recipient's index in `codes`. */
+  to: number;
+}
 
-  return eff;
-};
+export interface FitChannelArgs {
+  /** Complete ballots to start from, one for every voter of the channel. */
+  ballots: Record<string, Vote[]>;
+  pointsSystem: PointsItem[];
+  /** The stage's countries. */
+  codes: string[];
+  /** Typed totals. */
+  pinned: Record<string, number>;
+  /** How the points left are shared by the others (default: their totals now). */
+  weights?: Record<string, number>;
+  /** One country may get several of a voter's points. */
+  allowMultiple?: boolean;
+  seed?: number;
+}
 
-/**
- * Build a valid per-voter ballot matrix for one channel whose column sums best-
- * fit `effectiveTargets`, using largest-remainder assignment: each voter gives
- * its highest point value to the eligible country furthest below its target, the
- * next value to the next-furthest, and so on. Every voter uses each point id
- * once on a distinct non-self recipient, so the result is always save-valid.
- * Deterministic apportionment — no local minima, O(voters × points × countries).
- */
-export const constructChannelTowardTargets = (
-  pointsSystem: PointsItem[],
-  votingCountries: VotingCountry[],
-  channel: RankChannel,
-  codes: string[],
-  effectiveTargets: Record<string, number>,
-  voterChannels?: VoterChannels,
-): Record<string, Vote[]> => {
-  const voters = filterVotersByChannel(votingCountries, channel, voterChannels);
-  const items = [...pointsSystem].sort((a, b) => b.value - a.value);
-  const awarded: Record<string, number> = {};
+/** Moves points inside the ballots until the totals are the typed ones. */
+export const fitChannelToTotals = ({
+  ballots,
+  pointsSystem,
+  codes,
+  pinned,
+  weights,
+  allowMultiple = false,
+  seed = 1,
+}: FitChannelArgs): Record<string, Vote[]> => {
+  const random = seeded(seed);
+  const indexOf = new Map(codes.map((code, i) => [code, i]));
+  const items = new Map(pointsSystem.map((item) => [item.id, item]));
+  const voters = Object.entries(ballots).map(([code, votes]) => ({
+    code,
+    self: indexOf.get(code) ?? -1,
+    slots: votes.flatMap((vote): Slot[] => {
+      const item = items.get(vote.pointsId);
+      const to = indexOf.get(vote.countryCode);
 
-  codes.forEach((c) => {
-    awarded[c] = 0;
-  });
+      return item && to !== undefined ? [{ item, to }] : [];
+    }),
+  }));
 
-  const byVoter: Record<string, Vote[]> = {};
+  const now = codes.map(() => 0);
+  let budget = 0;
 
-  voters.forEach((voter) => {
-    const used = new Set<string>();
-    const ballot: Vote[] = [];
+  voters.forEach(({ slots }) =>
+    slots.forEach(({ item, to }) => {
+      now[to] += item.value;
+      budget += item.value;
+    }),
+  );
 
-    for (const item of items) {
-      let bestCode: string | null = null;
-      let bestRemaining = -Infinity;
+  // --- What every country should end up with.
+  const top = Math.max(0, ...pointsSystem.map((item) => item.value));
+  const voterCodes = new Set(voters.map((voter) => voter.code));
+  const caps = codes.map(
+    (code) =>
+      (voters.length - (voterCodes.has(code) ? 1 : 0)) *
+      (allowMultiple ? budget : top),
+  );
+  const isPinned = codes.map((code) => pinned[code] !== undefined);
+  const target = codes.map((code, i) =>
+    isPinned[i] ? Math.min(caps[i], Math.max(0, Math.round(pinned[code]))) : 0,
+  );
+  const typedSum = target.reduce((sum, value) => sum + value, 0);
+  const free = codes.map((_, i) => i).filter((i) => !isPinned[i]);
 
-      for (const code of codes) {
-        if (code === voter.code || used.has(code)) continue;
+  if (free.length > 0) {
+    shareOut(
+      budget - typedSum,
+      free.map((i) => Math.max(0, weights?.[codes[i]] ?? now[i])),
+      free.map((i) => caps[i]),
+    ).forEach((share, k) => {
+      target[free[k]] = share;
+    });
+  } else if (typedSum !== budget) {
+    // Every number is typed and they don't add up: the same mix, to scale.
+    shareOut(budget, [...target], caps).forEach((share, i) => {
+      target[i] = share;
+    });
+  }
 
-        const remaining = (effectiveTargets[code] ?? 0) - awarded[code];
+  const weight = isPinned.map((pin) =>
+    pin && free.length > 0 ? PINNED_WEIGHT : 1,
+  );
+  const error = codes.map((_, i) => now[i] - target[i]);
 
-        if (remaining > bestRemaining) {
-          bestRemaining = remaining;
-          bestCode = code;
-        }
+  const hasFollowers = free.length > 0 && free.length < codes.length;
+  const isOff = (i: number) => error[i] !== 0 && (!hasFollowers || isPinned[i]);
+
+  /** What moving `d` points from x to y does to the squared misses. */
+  const gain = (x: number, y: number, d: number) =>
+    weight[x] * d * (d - 2 * error[x]) + weight[y] * d * (d + 2 * error[y]);
+
+  /**
+   * One move in one ballot: a random improving one while spreading, else the
+   * best; at the end also ones that only pass a miss on, until two meet.
+   */
+  const step = (voter: (typeof voters)[number], phase: number): boolean => {
+    const { slots, self } = voter;
+    let best = -1e-9;
+    let picked: (() => void) | null = null;
+    let seen = 0;
+    const consider = (x: number, y: number, d: number, apply: () => void) => {
+      const delta = gain(x, y, d);
+
+      if (phase === 0) {
+        // Only for a typed total that's still off: the rest settles after.
+        if (delta >= -1e-9 || !(isOff(x) || isOff(y))) return;
+        seen += 1;
+        if (random() * seen < 1) picked = apply;
+      } else if (delta < best) {
+        best = delta;
+        picked = apply;
+      } else if (phase === 2 && best === -1e-9 && Math.abs(delta) < 1e-9) {
+        seen += 1;
+        if (random() * seen < 1) picked = apply;
       }
+    };
+    const move = (x: number, y: number, d: number) => {
+      error[x] -= d;
+      error[y] += d;
+    };
+    const has = new Set(slots.map((slot) => slot.to));
 
-      if (bestCode === null) break; // fewer rivals than point slots
+    slots.forEach((a) => {
+      if (error[a.to] === 0 && weight[a.to] > 1) return;
+      // Changes places with a lower value…
+      slots.forEach((b) => {
+        const d = a.item.value - b.item.value;
 
-      used.add(bestCode);
-      awarded[bestCode] += item.value;
-      ballot.push({
-        countryCode: bestCode,
+        if (d <= 0 || a.to === b.to) return;
+        consider(a.to, b.to, d, () => {
+          move(a.to, b.to, d);
+          [a.to, b.to] = [b.to, a.to];
+        });
+      });
+      // …or goes to a country this voter had left out.
+      for (let y = 0; y < codes.length; y += 1) {
+        if (y === self || y === a.to || (!allowMultiple && has.has(y))) {
+          continue;
+        }
+        const d = a.item.value;
+
+        consider(a.to, y, d, () => {
+          move(a.to, y, d);
+          a.to = y;
+        });
+      }
+    });
+
+    (picked as (() => void) | null)?.();
+
+    return picked !== null;
+  };
+
+  const isDone = () => error.every((miss) => miss === 0);
+
+  // Changed voters are spread over the show, not the first ones of the list.
+  const order = [...voters];
+  const shuffle = () => {
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  };
+  let phase = 0;
+
+  for (let pass = 0; pass < MAX_PASSES && !isDone(); pass += 1) {
+    if (phase === 0 && pass >= SPREAD_PASSES) phase = 1;
+    shuffle();
+
+    let moved = false;
+
+    for (const voter of order) {
+      if (isDone()) break;
+      if (step(voter, phase)) moved = true;
+    }
+    if (!moved) {
+      if (phase === 2) break;
+      phase += 1;
+    }
+  }
+
+  return Object.fromEntries(
+    voters.map(({ code, slots }) => [
+      code,
+      slots.map(({ item, to }) => ({
+        countryCode: codes[to],
         points: item.value,
         pointsId: item.id,
         showDouzePointsAnimation: !!item.showDouzePoints,
-      });
-    }
-
-    byVoter[voter.code] = ballot;
-  });
-
-  return byVoter;
+      })),
+    ]),
+  );
 };
 
-export interface GenerateTargetVotesArgs {
-  /** Typed targets per participant code (jury/televote/combined fields). */
+export interface FitVotesArgs {
+  /** Typed totals per country (only the typed fields). */
   targets: Record<string, ManualShareTotalsRow>;
-  stageCountries: (Country | BaseCountry)[];
-  votingCountries: VotingCountry[];
-  /** Per-voter channel eligibility overrides (see `voterChannels.ts`). */
-  voterChannels?: VoterChannels;
-  votingMode: StageVotingMode;
-  juryPointsSystem: PointsItem[];
-  televotePointsSystem: PointsItem[];
-  /** Unused: the construction is deterministic. Kept so callers can pass the stage's odds knobs. */
-  randomnessLevel?: number;
-  /** Unused, as `randomnessLevel`. */
-  pointsSpread?: number;
-  /** Unused: every voter gives each points slot to a different entry. */
-  allowMultiplePointsToSameEntry?: boolean;
-}
-
-export interface TargetAdjustment {
-  code: string;
-  /** Sum of the channels the user pinned for this code. */
-  requested: number;
-  /** Closest achievable sum across those same channels. */
-  achieved: number;
-}
-
-export interface TargetVotesResult {
-  /** Channels this mode writes; merge into the existing votes. */
-  votes: Partial<StageVotes>;
-  /** Per-code achieved display total from the generated matrix. */
-  achieved: Record<string, number>;
-  /** Codes whose pinned targets couldn't be hit exactly. */
-  adjustments: TargetAdjustment[];
-  mergeChannels: RankChannel[];
+  /** Complete ballots for every channel of `channels`. */
+  base: Partial<StageVotes>;
+  channels: TargetChannelSpec[];
+  codes: string[];
+  /** How the others share the points left, when not as in `base`. */
+  weights?: Record<string, ManualShareTotalsRow>;
+  /** Several points per entry: the jury only. */
+  allowMultipleInJury?: boolean;
+  seed?: number;
 }
 
 /**
- * Generate a per-voter matrix whose column sums best-fit the typed target totals,
- * ready to Save and simulate. Diaspora affinity is disabled — the targets are
- * explicit user intent. Returns the votes plus the achieved totals and the list
- * of adjustments (targets the ballot math couldn't reach exactly).
+ * The channels' ballots with the typed totals. A channel nobody typed a number
+ * for keeps its base ballots as they are.
  */
-export const generateVotesForTargets = ({
+export const fitVotesToTotals = ({
   targets,
-  stageCountries,
-  votingCountries,
-  voterChannels,
-  votingMode,
-  juryPointsSystem,
-  televotePointsSystem,
-}: GenerateTargetVotesArgs): TargetVotesResult => {
-  const codes = stageCountries.map((c) => c.code);
-  const participantsCount = codes.length;
-  const { mergeChannels, targetChannels } = resolveTargetChannels(
-    votingMode,
-    juryPointsSystem,
-    televotePointsSystem,
-  );
-
-  const budgetByChannel: Record<string, ChannelBudget> = {};
-  const requestedByChannel: Record<string, Record<string, number>> = {};
-  const clampedByChannel: Record<string, Record<string, number>> = {};
-
-  targetChannels.forEach(({ channel, field, pointsSystem }) => {
-    const budget = computeChannelBudget(
-      channel,
-      pointsSystem,
-      votingCountries,
-      participantsCount,
-      voterChannels,
-    );
-    const pinned: Record<string, number> = {};
+  base,
+  channels,
+  codes,
+  weights,
+  allowMultipleInJury = false,
+  seed = 1,
+}: FitVotesArgs): Partial<Record<RankChannel, Record<string, Vote[]>>> => {
+  const column = (
+    rows: Record<string, ManualShareTotalsRow> | undefined,
+    field: TargetField,
+  ) => {
+    const out: Record<string, number> = {};
 
     codes.forEach((code) => {
-      const raw = targets[code]?.[field];
+      const value = rows?.[code]?.[field];
 
-      if (raw !== undefined && raw !== null && Number.isFinite(raw)) {
-        pinned[code] = Math.max(0, Math.round(raw));
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        out[code] = value;
       }
     });
 
-    budgetByChannel[channel] = budget;
-    requestedByChannel[channel] = pinned;
-    clampedByChannel[channel] = clampChannelTargets(pinned, budget);
-  });
+    return out;
+  };
 
-  const votes: Partial<StageVotes> = {};
+  return Object.fromEntries(
+    channels.map(({ channel, field, pointsSystem }, i) => {
+      const ballots = base[channel] ?? {};
+      const pinned = column(targets, field);
+      const shares = column(weights, field);
+      const hasShares = Object.keys(shares).length > 0;
 
-  // Construct each target channel so its column sums best-fit the targets.
-  const achievedByChannel: Record<string, Record<string, number>> = {};
-
-  targetChannels.forEach(({ channel, pointsSystem }) => {
-    const effectiveTargets = buildEffectiveTargets(
-      clampedByChannel[channel],
-      codes,
-      budgetByChannel[channel].budget,
-    );
-
-    (votes as any)[channel] = constructChannelTowardTargets(
-      pointsSystem,
-      votingCountries,
-      channel,
-      codes,
-      effectiveTargets,
-      voterChannels,
-    );
-    achievedByChannel[channel] = totalsForChannels(votes, [channel], codes);
-  });
-
-  const achieved: Record<string, number> = {};
-  const adjustments: TargetAdjustment[] = [];
-
-  // Only report an adjustment when the miss exceeds one top point value: below
-  // that it's just apportionment rounding (points are indivisible), not a
-  // meaningful "we couldn't honor your number", so it shouldn't spam badges.
-  const tolerance = Math.max(
-    0,
-    ...targetChannels.map(({ channel }) => budgetByChannel[channel].maxValue),
+      return [
+        channel,
+        Object.keys(pinned).length === 0 && !hasShares
+          ? ballots
+          : fitChannelToTotals({
+              ballots,
+              pointsSystem,
+              codes,
+              pinned,
+              weights: hasShares ? shares : undefined,
+              allowMultiple: allowMultipleInJury && channel === 'jury',
+              seed: seed + i,
+            }),
+      ];
+    }),
   );
-
-  codes.forEach((code) => {
-    let displayTotal = 0;
-    let pinnedRequested = 0;
-    let pinnedAchieved = 0;
-    let isPinned = false;
-
-    targetChannels.forEach(({ channel }) => {
-      const channelAchieved = achievedByChannel[channel][code] || 0;
-
-      displayTotal += channelAchieved;
-
-      const req = requestedByChannel[channel][code];
-
-      if (req !== undefined) {
-        isPinned = true;
-        pinnedRequested += req;
-        pinnedAchieved += channelAchieved;
-      }
-    });
-
-    achieved[code] = displayTotal;
-
-    if (isPinned && Math.abs(pinnedRequested - pinnedAchieved) > tolerance) {
-      adjustments.push({
-        code,
-        requested: pinnedRequested,
-        achieved: pinnedAchieved,
-      });
-    }
-  });
-
-  return { votes, achieved, adjustments, mergeChannels };
 };

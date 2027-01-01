@@ -74,7 +74,11 @@ function filterVotesForVoter(
  * Clear-then-apply: returns new StageVotes for the current stage from a saved detailed preset.
  */
 export function applyDetailedPresetToStageVotes(
-  stage: EventStage,
+  /** The stage, with every voter it has. */
+  stage: Pick<
+    EventStage,
+    'countries' | 'votingCountries' | 'votingMode' | 'voterChannels'
+  >,
   payload: DetailedPresetPayload,
   currentPointsSystem: PointsItem[],
 ): Partial<StageVotes> {
@@ -134,9 +138,6 @@ function fieldsForTotalsMode(
   }
 }
 
-/**
- * Clear-then-apply manual totals rows for current participants and voting mode.
- */
 export function hasAnyStageVotes(
   v: Partial<StageVotes> | null | undefined,
 ): boolean {
@@ -153,9 +154,11 @@ export function hasAnyStageVotes(
   return false;
 }
 
-export function applyTotalsPresetToLocalTotals(
-  stage: EventStage,
+/** A totals preset's numbers for this stage's countries and voting mode. */
+export function totalsPresetRows(
+  stage: Pick<EventStage, 'countries' | 'votingMode'>,
   payload: TotalsPresetPayload,
+  rows: TotalsPresetPayload['rows'] = payload.rows,
 ): Record<string, ManualShareTotalsRow> {
   const participantSet = new Set(stage.countries.map((c) => c.code));
   const allowed = new Set(fieldsForTotalsMode(stage.votingMode));
@@ -163,7 +166,7 @@ export function applyTotalsPresetToLocalTotals(
 
   const out: Record<string, ManualShareTotalsRow> = {};
 
-  for (const [code, row] of Object.entries(payload.rows)) {
+  for (const [code, row] of Object.entries(rows)) {
     if (!participantSet.has(code)) continue;
     const next: ManualShareTotalsRow = {};
 

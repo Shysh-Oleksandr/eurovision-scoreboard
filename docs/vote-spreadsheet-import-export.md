@@ -214,7 +214,7 @@ Export fails with `export-unavailable` if there are no sections to write (edge c
 | `src/components/setup/voting-predefinition/useVotingPredefinition.ts` | `importVotesFromSpreadsheet` (halves or a direct Combined section), `exportVotesToSpreadsheet` |
 | `src/components/setup/voting-predefinition/VoteSpreadsheetButtons.tsx` | Import/Export buttons + format tooltip |
 | `src/components/setup/voting-predefinition/VotingPredefinitionModal.tsx` | Drag-and-drop, toasts, button wiring |
-| `src/components/setup/voting-predefinition/VotingPredefinitionHeader.tsx` | Toolbar layout (`endContent` for buttons) |
+| `src/components/setup/voting-predefinition/VotingPredefinitionModal.tsx` | Import and Export in the ⋯ menu |
 | `src/state/scoreboard/combinedBallot.ts` | `deriveCombined`: combined ballots worked out from imported halves |
 | `src/components/simulation/finalStats/FinalStatsModal.tsx` | Breakdown export only (button in the controls row) |
 

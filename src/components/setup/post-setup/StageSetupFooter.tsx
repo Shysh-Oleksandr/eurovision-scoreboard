@@ -1,5 +1,5 @@
 'use client';
-import { ChevronDown, SkipForward } from 'lucide-react';
+import { ArrowRight, ChevronDown, SkipForward } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useRef, useState } from 'react';
 
@@ -18,6 +18,8 @@ interface StageSetupFooterProps {
   onCancel: () => void;
   onStart: () => void;
   startDisabled: boolean;
+  /** Predefined votes are on: the votes window comes before the show. */
+  votesNext?: boolean;
   /** Quick result (seasons spec §5); absent where there is none. */
   onQuickResult?: (scope: QuickResultScope) => void;
   /** The stage after this one, when there is one: Quick result then offers a choice. */
@@ -38,6 +40,7 @@ const StageSetupFooter: React.FC<StageSetupFooterProps> = ({
   onCancel,
   onStart,
   startDisabled,
+  votesNext = false,
   onQuickResult,
   nextStageName,
 }) => {
@@ -128,11 +131,19 @@ const StageSetupFooter: React.FC<StageSetupFooterProps> = ({
         className="dp-ss-start min-w-0 flex-1 justify-center gap-2 !uppercase !font-bold 2cols:flex-[0_1_360px]"
         onClick={onStart}
         disabled={startDisabled}
-        Icon={<PlayIcon className="size-4 flex-none" />}
+        Icon={
+          votesNext ? (
+            <ArrowRight className="size-[18px] flex-none" />
+          ) : (
+            <PlayIcon className="size-4 flex-none" />
+          )
+        }
         shortcut="startStage"
       >
         <span className="truncate">
-          {t('eventStageModal.startStage', { stageName })}
+          {votesNext
+            ? t('stageSetup.nextVotes')
+            : t('eventStageModal.startStage', { stageName })}
         </span>
       </Button>
     </div>

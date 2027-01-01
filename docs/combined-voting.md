@@ -102,7 +102,7 @@ A combined stage uses one points system, the stage's main (jury) one, for both h
 - **Made directly:** there are no Jury or Televote tabs, and the Combined tab is edited itself (`getActiveSource() === 'combined'`).
 - **Randomize** draws a fresh stage from halves. **Fill the rest** works as `completeStageVotes` does.
 - **Validation** (`channelsToValidate`): from halves, every voter's halves must be complete for its channels; made directly, every voter's combined ballot.
-- **Rank and Totals** set the combined ballots directly (`mergeChannels: ['combined']`), and Rank has no Jury / Televote target on a combined stage. If the stage has halves, generating asks first (`combined-drop-halves`). Entering Rank doesn't draw a baseline over halves typed in.
+- **Rank and Totals** set the combined ballots directly (only the `combined` channel), and Rank has no Jury / Televote target on a combined stage. If the stage had halves, the change line says they're gone, and its Undo brings them back.
 - **Spreadsheets** (`vote-spreadsheet-import-export.md`):
   - Export writes Jury, Televote and the worked-out Combined section from halves, Combined only otherwise.
   - On import, Jury and Televote sections are the halves (a Combined section next to them is skipped), their rests are drawn afresh, and the ballots are worked out.

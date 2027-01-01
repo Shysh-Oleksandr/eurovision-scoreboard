@@ -698,6 +698,7 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
             onCancel={requestClose}
             onStart={handleSave}
             startDisabled={!!channelError}
+            votesNext={localEnablePredefined ?? globalEnablePredefined}
             onQuickResult={
               onQuickResult &&
               ((scope) => commitAndThen(() => onQuickResult(scope)))

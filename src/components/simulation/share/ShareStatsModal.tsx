@@ -59,6 +59,8 @@ interface ShareStatsModalProps {
   aggregateOnly?: boolean;
   /** The stage's ballots, for 12 points and Votes. */
   votes?: StatsSource['votes'];
+  /** The Breakdown's voters, where the stage hasn't started: it has none saved. */
+  votingCountries?: StatsSource['votingCountries'];
   stages?: StatsSource['stages'];
   /** The names in the Table switch that depend on the stage ("12 points"). */
   tableLabels?: Partial<Record<StatsTableType, string>>;
@@ -110,6 +112,7 @@ const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
   onLoaded,
   aggregateOnly = false,
   votes,
+  votingCountries,
   stages,
   tableLabels,
   votesView,
@@ -176,6 +179,7 @@ const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
       getPoints,
       aggregateTotalsOnly: aggregateOnly,
       votes,
+      votingCountries,
       stages,
     }),
     [
@@ -189,6 +193,7 @@ const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
       getPoints,
       aggregateOnly,
       votes,
+      votingCountries,
       stages,
     ],
   );
