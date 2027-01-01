@@ -115,13 +115,25 @@ async function cutOffScore(old, fresh) {
 
 /* ---------------- the public designs ---------------- */
 
+/** A run takes minutes: a moment without internet mustn't end it. */
+async function get(url, tries = 6) {
+  try {
+    return await fetch(url);
+  } catch (error) {
+    if (tries <= 1) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+
+    return get(url, tries - 1);
+  }
+}
+
 async function readDesigns() {
   const designs = [];
 
   // One page at a time: it's the live server.
   for (let page = 1; ; page += 1) {
     const url = `${API}/designs/public?page=${page}&limit=50&sortBy=createdAt&sortOrder=desc`;
-    const response = await fetch(url);
+    const response = await get(url);
 
     if (!response.ok) throw new Error(`${response.status} ${url}`);
     const body = await response.json();
@@ -229,16 +241,21 @@ async function openPage(browser, url) {
           headers,
         });
       }
-      const response = await fetch(request.url());
+      try {
+        const response = await get(request.url());
 
-      return route.fulfill({
-        status: response.status,
-        headers: { ...headers, 'content-type': 'application/json' },
-        body: await response.text(),
-      });
+        return await route.fulfill({
+          status: response.status,
+          headers: { ...headers, 'content-type': 'application/json' },
+          body: await response.text(),
+        });
+      } catch {
+        // Still offline, or the page is gone.
+        return route.abort().catch(() => {});
+      }
     },
   );
-  await page.goto(`${url}/dev/redraw-thumbs`);
+  await page.goto(`${url}/dev/redraw-thumbs`, { timeout: 120000 });
   await page.waitForFunction(() => !!window.redrawThumb);
   // The line-up for designs that list the participants.
   await page.waitForTimeout(1500);
@@ -326,7 +343,7 @@ try {
       };
 
       try {
-        const response = d.thumbnailUrl ? await fetch(d.thumbnailUrl) : null;
+        const response = d.thumbnailUrl ? await get(d.thumbnailUrl) : null;
         const old = response?.ok
           ? Buffer.from(await response.arrayBuffer())
           : null;
@@ -362,7 +379,7 @@ try {
         }
       } catch (error) {
         failed.push(`${d._id}: ${String(error).split('\n')[0]}`);
-        await page.goto(`${app.url}/dev/redraw-thumbs`);
+        await page.goto(`${app.url}/dev/redraw-thumbs`, { timeout: 120000 });
         await page.waitForFunction(() => !!window.redrawThumb);
       }
       done += 1;
