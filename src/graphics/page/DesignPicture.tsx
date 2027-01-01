@@ -8,7 +8,6 @@ import React, {
 } from 'react';
 
 import { Design } from '../model/design';
-import type { DesignColors } from '../model/designColors';
 import { DesignStage } from '../render/DesignStage';
 
 interface Size {
@@ -21,7 +20,7 @@ interface Props {
   /** The node an export snapshots. */
   nodeRef: React.MutableRefObject<HTMLDivElement | null>;
   onMeasured: (size: Size) => void;
-  onColors?: (colors: DesignColors | null) => void;
+  onColors?: React.ComponentProps<typeof DesignStage>['onColors'];
   /**
    * `stage`: in a box of its own (desktop); `band`: across the screen, up to
    * half of its height, and staying above the form (phones).

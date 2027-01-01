@@ -3495,7 +3495,8 @@
         "participants": "Учасники",
         "status": "Хто бере участь, а хто ні",
         "qualifiers": "Кваліфіковані",
-        "nfLineup": "Пісні нацвідбору"
+        "nfLineup": "Пісні нацвідбору",
+        "resultsList": "Результати: спершу топ-10"
       },
       "madeBy": "Від DouzePoints",
       "message": "Повідомлення",

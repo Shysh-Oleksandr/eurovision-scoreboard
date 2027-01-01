@@ -11,6 +11,8 @@ export interface ShownAs {
   colors: DesignColors | null;
   /** Text element id → its size in design px. */
   sizes: ReadonlyMap<string, number>;
+  /** The first place, for the flags that follow it (`follow`). */
+  first?: { code: string; flag?: string } | null;
 }
 
 export const NOTHING_SHOWN: ShownAs = { colors: null, sizes: new Map() };
@@ -21,9 +23,17 @@ export const NOTHING_SHOWN: ShownAs = { colors: null, sizes: new Map() };
  * following (`maxSize` is what a shrinking text may grow back to). Done
  * whenever a design is saved, published or opened in the editor.
  */
-export const asShown = (design: Design, { colors, sizes }: ShownAs): Design => {
+export const asShown = (
+  design: Design,
+  { colors, sizes, first }: ShownAs,
+): Design => {
   const colored = withShownColors(design, colors);
   const elements = mapElements(colored.elements, (el) => {
+    if (el.type === 'flag' && el.follow && first) {
+      return first.code === el.countryCode && first.flag === el.flag
+        ? el
+        : { ...el, countryCode: first.code, flag: first.flag };
+    }
     const size = el.type === 'text' && el.fit ? sizes.get(el.id) : undefined;
 
     return el.type === 'text' && size !== undefined && size !== el.fontSize

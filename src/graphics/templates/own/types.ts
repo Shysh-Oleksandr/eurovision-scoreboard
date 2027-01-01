@@ -114,6 +114,8 @@ export interface OwnInput {
   /** Photo element id → its source, for the ones the fan added. */
   photos: Readonly<Record<string, string>>;
   lists: OwnLists;
+  /** What the fan picked as the data source, by name; empty for the board. */
+  source: { contest?: string; stage?: string };
   words: PictureWords;
   /** The words' language, for dates and lists. */
   lang: string;

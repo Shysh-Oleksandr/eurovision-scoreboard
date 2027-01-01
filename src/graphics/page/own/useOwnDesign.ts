@@ -2,7 +2,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
-import type { Design } from '../../model/design';
+import type { DataBinding, Design } from '../../model/design';
 import { designThemeFromActive } from '../../model/designTheme';
 import type { FillEntry } from '../../templates/countryParts';
 import { getOwnDesign } from '../../templates/own';
@@ -18,6 +18,7 @@ import type { FillData } from '../useFillGroups';
 
 import { readLastPicked, rememberPicked } from './lastPicked';
 import { useOwnFacts } from './useOwnFacts';
+import { useOwnSource } from './useOwnSource';
 
 import { useGeneralStore } from '@/state/generalStore';
 
@@ -36,6 +37,7 @@ export const defaultChoices = (
 
 const NO_PHOTOS: OwnInput['photos'] = {};
 const NO_LISTS: OwnInput['lists'] = {};
+const NO_SOURCE: OwnInput['source'] = {};
 
 /** One of ours as it opens: what the tiles in the libraries show. */
 export const openingDesign = (
@@ -52,6 +54,7 @@ export const openingDesign = (
     entry: own.country?.(facts, lastPicked) ?? null,
     photos: NO_PHOTOS,
     lists: NO_LISTS,
+    source: NO_SOURCE,
     words,
     lang: 'en-GB',
     name,
@@ -98,6 +101,7 @@ export function useOwnDesign(
   id: string | null,
   fill: FillData,
   { photos, lists }: Pick<OwnInput, 'photos' | 'lists'>,
+  data: DataBinding | undefined,
 ): OwnPage | null {
   const t = useTranslations('graphics.own');
   const own = id ? getOwnDesign(id) : undefined;
@@ -119,6 +123,7 @@ export function useOwnDesign(
 
     return own.country(facts, last ?? null);
   }, [own, edits, facts, lastCode]);
+  const source = useOwnSource(own?.hasData ? data : undefined, facts);
   const name = own ? t(`name.${own.id}`) : '';
   const design = useMemo(
     () =>
@@ -129,12 +134,13 @@ export function useOwnDesign(
             entry,
             photos,
             lists,
+            source,
             words: pictureWords('en'),
             lang: 'en-GB',
             name,
           })
         : null,
-    [own, facts, choices, entry, photos, lists, name],
+    [own, facts, choices, entry, photos, lists, source, name],
   );
   const choose = useCallback(
     (patch: Partial<OwnChoices>) =>

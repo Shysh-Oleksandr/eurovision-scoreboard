@@ -3495,7 +3495,8 @@
         "participants": "Uczestnicy",
         "status": "Kto jest, a kogo nie ma",
         "qualifiers": "Zakwalifikowani",
-        "nfLineup": "Piosenki finału krajowego"
+        "nfLineup": "Piosenki finału krajowego",
+        "resultsList": "Wyniki: najpierw top 10"
       },
       "madeBy": "Autor: DouzePoints",
       "message": "Wiadomość",

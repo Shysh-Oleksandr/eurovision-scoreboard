@@ -3495,7 +3495,8 @@
         "participants": "Participants",
         "status": "Qui participe, qui non",
         "qualifiers": "Qualifiés",
-        "nfLineup": "Chansons de la finale nationale"
+        "nfLineup": "Chansons de la finale nationale",
+        "resultsList": "Résultats : le top 10 d’abord"
       },
       "madeBy": "Créé par DouzePoints",
       "message": "Message",

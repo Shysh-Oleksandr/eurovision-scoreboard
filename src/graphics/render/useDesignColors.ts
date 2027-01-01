@@ -13,6 +13,7 @@ import { useDesignData } from './DesignDataContext';
 
 import { loadFlagColors } from '@/components/effects/confetti/confettiColors';
 import { getEntryColorsByCode } from '@/data/countries/entryColors';
+import { countryFlagCode } from '@/data/countries/entryOverrides';
 import { getFlagColors } from '@/data/countries/flagColors';
 import { orderFlagColors } from '@/helpers/dominantColors';
 import {
@@ -89,7 +90,8 @@ export function useDesignColors(design: Design): {
     const picked = getEntryColorsByCode(customCountries).get(country.code);
 
     if (picked) return picked;
-    const source = flagSourceCode(country as BaseCountry);
+    const source =
+      flagSourceCode(country as BaseCountry) ?? countryFlagCode(country.flag);
 
     return source ? getFlagColors(source, isWhiteHeart) : null;
   }, [country, customCountries, isWhiteHeart]);

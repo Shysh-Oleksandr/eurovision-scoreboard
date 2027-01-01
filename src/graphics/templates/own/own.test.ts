@@ -53,6 +53,7 @@ const build = (
     entry: own.country ? entry : null,
     photos: {},
     lists: {},
+    source: {},
     words: pictureWords('en'),
     lang: 'en-GB',
     name: own.id,

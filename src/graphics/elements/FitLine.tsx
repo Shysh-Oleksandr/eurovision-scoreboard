@@ -54,7 +54,7 @@ const FitLine: React.FC<{
       }`}
       style={style}
     >
-      <span ref={line} className="inline-block align-top">
+      <span ref={line} className="inline-block align-baseline">
         {children}
       </span>
     </span>

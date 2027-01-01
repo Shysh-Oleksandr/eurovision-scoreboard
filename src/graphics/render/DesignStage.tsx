@@ -9,9 +9,11 @@ import {
   designThemeToScope,
   resolveDesignThemeFonts,
 } from '../model/designTheme';
+import type { ShownAs } from '../model/shownAs';
 
 import { FillLayers } from './fills';
 import { useDesignColors } from './useDesignColors';
+import { useFirstPlace } from './useFirstPlace';
 
 import { ensureFontsReady } from '@/theme/customFonts';
 import { ThemeScopeProvider } from '@/theme/ThemeScope';
@@ -24,8 +26,11 @@ export interface DesignStageProps {
   nodeRef?: React.Ref<HTMLDivElement>;
   /** Auto-sized canvases report their measured content size here. */
   onMeasured?: (size: { width: number; height: number }) => void;
-  /** The colours its flag and palette variables stand for now, if it has any. */
-  onColors?: (colors: DesignColors | null) => void;
+  /**
+   * The colours its flag and palette variables stand for now, if it has any,
+   * and the first place its flags may follow.
+   */
+  onColors?: (colors: DesignColors | null, first: ShownAs['first']) => void;
   /** Screen-space layer over the scaled stage (selection, guides). */
   overlay?: React.ReactNode;
   onElementPointerDown?: (
@@ -129,8 +134,9 @@ export const DesignStage: React.FC<DesignStageProps> = ({
   );
 
   const { colors, isReading } = useDesignColors(design);
+  const first = useFirstPlace();
 
-  useEffect(() => onColors?.(colors), [onColors, colors]);
+  useEffect(() => onColors?.(colors, first), [onColors, colors, first]);
 
   useEffect(() => {
     if (theme) ensureFontsReady(resolveDesignThemeFonts(theme));

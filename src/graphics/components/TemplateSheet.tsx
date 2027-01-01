@@ -28,7 +28,12 @@ import {
   shareImage,
   slugify,
 } from '../export/imageActions';
-import { Design, parseDesign, walkElements } from '../model/design';
+import {
+  DataBinding,
+  Design,
+  parseDesign,
+  walkElements,
+} from '../model/design';
 import type { DesignColors } from '../model/designColors';
 import {
   collectScoreboards,
@@ -37,7 +42,7 @@ import {
   usesStageData,
 } from '../model/elements';
 import { newElementId } from '../model/serialize';
-import { asShown } from '../model/shownAs';
+import { asShown, ShownAs } from '../model/shownAs';
 import { SlotEntry, toSlotEntry } from '../page/CountriesField';
 import DesignForm, {
   DesignFormHandle,
@@ -189,6 +194,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     request.source.kind === 'own' ? request.source.id : null,
     fill,
     ownValues,
+    values.get('data') as DataBinding | undefined,
   );
   const base = own?.design ?? request.design;
   const parts = useMemo(() => countryPartsOf(base, fill.own), [base, fill.own]);
@@ -309,9 +315,14 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   // What it shows where it only says what to follow (model/shownAs.ts).
   const colorsRef = useRef<DesignColors | null>(null);
   const sizesRef = useRef(new Map<string, number>());
-  const keepColors = useCallback((colors: DesignColors | null) => {
-    colorsRef.current = colors;
-  }, []);
+  const firstRef = useRef<ShownAs['first']>(null);
+  const keepColors = useCallback(
+    (colors: DesignColors | null, first: ShownAs['first']) => {
+      colorsRef.current = colors;
+      firstRef.current = first;
+    },
+    [],
+  );
   const keepSize = useCallback((id: string, size: number) => {
     sizesRef.current.set(id, size);
   }, []);
@@ -509,6 +520,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     // Texts keep the size they're shown at, and colours what they show.
     const shown = asShown(design, {
       colors: colorsRef.current,
+      first: firstRef.current,
       sizes: sizesRef.current,
     });
     const fitted: Design = {

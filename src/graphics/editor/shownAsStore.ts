@@ -10,14 +10,14 @@ import { asShown, NOTHING_SHOWN, ShownAs } from '../model/shownAs';
  * an undo step.
  */
 interface ShownAsState extends ShownAs {
-  setColors: (colors: DesignColors | null) => void;
+  setColors: (colors: DesignColors | null, first: ShownAs['first']) => void;
   setSize: (id: string, size: number) => void;
   reset: () => void;
 }
 
 export const useShownAsStore = create<ShownAsState>()((set, get) => ({
   ...NOTHING_SHOWN,
-  setColors: (colors) => set({ colors }),
+  setColors: (colors, first) => set({ colors, first }),
   setSize: (id, size) => {
     if (get().sizes.get(id) !== size) {
       set((s) => ({ sizes: new Map(s.sizes).set(id, size) }));

@@ -3495,7 +3495,8 @@
         "participants": "Teilnehmer",
         "status": "Wer dabei ist und wer nicht",
         "qualifiers": "Qualifizierte",
-        "nfLineup": "Vorentscheid: alle Songs"
+        "nfLineup": "Vorentscheid: alle Songs",
+        "resultsList": "Ergebnis: Top 10 zuerst"
       },
       "madeBy": "Von DouzePoints",
       "message": "Nachricht",

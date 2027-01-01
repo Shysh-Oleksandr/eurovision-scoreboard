@@ -3495,7 +3495,8 @@
         "participants": "Participantes",
         "status": "Quién está y quién no",
         "qualifiers": "Clasificados",
-        "nfLineup": "Participantes de la final nacional"
+        "nfLineup": "Participantes de la final nacional",
+        "resultsList": "Resultados: primero el top 10"
       },
       "madeBy": "Hecho por DouzePoints",
       "message": "Mensaje",

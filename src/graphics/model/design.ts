@@ -235,6 +235,11 @@ export const flagElementSchema = z.object({
    * entry. Ignored when `countryCode` is a built-in country.
    */
   flag: z.string().optional(),
+  /**
+   * The first row's country of the design's data, whoever that is. An older
+   * app shows `countryCode`, who it was when the design was saved.
+   */
+  follow: z.literal('first').optional(),
 });
 
 export const scoreboardElementSchema = z.object({
@@ -288,6 +293,8 @@ export const scoreboardElementSchema = z.object({
   look: z.enum(['plain', 'pills', 'fill']).optional(),
   /** Words that stand on the background. */
   ink: z.string().optional(),
+  /** `plain`: how many of the first rows are large. */
+  lead: z.number().int().min(1).optional(),
   /** `pills`: each row's number, in the order they're in. */
   numbers: z.boolean().optional(),
   /**

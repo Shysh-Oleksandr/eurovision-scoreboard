@@ -3495,7 +3495,8 @@
         "participants": "Participants",
         "status": "Who’s in and who’s out",
         "qualifiers": "Qualifiers",
-        "nfLineup": "National final line-up"
+        "nfLineup": "National final line-up",
+        "resultsList": "Results: top 10 first"
       },
       "madeBy": "Made by DouzePoints",
       "message": "Message",

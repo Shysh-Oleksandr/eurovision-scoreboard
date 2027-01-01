@@ -1,5 +1,6 @@
 import type { FillEntry } from '../templates/countryParts';
 
+import { countryFlagCode } from '@/data/countries/entryOverrides';
 import type { EntrySong } from '@/data/countries/entrySongs';
 import { flagSourceCode } from '@/helpers/getFlagPath';
 import type { BaseCountry, Country, EventStage } from '@/models';
@@ -29,7 +30,9 @@ const isOwnEntry = (country: BaseCountry) => country.code.startsWith('custom-');
 
 /** How the entry's flag goes into a flag element. */
 const flagOf = (country: BaseCountry): Pick<FillEntry, 'flag' | 'flagCode'> => {
-  const source = flagSourceCode(country);
+  // A national final's entries are the fan's own, with their country's flag:
+  // they get its heart, not the flag cut to one.
+  const source = flagSourceCode(country) ?? countryFlagCode(country.flag);
 
   if (source === country.code) return {};
   if (source) return { flagCode: source };
