@@ -158,7 +158,7 @@ const elementCandidates = (el: DesignElement): FieldCandidate[] => {
         {
           path: `el.${el.id}.countryCode`,
           control: { kind: 'country' },
-          defaultOn: false,
+          defaultOn: true,
           elementLabel: name,
         },
       ];
@@ -167,7 +167,7 @@ const elementCandidates = (el: DesignElement): FieldCandidate[] => {
         {
           path: `el.${el.id}.src`,
           control: { kind: 'image' },
-          defaultOn: false,
+          defaultOn: true,
           elementLabel: name,
         },
       ];
