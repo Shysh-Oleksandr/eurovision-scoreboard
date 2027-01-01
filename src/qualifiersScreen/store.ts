@@ -79,7 +79,6 @@ const readQualifiers = (): Qualifiers | null => {
     stage,
     state.eventStages,
     state.predefinedVotes[stage.id],
-    useGeneralStore.getState().settings.showQualifierTargetStages,
   );
 };
 

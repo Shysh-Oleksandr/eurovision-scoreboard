@@ -146,7 +146,6 @@ const start = async (
     enableJuryScaleReveal: true,
     enablePredefinedVotes: false,
     isPickQualifiersMode: false,
-    keepJuryScaleRevealAwards: false,
     allowMultiplePointsToSameEntry,
   });
   board().setEventStages([stage(votingMode)]);
@@ -304,7 +303,7 @@ describe('points given by hand in the scale countdown', () => {
     expect(cursor()).toEqual(after.cursor);
   });
 
-  it('keep the step on screen until it is complete', async () => {
+  it('keep each step on screen until the next one', async () => {
     await start();
     giveNext();
     vi.advanceTimersByTime(60_000);
@@ -313,7 +312,7 @@ describe('points given by hand in the scale countdown', () => {
     giveNext();
     giveNext();
     vi.advanceTimersByTime(60_000);
-    expect(board().juryScaleRevealAwardsHidden).toBe(true);
+    expect(board().juryScaleRevealAwardsHidden).toBe(false);
   });
 
   it('drop a combined stage’s halves, as a pick on the board does', async () => {

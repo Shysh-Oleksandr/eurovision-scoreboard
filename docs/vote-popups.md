@@ -16,7 +16,7 @@ grilling log and the broadcast pictures: `.scratch/broadcast-moments/`
 ## 1. When they show
 
 `settings.votePopups`: `off`, `leader` (default), `leaderAndDouze`. One
-dropdown in Settings → Voting, synced. Not in the presentation options: they
+dropdown in Settings → The show, synced. Not in the presentation options: they
 work by hand too.
 
 **New leader** (`getNewLeader`): once a voter is done, whoever leads, if it

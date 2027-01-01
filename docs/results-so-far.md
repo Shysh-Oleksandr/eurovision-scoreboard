@@ -49,7 +49,7 @@ with a televote to come and the same voters (a loaded contest brings its own).
 
 ## 2. The setting
 
-`settings.resultsSoFar`, "Results so far", in Settings → Voting and in the
+`settings.resultsSoFar`, "Results so far", in Settings → The show and in the
 presentation options: `off`, `stop` (only after all juries), `top3`, `top5`
 (default), `top10`, `all`. Everything but `off` has the stop, which always
 shows everyone. Asked for, `off` and `stop` show the top 5 (`getSizeByHand`),

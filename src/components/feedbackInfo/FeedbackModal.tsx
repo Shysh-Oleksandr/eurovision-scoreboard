@@ -7,7 +7,6 @@ import FramedModal from '../common/Modal/FramedModal';
 
 import { LATEST_UPDATE_KEY, UPCOMING_FEATURES, WHATS_NEW } from './data';
 import RateAppCard from './RateAppCard';
-import type { UpdateSetting } from './types';
 import UpdateList from './UpdateList';
 
 import { FilledHeartIcon } from '@/assets/icons/FilledHeartIcon';
@@ -72,9 +71,9 @@ const FeedbackModal = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, setLastSeenUpdate, setShouldShowNewChangesIndicator]);
 
-  const openSetting = ({ category, id }: UpdateSetting) => {
+  const openSetting = (id: string) => {
     setShowModal(false);
-    useSettingsModalStore.getState().openAt(category, id);
+    useSettingsModalStore.getState().openSetting(id);
   };
 
   const tabs = [

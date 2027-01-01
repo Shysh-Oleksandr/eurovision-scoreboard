@@ -1,10 +1,16 @@
+import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { LanguageSelector } from '../../LanguageSelector';
+import { SettingsRow } from '../rows/SettingsRow';
 
-/** Language picker row for the Look & feel category (locale lives outside settings). */
-export const LanguageItem: React.FC = () => (
-  <div className="px-3 py-2">
-    <LanguageSelector />
-  </div>
-);
+/** The app's language; it lives outside the settings. */
+export const LanguageItem: React.FC<{ query?: string }> = ({ query }) => {
+  const t = useTranslations('settings.ui');
+
+  return (
+    <SettingsRow label={t('language')} query={query}>
+      <LanguageSelector />
+    </SettingsRow>
+  );
+};

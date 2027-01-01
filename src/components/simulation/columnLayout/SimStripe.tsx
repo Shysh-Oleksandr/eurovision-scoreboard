@@ -104,9 +104,6 @@ const SimStripe = ({
   const q = useQualifiers();
   // Shown over the split screen: where the next pick goes.
   const qualifiedCaption = useQualifiedCaption(q, 'next');
-  const showProgress = useGeneralStore(
-    (state) => state.settings.shouldShowJuryVotingProgress,
-  );
   const isQualifiers = mode === 'qualifiers';
   const isScale = mode === 'scale';
   const scaleProgress = useScaleProgress();
@@ -120,7 +117,7 @@ const SimStripe = ({
   const isParade = voter.phase === 'parade';
   let progress = voteProgress;
 
-  if (isQualifiers) progress = showProgress ? q.progress : undefined;
+  if (isQualifiers) ({ progress } = q);
   else if (isScale) progress = scaleProgress;
 
   const setPresentationSettings = useGeneralStore(

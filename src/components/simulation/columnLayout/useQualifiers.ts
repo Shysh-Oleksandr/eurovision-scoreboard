@@ -67,11 +67,8 @@ export const useQualifiers = () => {
       candidates: state.splitScreenQualifierCandidates,
     })),
   );
-  const { showQualifierTargetStages, splitScreenEnabled } = useGeneralStore(
-    useShallow((state) => ({
-      showQualifierTargetStages: state.settings.showQualifierTargetStages,
-      splitScreenEnabled: state.settings.enableSplitScreenQualifierRevealMode,
-    })),
+  const splitScreenEnabled = useGeneralStore(
+    (state) => state.settings.enableSplitScreenQualifierRevealMode,
   );
 
   const total = getTotalQualifiersAmount(stage?.qualifiesTo);
@@ -88,15 +85,12 @@ export const useQualifiers = () => {
   }, [stage, qualificationOrder]);
 
   const groups = useQualifierSections(stage, qualified, !isOver);
-  const split = showQualifierTargetStages && groups.length > 1;
+  const split = groups.length > 1;
 
   const heading = useMemo(() => {
     const names = getQualifierTargetStageNames(stage?.qualifiesTo, eventStages);
 
-    if (
-      !showQualifierTargetStages ||
-      qualifiesOnlyToGrandFinal(stage?.qualifiesTo, eventStages)
-    ) {
+    if (qualifiesOnlyToGrandFinal(stage?.qualifiesTo, eventStages)) {
       const named = namedFinalTarget(stage?.qualifiesTo, eventStages);
 
       return named
@@ -109,7 +103,7 @@ export const useQualifiers = () => {
     }
 
     return t.rich('qualifiedEntries', rich);
-  }, [t, stage?.qualifiesTo, eventStages, showQualifierTargetStages]);
+  }, [t, stage?.qualifiesTo, eventStages]);
 
   const sections = useMemo((): QualifierPlaces[] => {
     if (!split) {

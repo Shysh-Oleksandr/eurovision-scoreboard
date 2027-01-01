@@ -1040,7 +1040,7 @@ custom URL scheme. To try it locally:
   names, not badges.
 - **The reminder under the winner** (`AppPromoReminder` in `WinnerModal`):
   one line and a store link, on phones only.
-- **Settings → Look & feel → DouzePoints app**: both store links for good.
+- **Settings → App → DouzePoints app**: both store links for good.
 - **What's new**: an entry dated by the flag, slotted in by date
   (`insertByDate` in `feedbackInfo/data.ts`); the "Mobile app" upcoming item
   disappears.

@@ -166,11 +166,10 @@ export type ScoreboardState = {
   juryScaleReveal: JuryScaleReveal | null;
   /*
    * Transient, and deliberately kept OUT of the cursor object: it is excluded
-   * from the persist/undo partializers, so the hide timer firing cannot push a
+   * from the persist/undo partializers, so hiding them cannot push a
    * junk zundo past-state that "undo" would then consume.
    */
   juryScaleRevealAwardsHidden: boolean;
-  juryScaleRevealHideTimerId: NodeJS.Timeout | null;
 
   // Getters
   getCurrentStage: () => EventStage | undefined;

@@ -1,148 +1,138 @@
-import React from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import React, { useId, useState } from 'react';
 
-import {
-  SegmentedItem,
-  SelectItem,
-  SettingsEnv,
-  SettingsItem,
-  SwitchItem,
-} from './model/types';
-import { FieldRow } from './rows/FieldRow';
-import { Note } from './rows/Note';
-import { SegmentedRow } from './rows/SegmentedRow';
-import { SelectRow } from './rows/SelectRow';
+import type { ChoiceItem, SettingsEnv, SettingsItem } from './model/types';
+import { ChoiceRow } from './rows/ChoiceRow';
 import { SliderRow } from './rows/SliderRow';
-import { Subhead } from './rows/Subhead';
+import { StepperRow } from './rows/StepperRow';
 import { SwitchRow } from './rows/SwitchRow';
-import { TwoCol } from './rows/TwoCol';
 
-import { useGeneralStore } from '@/state/generalStore';
+import { Settings, useGeneralStore } from '@/state/generalStore';
 
-interface ItemProps {
+/** Whether a setting's own settings have anything to do right now. */
+export const hasActiveChildren = (
+  item: SettingsItem,
+  settings: Settings,
+): boolean => {
+  if (item.kind === 'switch') {
+    return settings[item.settingKey] === (item.values?.on ?? true);
+  }
+  if ('choice' in item) {
+    return item.childrenWhen?.(item.choice.get(settings)) ?? true;
+  }
+
+  return true;
+};
+
+/** The line under a setting's name: its picked option's, else its own. */
+const useHint = (item: SettingsItem): string | undefined => {
+  const t = useTranslations();
+  const pickedKey = useGeneralStore((s) =>
+    'choice' in item
+      ? item
+          .options()
+          .find((option) => option.value === item.choice.get(s.settings))
+          ?.descKey
+      : undefined,
+  );
+  const key = pickedKey ?? item.descKey;
+
+  return key ? t(key) : undefined;
+};
+
+interface ItemControlProps {
   item: SettingsItem;
   query?: string;
+  /** Before its own line: which setting it belongs to (search). */
+  context?: string;
 }
 
-/** A row that What's new can link to (`useSettingJump`). */
-const LinkableRow: React.FC<{ id: string; children: React.ReactNode }> = ({
-  id,
-  children,
-}) => (
-  <div className="dp-set-row" data-setting={id}>
-    {children}
-  </div>
-);
+/** One setting without the ones under it. */
+export const ItemControl: React.FC<ItemControlProps> = ({
+  item,
+  query,
+  context,
+}) => {
+  const hint = [context, useHint(item)].filter(Boolean).join(' ') || undefined;
 
-/** Renders a single item's control row — no conditional children, no env gating. */
-export const ItemControl: React.FC<ItemProps> = ({ item, query }) => {
   switch (item.kind) {
     case 'switch':
-      return (
-        <LinkableRow id={item.id}>
-          <SwitchRow item={item} query={query} />
-        </LinkableRow>
-      );
-    case 'select':
-      return (
-        <LinkableRow id={item.id}>
-          <SelectRow item={item} />
-        </LinkableRow>
-      );
-    case 'segmented':
-      return (
-        <LinkableRow id={item.id}>
-          <SegmentedRow item={item} />
-        </LinkableRow>
-      );
+      return <SwitchRow item={item} hint={hint} query={query} />;
     case 'slider':
-      return <SliderRow item={item} />;
-    case 'field':
-      return <FieldRow item={item} query={query} />;
-    case 'twocol':
-      return <TwoCol item={item} query={query} />;
-    case 'subhead':
-      return <Subhead item={item} />;
-    case 'note':
-      return <Note item={item} />;
+      return (
+        <>
+          <SliderRow item={item} />
+          {context && <p className="dp-set-note">{context}</p>}
+        </>
+      );
+    case 'stepper':
+      return <StepperRow item={item} hint={hint} query={query} />;
     case 'custom':
       return <>{item.render({ query: query ?? '' })}</>;
     default:
-      return null;
+      return <ChoiceRow item={item} hint={hint} query={query} />;
   }
-};
-
-const ChildItems: React.FC<{
-  items: SettingsItem[];
-  env: SettingsEnv;
-  query?: string;
-}> = ({ items, env, query }) => (
-  <div className="ml-3 flex flex-col border-l-2 border-solid border-primary-700 pl-3.5">
-    {items.map((child) => (
-      // eslint-disable-next-line @typescript-eslint/no-use-before-define
-      <ItemNode key={child.id} item={child} env={env} query={query} />
-    ))}
-  </div>
-);
-
-/** A segmented or select row with rows of its own under some of its values. */
-const ChoiceWithChildren: React.FC<{
-  item: SegmentedItem | SelectItem;
-  env: SettingsEnv;
-  query?: string;
-}> = ({ item, env, query }) => {
-  const value = useGeneralStore((s) => s.settings[item.settingKey]) as string;
-  const showChildren = item.childrenWhen ? item.childrenWhen(value) : true;
-
-  return (
-    <>
-      <ItemControl item={item} query={query} />
-      {showChildren && item.children && item.children.length > 0 && (
-        <ChildItems items={item.children} env={env} query={query} />
-      )}
-    </>
-  );
-};
-
-const SwitchWithChildren: React.FC<{
-  item: SwitchItem;
-  env: SettingsEnv;
-  query?: string;
-}> = ({ item, env, query }) => {
-  const on = useGeneralStore((s) => s.settings[item.settingKey]) as boolean;
-
-  return (
-    <>
-      <ItemControl item={item} query={query} />
-      {on && item.children && item.children.length > 0 && (
-        <ChildItems items={item.children} env={env} query={query} />
-      )}
-    </>
-  );
 };
 
 interface ItemNodeProps {
   item: SettingsItem;
   env: SettingsEnv;
-  query?: string;
 }
 
-/**
- * Normal-mode renderer: applies env-based visibility, then renders the control and
- * (for switches) its conditional children indented when the switch is on.
- */
-export const ItemNode: React.FC<ItemNodeProps> = ({ item, env, query }) => {
+/** Children that wait behind a line of their own (`foldKey`). */
+const Fold: React.FC<{ foldKey: string; children: React.ReactNode }> = ({
+  foldKey,
+  children,
+}) => {
+  const t = useTranslations();
+  const id = useId();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className="dp-set-fold dp-lib-link"
+      >
+        {t(foldKey)}
+        <ChevronDown aria-hidden="true" className="size-4" />
+      </button>
+      <div id={id} hidden={!open} className="dp-set-folded">
+        {children}
+      </div>
+    </>
+  );
+};
+
+/** A setting with its own settings under it, while they do anything. */
+export const ItemNode: React.FC<ItemNodeProps> = ({ item, env }) => {
+  const showsChildren = useGeneralStore((s) =>
+    hasActiveChildren(item, s.settings),
+  );
+
   if (item.when && !item.when(env)) return null;
 
-  if (item.kind === 'switch' && item.children && item.children.length > 0) {
-    return <SwitchWithChildren item={item} env={env} query={query} />;
-  }
-  if (
-    (item.kind === 'segmented' || item.kind === 'select') &&
-    item.children &&
-    item.children.length > 0
-  ) {
-    return <ChoiceWithChildren item={item} env={env} query={query} />;
-  }
+  const children =
+    showsChildren &&
+    item.children?.map((child) => (
+      <ItemNode key={child.id} item={child} env={env} />
+    ));
+  const { foldKey } = item as Partial<ChoiceItem>;
 
-  return <ItemControl item={item} query={query} />;
+  return (
+    // What's new can link to it (`useSettingJump`).
+    <div className="dp-set-row" data-setting={item.id}>
+      <ItemControl item={item} />
+      {children &&
+        (foldKey ? (
+          <Fold foldKey={foldKey}>{children}</Fold>
+        ) : (
+          <div className="dp-set-kids">{children}</div>
+        ))}
+    </div>
+  );
 };

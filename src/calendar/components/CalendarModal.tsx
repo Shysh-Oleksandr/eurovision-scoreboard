@@ -385,6 +385,7 @@ const SavedPlace: React.FC = () => {
   const setSettings = useGeneralStore((s) => s.setSettings);
   const actions = useCalendarActions();
   const { items, query, prefs } = useCalendarRow();
+  const showsRow = useGeneralStore((s) => s.settings.showCalendarRow);
   const minuteNow = useNow(MINUTE);
   const view = useQueryView(query);
 
@@ -449,16 +450,22 @@ const SavedPlace: React.FC = () => {
       toolbar={
         <CaptionSelect
           caption={t('library.officialInRow')}
-          value={prefs.official}
+          value={showsRow ? prefs.official : 'hidden'}
           options={[
             { value: 'next', label: t('library.officialNext') },
             { value: 'all', label: t('library.officialAll') },
             { value: 'none', label: t('library.officialNone') },
+            { value: 'hidden', label: t('library.officialHideAll') },
           ]}
           onChange={(value) =>
-            setSettings({
-              calendarOfficialInRow: value as 'next' | 'all' | 'none',
-            })
+            setSettings(
+              value === 'hidden'
+                ? { showCalendarRow: false }
+                : {
+                    showCalendarRow: true,
+                    calendarOfficialInRow: value as 'next' | 'all' | 'none',
+                  },
+            )
           }
           className="w-full 2cols:w-auto 2cols:self-start"
         />

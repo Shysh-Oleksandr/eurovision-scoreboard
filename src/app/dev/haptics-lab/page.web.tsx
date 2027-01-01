@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 /**
  * Dev-only Haptics lab: plays and tunes every haptic cue (docs/haptics.md
  * §5). Use it inside the app shell with live reload (`yarn dev:native` +
- * `yarn cap:dev ios --lan`); Settings → Effects links here in development.
+ * `yarn cap:dev ios --lan`); Settings → App links here in development.
  * The import sits in a branch that is constant-false in production builds,
  * so it is compiled out there and the route 404s.
  */

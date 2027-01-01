@@ -134,10 +134,12 @@ const PointsStrip: React.FC<PointsStripProps> = ({
                 <button
                   ref={noDrag}
                   type="button"
+                  // A vote needs something to give.
+                  disabled={points.length === 1}
                   aria-label={t('removePoint', { value: item.value })}
                   title={t('removePoint', { value: item.value })}
                   onClick={() => onChange(points.filter((_, i) => i !== index))}
-                  className="dp-ss-x grid size-7 place-items-center rounded-md"
+                  className="dp-ss-x grid size-7 place-items-center rounded-md disabled:opacity-30"
                 >
                   <X className="size-[14px]" aria-hidden="true" />
                 </button>

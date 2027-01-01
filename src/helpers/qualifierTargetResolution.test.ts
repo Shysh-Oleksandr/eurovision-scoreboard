@@ -134,12 +134,11 @@ describe('qualifierTargetResolution', () => {
       ).toBe(false);
     });
 
-    it('hides labels when enabled but all qualifiers go to the Grand Final', () => {
+    it('hides labels when all qualifiers go to the Grand Final', () => {
       expect(
         shouldShowQualifierTargetLabels(
           [{ targetStageId: 'gf', amount: 10 }],
           eventStages,
-          true,
         ),
       ).toBe(false);
     });

@@ -25,8 +25,8 @@ const SAMPLE_POINTS = 500;
  * Plays the winner popup over the settings in the chosen style: the current
  * winner, else the hosting country with sample points.
  */
-export const WinnerPopupPreviewItem: React.FC = () => {
-  const t = useTranslations('settings.ui');
+export const WinnerPopupPreview: React.FC = () => {
+  const t = useTranslations('common');
   const tView = useTranslations('simulation.view');
   const [state, setState] = useState<'closed' | 'open' | 'closing'>('closed');
   const timerRef = useRef<number | null>(null);
@@ -69,16 +69,14 @@ export const WinnerPopupPreviewItem: React.FC = () => {
   };
 
   return (
-    <div className="flex items-center gap-3 px-3 py-2">
+    <>
       <Button
-        variant="surface"
-        size="md"
-        className="shrink-0"
+        className="flex-none"
         Icon={<Play size={15} fill="currentColor" />}
         disabled={!country}
         onClick={() => setState('open')}
       >
-        {t('winnerConfettiPreview')}
+        {t('preview')}
       </Button>
       {country && state !== 'closed' && (
         <WinnerPopup
@@ -91,6 +89,6 @@ export const WinnerPopupPreviewItem: React.FC = () => {
           <p className="dp-winner-line">{tView('winsEvent', { event })}</p>
         </WinnerPopup>
       )}
-    </div>
+    </>
   );
 };

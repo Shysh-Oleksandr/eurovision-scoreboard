@@ -78,20 +78,18 @@ export const LanguageSelector: React.FC = () => {
   };
 
   return (
-    <div className="sm:col-span-2 sm:w-1/2">
-      <CustomSelect
-        options={options}
-        value={(locale as PreferredLocale) || user?.preferredLocale || 'en'}
-        onChange={(value) =>
-          handleLanguageChange({
-            target: { value },
-          } as React.ChangeEvent<HTMLSelectElement>)
-        }
-        id="language-select-box"
-        getImageClassName={() => 'w-8 h-6'}
-        label={t('language')}
-        className="ml-1"
-      />
-    </div>
+    <CustomSelect
+      options={options}
+      value={(locale as PreferredLocale) || user?.preferredLocale || 'en'}
+      onChange={(value) =>
+        handleLanguageChange({
+          target: { value },
+        } as React.ChangeEvent<HTMLSelectElement>)
+      }
+      id="language-select-box"
+      getImageClassName={() => 'w-8 h-6'}
+      ariaLabel={t('language')}
+      className="dp-set-control"
+    />
   );
 };

@@ -9,8 +9,8 @@ worth keeping, so the flag is the whole show now. The approved mock is
 
 ## 1. Two styles
 
-`settings.winnerPopupStyle`, synced, under Settings → Look & feel → Show
-winner popup, with a Preview:
+`settings.winnerPopupStyle`, synced, under Settings → The show → Winner,
+with a Preview and Off (`showWinnerModal`):
 
 - **`flag`, "Raised flag"** (default): a flag on a pole is swung up from under
   the screen, goes a little past upright and keeps waving. The pole is the left

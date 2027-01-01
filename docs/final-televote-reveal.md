@@ -382,9 +382,8 @@ without one; the cards have the plain flag. `handleFlagError` is the fallback ch
 ## Ladder style (the default since 2026-11-18)
 
 The final reveal has two **reveal styles** (GLOSSARY: Reveal style), picked with the synced
-setting `finalRevealStyle: 'ladder' | 'bar'` (default `'ladder'`, "Reveal style" under
-"Enable final televote reveal" in Settings → Effects & motion: a segmented control,
-"Ladder (ESCA 2026)" / "Bar (ESC 2026)", the settings model's `segmented` kind).
+setting `finalRevealStyle: 'ladder' | 'bar'` (default `'ladder'`, Settings → The show →
+"Final reveal": Ladder, Bar or Off, as pictures; Off is `enableFinalReveal: false`).
 **Bar** is everything above.
 **Ladder** recreates the ESC Asia 2026 broadcast graphic: a column of places in the middle,
 the leader's pill docked at place 1 on the left, the last country's pill on the right. The

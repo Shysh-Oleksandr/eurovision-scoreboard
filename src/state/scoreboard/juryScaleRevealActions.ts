@@ -30,7 +30,6 @@ import { resolveStagePointsSystem } from './stageOverrides';
 import { JuryScaleReveal, ScoreboardState } from './types';
 import { hapticJuryAward } from './votingHaptics';
 
-import { ANIMATION_DURATION } from '@/data/data';
 import { playHaptic } from '@/native/haptics';
 import {
   notifyThemeSoundStageFinished,
@@ -116,42 +115,8 @@ export const createJuryScaleRevealActions: StateCreator<
   [],
   JuryScaleRevealActions
 > = (set, get) => {
-  const clearHideTimer = () => {
-    const timerId = get().juryScaleRevealHideTimerId;
-
-    if (timerId) {
-      clearTimeout(timerId);
-    }
-  };
-
-  /**
-   * Show the overlay and schedule it to clear. Only the scale phase auto-hides —
-   * during the douze phase the running totals stay up for the whole phase.
-   */
-  const showAwards = (shouldAutoHide: boolean) => {
-    clearHideTimer();
-
-    if (!shouldAutoHide) {
-      set({
-        juryScaleRevealAwardsHidden: false,
-        juryScaleRevealHideTimerId: null,
-      });
-
-      return;
-    }
-
-    const timerId = setTimeout(() => {
-      set({
-        juryScaleRevealAwardsHidden: true,
-        juryScaleRevealHideTimerId: null,
-      });
-    }, ANIMATION_DURATION);
-
-    set({
-      juryScaleRevealAwardsHidden: false,
-      juryScaleRevealHideTimerId: timerId,
-    });
-  };
+  /** The points given last and who gave them, until the next ones. */
+  const showAwards = () => set({ juryScaleRevealAwardsHidden: false });
 
   /*
    * Mirrors the end-of-jury tail that already appears three times in
@@ -331,12 +296,8 @@ export const createJuryScaleRevealActions: StateCreator<
         // the final step stays readable.
         const isFinalReveal = isLastStep && douzePointsIds.size === 0;
 
-        // The overlay normally clears itself a few seconds in; with
-        // `keepJuryScaleRevealAwards` it stays until the next set replaces it.
-        showAwards(
-          !isFinalReveal &&
-            !useGeneralStore.getState().settings.keepJuryScaleRevealAwards,
-        );
+        // It stays until the next set replaces it.
+        showAwards();
 
         // Stay in `scale` even on the last step so its overlay survives; the
         // switch to `douze` happens on the next advance, which awards in the
@@ -379,7 +340,7 @@ export const createJuryScaleRevealActions: StateCreator<
 
       playThemeSound('douzePoints');
       playHaptic({ id: 'spokespersonDouze' });
-      showAwards(false);
+      showAwards();
 
       set((s) => ({
         juryScaleReveal: {
@@ -474,7 +435,7 @@ export const createJuryScaleRevealActions: StateCreator<
 
       pending = mergePoints(mergePoints(pending, firstTotals), totals);
 
-      showAwards(false);
+      showAwards();
       playThemeSoundPointsAwardedIfNonDouze(false);
       playHaptic({ id: 'votingRush' });
 
@@ -580,12 +541,7 @@ export const createJuryScaleRevealActions: StateCreator<
         hapticJuryAward(pointsItem.value, false, pointsSystem);
       }
 
-      // A step under way stays up; a finished one clears as Random's does.
-      showAwards(
-        nextCursor.phase === 'scale' &&
-          nextCursor.given === undefined &&
-          !useGeneralStore.getState().settings.keepJuryScaleRevealAwards,
-      );
+      showAwards();
 
       set((s) => ({
         juryScaleReveal: nextCursor,
@@ -622,19 +578,15 @@ export const createJuryScaleRevealActions: StateCreator<
     },
 
     hideJuryScaleRevealAwards: () => {
-      clearHideTimer();
       set({
         juryScaleRevealAwardsHidden: true,
-        juryScaleRevealHideTimerId: null,
       });
     },
 
     resetJuryScaleReveal: () => {
-      clearHideTimer();
       set({
         juryScaleReveal: null,
         juryScaleRevealAwardsHidden: false,
-        juryScaleRevealHideTimerId: null,
       });
     },
   };

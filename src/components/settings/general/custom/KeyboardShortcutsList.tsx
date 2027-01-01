@@ -3,7 +3,7 @@ import { RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Highlight } from '../rows/Highlight';
+import { RowText } from '../rows/SettingsRow';
 
 import {
   assignBinding,
@@ -107,11 +107,7 @@ const KeyRecorder = ({ label, value, onRecord }: RecorderProps) => {
       aria-pressed={recording}
       onClick={() => setRecording((on) => !on)}
       onBlur={() => setRecording(false)}
-      className={`h-[32px] min-w-[92px] rounded-[9px] border px-3 text-[13px] font-bold tabular-nums transition-colors ${
-        recording
-          ? 'border-white/60 bg-white/[0.13] text-white'
-          : 'border-white/[0.14] bg-white/[0.06] hover:bg-white/[0.11]'
-      } ${!recording && !value ? 'text-white/45' : 'text-white'}`}
+      className={`dp-set-key ${value ? '' : 'is-empty'}`}
     >
       {recording ? t('pressKey') : value ?? t('notSet')}
     </button>
@@ -162,45 +158,36 @@ export const KeyboardShortcutsList = ({ query = '' }: { query?: string }) => {
   const hasOverrides = Object.keys(overrides ?? {}).length > 0;
 
   return (
-    <div className="flex flex-col">
-      <p className="px-3 pb-1 pt-2 text-[12.5px] text-white/50">
-        {t('changeHint')}
-      </p>
+    <>
+      <p className="dp-set-note">{t('changeHint')}</p>
       {rows.map(({ id }) => {
         const binding = getBinding(id, overrides);
         const isChanged = overrides?.[id] !== undefined;
         const taker = movedTo[id];
+        const resetLabel = t('resetTo', {
+          key: format(getShortcutAction(id).defaultBinding) ?? t('notSet'),
+        });
 
         return (
-          <div
-            key={id}
-            className="flex items-center gap-3 rounded-[10px] px-3 py-[9px]"
-          >
-            <div className="min-w-0 flex-1">
-              <div className="text-[14.5px] font-semibold text-white">
-                <Highlight text={label(id)} query={query} />
-              </div>
-              {taker && binding === null && (
-                <p className="mt-0.5 text-[12.5px] text-white/50">
-                  {t('movedTo', { action: label(taker) })}
-                </p>
-              )}
-            </div>
+          <div key={id} className="dp-set-line" data-beside="">
+            <RowText
+              label={label(id)}
+              hint={
+                taker && binding === null
+                  ? t('movedTo', { action: label(taker) })
+                  : undefined
+              }
+              query={query}
+            />
             {isChanged && (
               <button
                 type="button"
-                title={t('resetTo', {
-                  key:
-                    format(getShortcutAction(id).defaultBinding) ?? t('notSet'),
-                })}
-                aria-label={t('resetTo', {
-                  key:
-                    format(getShortcutAction(id).defaultBinding) ?? t('notSet'),
-                })}
+                title={resetLabel}
+                aria-label={resetLabel}
                 onClick={() => apply(id, resetBinding(overrides, id))}
-                className="grid size-[32px] shrink-0 place-items-center rounded-[9px] text-white/60 transition-colors hover:bg-white/[0.08] hover:text-white"
+                className="dp-set-x"
               >
-                <RotateCcw className="size-4" />
+                <RotateCcw className="size-4" aria-hidden="true" />
               </button>
             )}
             <KeyRecorder
@@ -211,19 +198,18 @@ export const KeyboardShortcutsList = ({ query = '' }: { query?: string }) => {
           </div>
         );
       })}
-      <div className="px-3 pb-1 pt-2">
+      {hasOverrides && (
         <button
           type="button"
-          disabled={!hasOverrides}
           onClick={() => {
             setSettings({ keyboardShortcuts: {} });
             setMovedTo({});
           }}
-          className="h-[32px] rounded-[9px] border border-white/[0.14] bg-white/[0.06] px-3 text-[13px] font-bold text-white transition-colors hover:bg-white/[0.11] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/[0.06]"
+          className="dp-set-fold dp-lib-link"
         >
           {t('resetAll')}
         </button>
-      </div>
-    </div>
+      )}
+    </>
   );
 };
