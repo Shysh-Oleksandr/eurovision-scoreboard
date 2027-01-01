@@ -6902,6 +6902,150 @@ html .dp-toast-out {
     }
   }
 
+  /* ---------- Help (help/HelpModal.tsx) ----------
+     Questions on hairlines, in groups. From 600px of list a group's name has
+     a column of its own, like What's new's dates, and stays in view. */
+  .dp-help {
+    container: dp-help / inline-size;
+  }
+
+  .dp-help-group {
+    padding-block: 6px 18px;
+  }
+
+  .dp-help-group + .dp-help-group {
+    padding-top: 20px;
+    border-top: 1px solid var(--hair-2);
+  }
+
+  .dp-help-group > h3 {
+    margin-bottom: 2px;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .dp-help-text {
+    max-width: 62ch;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: rgb(255 255 255 / 84%);
+    text-wrap: pretty;
+  }
+
+  .dp-help-text b {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* A button that has only an icon, as it looks. */
+  .dp-help-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 22px;
+    margin-inline: 1px;
+    border-radius: 7px;
+    background: var(--p-750);
+    vertical-align: middle;
+    translate: 0 -1px;
+    color: var(--ink);
+  }
+
+  .dp-help-icon > svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .dp-help-setting {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 52px;
+    padding: 9px 0;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: rgb(255 255 255 / 78%);
+  }
+
+  .dp-help-group li + li {
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-help-setting b {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .dp-help-setting > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-70);
+    transition: color 0.14s;
+  }
+
+  .dp-help-setting:hover > svg {
+    color: var(--ink);
+  }
+
+  .dp-help-contact {
+    padding-top: 16px;
+    border-top: 1px solid var(--hair-2);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 80%);
+  }
+
+  .dp-help-contact a {
+    display: inline-block;
+    padding-block: 11px;
+    margin-block: -11px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 40%);
+    text-underline-offset: 4px;
+  }
+
+  .dp-help-contact a:hover {
+    text-decoration-color: currentcolor;
+  }
+
+  @container dp-help (width >= 600px) {
+    .dp-help-group {
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr);
+      column-gap: 24px;
+      padding-block: 0 10px;
+    }
+
+    .dp-help-group + .dp-help-group {
+      padding-top: 10px;
+    }
+
+    .dp-help-group > h3 {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      margin: 0;
+      padding-block: 14px;
+      font-size: 17px;
+    }
+  }
+
   /* A setting What's new linked to: ringed for a moment (useSettingJump). */
   .dp-set-row {
     border-radius: 10px;

@@ -39,6 +39,17 @@ export interface SearchResult {
   counts: Record<string, number>;
 }
 
+/** Each word on its own, so "heart flags" finds "Flags in lists: Hearts". */
+export const hasEveryWord = (text: string, query: string) => {
+  const lower = text.toLowerCase();
+
+  return query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => lower.includes(word));
+};
+
 const NOTHING: SearchResult = {
   active: false,
   groups: [],
@@ -63,10 +74,10 @@ export function useSettingsSearch(
     if (!q) return NOTHING;
 
     const has = (keys: (string | undefined)[], words: string[] = []) =>
-      [...keys.map((key) => (key ? t(key) : '')), ...words]
-        .join(' ')
-        .toLowerCase()
-        .includes(q);
+      hasEveryWord(
+        [...keys.map((key) => (key ? t(key) : '')), ...words].join(' '),
+        q,
+      );
 
     const matches = (item: SettingsItem) => {
       const keys = [item.labelKey, item.descKey];

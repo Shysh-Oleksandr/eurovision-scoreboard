@@ -10,6 +10,7 @@ import { useCountriesStore } from '../../state/countriesStore';
 import { useScoreboardStore } from '../../state/scoreboardStore';
 import AppPromoCard from '../appPromo/AppPromoCard';
 import Modal from '../common/Modal/Modal';
+import HelpHost from '../help/HelpHost';
 import SuggestLineupHost from '../lineupLibrary/SuggestLineupHost';
 import SyncOfficialEntries from '../lineupLibrary/SyncOfficialEntries';
 import { useCanStartNextYear } from '../nextYear/useCanStartNextYear';
@@ -71,6 +72,7 @@ import { useSeasonStore } from '@/seasons/seasonStore';
 import { useContestEntryEditorStore } from '@/state/contestEntryEditorStore';
 import { useEntrySongsEditorStore } from '@/state/entrySongsEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { useHelpRequest } from '@/state/helpStore';
 import { openNextYear } from '@/state/nextYearStore';
 import type { QuickResultScope } from '@/state/quickResultStore';
 import { StageVotes } from '@/state/scoreboard/types';
@@ -519,6 +521,10 @@ const EventSetupModal = () => {
 
   startAgainRef.current = handleStartEventNow;
 
+  useHelpRequest('addStage', handleOpenCreateEventStageModal);
+  useHelpRequest('newEntry', () => handleOpenCreateModal());
+  useHelpRequest('setUpFirstStage', () => handleStartEvent(true));
+
   const onPostSetupSave = () => {
     const stageId = currentSetupStage?.id;
     const stageOverrides = stageId
@@ -642,6 +648,9 @@ const EventSetupModal = () => {
           onLoaded={() => setIsSettingsModalLoaded(true)}
         />
       )}
+
+      {/* Over the setup or the show, like Settings. */}
+      <HelpHost />
 
       <Modal
         isOpen={eventSetupModalOpen && !startOpen}

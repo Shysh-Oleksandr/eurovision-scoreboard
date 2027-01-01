@@ -8,6 +8,7 @@ import { LATEST_UPDATE_KEY, UPCOMING_FEATURES, WHATS_NEW } from './data';
 import FeedbackPanel from './FeedbackPanel';
 import UpdateList from './UpdateList';
 
+import { openHelp } from '@/state/helpStore';
 import { useSettingsModalStore } from '@/state/settingsModalStore';
 
 export type FeedbackTab = 'feedback' | 'whats-new' | 'upcoming';
@@ -30,8 +31,8 @@ const FeedbackModal = ({
   onLoaded?: () => void;
   initialTab?: FeedbackTab;
   /**
-   * What's new's links to a setting. Off over another modal (Graphics),
-   * which could cover the Settings they open.
+   * What's new's links to a setting and Feedback's to Help. Off over another
+   * modal (Graphics), which could cover what they open.
    */
   withSettingLinks?: boolean;
 }) => {
@@ -63,6 +64,11 @@ const FeedbackModal = ({
   const openSetting = (id: string) => {
     setShowModal(false);
     useSettingsModalStore.getState().openSetting(id);
+  };
+
+  const goToHelp = () => {
+    setShowModal(false);
+    openHelp();
   };
 
   const tabs = [
@@ -101,7 +107,11 @@ const FeedbackModal = ({
       heightClassName="2cols:!h-[calc(100dvh-170px)] 2cols:!max-h-[640px] 2cols:!min-h-[420px]"
       renderPanel={(tab) => (
         <div className="text-base">
-          {tab === 'feedback' && <FeedbackPanel />}
+          {tab === 'feedback' && (
+            <FeedbackPanel
+              onOpenHelp={withSettingLinks ? goToHelp : undefined}
+            />
+          )}
 
           {tab === 'whats-new' && (
             <UpdateList

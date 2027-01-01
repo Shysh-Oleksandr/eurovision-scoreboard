@@ -2086,7 +2086,8 @@
     "new": "New",
     "alsoNew": "Also new",
     "changeInSettings": "Change in Settings",
-    "showOlder": "Show older updates"
+    "showOlder": "Show older updates",
+    "helpFirst": "Looking for something in the app? <link>Search Help</link> first."
   },
   "share": {
     "titleResults": "Share results",
@@ -2145,179 +2146,138 @@
     "linkCopied": "Link copied",
     "linkCopyFailed": "Couldn’t copy the link"
   },
-  "guide": {
-    "title": "Feature Guide",
-    "tabs": {
-      "start": "Start",
-      "setup": "Setup",
-      "voting": "Voting",
-      "themes": "Themes",
-      "more": "More"
+  "help": {
+    "title": "Help",
+    "search": "Search help and settings",
+    "inSettings": "Open in Settings",
+    "nothing": "Nothing found for “{query}”.",
+    "found": "{count, plural, one {# result} other {# results}}",
+    "contact": "Didn’t find it? Write to me: <email></email>",
+    "groups": {
+      "show": "The show",
+      "contest": "Your contest",
+      "after": "Results and saving"
     },
-    "start": {
-      "gettingStarted": {
-        "title": "Quick Start Guide",
-        "content": "<list><item>Select a year from the top-left dropdown to load the official Eurovision lineup, then press Start to launch the simulation.</item><item>During voting, click any country on the scoreboard to award it the current points, or use 'Vote randomly' to let the app decide.</item><item>Progress through each stage by awarding all votes and clicking Continue</item><item>After all stages are done, view the detailed stats or generate a shareable scoreboard image.</item></list>"
+    "answers": {
+      "watch": {
+        "title": "Let the show run by itself",
+        "text": "During the vote, press <b>{present}</b> and watch. The speed is under <gear></gear> beside it. In Settings you can also make every show start by itself.",
+        "words": "automatic autoplay presentation speed hands-free stream record mode"
       },
-      "signIn": {
-        "title": "Unlocking More Features with an Account",
-        "content": "<list><item>Click the profile icon in the widgets section to sign in with Google.</item><item>Signing in unlocks cloud saving for your contests, creating and publishing custom themes, adding custom entries, and social features.</item><item>Without an account you can still browse and apply public themes and contests, but you cannot save, copy, like, or create your own.</item><item>Your existing local data is preserved when you sign in.</item></list>"
+      "points": {
+        "title": "Give the points yourself",
+        "text": "In the jury vote, choose a country on the scoreboard and it gets the next points. In the televote, type how many points each country gets. To decide every vote before the show, turn on <b>{ownVotes}</b>.",
+        "words": "manual by hand predefined votes totals breakdown spreadsheet excel import tap give"
       },
-      "savingContests": {
-        "title": "Saving & Loading Contests",
-        "content": "Click the save icon on the right side of the current contest card or open the Contests widget and click 'Create Contest' to save your current setup and simulation results to the cloud. You can reload any saved contest later, reset it to the last saved version, or share it with anyone via a link. Public contests can be browsed and loaded by other users."
+      "odds": {
+        "title": "Make a country win more or less often",
+        "text": "The app’s votes follow each country’s odds: the higher they are, the more points it gets. If the same countries keep winning, raise <b>{randomness}</b>. Neighbours and friends also help each other, and you can change that too.",
+        "words": "random chance favourites probability diaspora relations blocs always wins vote randomly"
       },
-      "customEntries": {
-        "title": "Custom Entries",
-        "content": "Signed-in users can create fictional or non-standard entries — for example, a country that never participated in Eurovision, or a made-up one — with a custom name and flag (upload or URL). Custom entries can be organized into groups and imported from other users' contests."
-      }
-    },
-    "setup": {
-      "yearData": {
-        "title": "Year Selection & Official Data",
-        "content": "Use the top-left dropdown to pick an ESC edition (1956–2027), a JESC edition (2003–2026) or an ESC Asia edition (2026). Selecting a year automatically loads the official lineup for that edition. The same dropdown also lets you quickly load one of your saved contests. An edition you don't change is set up like the real show: its voters, running order and voting system, with new votes every time. Change something and it becomes your version; “Back to the real setup” on the contest card undoes that."
+      "qualifiers": {
+        "title": "Choose who qualifies, without points",
+        "text": "Turn on <b>{pickQualifiers}</b>. Then in a semi-final you only choose who goes through.",
+        "words": "semi-final split screen finalists envelope qualify qualifiers"
       },
-      "countryAssignment": {
-        "title": "Country Assignment",
-        "content": "The countries shown when you pick a year are a starting point, not a locked list. In the Setup modal, drag and drop countries between stages (Semi-Final 1, Semi-Final 2, Grand Final) and the Not Participating list, or click a country to move it. You can also add countries from other years, other continents, or your own custom entries."
+      "quick": {
+        "title": "Skip to the result",
+        "text": "During the show, open <more></more> and choose <b>{stage}</b> or <b>{contest}</b>. You can still watch the votes afterwards.",
+        "words": "quick result fast instant simulate skip"
       },
-      "allocationDraw": {
-        "title": "Semi-Final Allocation Draw",
-        "content": "Turn on 'Allocation draw' (the dice button) in the Setup modal to draw the semi-finalists into the semi-finals pot by pot, the way the EBU does it. Run the draw step by step or skip to the result, then press 'Apply to line-up' to fill the semi-finals and their running-order halves. Official pots and rules are used by default; 'Customize' changes the pots, semi-final sizes, halves, and where the pre-qualified countries vote. Needs at least two semi-finals."
+      "reveal": {
+        "title": "Change how the winner is revealed",
+        "text": "The last country’s televote can come on a <b>{ladder}</b>, on a <b>{bar}</b> or right on the scoreboard. It works with every theme.",
+        "words": "final reveal split screen last two countries 2026 winner animation"
       },
-      "grandFinalOnly": {
-        "title": "Grand Final Only Mode",
-        "content": "Toggle the 'GF only' switch in the setup to skip the Semi-Finals and run a standalone Grand Final, with all entries placed directly into it. Toggling it back restores the full three-show structure (Semi-Final 1, Semi-Final 2, Grand Final)."
+      "real": {
+        "title": "See the real votes and results",
+        "text": "<b>{history}</b> has every Eurovision since 1956 and every Junior Eurovision since 2003. You can replay any Eurovision since 2004 with its real votes. <b>{whatIf}</b> counts them again without the juries, the televote or the countries you choose.",
+        "words": "replay real show official results past contests statistics records junior"
       },
-      "customStages": {
-        "title": "Custom Stages",
-        "content": "Beyond the standard Semi-Finals and Grand Final, you can create any number of additional stages — Heats, Quarter-Finals, and more. Each stage has its own name, voting mode (Jury + Televote, Televote-only, or Combined), and qualification rules specifying how many entries advance and to which stage. With “Which places” you can send different places to different follow-up stages."
+      "quiz": {
+        "title": "Play a quiz or count down to a show",
+        "text": "<b>{trivia}</b> has new puzzles every day and a quiz. <b>{calendar}</b> counts down to real and made-up shows. Both are in the setup, above your contest.",
+        "words": "trivia puzzle game daily guess the song countdown event date"
       },
-      "votingModes": {
-        "title": "Voting Mode per Stage",
-        "content": "Each stage can use a different voting system, configured in the stage editor's Settings tab:<list><item><strong>Jury and Televote</strong> — two separate rounds: first all jury votes are given out country by country, then all televote points are revealed together</item><item><strong>Televote only</strong> — skip jury voting; only televote points are awarded</item><item><strong>Jury only</strong> — skip televote; only jury points are awarded</item><item><strong>Combined</strong> — jury and televote points are awarded in a single round per voting country (currently it may work inaccurately)</item></list>The default for the Grand Final is Jury and Televote, matching the standard Eurovision format."
+      "countries": {
+        "title": "Add or remove countries",
+        "text": "In the setup, choose a country, then <b>{moveTo}</b>. You can also drag it. Countries that aren’t in the contest are in the <b>{pool}</b> under the stages.",
+        "words": "lineup participants semi-final move missing"
       },
-      "votingCountries": {
-        "title": "Voting countries",
-        "content": "To open these tabs, press the arrow on Start or Continue, then “Set up … first”. In each stage's 'Voters' tab, choose exactly which countries cast votes during that stage, in the order their spokespersons are called. Add countries from the 'Add voters' list (on phones, with the Add button) and remove them with ×, or replace the whole list from 'Set voters', for example with the year's real voters. Voter sets are configured per stage, so Semi-Finals and the Grand Final can have completely different voters, and 'Rest of the World' can be added as an extra voter."
+      "madeUp": {
+        "title": "Make up your own country",
+        "text": "Give it a name, a flag and colors, then find it in the <b>{pool}</b> under <b>{custom}</b>. You can use it in any contest. You need an account for this.",
+        "words": "custom entry fictional region flag upload artist"
       },
-      "voterChannels": {
-        "title": "Jury vs. televote voters",
-        "content": "In a 'Jury and Televote' stage every voter votes in both channels by default, except 'Rest of the World', which votes in the televote only. Press 'Channels' in the Voters tab to change that per voter: the list becomes a table with a Jury and a Televote column, so a country can vote in the televote but not in the jury, and 'Rest of the World' can be given a jury vote too. A voter that votes in one channel only says so under its name. The jury spokesperson order still follows the list order. In other voting modes these settings are kept but paused."
+      "rename": {
+        "title": "Change a country’s name or flag",
+        "text": "In the setup, choose the country, then <b>{edit}</b>. It changes only in this contest, unless you tick <b>{useByDefault}</b>.",
+        "words": "rename old name historical macedonia turkey rest of the world"
       },
-      "runningOrder": {
-        "title": "Running order",
-        "content": "To open these tabs, press the arrow on Start or Continue, then “Set up … first”. Before starting a stage, open the Running Order tab to drag and drop entries into your preferred performance order. The running order is also used as a tiebreaker: if two entries have identical total points and televote points, the one that performed earlier ranks higher."
+      "songs": {
+        "title": "Add artists and songs",
+        "text": "Write your own or let the app make them up. They show in the running order, next to the winner and in shared images.",
+        "words": "singer title generate random names"
       },
-      "seasons": {
-        "title": "Seasons: national finals and the main contest",
-        "content": "A season puts a year's national finals and the main contest they lead up to in one place, played in any order.<list><item><strong>Start one</strong> from the contest card's ⋯ → Make it a season, or Contests → New season. The contest on screen becomes the main contest.</item><item><strong>The row</strong> under the contest card holds Countries, the main contest and a tile for each national final. Tap a tile to switch: the open contest is saved first, and the other one opens where you left it.</item><item><strong>+ National final</strong> starts one for a country: from the library's official lineup, from last year's format with made-up entries, from a generic format, or from scratch. Its entries belong to that final; Save to my entries, in an entry's menu, copies one to your custom entries.</item><item><strong>Countries</strong> shows what every country sends: its national final's winner, the official entry, the edition's song or a made-up one. Change a song, withdraw a country, or get every unfinished final's result at once.</item><item>A season saves on its own when a stage ends, when a winner is decided and a few seconds after a setup change: on this device first, and in your account when you're signed in.</item></list>"
-      }
-    },
-    "voting": {
-      "customPointsSystem": {
-        "title": "Custom Points System",
-        "content": "Go to 'Settings → Voting' to configure the points awarded at each position. You can add, remove, or reorder values. Enable 'Separate jury / televote points system' to use a completely different scale for jury votes and televote. Click on the sparkles icon to toggle the Douze Points animation for a specific point value."
+      "details": {
+        "title": "Change a contest’s name, year, host or logo",
+        "text": "Press the logo or the heart on the contest’s card in the setup. The name, year and host are in <more></more> next to it, under <b>{edit}</b>.",
+        "words": "rename contest hosting country city venue banner heart title"
       },
-      "predefinedVoting": {
-        "title": "Predefined Voting & Presets",
-        "content": "Enable 'Predefined voting' in 'Settings → Voting' to author every country's votes before the simulation starts. Three modes — Detailed, Rank, and Totals — all write the same vote matrix: edit the full voter-by-entry grid, drag entries into your desired final order and generate a matching breakdown, or type target totals per country and generate the closest achievable breakdown. Switch modes anytime without losing data. Save detailed or totals presets locally, or import/export spreadsheets in Detailed mode — perfect for replaying official Eurovision results or sharing a specific scenario."
+      "stages": {
+        "title": "Add more stages",
+        "text": "Add heats, quarter-finals, a second chance or anything else. For each stage you choose how many countries go through and where they go.",
+        "words": "semi-final qualification round pre-qualification heats group"
       },
-      "oddsRandomness": {
-        "title": "Odds & Randomness",
-        "content": "In 'Settings → Odds', assign jury and televote odds (0–100) to each country to influence how random votes are distributed. Higher odds mean a better chance of receiving more points. The Randomness Level slider controls how closely the simulation follows those odds: slide left for predictable results that mirror the odds, slide right for a chaotic, anything-can-happen simulation."
+      "voters": {
+        "title": "Choose who votes",
+        "text": "Before a stage starts, press the arrow on its start button to set it up. <b>{voters}</b> has everyone who votes. With <b>{channels}</b>, a country can vote only in the jury or only in the televote.",
+        "words": "voting countries jury televote rest of the world order spokespersons jurors"
       },
-      "diasporaAffinity": {
-        "title": "Diaspora & Affinity",
-        "content": "In 'Settings → Relations', voting blocs, neighbours, diaspora ties and rivalries nudge random votes toward (or away from) specific countries, based on 20+ years of real voting data. Use the Strength slider to scale the effect, tune individual pairs, or add your own pairs and blocs."
+      "draw": {
+        "title": "Draw the semi-finals",
+        "text": "Turn on <b>{draw}</b>, and the countries go into the semi-finals pot by pot, like in the real draw. You need at least two semi-finals.",
+        "words": "allocation pots seeding halves random"
       },
-      "presentationMode": {
-        "title": "Presentation Mode",
-        "content": "Enable 'Presentation mode' in 'Settings → Voting' to add an auto-play panel below the scoreboard. Set the speed (0.5–7.5 seconds per action) and press Play to let the simulation run hands-free — ideal for streaming or recording. Enable 'Auto start presentation' to have it begin automatically as soon as voting starts."
+      "finals": {
+        "title": "Play a national final",
+        "text": "Real national finals are in the contest list at the top, under <b>{tab}</b>. A season keeps them together with the main contest, and each winner goes there.",
+        "words": "season selection melodifestivalen sanremo vidbir artists"
       },
-      "pickQualifiers": {
-        "title": "Pick Qualifiers Without Awarding Points",
-        "content": "Enable 'Pick qualifiers without awarding points' in 'Settings → Voting' to select which entries advance to the next stage without running the full voting process. During a Semi-Final, click any entry on the board to qualify it directly, or press 'Choose randomly'. This is ideal when you only care about who advances, not the detailed scores. Note: the stage's voting mode still affects how random qualifiers are selected. A single stage can also be set to pick its qualifiers on its own: \"Pick the qualifiers\" on its stage setup's General tab. Official national final lineups do this for online wildcards."
+      "next": {
+        "title": "Go on to the next year",
+        "text": "When a contest has a winner, press <b>{next}</b>. The winner hosts, and the countries come back with new songs and odds if you want.",
+        "words": "host sequel continue series again"
       },
-      "moreOptions": {
-        "title": "More Voting Options",
-        "content": "Additional options in Settings → Voting and the simulation header:<list><item><strong>Split screen qualifier reveal</strong> — an ESC 2025-style moment where several candidates appear side-by-side and you click one to qualify them. Configure 2–6 candidates per reveal, and whether the last qualifier also uses the split screen.</item><item><strong>Televote reveal order</strong> — set to lowest-to-highest to announce televote results from fewest to most points, as in ESC 2016–2018.</item><item><strong>Allow points to the same entry multiple times</strong> — enables a voting country to award multiple point tokens to the same entry. This simulates the pre-1975 Eurovision voting system where each jury distributed ten equal tokens freely.</item><item><strong>Jury points</strong> — how a country's jury points come in, in presentations and when Random gives a whole vote: individual, grouped (the lower points, then the 12), or the lower points in a list of their own first, as at Eurovision. The presentation options have it too.</item><item><strong>Undo and Restart</strong> — Undo steps back up to 100 actions; Restart resets the full simulation.</item><item><strong>Scale countdown jury reveal</strong> — the JESC 2024 format: the jury vote is shown on a bar chart that reveals every 1 point from all juries at once, then every 2, and so on, before the spokespersons announce their 12 points.</item></list>"
-      }
-    },
-    "themes": {
-      "yearThemes": {
-        "title": "Year Themes & Auto-Sync",
-        "content": "Many ESC and JESC editions have a built-in theme inspired by that year's visual identity — colors, fonts, flag styles, and animations. Selecting a year from the dropdown automatically suggests the matching theme. If you switch the year after a theme is already active, a Sync button appears in the header to apply the correct year theme."
+      "theme": {
+        "title": "Make your own theme",
+        "text": "You choose the background, colors, fonts, rows, the 12 points animation and sounds. You need an account for that, but anyone can use the themes in <b>{community}</b>.",
+        "words": "design customize background video font music sound douze points look"
       },
-      "browseThemes": {
-        "title": "Browsing Community Themes",
-        "content": "Open the Themes widget to browse public themes created by other users — no account needed to browse or apply them. Sign in to like a theme, save it to your collection for quick access, copy it as a starting point for your own, or create one from scratch."
+      "save": {
+        "title": "Save a contest",
+        "text": "<b>{save}</b> is on the contest’s card in the setup, and in <more></more> during the show. It keeps the results too. A new contest is public, so others can find it, unless you make it <b>{private}</b>.",
+        "words": "load open again link share account lost"
       },
-      "customThemeBuilder": {
-        "title": "Custom Theme Builder",
-        "content": "Signed in, make your own theme in the theme editor, with a piece of the real scoreboard beside it. In Look, pick the theme to start from, a background image or video, and the interface color. In Colors, change a color everywhere it’s used, or tap a part of the board to change just that part. Undo goes back step by step, and an unfinished theme can stay on your device as a draft."
+      "image": {
+        "title": "Share the result as an image",
+        "text": "Press <b>{share}</b> in the results or in <more></more>. For posters, top tens and other pictures, go to <b>{graphics}</b>.",
+        "words": "picture download screenshot export scoreboard post instagram"
       },
-      "customFonts": {
-        "title": "Custom Fonts",
-        "content": "In the theme builder, pick a built-in font or upload your own (WOFF2, WOFF, TTF or OTF — up to four weights or one variable font). Uploaded fonts are kept in your font library for use in any theme, and you can add other users' public fonts to it. A theme can also have a separate scoreboard font for the country rows, while menus and headers keep the interface font."
+      "stats": {
+        "title": "See who voted for whom",
+        "text": "When a stage is over, open <b>{stats}</b>. <b>{breakdown}</b> has every vote, and <b>{votingData}</b> also has each country’s full ranking.",
+        "words": "statistics table matrix 12 points detailed split jurors percent"
       },
-      "soundEffects": {
-        "title": "Sound Effects & Background Audio",
-        "content": "In the theme builder’s Sound tab, take a sound set to give the whole show its sounds, or choose a sound for each moment: the background music, the flag parade, the 12 points, the televote, the winner and more. The library has the sounds fans use most. You can also upload your own file (up to 5 MB) or link to one, and each sound can start with a delay."
+      "records": {
+        "title": "See the statistics of your contests",
+        "text": "Every contest you save with its result counts. Wins, places and records are in <b>{history}</b>, under <b>{yours}</b>.",
+        "words": "my stats entry leaderboard best wins history gone"
       },
-      "visualDetails": {
-        "title": "Rows and Animations",
-        "content": "In the theme editor’s Rows, choose how a row looks: straight or rounded, the flag’s shape, the points box, where the last points go, and names in capitals. In Animations, try the 12 points animations of the contests from 2013 to 2026 and change their colors, speed and parts. There you also choose how a row moves up and the intro before each vote. Tap the board to see it all in action."
-      }
-    },
-    "more": {
-      "finalStats": {
-        "title": "Final Stats & Voting Breakdown",
-        "content": "After any stage finishes, tap 'Stats' in the phase actions bar to open the detailed results. The Breakdown tab shows a full voting matrix — every voter's exact point allocations to every entry, split into Jury, Televote, and Total columns. Use it to see exactly who gave (or didn't give) points to any entry."
-      },
-      "splitStats": {
-        "title": "Jury vs. Televote Split",
-        "content": "The Split tab in the stats modal places each entry's jury ranking next to its televote ranking side by side, making it easy to spot the biggest discrepancies between expert opinion and the public vote. Entries with a large gap between the two are where the drama happens."
-      },
-      "shareScoreboard": {
-        "title": "Share Scoreboard as Image",
-        "content": "Hit 'Share' in the simulation header to open the image generator. Customise the layout (1–4 columns), aspect ratio (Landscape 16:9, Square 1:1, or Portrait 3:4), title, subtitle, and whether to show rankings and points. Download the result as a PNG or use native sharing on mobile."
-      },
-      "shareStats": {
-        "title": "Share Stats as Image",
-        "content": "Inside the Stats modal, a share button lets you export the full results table (breakdown, split, or summary) as a downloadable PNG. Great for sharing detailed scoreboard breakdowns on social media or in Eurovision fan communities."
-      },
-      "graphics": {
-        "title": "Graphics (Beta)",
-        "content": "Open the Graphics widget to make your own images: results cards, top 10s, posters, stats tables and more.<list><item><strong>Start</strong> from a starter, a design from Community, or a blank canvas. 'Open in editor' in the share image window also takes the current image into the editor.</item><item><strong>Edit</strong>: add text, images, shapes, flags, scoreboards and stats tables, then move, resize and rotate them. Set the canvas size, background and theme. In Data, choose what the scoreboards show: the live scoreboard, a saved contest, or a manual list.</item><item><strong>Export</strong> the image as PNG or JPEG to download, share or copy.</item><item><strong>Publish</strong> (requires sign-in) as public, listed in Community, or private, shared by link. You can pick fillable fields so others change just those in a short form before generating the image. Like and save other users' designs to find them in Saved.</item></list>Designs are kept in this browser, so use 'Export (.json)' in Yours to keep a backup."
-      },
-      "leaderboard": {
-        "title": "Global Country Leaderboard",
-        "content": "The country leaderboard (accessible from the 'Contests → Public Contests') aggregates results across all completed public contests. It tracks wins, top-3/5/10 finishes, average Grand Final points, and qualifying streaks. Use the year filter to narrow it down to a specific edition or range, or toggle 'Only Eurovision countries' to exclude non-standard entries."
-      },
-      "myStats": {
-        "title": "Your contests, countries and records",
-        "content": "Every contest you finish and save gets its own page in History, under 'Yours', with its results and votes. There, each country and custom entry has its whole record: wins, places, streaks and nul points, and Records lists the best of all your contests. Open it from 'Contests → Your records'."
-      },
-      "communityFollowing": {
-        "title": "Following Other Users",
-        "content": "On any user's public profile (accessible by clicking their username on a public theme or contest), you can follow them. Followed users' new themes and contests appear in a combined 'Following' feed on your own profile page. Without an account you can still browse the Public tabs in the Themes and Contests widgets."
-      },
-      "uiPreferences": {
-        "title": "UI Preferences",
-        "content": "Customize the look and feel in Settings → UI Preferences:<list><item><strong>Flag styles</strong> — switch to heart icons, minimalistic round/square flags, or keep default rectangular ones</item><item><strong>Always show rankings</strong> — keep position numbers visible at all times, plus a rank-change indicator showing movement up or down</item><item><strong>Popups</strong> — toggle the qualifiers popup, winner announcement, and confetti independently</item><item><strong>Fullscreen mode</strong> — enter fullscreen for a fully immersive scoreboard view</item><item><strong>Jury voting progress bar</strong> — shows how many countries have voted so far in the current jury round</item><item><strong>Override theme font</strong> — lock in a specific font regardless of which theme is active</item><item><strong>Audio</strong> — set separate volume levels for sound effects and background music, or disable all theme audio at once</item><item><strong>Winter effects</strong> — enable falling snow with an adjustable intensity slider</item><item><strong>Enable winner reveal</strong> — the last televote is revealed with special animation (ESC 2026 style)</item></list>"
-      },
-      "confirmations": {
-        "title": "Confirmation Popups",
-        "content": "In Settings → Confirmations you can toggle individual confirmation dialogs on or off — for example, the prompts for cancelling a simulation, deleting a contest, or logging out. Disable the ones you find disruptive; they can be re-enabled at any time. 'Reset All Confirmations' restores every disabled prompt at once."
-      },
-      "language": {
-        "title": "Language Support",
-        "content": "DouzePoints supports 8 languages: English, French,Spanish, German, Italian, Greek, Polish, and Ukrainian. Change the active language in 'Settings → UI Preferences → Language'. All languages other than English are currently produced by machine translation, so occasional inaccuracies may appear."
-      },
-      "feedback": {
-        "title": "Feedback & What's New",
-        "content": "Found a bug, have a feature idea, or just want to leave a comment? Click the info icon in the header (next to this guide button) to open the Feedback panel. It also shows a full changelog ('What's New') and a roadmap of upcoming features. You can file a report on GitHub Issues or send an email directly to the developer."
+      "account": {
+        "title": "What you need an account for",
+        "text": "To save contests, make themes and countries, and follow other fans. Playing works without one. You can sign in with Google, Apple or a code sent to your email. You can also delete it in your profile.",
+        "words": "sign in login register google apple email sync delete account remove"
       }
     }
   },

@@ -2,6 +2,7 @@ import { Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
+import { CONTACT_EMAIL } from './contact';
 import RateApp from './RateApp';
 
 import GitHubIcon from '@/assets/icons/GitHubIcon';
@@ -12,7 +13,6 @@ import {
 } from '@/helpers/shareUrl';
 import { IS_NATIVE_APP } from '@/native/platform';
 
-const EMAIL = 'sasha.shysh23@gmail.com';
 const ISSUES_URL =
   'https://github.com/Shysh-Oleksandr/eurovision-scoreboard/issues';
 
@@ -22,7 +22,12 @@ const BUTTON_CLASS =
   'dp-act inline-flex h-[44px] items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-[13.5px] font-extrabold leading-none text-white';
 
 /** Who makes DouzePoints, how to write to them, and the site's own pages. */
-const FeedbackPanel: React.FC = () => {
+interface FeedbackPanelProps {
+  /** Closes this window for Help; without it there's no link to it. */
+  onOpenHelp?: () => void;
+}
+
+const FeedbackPanel: React.FC<FeedbackPanelProps> = ({ onOpenHelp }) => {
   const t = useTranslations('feedbackInfo');
   const tCommon = useTranslations('common');
 
@@ -37,15 +42,30 @@ const FeedbackPanel: React.FC = () => {
           {t('foundBug')}
         </h3>
         <div className="mt-3 flex flex-col items-start gap-2 2cols:flex-row 2cols:flex-wrap">
-          <a href={`mailto:${EMAIL}`} className={BUTTON_CLASS}>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={BUTTON_CLASS}>
             <Mail className="size-[18px] flex-none" aria-hidden="true" />
-            {EMAIL}
+            {CONTACT_EMAIL}
           </a>
           <a href={ISSUES_URL} {...NEW_TAB} className={BUTTON_CLASS}>
             <GitHubIcon className="size-[18px] flex-none" />
             {t('openIssueOnGitHub')}
           </a>
         </div>
+        {onOpenHelp && (
+          <p className="mt-3.5 text-[14px] font-medium leading-[1.5] text-white/80">
+            {t.rich('helpFirst', {
+              link: (chunks) => (
+                <button
+                  type="button"
+                  onClick={onOpenHelp}
+                  className="relative font-bold text-white underline decoration-white/40 underline-offset-4 transition-colors after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] hover:decoration-white"
+                >
+                  {chunks}
+                </button>
+              ),
+            })}
+          </p>
+        )}
       </section>
 
       {IS_NATIVE_APP && <RateApp />}

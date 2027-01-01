@@ -2086,7 +2086,8 @@
     "new": "Novo",
     "alsoNew": "Também novo",
     "changeInSettings": "Alterar nas definições",
-    "showOlder": "Mostrar atualizações anteriores"
+    "showOlder": "Mostrar atualizações anteriores",
+    "helpFirst": "Procuras alguma coisa na app? Vê primeiro na <link>Ajuda</link>."
   },
   "share": {
     "titleResults": "Partilhar resultados",
@@ -2145,179 +2146,138 @@
     "linkCopied": "Link copiado",
     "linkCopyFailed": "Não foi possível copiar o link"
   },
-  "guide": {
-    "title": "Guia de Funcionalidades",
-    "tabs": {
-      "start": "Início",
-      "setup": "Configuração",
-      "voting": "Votação",
-      "themes": "Temas",
-      "more": "Mais"
+  "help": {
+    "title": "Ajuda",
+    "search": "Ajuda e definições",
+    "inSettings": "Abrir nas definições",
+    "nothing": "Nada encontrado para «{query}».",
+    "found": "{count, plural, one {# resultado} other {# resultados}}",
+    "contact": "Não encontraste? Escreve-me: <email></email>",
+    "groups": {
+      "show": "A gala",
+      "contest": "O teu concurso",
+      "after": "Resultados e guardar"
     },
-    "start": {
-      "gettingStarted": {
-        "title": "Guia de Início Rápido",
-        "content": "<list><item>Selecione um ano no menu suspenso do canto superior esquerdo para carregar o alinhamento oficial da Eurovisão, depois carregue em Iniciar para lançar a simulação.</item><item>Durante a votação, clique em qualquer país no painel para lhe atribuir os pontos atuais, ou use 'Votar aleatoriamente' para deixar a aplicação decidir.</item><item>Avance em cada fase atribuindo todos os votos e clicando em Continuar</item><item>Após todas as fases estarem concluídas, veja as estatísticas detalhadas ou gere uma imagem de painel para partilhar.</item></list>"
+    "answers": {
+      "watch": {
+        "title": "Deixar a gala avançar sozinha",
+        "text": "Durante a votação, carrega em <b>{present}</b> e vê. A velocidade está em <gear></gear>, ao lado. Nas definições também podes fazer com que todas as galas comecem sozinhas.",
+        "words": "automático apresentação autoplay velocidade stream gravar"
       },
-      "signIn": {
-        "title": "Desbloquear Mais Funcionalidades com uma Conta",
-        "content": "<list><item>Clique no ícone de perfil na secção de widgets para iniciar sessão com o Google.</item><item>Iniciar sessão desbloqueia o guardamento na nuvem dos seus concursos, a criação e publicação de temas personalizados, a adição de entradas personalizadas e funcionalidades sociais.</item><item>Sem uma conta ainda pode navegar e aplicar temas e concursos públicos, mas não pode guardar, copiar, dar gosto ou criar os seus próprios.</item><item>Os seus dados locais existentes são preservados quando inicia sessão.</item></list>"
+      "points": {
+        "title": "Dar os pontos tu",
+        "text": "No voto dos júris, escolhe um país no marcador e ele recebe os pontos seguintes. No televoto, escreve quantos pontos recebe cada país. Para decidir todos os votos antes da gala, ativa <b>{ownVotes}</b>.",
+        "words": "manual à mão votos predefinidos totais tabela excel importar"
       },
-      "savingContests": {
-        "title": "Guardar e Carregar Concursos",
-        "content": "Clique no ícone de guardar no lado direito do cartão do concurso atual ou abra o widget de Concursos e clique em 'Criar Concurso' para guardar a sua configuração atual e resultados da simulação na nuvem. Pode recarregar qualquer concurso guardado mais tarde, repô-lo para a última versão guardada, ou partilhá-lo com qualquer pessoa através de uma ligação. Os concursos públicos podem ser navegados e carregados por outros utilizadores."
+      "odds": {
+        "title": "Fazer um país ganhar mais ou menos vezes",
+        "text": "Os votos da app seguem as odds de cada país: quanto mais altas, mais pontos recebe. Se ganham sempre os mesmos, aumenta <b>{randomness}</b>. Os vizinhos e amigos também se ajudam, e isso também se pode mudar.",
+        "words": "acaso aleatório favoritos probabilidade diáspora relações blocos sempre"
       },
-      "customEntries": {
-        "title": "Entradas Personalizadas",
-        "content": "Utilizadores com sessão iniciada podem criar entradas fictícias ou não padronizadas — por exemplo, um país que nunca participou na Eurovisão, ou um imaginário — com nome e bandeira personalizados (carregue ou URL). As entradas personalizadas podem ser organizadas em grupos e importadas de concursos de outros utilizadores."
-      }
-    },
-    "setup": {
-      "yearData": {
-        "title": "Seleção de Ano e Dados Oficiais",
-        "content": "Use o menu suspenso do canto superior esquerdo para escolher uma edição do ESC (1956–2027), do JESC (2003–2026) ou do ESC Asia (2026). Selecionar um ano carrega automaticamente o alinhamento oficial dessa edição. O mesmo menu suspenso também permite carregar rapidamente um dos seus concursos guardados. Uma edição que não mudas é configurada como o espetáculo real: com os seus votantes, ordem de atuação e sistema de votação, e votos novos de cada vez. Se mudares algo, passa a ser a tua versão; «Voltar à configuração real» no cartão do concurso desfaz isso."
+      "qualifiers": {
+        "title": "Escolher quem passa, sem pontos",
+        "text": "Ativa <b>{pickQualifiers}</b>. Assim, numa semifinal só escolhes quem passa.",
+        "words": "semifinal qualificados ecrã dividido finalistas"
       },
-      "countryAssignment": {
-        "title": "Atribuição de Países",
-        "content": "Os países mostrados quando escolhe um ano são um ponto de partida, não uma lista bloqueada. No modal de Configuração, arraste e largue países entre fases (Semifinal 1, Semifinal 2, Grande Final) e a lista de Não Participantes, ou clique num país para movê-lo. Também pode adicionar países de outros anos, outros continentes ou as suas próprias entradas personalizadas."
+      "quick": {
+        "title": "Ir direto ao resultado",
+        "text": "Durante a gala, abre <more></more> e escolhe <b>{stage}</b> ou <b>{contest}</b>. Depois ainda podes ver os votos.",
+        "words": "resultado rápido imediato simular saltar"
       },
-      "allocationDraw": {
-        "title": "Sorteio das semifinais",
-        "content": "Ative 'Sorteio das semifinais' (o botão do dado) no modal de Configuração para distribuir os semifinalistas pelas semifinais, pote a pote, como faz a UER. Faça o sorteio passo a passo ou salte para o resultado e prima 'Aplicar à formação' para preencher as semifinais e as metades da sua ordem de atuação. Por predefinição são usados os potes e as regras oficiais; em 'Personalizar' pode alterar os potes, o tamanho das semifinais, as metades e onde votam os países pré-qualificados. Requer pelo menos duas semifinais."
+      "reveal": {
+        "title": "Mudar a forma como se revela o vencedor",
+        "text": "O televoto do último país pode chegar numa <b>{ladder}</b>, numa <b>{bar}</b> ou diretamente no marcador. Funciona com todos os temas.",
+        "words": "revelação final ecrã dividido dois últimos países 2026 animação"
       },
-      "grandFinalOnly": {
-        "title": "Modo Apenas Grande Final",
-        "content": "Ative o interruptor 'Só GF' na configuração para ignorar as Semifinais e executar uma Grande Final independente, com todas as entradas colocadas diretamente nela. Desativá-lo restaura a estrutura completa de três espetáculos (Semifinal 1, Semifinal 2, Grande Final)."
+      "real": {
+        "title": "Ver os votos e resultados reais",
+        "text": "<b>{history}</b> tem todos os Festivais Eurovisão desde 1956 e todos os Eurovisão Júnior desde 2003. Podes repetir qualquer Eurovisão desde 2004 com os votos reais. <b>{whatIf}</b> conta-os de novo sem os júris, sem o televoto ou sem os países que escolheres.",
+        "words": "repetir gala real oficial passados estatísticas recordes história júnior"
       },
-      "customStages": {
-        "title": "Fases Personalizadas",
-        "content": "Além das Semifinais e Grande Final padrão, pode criar qualquer número de fases adicionais — Eliminatórias, Quartos-de-Final e mais. Cada fase tem o seu próprio nome, modo de votação (Júri + Televoto, só Televoto ou Combinado) e regras de qualificação que especificam quantas entradas avançam e para qual fase. Com «Que lugares» pode enviar lugares diferentes para fases seguintes diferentes."
+      "quiz": {
+        "title": "Jogar um quiz ou contar os dias para uma gala",
+        "text": "<b>{trivia}</b> tem desafios novos todos os dias e um quiz. <b>{calendar}</b> conta os dias para galas reais e inventadas. Os dois estão na configuração, por cima do teu concurso.",
+        "words": "trivia enigma jogo diário adivinhar contagem decrescente evento data"
       },
-      "votingModes": {
-        "title": "Modo de Votação por Fase",
-        "content": "Cada fase pode usar um sistema de votação diferente, configurado no separador Definições do editor de fases:<list><item><strong>Júri e Televoto</strong> — duas rondas separadas: primeiro todos os votos do júri são dados país a país, depois todos os pontos do televoto são revelados em conjunto</item><item><strong>Só Televoto</strong> — ignorar votação do júri; apenas pontos do televoto são atribuídos</item><item><strong>Só Júri</strong> — ignorar televoto; apenas pontos do júri são atribuídos</item><item><strong>Combinado</strong> — os pontos do júri e televoto são atribuídos numa única ronda por país votante (atualmente pode funcionar de forma imprecisa)</item></list>O padrão para a Grande Final é Júri e Televoto, correspondendo ao formato padrão da Eurovisão."
+      "countries": {
+        "title": "Adicionar ou retirar países",
+        "text": "Na configuração, escolhe um país e depois <b>{moveTo}</b>. Também o podes arrastar. Os países que não participam estão em <b>{pool}</b>, por baixo das galas.",
+        "words": "participantes semifinal mover falta"
       },
-      "votingCountries": {
-        "title": "Países Votantes",
-        "content": "Para abrir estes separadores, prime a seta em Começar ou Continuar e depois «Configurar primeiro …». No separador 'Votantes' de cada fase, escolha exatamente quais os países que votam durante essa fase, pela ordem em que os seus porta-vozes são chamados. Adicione países a partir da lista 'Adicionar votantes' (no telemóvel, com o botão Adicionar) e remova-os com ×, ou substitua a lista inteira em 'Definir votantes', por exemplo pelos votantes reais do ano. Os conjuntos de votantes são configurados por fase, pelo que as Semifinais e a Grande Final podem ter votantes completamente diferentes, e o 'Resto do Mundo' pode ser adicionado como votante adicional."
+      "madeUp": {
+        "title": "Inventar o teu próprio país",
+        "text": "Dá-lhe um nome, uma bandeira e cores. Depois encontras o país em <b>{pool}</b>, em <b>{custom}</b>, e podes usá-lo em qualquer concurso. Precisas de uma conta.",
+        "words": "entrada personalizada fictício região carregar bandeira"
       },
-      "voterChannels": {
-        "title": "Votantes do júri vs. televoto",
-        "content": "Numa fase 'Júri e Televoto' cada votante vota por predefinição em ambos os canais, exceto o 'Resto do Mundo', que vota apenas no televoto. Prima 'Canais' no separador Votantes para alterar isso por votante: a lista passa a ser uma tabela com uma coluna Júri e outra Televoto, para que um país possa votar no televoto mas não no júri, e o 'Resto do Mundo' também possa receber um voto do júri. Um votante que vota num só canal indica-o por baixo do nome. A ordem dos porta-vozes do júri continua a seguir a ordem da lista. Nos outros modos de votação estas definições são mantidas mas ficam em pausa."
+      "rename": {
+        "title": "Mudar o nome ou a bandeira de um país",
+        "text": "Na configuração, escolhe o país e depois <b>{edit}</b>. Só muda neste concurso, a não ser que marques <b>{useByDefault}</b>.",
+        "words": "renomear nome antigo histórico macedónia turquia resto do mundo"
       },
-      "runningOrder": {
-        "title": "Ordem de Actuação",
-        "content": "Para abrir estes separadores, prime a seta em Começar ou Continuar e depois «Configurar primeiro …». Antes de iniciar uma fase, abra o separador Ordem de Actuação para arrastar e soltar entradas na sua ordem de actuação preferida. A ordem de actuação também é usada como desempate: se duas entradas tiverem pontos totais e pontos de televoto idênticos, a que actuou mais cedo fica em posição superior."
+      "songs": {
+        "title": "Adicionar artistas e canções",
+        "text": "Escreve-os tu ou deixa a app inventá-los. Aparecem na ordem de atuação, junto ao vencedor e nas imagens partilhadas.",
+        "words": "cantor título gerar aleatório nomes"
       },
-      "seasons": {
-        "title": "Temporadas: seleções nacionais e o concurso principal",
-        "content": "Uma temporada junta num só lugar as seleções nacionais de um ano e o concurso principal para que conduzem, jogados em qualquer ordem.<list><item><strong>Começa uma</strong> no ⋯ do cartão do concurso → Transformar em temporada, ou em Concursos → Nova temporada. O concurso no ecrã passa a ser o concurso principal.</item><item><strong>A linha</strong> por baixo do cartão do concurso tem Países, o concurso principal e um mosaico por cada seleção nacional. Toca num mosaico para mudar: o concurso aberto é guardado primeiro, e o outro abre onde o deixaste.</item><item><strong>+ Seleção nacional</strong> começa uma para um país: a partir do alinhamento oficial da biblioteca, do formato do ano passado com entradas inventadas, de um formato genérico ou do zero. As entradas pertencem a essa final; Guardar nas minhas entradas, no menu de uma entrada, copia-a para as tuas entradas personalizadas.</item><item><strong>Países</strong> mostra o que cada país envia: o vencedor da sua seleção nacional, a entrada oficial, a canção da edição ou uma inventada. Muda uma canção, retira um país ou obtém de uma vez o resultado de todas as finais por concluir.</item><item>Uma temporada guarda-se sozinha quando uma fase termina, quando se decide um vencedor e uns segundos depois de uma alteração à configuração: primeiro neste dispositivo e, se tiveres sessão iniciada, também na tua conta.</item></list>"
-      }
-    },
-    "voting": {
-      "customPointsSystem": {
-        "title": "Sistema de Pontos Personalizado",
-        "content": "Vá a 'Definições → Votação' para configurar os pontos atribuídos em cada posição. Pode adicionar, remover ou reordenar valores. Ative 'Sistema de pontos separado para júri/televoto' para usar uma escala completamente diferente para os votos do júri e televoto. Clique no ícone de estrelas para ativar/desativar a animação de Douze Points para um valor de ponto específico."
+      "details": {
+        "title": "Mudar o nome, o ano, o anfitrião ou o logótipo",
+        "text": "Na configuração, carrega no logótipo ou no coração do cartão do concurso. O nome, o ano e o anfitrião estão ao lado, em <more></more>, em <b>{edit}</b>.",
+        "words": "renomear concurso país anfitrião cidade banner coração título logo"
       },
-      "predefinedVoting": {
-        "title": "Votação Predefinida e Predefinições",
-        "content": "Ative 'Votação predefinida' em 'Definições → Votação' para definir os votos de cada país antes de a simulação começar. Três modos — Detalhado, Classificação e Totais — escrevem na mesma matriz: edite a grelha completa votante×entrada, arraste entradas para a ordem final desejada e gere um desdobramento correspondente, ou introduza totais objetivo por país e gere o desdobramento mais próximo possível. Mude de modo a qualquer momento sem perder dados. Guarde predefinições detalhadas ou de totais localmente, ou importe/exporte folhas de cálculo no modo Detalhado — perfeito para reproduzir resultados oficiais da Eurovisão ou partilhar um cenário específico."
+      "stages": {
+        "title": "Adicionar mais fases",
+        "text": "Adiciona eliminatórias, quartos de final, uma segunda oportunidade ou outra coisa. Em cada fase escolhes quantos países passam e para onde vão.",
+        "words": "semifinal qualificação ronda fase grupo"
       },
-      "oddsRandomness": {
-        "title": "Odds e Aleatoriedade",
-        "content": "Em 'Definições → Odds', atribua odds de júri e televoto (0–100) a cada país para influenciar como os votos aleatórios são distribuídos. Odds mais altas significam uma melhor chance de receber mais pontos. O controlo deslizante de Nível de Aleatoriedade controla quão de perto a simulação segue essas odds: deslize para a esquerda para resultados previsíveis que espelham as odds, deslize para a direita para uma simulação caótica onde tudo pode acontecer."
+      "voters": {
+        "title": "Escolher quem vota",
+        "text": "Antes de uma gala começar, carrega na seta do seu botão para a configurar. Em <b>{voters}</b> estão todos os que votam. Com <b>{channels}</b>, um país pode votar só no júri ou só no televoto.",
+        "words": "países votantes júri televoto resto do mundo ordem porta-vozes jurados"
       },
-      "diasporaAffinity": {
-        "title": "Diáspora e afinidade",
-        "content": "Em 'Definições → Relações', blocos de votação, vizinhos, diásporas e rivalidades inclinam os votos aleatórios a favor (ou contra) certos países, com base em mais de 20 anos de dados reais de votação. Use o controlo de Intensidade para ajustar o efeito, afine pares individuais ou adicione os seus próprios pares e blocos."
+      "draw": {
+        "title": "Sortear as semifinais",
+        "text": "Ativa <b>{draw}</b> e os países entram nas semifinais pote a pote, como no sorteio real. São precisas pelo menos duas semifinais.",
+        "words": "potes metades acaso distribuição"
       },
-      "presentationMode": {
-        "title": "Modo de Apresentação",
-        "content": "Ative o 'Modo de apresentação' em 'Definições → Votação' para adicionar um painel de reprodução automática abaixo do painel de pontuação. Defina a velocidade (0,5–7,5 segundos por ação) e carregue em Reproduzir para deixar a simulação correr sem necessitar de cliques — ideal para transmissão ou gravação. Ative 'Início automático da apresentação' para que esta comece automaticamente assim que a votação começar."
+      "finals": {
+        "title": "Jogar uma seleção nacional",
+        "text": "As seleções reais estão em cima, na lista de concursos, em <b>{tab}</b>. Uma temporada junta-as ao concurso principal, e cada vencedor vai para lá.",
+        "words": "temporada final nacional festival da canção melodifestivalen sanremo artistas"
       },
-      "pickQualifiers": {
-        "title": "Escolher Qualificados Sem Atribuir Pontos",
-        "content": "Ative 'Escolher qualificados sem atribuir pontos' em 'Definições → Votação' para selecionar quais as entradas que avançam para a próxima fase sem executar o processo de votação completo. Durante uma Semifinal, clique em qualquer entrada no painel para qualificá-la diretamente, ou carregue em 'Escolher aleatoriamente'. Isto é ideal quando só se preocupa com quem avança, não com as pontuações detalhadas. Nota: o modo de votação da fase ainda afeta como os qualificados aleatórios são selecionados. Uma só fase também pode escolher os seus qualificados por si: «Escolher os qualificados» no separador Geral da sua configuração. Os alinhamentos oficiais das seleções nacionais fazem-no nas wildcards online."
+      "next": {
+        "title": "Passar ao ano seguinte",
+        "text": "Quando um concurso tem um vencedor, carrega em <b>{next}</b>. O vencedor é o anfitrião e os países voltam, com canções e odds novas se quiseres.",
+        "words": "anfitrião continuar série outra vez"
       },
-      "moreOptions": {
-        "title": "Mais Opções de Votação",
-        "content": "Opções adicionais em Definições → Votação e no cabeçalho da simulação:<list><item><strong>Revelação de qualificados em ecrã dividido</strong> — um momento ao estilo do ESC 2025 onde vários candidatos aparecem lado a lado e clica num para qualificá-lo. Configure 2–6 candidatos por revelação e se o último qualificado também usa o ecrã dividido.</item><item><strong>Ordem de revelação do televoto</strong> — defina do mais baixo para o mais alto para anunciar os resultados do televoto do menor para o maior número de pontos, como no ESC 2016–2018.</item><item><strong>Permitir pontos para a mesma entrada várias vezes</strong> — permite a um país votante atribuir múltiplos tokens de pontos à mesma entrada. Isto simula o sistema de votação da Eurovisão anterior a 1975 onde cada júri (e televoto, se ativo) distribuía dez tokens iguais livremente.</item><item><strong>Pontos do júri</strong> — como chegam os pontos do júri de um país, nas apresentações e quando o voto aleatório dá um voto completo: individual, agrupado (os pontos mais baixos e depois os 12) ou os pontos mais baixos primeiro numa lista própria, como na Eurovisão. Também está nas opções de apresentação.</item><item><strong>Desfazer e Reiniciar</strong> — Desfazer recua até 100 ações; Reiniciar repõe a simulação completa.</item><item><strong>Revelação do júri com contagem decrescente da escala</strong> — o formato do JESC 2024: o voto do júri é mostrado num gráfico de barras que revela primeiro todos os 1 ponto de todos os júris de uma vez, depois todos os 2, e assim sucessivamente, antes de os porta-vozes anunciarem os seus 12 pontos.</item></list>"
-      }
-    },
-    "themes": {
-      "yearThemes": {
-        "title": "Temas de Ano e Sincronização Automática",
-        "content": "Muitas edições do ESC e JESC têm um tema integrado inspirado na identidade visual desse ano — cores, fontes, estilos de bandeira e animações. Selecionar um ano no menu suspenso sugere automaticamente o tema correspondente. Se mudar o ano depois de um tema já estar ativo, aparece um botão Sincronizar no cabeçalho para aplicar o tema do ano correto."
+      "theme": {
+        "title": "Criar o teu próprio tema",
+        "text": "Escolhes o fundo, as cores, as fontes, as linhas, a animação dos 12 pontos e os sons. Precisas de uma conta, mas qualquer pessoa pode usar os temas em <b>{community}</b>.",
+        "words": "design personalizar fundo vídeo fonte música som douze points aspeto"
       },
-      "browseThemes": {
-        "title": "Navegar Temas da Comunidade",
-        "content": "Abra o widget de Temas para navegar temas públicos criados por outros utilizadores — não precisa de conta para navegar ou aplicá-los. Inicie sessão para dar gosto a um tema, guardá-lo na sua coleção para acesso rápido, copiá-lo como ponto de partida para o seu próprio, ou criar um do zero."
+      "save": {
+        "title": "Guardar um concurso",
+        "text": "<b>{save}</b> está no cartão do concurso, na configuração, e em <more></more> durante a gala. Também guarda os resultados. Um concurso novo é público e outros podem encontrá-lo, a não ser que escolhas <b>{private}</b>.",
+        "words": "carregar abrir link partilhar conta perdido apagar"
       },
-      "customThemeBuilder": {
-        "title": "Construtor de Temas Personalizado",
-        "content": "Com sessão iniciada, crie o seu tema no editor de temas, com um pedaço do marcador real ao lado. Em Aparência escolhe o tema de partida, uma imagem ou um vídeo de fundo e a cor da interface. Em Cores muda uma cor em todos os sítios onde é usada, ou toca numa parte do marcador para mudar só essa. Anular volta atrás passo a passo, e um tema por acabar pode ficar no dispositivo como rascunho."
+      "image": {
+        "title": "Partilhar o resultado como imagem",
+        "text": "Carrega em <b>{share}</b> nos resultados ou em <more></more>. Para cartazes, top 10 e outras imagens, vai a <b>{graphics}</b>.",
+        "words": "foto transferir captura exportar marcador publicar instagram"
       },
-      "customFonts": {
-        "title": "Fontes personalizadas",
-        "content": "No criador de temas, escolha uma fonte integrada ou carregue a sua (WOFF2, WOFF, TTF ou OTF — até quatro pesos ou uma fonte variável). As fontes carregadas ficam na sua biblioteca de fontes para usar em qualquer tema, e pode adicionar-lhe fontes públicas de outros utilizadores. Um tema também pode ter uma fonte do marcador separada para as linhas dos países, enquanto os menus e cabeçalhos mantêm a fonte da interface."
+      "stats": {
+        "title": "Ver quem votou em quem",
+        "text": "Quando uma gala acabar, abre <b>{stats}</b>. Em <b>{breakdown}</b> estão todos os votos, e em <b>{votingData}</b> também a classificação completa de cada país.",
+        "words": "estatísticas tabela 12 pontos detalhado jurados percentagem"
       },
-      "soundEffects": {
-        "title": "Efeitos Sonoros e Áudio de Fundo",
-        "content": "No separador Som do construtor de temas, um conjunto de sons dá som a todo o espetáculo, ou escolha um som para cada momento: a música de fundo, o desfile das bandeiras, os 12 pontos, o televoto, o vencedor e outros. A biblioteca reúne os sons mais usados pelos fãs. Também pode carregar o seu ficheiro (até 5 MB) ou uma ligação, e cada som pode começar com atraso."
+      "records": {
+        "title": "Ver as estatísticas dos teus concursos",
+        "text": "Conta cada concurso que guardares com o resultado. As vitórias, os lugares e os recordes estão em <b>{history}</b>, em <b>{yours}</b>.",
+        "words": "minhas estatísticas classificação melhores vitórias história"
       },
-      "visualDetails": {
-        "title": "Linhas e animações",
-        "content": "Em Linhas, no editor de temas, escolhe o aspeto de uma linha: reta ou arredondada, a forma da bandeira, a caixa de pontos, onde ficam os últimos pontos e os nomes em maiúsculas. Em Animações experimenta as animações dos 12 pontos dos concursos de 2013 a 2026 e muda as suas cores, velocidade e partes. Também aí escolhe como uma linha sobe e a introdução antes de cada voto. Toque no marcador para ver tudo em ação."
-      }
-    },
-    "more": {
-      "finalStats": {
-        "title": "Estatísticas Finais e Detalhe de Votação",
-        "content": "Após qualquer fase terminar, toque em 'Estatísticas' na barra de ações da fase para abrir os resultados detalhados. O separador Detalhes mostra uma matriz de votação completa — as alocações exatas de pontos de cada votante para cada entrada, divididas em colunas de Júri, Televoto e Total. Use-o para ver exatamente quem deu (ou não deu) pontos a qualquer entrada."
-      },
-      "splitStats": {
-        "title": "Divisão Júri vs. Televoto",
-        "content": "O separador Divisão no modal de estatísticas coloca a classificação do júri de cada entrada ao lado da sua classificação no televoto, facilitando a identificação das maiores discrepâncias entre a opinião dos especialistas e o voto do público. As entradas com uma grande diferença entre os dois são onde o drama acontece."
-      },
-      "shareScoreboard": {
-        "title": "Partilhar Painel como Imagem",
-        "content": "Carregue em 'Partilhar' no cabeçalho da simulação para abrir o gerador de imagens. Personalize a disposição (1–4 colunas), proporção (Paisagem 16:9, Quadrado 1:1, ou Retrato 3:4), título, subtítulo e se deve mostrar classificações e pontos. Descarregue o resultado como PNG ou use a partilha nativa no telemóvel."
-      },
-      "shareStats": {
-        "title": "Partilhar Estatísticas como Imagem",
-        "content": "Dentro do modal de Estatísticas, um botão de partilha permite-lhe exportar a tabela de resultados completa (detalhes, divisão ou resumo) como PNG descarregável. Ótimo para partilhar detalhe do painel nas redes sociais ou em comunidades de fãs da Eurovisão."
-      },
-      "graphics": {
-        "title": "Gráficos (Beta)",
-        "content": "Abra o widget de Gráficos para criar as suas próprias imagens: cartões de resultados, tops 10, cartazes, tabelas de estatísticas e mais.<list><item><strong>Comece</strong> a partir de um modelo, de um design de Comunidade ou de uma tela em branco. «Abrir no editor» na janela da imagem de partilha também leva a imagem atual para o editor.</item><item><strong>Edite</strong>: adicione texto, imagens, formas, bandeiras, painéis e tabelas de estatísticas, depois mova, redimensione e rode-os. Defina o tamanho da tela, o fundo e o tema. Em Dados, escolha o que os painéis mostram: o painel em direto, um concurso guardado ou uma lista manual.</item><item><strong>Exporte</strong> a imagem em PNG ou JPEG para descarregar, partilhar ou copiar.</item><item><strong>Publique</strong> (requer sessão iniciada) como público, listado em Comunidade, ou privado, partilhado por link. Pode escolher campos editáveis para que outros alterem só esses num formulário curto antes de gerar a imagem. Dê gosto e guarde designs de outros utilizadores para os encontrar em Guardados.</item></list>Os designs ficam guardados neste navegador, por isso use «Exportar (.json)» em Os seus para manter uma cópia de segurança."
-      },
-      "leaderboard": {
-        "title": "Tabela de Classificação Global por País",
-        "content": "A tabela de classificação por país (acessível em 'Concursos → Concursos Públicos') agrega resultados de todos os concursos públicos concluídos. Acompanha vitórias, top 3/5/10, pontos médios na Grande Final e sequências de qualificação. Use o filtro de ano para restringir a uma edição ou intervalo específico, ou ative 'Só países da Eurovisão' para excluir entradas não padrão."
-      },
-      "myStats": {
-        "title": "Os seus concursos, países e recordes",
-        "content": "Cada concurso que termina e guarda tem a sua própria página na História, em “Os seus”, com os resultados e os votos. Aí, cada país e cada entrada personalizada tem todo o seu registo: vitórias, lugares, séries e nul points, e Recordes reúne o melhor de todos os seus concursos. Abra em “Concursos → Os seus recordes”."
-      },
-      "communityFollowing": {
-        "title": "Seguir Outros Utilizadores",
-        "content": "No perfil público de qualquer utilizador (acessível clicando no seu nome de utilizador num tema ou concurso público), pode segui-lo. Os novos temas e concursos dos utilizadores seguidos aparecem num feed combinado 'A seguir' na sua própria página de perfil. Sem uma conta ainda pode navegar nos separadores Público nos widgets de Temas e Concursos."
-      },
-      "uiPreferences": {
-        "title": "Preferências de Interface",
-        "content": "Personalize a aparência em Definições → Preferências de Interface:<list><item><strong>Estilos de bandeira</strong> — mude para ícones de coração, bandeiras redondas/quadradas minimalistas ou mantenha as retangulares padrão</item><item><strong>Mostrar sempre classificações</strong> — mantenha os números de posição sempre visíveis, mais um indicador de mudança de posição mostrando subida ou descida</item><item><strong>Popups</strong> — ative/desative o popup de qualificados, anúncio de vencedor e confettis independentemente</item><item><strong>Modo de ecrã completo</strong> — entre em ecrã completo para uma vista do painel totalmente imersiva</item><item><strong>Barra de progresso de votação do júri</strong> — mostra quantos países já votaram na ronda de júri atual</item><item><strong>Substituir fonte do tema</strong> — fixe uma fonte específica independentemente de qual tema está ativo</item><item><strong>Áudio</strong> — defina níveis de volume separados para efeitos sonoros e música de fundo, ou desative todo o áudio do tema de uma vez</item><item><strong>Efeitos de inverno</strong> — ative neve a cair com um controlo deslizante de intensidade ajustável</item><item><strong>Ativar revelação do vencedor</strong> — o último televoto é revelado com animação especial (estilo ESC 2026)</item></list>"
-      },
-      "confirmations": {
-        "title": "Popups de Confirmação",
-        "content": "Em Definições → Confirmações pode ativar ou desativar diálogos de confirmação individuais — por exemplo, os prompts para cancelar uma simulação, eliminar um concurso ou terminar sessão. Desative os que achar perturbadores; podem ser reativados a qualquer momento. 'Repor Todas as Confirmações' restaura todos os prompts desativados de uma vez."
-      },
-      "language": {
-        "title": "Suporte de Idioma",
-        "content": "O DouzePoints suporta 9 idiomas: Inglês, Francês, Espanhol, Alemão, Italiano, Grego, Polaco, Ucraniano e Português. Mude o idioma ativo em 'Definições → Preferências de Interface → Idioma'. Todos os idiomas exceto o Inglês são atualmente produzidos por tradução automática, pelo que podem aparecer imprecisões ocasionais."
-      },
-      "feedback": {
-        "title": "Feedback e Novidades",
-        "content": "Encontrou um erro, tem uma ideia de funcionalidade ou só quer deixar um comentário? Clique no ícone de informação no cabeçalho (ao lado deste botão de guia) para abrir o painel de Feedback. Também mostra um changelog completo ('Novidades') e um roteiro de funcionalidades futuras. Pode fazer um relatório no GitHub Issues ou enviar um e-mail diretamente ao programador."
+      "account": {
+        "title": "Para que precisas de uma conta",
+        "text": "Para guardar concursos, criar temas e países e seguir outros fãs. Para jogar não é precisa. Podes entrar com Google, Apple ou um código enviado para o teu email. Também a podes apagar no teu perfil.",
+        "words": "iniciar sessão entrar login registar google apple email apagar eliminar conta"
       }
     }
   },

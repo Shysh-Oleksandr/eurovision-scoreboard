@@ -1,7 +1,7 @@
 'use client';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { useSetupUiStore } from '../state/setupUiStore';
 
@@ -13,6 +13,10 @@ import PoolCategory from './PoolCategory';
 import { useLineupSearch } from './useLineupSearch';
 
 import { collapsibleRows } from '@/helpers/collapsibleRows';
+import { useHelpRequest } from '@/state/helpStore';
+
+/** The pool's own transition (`duration-300`), and a frame. */
+const OPENING_MS = 320;
 
 interface CountryPoolProps {
   isSignedIn: boolean;
@@ -31,6 +35,7 @@ const CountryPool: React.FC<CountryPoolProps> = ({ isSignedIn }) => {
   const setPoolOpen = useSetupUiStore((state) => state.setPoolOpen);
   const setSearch = useSetupUiStore((state) => state.setSearch);
   const { search, matches } = useLineupSearch();
+  const headerRef = useRef<HTMLDivElement>(null);
   const [hasBeenOpened, setHasBeenOpened] = useState(poolOpen);
 
   // A search always shows the pool contents.
@@ -40,6 +45,15 @@ const CountryPool: React.FC<CountryPoolProps> = ({ isSignedIn }) => {
     if (open) setHasBeenOpened(true);
   }, [open]);
 
+  useHelpRequest('countryPool', () => {
+    setPoolOpen(true);
+    // Once it has opened: the last card, it can't reach the top before that.
+    setTimeout(
+      () => headerRef.current?.scrollIntoView({ block: 'start' }),
+      OPENING_MS,
+    );
+  });
+
   return (
     <DropZone
       id={POOL_ROOT_LIST}
@@ -47,6 +61,7 @@ const CountryPool: React.FC<CountryPoolProps> = ({ isSignedIn }) => {
       className="dp-pool rounded-[14px] overflow-hidden"
     >
       <div
+        ref={headerRef}
         className="flex items-center gap-[11px] px-3.5 py-[13px] flex-wrap cursor-pointer select-none"
         onClick={headerToggleHandler(() => setPoolOpen(!poolOpen))}
       >

@@ -2086,7 +2086,8 @@
     "new": "Neu",
     "alsoNew": "Auch neu",
     "changeInSettings": "In den Einstellungen ändern",
-    "showOlder": "Ältere Updates anzeigen"
+    "showOlder": "Ältere Updates anzeigen",
+    "helpFirst": "Suchst du etwas in der App? Schau zuerst in der <link>Hilfe</link> nach."
   },
   "share": {
     "titleResults": "Ergebnisse teilen",
@@ -2145,179 +2146,138 @@
     "linkCopied": "Link kopiert",
     "linkCopyFailed": "Der Link konnte nicht kopiert werden"
   },
-  "guide": {
-    "title": "Funktionsübersicht",
-    "tabs": {
-      "start": "Start",
-      "setup": "Setup",
-      "voting": "Voting",
-      "themes": "Themes",
-      "more": "Mehr"
+  "help": {
+    "title": "Hilfe",
+    "search": "Hilfe und Einstellungen",
+    "inSettings": "In den Einstellungen öffnen",
+    "nothing": "Nichts gefunden für „{query}“.",
+    "found": "{count, plural, one {# Treffer} other {# Treffer}}",
+    "contact": "Nicht gefunden? Schreib mir: <email></email>",
+    "groups": {
+      "show": "Die Show",
+      "contest": "Dein Contest",
+      "after": "Ergebnis und Speichern"
     },
-    "start": {
-      "gettingStarted": {
-        "title": "Schnellstart-Anleitung",
-        "content": "<list><item>Wähle ein Jahr im Dropdown oben links, um die offizielle Eurovision-Lineup zu laden, und drücke dann Start, um die Simulation zu starten.</item><item>Während des Votings klicke auf ein Land im Scoreboard, um ihm die aktuellen Punkte zu geben, oder nutze „Zufällig abstimmen“, damit die App entscheidet.</item><item>Gehe durch jede Show, indem du alle Stimmen vergibst und auf Weiter klickst</item><item>Nach allen Shows kannst du die detaillierten Statistiken ansehen oder ein teilbares Scoreboard-Bild generieren.</item></list>"
+    "answers": {
+      "watch": {
+        "title": "Die Show von selbst laufen lassen",
+        "text": "Drücke während der Abstimmung auf <b>{present}</b> und schau zu. Das Tempo findest du unter <gear></gear> daneben. In den Einstellungen kann auch jede Show von selbst starten.",
+        "words": "automatisch präsentation autoplay tempo geschwindigkeit stream aufnehmen"
       },
-      "signIn": {
-        "title": "Mehr Funktionen mit einem Konto freischalten",
-        "content": "<list><item>Klicke auf das Profilsymbol im Widget-Bereich, um dich mit Google anzumelden.</item><item>Die Anmeldung schaltet Cloud-Speicherung für deine Wettbewerbe, Erstellen und Veröffentlichen eigener Themes, Hinzufügen eigener Beiträge und soziale Funktionen frei.</item><item>Ohne Konto kannst du weiterhin öffentliche Themes und Wettbewerbe durchsuchen und anwenden, aber nicht speichern, kopieren, liken oder eigene erstellen.</item><item>Deine vorhandenen lokalen Daten bleiben beim Anmelden erhalten.</item></list>"
+      "points": {
+        "title": "Selbst Punkte vergeben",
+        "text": "Bei den Jurys wählst du ein Land auf der Anzeigetafel, und es bekommt die nächsten Punkte. Beim Televoting tippst du ein, wie viele Punkte jedes Land bekommt. Wenn du alle Stimmen vor der Show festlegen willst, schalte <b>{ownVotes}</b> ein.",
+        "words": "manuell von hand vorbestimmte stimmen gesamtpunkte tabelle excel import"
       },
-      "savingContests": {
-        "title": "Wettbewerbe speichern und laden",
-        "content": "Klicke auf das Speichersymbol rechts auf der aktuellen Wettbewerbskarte oder öffne das Wettbewerbe-Widget und klicke auf „Wettbewerb erstellen“, um dein aktuelles Setup und die Simulationsergebnisse in der Cloud zu speichern. Du kannst gespeicherte Wettbewerbe später neu laden, auf die zuletzt gespeicherte Version zurücksetzen oder sie per Link teilen. Öffentliche Wettbewerbe können von anderen Nutzern durchsucht und geladen werden."
+      "odds": {
+        "title": "Ein Land öfter oder seltener gewinnen lassen",
+        "text": "Die Stimmen der App folgen den Quoten: Je höher sie sind, desto mehr Punkte bekommt das Land. Wenn immer dieselben gewinnen, erhöhe <b>{randomness}</b>. Nachbarn und Freunde helfen sich auch, und das kannst du ebenfalls ändern.",
+        "words": "zufall chance favoriten wahrscheinlichkeit diaspora beziehungen blöcke immer"
       },
-      "customEntries": {
-        "title": "Eigene Beiträge",
-        "content": "Angemeldete Nutzer können fiktive oder nicht standardmäßige Beiträge erstellen — zum Beispiel ein Land, das nie bei der Eurovision teilgenommen hat, oder ein erfundenes — mit eigenem Namen und Flagge (Upload oder URL). Eigene Beiträge können in Gruppen organisiert und aus Wettbewerben anderer Nutzer importiert werden."
-      }
-    },
-    "setup": {
-      "yearData": {
-        "title": "Jahresauswahl und offizielle Daten",
-        "content": "Nutze das Dropdown oben links, um eine ESC-Ausgabe (1956–2027), JESC-Ausgabe (2003–2026) oder ESC-Asia-Ausgabe (2026) zu wählen. Die Auswahl eines Jahres lädt automatisch die offizielle Lineup dieser Ausgabe. Dasselbe Dropdown ermöglicht auch das schnelle Laden eines deiner gespeicherten Wettbewerbe. Eine Ausgabe, die du nicht änderst, ist aufgebaut wie die echte Show: mit ihren Wählern, ihrer Startreihenfolge und ihrem Abstimmungssystem, aber jedes Mal neuen Stimmen. Änderst du etwas, wird es deine Version; „Zurück zum echten Aufbau“ auf der Contest-Karte macht das rückgängig."
+      "qualifiers": {
+        "title": "Ohne Punkte wählen, wer weiterkommt",
+        "text": "Schalte <b>{pickQualifiers}</b> ein. Dann wählst du im Halbfinale nur aus, wer weiterkommt.",
+        "words": "halbfinale qualifikanten geteilter bildschirm split screen finalisten"
       },
-      "countryAssignment": {
-        "title": "Länderzuweisung",
-        "content": "Die beim Auswählen eines Jahres angezeigten Länder sind ein Ausgangspunkt, keine feste Liste. Ziehe Länder in der Setup-Modale per Drag-and-drop zwischen den Shows (Halbfinale 1, Halbfinale 2, Grand Final) und der Liste „Nicht teilnehmend“ hin und her, oder klicke auf ein Land, um es zu verschieben. Du kannst auch Länder aus anderen Jahren, anderen Kontinenten oder eigene Beiträge hinzufügen."
+      "quick": {
+        "title": "Direkt zum Ergebnis",
+        "text": "Öffne während der Show <more></more> und wähle <b>{stage}</b> oder <b>{contest}</b>. Die Abstimmung kannst du danach trotzdem noch ansehen.",
+        "words": "schnelles ergebnis sofort simulieren überspringen"
       },
-      "allocationDraw": {
-        "title": "Auslosung der Halbfinals",
-        "content": "Aktiviere „Auslosung“ (Würfel-Button) in der Setup-Modale, um die Halbfinalisten wie bei der EBU Topf für Topf auf die Halbfinals zu verteilen. Führe die Auslosung Schritt für Schritt durch oder springe direkt zum Ergebnis und drücke dann „In die Aufstellung übernehmen“, um die Halbfinals und die Hälften ihrer Startreihenfolge zu füllen. Standardmäßig gelten die offiziellen Töpfe und Regeln; unter „Anpassen“ änderst du Töpfe, Halbfinalgrößen, Hälften und wo die vorqualifizierten Länder abstimmen. Benötigt mindestens zwei Halbfinals."
+      "reveal": {
+        "title": "Ändern, wie der Sieger enthüllt wird",
+        "text": "Das Televoting des letzten Landes kann auf einer <b>{ladder}</b>, auf einem <b>{bar}</b> oder direkt auf der Anzeigetafel kommen. Das geht mit jedem Theme.",
+        "words": "finale enthüllung geteilter bildschirm split screen letzte zwei länder 2026 gewinner animation"
       },
-      "grandFinalOnly": {
-        "title": "Nur-Finale-Modus",
-        "content": "Schalte den Schalter „Nur Finale“ im Setup um, um die Halbfinals zu überspringen und ein eigenständiges Grand Final mit allen Beiträgen direkt darin durchzuführen. Das Zurückschalten stellt die volle Drei-Show-Struktur wieder her (Halbfinale 1, Halbfinale 2, Grand Final)."
+      "real": {
+        "title": "Die echten Stimmen und Ergebnisse sehen",
+        "text": "<b>{history}</b> hat jeden Eurovision seit 1956 und jeden Junior Eurovision seit 2003. Jeden Eurovision seit 2004 kannst du mit den echten Stimmen noch einmal ansehen. <b>{whatIf}</b> zählt sie neu: ohne die Jurys, ohne das Televoting oder ohne Länder deiner Wahl.",
+        "words": "wiederholen echte show offiziell vergangene statistik rekorde geschichte junior"
       },
-      "customStages": {
-        "title": "Eigene Shows",
-        "content": "Neben den standardmäßigen Halbfinals und dem Grand Final kannst du beliebig viele zusätzliche Shows erstellen — Heats, Viertelfinals und mehr. Jede Show hat einen eigenen Namen, Voting-Modus (Jury + Televote, Nur Televoting oder Kombiniert) und Qualifikationsregeln, die festlegen, wie viele Beiträge weiterkommen und in welche Show. Mit „Welche Plätze“ schickst du verschiedene Plätze in unterschiedliche Folge-Shows."
+      "quiz": {
+        "title": "Ein Quiz spielen oder zu einer Show herunterzählen",
+        "text": "<b>{trivia}</b> hat jeden Tag neue Rätsel und ein Quiz. <b>{calendar}</b> zählt die Tage bis zu echten und erfundenen Shows. Beides findest du im Setup über deinem Contest.",
+        "words": "trivia rätsel spiel täglich song erraten countdown termin datum"
       },
-      "votingModes": {
-        "title": "Voting-Modus pro Show",
-        "content": "Jede Show kann ein anderes Voting-System nutzen, konfiguriert im Tab Einstellungen des Show-Editors:<list><item><strong>Jury und Televote</strong> — zwei getrennte Runden: zuerst werden alle Jury-Stimmen land für Land vergeben, dann werden alle Televote-Punkte gemeinsam enthüllt</item><item><strong>Nur Televoting</strong> — Jury-Voting überspringen; nur Televote-Punkte werden vergeben</item><item><strong>Nur Jury</strong> — Televote überspringen; nur Jury-Punkte werden vergeben</item><item><strong>Kombiniert</strong> — Jury- und Televote-Punkte werden in einer Runde pro abstimmendem Land vergeben (kann derzeit ungenau funktionieren)</item></list>Standard für das Grand Final ist Jury und Televote, entsprechend dem Eurovision-Format."
+      "countries": {
+        "title": "Länder hinzufügen oder entfernen",
+        "text": "Wähle im Setup ein Land und dann <b>{moveTo}</b>. Du kannst es auch ziehen. Länder, die nicht dabei sind, findest du im <b>{pool}</b> unter den Shows.",
+        "words": "teilnehmer halbfinale verschieben fehlt startfeld"
       },
-      "votingCountries": {
-        "title": "Abstimmende Länder",
-        "content": "Um diese Tabs zu öffnen, drücke den Pfeil an Start oder Weiter und dann „Erst … einrichten“. Im Tab „Wähler“ jeder Show wählst du genau aus, welche Länder in dieser Show abstimmen, in der Reihenfolge, in der ihre Sprecher aufgerufen werden. Füge Länder aus der Liste „Wähler hinzufügen“ hinzu (auf dem Handy über „Hinzufügen“) und entferne sie mit ×, oder ersetze die ganze Liste über „Wähler festlegen“, zum Beispiel durch die echten Wähler des Jahres. Wählersets werden pro Show konfiguriert, sodass Halbfinals und Grand Final völlig unterschiedliche Wähler haben können, und „Rest of the World“ kann als zusätzlicher Wähler dazukommen."
+      "madeUp": {
+        "title": "Ein eigenes Land erfinden",
+        "text": "Gib ihm einen Namen, eine Flagge und Farben. Du findest es dann im <b>{pool}</b> unter <b>{custom}</b> und kannst es in jedem Contest verwenden. Dafür brauchst du ein Konto.",
+        "words": "eigener beitrag fiktiv region flagge hochladen ausgedacht"
       },
-      "voterChannels": {
-        "title": "Jury- vs. Televote-Wähler",
-        "content": "In einer Show „Jury und Televote“ stimmt jeder Wähler standardmäßig in beiden Kanälen ab, außer „Rest of the World“, das nur im Televote abstimmt. Drücke im Tab „Wähler“ auf „Kanäle“, um das pro Wähler zu ändern: Die Liste wird zu einer Tabelle mit einer Spalte für die Jury und einer für das Televoting, sodass ein Land im Televote, aber nicht in der Jury abstimmen kann, und „Rest of the World“ auch eine Jury-Stimme bekommen kann. Wähler, die nur in einem Kanal abstimmen, zeigen das unter ihrem Namen. Die Reihenfolge der Jury-Sprecher folgt weiterhin der Listenreihenfolge. In anderen Voting-Modi werden diese Einstellungen beibehalten, aber pausiert."
+      "rename": {
+        "title": "Name oder Flagge eines Landes ändern",
+        "text": "Wähle im Setup das Land und dann <b>{edit}</b>. Das gilt nur für diesen Contest, außer du kreuzt <b>{useByDefault}</b> an.",
+        "words": "umbenennen alter name historisch mazedonien türkei rest der welt"
       },
-      "runningOrder": {
-        "title": "Startreihenfolge",
-        "content": "Um diese Tabs zu öffnen, drücke den Pfeil an Start oder Weiter und dann „Erst … einrichten“. Bevor du eine Show startest, öffne den Tab Startreihenfolge, um Beiträge per Drag-and-Drop in deine gewünschte Performance-Reihenfolge zu bringen. Die Startreihenfolge dient auch als Tiebreaker: haben zwei Beiträge identische Gesamtpunkte und Televote-Punkte, rangiert der früher aufgetretene höher."
+      "songs": {
+        "title": "Künstler und Songs hinzufügen",
+        "text": "Schreib sie selbst oder lass die App welche erfinden. Sie stehen in der Startreihenfolge, beim Sieger und auf geteilten Bildern.",
+        "words": "sänger lieder titel erzeugen zufällige namen"
       },
-      "seasons": {
-        "title": "Saisons: Vorentscheide und Hauptwettbewerb",
-        "content": "Eine Saison fasst die Vorentscheide eines Jahres und den Hauptwettbewerb, auf den sie hinführen, an einem Ort zusammen. Gespielt wird in beliebiger Reihenfolge.<list><item><strong>Starten</strong> kannst du eine im ⋯-Menü der Wettbewerbskarte unter „Zur Saison machen“ oder unter Wettbewerbe → Neue Saison. Der Wettbewerb auf dem Bildschirm wird zum Hauptwettbewerb.</item><item><strong>Die Reihe</strong> unter der Wettbewerbskarte enthält Länder, den Hauptwettbewerb und eine Kachel für jeden Vorentscheid. Tippe auf eine Kachel, um zu wechseln: Der offene Wettbewerb wird zuerst gespeichert, und der andere öffnet sich dort, wo du aufgehört hast.</item><item><strong>+ Vorentscheid</strong> startet einen für ein Land: aus dem offiziellen Line-up der Bibliothek, aus dem Format des Vorjahres mit erfundenen Beiträgen, aus einem allgemeinen Format oder von null. Seine Beiträge gehören zu diesem Vorentscheid; „In meinen Beiträgen speichern“ im Menü eines Beitrags kopiert ihn in deine eigenen Beiträge.</item><item><strong>Länder</strong> zeigt, was jedes Land schickt: den Sieger seines Vorentscheids, den offiziellen Beitrag, den Song der Ausgabe oder einen erfundenen. Ändere einen Song, zieh ein Land zurück oder hol die Ergebnisse aller offenen Vorentscheide auf einmal.</item><item>Eine Saison speichert sich von selbst, wenn eine Show endet, wenn ein Sieger feststeht und ein paar Sekunden nach einer Änderung im Setup: zuerst auf diesem Gerät, und in deinem Konto, wenn du angemeldet bist.</item></list>"
-      }
-    },
-    "voting": {
-      "customPointsSystem": {
-        "title": "Eigenes Punktesystem",
-        "content": "Gehe zu „Einstellungen → Voting“, um die Punkte pro Position zu konfigurieren. Du kannst Werte hinzufügen, entfernen oder neu anordnen. Aktiviere „Separates Jury-/Televote-Punktesystem“, um eine völlig andere Skala für Jury und Televote zu nutzen. Klicke auf das Funkeln-Symbol, um die Douze-Points-Animation für einen bestimmten Punktwert umzuschalten."
+      "details": {
+        "title": "Name, Jahr, Gastgeber oder Logo eines Contests ändern",
+        "text": "Drücke im Setup auf das Logo oder das Herz auf der Karte des Contests. Name, Jahr und Gastgeber findest du daneben in <more></more> unter <b>{edit}</b>.",
+        "words": "umbenennen gastgeberland stadt banner herz titel"
       },
-      "predefinedVoting": {
-        "title": "Vordefiniertes Voting und Presets",
-        "content": "Aktiviere „Vordefiniertes Voting“ in „Einstellungen → Voting“, um die Stimmen jedes Landes vor Simulationsstart festzulegen. Drei Modi — Detailliert, Rang und Gesamt — schreiben alle in dieselbe Voting-Matrix: Bearbeite das vollständige Wähler×Beitrag-Grid, ziehe Beiträge in die gewünschte Endreihenfolge und generiere eine passende Aufschlüsselung, oder gib Ziel-Summen pro Land ein und generiere die bestmögliche Aufschlüsselung. Wechsle jederzeit zwischen Modi, ohne Daten zu verlieren. Speichere Detailliert- oder Gesamt-Presets lokal oder importiere/exportiere Tabellen im Detailliert-Modus — perfekt, um offizielle Eurovision-Ergebnisse nachzuspielen oder ein bestimmtes Szenario zu teilen."
+      "stages": {
+        "title": "Weitere Stages hinzufügen",
+        "text": "Vorrunden, Viertelfinals, eine zweite Chance oder etwas anderes: Für jede Stage wählst du, wie viele Länder weiterkommen und wohin.",
+        "words": "halbfinale qualifikation runde vorrunde gruppe show stufe"
       },
-      "oddsRandomness": {
-        "title": "Quoten und Zufall",
-        "content": "In „Einstellungen → Quoten“ weist du Jury- und Televote-Quoten (0–100) jedem Land zu, um zu beeinflussen, wie Zufallsstimmen verteilt werden. Höhere Quoten bedeuten bessere Chancen auf mehr Punkte. Der Regler Zufallsgrad steuert, wie eng die Simulation diesen Quoten folgt: links für vorhersehbare Ergebnisse entlang der Quoten, rechts für chaotische Anything-can-happen-Simulationen."
+      "voters": {
+        "title": "Auswählen, wer abstimmt",
+        "text": "Drücke vor einer Show den Pfeil am Startknopf, um sie einzurichten. Unter <b>{voters}</b> stehen alle, die abstimmen. Mit <b>{channels}</b> kann ein Land nur bei den Jurys oder nur im Televoting abstimmen.",
+        "words": "abstimmende länder jury televoting rest der welt reihenfolge sprecher juroren"
       },
-      "diasporaAffinity": {
-        "title": "Diaspora & Affinität",
-        "content": "In „Einstellungen → Beziehungen“ lenken Voting-Blöcke, Nachbarschaft, Diaspora und Rivalitäten zufällige Stimmen zu bestimmten Ländern hin (oder von ihnen weg) – basierend auf über 20 Jahren echter Abstimmungsdaten. Mit dem Regler „Stärke“ skalierst du den Effekt; außerdem kannst du einzelne Paare anpassen oder eigene Paare und Blöcke hinzufügen."
+      "draw": {
+        "title": "Die Halbfinals auslosen",
+        "text": "Schalte <b>{draw}</b> ein, und die Länder kommen Topf für Topf in die Halbfinals, wie bei der echten Auslosung. Du brauchst mindestens zwei Halbfinals.",
+        "words": "töpfe lostöpfe hälften zufall zuteilung"
       },
-      "presentationMode": {
-        "title": "Präsentationsmodus",
-        "content": "Aktiviere „Präsentationsmodus aktivieren“ in „Einstellungen → Voting“, um ein Auto-Play-Panel unter dem Scoreboard hinzuzufügen. Stelle die Geschwindigkeit ein (0,5–7,5 Sekunden pro Aktion) und drücke Play, damit die Simulation hands-free läuft — ideal zum Streamen oder Aufnehmen. Aktiviere „Präsentation automatisch starten“, damit sie automatisch beim Voting-Start beginnt."
+      "finals": {
+        "title": "Einen Vorentscheid spielen",
+        "text": "Echte Vorentscheide stehen oben in der Contest-Auswahl unter <b>{tab}</b>. Eine Saison hält sie mit dem Hauptwettbewerb zusammen, und jeder Sieger kommt dorthin.",
+        "words": "saison auswahl melodifestivalen sanremo nationale vorentscheidung künstler"
       },
-      "pickQualifiers": {
-        "title": "Qualifikanten ohne Punktevergabe auswählen",
-        "content": "Aktiviere „Qualifikanten ohne Punktevergabe auswählen“ in „Einstellungen → Voting“, um festzulegen, welche Beiträge in die nächste Show kommen, ohne den vollen Voting-Prozess. In einem Halbfinale klicke auf einen Beitrag im Board, um ihn direkt zu qualifizieren, oder drücke „Los“. Ideal, wenn nur wichtig ist, wer weiterkommt, nicht die detaillierten Scores. Hinweis: Der Voting-Modus der Show beeinflusst weiterhin zufällige Qualifikanten. Eine einzelne Stage kann ihre Qualifikanten auch für sich allein auswählen lassen: „Qualifikanten auswählen“ im Tab „Allgemein“ ihres Stage-Setups. Offizielle Vorentscheid-Lineups tun das für Online-Wildcards."
+      "next": {
+        "title": "Mit dem nächsten Jahr weitermachen",
+        "text": "Wenn ein Contest einen Sieger hat, drücke auf <b>{next}</b>. Der Sieger ist Gastgeber, und die Länder kommen wieder, auf Wunsch mit neuen Songs und Quoten.",
+        "words": "gastgeber fortsetzen serie nochmal"
       },
-      "moreOptions": {
-        "title": "Weitere Voting-Optionen",
-        "content": "Zusätzliche Optionen in Einstellungen → Voting und der Simulationskopfzeile:<list><item><strong>Split-Screen-Qualifikanten-Modus</strong> — ein ESC-2025-Moment, in dem mehrere Kandidaten nebeneinander erscheinen und du einen zum Qualifizieren auswählst. Konfiguriere 2–6 Kandidaten pro Enthüllung und ob der letzte Qualifikant auch den Split-Screen nutzt.</item><item><strong>Televote-Reihenfolge</strong> — auf niedrig nach hoch stellen, um Televote-Ergebnisse von wenigsten zu meisten Punkten bekanntzugeben, wie bei ESC 2016–2018.</item><item><strong>Jurypunkte</strong> — wie die Jurypunkte eines Landes erscheinen, in Präsentationen und wenn „Zufällig“ eine ganze Wertung vergibt: einzeln, gruppiert (erst die niedrigeren Punkte, dann die 12) oder die niedrigeren Punkte zuerst in einer eigenen Liste wie beim Eurovision. Auch in den Präsentationsoptionen.</item><item><strong>Rückgängig und Neustart</strong> — Rückgängig geht bis zu 100 Aktionen zurück; Neustart setzt die gesamte Simulation zurück.</item><item><strong>Eigenes Punktesystem</strong> — Gehe zu „Einstellungen → Voting“, um die Punkte pro Position zu konfigurieren. Du kannst Werte hinzufügen, entfernen oder neu anordnen. Aktiviere „Separates Jury-/Televote-Punktesystem“, um eine völlig andere Skala für Jury und Televote zu nutzen. Klicke auf das Funkeln-Symbol, um die Douze-Points-Animation für einen bestimmten Punktwert umzuschalten.</item><item><strong>Vordefiniertes Voting und Presets</strong> — Aktiviere „Vordefiniertes Voting aktivieren“ in „Einstellungen → Voting“, um die Stimmen jedes Landes vor Simulationsstart auszufüllen. Eine vollständige Voting-Matrix erlaubt dir, jedem Beitrag spezifische Punkte von jedem Wähler zuzuweisen. Speichere die Konfiguration lokal als benanntes Preset, um sie jederzeit neu zu laden — perfekt, um offizielle Eurovision-Ergebnisse nachzuspielen oder ein bestimmtes Szenario zu teilen.</item><item><strong>Quoten und Zufall</strong> — In „Einstellungen → Quoten“ weist du Jury- und Televote-Quoten (0–100) jedem Land zu, um zu beeinflussen, wie Zufallsstimmen verteilt werden. Höhere Quoten bedeuten bessere Chancen auf mehr Punkte. Der Regler Zufallsgrad steuert, wie eng die Simulation diesen Quoten folgt: links für vorhersehbare Ergebnisse entlang der Quoten, rechts für chaotische Anything-can-happen-Simulationen.</item><item><strong>Präsentationsmodus</strong> — Aktiviere „Präsentationsmodus aktivieren“ in „Einstellungen → Voting“, um ein Auto-Play-Panel unter dem Scoreboard hinzuzufügen. Stelle die Geschwindigkeit ein (0,5–7,5 Sekunden pro Aktion) und drücke Play, damit die Simulation hands-free läuft — ideal zum Streamen oder Aufnehmen. Aktiviere „Präsentation automatisch starten“, damit sie automatisch beim Voting-Start beginnt.</item><item><strong>Qualifikanten ohne Punktevergabe auswählen</strong> — Aktiviere „Qualifikanten ohne Punktevergabe auswählen“ in „Einstellungen → Voting“, um festzulegen, welche Beiträge in die nächste Show kommen, ohne den vollen Voting-Prozess. In einem Halbfinale klicke auf einen Beitrag im Board, um ihn direkt zu qualifizieren, oder drücke „Los“. Ideal, wenn nur wichtig ist, wer weiterkommt, nicht die detaillierten Scores. Hinweis: Der Voting-Modus der Show beeinflusst weiterhin zufällige Qualifikanten.</item><item><strong>Jury-Enthüllung mit Skalen-Countdown</strong> — das JESC-2024-Format: Die Jury-Wertung erscheint als Balkendiagramm, das zuerst alle 1 Punkte aller Jurys auf einmal zeigt, dann alle 2 Punkte usw., bevor die Sprecher ihre 12 Punkte verkünden.</item></list>"
-      }
-    },
-    "themes": {
-      "yearThemes": {
-        "title": "Jahres-Themes und Auto-Sync",
-        "content": "Viele ESC- und JESC-Ausgaben haben ein eingebautes Theme, inspiriert von der visuellen Identität des Jahres — Farben, Schriften, Flaggenstile und Animationen. Die Jahreswahl im Dropdown schlägt automatisch das passende Theme vor. Wechselst du das Jahr, während bereits ein Theme aktiv ist, erscheint ein Sync-Button in der Kopfzeile, um das korrekte Jahres-Theme anzuwenden."
+      "theme": {
+        "title": "Ein eigenes Theme machen",
+        "text": "Du wählst Hintergrund, Farben, Schriften, Zeilen, die Animation der 12 Punkte und Sounds. Dafür brauchst du ein Konto, aber die Themes in der <b>{community}</b> kann jeder verwenden.",
+        "words": "design gestalten anpassen hintergrund video schrift musik sound douze points aussehen"
       },
-      "browseThemes": {
-        "title": "Community-Themes durchsuchen",
-        "content": "Öffne das Themes-Widget, um öffentliche Themes anderer Nutzer zu durchsuchen — kein Konto nötig zum Durchsuchen oder Anwenden. Melde dich an, um ein Theme zu liken, in deiner Sammlung zu speichern, als Ausgangspunkt zu kopieren oder von Grund auf zu erstellen."
+      "save": {
+        "title": "Einen Contest speichern",
+        "text": "<b>{save}</b> steht im Setup auf der Karte des Contests und während der Show in <more></more>. Die Ergebnisse werden mitgespeichert. Ein neuer Contest ist öffentlich, andere können ihn also finden, außer du stellst ihn auf <b>{private}</b>.",
+        "words": "laden öffnen wieder link teilen konto weg löschen"
       },
-      "customThemeBuilder": {
-        "title": "Eigener Theme-Editor",
-        "content": "Angemeldet erstellst du im Theme-Editor dein eigenes Theme, daneben siehst du ein Stück des echten Boards. Unter Aussehen wählst du das Ausgangs-Theme, ein Hintergrundbild oder -video und die Interface-Farbe. Unter Farben änderst du eine Farbe überall, wo sie vorkommt, oder tippst auf einen Teil des Boards und änderst nur ihn. Rückgängig geht Schritt für Schritt zurück, und ein unfertiges Theme kann als Entwurf auf deinem Gerät bleiben."
+      "image": {
+        "title": "Das Ergebnis als Bild teilen",
+        "text": "Drücke auf <b>{share}</b> beim Ergebnis oder in <more></more>. Für Poster, Top Tens und andere Bilder gibt es <b>{graphics}</b>.",
+        "words": "foto herunterladen screenshot export anzeigetafel posten instagram"
       },
-      "customFonts": {
-        "title": "Eigene Schriftarten",
-        "content": "Wähle im Theme-Builder eine integrierte Schriftart oder lade deine eigene hoch (WOFF2, WOFF, TTF oder OTF – bis zu vier Schriftschnitte oder eine variable Schrift). Hochgeladene Schriftarten landen in deiner Schriftarten-Bibliothek und sind in jedem Theme nutzbar; öffentliche Schriftarten anderer Nutzer kannst du dort hinzufügen. Ein Theme kann außerdem eine eigene Scoreboard-Schriftart für die Länderzeilen haben, während Menüs und Überschriften die Interface-Schriftart behalten."
+      "stats": {
+        "title": "Sehen, wer für wen gestimmt hat",
+        "text": "Wenn eine Show vorbei ist, öffne <b>{stats}</b>. Unter <b>{breakdown}</b> stehen alle Stimmen, unter <b>{votingData}</b> auch die ganze Rangliste jedes Landes.",
+        "words": "statistik tabelle 12 punkte detailliert juroren prozent"
       },
-      "soundEffects": {
-        "title": "Soundeffekte und Hintergrundaudio",
-        "content": "Im Tab „Ton“ des Theme-Editors gibt ein Sound-Set der ganzen Show ihre Sounds, oder du wählst für jeden Moment einen eigenen: Hintergrundmusik, Flaggenparade, 12 Punkte, Televote, Sieger und mehr. In der Bibliothek findest du die Sounds, die Fans am meisten nutzen. Du kannst auch eine eigene Datei hochladen (bis zu 5 MB) oder verlinken, und jeder Sound kann verzögert starten."
+      "records": {
+        "title": "Die Statistik deiner Contests sehen",
+        "text": "Jeder Contest, den du mit Ergebnis speicherst, zählt mit. Siege, Plätze und Rekorde findest du in <b>{history}</b> unter <b>{yours}</b>.",
+        "words": "meine rangliste beste siege rekorde geschichte"
       },
-      "visualDetails": {
-        "title": "Zeilen und Animationen",
-        "content": "Unter Zeilen im Theme-Editor bestimmst du, wie eine Zeile aussieht: gerade oder abgerundet, die Form der Flagge, das Punktefeld, wo die letzten Punkte stehen und ob Namen großgeschrieben sind. Unter Animationen probierst du die 12-Punkte-Animationen der Shows von 2013 bis 2026 aus und änderst ihre Farben, ihr Tempo und ihre Teile. Dort wählst du auch, wie eine Zeile aufsteigt, und das Intro vor jeder Wertung. Tippe auf das Board, um alles in Aktion zu sehen."
-      }
-    },
-    "more": {
-      "finalStats": {
-        "title": "Finale Statistiken und Voting-Aufschlüsselung",
-        "content": "Nach Abschluss einer Show tippe auf „Statistiken“ in der Phasen-Aktionsleiste, um die detaillierten Ergebnisse zu öffnen. Der Tab Breakdown zeigt eine vollständige Voting-Matrix — die exakte Punktevergabe jedes Wählers an jeden Beitrag, aufgeteilt in Jury-, Televote- und Total-Spalten. Damit siehst du genau, wer (nicht) Punkte an einen Beitrag gegeben hat."
-      },
-      "splitStats": {
-        "title": "Jury vs. Televote Split",
-        "content": "Der Tab Split in der Statistik-Modale stellt den Jury-Rang jedes Beitrags neben den Televote-Rang, sodass große Abweichungen zwischen Expertenmeinung und Publikumsvote leicht erkennbar sind. Beiträge mit großem Abstand zwischen beiden sind die dramatischsten."
-      },
-      "shareScoreboard": {
-        "title": "Scoreboard als Bild teilen",
-        "content": "Tippe auf „Teilen“ in der Simulationskopfzeile, um den Bildgenerator zu öffnen. Passe Layout (1–4 Spalten), Seitenverhältnis (Landscape 16:9, Square 1:1 oder Portrait 3:4), Titel, Untertitel sowie Anzeige von Rankings und Punkten an. Lade das Ergebnis als PNG herunter oder nutze natives Teilen auf dem Handy."
-      },
-      "shareStats": {
-        "title": "Statistiken als Bild teilen",
-        "content": "In der Statistik-Modale erlaubt ein Teilen-Button, die vollständige Ergebnistabelle (Breakdown, Split oder Summary) als herunterladbares PNG zu exportieren. Ideal zum Teilen detaillierter Scoreboard-Aufschlüsselungen in Social Media oder Eurovision-Fan-Communities."
-      },
-      "graphics": {
-        "title": "Grafiken (Beta)",
-        "content": "Öffne das Grafiken-Widget, um eigene Bilder zu erstellen: Ergebniskarten, Top 10s, Poster, Statistiktabellen und mehr.<list><item><strong>Starte</strong> mit einer Vorlage, einem Design aus Community oder einer leeren Leinwand. „Im Editor öffnen“ im Fenster zum Teilen von Bildern übernimmt auch das aktuelle Bild in den Editor.</item><item><strong>Bearbeite</strong>: Füge Text, Bilder, Formen, Flaggen, Scoreboards und Statistiktabellen hinzu und verschiebe, skaliere und drehe sie. Lege Leinwandgröße, Hintergrund und Theme fest. Unter Daten wählst du, was die Scoreboards zeigen: das Live-Scoreboard, einen gespeicherten Wettbewerb oder eine manuelle Liste.</item><item><strong>Exportiere</strong> das Bild als PNG oder JPEG zum Herunterladen, Teilen oder Kopieren.</item><item><strong>Veröffentliche</strong> es (Anmeldung erforderlich) öffentlich, gelistet unter Community, oder privat, per Link geteilt. Du kannst ausfüllbare Felder wählen, damit andere nur diese in einem kurzen Formular ändern, bevor sie das Bild erzeugen. Like und speichere Designs anderer Nutzer, um sie unter Gespeichert wiederzufinden.</item></list>Designs werden in diesem Browser gespeichert. Nutze also „Exportieren (.json)“ unter Deine, um ein Backup zu behalten."
-      },
-      "leaderboard": {
-        "title": "Globales Länder-Leaderboard",
-        "content": "Das Länder-Leaderboard (über „Wettbewerbe → Öffentliche Wettbewerbe“) aggregiert Ergebnisse aller abgeschlossenen öffentlichen Wettbewerbe. Es trackt Siege, Top-3/5/10-Platzierungen, durchschnittliche Grand-Final-Punkte und Qualifikationsserien. Nutze den Jahresfilter für eine bestimmte Ausgabe oder Spanne, oder schalte „Nur Eurovision-Länder“ um, um nicht standardmäßige Beiträge auszuschließen."
-      },
-      "myStats": {
-        "title": "Deine Wettbewerbe, Länder und Rekorde",
-        "content": "Jeder Wettbewerb, den du beendest und speicherst, bekommt in der Geschichte unter „Deine“ eine eigene Seite mit Ergebnissen und Stimmen. Dort hat jedes Land und jeder eigene Beitrag seine ganze Bilanz: Siege, Plätze, Serien und Nul points. Unter „Rekorde“ steht das Beste aus allen deinen Wettbewerben. Du öffnest es über „Wettbewerbe → Deine Rekorde“."
-      },
-      "communityFollowing": {
-        "title": "Anderen Nutzern folgen",
-        "content": "Auf dem öffentlichen Profil eines Nutzers (über Klick auf den Benutzernamen bei einem öffentlichen Theme oder Wettbewerb) kannst du folgen. Neue Themes und Wettbewerbe gefolgter Nutzer erscheinen in einem kombinierten „Folgend“-Feed auf deiner Profilseite. Ohne Konto kannst du weiterhin die Public-Tabs in den Widgets Themes und Wettbewerbe durchsuchen."
-      },
-      "uiPreferences": {
-        "title": "UI-Einstellungen",
-        "content": "Passe Look and Feel in Einstellungen → UI-Einstellungen an:<list><item><strong>Flaggenstile</strong> — wechsle zu Herz-Icons, minimalistischen runden/quadratischen Flaggen oder behalte rechteckige Standardflaggen</item><item><strong>Rangliste immer anzeigen</strong> — Positionsnummern dauerhaft sichtbar halten plus Rangänderungs-Indikator für Auf- und Abstiege</item><item><strong>Popups</strong> — Qualifikanten-Popup, Siegerbekanntgabe und Konfetti unabhängig umschalten</item><item><strong>Vollbildmodus</strong> — Vollbild für eine immersive Scoreboard-Ansicht</item><item><strong>Jury-Fortschrittsbalken</strong> — zeigt, wie viele Länder in der aktuellen Jury-Runde bereits abgestimmt haben</item><item><strong>Immer dieselbe Schriftart verwenden</strong> — fixiere eine Schriftart unabhängig vom aktiven Theme</item><item><strong>Audio</strong> — separate Lautstärke für Soundeffekte und Hintergrundmusik oder deaktiviere gesamtes Theme-Audio auf einmal</item><item><strong>Winter-Effekte</strong> — fallenden Schnee mit einstellbarem Intensitätsregler aktivieren</item></list>"
-      },
-      "confirmations": {
-        "title": "Bestätigungspopups",
-        "content": "In Einstellungen → Bestätigungspopups kannst du einzelne Bestätigungsdialoge ein- oder ausschalten — z. B. für Abbrechen einer Simulation, Löschen eines Wettbewerbs oder Abmelden. Deaktiviere störende Dialoge; sie können jederzeit wieder aktiviert werden. „Alle Bestätigungspopups zurücksetzen“ stellt alle deaktivierten Prompts auf einmal wieder her."
-      },
-      "language": {
-        "title": "Sprachunterstützung",
-        "content": "DouzePoints unterstützt 8 Sprachen: Englisch, Französisch, Spanisch, Deutsch, Italienisch, Griechisch, Polnisch und Ukrainisch. Ändere die aktive Sprache in „Einstellungen → UI-Einstellungen → Sprache“. Alle Sprachen außer Englisch werden derzeit maschinell übersetzt, daher können gelegentlich Ungenauigkeiten auftreten."
-      },
-      "feedback": {
-        "title": "Feedback und Was ist neu",
-        "content": "Bug gefunden, Feature-Idee oder einfach Feedback? Klicke auf das Info-Symbol in der Kopfzeile (neben diesem Guide-Button), um das Feedback-Panel zu öffnen. Es zeigt auch ein vollständiges Changelog („Was ist neu“) und eine Roadmap kommender Features. Du kannst einen Report auf GitHub Issues erstellen oder dem Entwickler direkt eine E-Mail senden."
+      "account": {
+        "title": "Wofür du ein Konto brauchst",
+        "text": "Um Contests zu speichern, Themes und Länder zu machen und anderen Fans zu folgen. Spielen geht ohne. Du kannst dich mit Google, Apple oder einem Code per E-Mail anmelden. Löschen kannst du es in deinem Profil.",
+        "words": "anmelden login registrieren google apple email konto löschen entfernen"
       }
     }
   },
