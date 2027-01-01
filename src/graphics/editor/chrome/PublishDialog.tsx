@@ -32,6 +32,7 @@ import {
   withoutParts,
 } from '../../templates/publishForm';
 import { useEditorStore } from '../editorStore';
+import { toStored } from '../shownAsStore';
 import { IconButton } from '../ui/controls';
 
 import { fetchDesignById, useInvalidateDesigns } from '@/api/designs';
@@ -240,7 +241,7 @@ const OpenDialog: React.FC<Omit<Props, 'open'>> = ({
     try {
       const form = publishedForm(seed, labelOf);
       const published = await publishDesign({
-        design: { ...design, ...form },
+        design: toStored({ ...design, ...form }),
         name: name.trim(),
         description: description.trim(),
         isPublic,

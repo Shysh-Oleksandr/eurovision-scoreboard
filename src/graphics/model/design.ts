@@ -188,6 +188,16 @@ export const textElementSchema = z.object({
    * wraps there, instead of widening the picture when it's long.
    */
   wrap: z.literal('content').optional(),
+  /**
+   * Always gets smaller until it fits: no broken word, at most `lines` lines
+   * (1 without it) and `maxHeight` px. Nothing is drawn, and no margin left,
+   * while it's empty. `fontSize` is the size it was shown at when it was
+   * saved, which is all an older app knows; `maxSize` the largest it may be.
+   */
+  fit: z.literal('shrink').optional(),
+  lines: z.number().int().min(1).optional(),
+  maxHeight: z.number().positive().optional(),
+  maxSize: z.number().positive().optional(),
 });
 
 export const imageElementSchema = z.object({
@@ -266,6 +276,15 @@ export const scoreboardElementSchema = z.object({
    * (semi-finals, heats), each with its own countries.
    */
   data: elementDataBindingSchema.optional(),
+  /**
+   * Another way to draw the rows (docs/graphics-studio.md §13); absent = board
+   * rows. `plain`: places, flags, names and points as text, without row
+   * surfaces. `pills`: rows as wide as their names, in columns. `fill`: board
+   * rows scaled whole to fill the box. An older app draws board rows.
+   */
+  look: z.enum(['plain', 'pills', 'fill']).optional(),
+  /** `plain`: the text's colour. */
+  ink: z.string().optional(),
 });
 
 export const statsElementSchema = z.object({
@@ -375,6 +394,8 @@ export const participantsElementSchema = z.object({
   flagStyle: z.enum(['heart', 'theme']).default('heart'),
   use2026WhiteHeart: z.boolean().default(false),
   paddingY: z.number().min(0).default(0),
+  /** The colour of names and words that stand on the background. */
+  ink: z.string().optional(),
 });
 
 /* History's share images (docs/history.md §12): three elements that carry
@@ -636,6 +657,12 @@ export const designSchema = z.object({
   elements: z.array(elementSchema),
   data: dataBindingSchema,
   theme: designThemeSchema.optional(),
+  /**
+   * What `var(--design-bg)` and the rest stand for (model/designColors.ts):
+   * a dark shade of the country's first colour, the theme's accent, or the
+   * theme's darkest surface (the default).
+   */
+  palette: z.enum(['flag', 'bright', 'dark']).optional(),
   templateFields: z.array(templateFieldSchema).optional(),
   /**
    * The Country field as its maker left it; absent = worked out on opening.

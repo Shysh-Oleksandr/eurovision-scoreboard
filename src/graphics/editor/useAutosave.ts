@@ -5,6 +5,7 @@ import { useGraphicsStudioStore } from '../state/graphicsStudioStore';
 import { newRecordId, putDesignRecord } from '../storage/designsDb';
 
 import { useEditorStore } from './editorStore';
+import { toStored } from './shownAsStore';
 
 /**
  * Drafts in IndexedDB. `save()` writes now (creating the record on the first
@@ -31,7 +32,7 @@ export function useAutosave() {
         name: design.name,
         createdAt: createdAtRef.current,
         updatedAt: now,
-        design,
+        design: toStored(design),
         cloudId: cloudId ?? undefined,
       });
       // Only mark clean if nothing changed while writing.

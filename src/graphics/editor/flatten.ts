@@ -1,5 +1,5 @@
 import { Design, DesignElement, isStack } from '../model/design';
-import { resizeModeOf } from '../model/elements';
+import { isDrawn, resizeModeOf } from '../model/elements';
 
 import { BoxMap } from './useElementBoxes';
 
@@ -22,7 +22,20 @@ export function flattenStacks(
   const out: DesignElement[] = [];
   const place = (el: DesignElement) => {
     if (isStack(el)) {
-      el.children.forEach(place);
+      el.children.forEach((child, i) => {
+        // An empty text goes where its words would start: under the last one.
+        const above = el.children
+          .slice(0, i)
+          .reverse()
+          .map(({ id }) => boxes.get(id))
+          .find((b) => b !== undefined);
+
+        place(
+          !child.hidden && !isDrawn(child) && above
+            ? { ...child, x: above.x, y: above.y + above.h }
+            : child,
+        );
+      });
 
       return;
     }
@@ -71,7 +84,7 @@ export function visibleElementIds(elements: DesignElement[]): string[] {
   const ids: string[] = [];
   const walk = (list: DesignElement[]) =>
     list.forEach((el) => {
-      if (el.hidden) return;
+      if (!isDrawn(el)) return;
       ids.push(el.id);
       if (isStack(el)) walk(el.children);
     });

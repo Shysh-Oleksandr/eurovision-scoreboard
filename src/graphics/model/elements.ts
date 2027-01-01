@@ -126,6 +126,13 @@ export function collectIds(elements: DesignElement[]): string[] {
   return ids;
 }
 
+/**
+ * It has a node on the canvas: not hidden, and not a text that always fits
+ * and has no words (what a country doesn't have leaves no gap).
+ */
+export const isDrawn = (el: DesignElement): boolean =>
+  !el.hidden && !(el.type === 'text' && !!el.fit && !el.text.trim());
+
 /** Elements whose size is decided by their content, not by `w`/`h`. */
 export const BOUND_TYPES: ReadonlySet<ElementType> = new Set<ElementType>([
   'scoreboard',

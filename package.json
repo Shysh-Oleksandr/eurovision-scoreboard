@@ -37,6 +37,7 @@
     "format": "prettier --write \"./src/**/*.{js,jsx,ts,tsx,json,css,scss,md}\"",
     "fetch:fonts": "node scripts/fetch-fonts.mjs",
     "gen:brand-mark": "node scripts/brand-mark/generate.mjs",
+    "gen:flag-colors": "npx ts-node -P tsconfig.scripts.json scripts/gen-flag-colors.ts",
     "gen:messages": "npx ts-node -P tsconfig.scripts.json scripts/generateMessages.ts",
     "gen:odds-history": "node scripts/generate-odds-history.mjs",
     "gen:participation-history": "node scripts/generate-participation-history.mjs",

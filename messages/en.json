@@ -3467,6 +3467,14 @@
       "stats": "Statistics",
       "vote-screen": "The vote on screen",
       "other": "Other"
+    },
+    "colors": {
+      "flag": "Flag colour {n}",
+      "flagInk": "Text on flag colour {n}",
+      "bg": "Design’s background",
+      "ink": "Design’s text",
+      "accent": "Theme’s accent",
+      "bar": "Theme colour {n}"
     }
   },
   "moderation": {

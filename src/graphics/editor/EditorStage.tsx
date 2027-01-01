@@ -15,10 +15,12 @@ import { findElement } from '../model/elements';
 import { useDesignData } from '../render/DesignDataContext';
 import { DesignStage } from '../render/DesignStage';
 import { LayoutSignalContext } from '../render/layoutSignal';
+import { ShrinkFitContext } from '../render/textFit';
 
 import { selectSelectedElements, useEditorStore } from './editorStore';
 import { visibleElementIds } from './flatten';
 import SelectionOverlay from './SelectionOverlay';
+import { useShownAsStore } from './shownAsStore';
 import { BoxMap, readElementBoxes, useElementBoxes } from './useElementBoxes';
 import { useGestures } from './useGestures';
 import { usePinchZoom } from './usePinchZoom';
@@ -58,6 +60,8 @@ const EditorStage: React.FC<Props> = ({ designNodeRef, compact, onBoxes }) => {
   const flattenPending = useEditorStore((s) => s.flattenPending);
   const flatten = useEditorStore((s) => s.flatten);
   const { status: dataStatus } = useDesignData();
+  const setColors = useShownAsStore((s) => s.setColors);
+  const setSize = useShownAsStore((s) => s.setSize);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
@@ -302,15 +306,18 @@ const EditorStage: React.FC<Props> = ({ designNodeRef, compact, onBoxes }) => {
           style={{ transform: `translate(${ox}px, ${oy}px)` }}
         >
           <LayoutSignalContext.Provider value={onLayoutSettled}>
-            <DesignStage
-              design={design}
-              zoom={zoom}
-              nodeRef={designNodeRef}
-              className="gfx-canvas"
-              onMeasured={autoSize ? handleMeasured : undefined}
-              onBackgroundPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-            />
+            <ShrinkFitContext.Provider value={setSize}>
+              <DesignStage
+                design={design}
+                zoom={zoom}
+                nodeRef={designNodeRef}
+                className="gfx-canvas"
+                onColors={setColors}
+                onMeasured={autoSize ? handleMeasured : undefined}
+                onBackgroundPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+              />
+            </ShrinkFitContext.Provider>
           </LayoutSignalContext.Provider>
         </div>
         <div

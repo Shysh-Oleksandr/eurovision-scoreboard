@@ -5,6 +5,7 @@ import {
   DesignElement,
   StackElement as StackElementModel,
 } from '../model/design';
+import { isDrawn } from '../model/elements';
 import { ElementDataScope } from '../render/DesignDataContext';
 
 import BrandingElement from './BrandingElement';
@@ -44,7 +45,7 @@ const JUSTIFY = {
 
 /** Flow child: no x/y; missing w/h = fill cross axis / auto. */
 const FlowChild: React.FC<{ el: DesignElement }> = ({ el }) => {
-  if (el.hidden) return null;
+  if (!isDrawn(el)) return null;
   // No width of its own to add to a `max-content` stack, and all of the
   // stack's once that is known.
   const wrapsToContent = el.type === 'text' && el.wrap === 'content';
@@ -77,7 +78,7 @@ export const AbsoluteChild: React.FC<{
   el: DesignElement;
   onPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
 }> = ({ el, onPointerDown }) => {
-  if (el.hidden) return null;
+  if (!isDrawn(el)) return null;
 
   return (
     <div

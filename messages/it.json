@@ -3467,6 +3467,14 @@
       "stats": "Statistiche",
       "vote-screen": "Il voto sullo schermo",
       "other": "Altro"
+    },
+    "colors": {
+      "flag": "Colore della bandiera {n}",
+      "flagInk": "Testo sul colore della bandiera {n}",
+      "bg": "Sfondo del design",
+      "ink": "Testo del design",
+      "accent": "Accento del tema",
+      "bar": "Colore del tema {n}"
     }
   },
   "moderation": {
