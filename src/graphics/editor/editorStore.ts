@@ -40,6 +40,18 @@ export type ZoomSetting = 'fit' | number;
 export type ExportFormat = 'png' | 'jpeg';
 export type ExportScale = 1 | 2 | 3;
 
+/** What publishing stores in the design about its form. */
+export type PublishedForm = Pick<
+  Design,
+  'templateFields' | 'country' | 'fieldsFinal'
+>;
+
+const formOf = ({
+  templateFields,
+  country,
+  fieldsFinal,
+}: PublishedForm): PublishedForm => ({ templateFields, country, fieldsFinal });
+
 export interface EditorState {
   /** The document. The only thing in the undo history. */
   design: Design;
@@ -65,10 +77,10 @@ export interface EditorState {
    */
   resizeBase: Design | null;
   /**
-   * Mirror of `design.templateFields`, kept outside the undo history so an
-   * Undo after publishing does not drop the published fields.
+   * Mirror of what publishing stored in the design about its form, kept
+   * outside the undo history so an Undo after it doesn't drop it.
    */
-  templateFields: Design['templateFields'];
+  publishedForm: PublishedForm;
   /** Open modals the editor does not own (font picker…); shortcuts pause. */
   modalDepth: number;
 
@@ -99,7 +111,7 @@ export interface EditorState {
   /** The published copy now matches the document. */
   markCloudSynced: () => void;
   /** Set the published template's exposed fields (not an undo step). */
-  setTemplateFields: (fields: Design['templateFields']) => void;
+  setPublishedForm: (form: PublishedForm) => void;
   /** Replace stacks with free elements at their measured boxes (on open). */
   flatten: (
     boxes: BoxMap,
@@ -183,7 +195,7 @@ export const useEditorStore = create<EditorState>()(
       saveFailed: false,
       flattenPending: false,
       resizeBase: null,
-      templateFields: undefined,
+      publishedForm: {},
       modalDepth: 0,
       ...uiDefaults(),
 
@@ -209,7 +221,7 @@ export const useEditorStore = create<EditorState>()(
           savedAt: draftId ? Date.now() : null,
           flattenPending: hasStacks(design),
           resizeBase: null,
-          templateFields: design.templateFields,
+          publishedForm: formOf(design),
           modalDepth: 0,
           ...uiDefaults(),
           selectedIds: selectId ? [selectId] : [],
@@ -241,11 +253,11 @@ export const useEditorStore = create<EditorState>()(
       setCloudId: (cloudId) => set({ cloudId }),
       markCloudSynced: () => set({ cloudDirty: false }),
 
-      setTemplateFields: (templateFields) => {
+      setPublishedForm: (form) => {
         useEditorStore.temporal.getState().pause();
         set((s) => ({
-          design: { ...s.design, templateFields },
-          templateFields,
+          design: { ...s.design, ...formOf(form) },
+          publishedForm: formOf(form),
           dirty: true,
         }));
         useEditorStore.temporal.getState().resume();
@@ -509,7 +521,7 @@ export const useEditorStore = create<EditorState>()(
           savedAt: null,
           flattenPending: false,
           resizeBase: null,
-          templateFields: undefined,
+          publishedForm: {},
           modalDepth: 0,
           ...uiDefaults(),
         });
@@ -572,7 +584,7 @@ useEditorStore.subscribe((state, prev) => {
 
 /**
  * Undo/redo through zundo also marks the document dirty, and re-applies the
- * published template fields (set outside the history on purpose).
+ * published form (set outside the history on purpose).
  */
 editorHistory.subscribe((state, prev) => {
   if (
@@ -583,11 +595,15 @@ editorHistory.subscribe((state, prev) => {
 
     if (!current.dirty && state.pastStates.length + state.futureStates.length)
       useEditorStore.setState({ dirty: true });
-    if (current.design.templateFields !== current.templateFields) {
+    const { design, publishedForm: form } = current;
+
+    if (
+      design.templateFields !== form.templateFields ||
+      design.country !== form.country ||
+      design.fieldsFinal !== form.fieldsFinal
+    ) {
       editorHistory.getState().pause();
-      useEditorStore.setState({
-        design: { ...current.design, templateFields: current.templateFields },
-      });
+      useEditorStore.setState({ design: { ...design, ...formOf(form) } });
       editorHistory.getState().resume();
     }
   }

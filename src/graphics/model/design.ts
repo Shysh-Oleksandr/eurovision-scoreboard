@@ -35,7 +35,16 @@ export const fillSchema = z.discriminatedUnion('kind', [
   /** The active theme's background image (or the user's custom one). */
   z.object({ kind: z.literal('theme-bg'), opacity }),
   /** The theme's primary surface gradient (as used by the stats image). */
-  z.object({ kind: z.literal('theme-surface'), opacity }),
+  z.object({
+    kind: z.literal('theme-surface'),
+    opacity,
+    /**
+     * `interface`: the flat dark surface the app's windows have, whatever the
+     * theme's own shade (white text reads on it in light themes too). Absent:
+     * the theme's gradient.
+     */
+    tone: z.literal('interface').optional(),
+  }),
 ]);
 export type Fill = z.infer<typeof fillSchema>;
 
@@ -174,6 +183,11 @@ export const textElementSchema = z.object({
   fontSlot: fontSlotSchema.default('ui'),
   font: designFontSchema.optional(),
   marginTop: z.number().default(0),
+  /**
+   * In a content-sized design: takes the width the other elements give it and
+   * wraps there, instead of widening the picture when it's long.
+   */
+  wrap: z.literal('content').optional(),
 });
 
 export const imageElementSchema = z.object({
@@ -261,6 +275,22 @@ export const statsElementSchema = z.object({
   table: z.enum(['Breakdown', 'Split', 'Summary']),
   /** Which points the table shows when the design computes its own stats. */
   voteType: z.enum(['Total', 'Jury', 'Televote']).default('Total'),
+  /**
+   * `window`: drawn like the stats window (2026-12). Absent on designs saved
+   * before it, which keep the tables they were made with.
+   */
+  look: z.literal('window').optional(),
+  /**
+   * With the `window` look: a picture that isn't one of the three tables.
+   * Apart from `table`, so an older app still opens the design (it draws the
+   * table instead).
+   */
+  view: z.enum(['TopPoints', 'Votes']).optional(),
+  /** Only the first places; absent = every entry. */
+  limit: z.number().int().positive().optional(),
+  /** Votes: the country in the middle (absent = the winner), and which way. */
+  country: z.string().optional(),
+  direction: z.enum(['received', 'given']).optional(),
 });
 
 export const brandingElementSchema = z.object({
@@ -525,6 +555,46 @@ export const templateFieldSchema = z.object({
 export type TemplateField = z.infer<typeof templateFieldSchema>;
 
 /**
+ * What the Country field fills (templates/countryParts.ts): element ids, by
+ * what each one shows. Worked out when a design opens; stored only when its
+ * maker confirmed it while publishing.
+ */
+export const oneCountryPartsSchema = z.object({
+  kind: z.literal('one'),
+  /** The country the maker saved. */
+  home: z.object({ code: z.string().min(1), name: z.string() }),
+  flags: z.array(z.string()).optional(),
+  /** A picture that is that country's heart. */
+  picture: z.string().optional(),
+  /** Texts that are the name and nothing else. */
+  names: z.array(z.string()).optional(),
+  /** Texts with the name among other words. */
+  nameIn: z.array(z.string()).optional(),
+  /** "Artist – Song". */
+  pair: z.string().optional(),
+  /** Its place in the running order. */
+  number: z.string().optional(),
+  points: z.string().optional(),
+});
+export type OneCountryParts = z.infer<typeof oneCountryPartsSchema>;
+
+/** Several flags: a field each (`several`), or one list from eight on. */
+export const slotCountryPartsSchema = z.object({
+  kind: z.enum(['several', 'list']),
+  /** In reading order: a flag, and the text with its country's name. */
+  slots: z.array(z.object({ flag: z.string(), name: z.string().optional() })),
+});
+export type SlotCountryParts = z.infer<typeof slotCountryPartsSchema>;
+export type CountryParts = OneCountryParts | SlotCountryParts;
+
+export const countryChoiceSchema = z.union([
+  oneCountryPartsSchema,
+  slotCountryPartsSchema,
+  /** The maker switched the field off. */
+  z.object({ kind: z.literal('off') }),
+]);
+
+/**
  * The theme a design renders in. Saved with the document so the design
  * looks the same later, whatever theme the app is on: a built-in year
  * (`2026`, `JESC-2024`) or a snapshot of a custom theme (its palette,
@@ -567,6 +637,17 @@ export const designSchema = z.object({
   data: dataBindingSchema,
   theme: designThemeSchema.optional(),
   templateFields: z.array(templateFieldSchema).optional(),
+  /**
+   * The Country field as its maker left it; absent = worked out on opening.
+   * Older app versions drop this and `fieldsFinal`.
+   */
+  country: countryChoiceSchema.optional(),
+  /**
+   * `templateFields` is the whole form: the maker saw every field when
+   * publishing. Absent = flags and pictures are offered too, because they
+   * used to be off by default (templates/formFields.ts).
+   */
+  fieldsFinal: z.literal(true).optional(),
   remixedFrom: remixSourceSchema.optional(),
 });
 

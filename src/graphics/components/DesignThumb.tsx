@@ -17,19 +17,24 @@ const DesignThumb: React.FC<{
   width: number;
   height: number;
   className?: string;
-}> = ({ design, width, height, className }) => {
+  /** A content-sized design's shape, once it's known. */
+  onRatio?: (ratio: number) => void;
+}> = ({ design, width, height, className, onRatio }) => {
   const [measured, setMeasured] = useState<{
     width: number;
     height: number;
   } | null>(null);
   const onMeasured = useCallback(
-    (size: { width: number; height: number }) =>
+    (size: { width: number; height: number }) => {
       setMeasured((prev) =>
         prev && prev.width === size.width && prev.height === size.height
           ? prev
           : size,
-      ),
-    [],
+      );
+      if (size.width > 0 && size.height > 0)
+        onRatio?.(size.width / size.height);
+    },
+    [onRatio],
   );
   const cw =
     design.canvas.autoSize && measured ? measured.width : design.canvas.width;

@@ -19,9 +19,15 @@ const routeOf = async ({ params }: Props) => {
 export async function generateMetadata(props: Props) {
   const route = await routeOf(props);
 
-  // The fan's own contests: private, so never indexed (docs/history.md §13).
-  // Not in robots.txt: a blocked page's `noindex` can't be read.
-  if (route?.kind === 'yours') return YOURS_META;
+  // Fans' contests: your own are private, another fan's are theirs to make
+  // public or not, so none is indexed (docs/history.md §13, §14). Not in
+  // robots.txt: a blocked page's `noindex` can't be read.
+  if (route?.kind === 'yours') {
+    return {
+      ...YOURS_META,
+      ...(route.fan ? { title: 'A fan’s contests' } : {}),
+    };
+  }
 
   const data = route ? await loadHistoryPageData(route) : null;
   const meta = data ? historyMeta(data) : null;
@@ -29,7 +35,7 @@ export async function generateMetadata(props: Props) {
   return meta ? pageMetadata(meta) : {};
 }
 
-/** The same for every page of Yours: what's on it is the fan's own. */
+/** The same for every page: whose it is and what's on it loads later. */
 const YOURS_META = {
   title: 'Your contests',
   robots: { index: false, follow: false },
@@ -48,7 +54,7 @@ export default async function Page(props: Props) {
   const route = await routeOf(props);
 
   if (!route) notFound();
-  // Nothing about it on the server: it loads after sign-in, on the device.
+  // Nothing about it on the server: it loads on the device.
   if (route.kind === 'yours') return <HistoryPage />;
 
   return <HistoryServerPage route={route} />;

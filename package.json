@@ -49,6 +49,7 @@
     "gen:history-facts": "npx ts-node -P tsconfig.scripts.json scripts/gen-history-facts.ts",
     "edition-logos": "npx ts-node -P tsconfig.scripts.json scripts/edition-logos.ts",
     "history:logos": "npx ts-node -P tsconfig.scripts.json scripts/history-logos.ts",
+    "graphics:redraw-thumbs": "node scripts/graphics-redraw-thumbs.mjs",
     "gen:trivia-daily": "npx ts-node -P tsconfig.scripts.json scripts/gen-trivia-daily.ts",
     "gen:trivia-road": "npx ts-node -P tsconfig.scripts.json scripts/gen-trivia-road.ts",
     "gen:song-pools": "node scripts/gen-song-pools.mjs",

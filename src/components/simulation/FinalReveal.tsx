@@ -20,7 +20,10 @@ const FinalReveal = ({
   fit?: LadderFit;
   style: FinalRevealStyle;
 }) => {
-  if (style === 'bar') return <FinalTelevoteReveal {...props} />;
+  // Only the column layout passes a fit; the classic one has its own header.
+  if (style === 'bar') {
+    return <FinalTelevoteReveal {...props} withTeaser={!!fit} />;
+  }
 
   return <FinalTelevoteRevealLadder {...props} fit={fit} />;
 };

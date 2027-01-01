@@ -6,10 +6,16 @@ import { safeLocalStorage } from '@/state/safeLocalStorage';
 
 export interface StatsCustomizationSettings {
   title: string;
+  subtitle: string;
   showBackgroundImage: boolean;
-  backgroundOpacity: number;
-  borderOpacity: number;
+  /** The first ten places instead of every entry. */
+  topOnly: boolean;
   isCustomizationExpanded: boolean;
+  /**
+   * Read by the tables in graphics designs saved before the pictures were
+   * redrawn (2026-12); nothing sets them any more.
+   */
+  borderOpacity: number;
   showVotingCountriesNames: boolean;
 }
 
@@ -21,10 +27,11 @@ export interface StatsCustomizationState {
 
 const DEFAULT_STATS_CUSTOMIZATION: StatsCustomizationSettings = {
   title: '',
+  subtitle: '',
   showBackgroundImage: true,
-  backgroundOpacity: 0.3,
-  borderOpacity: 0.5,
+  topOnly: false,
   isCustomizationExpanded: false,
+  borderOpacity: 0.5,
   showVotingCountriesNames: false,
 };
 
@@ -47,11 +54,8 @@ export const useStatsCustomizationStore = create<StatsCustomizationState>()(
       name: 'stats-customization-store',
       storage: safeLocalStorage(),
       partialize(state) {
-        const { title, ...restSettings } = state.settings;
-
-        return {
-          settings: restSettings,
-        };
+        // The texts are the stage's again each time the window opens.
+        return { settings: { ...state.settings, title: '', subtitle: '' } };
       },
     },
   ),

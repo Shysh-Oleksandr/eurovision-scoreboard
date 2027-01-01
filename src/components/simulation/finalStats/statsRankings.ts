@@ -46,6 +46,7 @@ export function buildStageRankings(
   getPoints: GetPoints,
   compareTotal?: (a: Country, b: Country) => number,
   votes?: Partial<StageVotes> | null,
+  hasSplit = stageHasSplit(stage, votes),
 ): StageRankings {
   const runningOrder = stage?.runningOrder ?? [];
   const order = new Map(runningOrder.map((code, index) => [code, index]));
@@ -74,7 +75,6 @@ export function buildStageRankings(
         byRunningOrder(a, b)),
   );
 
-  const hasSplit = stageHasSplit(stage, votes);
   const byJury = hasSplit ? byChannel('jury') : [];
   const byTelevote = hasSplit ? byChannel('televote') : [];
 

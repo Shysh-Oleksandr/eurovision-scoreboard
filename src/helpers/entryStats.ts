@@ -1,32 +1,5 @@
 import type { EntryStatsParticipation } from '@/types/entryStats';
 
-type ContestOrderFields = Pick<
-  EntryStatsParticipation,
-  'year' | 'contestCreatedAt' | 'contestName'
->;
-
-/** Newest first: by year, then by when the contest was created, then by name. */
-export function sortContestsNewestFirst<T extends ContestOrderFields>(
-  rows: readonly T[],
-): T[] {
-  return [...rows].sort((a, b) => {
-    const yearCmp = (b.year ?? -Infinity) - (a.year ?? -Infinity);
-
-    if (yearCmp !== 0) return yearCmp;
-
-    const aTs = a.contestCreatedAt
-      ? new Date(a.contestCreatedAt).getTime()
-      : -Infinity;
-    const bTs = b.contestCreatedAt
-      ? new Date(b.contestCreatedAt).getTime()
-      : -Infinity;
-
-    if (bTs !== aTs) return bTs - aTs;
-
-    return a.contestName.localeCompare(b.contestName);
-  });
-}
-
 export interface EntryStreaks {
   /** Finals reached from a semi-final in a row, counting back from the newest. */
   currentQualifying: number;

@@ -23,6 +23,7 @@ import SummaryView from './SummaryView';
 import { buildTopPointsData } from './topPointsData';
 import TopPointsView, { TopPointsShow } from './TopPointsView';
 import { useFinalStats } from './useFinalStats';
+import type { VotesDirection } from './votes/votesData';
 import VotesView from './votes/VotesView';
 import {
   JurySizeStepper,
@@ -85,21 +86,23 @@ const TAB_ORDER = [
   FinalStatsTab.VOTING_DATA,
 ];
 
-/** The tabs the share image can draw, and the table each one is. */
+/** The tabs with a share image, and the picture each one is. */
 const TABLE_TABS = [
   FinalStatsTab.SUMMARY,
   FinalStatsTab.SPLIT,
+  FinalStatsTab.TOP_POINTS,
   FinalStatsTab.BREAKDOWN,
+  FinalStatsTab.VOTES,
 ] as const;
 
-// Votes, Top points and Voting data have no share image yet: Share opens on
-// the Summary.
+// Voting data has no picture (its tables are one voter's working), so Share
+// isn't offered there.
 const TABLE_TYPES: Record<FinalStatsTab, StatsTableType> = {
   [FinalStatsTab.SUMMARY]: StatsTableType.SUMMARY,
   [FinalStatsTab.SPLIT]: StatsTableType.SPLIT,
-  [FinalStatsTab.TOP_POINTS]: StatsTableType.SUMMARY,
+  [FinalStatsTab.TOP_POINTS]: StatsTableType.TOP_POINTS,
   [FinalStatsTab.BREAKDOWN]: StatsTableType.BREAKDOWN,
-  [FinalStatsTab.VOTES]: StatsTableType.SUMMARY,
+  [FinalStatsTab.VOTES]: StatsTableType.VOTES,
   [FinalStatsTab.VOTING_DATA]: StatsTableType.SUMMARY,
 };
 
@@ -126,9 +129,8 @@ interface FinalStatsModalProps {
  * score's count, the countback, `ScoreTableView`), Breakdown
  * (every voter's points to every entry), Votes (one country's points as
  * a ring of flags, `votes/`) and Voting data (one country's jurors and
- * rankings, `votingData/`, docs/voting-data.md). The views are the modal's own; the
- * share image draws the tables with `SummaryStats`, `SplitStats` and
- * `StatsTable` (graphics `StatsElement`).
+ * rankings, `votingData/`, docs/voting-data.md). Every view but the last has
+ * a share image like it (`image/`, drawn by the graphics `StatsElement`).
  */
 const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
   isOpen,
@@ -165,6 +167,11 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
   // Voting data: the country shown, and the channel below 720px.
   const [votingDataVoter, setVotingDataVoter] = useState<string | null>(null);
   const [votingDataShow, setVotingDataShow] = useState<VotingDataShow>('jury');
+  // What the Votes tab shows, for its share image to open on.
+  const [votesShown, setVotesShown] = useState<{
+    code: string;
+    direction: VotesDirection;
+  } | null>(null);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isShareModalLoaded, setIsShareModalLoaded] = useState(false);
 
@@ -420,6 +427,7 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
   const controlsRef = useRef<HTMLDivElement>(null);
   const controlStep = useFitStep(controlsRef, CONTROL_STEPS);
 
+  const canShare = activeTab !== FinalStatsTab.VOTING_DATA;
   const handleShareClick = () => {
     setIsShareModalOpen(true);
   };
@@ -525,14 +533,16 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
         })}
       </div>
       <div className="hidden 2cols:flex items-center gap-2 ml-auto">
-        <Button
-          variant="cta"
-          size="md"
-          onClick={handleShareClick}
-          Icon={<ShareIcon className="size-[17px]" />}
-        >
-          {tHeader('share')}
-        </Button>
+        {canShare && (
+          <Button
+            variant="cta"
+            size="md"
+            onClick={handleShareClick}
+            Icon={<ShareIcon className="size-[17px]" />}
+          >
+            {tHeader('share')}
+          </Button>
+        )}
         <button
           type="button"
           onClick={onClose}
@@ -552,15 +562,17 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
       <Button variant="surface" size="lg" className="flex-1" onClick={onClose}>
         {tCommon('close')}
       </Button>
-      <Button
-        variant="cta"
-        size="lg"
-        className="flex-1 justify-center"
-        onClick={handleShareClick}
-        Icon={<ShareIcon className="size-[18px]" />}
-      >
-        {tHeader('share')}
-      </Button>
+      {canShare && (
+        <Button
+          variant="cta"
+          size="lg"
+          className="flex-1 justify-center"
+          onClick={handleShareClick}
+          Icon={<ShareIcon className="size-[18px]" />}
+        >
+          {tHeader('share')}
+        </Button>
+      )}
     </footer>
   );
 
@@ -744,6 +756,7 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
                       getPoints={getTotalPoints}
                       focus={votesFocus}
                       onOpenVotingData={openInVotingData}
+                      onShownChange={setVotesShown}
                     />
                   </div>
                 </div>
@@ -808,6 +821,12 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
           selectedStage={selectedStage}
           // A combined stage without halves has no jury/televote columns.
           aggregateOnly={!hasSplit}
+          votes={stageVotes}
+          stages={eventStages}
+          tableLabels={{
+            [StatsTableType.TOP_POINTS]: tabLabels[FinalStatsTab.TOP_POINTS],
+          }}
+          votesView={votesShown}
         />
       )}
     </Modal>

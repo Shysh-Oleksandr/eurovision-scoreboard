@@ -144,7 +144,7 @@ compressed like contest snapshots). Routes under `/lineups`:
   images of other fans' saved contests (`snapshotSongLookup`) use the lineup
   file only. The editor marks them "Official entry" and, in a Eurovision
   contest, offers **Suggest as the real entry** per row (real countries,
-  both fields typed; signed out, a toast asks to sign in; a confirmation
+  both fields typed; signed out, the sign-in dialog; a confirmation
   first).
 - **Review queue**: `src/app/admin/lineups/page.web.tsx` (website only,
   English): finals grouped with their versions, checks, the diff, the

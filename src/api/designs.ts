@@ -9,6 +9,7 @@ import { api } from './client';
 import { queryKeys } from './queryKeys';
 
 import type { Design } from '@/graphics/model/design';
+import type { DesignKind } from '@/graphics/templates/designKind';
 import type {
   CloudDesign,
   DesignListResponse,
@@ -27,6 +28,7 @@ export interface DesignsQueryParams {
   sizeClass?: DesignSizeClass;
   hasScoreboard?: boolean;
   hasStats?: boolean;
+  kind?: DesignKind;
   enabled?: boolean;
 }
 
@@ -35,6 +37,7 @@ export interface CreateDesignInput {
   description?: string;
   isPublic?: boolean;
   design: Design;
+  kind?: DesignKind;
   /** Source design `_id` when this was remixed from another design (provenance). */
   remixedFrom?: string;
 }
@@ -44,6 +47,7 @@ export interface UpdateDesignInput {
   description?: string;
   isPublic?: boolean;
   design?: Design;
+  kind?: DesignKind;
 }
 
 const buildQuery = (params: Omit<DesignsQueryParams, 'enabled'>) => {
@@ -57,6 +61,7 @@ const buildQuery = (params: Omit<DesignsQueryParams, 'enabled'>) => {
   if (params.sizeClass) q.append('sizeClass', params.sizeClass);
   if (params.hasScoreboard) q.append('hasScoreboard', 'true');
   if (params.hasStats) q.append('hasStats', 'true');
+  if (params.kind) q.append('kind', params.kind);
 
   return q.toString();
 };
@@ -70,6 +75,7 @@ const filtersOf = (params: DesignsQueryParams) => ({
   sizeClass: params.sizeClass,
   hasScoreboard: params.hasScoreboard,
   hasStats: params.hasStats,
+  kind: params.kind,
 });
 
 export function usePublicDesignsQuery(params: DesignsQueryParams) {
@@ -84,6 +90,49 @@ export function usePublicDesignsQuery(params: DesignsQueryParams) {
     },
     enabled: params.enabled ?? true,
     placeholderData: keepPreviousData,
+  });
+}
+
+const PICKS_KEY = ['public', 'designs', 'picks'] as const;
+const PICKS_LIMIT = 24;
+
+/**
+ * "Our picks", newest pick first. A backend from before the picks ignores
+ * `picked` and answers with every design: only those with a date count.
+ */
+export function usePickedDesignsQuery(enabled = true) {
+  return useQuery<DesignListResponse>({
+    queryKey: PICKS_KEY,
+    queryFn: async () => {
+      const { data } = await api.get(
+        `/designs/public?page=1&limit=${PICKS_LIMIT}&picked=true`,
+      );
+      const { designs, ...rest } = data as DesignListResponse;
+
+      return { ...rest, designs: designs.filter((d) => d.pickedAt) };
+    },
+    enabled,
+  });
+}
+
+/** The owner's own: adds a public design to the picks, or takes it out. */
+export function usePickDesignMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, pick }: { id: string; pick: boolean }) => {
+      const { data } = pick
+        ? await api.post(`/designs/${id}/pick`)
+        : await api.delete(`/designs/${id}/pick`);
+
+      return data as { pickedAt: string | null };
+    },
+    onSuccess: () => {
+      // A list that isn't on screen wouldn't refetch when it comes back.
+      queryClient.removeQueries({ queryKey: PICKS_KEY, type: 'inactive' });
+
+      return queryClient.invalidateQueries({ queryKey: PICKS_KEY });
+    },
   });
 }
 

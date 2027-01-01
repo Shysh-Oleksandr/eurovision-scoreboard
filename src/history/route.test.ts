@@ -5,6 +5,7 @@ import {
   historyPath,
   isHistoryPath,
   parseHistoryPath,
+  yoursPath,
 } from './route';
 
 describe('History routes', () => {
@@ -177,6 +178,37 @@ describe('History routes', () => {
       '/history/yours/contest/123',
       '/history/yours/records/pt',
       `/history/yours/contest/${id}/pt/more`,
+    ]) {
+      expect(parseHistoryPath(path), path).toBeNull();
+    }
+  });
+
+  it('reads and writes another fan’s pages', () => {
+    const fan = '6b27e1cda1ec77530ab751ed';
+    const id = '6b33ac4a28304ddc6a518f34';
+
+    for (const page of [
+      '',
+      '/countries',
+      '/records',
+      '/country/gb-wls',
+      '/country/custom-Ab_9-x',
+      `/contest/${id}`,
+      `/contest/${id}/pt`,
+    ]) {
+      const path = `/history/fan/${fan}${page}`;
+      const route = parseHistoryPath(path);
+
+      expect(route, path).toMatchObject({ kind: 'yours', fan });
+      expect(route && historyPath(route), path).toBe(path);
+    }
+    expect(yoursPath({ page: 'records' }, fan)).toBe(
+      `/history/fan/${fan}/records`,
+    );
+    for (const path of [
+      '/history/fan',
+      '/history/fan/kyle',
+      `/history/fan/${fan}/nope`,
     ]) {
       expect(parseHistoryPath(path), path).toBeNull();
     }

@@ -45,13 +45,20 @@ const JUSTIFY = {
 /** Flow child: no x/y; missing w/h = fill cross axis / auto. */
 const FlowChild: React.FC<{ el: DesignElement }> = ({ el }) => {
   if (el.hidden) return null;
+  // No width of its own to add to a `max-content` stack, and all of the
+  // stack's once that is known.
+  const wrapsToContent = el.type === 'text' && el.wrap === 'content';
+  let width = el.w !== undefined ? `${el.w}px` : '100%';
+
+  if (wrapsToContent) width = '0';
 
   return (
     <div
       data-element-id={el.id}
       className="relative flex-shrink-0"
       style={{
-        width: el.w !== undefined ? `${el.w}px` : '100%',
+        width,
+        minWidth: wrapsToContent ? '100%' : undefined,
         height: el.h !== undefined ? `${el.h}px` : undefined,
         opacity: el.opacity !== 1 ? el.opacity : undefined,
         transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,

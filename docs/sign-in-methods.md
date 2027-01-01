@@ -151,8 +151,8 @@ Apple ID is already connected (so it can be removed).
   actions sit beside each method while every address fits uncut, otherwise
   they move under the text for the whole list.
 - **Email** opens the shared email dialog in `link` mode (`openEmailLink()`,
-  `emailSignInStore.mode`): "Add an email address" / "Change your email
-  address", Confirm instead of Sign in, its own resume entry
+  `signInStore.mode`): "Add an email address" / "Change your email
+  address", Save address instead of Sign in, its own resume entry
   (`email-link-pending`, separate from sign-in's). After a change,
   `fetchMe()` updates `user.email`.
 - **Query:** `queryKeys.user.signInMethods()`, cleared on logout with the

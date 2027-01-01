@@ -6,19 +6,18 @@ import { usePageFrame } from '../../components/historyFrame';
 import HistoryLink from '../../components/HistoryLink';
 import { usePageImage } from '../../components/historyShare';
 import { joinWords } from '../../languages';
-import { yoursPath } from '../../route';
 import { LEGEND } from '../../stripLook';
 import { ALL_CONTESTS, byDecade, contestTitle } from '../contests';
 import { entryStats, Participation, YoursEntryStats } from '../stats';
-import { useYours, useYoursText } from '../yoursContext';
+import { useYours, useYoursPath, useYoursText } from '../yoursContext';
 
 import ContestStrip, { ContestCell, useStripCells } from './ContestStrip';
 import EntryFlagImage from './EntryFlagImage';
-import { useYoursFormat } from './format';
 import YoursFilter from './YoursFilter';
 
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
 import { buildCountryDesign } from '@/graphics/templates/history';
+import { useNumberFormat } from '@/hooks/useNumberFormat';
 import type { BaseCountry } from '@/models';
 import type { ShareImageAspectRatio } from '@/state/generalStore';
 import type { MyContestResult } from '@/types/myResults';
@@ -204,10 +203,11 @@ const YoursCountry: React.FC<{ code: string }> = ({ code }) => {
 const soft = 'font-semibold text-white/70';
 
 const Numbers: React.FC<{ stats: YoursEntryStats }> = ({ stats }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const locale = useLocale();
-  const { decimal, percent } = useYoursFormat();
+  const { decimal, percent } = useNumberFormat();
   const { code, streaks } = stats;
   const link = (p: Participation, label: string) => (
     <HistoryLink
@@ -441,6 +441,7 @@ const ContestRow: React.FC<{
   contest: MyContestResult;
   participation?: Participation;
 }> = ({ code, contest, participation }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const look = useBoardRowLook();

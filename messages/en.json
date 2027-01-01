@@ -244,7 +244,7 @@
       "continueAnyway": "Continue anyway",
       "notQualified": "Not Qualified",
       "notParticipating": "Not Participating",
-      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "You need to be logged in to create and use custom entries.",
+      "youNeedToBeLoggedInToCreateAndUseCustomEntries": "With an account you can add your own countries, artists and songs.",
       "searchCountries": "Search countries...",
       "countriesAmount": "{count, plural, =1 {country} other {countries}}",
       "entriesAmount": "{count, plural, =1 {entry} other {entries}}",
@@ -427,7 +427,6 @@
       "halvesGone": "The jury and televote votes behind the ballots are gone."
     },
     "customCountryModal": {
-      "pleaseSignInToCreateCustomEntries": "Please sign in to create custom entries.",
       "entryNameIsRequired": "Entry name is required.",
       "pleaseSignInToDeleteCustomEntries": "Please sign in to delete custom entries.",
       "presets": "Presets",
@@ -529,8 +528,7 @@
       "suggestFor": "Suggest {country}'s real entry",
       "suggestTitle": "Suggest {country}'s real entry",
       "suggestDescription": "{artist} – {song}. If it's chosen, fans' {year} contests show this artist and song for {country} until they type their own. Your contest doesn't change.",
-      "suggestSent": "Suggested {country}'s real entry.",
-      "signInToSuggest": "Sign in to suggest a real entry."
+      "suggestSent": "Suggested {country}'s real entry."
     },
     "customEntryGroupModal": {
       "createGroup": "Create Group",
@@ -1046,7 +1044,8 @@
       "continueTo": "Continue to {nextPhase}"
     },
     "finalReveal": {
-      "currentLeader": "Current Leader",
+      "currentLeader": "Current leader",
+      "secondPlace": "2nd place",
       "needsPointsToWin": "Needs <span>{count, plural, =1 {# point} other {# points}}</span> to win",
       "receivedPointsFromPublic": "Received <span>{count, plural, =1 {# point} other {# points}}</span> from the public",
       "ladder": {
@@ -1305,7 +1304,7 @@
         "changeTitle": "Change your email address",
         "linkEmailBody": "We'll email you a 6-digit code to confirm it's yours. Then you can sign in with this address too.",
         "changeEmailBody": "We'll email a 6-digit code to the new address. After that, sign-in codes go there instead.",
-        "confirm": "Confirm",
+        "confirm": "Save address",
         "linkSuccess": "Email address saved. You can now sign in with it."
       },
       "signInMethods": {
@@ -1341,12 +1340,23 @@
         }
       },
       "editProfile": "Edit profile",
-      "authDescription": "Authenticate to be able to create a profile, use custom countries, and more.",
+      "signInDialog": {
+        "text": "Save your contests, make your own themes and entries, and have them on every device. You can play any contest without an account.",
+        "titles": {
+          "contest": "Sign in to save your contest",
+          "entries": "Sign in to add your own entries",
+          "follow": "Sign in to follow fans",
+          "react": "Sign in to like and save",
+          "song": "Sign in to suggest a real entry",
+          "year": "Sign in to see your year"
+        },
+        "back": "Back"
+      },
       "loggingOut": "Logging out...",
       "logout": "Log out",
       "areYouSureYouWantToLogout": "Log out?",
-      "error": "Failed to login",
-      "success": "Logged in successfully",
+      "error": "Couldn’t sign you in. Try again.",
+      "success": "You’re signed in.",
       "changePicture": "Change picture",
       "username": "Username",
       "name": "Name",
@@ -1356,7 +1366,7 @@
       "yourProfile": "Your profile",
       "following": "Following",
       "follow": "Follow",
-      "signInToFollow": "Sign in to follow",
+      "noFollowers": "No followers yet.",
       "followedUser": "Followed user!",
       "unfollowedUser": "Unfollowed user!",
       "followingCount": "{count} following",
@@ -1393,16 +1403,7 @@
     "foundNItems": "Found {count} {count, plural, =1 {item} other {items}}",
     "userProfile": {
       "noContentFound": "No content found matching your search.",
-      "noFollowingContent": "No content from people you follow yet. Follow users to see their themes and contests here.",
-      "entryLeaderboard": {
-        "buttonTitle": "Entry leaderboard",
-        "title": "{name}'s entry leaderboard",
-        "subtitle": "Click any row to view detailed results across this user's public completed contests.",
-        "noData": "No public completed contests yet.",
-        "searchPlaceholder": "Search countries...",
-        "noEntriesMatch": "No entries match your search.",
-        "customEntryName": "Custom entry"
-      }
+      "noFollowingContent": "No content from people you follow yet. Follow users to see their themes and contests here."
     },
     "searchUsers": {
       "title": "Find users",
@@ -1458,7 +1459,6 @@
       "inProgress": "In progress",
       "notStarted": "Not started yet",
       "contestNameIsRequired": "Contest name is required",
-      "pleaseSignInToSaveContests": "Please sign in to save contests",
       "contestUpdatedSuccessfully": "Contest updated successfully!",
       "contestCreatedSuccessfully": "Contest created successfully!",
       "failedToSaveContest": "Failed to save contest",
@@ -1475,53 +1475,11 @@
       "venue": "Venue",
       "hosts": "Hosts",
       "entryStats": {
-        "participations": "Participations",
-        "victories": "Victories",
-        "finals": "Finals",
-        "nulPoints": "Nul points",
-        "lastPlaces": "Last places",
-        "bestResult": "Best result",
-        "noParticipations": "No completed contests include this entry yet.",
-        "contest": "Contest",
-        "year": "Year",
-        "winner": "Winner",
-        "gfResult": "Grand final",
-        "nonQualified": "Did not qualify",
-        "points": "pts",
-        "load": "Load",
-        "failedToLoadStats": "Failed to load stats",
-        "noEntriesMatch": "No entries match your search.",
-        "customEntryName": "Custom entry",
-        "qualRate": "Qual. rate",
-        "qualStreak": "Qualifying streak",
-        "worstResult": "Worst result",
-        "averagePlace": "Average place",
-        "mostInARow": "Most in a row: {count}",
-        "mostNqsInARow": "Most NQs in a row",
-        "resultsOverTime": "Results over time",
-        "nqShort": "NQ",
-        "placeOf": "#{rank} of {size}",
-        "allContestsTab": "All contests",
-        "hostedTab": "Hosted",
-        "homeWins": "{count, plural, =0 {No wins at home yet} one {One win at home} other {# wins at home}}",
-        "notCompeting": "Didn't compete",
-        "preQualifiedCount": "{count} pre-qualified",
-        "semisQualified": "{qualified} of {total, plural, one {# semi-final} other {# semi-finals}}",
-        "juryWins": "Jury wins",
-        "televoteWins": "Televote wins",
-        "averageJuryPlace": "Average jury place",
-        "averageTelevotePlace": "Average televote place",
-        "semiFinal": "Semi-final",
-        "preQualified": "Pre-qualified",
-        "semiPlaceOf": "{stage}: #{rank} of {size}",
-        "splitPlaces": "Jury #{jury}, televote #{televote}"
+        "customEntryName": "Custom entry"
       },
       "leaderboard": {
         "title": "Country leaderboard",
         "chartButtonTitle": "Country leaderboard",
-        "yearLabel": "Scope",
-        "globalOption": "Global (all years)",
-        "contestCount": "Based on {count} completed {count, plural, =1 {contest} other {contests}}.",
         "country": "Country",
         "wins": "Wins",
         "finals": "Finals",
@@ -1534,11 +1492,26 @@
         "totalGfPoints": "Total GF pts",
         "qualRate": "Qual. rate",
         "qualStreak": "Streak",
-        "computedAt": "Last updated: {time}",
-        "failedToLoad": "Failed to load leaderboard",
-        "useYearButton": "Use year {year}",
         "onlyEurovisionCountries": "Only Eurovision countries",
-        "rank": "Rank"
+        "rank": "Rank",
+        "year": "Year",
+        "allYears": "All years",
+        "showYear": "See contests set in {year}",
+        "search": "Search a country",
+        "contests": "Contests",
+        "nothing": "No country matches “{query}”.",
+        "noContests": "No finished contests are set in {year} yet.",
+        "leadAll": "{country} has won most often: {wins, number} of {count, plural, one {# finished contest} other {# finished contests}}.",
+        "leadYear": "{country} won {wins, number} of {count, plural, one {# contest} other {# contests}} set in {year}.",
+        "levelAll": "{countries} are level at the top with {wins, plural, one {# win} other {# wins}} each, in {count, plural, one {# finished contest} other {# finished contests}}.",
+        "levelYear": "{countries} are level at the top with {wins, plural, one {# win} other {# wins}} each, in {count, plural, one {# contest} other {# contests}} set in {year}.",
+        "realSame": "It won the real Eurovision too.",
+        "realOther": "The real Eurovision went to {country}.",
+        "about": "Counts every finished contest on DouzePoints.",
+        "updated": "Updated {time}.",
+        "winRateWhy": "Win rate is wins per final, for countries with at least {count, plural, one {# final} other {# finals}}.",
+        "countingYear": "Counting the contests set in {year}…",
+        "countingAll": "Counting every contest…"
       },
       "privateCount": "{count} private",
       "publicCount": "{count} public",
@@ -2143,7 +2116,6 @@
     "shortNames": "Short names",
     "songs": "Songs",
     "nextStage": "Next stage",
-    "voterNames": "Voter names",
     "layout": "Layout",
     "auto": "Auto",
     "columns": "Columns",
@@ -2152,16 +2124,12 @@
     "rowSize": "Row size",
     "smallerRows": "Smaller rows",
     "biggerRows": "Bigger rows",
-    "table": "Table",
+    "picture": "Picture",
     "backgroundPicture": "Background picture",
-    "gridLines": "Grid lines",
-    "off": "Off",
-    "faint": "Faint",
-    "strong": "Strong",
     "customize": "Customize",
     "customizeSummaryResults": "Text, countries, layout",
     "customizeSummaryRunningOrder": "Text, points, layout",
-    "customizeSummaryStats": "Title, background, grid lines",
+    "customizeSummaryStats": "Places, title, background",
     "openInEditor": "Open in the graphics editor",
     "openInEditorSub": "Fonts, sizes and spacing",
     "saveImage": "Save image",
@@ -2749,25 +2717,14 @@
     },
     "gallery": {
       "title": "Graphics",
-      "newBlank": "New blank design",
       "openInEditor": "Open in editor",
       "duplicate": "Duplicate",
       "rename": "Rename",
-      "delete": "Delete",
       "more": "More",
-      "live": "Live",
-      "manual": "Manual",
-      "nRows": "{count, plural, =1 {# row} other {# rows}}",
       "builtIn": "Built-in",
-      "builtInSub": "Starters maintained by DouzePoints",
-      "use": "Use",
-      "empty": {
-        "title": "No designs yet",
-        "body": "Start from a starter, a community design or a blank canvas. Designs are kept in this browser."
-      },
       "renamePrompt": "Design name",
       "deleteTitle": "Delete “{name}”?",
-      "deleteBody": "This removes the design from this browser. It can’t be undone.",
+      "deleteBody": "This removes the design from this device. It can’t be undone.",
       "toast": {
         "duplicated": "Design duplicated",
         "deleted": "Design deleted",
@@ -2816,7 +2773,6 @@
           "description": "Every country in the contest, A–Z, with heart flags, on a portrait card."
         }
       },
-      "savedContest": "Saved contest",
       "contentSized": "Content-sized",
       "published": "Published",
       "updatePublished": "Update published copy",
@@ -2824,7 +2780,6 @@
       "copyLink": "Copy link",
       "share": "Share",
       "unpublish": "Unpublish",
-      "nFields": "{count, plural, =1 {# field} other {# fields}}",
       "scoreboard": "Scoreboard",
       "stats": {
         "twelve": "{count} gave 12 points",
@@ -2834,54 +2789,26 @@
         "first": "Be the first to give it 12 points"
       },
       "private": "Private",
-      "remix": "Remix",
       "save": "Save",
       "signInToReact": "Sign in to give 12 points and save designs.",
       "unpublishTitle": "Unpublish “{name}”?",
-      "unpublishBody": "The published copy and its link stop working for everyone. Your local draft stays in this browser.",
-      "searchDesigns": "Search designs",
+      "unpublishBody": "The published copy and its link stop working for everyone. A copy on your device stays.",
       "sort": {
         "newest": "Newest",
         "used": "Most used",
         "liked": "Most points"
       },
       "sizes": {
-        "any": "Any size",
         "landscape": "Landscape",
         "portrait": "Portrait",
         "square": "Square",
         "story": "Story",
         "broadcast": "Broadcast"
       },
-      "hasScoreboard": "Has scoreboard",
-      "hasStats": "Has stats",
-      "mine": "Published by you",
-      "mineSub": "Not in this browser · open one to make a local copy",
-      "community": "Community",
-      "foundN": "Found {count, plural, =1 {# design} other {# designs}}",
-      "communityError": {
-        "title": "Community designs couldn’t load",
-        "body": "Check your connection and try again."
-      },
-      "retry": "Try again",
-      "noMatch": {
-        "title": "No community designs match",
-        "body": "Try another size, or clear the filters."
-      },
-      "noCommunity": {
-        "title": "No community designs yet",
-        "body": "Publish a design and it shows up here for everyone."
-      },
-      "clearFilters": "Clear filters",
-      "savedSignIn": {
-        "title": "Sign in to save designs",
-        "body": "Saved community designs are kept with your account."
-      },
-      "nothingSaved": {
-        "title": "Nothing saved yet",
-        "body": "Save community designs to find them here."
-      },
-      "keptInBrowser": "Designs are kept in this browser · export a copy to keep it safe",
+      "noMatch": "No designs match.",
+      "noCommunity": "No community designs yet. Publish one and it shows up here for everyone.",
+      "savedSignIn": "Sign in to save community designs and find them here on any device.",
+      "nothingSaved": "Nothing saved yet. Save community designs to find them here.",
       "exportJson": "Export (.json)",
       "importJson": "Import",
       "renameTitle": "Rename design",
@@ -2890,20 +2817,34 @@
       "unreadable": {
         "body": "This design can’t be opened by this version of the app. Export it to keep a copy, or delete it."
       },
-      "starters": "Starters",
       "open": "Open",
       "public": "Public",
       "makePublic": "Make public",
       "makePrivate": "Make private",
-      "communitySub": "Public designs by everyone · use or remix any of them",
-      "startersSub": "Built-in starting points · maintained by DouzePoints",
-      "updated": "Updated {time}",
       "twelve": {
         "give": "Give 12 points",
         "given": "12 points given"
       },
       "moreBy": "More by {name}",
-      "seeAll": "See all"
+      "seeAll": "See all",
+      "moreFor": "More: {name}",
+      "startNew": "Start a new design",
+      "startFromContest": "Start a new design from your contest",
+      "shape": "Shape",
+      "anyShape": "Any shape",
+      "searchCommunity": "Search community designs",
+      "searchSaved": "Search saved designs",
+      "searchYours": "Search your designs",
+      "nDesigns": "{count, plural, =1 {# design} other {# designs}}",
+      "noneYet": "Your designs will show up here. They’re kept on this device.",
+      "keptHere": "Your designs are kept on this device. Export one from its menu to have a copy elsewhere.",
+      "onlineOnly": "Online only",
+      "copyName": "{name} copy",
+      "deleteBodyPublished": "This removes the design from this device. It can’t be undone. The published copy stays online.",
+      "picks": "Our picks",
+      "allDesigns": "All designs",
+      "type": "Type",
+      "anyType": "Any type"
     },
     "editor": {
       "aria": "Design editor",
@@ -3253,6 +3194,8 @@
         "breakdown": "Breakdown",
         "split": "Split",
         "summary": "Summary",
+        "topPoints": "Top points",
+        "votes": "Votes",
         "sizeSummary": "<b>Sizes to content.</b> The table decides its own width and height: <b>{w} × {h}</b>. Move it; the table type, vote type and data source change the size.",
         "voteType": "Vote type",
         "total": "Total",
@@ -3423,15 +3366,12 @@
       }
     },
     "sheet": {
-      "community": "Community",
       "close": "Close",
       "inaccessible": "This design uses {name}, which you can’t open.",
       "showingLive": "Showing your live scoreboard instead.",
       "useManual": "Use a manual list",
       "sample": "Sample results.",
       "sampleBody": "No contest is running, so this shows the Eurovision 2026 Grand Final with made-up votes. Start a contest to use your own.",
-      "nFields": "{count, plural, =1 {# field} other {# fields}}, everything else is in the editor",
-      "preview": "Preview",
       "sizedToTable": "sized to the table",
       "theme": "theme “{name}”",
       "result": "Result",
@@ -3448,19 +3388,9 @@
       "close": "Close",
       "name": "Name",
       "description": "Description",
-      "visibility": "Visibility",
       "public": "Public",
       "private": "Private",
-      "fillableFields": "Fillable fields",
-      "nSelected": "{count} selected",
-      "exposedHint": "People using your design can change just these in a short form before generating; everything else stays as you designed it. The defaults already work, so there is nothing you have to set up.",
-      "fieldLabel": "Field label",
       "willShowRemix": "Will show “Remixed from {name}”.",
-      "whatPeopleSee": "What people will see",
-      "noFields": {
-        "title": "No fields yet",
-        "body": "Tick fields on the left to build the form. With none, people can only generate the image as is or open it in the editor."
-      },
       "cancel": "Cancel",
       "publish": "Publish",
       "update": "Save changes",
@@ -3470,10 +3400,99 @@
         "failed": "Publishing failed",
         "missingAsset": "An image in this design is no longer in this browser. Replace it and publish again."
       },
-      "visibilityHint": "Public designs are listed in Community for everyone to use and remix. Private ones show only in your gallery; anyone with the link can still open them.",
-      "optional": "optional",
-      "editFields": "Edit fields",
-      "hideFields": "Hide fields"
+      "type": "Type",
+      "whoSees": "Who sees it",
+      "typeHint": "The type is a guess from what’s in the design. Fans filter Community by it.",
+      "privateHint": "Only in your gallery. Anyone with the link can still open it.",
+      "nameNeeded": "Give it a name people can find. Only private designs can stay “Untitled design”.",
+      "canChange": "What people can change",
+      "canChangeHint": "Everything else stays the way you made it.",
+      "countries": "Countries",
+      "fieldName": "Name of the field “{name}”",
+      "moreOptions": "More options",
+      "loadFailed": "Couldn’t load what’s published now. Close this and try again.",
+      "yourDesign": "Your design",
+      "trial": {
+        "title": "Try it with another country",
+        "hint": "A long name shows whether everything still fits.",
+        "hintSong": "A long name shows whether everything still fits. The number and song stay yours here.",
+        "mine": "This is your design as you made it.",
+        "fits": "Everything fits.",
+        "smaller": "Everything fits. The name was made smaller.",
+        "fails": "The name doesn’t fit. Make its box wider.",
+        "showMine": "Show my own",
+        "again": "Try it with {name}"
+      }
+    },
+    "page": {
+      "by": "by {name}",
+      "startAgain": "Start again",
+      "photo": "Photo",
+      "photoN": "Photo {n}",
+      "photoHint": "Press to change",
+      "photoTooLarge": "That picture is too large. The limit is {max}.",
+      "photoFailed": "That picture couldn’t be opened. Try another one.",
+      "flag": "Flag",
+      "text": "Text",
+      "emptyText": "Empty text",
+      "country": "Country",
+      "name": "Name",
+      "nameN": "Name {n}",
+      "number": "Number",
+      "points": "Points",
+      "artistAndSong": "Artist and song",
+      "none": "None",
+      "stillTheirs": "Still {name}’s photo. Add yours.",
+      "part": {
+        "flag": "flag",
+        "heart": "heart",
+        "name": "name",
+        "number": "number",
+        "points": "points",
+        "artist": "artist",
+        "song": "song"
+      },
+      "note": {
+        "fills": "Fills the {list}.",
+        "notInContest": "{name} isn’t in your contest, so the {list} {count, plural, =1 {is} other {are}} left out. You can type {count, plural, =1 {it} other {them}} in.",
+        "noPlace": "{name} isn’t in the running order, so the number is left out. You can type it in.",
+        "unknown": "Your contest has no {list} for {name} yet. You can type {count, plural, =1 {it} other {them}} in."
+      },
+      "list": {
+        "back": "Back",
+        "search": "Country, artist or song",
+        "contest": "{name}, your contest",
+        "own": "Your entries",
+        "all": "All countries",
+        "none": "No country, artist or song by that name.",
+        "done": "Done"
+      },
+      "countryN": "Country {n}",
+      "countries": {
+        "label": "Countries, {count} of {places, plural, =1 {# place} other {# places}}",
+        "over": "{count, plural, =1 {# country} other {# countries}}, {places, plural, =1 {# place} other {# places}}. The last {over, plural, =1 {one isn’t} other {# aren’t}} shown.",
+        "fill": "Fill from my contest",
+        "filled": "{count, plural, =1 {# country} other {# countries}} filled in.",
+        "add": "Add",
+        "remove": "Remove {name}",
+        "notShown": "Not shown"
+      },
+      "heart": "Heart"
+    },
+    "kinds": {
+      "country-news": "Country’s news",
+      "participants": "Participants",
+      "voting-recap": "Voting recap",
+      "contest-card": "Contest card",
+      "winner": "Winner",
+      "results": "Results",
+      "running-order": "Running order, draw, qualifiers",
+      "song-card": "Song title card",
+      "ranking": "Ranking",
+      "people": "Artists and hosts",
+      "stats": "Statistics",
+      "vote-screen": "The vote on screen",
+      "other": "Other"
     }
   },
   "moderation": {
@@ -5169,11 +5188,42 @@
       },
       "waysIn": {
         "records": "Your records",
-        "results": "See results"
+        "results": "See results",
+        "fan": "Results and records"
       },
       "share": {
         "mine": "My contests",
         "contests": "{count, plural, one {# contest} other {# contests}}"
+      },
+      "fan": {
+        "title": "{name}’s contests",
+        "footer": "Results of {name}’s public contests on DouzePoints.",
+        "nothing": "Nothing in these contests matches “{query}”.",
+        "notYours": "This contest isn’t among {name}’s public finished ones.",
+        "toYours": "See {name}’s contests",
+        "publicIn": "In the group {group}.",
+        "votesOffline": "Songs and votes need a connection.",
+        "gone": "There’s nothing to show here.",
+        "empty": {
+          "title": "{name} has no public finished contests yet."
+        },
+        "real": {
+          "lower": "{count, plural, one {# place} other {# places}} lower than in this contest",
+          "higher": "{count, plural, one {# place} other {# places}} higher than in this contest",
+          "same": "The same place as in this contest"
+        },
+        "country": {
+          "own": "{name}’s own entry."
+        },
+        "countries": {
+          "summaryOwn": "{count, plural, one {# country} other {# countries}} in {contests, plural, one {# contest} other {# contests}}, {name}’s own entries included."
+        },
+        "records": {
+          "title": "{name}’s records"
+        },
+        "share": {
+          "mine": "{name}’s contests"
+        }
       }
     }
   },

@@ -22,13 +22,13 @@ import { useBulkCreateCustomEntriesMutation } from '@/api/customEntries';
 import { PlusIcon } from '@/assets/icons/PlusIcon';
 import { SaveIcon } from '@/assets/icons/SaveIcon';
 import Button from '@/components/common/Button';
-import SignInButtons from '@/components/common/SignInButtons';
 import { useGetCategoryLabel } from '@/components/setup/hooks/useGetCategoryLabel';
 import { collapsibleRows } from '@/helpers/collapsibleRows';
 import { toast } from '@/helpers/toast';
 import { useOpenNationalFinalCountry } from '@/seasons/seasonStore';
 import { openContestEntryEditor } from '@/state/contestEntryEditorStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { openSignIn } from '@/state/signInStore';
 
 interface PoolCategoryProps {
   entry: LineupPoolCategory;
@@ -147,7 +147,9 @@ const PoolCategory: React.FC<PoolCategoryProps> = ({
               'setup.eventSetupModal.youNeedToBeLoggedInToCreateAndUseCustomEntries',
             )}
           </p>
-          <SignInButtons />
+          <Button size="md" onClick={() => openSignIn('entries')}>
+            {t('widgets.profile.signIn')}
+          </Button>
         </div>
       );
     }

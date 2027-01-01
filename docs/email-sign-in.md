@@ -20,11 +20,23 @@ The backend side lives in the private `douze-points-backend` repo
 
 ## 1. Flow
 
-**UI.** `SignInButtons` shows "Continue with email" on every platform. It
-calls `openEmailSignIn()` (`src/state/emailSignInStore.ts`), and
-`EmailSignInHost` (mounted in `src/app/providers.tsx`) lazy-loads
-`EmailSignInModal` (`src/components/auth/`) over whatever modal holds the
-buttons (`z-[1120]`, above reports at 1110).
+**UI.** One dialog for the whole app: `SignInHost` (mounted in
+`src/app/providers.tsx`) lazy-loads `SignInDialog` (`src/components/auth/`)
+over whatever is open (`z-[1120]`, above reports at 1110). Its state is
+`src/state/signInStore.ts`:
+
+- `openSignIn(reason?)`: what an account is for and the three ways in
+  (`SignInButtons`), the title saying what the fan was about to do
+  (`widgets.profile.signInDialog.titles.*`). "Continue with email" turns the
+  same dialog into the steps below, with Back. Anything that needs an account
+  calls this, instead of being disabled or answering with a toast.
+- `openEmailSignIn()`: straight to the address, from `SignInButtons` standing
+  on a screen (a library's Yours, fonts, a report).
+- `openEmailLink()`: [sign-in-methods.md](sign-in-methods.md).
+
+It closes by itself once `user` is there, whichever way they signed in, and
+leaves the fan where they were. The action isn't repeated for them: Google
+and Apple leave the website, so the press can't be kept.
 
 1. **Email step.** A plain format check (`looksLikeEmail`), then
    `requestEmailCode()` (`src/api/emailSignIn.ts`) with the UI locale, which

@@ -58,6 +58,7 @@ Loader: `src/history/editionsData.ts` (`loadEditionsIndex`, `loadEdition`, types
 | `/history/country/<a>/<b>` | Two countries' votes, `<a>` on the left; canonical = alphabetical (`canonicalPair`) |
 | `/history/records`, `/history/jesc/records` | Records |
 | `/history/yours…` | The fan's own contests (§13) |
+| `/history/fan/<user id>…` | Another fan's public contests, the same pages (§14) |
 
 `src/history/route.ts` (`parseHistoryPath`, `historyPath`); `routeExists.ts` says whether a page exists (`historyRouteExists`: a country that took part in that series, two Eurovision countries) for the layer and the website's 404s, and which series a country page shows (`countryPageSeries`). The top bar's crumbs: History › Countries › Ireland (the middle steps from 576 px). A History entry can carry the stage an edition opens on (`pushHistoryPath(path, over, stage)`, `HistoryLink stage`, read by `stageAskedFor`).
 
@@ -181,7 +182,7 @@ What happened that the numbers can't say: 41 of them (Eurovision 1956–2025, Ju
 
 ## 13. Yours: the fan's own contests
 
-Spec `.scratch/history/spec-yours.md`, grilling log and production counts `decisions-yours.md`, issues 42–54, mock `.impeccable/mocks/history-yours.html`. It replaced "My entry leaderboard" and the entry stats window for your own contests; other fans' profiles still open those (`MyLeaderboardModal`, `CountryStatsModal`).
+Spec `.scratch/history/spec-yours.md`, grilling log and production counts `decisions-yours.md`, issues 42–54, mock `.impeccable/mocks/history-yours.html`. It replaced "My entry leaderboard" and the entry stats window; other fans' profiles open the same pages (§14).
 
 ### What it's built on
 
@@ -207,7 +208,7 @@ Spec `.scratch/history/spec-yours.md`, grilling log and production counts `decis
 - `YoursFront`: the newest contest, decade shelves (`content-visibility`: accounts reach 1,000 contests), search. Artists and songs aren't searched: they're only in the snapshots.
 - `ContestPicture`: the contest's logo or banner, else the host's heart on the contest's own theme (built-in thumbnail, or a custom theme's colours). Never the real edition's logo.
 - `YoursContest` / `YoursEntry`: results at once from the stored stats; the snapshot adds songs, the contest's names, the running order and the ballots (`useContestDetail`, not kept offline). Votes are decoded by `decodeSnapshotVotes`, the function a load uses, and shown only when they add up to the board (`boardBallots`): a televote typed in by hand has none. Handles combined stages, jury or televote only, jurors, own points systems (`douze` is the contest's top mark). "In the real contest": only while the contest's year is the edition it was built from.
-- `YoursCountry` + `ContestStrip` (one line from 24 px a cell, else a row per decade), `YoursCountries` (cards or the table), `YoursRecords`.
+- `YoursCountry` + `ContestStrip` (one line from 24 px a cell, else a row per decade), `YoursCountries` (cards or the table: `components/leaderboard/CountryTable.tsx`, which the Country leaderboard uses too), `YoursRecords`.
 - Shared with History: `SeriesTabs`, `HistorySearchField`, `RecordBlock`, `VotesGrid`, `PointsByVoter`, `EntryFrames`, `HistoryRow`.
 - **The top bar** learns from `usePageFrame` what a URL doesn't say: an entry's name, the neighbouring contests, a public contest's link.
 
@@ -218,4 +219,16 @@ Spec `.scratch/history/spec-yours.md`, grilling log and production counts `decis
 
 ### Later
 
-Votes across contests (who votes for whom, two countries, most 12s), other fans' public contests, "Worth knowing" for your contests, a season's national finals on its main contest's page. Merging duplicate entries is its own project (R39).
+Votes across contests (who votes for whom, two countries, most 12s), "Worth knowing" for your contests, a season's national finals on its main contest's page. Merging duplicate entries is its own project (R39).
+
+## 14. Another fan's pages
+
+A fan's profile → **Results and records** opens Yours' pages over that fan's public contests: `/history/fan/<user id>` and the same paths after it. It replaced the two windows with a table and an entry's results (2026-12-31).
+
+- **The request:** `GET /contests/users/:userId/results` (backend `MyResultsService.getFanResults`): the answer of `/contests/me/results` for public contests only, plus `owner` (name, picture) and `groups` (the names of the groups those contests are in; contest cards show them already). Nobody by that id, or a block in either direction: 404. The fan's own id works too and shows what others see. `useFanResultsQuery`, not kept offline.
+- **The route** is `{ kind: 'yours', fan }`. Pages never build a path with `yoursPath` themselves: `useYoursPath()` knows whose they are (`YoursFanContext`).
+- **Texts that say "you"** have a twin under `history.yours.fan`, with `{name}`. `useYoursText` picks it for the keys in `FAN_TEXTS`: a new text with "you" or "your" goes there too (`messages.test.ts` checks every locale).
+- **Different from your own:** no Edit, no Public / Private line, no Eurovision / Junior / Yours switch, the fan's picture and name on the front page, a filter of its own (`fanFilter`, not kept on the device), and links that can be shared, on images too.
+- **Back returns to the profile.** The profile stays open underneath: `openHistory(path, { onTop: true })` marks the history entries (`douzeOnTop`), every page opened from there keeps the mark, and the layer sits at z-index 1104 (its share window 1105) instead of 1004. An action that leaves History for the app closes the profile first (`useLeaveHistory`).
+- **`noindex`**, like Yours.
+- **Cleaning the address** (`?profile=`, sign-in parameters) must keep `window.history.state`. With `{}` in its place Next reloads the page when Back reaches that entry.

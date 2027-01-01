@@ -416,7 +416,6 @@ const SimulationColumnLayout = ({
               wide={showsStripe || controlsHidden}
               bottomReserve={fitReserve}
               revealData={revealData}
-              isRevealAnimationComplete={isRevealAnimationComplete}
               onRevealComplete={onRevealComplete}
             />
           )}

@@ -1595,6 +1595,8 @@ const VotingPredefinitionModal = ({
                 getCellPoints={votesGetCellPoints}
                 getCellClassName={getCellClassName}
                 getPoints={votesGetPoints}
+                votes={votes}
+                votingCountries={allVotingCountries}
                 selectedStage={stage}
                 // Ballots set directly have no jury / televote split to show.
                 aggregateOnly={isCombinedVoting && !combinedHasHalves}

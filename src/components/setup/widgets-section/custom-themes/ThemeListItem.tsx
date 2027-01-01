@@ -45,6 +45,7 @@ import { openSoundSuggestion } from '@/soundSuggestions/store';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openReportDialog } from '@/state/reportDialogStore';
+import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { resolveThemeFonts } from '@/theme/fontResolution';
 import { resolveThemeSpecificsForCustomTheme } from '@/theme/themeSpecifics';
@@ -461,8 +462,10 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
                   <>
                     <button
                       type="button"
-                      onClick={() => onLike?.(theme._id)}
-                      disabled={!user || offline}
+                      onClick={() =>
+                        user ? onLike?.(theme._id) : openSignIn('react')
+                      }
+                      disabled={offline}
                       aria-label={t('widgets.like')}
                       aria-pressed={!!likedByMe}
                       className={`inline-flex items-center gap-1.5 h-11 px-3 rounded-[10px] border text-[13.5px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -491,8 +494,12 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
 
                     <button
                       type="button"
-                      onClick={() => onSave?.(theme._id, savedByMe ?? false)}
-                      disabled={!user || offline}
+                      onClick={() =>
+                        user
+                          ? onSave?.(theme._id, savedByMe ?? false)
+                          : openSignIn('react')
+                      }
+                      disabled={offline}
                       aria-label={t('widgets.save')}
                       aria-pressed={!!savedByMe}
                       className={`inline-flex items-center gap-1.5 h-11 px-3 rounded-[10px] border text-[13.5px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${

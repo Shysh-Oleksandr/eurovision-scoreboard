@@ -31,7 +31,7 @@ visit and keeps its search, sort and page.
 - **One quiet line over the list** (`LibraryListHeader`, 13px 700 at 70%):
   the count ("21,895 themes", grouped by the locale), Clear filters in the
   accent tint while Created or Includes is set, and the list's stats as a
-  labelled link at the end (Your entry stats, Country leaderboard). Never an
+  labelled link at the end (Your records, Country leaderboard). Never an
   unlabelled chart icon.
 - **In use**: the applied theme / loaded contest heads Yours under its own
   line on page 1 while nothing narrows the list.
@@ -58,6 +58,32 @@ visit and keeps its search, sort and page.
   preview gives your row a 12.
 - Counts drop the locale's no-break space ("21 903 теми"): Gotham draws it
   25em wide.
+
+## Country leaderboard (`GlobalLeaderboardModal`, `components/leaderboard/CountryTable`)
+
+**Say who wins, then show the table.** Opened from the count line of
+Contests → Community, 900px wide.
+
+- **One sentence is the loud part** (18px / 16px, 800): "Bulgaria won 1,469
+  of 11,667 contests set in 2026. It won the real Eurovision too." Under it,
+  quietly, what counts and when it was updated, with "Only Eurovision
+  countries" at the end of the line.
+- **Toolbar:** the search and the year, both 52px, one row on every width. A
+  year that isn't in the list can be typed into either.
+- **One scroll box both ways.** Everything above the table scrolls away and
+  keeps to the left edge (`sticky left-0`, `100cqw`); the header row stays on
+  top, the place and the name on the left.
+- **The table:** six right-aligned columns in tabular figures, grouped by the
+  locale without no-break spaces. The sorted column is white and 800 with an
+  accent chevron, the rest 70%. Rank has no heading, and no numbers while
+  it's sorted by name. A value that says nothing is "–" and goes last.
+- **A row with a page in History opens it** and lights up on hover; one
+  without a page does neither.
+- **Another year loading** dims the table it replaces and says so in the
+  sentence's place, never an empty window.
+
+The table of Countries in History's Yours is the same component with its own
+eleven columns.
 
 ## Load contest dialog (`LoadContestModal`, `ContestLoadFlow`, `.dp-load-*`)
 

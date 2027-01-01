@@ -1,0 +1,1017 @@
+/* ==========================================================================
+   A design's page (components/TemplateSheet.tsx, docs/design/screens/
+   graphics.md): the picture and the form side by side, or under each other on
+   phones. Loaded after editor/editor.css, whose tokens it uses.
+   ========================================================================== */
+
+/* ---------------- header and footer ---------------- */
+.gfx-page-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: 12px 14px 12px 20px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink);
+}
+
+.gfx-page-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.gfx-page-t h2 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 17.5px;
+  font-weight: 800;
+  letter-spacing: -0.024em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.gfx-page-t p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-70);
+}
+
+.gfx-page-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 12px 14px calc(12px + var(--modal-safe-bottom, 0px));
+  border-top: 1px solid var(--hair);
+}
+
+@media (width < 576px) {
+  .gfx-page-h {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .gfx-page-h .gfx-iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (width >= 576px) {
+  .gfx-page-t h2 {
+    font-size: 20px;
+  }
+
+  .gfx-page-foot {
+    padding-inline: 20px;
+  }
+}
+
+/* ---------------- the two panes, or the one column ---------------- */
+.gfx-page {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.gfx-page.is-wide {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 364px;
+}
+
+.gfx-page-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.gfx-page-pane > * {
+  flex: none;
+}
+
+.gfx-page-pane + .gfx-page-pane {
+  border-left: 1px solid var(--hair);
+}
+
+.gfx-page-scroll {
+  position: relative;
+  height: 100%;
+  scroll-padding-top: calc(var(--gfx-pic-h, 0px) + 12px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.gfx-page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 14px 14px 24px;
+}
+
+/* Any field can get between the picture and the keyboard, the last one too. */
+.gfx-page-scroll.is-typing .gfx-page-body {
+  padding-bottom: 50vh;
+}
+
+@media (width >= 576px) {
+  .gfx-page-body {
+    padding-inline: 20px;
+  }
+}
+
+.gfx-page-about {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gfx-page-dim {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-70);
+  text-wrap: pretty;
+}
+
+.gfx-page-pane .gfx-page-dim {
+  margin-top: -6px;
+}
+
+/* ---------------- the picture ---------------- */
+.gfx-pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--stage-bg) radial-gradient(var(--stage-dot) 1px, transparent 1px)
+    0 0 / 14px 14px;
+}
+
+.gfx-pic > * {
+  flex: none;
+}
+
+.gfx-pic--stage {
+  border-radius: 14px;
+}
+
+/* A phone's picture (DesignPicture): it sticks with its lower part in view,
+   the pin keeps the picture at the top of that, and scrolling only scales
+   it. `clip-path` and not `overflow`, which would end the pin's stickiness. */
+.gfx-band {
+  position: relative;
+  z-index: 3;
+  clip-path: inset(0);
+  background: var(--stage-bg) radial-gradient(var(--stage-dot) 1px, transparent 1px)
+    0 0 / 14px 14px;
+  box-shadow: inset 0 -1px 0 var(--hair-2);
+}
+
+.gfx-band.is-staying {
+  position: sticky;
+}
+
+.gfx-band-pin {
+  position: sticky;
+  top: 0;
+  height: 0;
+}
+
+.gfx-band-pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: top center;
+}
+
+.gfx-band-pic > * {
+  flex: none;
+}
+
+/* ---------------- Press the picture, see the field ---------------- */
+.gfx-targets {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.gfx-target {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gfx-target:focus-visible {
+  outline: none;
+}
+
+/* 2px on screen however small a phone's picture gets, light inside and dark
+   outside, so it shows on every background. */
+.gfx-target > span {
+  --px: calc(1px / var(--gfx-shrink, 1));
+
+  position: absolute;
+  margin: calc(-4 * var(--px));
+  padding: calc(4 * var(--px));
+  box-sizing: content-box;
+  border-radius: calc(5 * var(--px));
+  pointer-events: none;
+  opacity: 0;
+}
+
+.gfx-target:hover > span {
+  opacity: 0.6;
+  box-shadow: inset 0 0 0 calc(2 * var(--px)) #fff;
+}
+
+.gfx-target.is-on > span,
+.gfx-target:focus-visible > span {
+  opacity: 1;
+  box-shadow: inset 0 0 0 calc(2 * var(--px)) var(--accent),
+    0 0 0 calc(1.5 * var(--px)) rgb(0 0 0 / 80%);
+}
+
+@media (hover: none) {
+  .gfx-target:not(.is-on):hover > span {
+    opacity: 0;
+  }
+}
+
+/* ---------------- the form ---------------- */
+.gfx-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gfx-form-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  margin-bottom: 2px;
+}
+
+.gfx-form-h h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Its words line up with the fields' right edge. */
+.gfx-form-h .dp-act {
+  margin-right: -10px;
+}
+
+.gfx-form-f.is-first {
+  margin-top: 8px;
+}
+
+/* Names of what has no well of its own; the shared fields say theirs inside. */
+.gfx-form-label,
+.gfx-form .gfx-field-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(255 255 255 / 80%);
+}
+
+.gfx-photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 7px 14px 7px 7px;
+  border-radius: 12px;
+  text-align: left;
+  color: var(--ink);
+}
+
+.gfx-photo-pic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 62px;
+  height: 44px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 6%);
+  color: var(--ink-55);
+}
+
+.gfx-photo-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gfx-photo-t {
+  flex: 1;
+  min-width: 0;
+}
+
+.gfx-photo-t b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.gfx-photo-t small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-70);
+  text-wrap: pretty;
+}
+
+/* ---------------- the post's buttons ---------------- */
+.gfx-post-btn--save {
+  flex: none;
+}
+
+.gfx-post-acts[data-save='icon'] .gfx-post-btn--save {
+  width: 40px;
+  padding: 0;
+}
+
+.gfx-post-acts[data-save='icon'] .gfx-post-btn--save > span {
+  display: none;
+}
+
+.gfx-post-acts[data-fit-measuring] > .gfx-post-btn {
+  flex: none;
+}
+
+@media (width < 576px) {
+  .gfx-page .gfx-post-btn {
+    height: 44px;
+  }
+
+  .gfx-page .gfx-post-btn--icon,
+  .gfx-page .gfx-post-acts[data-save='icon'] .gfx-post-btn--save {
+    width: 44px;
+  }
+}
+
+.gfx-page.is-wide .gfx-post-btn--12 {
+  flex: none;
+  padding-right: 14px;
+}
+
+/* ---------------- Country: the board's row as a control ---------------- */
+.gfx-form-country {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gfx-form-f > .gfx-form-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.gfx-form-country .gfx-form-f > .gfx-ctry + p {
+  margin: 8px 0 4px;
+}
+
+.gfx-form-two {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.gfx-ctry {
+  display: block;
+  width: 100%;
+  height: 46px;
+  overflow: hidden;
+  text-align: left;
+  transition: filter 0.14s, transform 0.14s;
+}
+
+.gfx-ctry:hover {
+  filter: brightness(1.05);
+}
+
+.gfx-ctry:active {
+  transform: scale(0.985);
+}
+
+.gfx-ctry-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  min-width: 0;
+}
+
+/* The board's flag, as tall as this row (its own heights stop at 40px). */
+.gfx-ctry[data-flag='big-rectangle'] .gfx-ctry-in > img {
+  width: 58px;
+  height: 100%;
+}
+
+.gfx-ctry[data-flag='square'] .gfx-ctry-in > img {
+  width: 46px;
+  height: 100%;
+}
+
+.gfx-ctry[data-flag='round'] .gfx-ctry-in > img,
+.gfx-ctry[data-flag='round-border'] .gfx-ctry-in > img {
+  width: 34px;
+  height: 34px;
+  margin-left: 6px;
+}
+
+.gfx-ctry[data-flag='small-rectangle'] .gfx-ctry-in > img {
+  width: 40px;
+  height: 27px;
+  margin-left: 8px;
+}
+
+.gfx-ctry[data-flag='none'] .gfx-ctry-in {
+  padding-left: 14px;
+}
+
+.gfx-ctry-n {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gfx-ctry-in[data-name='m'] .gfx-ctry-n {
+  font-size: 14.5px;
+}
+
+.gfx-ctry-in[data-name='s'] .gfx-ctry-n {
+  font-size: 13px;
+}
+
+/* The longest names ("The Democratic Republic of Congo") take two lines. */
+.gfx-ctry-in[data-name='xs'] .gfx-ctry-n {
+  font-size: 12.5px;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+/* ---------------- The list in the form's place ---------------- */
+.gfx-lands {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Back and the search stay in view, under a phone's picture. */
+.gfx-lands-top {
+  position: sticky;
+  top: var(--gfx-pic-h, 0px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: -14px;
+  padding: 8px 0 10px;
+  background: var(--p-950);
+}
+
+.gfx-page-pane .gfx-lands-top {
+  top: -20px;
+  margin-top: -20px;
+  padding-top: 14px;
+}
+
+.gfx-lands-top .gfx-back {
+  min-height: 34px;
+  padding-right: 10px;
+  color: var(--ink-70);
+}
+
+.gfx-lands-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--ink-70);
+  cursor: text;
+}
+
+/* 16px on phones, or iOS zooms the page. */
+.gfx-lands-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.gfx-lands-rows {
+  min-height: 60vh;
+  scroll-margin-top: calc(var(--gfx-pic-h, 0px) + 110px);
+  outline: none;
+}
+
+.gfx-lands-h {
+  margin: 0;
+  padding: 14px 2px 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-70);
+}
+
+.gfx-lands-rows > :first-child > .gfx-lands-h {
+  padding-top: 2px;
+}
+
+.gfx-lands-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  scroll-margin: calc(var(--gfx-pic-h, 0px) + 110px) 0 12px;
+}
+
+.gfx-lands-row:hover,
+.gfx-lands-row[data-active] {
+  background: rgb(255 255 255 / 8%);
+}
+
+.gfx-lands-row[aria-selected='true'] {
+  background: rgb(255 255 255 / 8%);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+[aria-multiselectable] .gfx-lands-row[aria-selected='true'] {
+  box-shadow: none;
+}
+
+/* Where the arrow keys are, when that isn't the picked one. */
+.gfx-lands:has(:focus-visible) .gfx-lands-row[data-active] {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: -2px;
+}
+
+.gfx-lands-row > img {
+  flex: none;
+  width: 36px;
+  height: 25px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.gfx-lands-row > svg {
+  flex: none;
+}
+
+.gfx-lands-t {
+  flex: 1;
+  min-width: 0;
+}
+
+.gfx-lands-t b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.gfx-lands-t small {
+  display: block;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--ink-70);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gfx-lands-none {
+  margin: 0;
+  padding: 26px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: rgb(255 255 255 / 80%);
+}
+
+/* On phones the list has the rest of the page, long enough for the picture
+   to stay small whatever the search leaves. */
+.gfx-page-scroll .gfx-lands-rows {
+  min-height: 100dvh;
+}
+
+.gfx-page-body:has(.gfx-lands) > :not(:has(.gfx-lands)) {
+  display: none;
+}
+
+@media (width >= 768px) {
+  .gfx-lands-search input {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gfx-ctry {
+    transition: none;
+  }
+}
+
+/* ---------------- Several flags ---------------- */
+.gfx-form-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gfx-form-slot .gfx-form-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.gfx-form-slot + .gfx-form-slot {
+  margin-top: 8px;
+}
+
+.gfx-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gfx-slots > p {
+  margin: 0;
+}
+
+.gfx-slots-over {
+  padding: 10px 14px;
+  border: 1px solid var(--hair-2);
+  border-radius: 12px;
+  background: var(--p-900);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.gfx-slots-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gfx-slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gfx-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 2px 0 6px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 6%);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink, #fff);
+  user-select: none;
+}
+
+.gfx-slot-n {
+  width: 20px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-70);
+}
+
+.gfx-slot > img {
+  flex: none;
+  width: 32px;
+  height: 22px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.gfx-slot-t {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gfx-slot-b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--ink-70);
+}
+
+.gfx-slot-b:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.gfx-slot-knob {
+  flex: none;
+  touch-action: none;
+}
+
+.gfx-slot-b + .gfx-slot-knob {
+  margin-left: -8px;
+}
+
+.gfx-slot-grip {
+  cursor: grab;
+  touch-action: none;
+}
+
+.gfx-slot.is-grabbed {
+  outline: 2px solid var(--accent);
+}
+
+/* Past the last place: kept, but not in the picture. */
+.gfx-slot.is-over > * {
+  opacity: 0.62;
+}
+
+.gfx-slot[data-first-over] {
+  margin-top: 32px;
+}
+
+.gfx-slot[data-first-over]::before {
+  content: attr(data-first-over);
+  position: absolute;
+  top: -24px;
+  left: 2px;
+  font-size: 12.5px;
+  color: var(--ink-70);
+}
+
+/* Drawn on the body while it's dragged, above the page. */
+.gfx-slot-dragged {
+  z-index: 1300 !important;
+  border-radius: 9px;
+  background: var(--p-800);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 50%);
+}
+
+@media (width < 576px) {
+  .gfx-slot {
+    height: 44px;
+  }
+
+  .gfx-slot-b {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------------- Publish design (editor/chrome/PublishDialog.tsx) ---------------- */
+.gfx-page-foot.is-end {
+  justify-content: flex-end;
+}
+
+.gfx-pub {
+  display: block;
+  padding: 0;
+}
+
+.gfx-pub h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.gfx-pub-main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  padding: 16px 14px;
+}
+
+.gfx-pub-side {
+  padding: 16px 14px;
+  border-top: 1px solid var(--hair);
+}
+
+.gfx-pub-f {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gfx-pub-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.gfx-pub-rows {
+  margin-top: 6px;
+}
+
+.gfx-pub-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 10px;
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+.gfx-pub-row + .gfx-pub-row {
+  border-top: 1px solid var(--hair);
+}
+
+/* The name's box is where the words of the tick would be. */
+.gfx-pub-name {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  border-bottom: 1px dashed rgb(255 255 255 / 34%);
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  text-overflow: ellipsis;
+}
+
+.gfx-pub-name:hover {
+  border-bottom-color: rgb(255 255 255 / 60%);
+}
+
+.gfx-pub-name:focus {
+  outline: none;
+  border-bottom: 1px solid var(--accent);
+  box-shadow: 0 1px 0 var(--accent);
+}
+
+.gfx-pub-name:disabled {
+  border-color: transparent;
+  color: var(--ink-55);
+}
+
+.gfx-pub-row .dp-tick {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.gfx-pub-parts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0 6px 32px;
+}
+
+.gfx-pub-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 6%);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-70);
+}
+
+.gfx-pub-part.is-on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: #fff;
+}
+
+.gfx-pub-more {
+  margin-left: -10px;
+  align-self: flex-start;
+}
+
+.gfx-pub-go {
+  flex: 1;
+}
+
+.gfx-pub-cancel {
+  display: none !important;
+}
+
+.gfx-trial {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gfx-trial h3 {
+  margin-bottom: -6px;
+}
+
+.gfx-trial-say {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.gfx-trial-say.is-bad {
+  color: var(--badge-red-ink);
+}
+
+@media (width >= 576px) {
+  .gfx-pub-cancel {
+    display: inline-flex !important;
+    align-items: center;
+  }
+
+  .gfx-pub-go {
+    flex: none;
+    min-width: 170px;
+  }
+}
+
+@media (width >= 768px) {
+  .gfx-pub-name {
+    font-size: 14px;
+  }
+
+  .gfx-pub-part {
+    height: 34px;
+  }
+
+  .gfx-pub-row {
+    min-height: 40px;
+  }
+}
+
+/* Side by side; each scrolls by itself, so the picture stays in view. */
+@media (width >= 840px) {
+  .gfx-pub {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    max-height: calc(100dvh - 48px - 140px);
+  }
+
+  .gfx-pub-main {
+    padding: 20px;
+    overflow: hidden auto;
+  }
+
+  .gfx-pub-side {
+    padding: 20px;
+    border-top: 0;
+    border-left: 1px solid var(--hair);
+  }
+}

@@ -4,12 +4,11 @@ import React, { useMemo, useRef, useState } from 'react';
 
 import HistoryLink from '../../components/HistoryLink';
 import { useElementWidth } from '../../components/useElementWidth';
-import { yoursPath } from '../../route';
 import type { StripKind } from '../../stats/country';
 import { CELL_LOOK, LEGEND } from '../../stripLook';
 import { byDecade, contestTitle } from '../contests';
 import type { Participation } from '../stats';
-import { useYours, useYoursText } from '../yoursContext';
+import { useYours, useYoursPath, useYoursText } from '../yoursContext';
 
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
 import type { MyContestResult } from '@/types/myResults';
@@ -95,6 +94,7 @@ const ContestStrip: React.FC<{ code: string; cells: ContestCell[] }> = ({
   code,
   cells,
 }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const look = useBoardRowLook();

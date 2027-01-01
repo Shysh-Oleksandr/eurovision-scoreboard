@@ -136,7 +136,13 @@ export function useShareLinks() {
     rememberLandingShareParam(url);
 
     if (openShareLink(url)) {
-      window.history.replaceState({}, '', url.origin + url.pathname);
+      // Next's own state stays: without it, Back to this entry (out of
+      // History, say) reloads the page.
+      window.history.replaceState(
+        window.history.state,
+        '',
+        url.origin + url.pathname,
+      );
     }
   }, []);
 }

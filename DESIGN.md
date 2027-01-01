@@ -337,7 +337,7 @@ modal") means the row below.
 |---|---|
 | Library buttons, Header and the picker, Contest card, Start screen and calmer setup, Setup footer, Stage cards and board rows | `setup.md` |
 | Libraries (Themes and Contests), Load contest dialog | `libraries.md` |
-| Profile modals | `profile.md` |
+| Profile modals, Signing in, Lists of people | `profile.md` |
 | Settings modal and Odds | `settings.md` |
 | Theme editor, Sounds | `theme-editor.md` |
 | Graphics library, a design's page | `graphics.md` |
@@ -446,8 +446,11 @@ Ask only about something that can't come back.
 ### People (`UserInfo`, `UserAvatar`, `PeopleDialog`)
 
 Without a picture: the first letter on the theme's colour (`.dp-profile-ph`),
-the silhouette only while signed out. Follow is a small button that turns
-quiet as Following.
+the silhouette only while signed out. The same colour holds a picture's place
+until it loads. Follow is a small button that turns quiet as Following.
+
+What needs an account isn't greyed out while signed out: it opens the sign-in
+dialog with its reason (`openSignIn`, `docs/design/screens/profile.md`).
 
 ### Forms and account screens (`EditProfileModal`, `AccountModal`)
 
