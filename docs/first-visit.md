@@ -52,6 +52,7 @@ The setup's stage lists follow the running order, so an unchanged edition shows 
 - The classic layout has an icon button for it beside Continue.
 - `needsStageSetup()`: it still opens by itself with votes set by hand, when nobody would vote in the jury or the televote, and with Settings → **Set up each stage before it starts** (`showStageSetup`, off, synced).
 - A real show never opens it.
+- **Starting over asks first** (`useConfirmRestart`): without the stage setup in between, Restart and the setup's Start wipe the show at once, and Undo can't bring it back. Every Restart asks once a vote has been given (`hasVotesToLose`), a finished show's too. The setup's Start asks only over an unfinished show, and not when the stage setup opens first.
 - The simulation's ⋯ also has "Get the whole contest's result" (docs/quick-result.md).
 
 ## 4. Who is new (`src/firstVisit/store.ts`)

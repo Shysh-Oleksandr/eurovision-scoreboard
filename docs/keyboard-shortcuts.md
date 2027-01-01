@@ -12,7 +12,7 @@ any key or turn shortcuts off. Terms: `GLOSSARY.md` ("keyboard shortcut",
 | Space | `random`: the one-tap Random | Jury: the scope picked last (`simViewStore.quickRandom`); televote: this country; lowest-to-highest reveal: the next points; Pick qualifiers: the next qualifier; jury scale reveal: its Random; the qualifiers screen (docs/qualifiers-screen.md): back to the board |
 | N / V / F | `randomNext` / `randomVoter` / `randomAll` | The At random scopes. N and V become the quick scope, like clicking them (the classic layout's Random and Vote randomly too). F also fills every qualifier place left and finishes the jury scale reveal |
 | ⌘Z / Ctrl+Z | `undo` | When Undo is available (`canUndo`) |
-| R | `restart` | Asks first (confirmation key `restart-simulation`); the ⋯ menu's Restart doesn't |
+| R | `restart` | Asks first once there are votes to lose (`useConfirmRestart`, confirmation key `restart-simulation`), as the ⋯ menu's and the classic header's Restart do |
 | Enter | `continue` | The results panel's filled button: Continue to the next stage, or View scoreboard after the final reveal; the jury scale reveal's Continue / Show results; Continue to televote after the last jury (docs/results-so-far.md) |
 | S | `setup` | Opens Event Setup |
 | P | `present` | Present / Pause |
