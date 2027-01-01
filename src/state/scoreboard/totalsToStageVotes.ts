@@ -5,6 +5,7 @@ import {
   VotingCountry,
 } from '../../models';
 
+import type { ResolvedDiaspora } from './diasporaSettings';
 import { RankChannel } from './rankToStageVotes';
 import { ManualShareTotalsRow, StageVotes, Vote } from './types';
 import { filterVotersByChannel } from './voterChannels';
@@ -191,6 +192,11 @@ export interface FitChannelArgs {
   weights?: Record<string, number>;
   /** One country may get several of a voter's points. */
   allowMultiple?: boolean;
+  /**
+   * How much a voter wants a country's points kept (friends above 0, rivals
+   * below). Spreading the change goes easy on those; the totals still win.
+   */
+  closeness?: ((voter: string, code: string) => number) | null;
   seed?: number;
 }
 
@@ -202,6 +208,7 @@ export const fitChannelToTotals = ({
   pinned,
   weights,
   allowMultiple = false,
+  closeness,
   seed = 1,
 }: FitChannelArgs): Record<string, Vote[]> => {
   const random = seeded(seed);
@@ -276,19 +283,35 @@ export const fitChannelToTotals = ({
    */
   const step = (voter: (typeof voters)[number], phase: number): boolean => {
     const { slots, self } = voter;
+    /** 1, or less when it takes points from a friend or gives a rival some. */
+    const likes = (x: number, y: number) =>
+      closeness
+        ? Math.min(
+            1,
+            Math.exp(
+              closeness(voter.code, codes[y]) - closeness(voter.code, codes[x]),
+            ),
+          )
+        : 1;
     let best = -1e-9;
     let picked: (() => void) | null = null;
     let seen = 0;
+    let liking = 0;
     const consider = (x: number, y: number, d: number, apply: () => void) => {
       const delta = gain(x, y, d);
 
       if (phase === 0) {
         // Only for a typed total that's still off: the rest settles after.
         if (delta >= -1e-9 || !(isOff(x) || isOff(y))) return;
-        seen += 1;
-        if (random() * seen < 1) picked = apply;
-      } else if (delta < best) {
-        best = delta;
+
+        const weigh = likes(x, y);
+
+        seen += weigh;
+        liking = Math.max(liking, weigh);
+        if (random() * seen < weigh) picked = apply;
+      } else if (delta * likes(x, y) < best) {
+        best = delta * likes(x, y);
+        liking = likes(x, y);
         picked = apply;
       } else if (phase === 2 && best === -1e-9 && Math.abs(delta) < 1e-9) {
         seen += 1;
@@ -326,6 +349,9 @@ export const fitChannelToTotals = ({
         });
       }
     });
+
+    // Only moves this voter dislikes: left to the others while they can.
+    if (picked && phase < 2 && liking < 1 && random() >= liking) return false;
 
     (picked as (() => void) | null)?.();
 
@@ -385,6 +411,8 @@ export interface FitVotesArgs {
   weights?: Record<string, ManualShareTotalsRow>;
   /** Several points per entry: the jury only. */
   allowMultipleInJury?: boolean;
+  /** Friends and rivals (Settings → Relations); the typed totals still win. */
+  diaspora?: ResolvedDiaspora | null;
   seed?: number;
 }
 
@@ -399,6 +427,7 @@ export const fitVotesToTotals = ({
   codes,
   weights,
   allowMultipleInJury = false,
+  diaspora,
   seed = 1,
 }: FitVotesArgs): Partial<Record<RankChannel, Record<string, Vote[]>>> => {
   const column = (
@@ -436,6 +465,12 @@ export const fitVotesToTotals = ({
               pinned,
               weights: hasShares ? shares : undefined,
               allowMultiple: allowMultipleInJury && channel === 'jury',
+              closeness:
+                diaspora &&
+                ((voter, code) =>
+                  ((diaspora.affinity[voter]?.[code] ?? 0) / 100) *
+                  diaspora.affinityK *
+                  (channel === 'televote' ? 1 : diaspora.juryScale)),
               seed: seed + i,
             }),
       ];

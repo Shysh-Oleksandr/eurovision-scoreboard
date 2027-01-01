@@ -169,6 +169,45 @@ describe('rankToStageVotes', () => {
     });
   });
 
+  it('lets friends vote for each other without changing the order', () => {
+    // A final's size; the last two in the order are best friends.
+    const order = Array.from({ length: 24 }, (_, n) => `C${n}`);
+    const countries = order.map((code) => ({ code, name: code }));
+    const diaspora = {
+      affinity: { C22: { C23: 100 }, C23: { C22: 100 } },
+      affinityK: 3,
+      juryScale: 0.35,
+      betaTeleBoost: 0,
+    };
+    const given = (friends: typeof diaspora | null) => {
+      let sum = 0;
+
+      for (let i = 0; i < 40; i += 1) {
+        const { votes, totals } = generateRankConsistentVotes({
+          orderedCodes: order,
+          stageCountries: countries,
+          votingCountries: countries,
+          target: 'televote',
+          votingMode: StageVotingMode.TELEVOTE_ONLY,
+          juryPointsSystem: pointsSystem,
+          televotePointsSystem: pointsSystem,
+          randomnessLevel: 30,
+          pointsSpread: 50,
+          diaspora: friends,
+        });
+
+        assertNonIncreasing(totals, order);
+        assertBallotsValid(votes, 'televote');
+        sum +=
+          votes.televote?.C22.find((v) => v.countryCode === 'C23')?.points ?? 0;
+      }
+
+      return sum;
+    };
+
+    expect(given(diaspora)).toBeGreaterThan(given(null));
+  });
+
   describe('save-readiness across voting modes (Total ranking)', () => {
     const modes = [
       StageVotingMode.JURY_AND_TELEVOTE,

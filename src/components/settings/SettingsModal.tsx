@@ -108,10 +108,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         );
       case SettingsTab.RELATIONS:
         return (
-          <div className="px-2">
-            <div className="py-4 px-2">
-              <RelationsSettings />
-            </div>
+          <div className="px-3.5 pb-5 2cols:px-5">
+            <RelationsSettings participants={participatingCountries} />
           </div>
         );
       default:

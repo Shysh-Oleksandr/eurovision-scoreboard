@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PointsItem, StageVotingMode, VotingCountry } from '../../models';
 
+import { DEFAULT_DIASPORA_SETTINGS, resolveDiaspora } from './diaspora';
 import {
   computeChannelBudget,
   fitChannelToTotals,
@@ -139,6 +140,66 @@ describe('fitChannelToTotals', () => {
       });
     },
   );
+
+  it('gives them back with friends and rivals too', () => {
+    const { affinity } = resolveDiaspora(DEFAULT_DIASPORA_SETTINGS)!;
+    const closeness = (voter: string, code: string) =>
+      ((affinity[voter]?.[code] ?? 0) / 100) * 3;
+
+    [2016, 2021, 2024, 2025].forEach((year) => {
+      const round = realFinal(year);
+      const entries = round.entries.map((entry) => entry.code);
+      const ballots = round.ballots.televote;
+      const pinned: Record<string, number> = Object.fromEntries(
+        entries.map((code) => [code, 0]),
+      );
+
+      Object.values(ballots).forEach((ballot) =>
+        Object.entries(ballot).forEach(([code, points]) => {
+          pinned[code] += points;
+        }),
+      );
+
+      const fitted = fitChannelToTotals({
+        ballots: plainBallots(entries, Object.keys(ballots)),
+        pointsSystem,
+        codes: entries,
+        pinned,
+        closeness,
+      });
+
+      expectValid(fitted, Object.keys(ballots));
+      expect(totalsOf(fitted, entries)).toEqual(pinned);
+    });
+  });
+
+  it('takes points from others before it takes them from a friend', () => {
+    const closeness = (voter: string, code: string) =>
+      voter === voters[0] && code === 'C3' ? 3 : 0;
+    const given = (votes: Vote[]) =>
+      votes.find((vote) => vote.countryCode === 'C3')?.points ?? 0;
+    const sumOver = (like?: typeof closeness) => {
+      let sum = 0;
+
+      for (let seed = 1; seed <= 20; seed += 1) {
+        const fitted = fitChannelToTotals({
+          ballots: base,
+          pointsSystem,
+          codes,
+          pinned: { C3: Math.round(totalsOf(base, codes).C3 / 2) },
+          closeness: like,
+          seed,
+        });
+
+        sum += given(fitted[voters[0]]);
+      }
+
+      return sum;
+    };
+
+    expect(given(base[voters[0]])).toBeGreaterThan(0);
+    expect(sumOver(closeness)).toBeGreaterThan(sumOver());
+  });
 
   it('changes only as many ballots as a small number needs', () => {
     const before = totalsOf(base, codes);

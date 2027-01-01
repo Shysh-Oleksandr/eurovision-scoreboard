@@ -118,89 +118,15 @@ export const resolveDiaspora = (
   };
 };
 
-// The preset value a directed pair resolves to WITHOUT overrides (the "was"
-// baseline shown when an override edits a known preset). Same later-wins order
-// as resolveAffinityMap minus overrides. Null for a fresh custom pair.
-let basePresetMap: Map<string, number> | null = null;
-const buildBasePresetMap = (): Map<string, number> => {
-  if (basePresetMap) return basePresetMap;
-  const m = new Map<string, number>();
-  const add = (from: string, to: string, aff: number) => {
-    if (from !== to) m.set(`${from}|${to}`, aff);
-  };
-
-  for (const p of diasporaPresets.broadPreset.pairs)
-    add(p.from, p.to, p.affinity);
-  for (const g of diasporaPresets.groups) {
-    for (const p of g.pairs) add(p.from, p.to, p.affinity);
-  }
-  for (const p of diasporaPresets.specialPairs) add(p.from, p.to, p.affinity);
-  basePresetMap = m;
-
-  return m;
-};
-
-export const basePresetValue = (from: string, to: string): number | null =>
-  buildBasePresetMap().get(`${from}|${to}`) ?? null;
-
-// ---- by-country lens derivation ---------------------------------------------
-// A read/tune view over the SAME resolved data, filtered to one country. Built
-// from the settings on demand (no second copy of the data) and tagged with the
-// source each value came from.
-
-export type RelationSource =
-  | { kind: 'group' | 'customGroup'; name: string }
-  | { kind: 'special' | 'override' };
-
-export type ResolvedRelation = {
-  from: string;
-  to: string;
-  affinity: number;
-  source: RelationSource;
-};
-
 /**
- * All directed relationships that are actually in effect for the lens, deduped
- * by later-wins precedence (same order as resolveAffinityMap, minus the broad
- * historical set — 323 pairs would swamp the rail and carry no per-pair source).
- * The lens component derives the flag rail and per-country favors/snubs from this.
+ * What the Relations screen shows: every relation the settings hold, with
+ * every set that's on, as the votes would use them with relations turned on
+ * (`now`), and the same without the fan's own changes (`base`: what a
+ * changed vote "was"). Worked out, never stored.
  */
-export const collectLensRelations = (
+export const resolveShownAffinity = (
   s: DiasporaSettings,
-): ResolvedRelation[] => {
-  const map = new Map<string, ResolvedRelation>();
-  const set = (
-    from: string,
-    to: string,
-    affinity: number,
-    source: RelationSource,
-  ) => {
-    if (from === to) return;
-    map.set(`${from}|${to}`, { from, to, affinity, source });
-  };
-
-  if (!s.enabled) return [];
-
-  for (const g of diasporaPresets.groups) {
-    if (!s.enabledGroupIds.includes(g.id)) continue;
-    for (const p of g.pairs)
-      set(p.from, p.to, p.affinity, { kind: 'group', name: g.name });
-  }
-  if (s.useSpecialPairs) {
-    for (const p of diasporaPresets.specialPairs)
-      set(p.from, p.to, p.affinity, { kind: 'special' });
-  }
-  for (const cg of s.customGroups ?? []) {
-    if (!cg.enabled) continue;
-    const source: RelationSource = { kind: 'customGroup', name: cg.name };
-
-    for (const a of cg.memberCodes) {
-      for (const b of cg.memberCodes) set(a, b, cg.base, source);
-    }
-    for (const p of cg.pairs ?? []) set(p.from, p.to, p.affinity, source);
-  }
-  for (const o of s.overrides)
-    set(o.from, o.to, o.affinity, { kind: 'override' });
-
-  return [...map.values()];
-};
+): { now: AffinityMap; base: AffinityMap } => ({
+  now: resolveAffinityMap({ ...s, enabled: true }),
+  base: resolveAffinityMap({ ...s, enabled: true, overrides: [] }),
+});

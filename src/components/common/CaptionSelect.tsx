@@ -10,6 +10,8 @@ import { playHaptic } from '@/native/haptics';
 export interface CaptionSelectOption<T extends string> {
   value: T;
   label: string;
+  /** A line under it in the menu: what the choice means. */
+  description?: string;
 }
 
 interface CaptionSelectProps<T extends string> {
@@ -62,6 +64,7 @@ function CaptionSelect<T extends string>({
         ariaLabel={caption}
         items={options.map((option) => ({
           label: option.label,
+          description: option.description,
           // Announced as the checked choice; the check mark draws it.
           checked: option.value === value,
           onClick: () => {

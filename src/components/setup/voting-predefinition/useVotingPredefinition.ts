@@ -671,6 +671,7 @@ export const useVotingPredefinition = ({
       pointsSpread,
       allowMultiplePointsToSameEntry,
       combineBy,
+      diaspora: resolveDiaspora(diasporaSettings),
     });
     const prev = votesRef.current;
     // A combined stage's ranking sets its ballots directly: no halves.
@@ -769,6 +770,7 @@ export const useVotingPredefinition = ({
         codes: stageCodes,
         weights: shares,
         allowMultipleInJury: allowMultiplePointsToSameEntry,
+        diaspora: resolveDiaspora(diasporaSettings),
         seed,
       });
 

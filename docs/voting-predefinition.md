@@ -217,11 +217,13 @@ boxes, and the first drop (or Randomize) makes them. Randomize has "New order"
 2. `buildRankOdds` maps the drag order → an odds map (ordinal, via
    `rankToOdds.ts`), seeding the random engine so its natural output already
    roughly matches the order.
-3. `predefineStageVotes(...)` (the shared engine) draws the matrix, diaspora off.
+3. `predefineStageVotes(...)` (the shared engine) draws the matrix, with the fan's
+   relations (off here until 2027-01-01, so Greece and Cyprus often gave each other nothing).
 4. `repairMonotonicTotals` fixes any remaining order inversions with the
    **recipient-swap primitive** (`swapRecipients`): relabel one third-party
    voter's two recipients to move points from the over- to the under-ranked code,
-   which keeps every ballot valid. Bounded by `swapCap`.
+   which keeps every ballot valid. Bounded by `swapCap`. A swap that costs a voter a
+   friend is the last one picked.
 
 Guarantee: aggregate totals are non-increasing down the drag order (tail ties at
 0 accepted). The order is kept with the votes it made (`RankSession.result`), so
@@ -233,6 +235,10 @@ from their totals again.
 Type a country's total and the others follow at once: there's no separate
 "Generate" step (there was one until 2026-12-31). Typed numbers are **pinned**
 (bold); every other number is worked out (faint).
+
+Points move where friends and rivals mind least (`closeness` in `fitChannelToTotals`, from
+Settings → Relations): a voter mostly keeps a friend's points while others can give theirs up. The
+typed totals always win, and without relations the fit is the same as before.
 
 **A session** (`TotalsSession` in the hook) remembers `base`, the votes before
 anything was typed; `full`, the same with its missing ballots drawn at random

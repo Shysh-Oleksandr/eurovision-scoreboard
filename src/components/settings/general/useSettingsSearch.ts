@@ -11,7 +11,7 @@ export interface SearchMatch {
 
 interface OtherTab {
   tab: 'Odds' | 'Relations';
-  entries: { labelKey: string; hintKey: string }[];
+  entries: { id: string; labelKey: string; hintKey: string }[];
 }
 
 /** What the other two tabs have, so a search here finds it too. */
@@ -19,6 +19,7 @@ const OTHER_TABS: OtherTab[] = [
   {
     tab: 'Odds',
     entries: ['odds', 'randomness', 'spread'].map((id) => ({
+      id,
       labelKey: `settings.search.${id}`,
       hintKey: `settings.search.${id}Hint`,
     })),
@@ -26,6 +27,7 @@ const OTHER_TABS: OtherTab[] = [
   {
     tab: 'Relations',
     entries: ['relations', 'blocs'].map((id) => ({
+      id,
       labelKey: `settings.search.${id}`,
       hintKey: `settings.search.${id}Hint`,
     })),

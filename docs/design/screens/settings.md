@@ -8,7 +8,7 @@ DESIGN.md's rules come first. This file only has what's particular to these scre
 libraries' frame (`SettingsModal`, `SegmentedTabs`): the title with
 General / Odds / Relations beside it and × in the header; on phones the
 tabs sit in a bar at the bottom. Each tab scrolls on its own and is
-remembered. Relations keeps its own content inside it.
+remembered.
 
 - **Odds is the board with its column** (`OddsSettings`): the countries on
   the left, one 288px column of controls on the right that stays put
@@ -38,6 +38,39 @@ remembered. Relations keeps its own content inside it.
   copy directions, and in a stage's override Global odds first. Each leaves
   a line ("Every country is at 50. Undo") until the next change; never a
   row of equal uppercase buttons.
+
+## Relations (`settings/RelationsSettings.tsx`, `settings/relations/`, `.dp-rel-*`)
+
+**One question, answered for one country: who are its friends and rivals?**
+Odds' layout (`.dp-odds-*`): the list on the left, the 288px column on the
+right, folded above the list when narrower than 700px.
+
+- **A country's table** (`CountryTable`): what it gives each of the others and
+  what they give it, side by side, like Odds' Jury and Televote. It has every
+  relation in effect, whichever set it comes from; the sets aren't named in
+  the rows. Countries outside the contest come last, under "Not in …". The
+  order is set when the country or the sets change, so a row never moves or
+  goes while its value changes.
+- **Words first, the number second** ("Much more +77"). Warmer accent = closer
+  friend, near black = rival, a plain well = no effect. No colours of its own.
+- **A press opens the pair in place** (`PairEditor`): a slider for each
+  direction, "Same both ways" (most changes are), what it does to the points,
+  and the way back. A changed value keeps a dot.
+- **What a change does is said in points** ("10 in the televote instead of
+  4"), averages from the real engine with the fan's odds. Never a sure result.
+- **The example vote** stands under the table on the theme's rows, a heart
+  beside friends. Its text says it's one of many. It keeps its seed, so a
+  change shows only what it moved.
+- **Built in is one choice:** The strongest / All since 2004 / None, only
+  mine. Blocs keep a switch each.
+- **Blocs are voting grids** (`BlocGrid`): rows give, columns get. Names
+  become the board's short codes on phones. One is open at a time; above 24
+  countries there's no grid.
+- **Your changes are a line in the column** ("You changed 5 votes. Show / Back
+  to the defaults"), not a section. What changes many values leaves a line
+  with Undo, as in Odds. Deleting a bloc doesn't ask: Undo is in the toast.
+- **Off dims everything but the switch and the example**, and takes it out of
+  the keyboard's way (`inert`).
 
 ## General (`settings/general/`, `.dp-set-*`)
 
