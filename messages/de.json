@@ -2722,29 +2722,13 @@
           "name": "Ergebnisse",
           "description": "Titel, Untertitel und das ganze Scoreboard in drei Spalten."
         },
-        "top10": {
-          "name": "Top 10",
-          "description": "Eine Karte im Hochformat mit den besten Beiträgen in großen Zeilen."
-        },
-        "poster": {
-          "name": "Ankündigungsposter",
-          "description": "Logo, Slogan, Gastgeberstadt, Termine und die Flagge des Gastgeberlandes."
-        },
         "runningOrder": {
           "name": "Startreihenfolge",
           "description": "Die Zeilen in Startreihenfolge, ohne Punkte."
         },
-        "qualifiers": {
-          "name": "Qualifikanten",
-          "description": "Namen in drei Spalten auf einer Broadcast-Leinwand."
-        },
         "stats": {
           "name": "Statistiken",
           "description": "Eine Statistiktabelle, passend zu ihrem Inhalt."
-        },
-        "participants": {
-          "name": "Teilnehmende Länder",
-          "description": "Alle Länder des Wettbewerbs von A bis Z mit Herzflaggen, im Hochformat."
         }
       },
       "contentSized": "Inhaltsgröße",
@@ -2818,7 +2802,9 @@
       "picks": "Unsere Auswahl",
       "allDesigns": "Alle Designs",
       "type": "Art",
-      "anyType": "Jede Art"
+      "anyType": "Jede Art",
+      "showAll": "Alle zeigen",
+      "showFewer": "Weniger zeigen"
     },
     "editor": {
       "aria": "Design-Editor",
@@ -2940,27 +2926,14 @@
         "results": {
           "name": "Ergebnisse"
         },
-        "top10": {
-          "name": "Top 10"
-        },
-        "poster": {
-          "name": "Ankündigungsposter"
-        },
         "runningOrder": {
           "name": "Startreihenfolge"
         },
-        "qualifiers": {
-          "name": "Qualifikanten"
-        },
         "stats": {
           "name": "Statistiken"
-        },
-        "participants": {
-          "name": "Teilnehmende Länder"
         }
       },
-      "browseCommunity": "Community-Designs entdecken",
-      "participatingCountries": "Teilnehmende Länder"
+      "browseCommunity": "Community-Designs entdecken"
     },
     "layers": {
       "title": "Ebenen",

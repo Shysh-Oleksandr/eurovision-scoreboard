@@ -2722,29 +2722,13 @@
           "name": "Risultati",
           "description": "Titolo, sottotitolo e il tabellone completo su tre colonne."
         },
-        "top10": {
-          "name": "Top 10",
-          "description": "Una scheda verticale con le voci migliori in righe grandi."
-        },
-        "poster": {
-          "name": "Poster dell’annuncio",
-          "description": "Logo, slogan, città ospitante, date e bandiera del paese ospitante."
-        },
         "runningOrder": {
           "name": "Ordine di partenza",
           "description": "Le righe in ordine di partenza, senza punti."
         },
-        "qualifiers": {
-          "name": "Qualificati",
-          "description": "Nomi su tre colonne in una tela broadcast."
-        },
         "stats": {
           "name": "Statistiche",
           "description": "Una tabella di statistiche, dimensionata sul contenuto."
-        },
-        "participants": {
-          "name": "Paesi partecipanti",
-          "description": "Tutti i paesi del concorso, dalla A alla Z, con le bandiere a cuore, in verticale."
         }
       },
       "contentSized": "Adattato al contenuto",
@@ -2818,7 +2802,9 @@
       "picks": "Le nostre scelte",
       "allDesigns": "Tutti i design",
       "type": "Tipo",
-      "anyType": "Qualsiasi tipo"
+      "anyType": "Qualsiasi tipo",
+      "showAll": "Mostra tutto",
+      "showFewer": "Mostra meno"
     },
     "editor": {
       "aria": "Editor del design",
@@ -2940,27 +2926,14 @@
         "results": {
           "name": "Risultati"
         },
-        "top10": {
-          "name": "Top 10"
-        },
-        "poster": {
-          "name": "Poster dell’annuncio"
-        },
         "runningOrder": {
           "name": "Ordine di partenza"
         },
-        "qualifiers": {
-          "name": "Qualificati"
-        },
         "stats": {
           "name": "Statistiche"
-        },
-        "participants": {
-          "name": "Paesi partecipanti"
         }
       },
-      "browseCommunity": "Esplora i design della community",
-      "participatingCountries": "Paesi partecipanti"
+      "browseCommunity": "Esplora i design della community"
     },
     "layers": {
       "title": "Livelli",

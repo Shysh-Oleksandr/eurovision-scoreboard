@@ -8,7 +8,7 @@ import { DesignStage } from '../render/DesignStage';
 /**
  * A design scaled into a fixed box (template rows, gallery cards). Must be
  * rendered inside a `DesignDataProvider` so bound elements have rows; a
- * design with manual rows shows its own (they are in the document, so no
+ * design with manual rows or a stage of its own shows those (nothing to
  * fetch), anything else the surrounding provider's.
  * Content-sized designs (stats) are measured first so the whole table fits.
  */
@@ -62,7 +62,8 @@ const DesignThumb: React.FC<{
           height: Math.round(ch * k),
         }}
       >
-        {design.data.source === 'manual' ? (
+        {design.data.source === 'manual' ||
+        (design.data.source === 'live' && design.data.stageId) ? (
           <DesignDataProvider binding={design.data}>{stage}</DesignDataProvider>
         ) : (
           stage

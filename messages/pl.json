@@ -2722,29 +2722,13 @@
           "name": "Wyniki",
           "description": "Tytuł, podtytuł i pełna tablica wyników w trzech kolumnach."
         },
-        "top10": {
-          "name": "Top 10",
-          "description": "Pionowa karta z najlepszymi wpisami w dużych wierszach."
-        },
-        "poster": {
-          "name": "Plakat zapowiedzi",
-          "description": "Logo, slogan, miasto gospodarza, daty i flaga gospodarza."
-        },
         "runningOrder": {
           "name": "Kolejność startowa",
           "description": "Wiersze w kolejności startowej, bez punktów."
         },
-        "qualifiers": {
-          "name": "Kwalifikanci",
-          "description": "Nazwy w trzech kolumnach na płótnie telewizyjnym."
-        },
         "stats": {
           "name": "Statystyki",
           "description": "Jedna tabela statystyk, dopasowana do zawartości."
-        },
-        "participants": {
-          "name": "Kraje uczestniczące",
-          "description": "Wszystkie kraje konkursu od A do Z, z flagami w kształcie serc, w pionie."
         }
       },
       "contentSized": "Dopasowany do zawartości",
@@ -2818,7 +2802,9 @@
       "picks": "Nasz wybór",
       "allDesigns": "Wszystkie projekty",
       "type": "Rodzaj",
-      "anyType": "Dowolny rodzaj"
+      "anyType": "Dowolny rodzaj",
+      "showAll": "Pokaż wszystko",
+      "showFewer": "Pokaż mniej"
     },
     "editor": {
       "aria": "Edytor projektu",
@@ -2940,27 +2926,14 @@
         "results": {
           "name": "Wyniki"
         },
-        "top10": {
-          "name": "Top 10"
-        },
-        "poster": {
-          "name": "Plakat zapowiedzi"
-        },
         "runningOrder": {
           "name": "Kolejność startowa"
         },
-        "qualifiers": {
-          "name": "Kwalifikanci"
-        },
         "stats": {
           "name": "Statystyki"
-        },
-        "participants": {
-          "name": "Kraje uczestniczące"
         }
       },
-      "browseCommunity": "Odkrywaj projekty społeczności",
-      "participatingCountries": "Kraje uczestniczące"
+      "browseCommunity": "Odkrywaj projekty społeczności"
     },
     "layers": {
       "title": "Warstwy",

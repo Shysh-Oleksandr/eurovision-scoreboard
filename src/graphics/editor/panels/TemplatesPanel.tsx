@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
 import DesignThumb from '../../components/DesignThumb';
+import { useOwnTiles } from '../../page/own/useOwnTiles';
 import { useGraphicsStudioStore } from '../../state/graphicsStudioStore';
+import { copiedCountry } from '../../templates/countryParts';
 import { EDITOR_TEMPLATES } from '../../templates/editor';
 import { useEditorStore } from '../editorStore';
 import { Hint } from '../ui/controls';
@@ -29,14 +31,13 @@ const TemplatesPanel: React.FC<Props> = ({ onApplied }) => {
   const ctx = useTemplateContext();
   const built = useMemo(
     () =>
-      EDITOR_TEMPLATES.filter((tpl) => tpl.inEditor && !tpl.hidden).map(
-        (tpl) => ({
-          tpl,
-          design: tpl.build(ctx),
-        }),
-      ),
+      EDITOR_TEMPLATES.filter((tpl) => tpl.inEditor).map((tpl) => ({
+        tpl,
+        design: tpl.build(ctx),
+      })),
     [ctx],
   );
+  const ours = useOwnTiles();
 
   return (
     <>
@@ -60,6 +61,23 @@ const TemplatesPanel: React.FC<Props> = ({ onApplied }) => {
                   ? tg('contentSized')
                   : `${tpl.width} × ${tpl.height}`}
               </em>
+            </span>
+          </button>
+        ))}
+        {ours.map(({ own, design }) => (
+          <button
+            key={own.id}
+            type="button"
+            className="gfx-tpl-row"
+            onClick={() => {
+              replaceDesign({ ...design, country: copiedCountry(design) });
+              onApplied?.();
+            }}
+          >
+            <DesignThumb design={design} width={84} height={54} />
+            <span>
+              <b>{design.name}</b>
+              <em>{`${design.canvas.width} × ${design.canvas.height}`}</em>
             </span>
           </button>
         ))}

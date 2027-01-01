@@ -2722,29 +2722,13 @@
           "name": "Results",
           "description": "Title, subtitle and the full scoreboard in three columns."
         },
-        "top10": {
-          "name": "Top 10",
-          "description": "A portrait card with the best entries in large rows."
-        },
-        "poster": {
-          "name": "Announcement poster",
-          "description": "Logo, slogan, host city, dates and the host flag."
-        },
         "runningOrder": {
           "name": "Running order",
           "description": "The rows in running order, without points."
         },
-        "qualifiers": {
-          "name": "Qualifiers",
-          "description": "Names in three columns on a broadcast canvas."
-        },
         "stats": {
           "name": "Stats",
           "description": "One stats table, sized to its content."
-        },
-        "participants": {
-          "name": "Participating countries",
-          "description": "Every country in the contest, A–Z, with heart flags, on a portrait card."
         }
       },
       "contentSized": "Content-sized",
@@ -2818,7 +2802,9 @@
       "picks": "Our picks",
       "allDesigns": "All designs",
       "type": "Type",
-      "anyType": "Any type"
+      "anyType": "Any type",
+      "showAll": "Show all",
+      "showFewer": "Show fewer"
     },
     "editor": {
       "aria": "Design editor",
@@ -2940,27 +2926,14 @@
         "results": {
           "name": "Results"
         },
-        "top10": {
-          "name": "Top 10"
-        },
-        "poster": {
-          "name": "Announcement poster"
-        },
         "runningOrder": {
           "name": "Running order"
         },
-        "qualifiers": {
-          "name": "Qualifiers"
-        },
         "stats": {
           "name": "Stats"
-        },
-        "participants": {
-          "name": "Participating countries"
         }
       },
-      "browseCommunity": "Explore community designs",
-      "participatingCountries": "Participating countries"
+      "browseCommunity": "Explore community designs"
     },
     "layers": {
       "title": "Layers",
@@ -3512,7 +3485,7 @@
         "resultsList": "Results: top 10 first",
         "myTop10": "My top 10",
         "winner": "Winner",
-        "song": "Song title card",
+        "song": "Song card",
         "recap": "Voting recap",
         "hosts": "Hosts"
       },

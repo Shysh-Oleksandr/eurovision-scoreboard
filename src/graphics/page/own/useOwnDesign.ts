@@ -13,6 +13,7 @@ import type {
   OwnDesign,
   OwnFacts,
   OwnInput,
+  OwnShape,
 } from '../../templates/own/types';
 import { pictureWords } from '../../templates/own/words';
 import { findFillEntry } from '../fillEntries';
@@ -54,10 +55,11 @@ export const openingDesign = (
   lang: string,
   name: string,
   lastPicked: FillEntry | null = null,
+  shape: OwnShape = own.shapes[0],
 ): Design =>
   own.build({
     facts,
-    choices: defaultChoices(own, theme),
+    choices: { ...defaultChoices(own, theme), shape },
     entry: own.country?.(facts, lastPicked) ?? null,
     photos: NO_PHOTOS,
     typed: NO_TYPED,
@@ -125,7 +127,7 @@ const NO_EDITS: Edits = { choices: {}, entry: null };
  * `lists` the lists they changed, which headings count.
  */
 export function useOwnDesign(
-  id: string | null,
+  { id, shape }: { id?: string; shape?: OwnShape },
   fill: FillData,
   { photos, typed, lists }: Pick<OwnInput, 'photos' | 'typed' | 'lists'>,
   data: DataBinding | undefined,
@@ -140,8 +142,13 @@ export function useOwnDesign(
   const [edits, setEdits] = useState(NO_EDITS);
   const [lastCode] = useState(readLastPicked);
   const choices = useMemo(
-    () => own && { ...defaultChoices(own, appTheme), ...edits.choices },
-    [own, appTheme, edits.choices],
+    () =>
+      own && {
+        ...defaultChoices(own, appTheme),
+        ...(shape ? { shape } : {}),
+        ...edits.choices,
+      },
+    [own, appTheme, shape, edits.choices],
   );
   // Points and places follow the open contest while the page is open.
   const entry = useMemo(() => {

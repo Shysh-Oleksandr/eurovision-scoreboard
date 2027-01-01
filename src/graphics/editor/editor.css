@@ -2116,6 +2116,13 @@ button.gfx-chip:hover {
   display: none;
 }
 
+/* All of them, in lines. */
+.gfx-starters.is-all {
+  flex-wrap: wrap;
+  row-gap: 18px;
+  overflow: visible;
+}
+
 @media (width >= 576px) {
   .gfx-starters {
     --gfx-bleed: 22px;

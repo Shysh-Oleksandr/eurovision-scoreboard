@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { Design } from '../model/design';
-import type { OwnId } from '../templates/own/types';
+import type { OwnId, OwnShape } from '../templates/own/types';
 
 import type { CloudDesign } from '@/types/design';
 
@@ -30,7 +30,7 @@ export interface OpenEditorRequest {
  */
 export type TemplateSheetSource =
   | { kind: 'builtin'; templateId: string }
-  | { kind: 'own'; id: OwnId }
+  | { kind: 'own'; id: OwnId; shape?: OwnShape }
   | { kind: 'cloud'; record: CloudDesign };
 
 export interface TemplateSheetRequest {

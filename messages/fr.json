@@ -2722,29 +2722,13 @@
           "name": "Résultats",
           "description": "Titre, sous-titre et le tableau de scores complet sur trois colonnes."
         },
-        "top10": {
-          "name": "Top 10",
-          "description": "Une carte portrait avec les meilleures entrées en grandes lignes."
-        },
-        "poster": {
-          "name": "Affiche d’annonce",
-          "description": "Logo, slogan, ville hôte, dates et drapeau du pays hôte."
-        },
         "runningOrder": {
           "name": "Ordre de passage",
           "description": "Les lignes dans l’ordre de passage, sans les points."
         },
-        "qualifiers": {
-          "name": "Qualifiés",
-          "description": "Les noms sur trois colonnes, sur un canevas de diffusion."
-        },
         "stats": {
           "name": "Statistiques",
           "description": "Un tableau de statistiques, ajusté à son contenu."
-        },
-        "participants": {
-          "name": "Pays participants",
-          "description": "Tous les pays du concours, de A à Z, avec les drapeaux en cœur, au format portrait."
         }
       },
       "contentSized": "Ajusté au contenu",
@@ -2818,7 +2802,9 @@
       "picks": "Notre sélection",
       "allDesigns": "Tous les designs",
       "type": "Type",
-      "anyType": "Tous les types"
+      "anyType": "Tous les types",
+      "showAll": "Tout afficher",
+      "showFewer": "Afficher moins"
     },
     "editor": {
       "aria": "Éditeur de design",
@@ -2940,27 +2926,14 @@
         "results": {
           "name": "Résultats"
         },
-        "top10": {
-          "name": "Top 10"
-        },
-        "poster": {
-          "name": "Affiche d’annonce"
-        },
         "runningOrder": {
           "name": "Ordre de passage"
         },
-        "qualifiers": {
-          "name": "Qualifiés"
-        },
         "stats": {
           "name": "Statistiques"
-        },
-        "participants": {
-          "name": "Pays participants"
         }
       },
-      "browseCommunity": "Explorer les designs de la communauté",
-      "participatingCountries": "Pays participants"
+      "browseCommunity": "Explorer les designs de la communauté"
     },
     "layers": {
       "title": "Calques",

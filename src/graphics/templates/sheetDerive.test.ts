@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { createElement } from '../editor/elementFactory';
+
 import { EDITOR_TEMPLATES } from './editor';
 import { applyTemplateField, getFieldValue } from './fields';
 
@@ -29,8 +31,18 @@ describe('template sheet derivation', () => {
   });
 
   it('exposes image sources as fields', () => {
-    const poster = EDITOR_TEMPLATES.find((t) => t.id === 'poster')!.build(ctx);
-    const next = applyTemplateField(poster, 'el.logo.src', 'https://x/y.png');
+    const design = EDITOR_TEMPLATES[0].build(ctx);
+    const next = applyTemplateField(
+      {
+        ...design,
+        elements: [
+          createElement('image', design.canvas),
+          ...design.elements,
+        ].map((el) => (el.type === 'image' ? { ...el, id: 'logo' } : el)),
+      },
+      'el.logo.src',
+      'https://x/y.png',
+    );
 
     expect(getFieldValue(next, 'el.logo.src')).toBe('https://x/y.png');
   });

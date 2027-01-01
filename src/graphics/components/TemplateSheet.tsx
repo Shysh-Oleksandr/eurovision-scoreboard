@@ -107,6 +107,7 @@ type Result =
   | { kind: 'failed' };
 
 const SCALE = 2;
+const NOT_OURS = {};
 /** The Country field of ours while there's nobody to show. */
 const NO_COUNTRY: OneCountryParts = {
   kind: 'one',
@@ -198,7 +199,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   // Our designs are built again with every choice; a fan's is as it was saved.
   const ownValues = useOwnValues(values);
   const own = useOwnDesign(
-    request.source.kind === 'own' ? request.source.id : null,
+    request.source.kind === 'own' ? request.source : NOT_OURS,
     fill,
     ownValues,
     values.get('data') as DataBinding | undefined,

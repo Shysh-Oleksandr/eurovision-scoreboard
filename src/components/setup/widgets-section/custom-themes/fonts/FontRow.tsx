@@ -1,6 +1,6 @@
 import { Check, Loader2, MoreHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 
 import {
   FontSelection,
@@ -9,35 +9,9 @@ import {
   selectionLabel,
 } from './fontSelection';
 
+import { useSeen } from '@/hooks/useSeen';
 import { playHaptic } from '@/native/haptics';
 import { useCustomFontFaces } from '@/theme/useCustomFontFaces';
-
-/**
- * True once the row has been near the screen. Until then it draws in the
- * app's font, so a long list doesn't download every font in it.
- */
-const useSeen = (ref: React.RefObject<HTMLElement | null>): boolean => {
-  const [seen, setSeen] = useState(
-    () => typeof IntersectionObserver === 'undefined',
-  );
-
-  useEffect(() => {
-    if (seen || !ref.current) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
-      },
-      { rootMargin: '200px' },
-    );
-
-    observer.observe(ref.current);
-
-    return () => observer.disconnect();
-  }, [seen, ref]);
-
-  return seen;
-};
 
 interface FontRowProps {
   selection: FontSelection;

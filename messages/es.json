@@ -2722,29 +2722,13 @@
           "name": "Resultados",
           "description": "Título, subtítulo y el marcador completo en tres columnas."
         },
-        "top10": {
-          "name": "Top 10",
-          "description": "Una tarjeta vertical con las mejores entradas en filas grandes."
-        },
-        "poster": {
-          "name": "Póster de anuncio",
-          "description": "Logo, eslogan, ciudad anfitriona, fechas y la bandera del anfitrión."
-        },
         "runningOrder": {
           "name": "Orden de actuación",
           "description": "Las filas en orden de actuación, sin puntos."
         },
-        "qualifiers": {
-          "name": "Clasificados",
-          "description": "Nombres en tres columnas en un lienzo de emisión."
-        },
         "stats": {
           "name": "Estadísticas",
           "description": "Una tabla de estadísticas, ajustada a su contenido."
-        },
-        "participants": {
-          "name": "Países participantes",
-          "description": "Todos los países del concurso, de la A a la Z, con banderas de corazón, en vertical."
         }
       },
       "contentSized": "Ajustado al contenido",
@@ -2818,7 +2802,9 @@
       "picks": "Nuestra selección",
       "allDesigns": "Todos los diseños",
       "type": "Tipo",
-      "anyType": "Cualquier tipo"
+      "anyType": "Cualquier tipo",
+      "showAll": "Ver todo",
+      "showFewer": "Ver menos"
     },
     "editor": {
       "aria": "Editor de diseño",
@@ -2940,27 +2926,14 @@
         "results": {
           "name": "Resultados"
         },
-        "top10": {
-          "name": "Top 10"
-        },
-        "poster": {
-          "name": "Póster de anuncio"
-        },
         "runningOrder": {
           "name": "Orden de actuación"
         },
-        "qualifiers": {
-          "name": "Clasificados"
-        },
         "stats": {
           "name": "Estadísticas"
-        },
-        "participants": {
-          "name": "Países participantes"
         }
       },
-      "browseCommunity": "Explorar diseños de la comunidad",
-      "participatingCountries": "Países participantes"
+      "browseCommunity": "Explorar diseños de la comunidad"
     },
     "layers": {
       "title": "Capas",

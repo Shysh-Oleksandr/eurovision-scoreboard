@@ -2722,29 +2722,13 @@
           "name": "Resultados",
           "description": "Título, subtítulo e o painel completo em três colunas."
         },
-        "top10": {
-          "name": "Top 10",
-          "description": "Um cartão vertical com as melhores entradas em linhas grandes."
-        },
-        "poster": {
-          "name": "Cartaz de anúncio",
-          "description": "Logótipo, slogan, cidade anfitriã, datas e a bandeira do anfitrião."
-        },
         "runningOrder": {
           "name": "Ordem de atuação",
           "description": "As linhas pela ordem de atuação, sem pontos."
         },
-        "qualifiers": {
-          "name": "Qualificados",
-          "description": "Nomes em três colunas numa tela de transmissão."
-        },
         "stats": {
           "name": "Estatísticas",
           "description": "Uma tabela de estatísticas, ajustada ao conteúdo."
-        },
-        "participants": {
-          "name": "Países participantes",
-          "description": "Todos os países do concurso, de A a Z, com bandeiras em coração, na vertical."
         }
       },
       "contentSized": "Ajustado ao conteúdo",
@@ -2818,7 +2802,9 @@
       "picks": "A nossa seleção",
       "allDesigns": "Todos os designs",
       "type": "Tipo",
-      "anyType": "Qualquer tipo"
+      "anyType": "Qualquer tipo",
+      "showAll": "Mostrar tudo",
+      "showFewer": "Mostrar menos"
     },
     "editor": {
       "aria": "Editor de design",
@@ -2940,27 +2926,14 @@
         "results": {
           "name": "Resultados"
         },
-        "top10": {
-          "name": "Top 10"
-        },
-        "poster": {
-          "name": "Cartaz de anúncio"
-        },
         "runningOrder": {
           "name": "Ordem de atuação"
         },
-        "qualifiers": {
-          "name": "Qualificados"
-        },
         "stats": {
           "name": "Estatísticas"
-        },
-        "participants": {
-          "name": "Países participantes"
         }
       },
-      "browseCommunity": "Explorar designs da comunidade",
-      "participatingCountries": "Países participantes"
+      "browseCommunity": "Explorar designs da comunidade"
     },
     "layers": {
       "title": "Camadas",
