@@ -3425,13 +3425,15 @@
         "number": "numer",
         "points": "punkty",
         "artist": "wykonawca",
-        "song": "piosenka"
+        "song": "piosenka",
+        "place": "miejsce"
       },
       "note": {
         "fills": "Wypełnia: {list}.",
         "notInContest": "{name} nie bierze udziału w Twoim konkursie, więc brakuje: {list}. Możesz to wpisać.",
         "noPlace": "{name} nie ma miejsca w kolejności startowej, więc brakuje numeru. Możesz go wpisać.",
-        "unknown": "Twój konkurs nie ma jeszcze danych dla {name}: {list}. Możesz to wpisać."
+        "unknown": "Twój konkurs nie ma jeszcze danych dla {name}: {list}. Możesz to wpisać.",
+        "notInFinal": "{name} nie było w finale, więc brakuje: {list}. Możesz to wpisać."
       },
       "list": {
         "back": "Wstecz",
@@ -3468,7 +3470,13 @@
         "label": "Przeciągnij je w swojej kolejności",
         "swap": "Zamień: {name}",
         "swapIn": "Wymień kraj"
-      }
+      },
+      "pickCountry": "Wybierz kraj",
+      "heading": "Nagłówek",
+      "song": "Piosenka",
+      "artist": "Wykonawca",
+      "place": "Miejsce",
+      "lead": "Pod punktami"
     },
     "kinds": {
       "country-news": "Wieści z kraju",
@@ -3502,7 +3510,9 @@
         "qualifiers": "Zakwalifikowani",
         "nfLineup": "Piosenki finału krajowego",
         "resultsList": "Wyniki: najpierw top 10",
-        "myTop10": "Moje top 10"
+        "myTop10": "Moje top 10",
+        "winner": "Zwycięzca",
+        "song": "Karta piosenki"
       },
       "madeBy": "Autor: DouzePoints",
       "message": "Wiadomość",
@@ -3540,7 +3550,8 @@
       "alsoOut": "Pokaż też, kto odpadł",
       "noneOver": "Żaden półfinał się jeszcze nie skończył, więc to przykładowe wyniki.",
       "noSemis": "Twój konkurs nie ma półfinałów, więc to przykładowe wyniki.",
-      "songs": "Wykonawcy i piosenki"
+      "songs": "Wykonawcy i piosenki",
+      "noResult": "Nie ma jeszcze wyniku. Dokończ konkurs albo wpisz go."
     },
     "photo": {
       "title": "Ustaw zdjęcie",

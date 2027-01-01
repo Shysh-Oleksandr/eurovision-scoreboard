@@ -308,7 +308,7 @@ interface Content {
   elements: DesignElement[];
   data?: Design['data'];
   /** What a copy's Country field fills (without its home, which is `entry`). */
-  parts?: Omit<OneCountryParts, 'kind' | 'home'>;
+  parts?: Omit<OneCountryParts, 'kind' | 'home' | 'words'>;
   /** Whose colours it has, when that isn't the Country field's. */
   colorsOf?: FillEntry | null;
 }
@@ -338,6 +338,7 @@ export function finish(
             kind: 'one' as const,
             home: { code: entry.code, name: entry.name },
             ...parts,
+            words: input.lang.slice(0, 2),
           },
         }
       : {}),

@@ -3425,13 +3425,15 @@
         "number": "number",
         "points": "points",
         "artist": "artist",
-        "song": "song"
+        "song": "song",
+        "place": "place"
       },
       "note": {
         "fills": "Fills the {list}.",
         "notInContest": "{name} isn’t in your contest, so the {list} {count, plural, =1 {is} other {are}} left out. You can type {count, plural, =1 {it} other {them}} in.",
         "noPlace": "{name} isn’t in the running order, so the number is left out. You can type it in.",
-        "unknown": "Your contest has no {list} for {name} yet. You can type {count, plural, =1 {it} other {them}} in."
+        "unknown": "Your contest has no {list} for {name} yet. You can type {count, plural, =1 {it} other {them}} in.",
+        "notInFinal": "{name} wasn’t in the final, so the {list} {count, plural, =1 {is} other {are}} left out. You can type {count, plural, =1 {it} other {them}} in."
       },
       "list": {
         "back": "Back",
@@ -3468,7 +3470,13 @@
         "label": "Drag them into your order",
         "swap": "Swap {name} for another",
         "swapIn": "Swap a country in"
-      }
+      },
+      "pickCountry": "Pick a country",
+      "heading": "Heading",
+      "song": "Song",
+      "artist": "Artist",
+      "place": "Place",
+      "lead": "Under the points"
     },
     "kinds": {
       "country-news": "Country’s news",
@@ -3502,7 +3510,9 @@
         "qualifiers": "Qualifiers",
         "nfLineup": "National final line-up",
         "resultsList": "Results: top 10 first",
-        "myTop10": "My top 10"
+        "myTop10": "My top 10",
+        "winner": "Winner",
+        "song": "Song card"
       },
       "madeBy": "Made by DouzePoints",
       "message": "Message",
@@ -3540,7 +3550,8 @@
       "alsoOut": "Also show who’s out",
       "noneOver": "No semi-final is over yet, so these are sample results.",
       "noSemis": "Your contest has no semi-finals, so these are sample results.",
-      "songs": "Artists and songs"
+      "songs": "Artists and songs",
+      "noResult": "No result yet. Finish the show, or type it in."
     },
     "photo": {
       "title": "Place the photo",

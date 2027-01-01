@@ -3425,13 +3425,15 @@
         "number": "numero",
         "points": "punti",
         "artist": "artista",
-        "song": "canzone"
+        "song": "canzone",
+        "place": "posizione"
       },
       "note": {
         "fills": "Compila: {list}.",
         "notInContest": "{name} non è nel tuo concorso, quindi manca: {list}. Puoi scriverlo tu.",
         "noPlace": "{name} non è nell’ordine di esibizione, quindi manca il numero. Puoi scriverlo tu.",
-        "unknown": "Il tuo concorso non ha ancora questo per {name}: {list}. Puoi scriverlo tu."
+        "unknown": "Il tuo concorso non ha ancora questo per {name}: {list}. Puoi scriverlo tu.",
+        "notInFinal": "{name} non era in finale, quindi manca: {list}. Puoi scriverlo tu."
       },
       "list": {
         "back": "Indietro",
@@ -3468,7 +3470,13 @@
         "label": "Trascinali nel tuo ordine",
         "swap": "Cambia {name}",
         "swapIn": "Fai entrare un paese"
-      }
+      },
+      "pickCountry": "Scegli un paese",
+      "heading": "Titolo",
+      "song": "Canzone",
+      "artist": "Artista",
+      "place": "Posizione",
+      "lead": "Sotto i punti"
     },
     "kinds": {
       "country-news": "Notizie da un paese",
@@ -3502,7 +3510,9 @@
         "qualifiers": "Qualificati",
         "nfLineup": "Canzoni della finale nazionale",
         "resultsList": "Risultati: prima la top 10",
-        "myTop10": "La mia top 10"
+        "myTop10": "La mia top 10",
+        "winner": "Vincitore",
+        "song": "Scheda canzone"
       },
       "madeBy": "Creato da DouzePoints",
       "message": "Messaggio",
@@ -3540,7 +3550,8 @@
       "alsoOut": "Mostra anche chi è fuori",
       "noneOver": "Nessuna semifinale è ancora finita, quindi sono risultati di esempio.",
       "noSemis": "Il tuo concorso non ha semifinali, quindi sono risultati di esempio.",
-      "songs": "Artisti e canzoni"
+      "songs": "Artisti e canzoni",
+      "noResult": "Ancora nessun risultato. Finisci lo show o scrivilo tu."
     },
     "photo": {
       "title": "Posiziona la foto",

@@ -45,13 +45,15 @@ export function ownFields(
   return [...photos, ...rest];
 }
 
+const TYPED = /^el\.(points|song|artist)\.text$/;
 const PHOTO = /^el\.(photo[\w-]*)\.src$/;
 
 /** What the typed values change in how ours are built. */
-type OwnValues = Pick<OwnInput, 'photos' | 'lists'>;
+type OwnValues = Pick<OwnInput, 'photos' | 'typed' | 'lists'>;
 
 const readValues = (values: ReadonlyMap<string, unknown>): OwnValues => {
   const photos: Record<string, string> = {};
+  const typed: Record<string, string> = {};
 
   values.forEach((value, path) => {
     const id = PHOTO.exec(path)?.[1];
@@ -59,10 +61,14 @@ const readValues = (values: ReadonlyMap<string, unknown>): OwnValues => {
     if (id && typeof value === 'string' && value !== EMPTY_PHOTO) {
       photos[id] = value;
     }
+    const textId = TYPED.exec(path)?.[1];
+
+    if (textId) typed[textId] = String(value ?? '');
   });
 
   return {
     photos,
+    typed,
     lists: {
       statuses: values.get('el.who.statuses') as OwnInput['lists']['statuses'],
       extra: values.get('el.who.extra') as OwnInput['lists']['extra'],
@@ -72,7 +78,7 @@ const readValues = (values: ReadonlyMap<string, unknown>): OwnValues => {
 
 /** The pictures and lists among them, the same object while they are. */
 export function useOwnValues(values: ReadonlyMap<string, unknown>): OwnValues {
-  const last = useRef<OwnValues>({ photos: {}, lists: {} });
+  const last = useRef<OwnValues>({ photos: {}, typed: {}, lists: {} });
 
   return useMemo(() => {
     const next = readValues(values);

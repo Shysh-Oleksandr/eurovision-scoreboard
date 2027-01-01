@@ -57,7 +57,14 @@ const CountryTrial: React.FC<Props> = ({ design, parts, fill }) => {
       parts.kind === 'one'
         ? fillCountry(
             design,
-            { ...parts, pair: undefined, number: undefined, points: undefined },
+            {
+              kind: 'one',
+              home: parts.home,
+              flags: parts.flags,
+              picture: parts.picture,
+              names: parts.names,
+              nameIn: parts.nameIn,
+            },
             entry,
             fill.own,
           )
@@ -146,7 +153,8 @@ const CountryTrial: React.FC<Props> = ({ design, parts, fill }) => {
       <FieldHint>
         {mine
           ? t('trial.mine')
-          : parts.kind === 'one' && (parts.number || parts.pair || parts.points)
+          : parts.kind === 'one' &&
+            (parts.number || parts.pair || parts.points || parts.song)
           ? t('trial.hintSong')
           : t('trial.hint')}
       </FieldHint>

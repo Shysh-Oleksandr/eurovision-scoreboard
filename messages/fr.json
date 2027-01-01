@@ -3425,13 +3425,15 @@
         "number": "numéro",
         "points": "points",
         "artist": "artiste",
-        "song": "chanson"
+        "song": "chanson",
+        "place": "place"
       },
       "note": {
         "fills": "Remplit : {list}.",
         "notInContest": "{name} n’est pas dans votre concours, il manque donc : {list}. Vous pouvez l’écrire vous-même.",
         "noPlace": "{name} n’est pas dans l’ordre de passage, il manque donc le numéro. Vous pouvez l’écrire vous-même.",
-        "unknown": "Votre concours n’a pas encore ceci pour {name} : {list}. Vous pouvez l’écrire vous-même."
+        "unknown": "Votre concours n’a pas encore ceci pour {name} : {list}. Vous pouvez l’écrire vous-même.",
+        "notInFinal": "{name} n’était pas en finale, il manque donc : {list}. Vous pouvez l’écrire vous-même."
       },
       "list": {
         "back": "Retour",
@@ -3468,7 +3470,13 @@
         "label": "Faites-les glisser dans votre ordre",
         "swap": "Remplacer {name}",
         "swapIn": "Changer un pays"
-      }
+      },
+      "pickCountry": "Choisissez un pays",
+      "heading": "Titre",
+      "song": "Chanson",
+      "artist": "Artiste",
+      "place": "Place",
+      "lead": "Sous les points"
     },
     "kinds": {
       "country-news": "Actu d’un pays",
@@ -3502,7 +3510,9 @@
         "qualifiers": "Qualifiés",
         "nfLineup": "Chansons de la finale nationale",
         "resultsList": "Résultats : le top 10 d’abord",
-        "myTop10": "Mon top 10"
+        "myTop10": "Mon top 10",
+        "winner": "Vainqueur",
+        "song": "Fiche chanson"
       },
       "madeBy": "Créé par DouzePoints",
       "message": "Message",
@@ -3540,7 +3550,8 @@
       "alsoOut": "Montrer aussi les éliminés",
       "noneOver": "Aucune demi-finale n’est terminée, ce sont donc des résultats d’exemple.",
       "noSemis": "Votre concours n’a pas de demi-finales, ce sont donc des résultats d’exemple.",
-      "songs": "Artistes et chansons"
+      "songs": "Artistes et chansons",
+      "noResult": "Pas encore de résultat. Terminez le concours ou écrivez-le vous-même."
     },
     "photo": {
       "title": "Placez la photo",

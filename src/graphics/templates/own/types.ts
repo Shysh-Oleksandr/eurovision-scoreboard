@@ -117,6 +117,11 @@ export interface OwnInput {
   entry: FillEntry | null;
   /** Photo element id → its source, for the ones the fan added. */
   photos: Readonly<Record<string, string>>;
+  /**
+   * Text element id → what the fan typed, where the rest depends on it: a
+   * song card with a song isn't laid out as one without.
+   */
+  typed: Readonly<Record<string, string>>;
   lists: OwnLists;
   /** What the fan picked as the data source, by name; empty for the board. */
   source: { contest?: string; stage?: string };
@@ -135,6 +140,8 @@ export interface OwnDesign {
   backgrounds: readonly OwnBackground[];
   /** The Country field: what it opens with. Absent: no such field. */
   country?: (facts: OwnFacts, lastPicked: FillEntry | null) => FillEntry | null;
+  /** It opens without a country when `country` has none to give. */
+  canBeEmpty?: boolean;
   /** Its form has the data source: another stage, a saved contest. */
   hasData?: boolean;
   /** Photo places it has, filled or not, in the form's order. */

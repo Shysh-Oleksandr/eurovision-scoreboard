@@ -639,6 +639,16 @@ export const oneCountryPartsSchema = z.object({
   /** Its place in the running order. */
   number: z.string().optional(),
   points: z.string().optional(),
+  // Our own designs' (docs/graphics-studio.md §14); the points are the
+  // final's where a place is.
+  artist: z.string().optional(),
+  song: z.string().optional(),
+  /** "We have a winner", "3rd place". */
+  place: z.string().optional(),
+  /** Under the points: "12 points ahead of Israel", or "points". */
+  lead: z.string().optional(),
+  /** The language `place` and `lead` are written in. */
+  words: z.string().optional(),
 });
 export type OneCountryParts = z.infer<typeof oneCountryPartsSchema>;
 

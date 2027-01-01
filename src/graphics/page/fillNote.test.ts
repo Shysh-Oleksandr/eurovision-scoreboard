@@ -37,6 +37,33 @@ describe('the line under Country', () => {
     ).toEqual({ kind: 'fills', parts: ['heart', 'name'] });
   });
 
+  it('knows who wasn’t in the final', () => {
+    const winner = {
+      kind: 'one' as const,
+      home: parts.home,
+      names: ['n'],
+      place: 'h',
+      points: 'p',
+    };
+
+    expect(fillNoteOf(winner, { ...known, final: null }, inContest)).toEqual({
+      kind: 'notInFinal',
+      parts: ['place', 'points'],
+    });
+    // The semi-final's points aren't the final's.
+    expect(fillNoteOf(winner, { ...known, points: 80 }, inContest)).toEqual({
+      kind: 'unknown',
+      parts: ['points'],
+    });
+    expect(
+      fillNoteOf(
+        winner,
+        { ...known, final: { place: 3, points: 9 } },
+        inContest,
+      ).kind,
+    ).toBe('fills');
+  });
+
   it('says what is left out, and why', () => {
     const noPlace = { ...known, number: undefined };
 

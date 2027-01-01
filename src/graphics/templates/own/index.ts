@@ -5,11 +5,15 @@ import { nfLineup } from './nfLineup';
 import { participants, status } from './participants';
 import { qualifiers } from './qualifiers';
 import { resultsList } from './resultsList';
+import { song } from './song';
 import type { OwnDesign } from './types';
+import { winner } from './winner';
 
 /** Our designs, in the order fans see them. */
 export const OWN_DESIGNS: readonly OwnDesign[] = [
   news,
+  winner,
+  song,
   participants,
   status,
   qualifiers,

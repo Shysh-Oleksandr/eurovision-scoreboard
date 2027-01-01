@@ -77,6 +77,9 @@ const PART_LABEL = {
   name: 'name',
   number: 'number',
   pair: 'artistAndSong',
+  artist: 'artist',
+  song: 'song',
+  place: 'place',
   points: 'points',
 } as const;
 

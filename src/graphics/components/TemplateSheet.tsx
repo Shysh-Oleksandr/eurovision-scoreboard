@@ -31,6 +31,7 @@ import {
 import {
   DataBinding,
   Design,
+  OneCountryParts,
   parseDesign,
   walkElements,
 } from '../model/design';
@@ -55,7 +56,7 @@ import { OwnFirst, OwnLast, OwnListOption } from '../page/own/OwnControls';
 import { ownFields, useOwnValues } from '../page/own/ownFields';
 import { useOwnDesign } from '../page/own/useOwnDesign';
 import { usePictureFallback } from '../page/own/usePictureFallback';
-import { PhotoPlaceOf, usePagePhotos } from '../page/photo/usePagePhotos';
+import { usePagePhotos } from '../page/photo/usePagePhotos';
 import PictureTargets from '../page/PictureTargets';
 import { pictureTargets } from '../page/pressable';
 import { useFillGroups } from '../page/useFillGroups';
@@ -72,6 +73,7 @@ import {
 } from '../state/graphicsStudioStore';
 import {
   applyCountryFill,
+  copiedCountry,
   countryPartsOf,
   fillCountry,
   FillEntry,
@@ -105,6 +107,11 @@ type Result =
   | { kind: 'failed' };
 
 const SCALE = 2;
+/** The Country field of ours while there's nobody to show. */
+const NO_COUNTRY: OneCountryParts = {
+  kind: 'one',
+  home: { code: '', name: '' },
+};
 
 const InaccessibleNote: React.FC<{ onManual: () => void }> = ({ onManual }) => {
   const t = useTranslations('graphics.sheet');
@@ -249,30 +256,35 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       return kept;
     });
   }, []);
+  const isCountryEmpty = !!own?.own.canBeEmpty && !own.entry;
   const country = useMemo<OneCountryField | undefined>(
     () =>
-      oneCountry
+      oneCountry || isCountryEmpty
         ? {
-            parts: oneCountry,
+            parts: oneCountry ?? NO_COUNTRY,
             picked: own ? own.entry : entry,
+            isEmpty: isCountryEmpty,
+            note: isCountryEmpty ? to('noResult') : undefined,
             onPick: (next) => {
               if (own) own.pick(next);
               // The design's own country is what its maker saved.
-              else setPicked(next.code === oneCountry.home.code ? null : next);
+              else setPicked(next.code === oneCountry?.home.code ? null : next);
               // A new country fills its texts again, typed ones too.
               setValues((prev) => {
                 const kept = new Map(prev);
 
-                filledTexts(oneCountry).forEach((id) =>
-                  kept.delete(`el.${id}.text`),
-                );
+                if (oneCountry) {
+                  filledTexts(oneCountry).forEach((id) =>
+                    kept.delete(`el.${id}.text`),
+                  );
+                }
 
                 return kept;
               });
             },
           }
         : undefined,
-    [oneCountry, entry, own],
+    [oneCountry, isCountryEmpty, entry, own, to],
   );
   const slots = useMemo<SlotCountryField | undefined>(() => {
     if (!slotParts) return undefined;
@@ -331,14 +343,12 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const keepSize = useCallback((id: string, size: number) => {
     sizesRef.current.set(id, size);
   }, []);
-  // Places of our designs that aren't in the document while they're empty.
-  const photoPlace: PhotoPlaceOf | undefined = undefined;
   const pagePhotos = usePagePhotos({
     design,
     values,
     onField: setField,
     nodeRef,
-    photoPlace,
+    photoPlace: own?.photoPlace,
   });
   const resultRef = useRef<HTMLElement | null>(null);
   const measuredRef = useRef<{ width: number; height: number } | null>(null);
@@ -550,7 +560,8 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           id: newElementId('design'),
           name: cloud ? cloud.name : design.name,
           templateFields: undefined,
-          country: undefined,
+          // Ours say what they fill; a fan's is worked out again.
+          country: own ? copiedCountry(design) : undefined,
           fieldsFinal: undefined,
           remixedFrom: cloud
             ? {

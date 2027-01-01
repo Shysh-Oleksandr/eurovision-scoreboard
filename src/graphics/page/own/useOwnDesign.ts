@@ -2,8 +2,10 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 
+import { EMPTY_PHOTO } from '../../model/assetRefs';
 import type { DataBinding, Design } from '../../model/design';
 import { designThemeFromActive } from '../../model/designTheme';
+import { findElement } from '../../model/elements';
 import type { FillEntry } from '../../templates/countryParts';
 import { getOwnDesign } from '../../templates/own';
 import type {
@@ -14,6 +16,7 @@ import type {
 } from '../../templates/own/types';
 import { PictureWords, pictureWords } from '../../templates/own/words';
 import { findFillEntry } from '../fillEntries';
+import type { PhotoPlaceOf } from '../photo/usePagePhotos';
 import type { FillData } from '../useFillGroups';
 
 import { readLastPicked, rememberPicked } from './lastPicked';
@@ -38,6 +41,7 @@ export const defaultChoices = (
 });
 
 const NO_PHOTOS: OwnInput['photos'] = {};
+const NO_TYPED: OwnInput['typed'] = {};
 const NO_LISTS: OwnInput['lists'] = {};
 const NO_SOURCE: OwnInput['source'] = {};
 
@@ -55,6 +59,7 @@ export const openingDesign = (
     choices: defaultChoices(own, theme),
     entry: own.country?.(facts, lastPicked) ?? null,
     photos: NO_PHOTOS,
+    typed: NO_TYPED,
     lists: NO_LISTS,
     source: NO_SOURCE,
     words,
@@ -96,6 +101,8 @@ export interface OwnPage {
   pick: (entry: FillEntry) => void;
   /** As built from the contest and the choices, before anything typed. */
   design: Design;
+  /** Where a photo goes, also before there is one. */
+  photoPlace: PhotoPlaceOf;
   isChanged: boolean;
   /** Another design opened in its place. */
   reset: () => void;
@@ -119,7 +126,7 @@ const NO_EDITS: Edits = { choices: {}, entry: null };
 export function useOwnDesign(
   id: string | null,
   fill: FillData,
-  { photos, lists }: Pick<OwnInput, 'photos' | 'lists'>,
+  { photos, typed, lists }: Pick<OwnInput, 'photos' | 'typed' | 'lists'>,
   data: DataBinding | undefined,
 ): OwnPage | null {
   const t = useTranslations('graphics.own');
@@ -146,22 +153,42 @@ export function useOwnDesign(
   }, [own, edits, facts, lastCode]);
   const source = useOwnSource(own?.hasData ? data : undefined, facts);
   const name = own ? t(`name.${own.id}`) : '';
-  const design = useMemo(
+  const input = useMemo<OwnInput | null>(
     () =>
-      own && choices
-        ? own.build({
+      choices
+        ? {
             facts,
             choices,
             entry,
             photos,
+            typed,
             lists,
             source,
             words: pictureWords('en'),
             lang: 'en-GB',
             name,
-          })
+          }
         : null,
-    [own, facts, choices, entry, photos, lists, source, name],
+    [facts, choices, entry, photos, typed, lists, source, name],
+  );
+  const design = useMemo(
+    () => (own && input ? own.build(input) : null),
+    [own, input],
+  );
+  const photoPlace = useCallback<PhotoPlaceOf>(
+    (id) => {
+      if (!own || !input) return null;
+      const el = findElement(
+        own.build({ ...input, photos: { [id]: EMPTY_PHOTO, ...input.photos } })
+          .elements,
+        id,
+      )?.el;
+
+      return el?.type === 'image' && el.w && el.h
+        ? { w: el.w, h: el.h, mask: el.mask, radius: el.radius, fit: el.fit }
+        : null;
+    },
+    [own, input],
   );
   const choose = useCallback(
     (patch: Partial<OwnChoices>) =>
@@ -199,6 +226,7 @@ export function useOwnDesign(
             entry,
             pick,
             design,
+            photoPlace,
             isChanged: edits !== NO_EDITS || (isTop && !!savedTop),
             reset,
             startAgain,
@@ -213,6 +241,7 @@ export function useOwnDesign(
       entry,
       pick,
       design,
+      photoPlace,
       edits,
       isTop,
       savedTop,

@@ -1,4 +1,4 @@
-import type { FillEntry } from '../templates/countryParts';
+import type { FillEntry, FinalResult } from '../templates/countryParts';
 
 import { countryFlagCode } from '@/data/countries/entryOverrides';
 import type { EntrySong } from '@/data/countries/entrySongs';
@@ -24,7 +24,27 @@ export interface FillSources {
   songOf: (code: string) => EntrySong | undefined;
   /** The stage in view; the setup's final while nothing is running. */
   stage?: Pick<EventStage, 'runningOrder'> & { countries: Country[] };
+  /** The final in the board's order, once it's over. */
+  final?: readonly Pick<BaseCountry, 'code' | 'name'>[] &
+    readonly { points: number }[];
 }
+
+const resultOf = (
+  final: NonNullable<FillSources['final']>,
+  code: string,
+): FinalResult | null => {
+  const at = final.findIndex((c) => c.code === code);
+
+  if (at < 0) return null;
+  const { points } = final[at];
+  const ahead = at === 0 && final[1] ? points - final[1].points : 0;
+
+  return {
+    place: at + 1,
+    points,
+    ...(ahead > 0 ? { lead: { points: ahead, over: final[1].name } } : {}),
+  };
+};
 
 const isOwnEntry = (country: BaseCountry) => country.code.startsWith('custom-');
 
@@ -59,6 +79,7 @@ export function buildFillGroups({
   countries,
   songOf,
   stage,
+  final,
 }: FillSources): FillGroup[] {
   const order = stage?.runningOrder ?? [];
   const hasVotes = !!stage?.countries.some((c) => c.points > 0);
@@ -94,7 +115,19 @@ export function buildFillGroups({
     },
   ];
 
-  return groups.filter((g) => g.entries.length > 0);
+  return groups
+    .filter((g) => g.entries.length > 0)
+    .map((g) =>
+      final
+        ? {
+            ...g,
+            entries: g.entries.map((e) => ({
+              ...e,
+              final: resultOf(final, e.code),
+            })),
+          }
+        : g,
+    );
 }
 
 const fold = (text: string) =>

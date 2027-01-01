@@ -10,6 +10,7 @@ import { useEntrySongs } from '@/hooks/useEntrySongs';
 import type { EventStage } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { createStageComparator } from '@/state/scoreboard/helpers';
 import { isFinalStage } from '@/state/scoreboard/qualifiersAmount';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
@@ -44,6 +45,20 @@ export function useFillGroups(): FillData {
   );
   const stage: EventStage | undefined =
     running || setupStages.find((s) => isFinalStage(s));
+  const finalStage = useScoreboardStore((s) =>
+    s.eventStages.find((x) => x.isOver && isFinalStage(x)),
+  );
+  const finalVotes = useScoreboardStore((s) =>
+    finalStage ? s.predefinedVotes[finalStage.id] : undefined,
+  );
+  const final = useMemo(
+    () =>
+      finalStage &&
+      [...finalStage.countries].sort(
+        createStageComparator(finalStage, finalVotes),
+      ),
+    [finalStage, finalVotes],
+  );
 
   const groups = useMemo(() => {
     const store = useCountriesStore.getState();
@@ -53,10 +68,11 @@ export function useFillGroups(): FillData {
       countries: store.getAllCountries(),
       songOf,
       stage,
+      final,
     });
     // The store's inputs to both lists.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eventAssignments, customCountries, entryOverrides, songOf, stage]);
+  }, [eventAssignments, customCountries, entryOverrides, songOf, stage, final]);
   const own = useMemo(
     () => [
       ...customCountries.map(({ code, name }) => ({ code, name })),

@@ -421,19 +421,21 @@ const DesignForm: React.FC<Props> = ({
             {t('country')}
           </span>
           <CountryButton
-            entry={entry}
+            entry={country.isEmpty ? null : entry}
             label={t('country')}
             describedBy={noteId}
             onPress={() => open({ kind: 'country' }, 'country')}
           />
           <FieldHint id={noteId}>
-            {t(`note.${note.kind}`, {
-              name: entry.name,
-              list,
-              count: note.parts.length,
-            })}
+            {country.note ??
+              t(`note.${note.kind}`, {
+                name: entry.name,
+                list,
+                count: note.parts.length,
+              })}
           </FieldHint>
         </div>
+        {parts.place && textOf(parts.place, t('heading'), none)}
         {parts.number && firstName ? (
           <div className="gfx-form-two">
             {textOf(parts.number, t('number'), none)}
@@ -448,7 +450,10 @@ const DesignForm: React.FC<Props> = ({
         {names.map((id, i) => textOf(id, t('nameN', { n: i + 2 }), none))}
         {(parts.nameIn ?? []).map((id) => textOf(id))}
         {parts.pair && textOf(parts.pair, t('artistAndSong'), none)}
+        {parts.song && textOf(parts.song, t('song'), none)}
+        {parts.artist && textOf(parts.artist, t('artist'), none)}
         {parts.points && textOf(parts.points, t('points'), none)}
+        {parts.lead && textOf(parts.lead, t('lead'), none)}
       </div>
     );
   };

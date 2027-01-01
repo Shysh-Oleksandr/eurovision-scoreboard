@@ -3425,13 +3425,15 @@
         "number": "número",
         "points": "puntos",
         "artist": "artista",
-        "song": "canción"
+        "song": "canción",
+        "place": "puesto"
       },
       "note": {
         "fills": "Rellena: {list}.",
         "notInContest": "{name} no está en tu concurso, así que falta: {list}. Puedes escribirlo tú.",
         "noPlace": "{name} no está en el orden de actuación, así que falta el número. Puedes escribirlo tú.",
-        "unknown": "Tu concurso aún no tiene esto para {name}: {list}. Puedes escribirlo tú."
+        "unknown": "Tu concurso aún no tiene esto para {name}: {list}. Puedes escribirlo tú.",
+        "notInFinal": "{name} no estuvo en la final, así que falta: {list}. Puedes escribirlo tú."
       },
       "list": {
         "back": "Volver",
@@ -3468,7 +3470,13 @@
         "label": "Arrástralos hasta tu orden",
         "swap": "Cambiar {name} por otro",
         "swapIn": "Cambiar un país"
-      }
+      },
+      "pickCountry": "Elige un país",
+      "heading": "Título",
+      "song": "Canción",
+      "artist": "Artista",
+      "place": "Puesto",
+      "lead": "Bajo los puntos"
     },
     "kinds": {
       "country-news": "Noticias de un país",
@@ -3502,7 +3510,9 @@
         "qualifiers": "Clasificados",
         "nfLineup": "Participantes de la final nacional",
         "resultsList": "Resultados: primero el top 10",
-        "myTop10": "Mi top 10"
+        "myTop10": "Mi top 10",
+        "winner": "Ganador",
+        "song": "Ficha de canción"
       },
       "madeBy": "Hecho por DouzePoints",
       "message": "Mensaje",
@@ -3540,7 +3550,8 @@
       "alsoOut": "Mostrar también a los eliminados",
       "noneOver": "Aún no ha terminado ninguna semifinal, así que son resultados de ejemplo.",
       "noSemis": "Tu concurso no tiene semifinales, así que son resultados de ejemplo.",
-      "songs": "Artistas y canciones"
+      "songs": "Artistas y canciones",
+      "noResult": "Aún no hay resultado. Termina el festival o escríbelo."
     },
     "photo": {
       "title": "Coloca la foto",
