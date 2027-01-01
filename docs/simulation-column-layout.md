@@ -229,8 +229,8 @@ are in (the stage is over) the results they would show give the winner away:
 the column folds away (`.dp-sim-col.is-folded`, width + opacity; the reveal
 re-zooms into the freed width) and the sheet and stripe unmount while the bar
 runs. 1.4s after it ends they come back with the results; "View scoreboard"
-(`onBackToScoreboard`) is the filled button there, not in the board header
-(`BoardHeader revealOnly` keeps only the teaser).
+(`onBackToScoreboard`) is the filled button there. The Bar style draws its
+teaser above its own panel.
 
 ## 4. Board sizing
 

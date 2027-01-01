@@ -75,6 +75,12 @@ const PAIRED_SEG_STEPS = [
   { seg: 'pairs' },
   { seg: 'stack' },
 ] as const;
+/** Five options: three and two, two per row, else one per row. */
+const THREES_SEG_STEPS = [
+  { seg: 'threes' },
+  { seg: 'pairs' },
+  { seg: 'stack' },
+] as const;
 
 export function ShareSegmented<T extends string>({
   value,
@@ -82,6 +88,7 @@ export function ShareSegmented<T extends string>({
   onChange,
   ariaLabel,
   inPairs = false,
+  inThrees = false,
 }: {
   value: T;
   options: ShareSegmentedOption<T>[];
@@ -89,9 +96,15 @@ export function ShareSegmented<T extends string>({
   ariaLabel: string;
   /** Two per row before one per row. */
   inPairs?: boolean;
+  /** Three per row, then two (more options than one row holds). */
+  inThrees?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const steps = inPairs ? PAIRED_SEG_STEPS : SEG_STEPS;
+  const steps = inThrees
+    ? THREES_SEG_STEPS
+    : inPairs
+    ? PAIRED_SEG_STEPS
+    : SEG_STEPS;
   const step = useFitStep(ref, steps, { targets: '[data-seg-label]' });
   const hasIcons = options.some((option) => option.icon);
 

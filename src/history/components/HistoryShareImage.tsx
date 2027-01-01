@@ -23,8 +23,10 @@ const HistoryShareImage: React.FC<{
   image: HistoryImage;
   /** The page's link; none for the fan's own pages, which nobody else can open. */
   url?: string;
+  /** History is over a fan's profile (`openHistory`), so this is higher too. */
+  onTop?: boolean;
   onClose: () => void;
-}> = ({ image, url, onClose }) => {
+}> = ({ image, url, onTop = false, onClose }) => {
   const t = useTranslations('history.share');
   const ts = useTranslations('share');
   const [aspectRatio, setAspectRatio] = useState(
@@ -39,7 +41,7 @@ const HistoryShareImage: React.FC<{
       onClose={onClose}
       title={t('title')}
       caption={image.name}
-      overlayClassName="!z-[1005]"
+      overlayClassName={onTop ? '!z-[1105]' : '!z-[1005]'}
       design={design}
       contentKey={image}
       data={{ binding: design.data }}

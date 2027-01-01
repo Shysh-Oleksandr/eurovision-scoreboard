@@ -201,7 +201,7 @@ a fine pointer. The settings model's env has `hasFinePointer`.
 - **All three sync with the account** (`SYNCED_SETTINGS_KEYS`; the backend's
   `preferences.settings` is free-form).
 - **`?` opens this category over the simulation**
-  (`useSettingsModalStore.openAt('shortcuts')`). The settings modal's open
+  (`useSettingsModalStore.openGroup('shortcuts')`). The settings modal's open
   state lives in that store, and `EventSetupModal` renders the modal outside
   the setup modal.
 

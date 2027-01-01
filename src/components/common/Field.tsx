@@ -6,7 +6,8 @@ export const INPUT_CLASS =
   'w-full min-w-0 bg-transparent p-0 border-0 outline-none text-[16px] md:text-[14.5px] font-bold leading-[1.3] text-white';
 
 interface FieldProps {
-  label: string;
+  /** Its name inside; without one the value stands alone (name it `aria-label`). */
+  label?: string;
   htmlFor: string;
   invalid?: boolean;
   className?: string;
@@ -26,9 +27,11 @@ export const Field = ({
     data-invalid={invalid || undefined}
     className={`dp-field flex flex-col justify-center gap-[3px] min-h-[52px] rounded-xl px-3 py-1.5 cursor-text ${className}`}
   >
-    <span className="text-[12px] font-semibold leading-[1.15] text-white/75">
-      {label}
-    </span>
+    {label && (
+      <span className="truncate text-[12px] font-semibold leading-[1.15] text-white/75">
+        {label}
+      </span>
+    )}
     {children}
   </label>
 );
@@ -71,7 +74,7 @@ type NativeProps = Omit<
 >;
 
 interface TextFieldProps extends NativeProps {
-  label: string;
+  label?: string;
   value?: string;
   /** Gets the text itself; `react-hook-form` passes `field` instead. */
   onValue?: (value: string) => void;
@@ -155,11 +158,12 @@ interface TextAreaFieldProps
     React.TextareaHTMLAttributes<HTMLTextAreaElement>,
     'value' | 'onChange' | 'className'
   > {
-  label: string;
+  label?: string;
   value: string;
   onValue: (value: string) => void;
   hint?: React.ReactNode;
   error?: React.ReactNode;
+  ref?: React.Ref<HTMLTextAreaElement>;
 }
 
 /** Several lines of text, as `TextField`. */

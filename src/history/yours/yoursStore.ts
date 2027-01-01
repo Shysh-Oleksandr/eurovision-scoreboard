@@ -12,6 +12,9 @@ interface YoursState {
   /** One filter for every page of Yours; read it through `activeFilter`. */
   filter: YoursFilter;
   setFilter: (filter: YoursFilter) => void;
+  /** The filter on another fan's pages: until the app closes. */
+  fanFilter: { fan: string; filter: YoursFilter } | null;
+  setFanFilter: (fanFilter: { fan: string; filter: YoursFilter }) => void;
   countriesView: YoursCountriesView;
   setCountriesView: (view: YoursCountriesView) => void;
 }
@@ -22,6 +25,8 @@ export const useYoursStore = create<YoursState>()(
     (set) => ({
       filter: ALL_CONTESTS,
       setFilter: (filter) => set({ filter }),
+      fanFilter: null,
+      setFanFilter: (fanFilter) => set({ fanFilter }),
       countriesView: 'cards',
       setCountriesView: (countriesView) => set({ countriesView }),
     }),

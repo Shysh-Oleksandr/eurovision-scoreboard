@@ -51,6 +51,7 @@ import { type ContestSeason, isLocalId } from '@/seasons/types';
 import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { openReportDialog } from '@/state/reportDialogStore';
+import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
 interface SeasonCardProps {
@@ -385,8 +386,10 @@ const SeasonCard: React.FC<SeasonCardProps> = ({
                 <>
                   <button
                     type="button"
-                    onClick={() => onLike?.(season._id)}
-                    disabled={!user || offline}
+                    onClick={() =>
+                      user ? onLike?.(season._id) : openSignIn('react')
+                    }
+                    disabled={offline}
                     aria-label={tAll('widgets.like')}
                     aria-pressed={!!likedByMe}
                     className={`dp-lib-toggle inline-flex items-center gap-1.5 h-11 px-3 rounded-[10px] text-[13.5px] font-bold disabled:opacity-40 disabled:cursor-not-allowed ${
@@ -404,8 +407,10 @@ const SeasonCard: React.FC<SeasonCardProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onSave?.(season._id)}
-                    disabled={!user || offline}
+                    onClick={() =>
+                      user ? onSave?.(season._id) : openSignIn('react')
+                    }
+                    disabled={offline}
                     aria-label={tAll('widgets.save')}
                     aria-pressed={!!savedByMe}
                     className={`dp-lib-toggle inline-flex items-center gap-1.5 h-11 px-3 rounded-[10px] text-[13.5px] font-bold disabled:opacity-40 disabled:cursor-not-allowed ${

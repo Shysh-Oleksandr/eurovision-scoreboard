@@ -1,4 +1,5 @@
 import type { Design } from '@/graphics/model/design';
+import type { DesignKind } from '@/graphics/templates/designKind';
 import type { ThemeCreator } from '@/types/customTheme';
 
 export type DesignSizeClass =
@@ -24,6 +25,10 @@ export interface CloudDesign {
   remixedFromName?: string;
   remixedFromUserId?: string;
   design: Design;
+  /** Missing before 2027, from older app versions, and until it's backfilled. */
+  kind?: DesignKind;
+  /** The owner picked it for Community's first row. */
+  pickedAt?: string;
   thumbnailUrl?: string;
   thumbnailKey?: string;
   assetKeys?: string[];

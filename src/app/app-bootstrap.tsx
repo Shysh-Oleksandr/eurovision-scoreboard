@@ -147,7 +147,13 @@ export default function AppBootstrap() {
       // A website connect (Edit profile → Sign-in methods) came back from
       // Google or Apple; the session itself didn't change.
       if (url.searchParams.has('link')) {
-        window.history.replaceState({}, '', url.origin + url.pathname);
+        // Next's own state stays: without it, Back to this entry (out of
+        // History, say) reloads the page.
+        window.history.replaceState(
+          window.history.state,
+          '',
+          url.origin + url.pathname,
+        );
 
         const message = takePendingWebLink()
           ? webLinkToast(
@@ -165,7 +171,11 @@ export default function AppBootstrap() {
       }
 
       if (url.searchParams.has('provider')) {
-        window.history.replaceState({}, '', url.origin + url.pathname);
+        window.history.replaceState(
+          window.history.state,
+          '',
+          url.origin + url.pathname,
+        );
 
         const startedHere = takePendingWebLogin();
 

@@ -29,6 +29,7 @@ const UserAvatar: React.FC<UserAvatarProps> = ({
   className = 'size-10 rounded-full',
 }) => {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const url = user?.avatarUrl;
   const initial = user && initialOf(user.name || user.username || '');
 
@@ -38,10 +39,14 @@ const UserAvatar: React.FC<UserAvatarProps> = ({
         src={url}
         // The name is always beside it.
         alt=""
-        className={`flex-none object-cover ${className}`}
+        // The placeholder's colour until the picture is there, not a hole.
+        className={`flex-none object-cover ${className} ${
+          url === loadedUrl ? '' : 'dp-profile-ph'
+        }`}
         width={96}
         height={96}
         unoptimized={isGoogleAvatarUrl(url)}
+        onLoad={() => setLoadedUrl(url)}
         onError={() => setFailedUrl(url)}
       />
     );

@@ -21,7 +21,7 @@ import { useConfirmation } from '@/hooks/useConfirmation';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { nativePlatform } from '@/native/platform';
 import { useIsOffline } from '@/state/connectivityStore';
-import { openEmailLink } from '@/state/emailSignInStore';
+import { openEmailLink } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 
 interface Row {

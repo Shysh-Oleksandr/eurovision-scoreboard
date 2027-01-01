@@ -122,6 +122,9 @@ const nearestWeight = (w: number): number =>
     ? 500
     : 600;
 
+/** What a stats element in the `window` look can show. */
+type StatsPicture = StatsElement['table'] | NonNullable<StatsElement['view']>;
+
 const WeightSelect: React.FC<{
   value: number;
   onChange: (w: number) => void;
@@ -1258,15 +1261,37 @@ export function useElementSections(
           <>
             <StatsSourceNote el={el} openDataPanel={ctx.openDataPanel} />
             <Field label={t('stats.tableType')}>
-              <Seg<StatsElement['table']>
-                value={el.table}
-                onChange={(table) => update(el.id, { table })}
-                options={[
-                  { value: 'Breakdown', label: t('stats.breakdown') },
-                  { value: 'Split', label: t('stats.split') },
-                  { value: 'Summary', label: t('stats.summary') },
-                ]}
-              />
+              {el.look === 'window' ? (
+                <SelectInput<StatsPicture>
+                  value={el.view ?? el.table}
+                  onChange={(picture) =>
+                    update(
+                      el.id,
+                      picture === 'TopPoints' || picture === 'Votes'
+                        ? { view: picture }
+                        : { table: picture, view: undefined },
+                    )
+                  }
+                  options={[
+                    { value: 'Summary', label: t('stats.summary') },
+                    { value: 'Split', label: t('stats.split') },
+                    { value: 'TopPoints', label: t('stats.topPoints') },
+                    { value: 'Breakdown', label: t('stats.breakdown') },
+                    { value: 'Votes', label: t('stats.votes') },
+                  ]}
+                  ariaLabel={t('stats.tableType')}
+                />
+              ) : (
+                <Seg<StatsElement['table']>
+                  value={el.table}
+                  onChange={(table) => update(el.id, { table })}
+                  options={[
+                    { value: 'Breakdown', label: t('stats.breakdown') },
+                    { value: 'Split', label: t('stats.split') },
+                    { value: 'Summary', label: t('stats.summary') },
+                  ]}
+                />
+              )}
             </Field>
             <Field label={t('stats.voteType')}>
               <Seg<StatsElement['voteType']>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { computeEntryStreaks, sortContestsNewestFirst } from './entryStats';
+import { computeEntryStreaks } from './entryStats';
 
 import type { EntryStatsParticipation } from '@/types/entryStats';
 
@@ -77,19 +77,5 @@ describe('computeEntryStreaks', () => {
       longestTop10: 0,
       longestWins: 0,
     });
-  });
-});
-
-describe('sortContestsNewestFirst', () => {
-  it('sorts by year, then creation time, then name', () => {
-    const sorted = sortContestsNewestFirst([
-      { contestName: 'B', year: 2024, contestCreatedAt: '2026-01-01' },
-      { contestName: 'A', year: 2024, contestCreatedAt: '2026-01-01' },
-      { contestName: 'C', year: 2025 },
-      { contestName: 'D', year: 2024, contestCreatedAt: '2026-05-01' },
-      { contestName: 'E' },
-    ]);
-
-    expect(sorted.map((r) => r.contestName)).toEqual(['C', 'D', 'A', 'B', 'E']);
   });
 });

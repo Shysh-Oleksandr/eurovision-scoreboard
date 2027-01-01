@@ -34,7 +34,6 @@ export async function GET(request: NextRequest) {
     }
 
     const contentType = response.headers.get('content-type');
-    const contentLength = response.headers.get('content-length');
 
     // Only allow image content types
     if (!contentType?.startsWith('image/')) {
@@ -50,12 +49,15 @@ export async function GET(request: NextRequest) {
       headers: {
         'Content-Type': contentType,
         'Access-Control-Allow-Origin': '*',
-        'Content-Length': contentLength || imageBuffer.byteLength.toString(),
+        // Its own length: the source's counts the compressed bytes (an SVG
+        // was cut off halfway).
+        'Content-Length': imageBuffer.byteLength.toString(),
         'Cache-Control': 'public, max-age=86400', // Cache for 24 hours
       },
     });
   } catch (error) {
     console.error('Image proxy error:', error);
+
     return NextResponse.json(
       { error: 'Failed to proxy image' },
       { status: 500 },

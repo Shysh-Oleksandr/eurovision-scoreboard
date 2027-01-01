@@ -130,6 +130,12 @@ by the theme and never restyled here, only sized.
   to itself: the controls step aside while the bar runs (the results would
   give the winner away) and come back 1.4s after it ends, with "View
   scoreboard" as the filled button.
+- **The final reveal's Bar style** is two board rows drawn big: each country's
+  card in its row's colours, in the scoreboard font and letter case, meeting
+  under the bar, whose two levels take the cards' colours. Rounded themes
+  round it like their rows. The names stay below the bar and the flags at the
+  outer edges, so the points travelling along it cover neither. The winner
+  gets its card's colours swapped on a WINNER tag; the other card darkens.
 - **Controls side by side are one height**: a select drawn as a button
   (the stage select) matches the button next to it (46px in the column and
   sheet, 35px in the stripe); a label that needs two lines wraps inside it.

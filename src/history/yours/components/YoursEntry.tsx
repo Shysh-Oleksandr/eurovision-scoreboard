@@ -11,10 +11,9 @@ import PointsByVoter, {
 } from '../../components/PointsByVoter';
 import type { EditionSeries } from '../../editionsData';
 import { hasHistoryEdition } from '../../editionYears.generated';
-import { yoursPath } from '../../route';
 import { useEdition } from '../../useHistoryData';
 import { pointsReceived, stagesOf } from '../contestDetail';
-import { useYoursText } from '../yoursContext';
+import { useYoursPath, useYoursText } from '../yoursContext';
 
 import EntryFlagImage from './EntryFlagImage';
 import type { ContestDetailState } from './useContestDetail';
@@ -46,6 +45,7 @@ const EntryDetails: React.FC<YoursEntryProps & { headingId: string }> = ({
   onClose,
   headingId,
 }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const { detail, status, retry } = state;
@@ -267,6 +267,7 @@ const Received: React.FC<{
   stageName: string;
   isSplit: boolean;
 }> = ({ code, contest, state, stageId, stageName, isSplit }) => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const { detail } = state;

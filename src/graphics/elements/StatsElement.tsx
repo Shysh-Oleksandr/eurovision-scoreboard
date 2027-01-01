@@ -6,6 +6,7 @@ import React, { useMemo } from 'react';
 import { StatsElement as StatsElementModel } from '../model/design';
 import { StatsSource, useDesignData } from '../render/DesignDataContext';
 
+import StatsImage from '@/components/simulation/finalStats/image/StatsImage';
 import SplitStats from '@/components/simulation/finalStats/SplitStats';
 import { buildStatsAccessors } from '@/components/simulation/finalStats/statsAccessors';
 import { stageHasSplit } from '@/components/simulation/finalStats/statsRankings';
@@ -46,6 +47,7 @@ export function useStatsSource(el: StatsElementModel): StatsSource | null {
       selectedVoteType: voteType,
       // A combined stage without halves has no jury/televote columns.
       aggregateTotalsOnly: !stageHasSplit(statsStage.stage, statsStage.votes),
+      votes: statsStage.votes,
       votingCountries: voters
         ? voteType === StageVotingType.JURY
           ? voters.jury
@@ -101,7 +103,10 @@ const StatsTables: React.FC<{
 };
 
 /**
- * One of the final-stats tables. Without any source (manual rows, a saved
+ * One of the final-stats tables, or a picture like the stats window's
+ * (`look: 'window'`). Designs saved before 2026-12 have no `look` and keep
+ * their tables (`SummaryStats`, `SplitStats`, `StatsTable`): people made
+ * their graphics around them. Without any source (manual rows, a saved
  * contest) it renders a labelled placeholder so the element stays visible
  * and selectable in the editor.
  */
@@ -121,7 +126,11 @@ const StatsElement: React.FC<{ el: StatsElementModel }> = ({ el }) => {
 
   return (
     <SharedFlagScope entries={stats.rankedCountries}>
-      <StatsTables el={el} stats={stats} />
+      {el.look === 'window' ? (
+        <StatsImage el={el} stats={stats} />
+      ) : (
+        <StatsTables el={el} stats={stats} />
+      )}
     </SharedFlagScope>
   );
 };

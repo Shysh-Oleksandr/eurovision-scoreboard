@@ -1763,6 +1763,7 @@ const VotingPredefinitionModal = ({
                 getCellPoints={votesGetCellPoints}
                 getCellClassName={getCellClassName}
                 getPoints={shareGetPoints}
+                votes={useVotesShareSource ? votes : undefined}
                 selectedStage={stage}
                 // Typed totals carry no jury/televote split under COMBINED, so
                 // collapse those columns; the matrix source has real ones

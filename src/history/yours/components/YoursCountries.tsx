@@ -1,28 +1,30 @@
 'use client';
-import { ChevronDown, LayoutGrid, List, Search } from 'lucide-react';
+import { LayoutGrid, List, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState } from 'react';
 
 import HistoryLink from '../../components/HistoryLink';
 import { pushHistoryPath } from '../../navigation';
-import { yoursPath } from '../../route';
 import { foldText } from '../../search';
 import { leaderboardRows } from '../stats';
-import { useYours, useYoursText } from '../yoursContext';
+import { useYours, useYoursPath, useYoursText } from '../yoursContext';
 import { useYoursStore } from '../yoursStore';
 
 import EntryFlagImage from './EntryFlagImage';
-import { useYoursFormat } from './format';
 import YoursFilter from './YoursFilter';
 
 import { Checkbox } from '@/components/common/Checkbox';
+import CountryTable, {
+  CountryTableColumn,
+  CountryTableRow,
+} from '@/components/leaderboard/CountryTable';
 import { EUROVISION_COUNTRIES } from '@/data/countries/common-countries';
+import { useNumberFormat } from '@/hooks/useNumberFormat';
 import type { MyLeaderboardRow } from '@/types/publicLeaderboard';
 
 const EUROVISION = new Set(EUROVISION_COUNTRIES.map((c) => c.code));
 
-type SortKey =
-  | 'name'
+type ColumnKey =
   | 'wins'
   | 'finals'
   | 'participations'
@@ -36,7 +38,7 @@ type SortKey =
   | 'qualifyingStreak';
 
 /** The table's columns with the leaderboard's labels (`widgets.contests.leaderboard`). */
-const COLUMNS: [Exclude<SortKey, 'name'>, string][] = [
+const COLUMNS: [ColumnKey, string][] = [
   ['wins', 'wins'],
   ['finals', 'finals'],
   ['participations', 'participations'],
@@ -51,10 +53,7 @@ const COLUMNS: [Exclude<SortKey, 'name'>, string][] = [
 ];
 
 /** Null: it says nothing about the entry, and goes last whatever the order. */
-const valueOf = (
-  row: MyLeaderboardRow,
-  key: Exclude<SortKey, 'name'>,
-): number | null =>
+const valueOf = (row: MyLeaderboardRow, key: ColumnKey): number | null =>
   key === 'qualRate'
     ? row.semiFinals > 0
       ? row.qualifiedFromSemis / row.semiFinals
@@ -68,6 +67,7 @@ const valueOf = (
  * the leaderboard this page replaced as a table, sorted by any column.
  */
 const YoursCountries: React.FC = () => {
+  const yoursPath = useYoursPath();
   const t = useYoursText();
   const th = useTranslations('history');
   const tLb = useTranslations('widgets.contests.leaderboard');
@@ -205,152 +205,40 @@ const YoursCountries: React.FC = () => {
   );
 };
 
-/** Phones: the rank and the name stay while the rest scrolls. */
-const STICKY = 'sticky z-[2] bg-[var(--p-900)] lg:static lg:bg-transparent';
-
 const Table: React.FC<{
-  rows: {
-    row: MyLeaderboardRow;
-    entry: { code: string; name: string; flag?: string };
-  }[];
+  rows: CountryTableRow<MyLeaderboardRow>[];
 }> = ({ rows }) => {
   const tLb = useTranslations('widgets.contests.leaderboard');
-  const format = useYoursFormat();
-  const [sort, setSort] = useState<{ key: SortKey; up: boolean }>({
-    key: 'wins',
-    up: false,
-  });
-  const sorted = useMemo(() => {
-    const direction = sort.up ? 1 : -1;
-    const { key } = sort;
-
-    return [...rows].sort((a, b) => {
-      if (key === 'name') {
-        return direction * a.entry.name.localeCompare(b.entry.name);
-      }
-      const [x, y] = [valueOf(a.row, key), valueOf(b.row, key)];
-
-      if (x === null || y === null) {
-        return x === y ? 0 : x === null ? 1 : -1;
-      }
-
-      return (
-        direction * (x - y) ||
-        b.row.podiums - a.row.podiums ||
-        b.row.top10 - a.row.top10
-      );
-    });
-  }, [rows, sort]);
-  const sortBy = (key: SortKey) =>
-    setSort((now) =>
-      now.key === key ? { key, up: !now.up } : { key, up: key === 'name' },
-    );
-  const show = (row: MyLeaderboardRow, key: Exclude<SortKey, 'name'>) => {
-    const value = valueOf(row, key);
-
-    if (value === null) return '–';
-    if (key === 'winRate' || key === 'qualRate') return format.percent(value);
-    if (key === 'avgGrandFinalPoints') return format.decimal(value);
-
-    return format.whole(value);
-  };
-  const header = (key: SortKey, label: string, className: string) => (
-    <th
-      key={key}
-      scope="col"
-      aria-sort={
-        sort.key === key ? (sort.up ? 'ascending' : 'descending') : 'none'
-      }
-      className={`h-[38px] whitespace-nowrap border-b border-white/15 text-[12px] font-bold ${
-        sort.key === key ? 'text-white' : 'text-white/55'
-      } ${className}`}
-    >
-      <button
-        type="button"
-        onClick={() => sortBy(key)}
-        className="relative rounded-md hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        {sort.key === key && (
-          <ChevronDown
-            className={`absolute top-0.5 size-3.5 text-[var(--accent)] ${
-              key === 'name' ? 'left-full ml-1' : 'right-full mr-0.5'
-            } ${sort.up ? 'rotate-180' : ''}`}
-            aria-hidden
-          />
-        )}
-        {label}
-      </button>
-    </th>
+  const yoursPath = useYoursPath();
+  const { percent, decimal, whole } = useNumberFormat();
+  const columns = useMemo(
+    () =>
+      COLUMNS.map(
+        ([key, label]): CountryTableColumn<MyLeaderboardRow> => ({
+          key,
+          label: tLb(label as never),
+          value: (row) => valueOf(row, key),
+          format:
+            key === 'winRate' || key === 'qualRate'
+              ? percent
+              : key === 'avgGrandFinalPoints'
+              ? decimal
+              : whole,
+        }),
+      ),
+    [tLb, percent, decimal, whole],
   );
 
   return (
     <div className="narrow-scrollbar -mx-4 mt-3 overflow-x-auto overscroll-x-contain 2cols:-mx-6 lg:mx-0">
-      <table className="w-full border-separate border-spacing-0 text-[13.5px] tabular-nums">
-        <thead>
-          <tr>
-            <th
-              scope="col"
-              aria-label={tLb('rank')}
-              className={`${STICKY} left-0 w-[42px] min-w-[42px] border-b border-white/15`}
-            />
-            {header(
-              'name',
-              tLb('country'),
-              `${STICKY} left-[42px] min-w-[154px] max-w-[154px] border-r border-white/15 pl-2.5 text-left lg:max-w-none lg:border-r-0`,
-            )}
-            {COLUMNS.map(([key, label]) =>
-              header(key, tLb(label as never), 'pl-5 pr-2.5 text-right'),
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map(({ row, entry }, i) => {
-            const to = yoursPath({ page: 'country', code: row.code });
-
-            return (
-              <tr
-                key={row.code}
-                onClick={() => pushHistoryPath(to)}
-                className="group cursor-pointer"
-              >
-                <td
-                  className={`${STICKY} left-0 h-[42px] border-b border-white/10 pr-1.5 text-right font-semibold text-white/55 lg:group-hover:bg-white/[0.06]`}
-                >
-                  {i + 1}
-                </td>
-                <th
-                  scope="row"
-                  className={`${STICKY} left-[42px] max-w-[154px] border-b border-r border-white/10 border-r-white/15 pl-2.5 text-left lg:max-w-none lg:border-r-0 lg:group-hover:bg-white/[0.06]`}
-                >
-                  <HistoryLink
-                    to={to}
-                    onClick={(event) => event.stopPropagation()}
-                    className="flex min-w-0 items-center gap-2.5 rounded-md font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                  >
-                    <EntryFlagImage
-                      entry={entry}
-                      className="h-[15px] w-[22px] max-w-none flex-none rounded-[3px] object-cover"
-                    />
-                    <span className="truncate">{entry.name}</span>
-                  </HistoryLink>
-                </th>
-                {COLUMNS.map(([key]) => (
-                  <td
-                    key={key}
-                    className={`border-b border-white/10 pl-5 pr-2.5 text-right group-hover:bg-white/[0.06] ${
-                      sort.key === key
-                        ? 'font-extrabold text-white'
-                        : 'font-semibold text-white/70'
-                    }`}
-                  >
-                    {show(row, key)}
-                  </td>
-                ))}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <CountryTable
+        rows={rows}
+        columns={columns}
+        hrefOf={(code) => yoursPath({ page: 'country', code })}
+        onOpen={(href) => pushHistoryPath(href)}
+        background="var(--p-900)"
+        pinned="phones"
+      />
     </div>
   );
 };

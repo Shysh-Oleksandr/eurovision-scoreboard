@@ -1,9 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useMemo, useRef, useState } from 'react';
-
-import dynamic from 'next/dynamic';
+import React, { useMemo, useRef } from 'react';
 
 import { useYourYearCardStore } from './yourYearCardStore';
 import { useYourYearUiStore } from './yourYearUiStore';
@@ -13,13 +11,9 @@ import { promotionsWait, useFirstVisitStore } from '@/firstVisit/store';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { useConfirmation } from '@/hooks/useConfirmation';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
+import { openSignIn } from '@/state/signInStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import { offeredRecapYear } from '@/yourYear/window';
-
-const ProfileModal = dynamic(
-  () => import('../setup/widgets-section/profile/ProfileModal'),
-  { ssr: false },
-);
 
 /** One row while it fits; the action under the text otherwise. */
 const CARD_STEPS = [{ layout: 'row' }, { layout: 'stack' }] as const;
@@ -27,8 +21,8 @@ const CARD_STEPS = [{ layout: 'row' }, { layout: 'stack' }] as const;
 /**
  * The setup hub's "Your year" card (`.scratch/your-year/spec.md` §3), shown
  * from 1 December to 31 January (`offeredRecapYear`). Signed out it asks to
- * sign in (the Profile modal hosts sign-in). The recap is only built when
- * opened; once it came back empty (tier `none`), the card stays hidden.
+ * sign in. The recap is only built when opened; once it came back empty
+ * (tier `none`), the card stays hidden.
  * × hides it for that year on this device, after a confirmation that says
  * the recap stays in Profile.
  */
@@ -48,8 +42,6 @@ const YourYearHubCard: React.FC = () => {
   const open = useYourYearUiStore((state) => state.open);
   const ref = useRef<HTMLDivElement>(null);
   const step = useFitStep(ref, CARD_STEPS);
-  const [signInOpen, setSignInOpen] = useState(false);
-  const [signInLoaded, setSignInLoaded] = useState(false);
   const hidden = useYourYearCardStore(
     (state) => year !== null && state.hiddenYears.includes(year),
   );
@@ -97,7 +89,7 @@ const YourYearHubCard: React.FC = () => {
           <button
             type="button"
             className="dp-act inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none text-white"
-            onClick={() => (user ? open(year) : setSignInOpen(true))}
+            onClick={() => (user ? open(year) : openSignIn('year'))}
           >
             {user ? t('hub.open') : t('hub.signIn')}
           </button>
@@ -121,13 +113,6 @@ const YourYearHubCard: React.FC = () => {
           <X className="size-[18px]" aria-hidden />
         </button>
       </div>
-      {!user && (signInOpen || signInLoaded) && (
-        <ProfileModal
-          isOpen={signInOpen}
-          onClose={() => setSignInOpen(false)}
-          onLoaded={() => setSignInLoaded(true)}
-        />
-      )}
     </section>
   );
 };

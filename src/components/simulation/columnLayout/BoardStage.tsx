@@ -34,7 +34,6 @@ import VoteIntro from './VoteIntro';
 
 import { setBoardScreen } from '@/boardScreens/store';
 import Board from '@/components/board/Board';
-import BoardHeader from '@/components/board/BoardHeader';
 import {
   BoardLayoutContext,
   BoardLayoutOverride,
@@ -81,7 +80,6 @@ const RELAYOUT_MS = 220;
 
 interface RevealProps {
   revealData: RevealData | null;
-  isRevealAnimationComplete: boolean;
   onRevealComplete: () => void;
 }
 
@@ -510,7 +508,6 @@ const BoardStage = ({
   wide,
   bottomReserve,
   revealData,
-  isRevealAnimationComplete,
   onRevealComplete,
 }: BoardStageProps) => {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -842,14 +839,6 @@ const BoardStage = ({
             : undefined
         }
       >
-        {/* The teaser over the reveal; afterwards "View scoreboard" lives
-            with the results (column, sheet or stripe). */}
-        {/* The ladder style names the leader and the winner on its own tags. */}
-        {showRevealPanel &&
-          !isRevealAnimationComplete &&
-          revealData?.style !== 'ladder' && (
-            <BoardHeader revealOnly revealActive />
-          )}
         <BoardLayoutContext.Provider value={layout}>
           {showRevealPanel && revealData ? (
             <FinalReveal

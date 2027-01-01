@@ -14,7 +14,7 @@ import { usePathname, useRouter } from 'next/navigation';
 
 import { EditionSeries } from '../editionsData';
 import { countryNameNow } from '../names';
-import { closeHistoryLayer } from '../navigation';
+import { closeHistoryLayer, isHistoryOnTop } from '../navigation';
 import {
   HistoryRoute,
   historyPath,
@@ -40,7 +40,10 @@ import HistoryPair from './HistoryPair';
 import HistoryRecords from './HistoryRecords';
 import { HistoryImage, HistoryShareContext } from './historyShare';
 
+import { useFanResultsQuery } from '@/api/contests';
 import { shareLink } from '@/helpers/fileActions';
+import { plainSpaces } from '@/helpers/plainSpaces';
+import { PUBLIC_SITE_URL } from '@/helpers/shareUrl';
 import { toast } from '@/helpers/toast';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useCoversBackgroundVideo } from '@/theme/backgroundVideo/covers';
@@ -66,7 +69,7 @@ const pageKeyOf = (route: HistoryRoute | null) => {
   if (route.kind === 'countries') return 'countries';
   if (route.kind === 'yours') {
     // An open entry isn't another page.
-    return `yours-${route.page}-${
+    return `yours-${route.fan ?? ''}-${route.page}-${
       route.page === 'contest'
         ? route.id
         : route.page === 'country'
@@ -146,6 +149,12 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
       ? editions[editionIndex + 1]
       : null;
   const yours = route?.kind === 'yours' ? route : null;
+  // Another fan's pages: their name goes where "Yours" does.
+  const fanId = yours?.fan;
+  const { data: fanData } = useFanResultsQuery(fanId);
+  const fanName = fanData?.owner.name ?? '';
+  // Over the profile it was opened from, or History's own place in the stack.
+  const onTop = mode === 'layer' && !!pathname && isHistoryOnTop();
   const notFound =
     !route || (!yours && !!index && !historyRouteExists(index, route));
 
@@ -154,20 +163,26 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
   let title = t('title');
 
   if (route?.kind === 'yours') {
-    const front = yoursPath({ page: 'front' });
+    const front = yoursPath({ page: 'front' }, fanId);
+    const whose = fanId ? fanName : t('yours.tab');
 
     // Phones show the first step only: the one worth going back to.
     if (route.page === 'contest') {
       crumbs.push({ label: t('title'), to: front });
-      title = t('yours.tab');
-    } else if (route.page !== 'front') {
-      crumbs.push({ label: t('yours.tab'), to: front });
+      title = whose;
+    } else if (route.page === 'front') {
+      if (fanName) {
+        crumbs.push({ label: t('title'), to: '/history' });
+        title = whose;
+      }
+    } else {
+      crumbs.push({ label: whose, to: front });
       if (route.page === 'countries') title = t('countries.title');
       if (route.page === 'records') title = t('records.title');
       if (route.page === 'country') {
         crumbs.push({
           label: t('countries.title'),
-          to: yoursPath({ page: 'countries' }),
+          to: yoursPath({ page: 'countries' }, fanId),
         });
         title = frame?.title ?? '';
       }
@@ -215,12 +230,16 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
     [],
   );
   // The fan's own pages open for nobody else: they share an image, or a
-  // public contest's own link.
+  // public contest's own link. Another fan's have a link of their own.
+  const fanUrl =
+    yours && fanData?.contests.length
+      ? new URL(historyPath(yours), PUBLIC_SITE_URL).href
+      : undefined;
   const canShare = yours
-    ? !!pageImage || !!frame?.link
+    ? !!pageImage || !!frame?.link || !!fanUrl
     : !!index && !!route && !notFound;
   const url = yours
-    ? frame?.link?.url ?? ''
+    ? frame?.link?.url ?? fanUrl ?? ''
     : canShare && index && route
     ? historyShareUrl(route, index)
     : '';
@@ -340,7 +359,9 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
           role={mode === 'layer' ? 'dialog' : undefined}
           aria-modal={mode === 'layer' ? true : undefined}
           aria-label={t('title')}
-          className="dp-history fixed inset-0 z-[1004] flex flex-col bg-[linear-gradient(168deg,var(--p-900),var(--p-950)_92%)] pl-[var(--safe-left)] pr-[var(--safe-right)] pt-[calc(var(--safe-top)+var(--offline-strip-h,0px))] text-white outline-none"
+          className={`dp-history fixed inset-0 ${
+            onTop ? 'z-[1104]' : 'z-[1004]'
+          } flex flex-col bg-[linear-gradient(168deg,var(--p-900),var(--p-950)_92%)] pl-[var(--safe-left)] pr-[var(--safe-right)] pt-[calc(var(--safe-top)+var(--offline-strip-h,0px))] text-white outline-none`}
         >
           <header className="flex h-[52px] flex-none items-center gap-2.5 border-b border-white/10 px-3 2cols:h-[60px] 2cols:px-6">
             <button
@@ -445,7 +466,10 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
               </PageFrameContext.Provider>
             </main>
             <footer className="mx-auto w-full max-w-[1320px] border-t border-white/10 px-4 pb-[calc(24px+var(--safe-bottom,0px))] pt-5 text-[12px] font-semibold leading-[1.55] text-white/55 2cols:px-6">
-              {yours
+              {fanId
+                ? fanName &&
+                  plainSpaces(t('yours.fan.footer', { name: fanName }))
+                : yours
                 ? t('yours.footer')
                 : `${t('credit')} ${tMeta('notAffiliated')}`}
             </footer>
@@ -454,7 +478,8 @@ const HistoryLayer: React.FC<{ mode: HistoryMode }> = ({ mode }) => {
         {openedImage && (canShare || yours) && (
           <HistoryShareImage
             image={openedImage}
-            url={yours ? undefined : url}
+            url={yours ? fanUrl : url}
+            onTop={onTop}
             onClose={() => setOpenedImage(null)}
           />
         )}

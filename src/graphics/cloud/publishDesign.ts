@@ -1,8 +1,10 @@
 import { loadAsset } from '../assets/localAssets';
-import { exportNode } from '../export/exportNode';
+import { isBlankDataUrl } from '../export/blankPicture';
+import { exportNode, ExportResult } from '../export/exportNode';
 import { dataUrlToBlob } from '../export/imageActions';
 import { localAssetIds, rewriteAssetRefs } from '../model/assetRefs';
-import { Design } from '../model/design';
+import { Design, walkElements } from '../model/design';
+import type { DesignKind } from '../templates/designKind';
 
 import {
   createDesign,
@@ -10,6 +12,7 @@ import {
   uploadDesignAsset,
   uploadDesignThumbnail,
 } from '@/api/designs';
+import { noteCrumb } from '@/native/crashWatch/crumbs';
 import type { CloudDesign } from '@/types/design';
 
 export interface PublishOptions {
@@ -18,6 +21,7 @@ export interface PublishOptions {
   description: string;
   /** Public = listed in Community; otherwise unlisted (link only). */
   isPublic: boolean;
+  kind: DesignKind;
   /** Update this cloud record instead of creating one. */
   cloudId: string | null;
   /** Source template id for provenance (first publish only). */
@@ -45,29 +49,80 @@ const THUMB_WIDTH = 640;
 
 export { localAssetIds, rewriteAssetRefs };
 
-/** JPEG thumbnail of the stage node; failures only log (the record stands). */
-async function uploadThumb(
-  record: CloudDesign,
+/** What a thumbnail is exported as; the script that redraws them, too. */
+export const exportThumb = (
+  node: HTMLElement,
+  size: { width: number; height: number },
+): Promise<ExportResult> =>
+  exportNode(node, {
+    ...size,
+    scale: Math.min(1, THUMB_WIDTH / size.width),
+    format: 'jpeg',
+    quality: 0.82,
+  });
+
+/** Anything drawn besides the background and the brand mark. */
+const hasVisibleElements = (design: Design): boolean => {
+  let found = false;
+
+  walkElements(design.elements, (el) => {
+    if (!el.hidden && el.type !== 'branding' && el.type !== 'stack') {
+      found = true;
+    }
+  });
+
+  return found;
+};
+
+/**
+ * JPEG thumbnail of the stage node, or null when it can't be taken: the
+ * record then keeps the one it has. Taken before any request, because the
+ * editor may be closed while those run. A picture that came out empty is
+ * taken once more.
+ */
+export async function takeThumb(
   node: HTMLDivElement,
   design: Design,
-): Promise<CloudDesign> {
+): Promise<Blob | null> {
   try {
     const { width, height } = design.canvas;
     const size = {
       width: node.offsetWidth || width,
       height: node.offsetHeight || height,
     };
-    const result = await exportNode(node, {
-      ...size,
-      scale: Math.min(1, THUMB_WIDTH / size.width),
-      format: 'jpeg',
-      quality: 0.82,
-    });
+    const take = () => exportThumb(node, size);
+    const isWrong = async ({ dataUrl, ...out }: ExportResult) =>
+      Math.abs(out.width / out.height / (size.width / size.height) - 1) >
+        0.02 ||
+      (hasVisibleElements(design) && (await isBlankDataUrl(dataUrl)));
+    let result = await take();
 
-    return await uploadDesignThumbnail(
-      record._id,
-      await dataUrlToBlob(result.dataUrl),
-    );
+    if (await isWrong(result)) {
+      noteCrumb('export:thumb again');
+      result = await take();
+      if (await isWrong(result)) {
+        noteCrumb('export:thumb kept the old one');
+
+        return null;
+      }
+    }
+
+    return await dataUrlToBlob(result.dataUrl);
+  } catch (err) {
+    console.error('Thumbnail failed', err);
+
+    return null;
+  }
+}
+
+/** Failures only log (the record stands, with its old thumbnail). */
+async function uploadThumb(
+  record: CloudDesign,
+  thumb: Blob | null,
+): Promise<CloudDesign> {
+  if (!thumb) return record;
+  try {
+    return await uploadDesignThumbnail(record._id, thumb);
   } catch (err) {
     console.error('Thumbnail upload failed', err);
 
@@ -124,6 +179,7 @@ export async function syncPublishedDesign(options: {
 }): Promise<CloudDesign | null> {
   const { design, cloudId, node } = options;
   const dataUrls = await resolveAssets(design);
+  const thumb = node ? await takeThumb(node, design) : null;
 
   try {
     const urls = await uploadAssets(cloudId, dataUrls);
@@ -132,7 +188,7 @@ export async function syncPublishedDesign(options: {
       design: rewriteAssetRefs(design, urls),
     });
 
-    if (node) record = await uploadThumb(record, node, design);
+    record = await uploadThumb(record, thumb);
 
     return record;
   } catch (err) {
@@ -161,6 +217,7 @@ export async function publishDesign(
     name,
     description,
     isPublic,
+    kind,
     cloudId,
     remixedFrom,
     node,
@@ -170,12 +227,14 @@ export async function publishDesign(
 
   // Resolve every upload first so a missing one fails before any request.
   const dataUrls = await resolveAssets(design);
+  const thumb = node ? await takeThumb(node, design) : null;
   const needsRewrite = dataUrls.size > 0;
 
   const base = {
     name,
     description,
     isPublic: needsRewrite ? false : isPublic,
+    kind,
     design: named,
   };
   let record: CloudDesign | null = null;
@@ -202,7 +261,5 @@ export async function publishDesign(
     });
   }
 
-  if (node) record = await uploadThumb(record, node, design);
-
-  return record;
+  return uploadThumb(record, thumb);
 }

@@ -1,7 +1,14 @@
 'use client';
 import { CalendarHeart, Share2, UserCog } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import dynamic from 'next/dynamic';
 
@@ -23,7 +30,6 @@ import { useYourYearYearsQuery } from '@/api/yourYear';
 import { PencilIcon } from '@/assets/icons/PencilIcon';
 import Button from '@/components/common/Button';
 import Modal from '@/components/common/Modal/Modal';
-import SignInButtons from '@/components/common/SignInButtons';
 import { TabContent } from '@/components/common/tabs/Tabs';
 import { useYourYearUiStore } from '@/components/yourYear/yourYearUiStore';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
@@ -260,6 +266,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     onLoaded();
   });
 
+  // Signed out (or the session ended) with the profile open: nothing to show.
+  useEffect(() => {
+    if (isOpen && !isAuthenticated) onClose();
+  }, [isOpen, isAuthenticated, onClose]);
+
   return (
     <Modal
       isOpen={isOpen}
@@ -267,9 +278,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       // Reopened, the lists are where they were left (filters, page, scroll).
       keepMounted
       rememberScroll
-      containerClassName={
-        isAuthenticated ? PROFILE_MODAL_CONTAINER : '!w-[min(100%,750px)]'
-      }
+      containerClassName={PROFILE_MODAL_CONTAINER}
       fullScreenOnPhone
       contentClassName="dp-flat"
       fixedHeight
@@ -373,12 +382,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             <TabContent tabs={views} activeTab={activeTab} preserveContent />
           </div>
         </div>
-      ) : (
-        <div className="flex flex-col items-center gap-4 mt-8">
-          <p className="text-base text-white/80">{t('authDescription')}</p>
-          <SignInButtons />
-        </div>
-      )}
+      ) : null}
 
       {(isEditProfileModalOpen || isEditProfileModalLoaded) && (
         <EditProfileModal
