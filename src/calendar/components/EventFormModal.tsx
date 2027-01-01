@@ -1,8 +1,8 @@
 'use client';
 
-import { BadgeCheck, Copy, ImageUp, ListOrdered, X } from 'lucide-react';
+import { BadgeCheck, Copy, ImageUp, ListOrdered } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useId, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 
 import { useCalendarStore } from '../calendarStore';
 import type { CalendarFormPrefill } from '../calendarStore';
@@ -27,8 +27,14 @@ import {
 import { useMyContestsListQuery } from '@/api/contests';
 import { useUploadEntryFlagMutation } from '@/api/entryFlags';
 import Button from '@/components/common/Button';
+import { Checkbox } from '@/components/common/Checkbox';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
-import Modal from '@/components/common/Modal/Modal';
+import {
+  FieldError as ErrorLine,
+  FieldHint,
+  TextField,
+} from '@/components/common/Field';
+import Dialog from '@/components/common/Modal/Dialog';
 import Segmented from '@/components/common/Segmented';
 import { toast } from '@/helpers/toast';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -146,25 +152,15 @@ const EventFormModal: React.FC = () => {
   const form = useCalendarStore((s) => s.form);
   const closeForm = useCalendarStore((s) => s.closeForm);
 
+  if (!form) return null;
+
   return (
-    <Modal
-      isOpen={!!form}
+    <EventForm
+      key={form.event?._id ?? 'new'}
+      event={form.event}
+      prefill={form.prefill}
       onClose={closeForm}
-      unstyledSurface
-      fullScreenOnPhone
-      containerClassName="dp-flat dp-lib-surface 2cols:!w-[min(100%,600px)] 2cols:!rounded-2xl"
-      contentClassName="!p-0 !overflow-hidden flex flex-col 2cols:!max-h-[calc(100dvh-80px)]"
-      overlayClassName="!z-[1003]"
-    >
-      {form && (
-        <EventForm
-          key={form.event?._id ?? 'new'}
-          event={form.event}
-          prefill={form.prefill}
-          onClose={closeForm}
-        />
-      )}
-    </Modal>
+    />
   );
 };
 
@@ -175,7 +171,6 @@ const EventForm: React.FC<{
 }> = ({ event, prefill, onClose }) => {
   const t = useTranslations('calendar.form');
   const tc = useTranslations('calendar');
-  const titleId = useId();
   const user = useAuthStore((s) => s.user);
   const offline = useIsOffline();
   const text = useEventText();
@@ -379,42 +374,21 @@ const EventForm: React.FC<{
       : null;
 
   return (
-    <>
-      <div className="flex h-[56px] flex-none items-center gap-4 border-b border-white/10 pl-4 pr-1.5 2cols:h-[62px] 2cols:border-0 2cols:pl-[22px] 2cols:pr-3">
-        <h2
-          id={titleId}
-          className="min-w-0 truncate text-[19px] font-extrabold tracking-[-0.024em] 2cols:text-[20px]"
-        >
-          {editing ? t('editTitle') : t('newTitle')}
-        </h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t('cancel')}
-          className="ml-auto grid size-11 flex-none place-items-center rounded-xl text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          <X className="size-[22px]" aria-hidden="true" />
-        </button>
-      </div>
-
-      {/* Not a <form>: its buttons would submit it. Enter in a field saves. */}
-      <div
-        role="group"
-        className="narrow-scrollbar flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-3 pb-5 pt-3.5 2cols:px-[22px] 2cols:pt-1.5"
-        aria-labelledby={titleId}
-        onKeyDown={(e) => {
-          const target = e.target as HTMLElement;
-
-          if (
-            e.key === 'Enter' &&
-            target instanceof HTMLInputElement &&
-            ['text', 'date', 'time'].includes(target.type)
-          ) {
-            e.preventDefault();
-            void submit();
-          }
-        }}
-      >
+    <Dialog
+      isOpen
+      onClose={onClose}
+      overlayClassName="!z-[1003]"
+      width={600}
+      tall
+      title={editing ? t('editTitle') : t('newTitle')}
+      action={{
+        label: save.isPending ? t('saving') : t('save'),
+        onClick: () => void submit(),
+        disabled: save.isPending || offline,
+      }}
+    >
+      <div className="flex flex-col gap-3.5">
+        {offline && <FieldHint>{tc('needsConnection')}</FieldHint>}
         <div className="dp-cal-preview flex items-center gap-3.5 p-3 2cols:p-3.5">
           <div className="pointer-events-none" aria-hidden="true">
             <EventCard
@@ -439,17 +413,15 @@ const EventForm: React.FC<{
         )}
 
         <div>
-          <Field label={t('name')} error={shownError === 'name'}>
-            <input
-              value={draft.name}
-              onChange={(e) => set({ name: e.target.value })}
-              maxLength={100}
-              placeholder={t('namePlaceholder')}
-              className="w-full bg-transparent text-[16px] font-bold outline-none placeholder:font-semibold placeholder:text-white/40"
-              autoFocus={!editing}
-            />
-          </Field>
-          {shownError === 'name' && <ErrorLine text={errorText.name} />}
+          <TextField
+            label={t('name')}
+            value={draft.name}
+            onValue={(name) => set({ name })}
+            error={shownError === 'name' && errorText.name}
+            maxLength={100}
+            placeholder={t('namePlaceholder')}
+            autoFocus={!editing}
+          />
           {!editing && (matches.data?.length ?? 0) > 0 && (
             <div className="dp-cal-matches mt-2 px-3 pb-3 pt-2.5">
               <p className="flex items-center gap-[7px] text-[13px] font-bold text-white/70">
@@ -515,9 +487,7 @@ const EventForm: React.FC<{
         </div>
 
         <div>
-          <p className="mb-2 text-[13px] font-bold text-white/70">
-            {t('kind')}
-          </p>
+          <Caption>{t('kind')}</Caption>
           <Segmented
             equal
             ariaLabel={t('kind')}
@@ -528,22 +498,22 @@ const EventForm: React.FC<{
             ]}
             onChange={(kind) => set({ kind: kind as CalendarEventKind })}
           />
-          <p className="mt-1.5 text-[12.5px] font-semibold leading-[1.45] text-white/55">
-            {t('kindHint')}
-          </p>
+          <div className="mt-1.5">
+            <FieldHint>{t('kindHint')}</FieldHint>
+          </div>
         </div>
 
         <div>
           <div className="flex flex-wrap items-stretch gap-2">
             {draft.imageUrl ? (
-              <div className="dp-cal-field flex min-h-[58px] flex-1 items-center gap-3 px-3.5">
+              <div className="dp-field flex min-h-[52px] flex-1 items-center gap-3 rounded-xl px-3">
                 <img
                   src={draft.imageUrl}
                   alt=""
                   className="size-7 rounded-md object-cover"
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11.5px] font-semibold text-white/55">
+                  <span className="block text-[12px] font-semibold text-white/75">
                     {t('image')}
                   </span>
                   <span className="block truncate text-[15px] font-bold">
@@ -595,7 +565,11 @@ const EventForm: React.FC<{
               onChange={(e) => void onPickImage(e.target.files?.[0] ?? null)}
             />
           </div>
-          {shownError === 'flag' && <ErrorLine text={errorText.flag} />}
+          {shownError === 'flag' && (
+            <div className="mt-1.5">
+              <ErrorLine id="calendar-event-error">{errorText.flag}</ErrorLine>
+            </div>
+          )}
           {draft.imageUrl && draft.kind === 'real' && (
             <div className="mt-2">
               <CustomSelect
@@ -616,48 +590,53 @@ const EventForm: React.FC<{
                   option.isExisting ? 'w-7 h-7 !object-contain' : 'w-7 h-5'
                 }
               />
-              <p className="mt-1.5 text-[12.5px] font-semibold text-white/55">
-                {t('countryHint')}
-              </p>
+              <div className="mt-1.5">
+                <FieldHint>{t('countryHint')}</FieldHint>
+              </div>
             </div>
           )}
         </div>
 
         <div>
           <div className="grid grid-cols-[1.4fr_1fr] gap-2">
-            <Field
+            <TextField
               label={t('date')}
-              error={shownError === 'date' || shownError === 'past'}
-            >
-              <input
-                type="date"
-                value={draft.date}
-                onChange={(e) => set({ date: e.target.value })}
-                className="w-full bg-transparent text-[16px] font-bold outline-none"
-              />
-            </Field>
+              type="date"
+              value={draft.date}
+              onValue={(date) => set({ date })}
+              aria-invalid={
+                shownError === 'date' || shownError === 'past' || undefined
+              }
+            />
             {!draft.noTime && (
-              <Field label={t('time')} error={shownError === 'time'}>
-                <input
-                  type="time"
-                  value={draft.time}
-                  onChange={(e) => set({ time: e.target.value })}
-                  className="w-full bg-transparent text-[16px] font-bold outline-none"
-                />
-              </Field>
+              <TextField
+                label={t('time')}
+                type="time"
+                value={draft.time}
+                onValue={(time) => set({ time })}
+                aria-invalid={shownError === 'time' || undefined}
+              />
             )}
           </div>
-          <Check
+          <Checkbox
+            id="calendar-event-noTime"
             checked={draft.noTime}
-            onChange={(noTime) =>
-              set({ noTime, hasEnd: noTime ? false : draft.hasEnd })
+            onChange={(e) =>
+              set({
+                noTime: e.target.checked,
+                hasEnd: e.target.checked ? false : draft.hasEnd,
+              })
             }
             label={t('noTime')}
           />
           {(shownError === 'date' ||
             shownError === 'time' ||
             shownError === 'past') && (
-            <ErrorLine text={errorText[shownError]} />
+            <div className="mt-1.5">
+              <ErrorLine id="calendar-event-error">
+                {errorText[shownError]}
+              </ErrorLine>
+            </div>
           )}
         </div>
 
@@ -674,51 +653,58 @@ const EventForm: React.FC<{
             withIndicator={false}
             className="w-full"
           />
-          <p className="mt-1.5 text-[12.5px] font-semibold text-white/55">
-            {ownTime
-              ? t('timeZoneHint', { time: ownTime })
-              : t('timeZoneHintSame')}
-          </p>
+          <div className="mt-1.5">
+            <FieldHint>
+              {ownTime
+                ? t('timeZoneHint', { time: ownTime })
+                : t('timeZoneHintSame')}
+            </FieldHint>
+          </div>
         </div>
 
         {!draft.noTime && (
           <div>
-            <Check
+            <Checkbox
+              id="calendar-event-hasEnd"
               checked={draft.hasEnd}
-              onChange={(hasEnd) =>
+              onChange={(e) =>
                 set({
-                  hasEnd,
+                  hasEnd: e.target.checked,
                   endDate:
-                    hasEnd && !draft.endDate ? draft.date : draft.endDate,
+                    e.target.checked && !draft.endDate
+                      ? draft.date
+                      : draft.endDate,
                 })
               }
               label={t('hasEnd')}
             />
             {draft.hasEnd ? (
               <div className="mt-2 grid grid-cols-[1.4fr_1fr] gap-2">
-                <Field label={t('endDate')} error={shownError === 'end'}>
-                  <input
-                    type="date"
-                    value={draft.endDate}
-                    onChange={(e) => set({ endDate: e.target.value })}
-                    className="w-full bg-transparent text-[16px] font-bold outline-none"
-                  />
-                </Field>
-                <Field label={t('endTime')} error={shownError === 'end'}>
-                  <input
-                    type="time"
-                    value={draft.endTime}
-                    onChange={(e) => set({ endTime: e.target.value })}
-                    className="w-full bg-transparent text-[16px] font-bold outline-none"
-                  />
-                </Field>
+                <TextField
+                  label={t('endDate')}
+                  type="date"
+                  value={draft.endDate}
+                  onValue={(endDate) => set({ endDate })}
+                  aria-invalid={shownError === 'end' || undefined}
+                />
+                <TextField
+                  label={t('endTime')}
+                  type="time"
+                  value={draft.endTime}
+                  onValue={(endTime) => set({ endTime })}
+                  aria-invalid={shownError === 'end' || undefined}
+                />
               </div>
             ) : (
-              <p className="mt-1.5 text-[12.5px] font-semibold text-white/55">
-                {t('endHint')}
-              </p>
+              <div className="-mt-1">
+                <FieldHint>{t('endHint')}</FieldHint>
+              </div>
             )}
-            {shownError === 'end' && <ErrorLine text={errorText.end} />}
+            {shownError === 'end' && (
+              <div className="mt-1.5">
+                <ErrorLine id="calendar-event-error">{errorText.end}</ErrorLine>
+              </div>
+            )}
           </div>
         )}
 
@@ -748,17 +734,15 @@ const EventForm: React.FC<{
                 withIndicator={false}
                 className="w-full"
               />
-              <p className="mt-1.5 text-[12.5px] font-semibold text-white/55">
-                {t('lineupHint')}
-              </p>
+              <div className="mt-1.5">
+                <FieldHint>{t('lineupHint')}</FieldHint>
+              </div>
             </>
           )}
         </div>
 
         <div>
-          <p className="mb-2 text-[13px] font-bold text-white/70">
-            {t('visibility')}
-          </p>
+          <Caption>{t('visibility')}</Caption>
           <Segmented
             equal
             ariaLabel={t('visibility')}
@@ -769,73 +753,20 @@ const EventForm: React.FC<{
             ]}
             onChange={(v) => set({ isPublic: v === 'public' })}
           />
-          <p className="mt-1.5 text-[12.5px] font-semibold text-white/55">
-            {draft.isPublic ? t('publicHint') : t('privateHint')}
-          </p>
+          <div className="mt-1.5">
+            <FieldHint>
+              {draft.isPublic ? t('publicHint') : t('privateHint')}
+            </FieldHint>
+          </div>
         </div>
       </div>
-
-      <div className="dp-lib-foot flex flex-none items-center gap-2 px-3 pb-[calc(12px+var(--modal-safe-bottom,0px))] pt-3 2cols:px-[22px] 2cols:pb-3.5">
-        <div className="hidden 2cols:ml-auto 2cols:block">
-          <Button
-            variant="surface"
-            size="lg"
-            className="dp-act--quiet"
-            onClick={onClose}
-          >
-            {t('cancel')}
-          </Button>
-        </div>
-        <Button
-          variant="cta"
-          size="lg"
-          className="flex-1 2cols:min-w-[200px] 2cols:flex-none"
-          onClick={() => void submit()}
-          disabled={save.isPending || offline}
-          title={offline ? tc('needsConnection') : undefined}
-        >
-          {save.isPending ? t('saving') : t('save')}
-        </Button>
-      </div>
-    </>
+    </Dialog>
   );
 };
 
-const Field: React.FC<{
-  label: string;
-  error?: boolean;
-  children: React.ReactNode;
-}> = ({ label, error, children }) => (
-  <label
-    className={`dp-cal-field flex min-h-[58px] flex-col justify-center px-3.5 py-2 ${
-      error ? '!border-[#ff5d70]' : ''
-    }`}
-  >
-    <span className="text-[11.5px] font-semibold text-white/55">{label}</span>
-    <span className="mt-0.5 block">{children}</span>
-  </label>
-);
-
-const ErrorLine: React.FC<{ text: string }> = ({ text }) => (
-  <p role="alert" className="mt-1.5 text-[12.5px] font-semibold text-[#ff9aa6]">
-    {text}
-  </p>
-);
-
-const Check: React.FC<{
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  label: string;
-}> = ({ checked, onChange, label }) => (
-  <label className="mt-2.5 flex cursor-pointer items-center gap-2.5 text-[13.5px] font-bold text-white/70">
-    <input
-      type="checkbox"
-      checked={checked}
-      onChange={(e) => onChange(e.target.checked)}
-      className="dp-sim-check size-5"
-    />
-    {label}
-  </label>
+/** What the next control is about, where it has no name inside. */
+const Caption: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="mb-2 text-[13px] font-bold text-white/75">{children}</p>
 );
 
 export default EventFormModal;

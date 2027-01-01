@@ -20,6 +20,7 @@ import HistoryLink from './HistoryLink';
 import { usePageImage } from './historyShare';
 import { useStageLabel } from './useStageLabel';
 
+import Segmented from '@/components/common/Segmented';
 import { useBoardRowLook } from '@/components/setup/hub/lineup/useBoardRowLook';
 import { buildPairDesign } from '@/graphics/templates/history';
 import { getFlagPath } from '@/helpers/getFlagPath';
@@ -197,26 +198,17 @@ const HistoryPair: React.FC<{
             </p>
           )}
         </div>
-        <div
-          role="tablist"
-          aria-label={t('country.votes.channels')}
-          className="dp-sim-seg inline-flex flex-none gap-0.5 self-start rounded-xl p-[3px] 2cols:self-center"
-        >
-          {CHANNELS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="tab"
-              aria-selected={c === channel}
-              onClick={() => setChannel(c)}
-              className={`${
-                c === channel ? 'is-on' : 'text-white/70 hover:text-white'
-              } h-[32px] whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-            >
-              {t(`country.votes.${c}`)}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          size="sm"
+          className="flex-none self-start 2cols:self-center"
+          ariaLabel={t('country.votes.channels')}
+          value={channel}
+          options={CHANNELS.map((c) => ({
+            value: c,
+            label: t(`country.votes.${c}`),
+          }))}
+          onChange={setChannel}
+        />
       </header>
 
       {votesState.status === 'failed' ? (

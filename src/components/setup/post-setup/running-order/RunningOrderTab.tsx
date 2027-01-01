@@ -340,7 +340,7 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
             <div
               className={`dp-ss-ro-board dp-scoreboard-font bg-countryItem-juryBg text-countryItem-juryCountryText ${
                 look.rounded ? 'rounded-full' : 'rounded-[3px]'
-              } flex h-10 min-w-0 cursor-grab touch-manipulation select-none items-center gap-[6px] overflow-hidden 2cols:h-9`}
+              } flex h-[40px] min-w-0 cursor-grab touch-manipulation select-none items-center gap-[6px] overflow-hidden 2cols:h-9`}
               style={look.rowStyle}
             >
               <BoardFlag country={country} look={look} eager={index < 12} />
@@ -409,7 +409,7 @@ export const RunningOrderTab: React.FC<RunningOrderTabProps> = ({
           onClick={() => setMenuOpen((open) => !open)}
           className={`dp-act ${
             menuOpen ? 'is-on' : ''
-          } flex h-10 flex-none items-center gap-2 rounded-xl pl-3 pr-2.5 text-[13.5px] font-extrabold normal-case`}
+          } flex h-[40px] flex-none items-center gap-2 rounded-xl pl-3 pr-2.5 text-[13.5px] font-extrabold normal-case`}
         >
           <ArrowDownUp
             className="size-[17px] flex-none text-white/70"

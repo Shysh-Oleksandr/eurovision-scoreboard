@@ -78,11 +78,13 @@ vi.mock('@/components/common/Button', () => ({
   default: ({
     children,
     onClick,
+    disabled,
   }: {
     children: React.ReactNode;
     onClick?: () => void;
+    disabled?: boolean;
   }) => (
-    <button type="button" onClick={onClick}>
+    <button type="button" onClick={onClick} disabled={disabled}>
       {children}
     </button>
   ),
@@ -91,25 +93,6 @@ vi.mock('@/components/common/Button', () => ({
 vi.mock('@/components/setup/custom-entry/EntryRowPreview', () => ({
   default: ({ name, flag }: { name: string; flag: string }) => (
     <span data-testid="preview">{`${name}|${flag}`}</span>
-  ),
-}));
-
-vi.mock('@/components/setup/custom-entry/EntryActionBar', () => ({
-  default: ({
-    leading,
-    onSave,
-    saveDisabled,
-  }: {
-    leading?: React.ReactNode;
-    onSave: () => void;
-    saveDisabled: boolean;
-  }) => (
-    <>
-      {leading}
-      <button type="button" onClick={onSave} disabled={saveDisabled}>
-        save
-      </button>
-    </>
   ),
 }));
 

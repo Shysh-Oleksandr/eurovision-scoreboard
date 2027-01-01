@@ -124,6 +124,11 @@
     "keep": "Tieni tutto",
     "details": "Dettagli dell’errore",
     "copied": "Copiato",
+    "noPage": {
+      "title": "Qui non c’è nessuna pagina",
+      "text": "Forse c’è un errore nell’indirizzo, oppure la pagina è stata spostata.",
+      "home": "Apri DouzePoints"
+    },
     "imageUpload": {
       "error": "Impossibile elaborare l'immagine",
       "errorUnsupportedImageType": "Tipo di immagine non supportato. Consentiti: PNG, JPEG, WEBP, SVG",
@@ -1407,7 +1412,7 @@
       "contests": "Concorsi",
       "designs": "Design"
     },
-    "foundNItems": "Trovato {count} {count, plural, =1 {elemento} other {elementi}}",
+    "foundNItems": "{count} {count, plural, =1 {elemento} other {elementi}}",
     "userProfile": {
       "noContentFound": "Nessun contenuto trovato per la tua ricerca.",
       "noFollowingContent": "Nessun contenuto di persone che segui ancora. Segui persone per vedere i loro temi e concorsi qui."
@@ -3951,6 +3956,15 @@
     "settings": {
       "showRow": "Mostra il calendario nella configurazione",
       "showRowTip": "La fila di eventi salvati e ufficiali sotto Temi, Concorsi e Grafiche."
+    },
+    "month": {
+      "tab": "Mese",
+      "previous": "Mese precedente",
+      "following": "Mese successivo",
+      "empty": "Niente di ufficiale o salvato questo mese.",
+      "emptyDay": "Niente di ufficiale o salvato in questo giorno.",
+      "next": "Prossimo: {date}",
+      "noTime": "Orario da confermare"
     },
     "addEvents": "Trova eventi da aggiungere",
     "addEventFromContest": "Aggiungi un evento",

@@ -1,13 +1,13 @@
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import ChoiceTiles from './ChoiceTiles';
 import EditorToggle from './EditorToggle';
 import { usePreviewLook } from './PreviewLook';
 import RowPicture from './RowPicture';
 import SectionGroup from './SectionGroup';
 import { useDraftEdits } from './useDraftEdits';
 
+import ChoiceTiles from '@/components/common/ChoiceTiles';
 import {
   canShowLastPointsOverFlag,
   resolveLastPointsPosition,

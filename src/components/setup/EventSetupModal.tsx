@@ -8,14 +8,12 @@ import { useShallow } from 'zustand/shallow';
 import { BaseCountry, EventStage } from '../../models';
 import { useCountriesStore } from '../../state/countriesStore';
 import { useScoreboardStore } from '../../state/scoreboardStore';
-import AppPromoCard from '../appPromo/AppPromoCard';
 import Modal from '../common/Modal/Modal';
 import HelpHost from '../help/HelpHost';
 import SuggestLineupHost from '../lineupLibrary/SuggestLineupHost';
 import SyncOfficialEntries from '../lineupLibrary/SyncOfficialEntries';
 import { useCanStartNextYear } from '../nextYear/useCanStartNextYear';
 import { useContinueToNextPhase } from '../simulation/hooks/useContinueToNextPhase';
-import YourYearHubCard from '../yourYear/YourYearHubCard';
 
 import { AllocationDrawProvider } from './allocation-draw/AllocationDrawContext';
 import DrawModeDialogs from './allocation-draw/DrawModeDialogs';
@@ -38,6 +36,7 @@ import StageList from './hub/lineup/StageList';
 import { useLineupModel } from './hub/lineup/useLineupModel';
 import SetupFooter from './hub/SetupFooter';
 import SetupHubHeader from './hub/SetupHubHeader';
+import SetupPromo from './hub/SetupPromo';
 import { useSetupUiStore } from './hub/state/setupUiStore';
 import { useStageAccordionStore } from './hub/state/stageAccordionStore';
 import { SyncCustomEntries } from './SyncCustomEntries';
@@ -65,6 +64,7 @@ import { useCalmSetup } from '@/firstVisit/useCalmSetup';
 import { toast } from '@/helpers/toast';
 import { importPostSetupModal } from '@/hooks/simulationChunkImports';
 import { useConfirmation } from '@/hooks/useConfirmation';
+import { useConfirmRestart } from '@/hooks/useConfirmRestart';
 import { useDebounce } from '@/hooks/useDebounce';
 import { adoptRealSetup } from '@/realSetup/adopt';
 import { seasonFacts } from '@/seasons/seasonFacts';
@@ -340,6 +340,7 @@ const EventSetupModal = () => {
 
   const { onSaveContinue, nextSetupStage } = useContinueToNextPhase();
   const { confirm } = useConfirmation();
+  const askToRestart = useConfirmRestart();
 
   const handleProfileLoadContest = useLoadContest();
   const { restart: restartRealShow } = useReplayRealShow();
@@ -525,6 +526,17 @@ const EventSetupModal = () => {
   useHelpRequest('newEntry', () => handleOpenCreateModal());
   useHelpRequest('setUpFirstStage', () => handleStartEvent(true));
 
+  // Starting over an unfinished show loses its votes: ask, as Restart does. Not
+  // once it's over (starting the next one is what the setup is for then), nor
+  // when the stage setup opens first: closing it goes back to the show.
+  const onStart = () => {
+    if (winnerCountry || (firstStage && needsStageSetup(firstStage))) {
+      handleStartEvent();
+    } else {
+      askToRestart(() => handleStartEvent());
+    }
+  };
+
   const onPostSetupSave = () => {
     const stageId = currentSetupStage?.id;
     const stageOverrides = stageId
@@ -672,7 +684,7 @@ const EventSetupModal = () => {
               winnerCountry ? t('common.close') : t('common.continue')
             }
             onClose={onClose}
-            onStart={() => handleStartEvent()}
+            onStart={onStart}
             firstStageName={firstStage?.name}
             onSetUpFirstStage={() => handleStartEvent(true)}
             waitingCount={toBeDrawnCountries.length}
@@ -687,8 +699,7 @@ const EventSetupModal = () => {
           openSettingsModal={() => setIsSettingsModalOpen(true)}
         />
 
-        <AppPromoCard />
-        <YourYearHubCard />
+        <SetupPromo />
 
         {isCustomCountryModalOpen && (
           <CustomCountryModal

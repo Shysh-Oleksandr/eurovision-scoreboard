@@ -179,7 +179,7 @@ const LatestEdition: React.FC<{
         <div className="mt-3 hidden flex-wrap gap-2 md:mt-[18px] md:flex">
           <HistoryLink
             to={path}
-            className="dp-cta inline-flex h-10 items-center rounded-xl px-4 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em]"
+            className="dp-cta inline-flex h-[40px] items-center rounded-xl px-4 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em]"
           >
             {t('front.open')}
           </HistoryLink>
@@ -187,7 +187,7 @@ const LatestEdition: React.FC<{
             <button
               type="button"
               onClick={() => replay(summary.year)}
-              className="dp-act inline-flex h-10 items-center gap-2 rounded-xl px-3.5 text-[13px] font-extrabold leading-none"
+              className="dp-act inline-flex h-[40px] items-center gap-2 rounded-xl px-3.5 text-[13px] font-extrabold leading-none"
             >
               <Play className="size-4 text-[var(--accent)]" aria-hidden />
               {t('front.replay')}
@@ -233,7 +233,7 @@ const LatestEdition: React.FC<{
       <div className="col-span-2 flex gap-2 md:hidden">
         <HistoryLink
           to={path}
-          className="dp-cta inline-flex h-10 flex-1 items-center justify-center rounded-xl px-4 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em]"
+          className="dp-cta inline-flex h-[40px] flex-1 items-center justify-center rounded-xl px-4 text-[13px] font-extrabold uppercase leading-none tracking-[0.01em]"
         >
           {t('front.open')}
         </HistoryLink>
@@ -241,7 +241,7 @@ const LatestEdition: React.FC<{
           <button
             type="button"
             onClick={() => replay(summary.year)}
-            className="dp-act inline-flex h-10 items-center gap-2 rounded-xl px-3.5 text-[13px] font-extrabold leading-none"
+            className="dp-act inline-flex h-[40px] items-center gap-2 rounded-xl px-3.5 text-[13px] font-extrabold leading-none"
           >
             <Play className="size-4 text-[var(--accent)]" aria-hidden />
             {t('front.replayShort')}

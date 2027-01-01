@@ -119,8 +119,8 @@ built-in one as placeholder, empty = built-in), Upload image with the same
 hint line, staged-upload Undo and desktop drop as the custom entry editor,
 the same `FlagPicker` (Your flags = uploaded flags and the linked flags of
 the user's custom entries; Presets; Countries, with the country's own flag
-ringed by default), and a "Use in my new contests" check (§7). The footer
-(`EntryActionBar`) has a quiet "Use the original" while the draft differs
+ringed by default), and a "Use in my new contests" check (§7). The dialog's
+far left has a quiet "Use the original" while the draft differs
 from the built-in country; Save is enabled only when something would change.
 
 Save uploads a staged image first (`useUploadEntryFlagMutation`), then

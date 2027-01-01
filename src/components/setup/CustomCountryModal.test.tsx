@@ -84,11 +84,13 @@ vi.mock('@/components/common/Button', () => ({
   default: ({
     children,
     onClick,
+    disabled,
   }: {
     children: React.ReactNode;
     onClick?: () => void;
+    disabled?: boolean;
   }) => (
-    <button type="button" onClick={onClick}>
+    <button type="button" onClick={onClick} disabled={disabled}>
       {children}
     </button>
   ),
@@ -128,20 +130,6 @@ vi.mock('./custom-entry/EntryColorsField', () => ({
   ),
 }));
 
-vi.mock('./custom-entry/EntryActionBar', () => ({
-  default: ({
-    onSave,
-    saveDisabled,
-  }: {
-    onSave: () => void;
-    saveDisabled: boolean;
-  }) => (
-    <button type="button" onClick={onSave} disabled={saveDisabled}>
-      save entry
-    </button>
-  ),
-}));
-
 const barnsley = {
   code: 'custom-e1',
   name: 'Barnsley',
@@ -164,7 +152,7 @@ const stageUpload = async () => {
 
 const save = async () => {
   await act(async () => {
-    fireEvent.click(screen.getByText('save entry'));
+    fireEvent.click(screen.getByText('save'));
   });
 };
 
@@ -229,7 +217,7 @@ describe('CustomCountryModal saving', () => {
     render(
       <CustomCountryModal isOpen onClose={onClose} countryToEdit={barnsley} />,
     );
-    expect(screen.getByText('save entry')).toBeDisabled();
+    expect(screen.getByText('save')).toBeDisabled();
 
     fireEvent.change(screen.getByLabelText('name'), {
       target: { value: 'Barnsley FC' },
@@ -287,10 +275,10 @@ describe('CustomCountryModal saving', () => {
     expect(screen.getByTestId('entry-colors')).toHaveTextContent(
       '#e30613,#ffffff',
     );
-    expect(screen.getByText('save entry')).toBeDisabled();
+    expect(screen.getByText('save')).toBeDisabled();
 
     fireEvent.click(screen.getByText('pick colors'));
-    expect(screen.getByText('save entry')).toBeEnabled();
+    expect(screen.getByText('save')).toBeEnabled();
     await save();
     expect(api.update.mock.calls[0][0].colors).toEqual(['#c8102e', '#ffffff']);
 

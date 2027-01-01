@@ -124,6 +124,11 @@
     "keep": "Zachowaj wszystko",
     "details": "Szczegóły błędu",
     "copied": "Skopiowano",
+    "noPage": {
+      "title": "Tu nie ma żadnej strony",
+      "text": "W adresie może być literówka albo strona została przeniesiona.",
+      "home": "Otwórz DouzePoints"
+    },
     "imageUpload": {
       "error": "Nie udało się przetworzyć obrazu",
       "errorUnsupportedImageType": "Nieobsługiwany typ obrazu. Dozwolone: PNG, JPEG, WEBP, SVG",
@@ -1371,7 +1376,7 @@
       "joinedOn": "Dołączył",
       "followers": "{count} {count, plural, =1 {obserwujący} few {obserwujący} other {obserwujących}}",
       "yourProfile": "Twój profil",
-      "following": "Obserwujący",
+      "following": "Obserwujesz",
       "followedUser": "Obserwowany pomyślnie!",
       "unfollowedUser": "Obserwowany pomyślnie!",
       "follow": "Obserwuj",
@@ -1407,7 +1412,7 @@
       "contests": "Konkursy",
       "designs": "Projekty"
     },
-    "foundNItems": "Znaleziono {count} {count, plural, =1 {element} other {elementów}}",
+    "foundNItems": "{count} {count, plural, one {element} few {elementy} other {elementów}}",
     "userProfile": {
       "noContentFound": "Brak treści pasujących do wyszukiwania.",
       "noFollowingContent": "Brak treści od osób, które obserwujesz. Obserwuj osoby, aby zobaczyć ich motywy i konkursy tutaj."
@@ -3951,6 +3956,15 @@
     "settings": {
       "showRow": "Pokaż kalendarz w ustawieniach",
       "showRowTip": "Rząd zapisanych i oficjalnych wydarzeń pod przyciskami Motywy, Konkursy i Grafiki."
+    },
+    "month": {
+      "tab": "Miesiąc",
+      "previous": "Poprzedni miesiąc",
+      "following": "Następny miesiąc",
+      "empty": "W tym miesiącu nie ma nic oficjalnego ani zapisanego.",
+      "emptyDay": "Tego dnia nie ma nic oficjalnego ani zapisanego.",
+      "next": "Następne: {date}",
+      "noTime": "Godzina jeszcze nieznana"
     },
     "addEvents": "Znajdź wydarzenia do dodania",
     "addEventFromContest": "Dodaj wydarzenie",

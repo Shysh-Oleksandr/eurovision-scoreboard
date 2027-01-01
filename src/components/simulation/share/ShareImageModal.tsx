@@ -343,9 +343,9 @@ const ShareImageModal: React.FC<ShareImageModalProps> = ({
   );
 
   const header = (
-    <header className="flex items-center gap-3 py-3 pl-4 pr-3 2cols:py-3.5 2cols:pl-5 2cols:pr-4 text-white">
+    <header className="flex items-center gap-3 py-3 pl-4 pr-1.5 2cols:py-3.5 2cols:pl-5 2cols:pr-3 text-white">
       <div className="min-w-0 flex-1 2cols:flex 2cols:items-baseline 2cols:gap-2.5">
-        <h2 className="m-0 text-[17px] font-extrabold tracking-[-0.024em] 2cols:text-[20px]">
+        <h2 className="m-0 text-[19px] font-extrabold tracking-[-0.024em] 2cols:text-[20px]">
           {title}
         </h2>
         {caption && (
@@ -358,9 +358,9 @@ const ShareImageModal: React.FC<ShareImageModalProps> = ({
         type="button"
         onClick={onClose}
         aria-label={tc('close')}
-        className="dp-icon-btn grid size-10 flex-none place-items-center rounded-xl"
+        className="-my-1 grid size-11 flex-none place-items-center rounded-xl text-white/70 transition-colors hover:bg-white/[0.07] hover:text-white"
       >
-        <X className="size-[18px]" aria-hidden="true" />
+        <X className="size-[22px]" aria-hidden="true" />
       </button>
     </header>
   );

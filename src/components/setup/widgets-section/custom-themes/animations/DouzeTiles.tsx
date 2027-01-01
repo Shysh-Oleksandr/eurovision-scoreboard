@@ -2,12 +2,12 @@ import { useTranslations } from 'next-intl';
 import React, { startTransition, useEffect, useMemo, useState } from 'react';
 
 import { useThemeDraft } from '../draft/ThemeDraftProvider';
-import ChoiceTiles from '../editor/ChoiceTiles';
 import { usePreviewLook } from '../editor/PreviewLook';
 import RowPicture, { useRowLook } from '../editor/RowPicture';
 
 import { DOUZE_ANIMATIONS, stillOptions } from './douzeStills';
 
+import ChoiceTiles from '@/components/common/ChoiceTiles';
 import { restrictDouzeOptions } from '@/douze/options';
 import { getDouzeOptionsSupport } from '@/douze/registry';
 import { useDebounce } from '@/hooks/useDebounce';

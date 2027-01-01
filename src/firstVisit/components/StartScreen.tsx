@@ -239,7 +239,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
             onClick={() => void createEmpty()}
             variant="cta"
             size="xl"
-            className="w-full justify-center !uppercase"
+            className="w-full justify-center"
             disabled={!name.trim()}
           >
             {t('chooseCountries')}
@@ -350,7 +350,7 @@ const StartScreen: React.FC<StartScreenProps> = ({
             variant="cta"
             size="xl"
             snowCap="start-start"
-            className="dp-start-cta w-full justify-center gap-2.5 !uppercase"
+            className="dp-start-cta w-full justify-center gap-2.5"
             onClick={() => {
               if (waitingCount > 0) {
                 closeStart();

@@ -16,7 +16,8 @@ One row while the buttons fit beside two 220px combos; there a combo is 220 to
 300px wide and a longer name truncates, so names never decide the layout, and
 opening a combo never changes its width. Otherwise the combos
 share the first row and Profile / Settings stretch across the second; on
-narrow screens the profile button shrinks to the avatar. The feedback button
+narrow screens the profile button shrinks to the avatar, and where even that
+leaves no room for the word Settings (Ukrainian at 320px), it's the gear alone. The feedback button
 is the original bare 40px icon.
 
 **The picker (`EditionPicker`, `src/components/setup/hub/picker/`): a
@@ -47,6 +48,12 @@ field isn't focused on open). Never a native select.
 - The current pick has the accent ring (1px, 2px on pictures). Search matches
   series names (Eurovision, Junior, JESC, Asia), years, host countries and
   quick select names, and lists full names ("Eurovision 2026", "Austria").
+
+## One promo card (`SetupPromo`)
+
+**Never two.** They pushed the lineup off a phone's first screen. Your year
+while it's on (December and January), else the app. Hiding Your year doesn't
+bring the app's card in its place: that one waits for the next visit.
 
 ## Contest card (`ContestCard`, `.dp-contest-card`)
 

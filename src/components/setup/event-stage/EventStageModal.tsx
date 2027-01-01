@@ -1,13 +1,11 @@
 'use client';
 import { Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useId, useState } from 'react';
+import React, { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 
 import { EventStage } from '../../../models';
-import Button from '../../common/Button';
-import Modal from '../../common/Modal/Modal';
-import EntryActionBar from '../custom-entry/EntryActionBar';
+import Dialog from '../../common/Modal/Dialog';
 
 import EventStageSettings from './EventStageSettings';
 import {
@@ -40,7 +38,6 @@ const EventStageModal: React.FC<EventStageModalProps> = ({
   const t = useTranslations();
   const isEditMode = !!eventStageToEdit;
   const [shouldClose, setShouldClose] = useState(false);
-  const titleId = `${useId()}-title`;
 
   const { confirm } = useConfirmation();
 
@@ -87,16 +84,6 @@ const EventStageModal: React.FC<EventStageModalProps> = ({
     })();
   };
 
-  // Enter in a field saves, like any form. The voting select keeps Enter
-  // for itself.
-  const onFormKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
-    if (!(e.target instanceof HTMLInputElement)) return;
-
-    e.preventDefault();
-    handleSave();
-  };
-
   const handleDelete = () => {
     if (!eventStageToEdit) return;
 
@@ -119,52 +106,40 @@ const EventStageModal: React.FC<EventStageModalProps> = ({
   const canDelete = !!eventStageToEdit && !isLastStage;
 
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen && !shouldClose}
       onClose={handleTriggerClose}
       onClosed={onClose}
-      overlayClassName="!z-[1001]"
-      containerClassName="!w-[min(100%,500px)]"
-      contentClassName="text-white narrow-scrollbar dp-flat"
-      ariaLabelledBy={titleId}
-      fullScreenOnPhone
-      withBlur
-      bottomContent={
-        <EntryActionBar
-          leading={
-            canDelete ? (
-              <Button
-                variant="surface"
-                size="lg"
-                className="dp-act--quiet dp-act--danger -ml-2.5"
-                Icon={<Trash2 className="size-[18px]" />}
-                onClick={handleDelete}
-                aria-label={t('setup.eventStageModal.deleteStage')}
-              >
-                <span className="dp-entry-bar-label">
-                  {t('setup.eventStageModal.deleteStage')}
-                </span>
-              </Button>
-            ) : undefined
-          }
-          onCancel={handleTriggerClose}
-          onSave={handleSave}
-          isSaving={false}
-          saveDisabled={!hasChanges}
-        />
+      width={500}
+      title={t(
+        isEditModeFromHook
+          ? 'setup.eventStageModal.editStage'
+          : 'setup.eventStageModal.addStage',
+      )}
+      action={{
+        label: t('common.save'),
+        onClick: handleSave,
+        disabled: !hasChanges,
+      }}
+      lead={
+        canDelete
+          ? {
+              label: t('setup.eventStageModal.deleteStage'),
+              icon: <Trash2 className="size-[18px]" />,
+              onClick: handleDelete,
+              tone: 'danger',
+            }
+          : undefined
       }
     >
       <FormProvider {...(form as any)}>
-        <div onKeyDown={onFormKeyDown}>
-          <EventStageSettings
-            isEditMode={isEditModeFromHook}
-            isLastStage={isLastStage}
-            eventStageToEdit={eventStageToEdit}
-            titleId={titleId}
-          />
-        </div>
+        <EventStageSettings
+          isEditMode={isEditModeFromHook}
+          isLastStage={isLastStage}
+          eventStageToEdit={eventStageToEdit}
+        />
       </FormProvider>
-    </Modal>
+    </Dialog>
   );
 };
 

@@ -131,11 +131,11 @@ const SoundOffer = () => {
       <p className="mb-3 text-[15px] font-extrabold leading-tight">
         {t('offer')}
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           variant="cta"
           size="md"
-          className="min-w-0 flex-1 justify-center !text-[13.5px]"
+          className="flex-auto justify-center !text-[13.5px]"
           onClick={() => setSoundOn(true)}
         >
           {t('turnOn')}
@@ -143,7 +143,7 @@ const SoundOffer = () => {
         <Button
           variant="surface"
           size="md"
-          className="min-w-0 flex-1 justify-center !text-[13.5px]"
+          className="flex-auto justify-center !text-[13.5px]"
           onClick={() => setSoundOn(false)}
         >
           {t('noThanks')}

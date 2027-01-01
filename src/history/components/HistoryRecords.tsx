@@ -24,6 +24,8 @@ import HistoryLink from './HistoryLink';
 import { HistoryRowTone } from './HistoryRow';
 import RecordBlock, { RecordRow } from './RecordBlock';
 
+import Segmented from '@/components/common/Segmented';
+
 /**
  * Records (.scratch/history/spec-v2.md §6, mock state 4): counts all-time,
  * the nul points club, points records per era (the points system changed).
@@ -42,7 +44,7 @@ const ERA_KEY: Record<string, string> = {
 const segButton = (on: boolean) =>
   `${
     on ? 'is-on' : 'text-white/70 hover:text-white'
-  } inline-flex h-[32px] items-center whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`;
+  } inline-flex h-[38px] 2cols:h-[30px] items-center whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`;
 
 const HistoryRecords: React.FC<{
   series: EditionSeries;
@@ -286,26 +288,20 @@ const HistoryRecords: React.FC<{
         <h3 className="text-[17px] font-extrabold tracking-[-0.02em] 2cols:text-[19px]">
           {t('records.byEra')}
         </h3>
-        <div
-          role="tablist"
-          aria-label={t('records.eras')}
-          className="dp-sim-seg inline-flex max-w-full gap-0.5 overflow-x-auto rounded-xl p-[3px] [scrollbar-width:none]"
-        >
-          {eras.map((e, i) => (
-            <button
-              key={e.id}
-              type="button"
-              role="tab"
-              aria-selected={i === eraIndex}
-              onClick={() => setEraIndex(i)}
-              className={segButton(i === eraIndex)}
-            >
-              {e.until >= 9999
+        <Segmented
+          size="sm"
+          ariaLabel={t('records.eras')}
+          value={String(eraIndex)}
+          options={eras.map((e, i) => ({
+            value: String(i),
+            label:
+              e.until >= 9999
                 ? t('records.fromYear', { year: e.from })
-                : `${e.from}–${e.until}`}
-            </button>
-          ))}
-        </div>
+                : `${e.from}–${e.until}`,
+          }))}
+          onChange={(value) => setEraIndex(Number(value))}
+          scrolls
+        />
       </div>
       <p className="mt-2 text-[12.5px] font-semibold leading-[1.5] text-white/55">
         {t(`records.era.${eraKey}`)}

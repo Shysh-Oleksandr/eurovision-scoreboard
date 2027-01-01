@@ -124,6 +124,11 @@
     "keep": "Alles behalten",
     "details": "Fehlerdetails",
     "copied": "Kopiert",
+    "noPage": {
+      "title": "Hier gibt es keine Seite",
+      "text": "Vielleicht ist ein Tippfehler in der Adresse, oder die Seite ist umgezogen.",
+      "home": "DouzePoints öffnen"
+    },
     "imageUpload": {
       "error": "Bild konnte nicht verarbeitet werden",
       "errorUnsupportedImageType": "Nicht unterstützter Bildtyp. Erlaubt: PNG, JPEG, WEBP, SVG",
@@ -1371,7 +1376,7 @@
       "joinedOn": "Beigetreten am",
       "followers": "{count} {count, plural, =1 {Follower} other {Followers}}",
       "yourProfile": "Dein Profil",
-      "following": "Folgend",
+      "following": "Gefolgt",
       "followedUser": "Folgend erfolgreich!",
       "unfollowedUser": "Folgend erfolgreich!",
       "follow": "Folgen",
@@ -1407,7 +1412,7 @@
       "contests": "Wettbewerbe",
       "designs": "Designs"
     },
-    "foundNItems": "{count} {count, plural, =1 {Element} other {Elemente}} gefunden",
+    "foundNItems": "{count} {count, plural, =1 {Element} other {Elemente}}",
     "userProfile": {
       "noContentFound": "Keine Inhalte entsprechen Ihrer Suche.",
       "noFollowingContent": "Keine Inhalte von Leuten, die du folgst, noch vorhanden. Folge Leuten, um ihre Themes und Wettbewerbe hier zu sehen."
@@ -3951,6 +3956,15 @@
     "settings": {
       "showRow": "Kalender im Setup zeigen",
       "showRowTip": "Die Reihe mit gespeicherten und offiziellen Events unter Themes, Wettbewerbe und Grafiken."
+    },
+    "month": {
+      "tab": "Monat",
+      "previous": "Voriger Monat",
+      "following": "Nächster Monat",
+      "empty": "In diesem Monat ist nichts offiziell oder gespeichert.",
+      "emptyDay": "An diesem Tag ist nichts offiziell oder gespeichert.",
+      "next": "Als Nächstes: {date}",
+      "noTime": "Uhrzeit noch offen"
     },
     "addEvents": "Events zum Hinzufügen finden",
     "addEventFromContest": "Event hinzufügen",

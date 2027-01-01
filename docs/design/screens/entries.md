@@ -33,15 +33,16 @@ theme's flag shape, not in a loose rectangle.
   (main colour first) and a quiet + tile. Custom starts from the colours
   read from the chosen flag (one white swatch with the picker open when it
   can't be read). A tapped swatch takes the accent ring and opens the
-  theme editor's colour picker inline under the row (no popover: the modal is
-  full screen on phones), its presets the flag's colours, then common flag
+  theme editor's colour picker inline under the row (no popover: the dialog
+  fills a phone's screen), its presets the flag's colours, then common flag
   colours; Remove color (quiet) and Done under it. The swatches show the
   entry's own data, so they're the one place here with colours that aren't
   the theme's.
-- **Footer** (`EntryActionBar`): Delete entry is quiet red text, and when
+- **A small dialog** (`Dialog`, `tall`), like the name and flag editor and a
+  contest's own entry (`ContestEntryModal`): the fields are `TextField`s with
+  their names inside. Delete entry is quiet red text at the far left, and when
   creating, an "Add another" check (kept for the session) sits there instead:
-  Save then clears the form and keeps the group. The bar is fitted: one row,
-  then Delete as its icon, then the leading action on its own row.
+  Save then clears the form and keeps the group.
 - Each custom-entry group's header has a + that opens a new entry in that
   group.
 

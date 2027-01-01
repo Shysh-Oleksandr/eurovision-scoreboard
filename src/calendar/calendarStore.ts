@@ -6,6 +6,9 @@ import type { LibraryPlace } from '@/components/setup/widgets-section/library/Li
 import { safeLocalStorage } from '@/state/safeLocalStorage';
 import type { CalendarEvent } from '@/types/calendarEvent';
 
+/** The library's tabs: Month, then the places every library has. */
+export type CalendarPlace = 'month' | LibraryPlace;
+
 /** What a new event's form starts from ("Add an event" on a contest). */
 export interface CalendarFormPrefill {
   name?: string;
@@ -21,10 +24,11 @@ interface CalendarState {
   clearLocalSaves: () => void;
 
   libraryOpen: boolean;
-  libraryPlace: LibraryPlace;
-  openLibrary: (place?: LibraryPlace) => void;
+  /** Month at first, then wherever it was left. */
+  libraryPlace: CalendarPlace;
+  openLibrary: (place?: CalendarPlace) => void;
   closeLibrary: () => void;
-  setLibraryPlace: (place: LibraryPlace) => void;
+  setLibraryPlace: (place: CalendarPlace) => void;
 
   /** The event shown in the event view; `initial` draws it before the fetch. */
   shownEvent: { id: string; initial?: CalendarEvent } | null;
@@ -61,7 +65,7 @@ export const useCalendarStore = create<CalendarState>()(
       clearLocalSaves: () => set({ localSaves: [] }),
 
       libraryOpen: false,
-      libraryPlace: 'saved',
+      libraryPlace: 'month',
       openLibrary: (place) =>
         set({ libraryOpen: true, libraryPlace: place ?? get().libraryPlace }),
       closeLibrary: () => set({ libraryOpen: false }),

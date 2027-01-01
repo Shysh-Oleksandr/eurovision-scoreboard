@@ -24,8 +24,17 @@ uploaded image; everything else is the active theme. Mechanics in
   height (on phones, Simulate stays at the bottom edge); no "Show all".
   Admin tools sit in a dashed "Only admins see this" strip, never in the
   lists.
-- **The library** is an agenda: month headings, the day on the left, one
-  row each, facts as small icons (Official in the accent, Fictional,
-  Lineup, saves). Each row's end button undoes what put the event there.
+- **Month** is flat: one panel with hairlines between the days, days outside
+  the month on the page's surface. Today's number is the only accent fill.
+  Saturday's column is 1.9 times the others, because finals are on
+  Saturdays; names wrap and weeks grow, never "+2 more". The time follows
+  the name in its line. Only saved events carry a mark (a filled bookmark);
+  official is the rule here, so it has none. Ended ones are at 62%. ‹ › come
+  before the month's name, which changes width. Phones: hearts in 58px days,
+  up to four (three and "+2" from five), the picked day with the selection
+  ring, its events below.
+- **The library's other places** are agendas: month headings, the day on the
+  left, one row each, facts as small icons (Official in the accent,
+  Fictional, Lineup, saves). Each row's end button undoes what put the event there.
 - **The form** shows the event as the row draws it on top; matches already
   in Community sit right under the name.

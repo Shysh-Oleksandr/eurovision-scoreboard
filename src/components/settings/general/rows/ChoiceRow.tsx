@@ -5,9 +5,9 @@ import { ChoiceItem } from '../model/types';
 
 import { RowText, SettingsRow } from './SettingsRow';
 
+import ChoiceTiles from '@/components/common/ChoiceTiles';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import Segmented from '@/components/common/Segmented';
-import ChoiceTiles from '@/components/setup/widgets-section/custom-themes/editor/ChoiceTiles';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useGeneralStore } from '@/state/generalStore';
 

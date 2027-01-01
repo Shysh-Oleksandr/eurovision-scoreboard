@@ -7,6 +7,7 @@ import { useFlagImageColors } from './useFlagImageColors';
 
 import Button from '@/components/common/Button';
 import ColorPicker from '@/components/common/colorPicker/ColorPicker';
+import { FieldHint } from '@/components/common/Field';
 import { useThrottledEdit } from '@/components/setup/widgets-section/custom-themes/hooks/useThrottledEdit';
 import { ShareSegmented } from '@/components/simulation/share/controls';
 import { ENTRY_COLORS_MAX } from '@/data/countries/entryColors';
@@ -155,12 +156,15 @@ const EntryColorsField: React.FC<EntryColorsFieldProps> = ({
       className="mt-7 flex flex-col gap-3"
     >
       <div className="flex flex-col gap-1.5">
-        <h3 id="entryColors-label" className="text-white font-medium">
+        <h3
+          id="entryColors-label"
+          className="text-[15px] font-extrabold leading-[1.3] tracking-[-.01em]"
+        >
           {t('colors')}
         </h3>
-        <p className="text-sm leading-snug text-balance text-white/60">
+        <FieldHint>
           {source === 'custom' ? t('colorsHintCustom') : t('colorsHintFlag')}
-        </p>
+        </FieldHint>
       </div>
 
       <ShareSegmented
@@ -216,6 +220,10 @@ const EntryColorsField: React.FC<EntryColorsFieldProps> = ({
           id="entryColors-editor"
           role="group"
           aria-label={t('colorNumber', { number: editing + 1 })}
+          // Enter in the picker sets the colour; it never saves the entry.
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.stopPropagation();
+          }}
           className="flex flex-col gap-2"
         >
           <ColorPicker

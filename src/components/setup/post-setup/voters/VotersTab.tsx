@@ -753,7 +753,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
               onClick={() => setChannelsOn((on) => !on)}
               className={`dp-act ${
                 showChannels ? 'is-on' : ''
-              } flex h-10 flex-none items-center gap-2 rounded-xl text-[13.5px] font-extrabold normal-case ${
+              } flex h-[40px] flex-none items-center gap-2 rounded-xl text-[13.5px] font-extrabold normal-case ${
                 wide ? 'pl-3 pr-3.5' : 'w-11 justify-center'
               }`}
             >
@@ -776,7 +776,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
             onClick={() => setMenuOpen((open) => !open)}
             className={`dp-act ${
               menuOpen ? 'is-on' : ''
-            } flex h-10 flex-none items-center gap-2 rounded-xl text-[13.5px] font-extrabold normal-case ${
+            } flex h-[40px] flex-none items-center gap-2 rounded-xl text-[13.5px] font-extrabold normal-case ${
               wide ? 'pl-3 pr-2.5' : 'w-11 justify-center'
             }`}
           >
@@ -800,7 +800,7 @@ const VotersTab: React.FC<VotersTabProps> = ({
               aria-haspopup="dialog"
               aria-expanded={sheetOpen}
               onClick={() => setSheetOpen(true)}
-              className="dp-act flex h-10 flex-none items-center gap-1.5 rounded-xl pl-2.5 pr-3.5 text-[13.5px] font-extrabold normal-case"
+              className="dp-act flex h-[40px] flex-none items-center gap-1.5 rounded-xl pl-2.5 pr-3.5 text-[13.5px] font-extrabold normal-case"
             >
               <Plus className="size-[18px] flex-none" aria-hidden="true" />
               {t('add')}

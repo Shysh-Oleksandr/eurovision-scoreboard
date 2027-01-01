@@ -574,7 +574,7 @@ const ContestListItem: React.FC<ContestListItemProps> = ({
               onClick={() => onLoad(contest)}
               disabled={offline}
               title={offline ? t('offline.loadContest') : undefined}
-              className={`flex-1 min-w-[120px] justify-center !uppercase ${
+              className={`flex-1 min-w-[120px] justify-center ${
                 isActive ? 'opacity-80' : ''
               }`}
               Icon={<TrophyIcon className="size-5 flex-none" />}

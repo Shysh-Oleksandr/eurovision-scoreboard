@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 import { playHaptic } from '@/native/haptics';
 
@@ -85,9 +85,30 @@ function SegmentedTabs<T extends string>({
   className = '',
 }: SegmentedTabsProps<T>) {
   const { refs, select, onKeyDown } = useTabs(tabs, value, onChange);
+  const listRef = useRef<HTMLDivElement>(null);
+  const active = tabs.findIndex((tab) => tab.value === value);
+
+  // Where they scroll sideways, the open one stays in sight.
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = refs.current[active];
+
+    if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
+    const left =
+      tab.getBoundingClientRect().left -
+      list.getBoundingClientRect().left +
+      list.scrollLeft;
+    const right = left + tab.offsetWidth;
+
+    if (left < list.scrollLeft) list.scrollTo({ left: left - 8 });
+    else if (right > list.scrollLeft + list.clientWidth) {
+      list.scrollTo({ left: right - list.clientWidth + 8 });
+    }
+  }, [active, refs]);
 
   return (
     <div
+      ref={listRef}
       role="tablist"
       aria-labelledby={ariaLabelledBy}
       onKeyDown={onKeyDown}

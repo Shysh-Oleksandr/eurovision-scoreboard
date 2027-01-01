@@ -31,7 +31,7 @@ const CARD_STEPS = [{ layout: 'row' }, { layout: 'stack' }] as const;
 type Panel = 'why' | 'qr' | null;
 
 const toggleClassName =
-  'inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-[13px] font-bold text-white/80 transition-colors hover:bg-white/[0.07] hover:text-white';
+  'inline-flex h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-[13px] font-bold text-white/80 transition-colors hover:bg-white/[0.07] hover:text-white';
 
 const AppPromoCardBody: React.FC<{
   variant: HubCardVariant;
@@ -78,7 +78,7 @@ const AppPromoCardBody: React.FC<{
           {isOpen ? (
             <a
               href={androidOpenAppUrl(getLandingShareParam())}
-              className="dp-act inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none text-white"
+              className="dp-act inline-flex h-[40px] shrink-0 items-center whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none text-white"
             >
               {t('openApp')}
             </a>

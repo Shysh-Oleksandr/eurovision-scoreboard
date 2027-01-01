@@ -435,7 +435,7 @@ const ThemeListItem: React.FC<ThemeListItemProps> = ({
                 size="lg"
                 onClick={() => onApply(theme)}
                 disabled={isApplied}
-                className="flex-1 min-w-[120px] justify-center !uppercase"
+                className="flex-1 min-w-[120px] justify-center"
                 Icon={<ThemeIcon className="size-5 flex-none" />}
               >
                 {isApplied ? t('widgets.applied') : t('widgets.apply')}

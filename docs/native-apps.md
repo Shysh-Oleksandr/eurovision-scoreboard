@@ -1033,7 +1033,7 @@ custom URL scheme. To try it locally:
   no `app-argument`: share links are cleaned from the address bar on load and
   the layout can't read the query anyway.
 - **The setup hub card** (`src/components/appPromo/AppPromoCard.tsx`, under
-  the header): the store for this device (both on desktop, plus a QR code to
+  the header; not while the Your year card is on, `SetupPromo`): the store for this device (both on desktop, plus a QR code to
   `/get-app`), "Why the app?" (the benefits, then what's coming: offline
   mode), and "Not now". Its actions sit beside the text when they fit
   (`useFitStep`), else below, and wrap when even that row is too narrow

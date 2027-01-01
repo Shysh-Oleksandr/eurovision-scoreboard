@@ -1,5 +1,5 @@
 'use client';
-import { Check, RotateCcw, Upload } from 'lucide-react';
+import { RotateCcw, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -9,9 +9,8 @@ import {
   useUploadEntryFlagMutation,
 } from '@/api/entryFlags';
 import Button from '@/components/common/Button';
-import Modal from '@/components/common/Modal/Modal';
-import { Input } from '@/components/Input';
-import EntryActionBar from '@/components/setup/custom-entry/EntryActionBar';
+import { FieldError, FieldHint, TextField } from '@/components/common/Field';
+import Dialog from '@/components/common/Modal/Dialog';
 import EntryRowPreview from '@/components/setup/custom-entry/EntryRowPreview';
 import FlagPicker, {
   FlagTab,
@@ -23,6 +22,7 @@ import {
   isPresetFlag,
   toPickerFlag,
 } from '@/components/setup/custom-entry/flags';
+import { CheckRow } from '@/components/setup/widgets-section/contests/dialogFields';
 import {
   defaultEntryFlag,
   ENTRY_OVERRIDE_NAME_MAX,
@@ -52,9 +52,6 @@ interface Draft {
 }
 
 const ACCEPTED_IMAGES = 'image/png, image/jpeg, image/webp, image/svg+xml';
-const ERROR_TEXT =
-  'text-sm leading-snug text-balance text-[color:var(--badge-red-ink)]';
-
 const tabFor = (flag: string): FlagTab => {
   if (isPresetFlag(flag)) return 'presets';
   if (isCountryFlag(flag)) return 'countries';
@@ -282,9 +279,9 @@ const EntryOverrideModal: React.FC<EntryOverrideModalProps> = ({
     : {};
 
   const flagStatus = flagError ? (
-    <p className={ERROR_TEXT}>{flagError}</p>
+    <FieldError id="entryOverrideFlag-error">{flagError}</FieldError>
   ) : file ? (
-    <p className="flex items-baseline gap-2 text-sm leading-snug text-white/70 min-w-0">
+    <p className="flex items-baseline gap-2 px-0.5 text-[12.5px] font-semibold leading-[1.4] text-white/75 min-w-0">
       <span className="min-w-0 break-words">
         {tEntry('uploadStaged', { fileName: file.name })}
       </span>
@@ -297,51 +294,36 @@ const EntryOverrideModal: React.FC<EntryOverrideModalProps> = ({
       </button>
     </p>
   ) : (
-    <p className="text-sm leading-snug text-balance text-white/60">
+    <FieldHint>
       {canDrop ? tEntry('uploadHintDrop') : tEntry('uploadHint')}
-    </p>
-  );
-
-  const leadingAction = isOriginal ? null : (
-    <Button
-      variant="surface"
-      size="lg"
-      className="dp-act--quiet -ml-2.5"
-      Icon={<RotateCcw className="size-[18px]" />}
-      onClick={restoreOriginal}
-      aria-label={t('useOriginal')}
-    >
-      <span className="dp-entry-bar-label">{t('useOriginal')}</span>
-    </Button>
+    </FieldHint>
   );
 
   return (
-    <Modal
+    <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      overlayClassName="!z-[1001]"
-      containerClassName="!w-[min(100%,500px)]"
-      contentClassName="text-white narrow-scrollbar dp-flat"
-      fullScreenOnPhone
-      ariaLabelledBy="entryOverride-title"
-      bottomContent={
-        <EntryActionBar
-          leading={leadingAction}
-          onCancel={onClose}
-          onSave={() => void handleSave()}
-          isSaving={isUploading}
-          saveDisabled={!hasChanges}
-        />
+      width={500}
+      tall
+      title={t('title')}
+      text={t('intro', { name: defaultName })}
+      action={{
+        label: tCommon('save'),
+        onClick: () => void handleSave(),
+        isLoading: isUploading,
+        disabled: !hasChanges,
+      }}
+      lead={
+        isOriginal
+          ? undefined
+          : {
+              label: t('useOriginal'),
+              icon: <RotateCcw className="size-[18px]" />,
+              onClick: restoreOriginal,
+            }
       }
     >
       <div className="flex flex-col" {...dropHandlers}>
-        <h2 id="entryOverride-title" className="text-2xl font-bold mb-1.5">
-          {t('title')}
-        </h2>
-        <p className="text-sm leading-snug text-balance text-white/70 mb-4">
-          {t('intro', { name: defaultName })}
-        </p>
-
         <EntryRowPreview
           code={code}
           name={trimmedName}
@@ -349,35 +331,18 @@ const EntryOverrideModal: React.FC<EntryOverrideModalProps> = ({
           placeholder={defaultName}
         />
 
-        <form
-          className="mt-6 flex flex-col gap-2"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            void handleSave();
-          }}
-        >
-          <label htmlFor="entryOverrideName" className="text-white font-medium">
-            {tCommon('name')}
-          </label>
-          <Input
+        <div className="mt-5">
+          <TextField
             id="entryOverrideName"
-            type="text"
+            label={tCommon('name')}
             value={name}
+            onValue={setName}
             maxLength={ENTRY_OVERRIDE_NAME_MAX}
-            onChange={(e) => setName(e.target.value)}
             placeholder={defaultName}
             autoComplete="off"
-            aria-describedby="entryOverrideName-hint"
-            className="h-12"
+            hint={t('nameHint', { name: defaultName })}
           />
-          <span
-            id="entryOverrideName-hint"
-            className="text-white/60 text-sm leading-snug text-balance"
-          >
-            {t('nameHint', { name: defaultName })}
-          </span>
-        </form>
+        </div>
 
         <section
           aria-labelledby="entryOverrideFlag-label"
@@ -387,7 +352,7 @@ const EntryOverrideModal: React.FC<EntryOverrideModalProps> = ({
             <div className="flex items-center gap-3">
               <h3
                 id="entryOverrideFlag-label"
-                className="text-white font-medium"
+                className="text-[15px] font-extrabold leading-[1.3] tracking-[-.01em]"
               >
                 {t('flag')}
               </h3>
@@ -440,31 +405,16 @@ const EntryOverrideModal: React.FC<EntryOverrideModalProps> = ({
           )}
         </section>
 
-        <button
-          type="button"
-          aria-pressed={useByDefault}
-          onClick={() => setUseByDefault((on) => !on)}
-          className="mt-7 -mx-2.5 flex items-start gap-2.5 px-2.5 py-2 rounded-xl text-left hover:bg-white/[.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          <span
-            className={`dp-check ${
-              useByDefault ? 'is-on' : ''
-            } mt-[2px] w-[17px] h-[17px] rounded-[5px] grid place-items-center flex-none`}
-            aria-hidden="true"
-          >
-            <Check className="size-3" strokeWidth={3} />
-          </span>
-          <span className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[14px] font-bold text-white">
-              {t('useByDefault')}
-            </span>
-            <span className="text-sm leading-snug text-balance text-white/60">
-              {t('useByDefaultHint')}
-            </span>
-          </span>
-        </button>
+        <div className="-mx-2.5 mt-6">
+          <CheckRow
+            pressed={useByDefault}
+            onChange={setUseByDefault}
+            label={t('useByDefault')}
+            hint={t('useByDefaultHint')}
+          />
+        </div>
       </div>
-    </Modal>
+    </Dialog>
   );
 };
 

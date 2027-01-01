@@ -36,7 +36,7 @@ export const StoreLinkButton: React.FC<{
   <a
     href={href ?? STORE_URLS[store]}
     {...newTabProps(newTab)}
-    className="dp-act inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none text-white"
+    className="dp-act inline-flex h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-[13px] font-extrabold leading-none text-white"
   >
     {STORE_NAMES[store]}
     <ArrowUpRight className="size-4 text-white/60" aria-hidden />

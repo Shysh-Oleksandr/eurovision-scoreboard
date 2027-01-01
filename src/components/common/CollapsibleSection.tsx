@@ -6,6 +6,8 @@ interface CollapsibleSectionProps {
   children?: React.ReactNode;
   onExpand?: () => void;
   defaultExpanded?: boolean;
+  /** One below the heading it stands under. */
+  level?: 2 | 3 | 4;
   ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -15,8 +17,10 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
   children,
   onExpand,
   defaultExpanded = false,
+  level = 3,
   ref,
 }) => {
+  const Heading = `h${level}` as const;
   const id = useId();
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [hasBeenOpened, setHasBeenOpened] = useState(defaultExpanded);
@@ -31,7 +35,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
 
   return (
     <div ref={ref} className="border-b border-hair last:border-b-0">
-      <h3>
+      <Heading>
         <button
           type="button"
           onClick={toggle}
@@ -47,7 +51,7 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
             aria-hidden="true"
           />
         </button>
-      </h3>
+      </Heading>
       <div
         id={id}
         inert={!isExpanded}

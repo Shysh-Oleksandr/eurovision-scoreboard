@@ -196,7 +196,7 @@ const QualificationResultsModal = () => {
             variant="cta"
             size="lg"
             snowCap="qualification-continue"
-            className="flex-1 min-w-0 flex-row-reverse justify-center !uppercase !font-bold"
+            className="flex-1 min-w-0 flex-row-reverse justify-center"
             Icon={<ArrowRightIcon className="size-[18px]" />}
           >
             {t('simulation.phaseActions.continueTo', {

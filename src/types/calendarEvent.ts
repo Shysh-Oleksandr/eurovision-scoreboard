@@ -60,6 +60,15 @@ export interface CalendarRowResponse {
   defaultPinned: CalendarEvent[];
 }
 
+/** GET /calendar-events/month */
+export interface CalendarMonthResponse {
+  /** Official and saved events in the range, ended ones too. */
+  events: CalendarEvent[];
+  savedIds: string[];
+  /** The first one after the range. */
+  next: CalendarEvent | null;
+}
+
 /** How many official events the row shows beside the viewer's own. */
 export type OfficialInRow = 'next' | 'all' | 'none';
 

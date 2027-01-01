@@ -1,15 +1,17 @@
 'use client';
 
 import { endOfDay, parseISO, startOfDay } from 'date-fns';
-import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState } from 'react';
 
 import { useCalendarStore } from '../calendarStore';
+import type { CalendarPlace } from '../calendarStore';
 import { useCalendarActions, useCalendarRow } from '../useCalendar';
+import { useNewEventAction } from '../useNewEventAction';
 import { useNow } from '../useNow';
 
 import { AgendaList, AgendaRow } from './AgendaList';
+import MonthPlace from './MonthPlace';
 
 import {
   useMyCalendarEventsQuery,
@@ -32,7 +34,6 @@ import LibraryToolbar from '@/components/setup/widgets-section/library/LibraryTo
 import WidgetPager from '@/components/setup/widgets-section/WidgetPager';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useQueryView } from '@/hooks/useQueryView';
-import { useIsOffline } from '@/state/connectivityStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useAuthStore } from '@/state/useAuthStore';
 import type {
@@ -49,8 +50,8 @@ type ShowValue = CalendarShow | 'lineup';
 
 /**
  * The Calendar library (`.scratch/calendar/spec.md`), in the Themes and
- * Contests frame: Yours, Saved (the setup row, explained) and Community, an
- * agenda by month.
+ * Contests frame: Month (official and saved events as a month), Yours, Saved
+ * (the setup row, explained) and Community, an agenda by month.
  */
 const CalendarModal: React.FC = () => {
   const t = useTranslations('calendar');
@@ -60,15 +61,18 @@ const CalendarModal: React.FC = () => {
   const setPlace = useCalendarStore((s) => s.setLibraryPlace);
 
   return (
-    <LibraryModal
+    <LibraryModal<CalendarPlace>
       isOpen={isOpen}
       onClose={close}
       title={t('title')}
+      firstTabs={[{ value: 'month', label: t('month.tab') }]}
       place={place}
       onPlaceChange={setPlace}
-      widthClassName="2cols:!w-[min(100%,850px)]"
+      widthClassName="dp-cal-library 2cols:!w-[min(100%,850px)]"
       renderPlace={(p) =>
-        p === 'community' ? (
+        p === 'month' ? (
+          <MonthPlace />
+        ) : p === 'community' ? (
           <CommunityPlace />
         ) : p === 'saved' ? (
           <SavedPlace />
@@ -78,23 +82,6 @@ const CalendarModal: React.FC = () => {
       }
     />
   );
-};
-
-/** The New event action, for places that have one. */
-const useNewEventAction = () => {
-  const t = useTranslations('calendar');
-  const signedIn = useAuthStore((s) => !!s.user);
-  const offline = useIsOffline();
-  const openForm = useCalendarStore((s) => s.openForm);
-
-  return signedIn
-    ? {
-        label: t('library.newEvent'),
-        icon: <Plus className="size-[18px]" aria-hidden="true" />,
-        onClick: () => openForm({}),
-        disabled: offline,
-      }
-    : undefined;
 };
 
 const CommunityPlace: React.FC = () => {

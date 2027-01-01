@@ -592,7 +592,7 @@ const CustomizePanel: React.FC<CustomizePanelProps> = ({
           <Button
             variant="cta"
             size="lg"
-            className="!uppercase px-[22px]"
+            className="px-[22px]"
             onClick={onClose}
           >
             {t('done')}

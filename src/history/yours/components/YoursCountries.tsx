@@ -14,6 +14,7 @@ import EntryFlagImage from './EntryFlagImage';
 import YoursFilter from './YoursFilter';
 
 import { Checkbox } from '@/components/common/Checkbox';
+import Segmented from '@/components/common/Segmented';
 import CountryTable, {
   CountryTableColumn,
   CountryTableRow,
@@ -129,31 +130,22 @@ const YoursCountries: React.FC = () => {
             className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[16px] font-semibold text-white outline-none placeholder:text-white/55 2cols:text-[14px]"
           />
         </label>
-        <div
-          role="tablist"
-          aria-label={t('countries.view')}
-          className="dp-sim-seg inline-flex flex-none gap-0.5 rounded-xl p-[3px]"
-        >
-          {(['cards', 'table'] as const).map((value) => {
+        <Segmented
+          size="sm"
+          className="flex-none"
+          ariaLabel={t('countries.view')}
+          value={view}
+          options={(['cards', 'table'] as const).map((value) => {
             const Icon = value === 'cards' ? LayoutGrid : List;
 
-            return (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={value === view}
-                onClick={() => setView(value)}
-                className={`${
-                  value === view ? 'is-on' : 'text-white/70 hover:text-white'
-                } inline-flex h-[32px] items-center gap-1.5 whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-              >
-                <Icon className="size-[15px]" aria-hidden />
-                {t(`countries.${value}`)}
-              </button>
-            );
+            return {
+              value,
+              label: t(`countries.${value}`),
+              icon: <Icon className="size-[15px]" />,
+            };
           })}
-        </div>
+          onChange={setView}
+        />
         <Checkbox
           id="yours-only-eurovision"
           label={tLb('onlyEurovisionCountries')}

@@ -11,6 +11,7 @@ import { countriesOf } from '../stats/country';
 
 import HistoryLink from './HistoryLink';
 
+import Segmented from '@/components/common/Segmented';
 import { getFlagPath } from '@/helpers/getFlagPath';
 
 /** Countries that no longer take part under their own code. */
@@ -63,26 +64,17 @@ const HistoryCountries: React.FC<{ index: EditionsIndex }> = ({ index }) => {
             )}
           </p>
         </div>
-        <div
-          role="tablist"
-          aria-label={t('front.seriesSwitch')}
-          className="dp-sim-seg inline-flex flex-none gap-0.5 self-start rounded-xl p-[3px]"
-        >
-          {(['esc', 'jesc'] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="tab"
-              aria-selected={s === series}
-              onClick={() => setSeries(s)}
-              className={`${
-                s === series ? 'is-on' : 'text-white/70 hover:text-white'
-              } h-[32px] whitespace-nowrap rounded-[9px] px-3 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-            >
-              {t(`seriesTab.${s}`)}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          size="sm"
+          className="flex-none self-start"
+          ariaLabel={t('front.seriesSwitch')}
+          value={series}
+          options={(['esc', 'jesc'] as const).map((s) => ({
+            value: s,
+            label: t(`seriesTab.${s}`),
+          }))}
+          onChange={setSeries}
+        />
       </header>
 
       <label className="dp-lib-search mt-4 flex h-[46px] max-w-[420px] items-center rounded-xl">

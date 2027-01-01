@@ -232,28 +232,18 @@ const EditionView: React.FC<{
                 }`}
               >
                 {summary.stages.length > 1 && (
-                  <div
-                    role="tablist"
-                    aria-label={t('edition.stagesLabel')}
-                    className="dp-sim-seg flex w-max max-w-full gap-0.5 overflow-x-auto rounded-xl p-[3px] [scrollbar-width:none]"
-                  >
-                    {summary.stages.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        role="tab"
-                        aria-selected={s === stage}
-                        onClick={() => setStage(s)}
-                        className={`${
-                          s === stage
-                            ? 'is-on'
-                            : 'text-white/70 hover:text-white'
-                        } h-[34px] flex-none whitespace-nowrap rounded-[9px] px-3.5 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
-                      >
-                        {stageLabel(s, summary.stages)}
-                      </button>
-                    ))}
-                  </div>
+                  <Segmented
+                    size="md"
+                    className="w-max"
+                    ariaLabel={t('edition.stagesLabel')}
+                    value={stage}
+                    options={summary.stages.map((s) => ({
+                      value: s,
+                      label: stageLabel(s, summary.stages),
+                    }))}
+                    onChange={setStage}
+                    scrolls
+                  />
                 )}
                 <span className="flex-1" />
                 {showGrid && gridChannels.length > 1 && (

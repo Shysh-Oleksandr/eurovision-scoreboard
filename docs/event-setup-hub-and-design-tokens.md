@@ -221,11 +221,11 @@ bar is the opaque `default` style tinted from `theme-color`, which
 and a standalone viewport that ends short of the bottom by the top inset
 (WebKit bug 301108).
 
-Modal footers follow the setup footer: `lg` (46px) ghost Close/Cancel and an
-`lg` `cta` primary action that takes the remaining width; `xl` stays reserved
+Modal footers: a quiet `lg` (46px) Cancel and an `lg` `cta`, as wide as their
+words at the bottom right, sharing the width on phones; `xl` stays reserved
 for the setup modal's Start. **A footer passed as `bottomContent` to a full-screen
 modal must add `var(--modal-safe-bottom, 0px)` to its bottom padding** (see
-`SetupFooter`, `ModalBottomContent`, `ModalBottomCloseButton`), or its buttons
+`SetupFooter`, `ModalBottomContent`), or its buttons
 end up under the iOS home indicator / Android gesture bar. Full-page surfaces
 outside modals use the plain `.safe-area-padding` class (`#main`, About,
 Privacy).

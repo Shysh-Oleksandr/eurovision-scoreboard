@@ -43,6 +43,13 @@ export interface DialogProps {
   secondary?: DialogAction;
   /** A quiet action at the far left (Delete in an edit dialog). */
   lead?: DialogAction;
+  /** Something else there ("Add another" to tick). */
+  footStart?: React.ReactNode;
+  /**
+   * Phones: as tall as the screen allows, whatever is inside, so switching
+   * what it shows doesn't move its buttons (the flag editors).
+   */
+  tall?: boolean;
   /** × although there's a main button (long forms with no Cancel). */
   hasClose?: boolean;
   /** From 576px; phones get the whole width. */
@@ -76,6 +83,8 @@ const Dialog: React.FC<DialogProps> = ({
   cancel,
   secondary,
   lead,
+  footStart,
+  tall = false,
   hasClose = !action && !cancel,
   width = 480,
   wideWidth,
@@ -122,6 +131,7 @@ const Dialog: React.FC<DialogProps> = ({
       keepMounted={keepMounted}
       openDelay={0}
       variant="dialog"
+      containerClassName={tall ? 'is-tall' : ''}
       withBlur
       dataTheme={dataTheme}
       ariaLabelledBy={`${id}-title`}
@@ -171,6 +181,7 @@ const Dialog: React.FC<DialogProps> = ({
                 }`}
               />
             )}
+            {footStart && <div className="dp-dialog-lead">{footStart}</div>}
             {cancel !== null && (action || cancel) && (
               <DialogButton
                 action={{ label: t('cancel'), onClick: onClose, ...cancel }}
@@ -182,7 +193,6 @@ const Dialog: React.FC<DialogProps> = ({
               <DialogButton
                 action={action}
                 variant={action.tone === 'danger' ? 'danger' : 'cta'}
-                className={action.tone === 'danger' ? '' : '!uppercase'}
               />
             )}
           </div>

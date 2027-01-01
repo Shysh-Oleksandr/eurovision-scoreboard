@@ -11,11 +11,10 @@ modal's own components (`SummaryView`, `SplitView`, `TopPointsView`,
 `BreakdownView`, `VotesView`), and each has a share image like it (below),
 except Voting data, which offers no Share.
 
-- **Header:** the views as the simulation's segmented well (`dp-sim-seg`),
-  Share (`cta`) and × on the right from `2cols`. The tabs are fitted by
-  `useFitStep`: stretched, then tighter (7px sides, 13.5px), then a strip
-  that scrolls and keeps the active tab in sight. Phones move Close and Share
-  to a bottom bar under the thumb.
+- **Header:** the modal frame (`placement: 'stack'`): "Stats", the six views
+  as its tabs, Share (`cta`) and ×. Phones have the same, the views on a row
+  under the title that scrolls and keeps the open one in sight; no bar at the
+  bottom.
 - **Controls row** under it, fitted by `useFitStep`: the stage's name as a
   title (a combo with a "Stage" caption and a menu once two stages have
   finished), then the Total / Jury / Televote switch (Breakdown; Split below

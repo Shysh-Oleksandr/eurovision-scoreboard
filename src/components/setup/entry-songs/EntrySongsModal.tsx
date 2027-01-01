@@ -498,7 +498,7 @@ const EntrySongsModal: React.FC = () => {
                 }}
                 className={`dp-act ${
                   menuAnchor ? 'is-on' : ''
-                } flex h-10 flex-none items-center gap-2 rounded-xl pl-3 pr-2.5 text-[13.5px] font-extrabold normal-case`}
+                } flex h-[40px] flex-none items-center gap-2 rounded-xl pl-3 pr-2.5 text-[13.5px] font-extrabold normal-case`}
               >
                 <Dice5
                   className="size-[17px] flex-none text-white/70"

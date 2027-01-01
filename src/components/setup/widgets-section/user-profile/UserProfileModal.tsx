@@ -2,11 +2,10 @@
 
 import { Ban, CalendarHeart, ChartColumn, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useId } from 'react';
+import React from 'react';
 
 import { useHandleShare } from '../../hooks/useHandleShare';
 
-import { ProfileHeader } from './ProfileModalChrome';
 import UserContentSection from './UserContentSection';
 import UserProfileHeader, { ProfileActions } from './UserProfileHeader';
 
@@ -15,7 +14,7 @@ import { useUserContentQuery } from '@/api/userContent';
 import { usePublicYourYearYearsQuery } from '@/api/yourYear';
 import Button from '@/components/common/Button';
 import FollowButton from '@/components/common/FollowButton';
-import Modal from '@/components/common/Modal/Modal';
+import FramedModal from '@/components/common/Modal/FramedModal';
 import { useBlockActions } from '@/components/moderation/useBlockActions';
 import UserModerationMenu from '@/components/moderation/UserModerationMenu';
 import { useYourYearUiStore } from '@/components/yourYear/yourYearUiStore';
@@ -29,8 +28,12 @@ import type { ThemeCreator, CustomTheme } from '@/types/customTheme';
  * The profile modals' frame: from 1024px the identity column beside the
  * list (`dp-profile-layout`), a band above it on smaller screens.
  */
-export const PROFILE_MODAL_CONTAINER =
-  '!w-[min(100%,750px)] lg:!w-[min(100%,1040px)] lg:!max-w-none';
+export const PROFILE_MODAL_SIZE = {
+  widthClassName:
+    '2cols:!w-[min(100%,750px)] 2cols:!max-w-[750px] lg:!w-[min(100%,1040px)] lg:!max-w-[1040px]',
+  heightClassName:
+    '2cols:!h-[calc(100dvh-110px)] 2cols:!max-h-[860px] 2cols:!min-h-[440px]',
+} as const;
 
 /**
  * How many public items a fan has: the list's first page with no filters
@@ -69,7 +72,6 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const me = useAuthStore((s) => s.user);
   const { unblockUser, isPending: isUnblocking } = useBlockActions();
   const handleShare = useHandleShare();
-  const titleId = useId();
 
   const isBlocked = !!user && blockedIds.has(user._id);
   const publicItems = usePublicItemsCount(user?._id ?? '', !isBlocked);
@@ -88,22 +90,12 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const statsLabel = tYours(isMe ? 'waysIn.records' : 'waysIn.fan');
 
   return (
-    <Modal
+    <FramedModal
       isOpen={isOpen}
       onClose={onClose}
-      containerClassName={PROFILE_MODAL_CONTAINER}
-      contentClassName="dp-flat"
-      fullScreenOnPhone
-      fixedHeight
       overlayClassName="!z-[1100]"
-      ariaLabelledBy={titleId}
-      topContent={
-        <ProfileHeader
-          title={tProfile('title')}
-          titleId={titleId}
-          onClose={onClose}
-        />
-      }
+      title={tProfile('title')}
+      {...PROFILE_MODAL_SIZE}
     >
       <div className="dp-profile-layout">
         <aside className="dp-profile-aside">
@@ -211,7 +203,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({
           )}
         </div>
       </div>
-    </Modal>
+    </FramedModal>
   );
 };
 

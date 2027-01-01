@@ -39,13 +39,15 @@ const themeDisplayLabel = (value: string) => {
  * One row while the buttons fit beside both combos at their narrowest (the
  * combos' names truncate, so they don't decide it); otherwise the phone
  * layout (the combos share the first row, the rest stretch across the
- * second), and on narrow screens the profile button shrinks to the avatar.
+ * second); on narrow screens the profile button shrinks to the avatar, and
+ * where even that leaves no room for the word Settings, it's the gear alone.
  * See `.dp-hub-header` in styles.css.
  */
 const HEADER_STEPS = [
-  { layout: 'row', profile: 'full' },
-  { layout: 'stack', profile: 'full' },
-  { layout: 'stack', profile: 'avatar' },
+  { layout: 'row', profile: 'full', settings: 'full' },
+  { layout: 'stack', profile: 'full', settings: 'full' },
+  { layout: 'stack', profile: 'avatar', settings: 'full' },
+  { layout: 'stack', profile: 'full', settings: 'icon' },
 ] as const;
 
 type SetupHubHeaderProps = {
@@ -183,13 +185,13 @@ export const SetupHubHeader: React.FC<SetupHubHeaderProps> = ({
           }}
           variant="surfaceStrong"
           size="lg"
-          className="dp-hub-tool-grow justify-center group"
+          className="dp-hub-tool-grow dp-hub-settings justify-center group"
           aria-label={t('common.settings')}
           Icon={
-            <SettingsIcon className="size-[19px] group-hover:rotate-90 transition-transform duration-500 ease-in-out" />
+            <SettingsIcon className="size-[19px] flex-none group-hover:rotate-90 transition-transform duration-500 ease-in-out" />
           }
         >
-          {t('common.settings')}
+          <span className="dp-hub-settings-label">{t('common.settings')}</span>
         </Button>
         <HelpButton />
         <FeedbackInfoButton />

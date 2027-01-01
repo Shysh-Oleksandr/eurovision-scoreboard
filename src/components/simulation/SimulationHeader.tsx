@@ -20,6 +20,7 @@ import { SlidersIcon } from '@/assets/icons/SlidersIcon';
 import { UndoIcon } from '@/assets/icons/UndoIcon';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useConfirmation } from '@/hooks/useConfirmation';
+import { useConfirmRestart } from '@/hooks/useConfirmRestart';
 import { playHaptic } from '@/native/haptics';
 import { useShortcut } from '@/shortcuts/registry';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -69,6 +70,7 @@ const SimulationHeaderComponent = ({ phaseTitle }: SimulationHeaderProps) => {
   );
 
   const { confirm } = useConfirmation();
+  const askToRestart = useConfirmRestart();
 
   const canUndo =
     hasUndoablePast && (!viewedStageId || viewedStageId === currentStageId);
@@ -162,7 +164,7 @@ const SimulationHeaderComponent = ({ phaseTitle }: SimulationHeaderProps) => {
             <UndoIcon className="w-6 h-6" />
           </Button>
           <Button
-            onClick={triggerRestartEvent}
+            onClick={() => askToRestart(triggerRestartEvent)}
             className={buttonClassName}
             aria-label={t('restart')}
             title={t('restart')}

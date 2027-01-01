@@ -4,13 +4,12 @@ import { useTranslations } from 'next-intl';
 import React, {
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
 } from 'react';
 
-import Modal from '../../common/Modal/Modal';
+import FramedModal from '../../common/Modal/FramedModal';
 import { resolveStageOrder } from '../utils/readyStage';
 
 import { votersToKeepInSetup } from './defaultStageVoters';
@@ -26,7 +25,6 @@ import { RunningOrderTab, useRunningOrder } from './running-order';
 import StageGeneralTab, { VOTING_MODE_LABEL_KEYS } from './StageGeneralTab';
 import StageOddsTab from './StageOddsTab';
 import StageSetupFooter from './StageSetupFooter';
-import StageSetupHeader from './StageSetupHeader';
 import { VoterChannelsErrorBar } from './VoterChannelsErrorBar';
 import VotersTab from './voters/VotersTab';
 
@@ -94,13 +92,8 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
   const tSetup = useTranslations('setup.stageSetup');
   const tConfirm = useTranslations('confirm');
   const { confirm } = useConfirmation();
-  const baseId = useId();
-  const titleId = `${baseId}-title`;
 
   const [activeTab, setActiveTab] = useState<StageTab>('runningOrder');
-  const [visited, setVisited] = useState<StageTab[]>([activeTab]);
-
-  if (!visited.includes(activeTab)) setVisited([...visited, activeTab]);
 
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   // Each open starts the tabs' own state afresh (lines, menus, channels).
@@ -538,8 +531,8 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
         value: 'runningOrder' as const,
         label: (
           <>
-            <span className="dp-ss-tab-long">{t('runningOrder')}</span>
-            <span className="dp-ss-tab-short">
+            <span className="dp-frame-tab-full">{t('runningOrder')}</span>
+            <span className="dp-frame-tab-short">
               {tSetup('tabRunningOrderShort')}
             </span>
           </>
@@ -551,9 +544,6 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
     ],
     [t, tSetup],
   );
-
-  const tabId = (tab: StageTab) => `${baseId}-tab-${tab}`;
-  const panelId = (tab: StageTab) => `${baseId}-panel-${tab}`;
 
   const scrollPanel =
     'min-h-0 flex-1 overflow-y-auto overscroll-contain narrow-scrollbar';
@@ -651,79 +641,58 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={requestClose}
-      unstyledSurface
-      fullScreenOnPhone
-      ariaLabelledBy={titleId}
-      overlayClassName="!z-[1002]"
-      containerClassName="dp-flat dp-ss-surface 2cols:!w-[min(100%,1040px)] 2cols:!max-w-[1040px] 2cols:!rounded-2xl"
-      contentClassName="!p-0 !overflow-hidden flex flex-col text-white 2cols:!h-[calc(100dvh-240px)] 2cols:!max-h-[600px] 2cols:!min-h-[360px]"
-      topContent={
-        <StageSetupHeader
-          title={stage.name}
-          titleId={titleId}
-          tabs={tabs}
-          value={activeTab}
-          onChange={setActiveTab}
-          tabId={tabId}
-          panelId={panelId}
-          onClose={requestClose}
-        />
-      }
-      bottomContent={
-        <>
-          {channelError && (
-            <VoterChannelsErrorBar
-              channel={channelError}
-              onGiveAllBoth={() => {
-                touch();
-                form.setVoterChannels(undefined);
-              }}
-              onSwitchMode={() =>
-                changeVotingMode(
-                  channelError === 'jury'
-                    ? StageVotingMode.TELEVOTE_ONLY
-                    : StageVotingMode.JURY_ONLY,
-                )
+    <PostSetupFormContext.Provider value={form}>
+      <FramedModal
+        isOpen={isOpen}
+        onClose={requestClose}
+        overlayClassName="!z-[1002]"
+        title={stage.name}
+        tabs={{
+          items: tabs,
+          value: activeTab,
+          onChange: setActiveTab,
+          placement: 'stack',
+        }}
+        widthClassName="2cols:!w-[min(100%,1040px)] 2cols:!max-w-[1040px]"
+        heightClassName="2cols:!h-[calc(100dvh-240px)] 2cols:!max-h-[600px] 2cols:!min-h-[360px]"
+        panelScrolls={() => false}
+        renderPanel={renderTab}
+        footer={
+          <>
+            {channelError && (
+              <VoterChannelsErrorBar
+                channel={channelError}
+                onGiveAllBoth={() => {
+                  touch();
+                  form.setVoterChannels(undefined);
+                }}
+                onSwitchMode={() =>
+                  changeVotingMode(
+                    channelError === 'jury'
+                      ? StageVotingMode.TELEVOTE_ONLY
+                      : StageVotingMode.JURY_ONLY,
+                  )
+                }
+              />
+            )}
+            <StageSetupFooter
+              stageName={stage.name}
+              entries={orderedCountries.length}
+              voters={watchedVotingCountries.length}
+              votingModeLabel={t(VOTING_MODE_LABEL_KEYS[localVotingMode])}
+              onCancel={requestClose}
+              onStart={handleSave}
+              startDisabled={!!channelError}
+              votesNext={localEnablePredefined ?? globalEnablePredefined}
+              onQuickResult={
+                onQuickResult &&
+                ((scope) => commitAndThen(() => onQuickResult(scope)))
               }
+              nextStageName={nextStageName}
             />
-          )}
-          <StageSetupFooter
-            stageName={stage.name}
-            entries={orderedCountries.length}
-            voters={watchedVotingCountries.length}
-            votingModeLabel={t(VOTING_MODE_LABEL_KEYS[localVotingMode])}
-            onCancel={requestClose}
-            onStart={handleSave}
-            startDisabled={!!channelError}
-            votesNext={localEnablePredefined ?? globalEnablePredefined}
-            onQuickResult={
-              onQuickResult &&
-              ((scope) => commitAndThen(() => onQuickResult(scope)))
-            }
-            nextStageName={nextStageName}
-          />
-        </>
-      }
-    >
-      <PostSetupFormContext.Provider value={form}>
-        {TABS.map((tab) => (
-          <div
-            key={tab}
-            id={panelId(tab)}
-            role="tabpanel"
-            aria-labelledby={tabId(tab)}
-            hidden={tab !== activeTab}
-            className={
-              tab === activeTab ? 'flex min-h-0 flex-1 flex-col' : undefined
-            }
-          >
-            {visited.includes(tab) && renderTab(tab)}
-          </div>
-        ))}
-      </PostSetupFormContext.Provider>
+          </>
+        }
+      />
       <ShareResultsModal
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
@@ -734,7 +703,7 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
         stageName={stage.name}
         isRunningOrder
       />
-    </Modal>
+    </PostSetupFormContext.Provider>
   );
 };
 
