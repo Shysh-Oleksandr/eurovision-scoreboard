@@ -18,6 +18,7 @@ import {
  */
 
 export type FormFieldGroup =
+  | 'list'
   | 'photo'
   | 'flag'
   | 'text'
@@ -44,6 +45,8 @@ const elementIdOf = (path: string) =>
 
 const groupOf = (control: FieldControl): FormFieldGroup => {
   switch (control.kind) {
+    case 'statuses':
+      return 'list';
     case 'image':
       return 'photo';
     case 'country':
@@ -60,6 +63,7 @@ const groupOf = (control: FieldControl): FormFieldGroup => {
 };
 
 const ORDER: FormFieldGroup[] = [
+  'list',
   'photo',
   'flag',
   'text',

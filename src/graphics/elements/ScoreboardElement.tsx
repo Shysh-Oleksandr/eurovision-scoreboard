@@ -16,6 +16,8 @@ import { useDesignData } from '../render/DesignDataContext';
 import { FitArea, measureFitArea } from '../render/fitArea';
 import { useLayoutSignal } from '../render/layoutSignal';
 
+import PillsElement from './PillsElement';
+
 import EntrySongText from '@/components/common/EntrySongText';
 import ShareCountryItem from '@/components/simulation/share/ShareCountryItem';
 import type { EntrySong } from '@/data/countries/entrySongs';
@@ -57,9 +59,7 @@ const NO_SONGS = () => undefined;
  * `showSongs` adds each row's artist and song on a line under it;
  * `showNextStage` puts where each entry went in place of its points.
  */
-const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
-  el,
-}) => {
+const BoardRows: React.FC<{ el: ScoreboardElementModel }> = ({ el }) => {
   const {
     countries: ranked,
     isVotingOver,
@@ -207,6 +207,17 @@ const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
   ) : (
     rows
   );
+};
+
+const ScoreboardElement: React.FC<{ el: ScoreboardElementModel }> = ({
+  el,
+}) => {
+  switch (el.look) {
+    case 'pills':
+      return <PillsElement el={el} />;
+    default:
+      return <BoardRows el={el} />;
+  }
 };
 
 export default ScoreboardElement;

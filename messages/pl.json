@@ -3337,7 +3337,8 @@
       "flagStyles": {
         "heart": "Serca",
         "theme": "Zwykłe flagi"
-      }
+      },
+      "statuses": "Kto jest, a kogo nie ma"
     },
     "sheet": {
       "close": "Zamknij",
@@ -3451,7 +3452,18 @@
         "remove": "Usuń: {name}",
         "notShown": "Niewidoczne"
       },
-      "heart": "Serce"
+      "heart": "Serce",
+      "statuses": {
+        "label": "{in} jest, {out} nie",
+        "in": "Jest",
+        "back": "Wraca",
+        "new": "Nowy",
+        "maybe": "Niepewne",
+        "out": "Nie ma",
+        "remove": "Usuń z listy",
+        "fill": "Z mojego konkursu",
+        "add": "Dodaj kraj"
+      }
     },
     "kinds": {
       "country-news": "Wieści z kraju",
@@ -3479,7 +3491,11 @@
     "own": {
       "name": {
         "news": "Wieści z kraju",
-        "contest": "Karta konkursu"
+        "contest": "Karta konkursu",
+        "participants": "Uczestnicy",
+        "status": "Kto jest, a kogo nie ma",
+        "qualifiers": "Zakwalifikowani",
+        "nfLineup": "Piosenki finału krajowego"
       },
       "madeBy": "Autor: DouzePoints",
       "message": "Wiadomość",
@@ -3509,8 +3525,28 @@
         "message": "Tekst",
         "contest": "Konkurs",
         "city": "Miasto",
-        "dates": "Daty"
-      }
+        "dates": "Daty",
+        "stage": "Etap"
+      },
+      "names": "Nazwy",
+      "stage": "Etap",
+      "alsoOut": "Pokaż też, kto odpadł",
+      "noneOver": "Żaden półfinał się jeszcze nie skończył, więc to przykładowe wyniki.",
+      "noSemis": "Twój konkurs nie ma półfinałów, więc to przykładowe wyniki."
+    },
+    "photo": {
+      "title": "Ustaw zdjęcie",
+      "hint": "Przeciągnij, aby przesunąć, przewiń, aby powiększyć. Działają też strzałki, + i −.",
+      "hintTouch": "Przeciągnij, aby przesunąć, rozsuń palce, aby powiększyć.",
+      "stage": "Zdjęcie na swoim miejscu",
+      "zoom": "Powiększenie",
+      "blackAndWhite": "Czarno-białe",
+      "done": "Gotowe",
+      "add": "Dodaj zdjęcie",
+      "edit": "Edytuj",
+      "remove": "Usuń",
+      "cantEdit": "Tego zdjęcia nie można tu edytować. Możesz je zmienić na inne.",
+      "notSaved": "Nie udało się zapisać zdjęcia. Spróbuj ponownie lub wybierz inne."
     }
   },
   "moderation": {

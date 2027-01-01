@@ -3337,7 +3337,8 @@
       "flagStyles": {
         "heart": "Herzen",
         "theme": "Normale Flaggen"
-      }
+      },
+      "statuses": "Wer dabei ist und wer nicht"
     },
     "sheet": {
       "close": "Schließen",
@@ -3451,7 +3452,18 @@
         "remove": "{name} entfernen",
         "notShown": "Nicht zu sehen"
       },
-      "heart": "Herz"
+      "heart": "Herz",
+      "statuses": {
+        "label": "{in} dabei, {out} nicht",
+        "in": "Dabei",
+        "back": "Zurück",
+        "new": "Neu",
+        "maybe": "Offen",
+        "out": "Nicht dabei",
+        "remove": "Aus der Liste entfernen",
+        "fill": "Aus meinem Wettbewerb",
+        "add": "Land hinzufügen"
+      }
     },
     "kinds": {
       "country-news": "Neues aus einem Land",
@@ -3479,7 +3491,11 @@
     "own": {
       "name": {
         "news": "Neues aus einem Land",
-        "contest": "Wettbewerbskarte"
+        "contest": "Wettbewerbskarte",
+        "participants": "Teilnehmer",
+        "status": "Wer dabei ist und wer nicht",
+        "qualifiers": "Qualifizierte",
+        "nfLineup": "Vorentscheid: alle Songs"
       },
       "madeBy": "Von DouzePoints",
       "message": "Nachricht",
@@ -3509,8 +3525,28 @@
         "message": "Text",
         "contest": "Wettbewerb",
         "city": "Stadt",
-        "dates": "Termine"
-      }
+        "dates": "Termine",
+        "stage": "Show"
+      },
+      "names": "Namen",
+      "stage": "Show",
+      "alsoOut": "Auch zeigen, wer draußen ist",
+      "noneOver": "Noch ist kein Halbfinale vorbei, deshalb sind das Beispielergebnisse.",
+      "noSemis": "Dein Wettbewerb hat keine Halbfinals, deshalb sind das Beispielergebnisse."
+    },
+    "photo": {
+      "title": "Foto einpassen",
+      "hint": "Zum Verschieben ziehen, zum Zoomen scrollen. Pfeiltasten, + und − gehen auch.",
+      "hintTouch": "Zum Verschieben ziehen, zum Zoomen zwei Finger spreizen.",
+      "stage": "Foto an seinem Platz",
+      "zoom": "Zoom",
+      "blackAndWhite": "Schwarz-weiß",
+      "done": "Fertig",
+      "add": "Foto hinzufügen",
+      "edit": "Bearbeiten",
+      "remove": "Entfernen",
+      "cantEdit": "Dieses Foto lässt sich hier nicht bearbeiten. Du kannst es durch ein anderes ersetzen.",
+      "notSaved": "Das Foto ließ sich nicht speichern. Versuch es noch einmal oder nimm ein anderes."
     }
   },
   "moderation": {

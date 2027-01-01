@@ -6,6 +6,8 @@ import type { OwnFacts } from '../../templates/own/types';
 import { findFillEntry, toFillEntry } from '../fillEntries';
 import type { FillData } from '../useFillGroups';
 
+import { useOwnStages } from './useOwnStages';
+
 import { useContestLogo } from '@/contestLogo/useContestLogo';
 import { DEFAULT_HOSTING_COUNTRY_CODE } from '@/data/data';
 import { isStillTheEdition } from '@/editionLogos/editionLogos';
@@ -19,6 +21,7 @@ export function useOwnFacts(fill: FillData): OwnFacts {
   const hostCode = useGeneralStore((s) => s.settings.hostingCountryCode);
   const editionYear = useGeneralStore((s) => s.year);
   const getHostingCountry = useGeneralStore((s) => s.getHostingCountry);
+  const stages = useOwnStages();
   const logo = useContestLogo()?.display;
   const logoAspect = logo?.aspect;
   const logoBacking = logo?.backing;
@@ -46,6 +49,7 @@ export function useOwnFacts(fill: FillData): OwnFacts {
       series,
       year,
       edition,
+      stages,
       shows: edition && getEditionShows(edition),
       logo: logoAspect
         ? { aspect: logoAspect, hasBacking: !!logoBacking }
@@ -59,6 +63,7 @@ export function useOwnFacts(fill: FillData): OwnFacts {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     fill,
+    stages,
     contestName,
     contestYear,
     contestType,

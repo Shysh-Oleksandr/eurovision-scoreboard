@@ -1,9 +1,19 @@
 import { contest } from './contest';
 import { news } from './news';
+import { nfLineup } from './nfLineup';
+import { participants, status } from './participants';
+import { qualifiers } from './qualifiers';
 import type { OwnDesign } from './types';
 
 /** Our designs, in the order fans see them. */
-export const OWN_DESIGNS: readonly OwnDesign[] = [news, contest];
+export const OWN_DESIGNS: readonly OwnDesign[] = [
+  news,
+  participants,
+  status,
+  qualifiers,
+  nfLineup,
+  contest,
+];
 
 export const getOwnDesign = (id: string): OwnDesign | undefined =>
   OWN_DESIGNS.find((d) => d.id === id);

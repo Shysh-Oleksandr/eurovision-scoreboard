@@ -3337,7 +3337,8 @@
       "flagStyles": {
         "heart": "Cœurs",
         "theme": "Drapeaux classiques"
-      }
+      },
+      "statuses": "Qui participe, qui non"
     },
     "sheet": {
       "close": "Fermer",
@@ -3451,7 +3452,18 @@
         "remove": "Retirer {name}",
         "notShown": "Non affichés"
       },
-      "heart": "Cœur"
+      "heart": "Cœur",
+      "statuses": {
+        "label": "{in, plural, =1 {# participe} other {# participent}}, {out} non",
+        "in": "Participe",
+        "back": "De retour",
+        "new": "Nouveau",
+        "maybe": "Pas décidé",
+        "out": "Absent",
+        "remove": "Retirer de la liste",
+        "fill": "Depuis mon concours",
+        "add": "Ajouter un pays"
+      }
     },
     "kinds": {
       "country-news": "Actu d’un pays",
@@ -3479,7 +3491,11 @@
     "own": {
       "name": {
         "news": "L’actu d’un pays",
-        "contest": "Carte du concours"
+        "contest": "Carte du concours",
+        "participants": "Participants",
+        "status": "Qui participe, qui non",
+        "qualifiers": "Qualifiés",
+        "nfLineup": "Chansons de la finale nationale"
       },
       "madeBy": "Créé par DouzePoints",
       "message": "Message",
@@ -3509,8 +3525,28 @@
         "message": "Texte",
         "contest": "Concours",
         "city": "Ville",
-        "dates": "Dates"
-      }
+        "dates": "Dates",
+        "stage": "Étape"
+      },
+      "names": "Noms",
+      "stage": "Étape",
+      "alsoOut": "Montrer aussi les éliminés",
+      "noneOver": "Aucune demi-finale n’est terminée, ce sont donc des résultats d’exemple.",
+      "noSemis": "Votre concours n’a pas de demi-finales, ce sont donc des résultats d’exemple."
+    },
+    "photo": {
+      "title": "Placez la photo",
+      "hint": "Faites-la glisser pour la déplacer, défilez pour zoomer. Les flèches, + et − marchent aussi.",
+      "hintTouch": "Faites-la glisser pour la déplacer, pincez pour zoomer.",
+      "stage": "Photo à sa place",
+      "zoom": "Zoom",
+      "blackAndWhite": "Noir et blanc",
+      "done": "Terminé",
+      "add": "Ajoutez une photo",
+      "edit": "Modifier",
+      "remove": "Retirer",
+      "cantEdit": "Cette photo ne peut pas être modifiée ici. Vous pouvez la remplacer par une autre.",
+      "notSaved": "Impossible d’enregistrer la photo. Réessayez, ou essayez-en une autre."
     }
   },
   "moderation": {

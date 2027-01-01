@@ -3337,7 +3337,8 @@
       "flagStyles": {
         "heart": "Hearts",
         "theme": "Regular flags"
-      }
+      },
+      "statuses": "Who’s in and who’s out"
     },
     "sheet": {
       "close": "Close",
@@ -3451,7 +3452,18 @@
         "remove": "Remove {name}",
         "notShown": "Not shown"
       },
-      "heart": "Heart"
+      "heart": "Heart",
+      "statuses": {
+        "label": "{in, plural, =1 {# is in} other {# are in}}, {out, plural, =1 {# isn’t} other {# aren’t}}",
+        "in": "In",
+        "back": "Back",
+        "new": "New",
+        "maybe": "Not decided",
+        "out": "Out",
+        "remove": "Remove from the list",
+        "fill": "Fill from my contest",
+        "add": "Add a country"
+      }
     },
     "kinds": {
       "country-news": "Country’s news",
@@ -3479,7 +3491,11 @@
     "own": {
       "name": {
         "news": "A country’s news",
-        "contest": "Contest card"
+        "contest": "Contest card",
+        "participants": "Participants",
+        "status": "Who’s in and who’s out",
+        "qualifiers": "Qualifiers",
+        "nfLineup": "National final line-up"
       },
       "madeBy": "Made by DouzePoints",
       "message": "Message",
@@ -3509,8 +3525,28 @@
         "message": "Text",
         "contest": "Contest",
         "city": "City",
-        "dates": "Dates"
-      }
+        "dates": "Dates",
+        "stage": "Stage"
+      },
+      "names": "Names",
+      "stage": "Stage",
+      "alsoOut": "Also show who’s out",
+      "noneOver": "No semi-final is over yet, so these are sample results.",
+      "noSemis": "Your contest has no semi-finals, so these are sample results."
+    },
+    "photo": {
+      "title": "Place the photo",
+      "hint": "Drag to move it, scroll to zoom. The arrow keys, + and − work too.",
+      "hintTouch": "Drag to move it, pinch to zoom.",
+      "stage": "Photo in its place",
+      "zoom": "Zoom",
+      "blackAndWhite": "Black and white",
+      "done": "Done",
+      "add": "Add a photo",
+      "edit": "Edit",
+      "remove": "Remove",
+      "cantEdit": "This photo can’t be edited here. You can change it for another one.",
+      "notSaved": "The photo couldn’t be saved. Try again, or try another one."
     }
   },
   "moderation": {

@@ -34,7 +34,9 @@ export type FieldControl =
   | { kind: 'size' }
   | { kind: 'range'; min: number; max: number; step: number }
   /** An image element's source (upload, URL or the theme background). */
-  | { kind: 'image' };
+  | { kind: 'image' }
+  /** Who's in and who's out (`participants` with hearts). */
+  | { kind: 'statuses' };
 
 export interface FieldCandidate {
   path: string;
@@ -141,6 +143,17 @@ const elementCandidates = (el: DesignElement): FieldCandidate[] => {
       ];
     case 'participants':
     case 'draw':
+      if (el.type === 'participants' && el.look === 'hearts') {
+        return [
+          {
+            path: `el.${el.id}.statuses`,
+            control: { kind: 'statuses' },
+            defaultOn: true,
+            labelKey: 'statuses',
+          },
+        ];
+      }
+
       return [
         {
           path: `el.${el.id}.flagStyle`,

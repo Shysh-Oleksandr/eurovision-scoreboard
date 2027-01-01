@@ -22,7 +22,8 @@ import type { CustomTheme } from '@/types/customTheme';
  *
  * - `--flag-1…3`: the picked country's (in a ranking, the first row's), and
  *   `--flag-ink-1…3`, black or white, whichever reads on it.
- * - `--design-bg`, `--design-ink`, `--design-bar-1…3`, `--design-accent`: from
+ * - `--design-bg`, `--design-ink`, `--design-bar-1…3`, `--design-accent` (and
+ *   its `-ink`, for words on it): from
  *   the design's own theme and its `palette`. They exist because that theme
  *   doesn't reach `--p-*` and `--accent`, which are worked out on `:root`.
  */
@@ -40,6 +41,7 @@ export const DESIGN_COLOR_VARS = [
   '--design-bar-2',
   '--design-bar-3',
   '--design-accent',
+  '--design-accent-ink',
 ] as const;
 export type DesignColorVar = (typeof DESIGN_COLOR_VARS)[number];
 export type DesignColors = Record<DesignColorVar, string>;
@@ -258,5 +260,6 @@ export function designColors(
     '--design-bar-2': bars[1],
     '--design-bar-3': bars[2],
     '--design-accent': bright ? ink : readableOn(accent, bg),
+    '--design-accent-ink': bright ? accent : accentInk,
   };
 }

@@ -3,13 +3,17 @@ import { useTranslations } from 'next-intl';
 import React, { useId } from 'react';
 
 import { useThemeOptions } from '../../components/useThemeOptions';
-import type { NewsMessage } from '../../templates/own/types';
+import { openingStage } from '../../templates/own/nfLineup';
+import { finishedStages, lineupStages } from '../../templates/own/rows';
+import type { NewsMessage, OwnStage } from '../../templates/own/types';
 
 import type { OwnPage } from './useOwnDesign';
 
 import Button from '@/components/common/Button';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
+import { FieldHint } from '@/components/common/Field';
 import Segmented from '@/components/common/Segmented';
+import { SwitchRow } from '@/components/common/Switch';
 
 /**
  * What our designs' page offers besides their texts: under Country what only
@@ -61,11 +65,83 @@ const MessageChoice: React.FC<{ page: OwnPage }> = ({ page }) => {
   );
 };
 
+/** Which stage the design is about; nothing to choose from one. */
+const StageChoice: React.FC<{
+  page: OwnPage;
+  stages: readonly OwnStage[];
+  /** The one shown until another is picked. */
+  shown: string | undefined;
+}> = ({ page, stages, shown }) => {
+  const t = useTranslations('graphics.own');
+
+  return stages.length > 1 ? (
+    <div className="gfx-form-f is-first">
+      <CustomSelect
+        label={t('stage')}
+        withIndicator={false}
+        options={stages.map(({ id, name }) => ({ value: id, label: name }))}
+        value={page.choices.stageId ?? shown ?? ''}
+        onChange={(stageId) => page.choose({ stageId })}
+      />
+    </div>
+  ) : null;
+};
+
+const QualifiersChoice: React.FC<{ page: OwnPage }> = ({ page }) => {
+  const t = useTranslations('graphics.own');
+  const finished = finishedStages(page.facts);
+
+  return (
+    <>
+      <StageChoice
+        page={page}
+        stages={finished}
+        shown={finished[finished.length - 1]?.id}
+      />
+      {finished.length === 0 && (
+        <FieldHint>
+          {page.facts.stages.some((s) => s.goesTo.length)
+            ? t('noneOver')
+            : t('noSemis')}
+        </FieldHint>
+      )}
+      <SwitchRow
+        label={t('alsoOut')}
+        isOn={page.choices.alsoOut}
+        onChange={(alsoOut) => page.choose({ alsoOut })}
+      />
+    </>
+  );
+};
+
+/** A switch about the list, over it. */
+export const OwnListOption: React.FC<{ page: OwnPage }> = ({ page }) => {
+  const t = useTranslations('graphics.own');
+
+  return page.own.id === 'status' ? (
+    <SwitchRow
+      label={t('names')}
+      isOn={page.choices.names}
+      onChange={(names) => page.choose({ names })}
+    />
+  ) : null;
+};
+
 /** What only this design has. */
 export const OwnFirst: React.FC<{ page: OwnPage }> = ({ page }) => {
   switch (page.own.id) {
     case 'news':
       return <MessageChoice page={page} />;
+    case 'qualifiers':
+      return <QualifiersChoice page={page} />;
+    case 'nfLineup':
+      return (
+        <StageChoice
+          page={page}
+          stages={lineupStages(page.facts)}
+          shown={openingStage(page.facts)?.id}
+        />
+      );
     default:
       return null;
   }

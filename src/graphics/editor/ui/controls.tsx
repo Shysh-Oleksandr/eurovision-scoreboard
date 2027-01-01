@@ -347,6 +347,7 @@ const FOLLOWS = {
   'design-bg': 'bg',
   'design-ink': 'ink',
   'design-accent': 'accent',
+  'design-accent-ink': 'ink',
   'design-bar': 'bar',
 } as const;
 

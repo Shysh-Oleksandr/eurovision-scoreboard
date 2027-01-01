@@ -12,6 +12,27 @@ const EN = {
     debut: 'First time at {contest}',
     out: 'Not taking part in {year}',
   },
+  participants: {
+    title: '{count, plural, one {# country} other {# countries}}',
+  },
+  status: {
+    in: '{count, plural, one {# is in} other {# are in}}',
+    soFar: '{count, plural, one {# is in so far} other {# are in so far}}',
+    newTag: 'New',
+    backTag: 'Back',
+    new: 'First time',
+    back: 'Back',
+    maybe: 'Not decided',
+    out: 'Not taking part',
+  },
+  qualifiers: {
+    toFinal: 'Through to the final',
+    through: 'They’re through',
+    out: 'Out',
+  },
+  nfLineup: {
+    stage: '{stage}, {count, plural, one {# song} other {# songs}}',
+  },
 };
 
 type Words = typeof EN;

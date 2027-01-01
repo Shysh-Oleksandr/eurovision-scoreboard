@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 
+import { EMPTY_PHOTO } from '../../model/assetRefs';
 import { walkElements } from '../../model/design';
 import { formFieldsOf, FormField } from '../../templates/formFields';
 import type { OwnInput, OwnLabel } from '../../templates/own/types';
@@ -28,7 +29,12 @@ export function ownFields(
   walkElements(design.elements, (el) => order.set(el.id, order.size));
   const placeOf = (f: FormField) => order.get(f.elementId ?? '') ?? order.size;
   const rest = formFieldsOf(design)
-    .filter((f) => f.group === 'text' || f.group === 'data')
+    .filter(
+      ({ group }) =>
+        group === 'list' ||
+        group === 'text' ||
+        (group === 'data' && own.hasData),
+    )
     .sort((a, b) => placeOf(a) - placeOf(b))
     .map((f): FormField => {
       const label = own.labels?.[f.elementId ?? ''];
@@ -41,20 +47,36 @@ export function ownFields(
 
 const PHOTO = /^el\.(photo[\w-]*)\.src$/;
 
-/** The pictures among the typed values, the same object while they are. */
-export function usePhotos(
-  values: ReadonlyMap<string, unknown>,
-): OwnInput['photos'] {
-  const last = useRef<Record<string, string>>({});
+/** What the typed values change in how ours are built. */
+type OwnValues = Pick<OwnInput, 'photos' | 'lists'>;
+
+const readValues = (values: ReadonlyMap<string, unknown>): OwnValues => {
+  const photos: Record<string, string> = {};
+
+  values.forEach((value, path) => {
+    const id = PHOTO.exec(path)?.[1];
+
+    if (id && typeof value === 'string' && value !== EMPTY_PHOTO) {
+      photos[id] = value;
+    }
+  });
+
+  return {
+    photos,
+    lists: {
+      statuses: values.get('el.who.statuses') as OwnInput['lists']['statuses'],
+      extra: values.get('el.who.extra') as OwnInput['lists']['extra'],
+    },
+  };
+};
+
+/** The pictures and lists among them, the same object while they are. */
+export function useOwnValues(values: ReadonlyMap<string, unknown>): OwnValues {
+  const last = useRef<OwnValues>({ photos: {}, lists: {} });
 
   return useMemo(() => {
-    const next: Record<string, string> = {};
+    const next = readValues(values);
 
-    values.forEach((value, path) => {
-      const id = PHOTO.exec(path)?.[1];
-
-      if (id && typeof value === 'string') next[id] = value;
-    });
     if (JSON.stringify(next) !== JSON.stringify(last.current)) {
       last.current = next;
     }

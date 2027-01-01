@@ -3337,7 +3337,8 @@
       "flagStyles": {
         "heart": "Cuori",
         "theme": "Bandiere normali"
-      }
+      },
+      "statuses": "Chi c’è e chi no"
     },
     "sheet": {
       "close": "Chiudi",
@@ -3451,7 +3452,18 @@
         "remove": "Rimuovi {name}",
         "notShown": "Non visibili"
       },
-      "heart": "Cuore"
+      "heart": "Cuore",
+      "statuses": {
+        "label": "{in, plural, =1 {C’è #} other {Ci sono #}}, {out, plural, =1 {# no} other {# no}}",
+        "in": "C’è",
+        "back": "Torna",
+        "new": "Nuovo",
+        "maybe": "Non deciso",
+        "out": "Non c’è",
+        "remove": "Togli dalla lista",
+        "fill": "Dal mio concorso",
+        "add": "Aggiungi un paese"
+      }
     },
     "kinds": {
       "country-news": "Notizie da un paese",
@@ -3479,7 +3491,11 @@
     "own": {
       "name": {
         "news": "Notizie da un paese",
-        "contest": "Scheda del concorso"
+        "contest": "Scheda del concorso",
+        "participants": "Partecipanti",
+        "status": "Chi c’è e chi no",
+        "qualifiers": "Qualificati",
+        "nfLineup": "Canzoni della finale nazionale"
       },
       "madeBy": "Creato da DouzePoints",
       "message": "Messaggio",
@@ -3509,8 +3525,28 @@
         "message": "Testo",
         "contest": "Concorso",
         "city": "Città",
-        "dates": "Date"
-      }
+        "dates": "Date",
+        "stage": "Fase"
+      },
+      "names": "Nomi",
+      "stage": "Fase",
+      "alsoOut": "Mostra anche chi è fuori",
+      "noneOver": "Nessuna semifinale è ancora finita, quindi sono risultati di esempio.",
+      "noSemis": "Il tuo concorso non ha semifinali, quindi sono risultati di esempio."
+    },
+    "photo": {
+      "title": "Posiziona la foto",
+      "hint": "Trascina per spostarla, scorri per ingrandirla. Funzionano anche le frecce, + e −.",
+      "hintTouch": "Trascina per spostarla, pizzica per ingrandirla.",
+      "stage": "Foto al suo posto",
+      "zoom": "Zoom",
+      "blackAndWhite": "Bianco e nero",
+      "done": "Fatto",
+      "add": "Aggiungi una foto",
+      "edit": "Modifica",
+      "remove": "Rimuovi",
+      "cantEdit": "Questa foto non si può modificare qui. Puoi cambiarla con un’altra.",
+      "notSaved": "Impossibile salvare la foto. Riprova, o provane un’altra."
     }
   },
   "moderation": {

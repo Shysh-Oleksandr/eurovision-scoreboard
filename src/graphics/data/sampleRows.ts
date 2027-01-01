@@ -177,3 +177,41 @@ export const SAMPLE_VOTERS: Record<'jury' | 'televote', VotingCountry[]> = {
   jury: juryVoters,
   televote: televoteVoters,
 };
+
+/**
+ * A semi-final that's over, for designs of who goes through: Eurovision 2026's
+ * first, in its running order.
+ */
+const SAMPLE_SEMI: [code: string, isThrough: boolean][] = [
+  ['MD', true],
+  ['SE', true],
+  ['HR', true],
+  ['GR', true],
+  ['PT', false],
+  ['GE', false],
+  ['FI', true],
+  ['ME', false],
+  ['EE', false],
+  ['IL', true],
+  ['BE', true],
+  ['LT', true],
+  ['SM', false],
+  ['PL', true],
+  ['RS', true],
+];
+
+export const SAMPLE_SEMI_NAME = 'Semi-Final 1';
+
+const SAMPLE_NAMES = new Map([
+  ...FINALISTS.map(([code, name]) => [code, name] as const),
+  ...NON_QUALIFIERS,
+]);
+
+export const SAMPLE_SEMI_ROWS = SAMPLE_SEMI.map(([code]) => ({
+  code,
+  name: SAMPLE_NAMES.get(code) ?? code,
+}));
+
+export const SAMPLE_SEMI_LABELS: Record<string, string> = Object.fromEntries(
+  SAMPLE_SEMI.map(([code, isThrough]) => [code, isThrough ? 'GF' : 'NQ']),
+);

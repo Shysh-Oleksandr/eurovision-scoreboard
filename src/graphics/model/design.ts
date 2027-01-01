@@ -59,6 +59,9 @@ export const manualRowSchema = z.object({
   juryPoints: z.number().int().optional(),
   televotePoints: z.number().int().optional(),
   flag: z.string().optional(),
+  /** Its song, for designs that show songs (docs/entry-songs.md). */
+  artist: z.string().optional(),
+  song: z.string().optional(),
 });
 export type ManualRow = z.infer<typeof manualRowSchema>;
 
@@ -283,8 +286,21 @@ export const scoreboardElementSchema = z.object({
    * rows scaled whole to fill the box. An older app draws board rows.
    */
   look: z.enum(['plain', 'pills', 'fill']).optional(),
-  /** `plain`: the text's colour. */
+  /** Words that stand on the background. */
   ink: z.string().optional(),
+  /** `pills`: each row's number, in the order they're in. */
+  numbers: z.boolean().optional(),
+  /**
+   * `pills`: only who goes on from a stage that's over. Always beside
+   * `showNextStage`, so the whole stage an older app draws says who did.
+   */
+  only: z.literal('qualified').optional(),
+  /** And the others, smaller and dimmed. */
+  alsoOut: z.boolean().optional(),
+  /** `pills`, the hearts' style, as a flag element's. */
+  use2026WhiteHeart: z.boolean().optional(),
+  /** `outLabel`: what stands over the others. */
+  labels: z.record(z.string(), z.string()).optional(),
 });
 
 export const statsElementSchema = z.object({
@@ -382,6 +398,10 @@ export const drawElementSchema = z.object({
   paddingY: z.number().min(0).default(0),
 });
 
+/** Whether a country takes part: for `hearts`. */
+export const ENTRY_STATUSES = ['in', 'back', 'new', 'maybe', 'out'] as const;
+export type EntryStatus = (typeof ENTRY_STATUSES)[number];
+
 /**
  * Every country taking part in the contest the design is bound to (the
  * line-up of a live or saved contest, or the manual rows), A–Z, as board
@@ -396,6 +416,22 @@ export const participantsElementSchema = z.object({
   paddingY: z.number().min(0).default(0),
   /** The colour of names and words that stand on the background. */
   ink: z.string().optional(),
+  /** `pills` (the default), from the left and larger when they're few. */
+  align: z.literal('start').optional(),
+  /**
+   * Hearts alone in a grid (docs/graphics-studio.md §14): everyone who's in,
+   * as large as fits, and a line under them for the others. An older app
+   * draws the pills of everyone in the contest.
+   */
+  look: z.literal('hearts').optional(),
+  /** `hearts`: a name under each. */
+  names: z.boolean().optional(),
+  /** Country code → `ENTRY_STATUSES`; without one it's in. */
+  statuses: z.record(z.string(), z.string()).optional(),
+  /** Countries that aren't in the contest, with a status of their own. */
+  extra: z.array(drawEntrySchema).optional(),
+  /** The words for the statuses, in the picture's language. */
+  labels: z.record(z.string(), z.string()).optional(),
 });
 
 /* History's share images (docs/history.md §12): three elements that carry

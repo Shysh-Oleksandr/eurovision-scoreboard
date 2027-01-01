@@ -3337,7 +3337,8 @@
       "flagStyles": {
         "heart": "Corações",
         "theme": "Bandeiras normais"
-      }
+      },
+      "statuses": "Quem está e quem não está"
     },
     "sheet": {
       "close": "Fechar",
@@ -3451,7 +3452,18 @@
         "remove": "Remover {name}",
         "notShown": "Não aparecem"
       },
-      "heart": "Coração"
+      "heart": "Coração",
+      "statuses": {
+        "label": "{in, plural, =1 {# está} other {# estão}}, {out} não",
+        "in": "Está",
+        "back": "Volta",
+        "new": "Novo",
+        "maybe": "Por decidir",
+        "out": "Não está",
+        "remove": "Tirar da lista",
+        "fill": "Do meu concurso",
+        "add": "Adicionar um país"
+      }
     },
     "kinds": {
       "country-news": "Notícias de um país",
@@ -3479,7 +3491,11 @@
     "own": {
       "name": {
         "news": "Notícias de um país",
-        "contest": "Cartão do concurso"
+        "contest": "Cartão do concurso",
+        "participants": "Participantes",
+        "status": "Quem está e quem não está",
+        "qualifiers": "Apurados",
+        "nfLineup": "Canções da final nacional"
       },
       "madeBy": "Feito por DouzePoints",
       "message": "Mensagem",
@@ -3509,8 +3525,28 @@
         "message": "Texto",
         "contest": "Concurso",
         "city": "Cidade",
-        "dates": "Datas"
-      }
+        "dates": "Datas",
+        "stage": "Fase"
+      },
+      "names": "Nomes",
+      "stage": "Fase",
+      "alsoOut": "Mostrar também quem ficou de fora",
+      "noneOver": "Ainda nenhuma semifinal acabou, por isso são resultados de exemplo.",
+      "noSemis": "O seu concurso não tem semifinais, por isso são resultados de exemplo."
+    },
+    "photo": {
+      "title": "Posicione a foto",
+      "hint": "Arraste para mover, use a roda para ampliar. As setas, + e − também funcionam.",
+      "hintTouch": "Arraste para mover, afaste os dedos para ampliar.",
+      "stage": "Foto no seu lugar",
+      "zoom": "Zoom",
+      "blackAndWhite": "Preto e branco",
+      "done": "Concluído",
+      "add": "Adicione uma foto",
+      "edit": "Editar",
+      "remove": "Remover",
+      "cantEdit": "Esta foto não pode ser editada aqui. Pode trocá-la por outra.",
+      "notSaved": "Não foi possível guardar a foto. Tente de novo ou tente outra."
     }
   },
   "moderation": {

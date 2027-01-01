@@ -30,7 +30,12 @@ import {
 } from '../export/imageActions';
 import { Design, parseDesign, walkElements } from '../model/design';
 import type { DesignColors } from '../model/designColors';
-import { countDesignDataReaders, mapElements } from '../model/elements';
+import {
+  collectScoreboards,
+  countDesignDataReaders,
+  mapElements,
+  usesStageData,
+} from '../model/elements';
 import { newElementId } from '../model/serialize';
 import { asShown } from '../model/shownAs';
 import { SlotEntry, toSlotEntry } from '../page/CountriesField';
@@ -41,10 +46,11 @@ import DesignForm, {
 } from '../page/DesignForm';
 import DesignPicture from '../page/DesignPicture';
 import { findFillEntry } from '../page/fillEntries';
-import { OwnFirst, OwnLast } from '../page/own/OwnControls';
-import { ownFields, usePhotos } from '../page/own/ownFields';
+import { OwnFirst, OwnLast, OwnListOption } from '../page/own/OwnControls';
+import { ownFields, useOwnValues } from '../page/own/ownFields';
 import { useOwnDesign } from '../page/own/useOwnDesign';
 import { usePictureFallback } from '../page/own/usePictureFallback';
+import { PhotoPlaceOf, usePagePhotos } from '../page/photo/usePagePhotos';
 import PictureTargets from '../page/PictureTargets';
 import { pictureTargets } from '../page/pressable';
 import { useFillGroups } from '../page/useFillGroups';
@@ -120,7 +126,7 @@ const InaccessibleNote: React.FC<{ onManual: () => void }> = ({ onManual }) => {
 /** Says whose rows a live-bound preview shows: yours, or the sample's. */
 const LiveDataNote: React.FC<{ design: Design }> = ({ design }) => {
   const t = useTranslations('graphics.sheet');
-  const { isSample, inaccessible } = useDesignData();
+  const { isSample, inaccessible, nextStageLabels } = useDesignData();
 
   if (
     design.data.source !== 'live' ||
@@ -130,7 +136,14 @@ const LiveDataNote: React.FC<{ design: Design }> = ({ design }) => {
     return null;
   }
 
-  return <>{`, ${isSample ? t('withSample') : t('withYourContest')}`}</>;
+  // Who takes part is the contest's own, also before any result.
+  // Who goes through is the sample's until a stage is over.
+  const isMadeUp =
+    (isSample && usesStageData(design.elements)) ||
+    (nextStageLabels === null &&
+      collectScoreboards(design.elements).some((el) => el.only));
+
+  return <>{`, ${isMadeUp ? t('withSample') : t('withYourContest')}`}</>;
 };
 
 interface Props {
@@ -171,11 +184,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const [picked, setPicked] = useState<FillEntry | null>(null);
   const fill = useFillGroups();
   // Our designs are built again with every choice; a fan's is as it was saved.
-  const photos = usePhotos(values);
+  const ownValues = useOwnValues(values);
   const own = useOwnDesign(
     request.source.kind === 'own' ? request.source.id : null,
     fill,
-    photos,
+    ownValues,
   );
   const base = own?.design ?? request.design;
   const parts = useMemo(() => countryPartsOf(base, fill.own), [base, fill.own]);
@@ -215,6 +228,15 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   }, [base, values, entry, oneCountry, own, slotEntries, slotParts, fill.own]);
   const setField = useCallback((path: string, value: unknown) => {
     setValues((prev) => new Map(prev).set(path, value));
+  }, []);
+  const clearFields = useCallback((paths: string[]) => {
+    setValues((prev) => {
+      const kept = new Map(prev);
+
+      paths.forEach((path) => kept.delete(path));
+
+      return kept;
+    });
   }, []);
   const country = useMemo<OneCountryField | undefined>(
     () =>
@@ -293,6 +315,15 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const keepSize = useCallback((id: string, size: number) => {
     sizesRef.current.set(id, size);
   }, []);
+  // Places of our designs that aren't in the document while they're empty.
+  const photoPlace: PhotoPlaceOf | undefined = undefined;
+  const pagePhotos = usePagePhotos({
+    design,
+    values,
+    onField: setField,
+    nodeRef,
+    photoPlace,
+  });
   const resultRef = useRef<HTMLElement | null>(null);
   const measuredRef = useRef<{ width: number; height: number } | null>(null);
   const engineRef = useRef<ExportEngine>('snapdom');
@@ -334,6 +365,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     setPicked(null);
     setSlotEntries(null);
     own?.reset();
+    pagePhotos.clear();
     setResult({ kind: 'idle' });
     setCounts(countsOf(cloud));
     usedReportedRef.current = false;
@@ -737,6 +769,9 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       country={country}
       slots={slots}
       onField={setField}
+      onClear={clearFields}
+      listOption={own && <OwnListOption page={own} />}
+      photos={pagePhotos}
       handleRef={formRef}
       onFocusField={setFocusedField}
       changed={values.size > 0 || !!picked || !!slotEntries || !!own?.isChanged}
@@ -744,6 +779,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       last={own && <OwnLast page={own} />}
       onStartAgain={() => {
         own?.reset();
+        pagePhotos.clear();
         setValues(new Map());
         setPicked(null);
         setSlotEntries(null);

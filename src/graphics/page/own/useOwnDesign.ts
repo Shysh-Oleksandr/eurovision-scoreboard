@@ -30,9 +30,12 @@ export const defaultChoices = (
   theme,
   english: false,
   message: 'in',
+  names: false,
+  alsoOut: false,
 });
 
 const NO_PHOTOS: OwnInput['photos'] = {};
+const NO_LISTS: OwnInput['lists'] = {};
 
 /** One of ours as it opens: what the tiles in the libraries show. */
 export const openingDesign = (
@@ -48,6 +51,7 @@ export const openingDesign = (
     choices: defaultChoices(own, theme),
     entry: own.country?.(facts, lastPicked) ?? null,
     photos: NO_PHOTOS,
+    lists: NO_LISTS,
     words,
     lang: 'en-GB',
     name,
@@ -87,12 +91,13 @@ const NO_EDITS: Edits = { choices: {}, entry: null };
 
 /**
  * Builds the design of `id` again with every choice; null for other designs.
- * `photos` are the pictures the fan added, which change some layouts.
+ * `photos` are the pictures the fan added, which change some layouts, and
+ * `lists` the lists they changed, which headings count.
  */
 export function useOwnDesign(
   id: string | null,
   fill: FillData,
-  photos: OwnInput['photos'],
+  { photos, lists }: Pick<OwnInput, 'photos' | 'lists'>,
 ): OwnPage | null {
   const t = useTranslations('graphics.own');
   const own = id ? getOwnDesign(id) : undefined;
@@ -123,12 +128,13 @@ export function useOwnDesign(
             choices,
             entry,
             photos,
+            lists,
             words: pictureWords('en'),
             lang: 'en-GB',
             name,
           })
         : null,
-    [own, facts, choices, entry, photos, name],
+    [own, facts, choices, entry, photos, lists, name],
   );
   const choose = useCallback(
     (patch: Partial<OwnChoices>) =>

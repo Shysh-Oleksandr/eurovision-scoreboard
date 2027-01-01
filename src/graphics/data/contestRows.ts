@@ -8,7 +8,7 @@ import {
 } from '@/data/countries/entrySongs';
 import { getStageShortLabel } from '@/helpers/stageShortLabel';
 import { Country } from '@/models';
-import { QUALIFIED_LABEL } from '@/state/scoreboard/nextStageLabels';
+import { NextStage, QUALIFIED_LABEL } from '@/state/scoreboard/nextStageLabels';
 import type { ContestSnapshot } from '@/types/contestSnapshot';
 
 export interface SnapshotStage {
@@ -94,7 +94,7 @@ export function resolveSnapshotCountries(
 export function resolveSnapshotNextStages(
   snapshot: ContestSnapshot,
   stageId: string,
-): Record<string, string> | null {
+): Record<string, NextStage> | null {
   const { simulation, setup } = snapshot;
   const rows = simulation?.countriesStateByStage[stageId] ?? [];
   const qualifiesTo =
@@ -106,34 +106,41 @@ export function resolveSnapshotNextStages(
   const targets = setup.stages.filter((stage) =>
     qualifiesTo.some((target) => target.targetStageId === stage.id),
   );
-  const labelOf = (stage: { name: string }) =>
-    getStageShortLabel(stage.name) || QUALIFIED_LABEL;
+  const nextOf = (stage: { name: string }): NextStage => ({
+    label: getStageShortLabel(stage.name) || QUALIFIED_LABEL,
+    stageName: stage.name,
+  });
   const withdrawals = simulation.stages.flatMap((s) => s.withdrawals ?? []);
 
   return Object.fromEntries(
-    rows.map(({ code, qualifiedFromStageIds }) => {
+    rows.map(({ code, qualifiedFromStageIds }): [string, NextStage] => {
       const next = targets.find((stage) =>
         simulation.countriesStateByStage[stage.id]?.some(
           (entry) => entry.code === code,
         ),
       );
 
-      if (next) return [code, labelOf(next)];
+      if (next) return [code, nextOf(next)];
 
       const withdrawal = withdrawals.find((w) => w.code === code);
 
       if (withdrawal?.fromStageId === stageId) {
-        return [code, withdrawal.label === 'disqualified' ? 'DQ' : 'WD'];
+        return [
+          code,
+          { label: withdrawal.label === 'disqualified' ? 'DQ' : 'WD' },
+        ];
       }
       // Saved before Continue: the next stages don't hold them yet.
       if (qualifiedFromStageIds?.includes(stageId)) {
         return [
           code,
-          targets.length === 1 ? labelOf(targets[0]) : QUALIFIED_LABEL,
+          targets.length === 1
+            ? nextOf(targets[0])
+            : { label: QUALIFIED_LABEL },
         ];
       }
 
-      return [code, 'NQ'];
+      return [code, { label: 'NQ' }];
     }),
   );
 }

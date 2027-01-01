@@ -2,7 +2,12 @@
 import React, { useMemo, useRef } from 'react';
 
 import { ParticipantsElement as ParticipantsElementModel } from '../model/design';
-import { CHIP_METRICS, ChipFit, fitChips } from '../model/participantsFit';
+import {
+  CHIP_METRICS,
+  ChipFit,
+  fitChips,
+  MAX_LARGE_CHIP_HEIGHT,
+} from '../model/participantsFit';
 import { rowGeometry } from '../model/rowGeometry';
 import { useDesignData } from '../render/DesignDataContext';
 import { useFitArea } from '../render/fitArea';
@@ -16,6 +21,7 @@ import {
   useNameWidths,
   useRowLook,
 } from './CountryRow';
+import HeartsElement from './HeartsElement';
 
 /** Rows on a canvas that sizes to its content (no space to fit into). */
 const CONTENT_ROW_HEIGHT = 36;
@@ -30,12 +36,11 @@ const CONTENT_LINE_RH = 30;
  */
 const NO_ONE: never[] = [];
 
-const ParticipantsElement: React.FC<{ el: ParticipantsElementModel }> = ({
-  el,
-}) => {
+const Pills: React.FC<{ el: ParticipantsElementModel }> = ({ el }) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const probeRef = useRef<HTMLDivElement | null>(null);
   const { participants = NO_ONE } = useDesignData();
+  const isStart = el.align === 'start';
   const { area, measured } = useFitArea(rootRef, el.h !== undefined);
   const look = useRowLook(participants);
   const geometry = useMemo(
@@ -81,6 +86,7 @@ const ParticipantsElement: React.FC<{ el: ParticipantsElementModel }> = ({
         overhang: geometry.overhang,
         width: area.w,
         height: Math.max(0, area.h - el.paddingY * 2),
+        ...(isStart ? { max: MAX_LARGE_CHIP_HEIGHT } : {}),
       });
     }
 
@@ -90,7 +96,7 @@ const ParticipantsElement: React.FC<{ el: ParticipantsElementModel }> = ({
       width: CONTENT_LINE_RH * CONTENT_ROW_HEIGHT,
       height: Number.MAX_SAFE_INTEGER,
     });
-  }, [area, chipRh, geometry.overhang, el.paddingY]);
+  }, [area, chipRh, geometry.overhang, el.paddingY, isStart]);
 
   const rh = area ? fit.rowHeight : CONTENT_ROW_HEIGHT;
   const gapX = (CHIP_METRICS.gapX + geometry.overhang) * rh;
@@ -99,7 +105,9 @@ const ParticipantsElement: React.FC<{ el: ParticipantsElementModel }> = ({
     <div
       ref={rootRef}
       data-fit-pending={!measured ? '' : undefined}
-      className="relative flex w-full flex-col items-center justify-center"
+      className={`relative flex w-full flex-col ${
+        isStart ? 'items-start' : 'items-center justify-center'
+      }`}
       style={{
         height: el.h !== undefined ? '100%' : undefined,
         paddingTop: el.paddingY,
@@ -134,5 +142,9 @@ const ParticipantsElement: React.FC<{ el: ParticipantsElementModel }> = ({
     </div>
   );
 };
+
+const ParticipantsElement: React.FC<{ el: ParticipantsElementModel }> = ({
+  el,
+}) => (el.look === 'hearts' ? <HeartsElement el={el} /> : <Pills el={el} />);
 
 export default ParticipantsElement;

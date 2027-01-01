@@ -14,6 +14,7 @@ import { flushSync } from 'react-dom';
 
 import { Design, OneCountryParts, SlotCountryParts } from '../model/design';
 import { findElement } from '../model/elements';
+import { withoutStatus } from '../model/entryStatuses';
 import { FillEntry, filledTexts, isBackdrop } from '../templates/countryParts';
 import { getFieldValue } from '../templates/fields';
 import type { FormField } from '../templates/formFields';
@@ -25,7 +26,9 @@ import { findFillEntry } from './fillEntries';
 import { fillNoteOf } from './fillNote';
 import { joinWords } from './joinWords';
 import OtherControl from './OtherControl';
+import type { PagePhotos } from './photo/usePagePhotos';
 import PhotoControl from './PhotoControl';
+import StatusList from './StatusList';
 import TextControl from './TextControl';
 import type { FillData } from './useFillGroups';
 
@@ -61,12 +64,18 @@ interface Props {
   country?: OneCountryField;
   slots?: SlotCountryField;
   onField: (path: string, value: unknown) => void;
+  /** The page's: originals outlive the form, which the country list replaces. */
+  photos: PagePhotos;
   changed: boolean;
   onStartAgain: () => void;
   /** Which field has the focus (`data-field`), for the picture's outline. */
   onFocusField?: (field: string | null) => void;
   /** Lets the picture put the focus into a field. */
   handleRef?: React.Ref<DesignFormHandle>;
+  /** Back to what these paths were; not typed any more. */
+  onClear: (paths: string[]) => void;
+  /** In the list's place: a switch that's about the list. */
+  listOption?: React.ReactNode;
   /** Our designs' own choices: after Country, and after everything else. */
   first?: React.ReactNode;
   last?: React.ReactNode;
@@ -83,7 +92,9 @@ type ListFor =
   /** One of several flags' own field. */
   | { kind: 'slot'; index: number }
   /** Add, for the list of countries. */
-  | { kind: 'add' };
+  | { kind: 'add' }
+  /** Add a country, for who's in and who's out. */
+  | { kind: 'status'; id: string };
 
 const textPath = (id: string) => `el.${id}.text`;
 const scrollBehavior = (): ScrollBehavior =>
@@ -115,10 +126,13 @@ const DesignForm: React.FC<Props> = ({
   country,
   slots,
   onField,
+  photos: pagePhotos,
   changed,
   onStartAgain,
   onFocusField,
   handleRef,
+  onClear,
+  listOption,
   first,
   last,
 }) => {
@@ -145,8 +159,11 @@ const DesignForm: React.FC<Props> = ({
         []),
     ]);
 
-    return fields.filter((f) => !taken.has(f.elementId ?? ''));
+    return fields.filter(
+      (f) => f.group !== 'list' && !taken.has(f.elementId ?? ''),
+    );
   }, [fields, filled, country, slots]);
+  const lists = fields.filter((f) => f.group === 'list');
   const photos = rest.filter((f) => f.group === 'photo');
 
   const open = (next: ListFor, opener: string) => {
@@ -198,6 +215,12 @@ const DesignForm: React.FC<Props> = ({
     return field && field !== 'countries' ? field : null;
   };
 
+  const whoElement = (id: string) => {
+    const el = findElement(design.elements, id)?.el;
+
+    return el?.type === 'participants' ? el : undefined;
+  };
+
   const listProps = (
     to: ListFor,
   ): Omit<
@@ -241,6 +264,36 @@ const DesignForm: React.FC<Props> = ({
             );
           },
         };
+      case 'status': {
+        const el = whoElement(to.id);
+        const extra = el?.extra ?? [];
+
+        return {
+          selected: new Set(extra.map((e) => e.code)),
+          onPick: (entry) => {
+            const isOn = extra.some((e) => e.code === entry.code);
+            const statuses = withoutStatus(el?.statuses, entry.code);
+
+            onField(`el.${to.id}.statuses`, {
+              ...statuses,
+              ...(isOn ? {} : { [entry.code]: 'out' }),
+            });
+            onField(
+              `el.${to.id}.extra`,
+              isOn
+                ? extra.filter((e) => e.code !== entry.code)
+                : [
+                    ...extra,
+                    {
+                      code: entry.code,
+                      name: entry.name,
+                      ...(entry.flag ? { flag: entry.flag } : {}),
+                    },
+                  ],
+            );
+          },
+        };
+      }
       case 'flag':
       default:
         return {
@@ -258,7 +311,12 @@ const DesignForm: React.FC<Props> = ({
     return (
       <div ref={rootRef}>
         <CountryList
-          groups={fill.groups}
+          groups={
+            // The contest's own are in the list already.
+            listFor.kind === 'status'
+              ? fill.groups.filter((g) => g.id !== 'contest')
+              : fill.groups
+          }
           contestName={fill.contestName}
           onBack={close}
           {...listProps(listFor)}
@@ -388,6 +446,33 @@ const DesignForm: React.FC<Props> = ({
     );
   };
 
+  /** Who's in and who's out. */
+  const listField = (field: FormField) => {
+    const id = field.elementId ?? '';
+    const el = whoElement(id);
+    const paths = [`el.${id}.statuses`, `el.${id}.extra`];
+
+    return el ? (
+      <div
+        key={field.path}
+        className="gfx-form-country"
+        data-field={field.path}
+      >
+        <StatusList
+          el={el}
+          onChange={({ statuses, extra }) => {
+            onField(paths[0], statuses);
+            onField(paths[1], extra);
+          }}
+          onFill={() => onClear(paths)}
+          onAdd={() => open({ kind: 'status', id }, field.path)}
+        >
+          {listOption}
+        </StatusList>
+      </div>
+    ) : null;
+  };
+
   const controlOf = (field: FormField) => {
     const value = getFieldValue(design, field.path);
     const set = (next: unknown) => onField(field.path, next);
@@ -413,8 +498,11 @@ const DesignForm: React.FC<Props> = ({
         return (
           <PhotoControl
             name={field.name ?? (n > 1 ? t('photoN', { n }) : t('photo'))}
+            path={field.path}
+            elementId={field.elementId ?? ''}
             src={String(value ?? '')}
             onSrc={set}
+            photos={pagePhotos}
             note={
               isTheirs
                 ? t('stillTheirs', { name: country.parts.home.name })
@@ -475,6 +563,7 @@ const DesignForm: React.FC<Props> = ({
         </div>
         {countryField()}
         {slotFields()}
+        {lists.map((field) => listField(field))}
         {first}
         {rest.map((field, i) => (
           <div
