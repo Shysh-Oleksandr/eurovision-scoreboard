@@ -162,9 +162,8 @@ when disabled / strength 0 (engine then behaves exactly as before this feature).
   customGroups: DiasporaCustomGroup[] }   // Phase 2, see §9a
 ```
 
-**Every per-pair edit** — tuning a bloc pair, a special pair, or a historical pair, or adding a
-custom pair — writes into the single `overrides` array (which wins in the resolver). The UI shows
-`override ?? presetValue`, and "Your pairs" lists the overrides with their "was <preset>" baseline.
+**Every per-pair edit** in a country's table or a built-in bloc writes into the single `overrides`
+array (which wins in the resolver); only a pair of the fan's own bloc can live in the bloc (§5).
 Setting an override to `0` cancels an inherited bias. Writes go through **race-safe store actions**
 `updateDiasporaOverride` / `removeDiasporaOverride` (mutating inside the store updater, so
 concurrent edits can't clobber via stale closures).
@@ -203,32 +202,43 @@ after any other change (Set all odds, Undo, another channel).
 
 ## 5. The Relations settings UI
 
-New **Relations** tab in the settings modal. Wired in `SettingsModal.tsx`; strings under
-`messages/*.json → settings.relations` (English is the fallback base for all locales).
+Settings → Relations (`components/settings/RelationsSettings.tsx`, parts in
+`components/settings/relations/`). Rebuilt 2027-01-01; the rules of the screen are in
+`docs/design/screens/settings.md`. Texts: `messages/*.json → settings.relations`, in all nine
+languages, the built-in blocs' names too (`blocNames.<group id>`; `name` in the presets is unused
+there).
 
-Components in `src/components/settings/relations/`:
-- `MasterBlock` — enable toggle + Strength slider.
-- `GroupCard` — a bloc: toggle membership, expand (animated, like `CollapsibleSection`) to tune
-  member pairs, "Reset to data defaults".
-- `PairListCard` — expandable Special-pairs and All-historical-pairs cards; the historical one is
-  **lazy** (rows mount on first open), **searchable**, sorted by |affinity|, visible-row-capped, and
-  **interactive even when off** (browse-and-tune; edits become overrides).
-- `PairRow` / `OverrideRow` — one tunable directed pair (label + `DivergingSlider`), each subscribed
-  only to its own override.
-- `DivergingSlider` (−100…+100, centre-fill, sign-coloured), `ValueChip`, `DirectedPairLabel`,
-  `RelFlag`, `AddPairEditor` (two searchable country pickers), `countryMeta` (code→name/flag,
-  **including custom entries**).
+**The screen shows one thing, the relations in effect,** instead of the sets they come from:
+`resolveShownAffinity(settings)` (`diaspora.ts`) gives `now` (what `resolveAffinityMap` gives the
+votes, historical pairs included, also while relations are off) and `base` (the same without
+`overrides`: what a changed vote "was").
 
-**Phase 2 components** (shipped, see §9): `Segmented` (the compact Blocs | By-country and
-Votes given | got switcher), `CustomGroupCard` (a user bloc — CUSTOM badge, enable toggle,
-Rename / Add-member / Delete, generated member-pair sliders), `CreateBlocEditor` (name + members +
-default-affinity draft), `CountryLens` (the by-country view — flag rail + favors/snubs lists driven
-by `collectLensRelations`).
+| File | |
+|---|---|
+| `model.ts` | pure: words for values, the built-in choice, changed votes, the list's order, where a bloc's pair is saved |
+| `voteSample.ts` | averages and the example vote, from the real engine |
+| `RelationsContext.tsx` | the settings, both maps, the contest's entries, `setVote` |
+| `CountryTable` | a country's friends and rivals, given and got |
+| `PairEditor`, `AffinitySlider` | changing a pair in place |
+| `ChangesTable` | every vote the fan changed |
+| `BlocList`, `BlocGrid`, `BlocDialog` | blocs, built in and the fan's own |
+| `ExampleVote` | one possible vote of the country |
 
-Diverging favor/snub/warn colours are fixed CSS vars scoped to `.relations-tab` in `styles.css`
-(accent/panel/ink use the app's `primary-*` / `white/NN` theme tokens).
+**The stored settings didn't change,** so older app versions read them:
 
----
+- "Built in" is one choice over three fields (`builtInOf`, `builtInPatch`): *The strongest* = blocs
+  and special pairs, *All since 2004* = those and `useBroadPreset`, *None, only mine* = nothing.
+  Any other stored combination keeps counting as it is until the fan picks one.
+- A change equal to `base` is removed instead of stored (`setVote`), so the vote follows its bloc
+  again. An old one that makes no difference isn't counted or marked (`changedVotes`).
+- A pair changed in an own bloc's grid goes into that bloc's `pairs` (and off with it), unless the
+  fan already changed that vote or a later bloc decides it (`keepsPair`).
+- "Back to the defaults" keeps the own blocs and the switch, as Settings → Reset keeps the blocs.
+
+**Averages and the example** run `predefineStageVotes` for one voter with the contest's entries and
+the fan's odds, randomness, spread and points, with `Math.random` replaced by a seeded one while it
+runs (`withSeed`; it's synchronous, and the engine isn't touched). So numbers stand still, and a
+change shows only what it changed. Averages use 400 draws and are kept per settings.
 
 ## 6. Dev tooling / scripts (how to re-run)
 
@@ -284,12 +294,10 @@ added the two advanced surfaces from the original design (Variant D): **custom b
 full spec for `CustomGroupCard`, `CreateBlocEditor`, and `CountryLens` — re-expressed with the app's
 real primitives (as in Phase 1).
 
-**Two product decisions taken during the build:**
+**A product decision taken during the build:**
 - **Custom blocs have a working on/off toggle**, so `DiasporaCustomGroup` carries an `enabled`
   boolean (the design showed the toggle; the original type sketch omitted it). Off ⇒ its pairs stop
   applying but the bloc is kept; Delete removes it.
-- **New UI strings live in `messages/en.json` only**; the other 8 locales fall back to English via
-  `deepMergeMessages` in `src/i18n/request.ts`.
 
 ### 9a. Custom blocs
 
@@ -317,13 +325,7 @@ Let users create their own bloc from any countries, generating tunable directed 
   `addDiasporaCustomGroup` / `removeDiasporaCustomGroup` / `updateDiasporaCustomGroup`
   (rename, toggle, membership, base — shrinking membership `pruneGroupPairs` the tweaks) /
   `updateDiasporaCustomGroupPair` (upserts into that group's `pairs`).
-- **UI** — `CustomGroupCard` (clones `GroupCard`: CUSTOM badge, enable toggle, header **Add-member
-  (+)** and **Edit (pencil)** buttons, removable member chips, generated `k·(k−1)` member-pair
-  sliders), `CustomGroupEditModal` (the pencil opens it — rename input + Delete-bloc button, built
-  on the shared `Modal`, overlay `z-[1002]` to sit above the settings modal), and `CreateBlocEditor`
-  (name input, member chips + a `CustomSelect` country picker, a "default affinity" `DivergingSlider`,
-  live "N countries → N·(N−1) pairs" count). The create draft lives in local state until Create
-  commits. Member-pair edits write to `customGroups[].pairs` (not global overrides).
+- **UI** — see §5 (`BlocList`, `BlocGrid`, `BlocDialog`).
 
 ### 9a-bis. Account persistence of relations settings
 
@@ -355,35 +357,22 @@ settings plus other global app/UX preferences. The **section-keyed** blob is
   **value-based on the serialized whitelisted slice**, so a hydrate can't swallow a real edit *and* a
   contest-load mutating contest-bound fields never triggers a save. Logged out it's a no-op — local
   `persist` still keeps everything on the device.
-- **Custom blocs are account-only.** Creation is gated on `!!user` (a sign-in hint replaces the
-  create button when logged out). On **logout**, `customGroups` is dropped but the rest of the
+- **Custom blocs are account-only.** Signed out, New bloc opens the sign-in dialog
+  (`openSignIn('bloc')`). On **logout**, `customGroups` is dropped but the rest of the
   diaspora settings (custom pairs, toggles, strength) stays and keeps persisting locally.
 
 ### 9b. By-country lens
 
-A secondary read/tune view over the *same* data, filtered to one country.
-
-- A **segmented switcher** (`Segmented`: Blocs | By country) sits in the browse-area header
-  (Blocs stays default); the Curated + Your-pairs sections stay unchanged below in both modes.
-- `CountryLens`: a searchable flag rail of every country that appears in any relationship (sorted by
-  relationship count); a country header (favors/snubs counts + a "Votes given | Votes got" segmented
-  toggle); two grouped lists (Favors/Snubs) of tunable rows with a source label (which
-  bloc/special/rivalry/custom the value came from).
-- **Derivation** is `collectLensRelations(settings)` in `diaspora.ts` — the same later-wins layering
-  as `resolveAffinityMap` (enabled groups, special pairs, rivalries, enabled custom groups, then
-  overrides), tagging each pair with its source. No second copy of the data. It **deliberately
-  excludes the broad historical set** (323 pairs would swamp the rail and carry no per-pair source).
-- Lens edits route through `updateDiasporaOverride` (the single overrides sink), so tuning a row in
-  the lens creates/updates a global override, exactly like Phase 1's per-pair edits.
+Replaced 2027-01-01 by the country's table (§5), which has the historical pairs too. The lens left
+them out, so with the set on it showed fewer relations than the votes used.
 
 ### 9c. Preset data polish (optional)
 
 If desired before/with v2: hand-set a few obviously-real pairs that fell below the significance
 cutoff and strengthen the sparse rivalries so the defaults "feel right"; re-run `rebuildSpecialPairs`.
 
-### 9d. Broad ↔ blocs interaction (already handled in v1, keep in mind)
+### 9d. Broad ↔ blocs interaction
 
-When "All historical pairs" is enabled it subsumes the blocs (broad < groups in the resolver, so
-blocs still win for their pairs, but a *disabled* bloc's pairs are still supplied by broad). v1 shows
-a note explaining this. If v2 wants a true per-bloc "mute" that subtracts from the broad set, that
-needs an explicit exclusion mechanism in the resolver.
+"All since 2004" overlaps the blocs: 45 of their 98 pairs are in the historical set too, so those
+stay when a bloc is turned off. The blocs view says so while the set is on. A true "mute" of a bloc
+would need an exclusion in the resolver.

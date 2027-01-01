@@ -7,6 +7,7 @@ import { SearchMatch, SearchResult } from './useSettingsSearch';
 
 import Button from '@/components/common/Button';
 import { useGeneralStore } from '@/state/generalStore';
+import { useSettingsModalStore } from '@/state/settingsModalStore';
 
 const ResultRow: React.FC<{ match: SearchMatch; query: string }> = ({
   match: { item, parent },
@@ -79,7 +80,12 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
               >
                 <Button
                   size="sm"
-                  onClick={() => setSettings({ lastOpenedSettingsTab: tab })}
+                  onClick={() => {
+                    useSettingsModalStore
+                      .getState()
+                      .setWantsBlocs(entry.id === 'blocs');
+                    setSettings({ lastOpenedSettingsTab: tab });
+                  }}
                 >
                   {t('settings.search.open')}
                 </Button>

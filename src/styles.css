@@ -2039,6 +2039,47 @@ html .dp-toast-out {
   box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
 }
 
+/* Relations: filled from the middle, which stays marked. */
+.range-slider.dp-rel-slider {
+  --fill: var(--accent);
+
+  height: 32px;
+  background: linear-gradient(rgb(255 255 255 / 60%), rgb(255 255 255 / 60%))
+    center / 2px 16px no-repeat;
+}
+
+.range-slider.dp-rel-slider:focus-visible {
+  outline-offset: -1px;
+}
+
+.range-slider.dp-rel-slider.is-less {
+  --fill: rgb(255 255 255 / 75%);
+}
+
+.range-slider.dp-rel-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    rgb(255 255 255 / 26%) var(--from),
+    var(--fill) var(--from),
+    var(--fill) var(--to),
+    rgb(255 255 255 / 26%) var(--to)
+  );
+}
+
+.range-slider.dp-rel-slider::-moz-range-track {
+  background: linear-gradient(
+    to right,
+    rgb(255 255 255 / 26%) var(--from),
+    var(--fill) var(--from),
+    var(--fill) var(--to),
+    rgb(255 255 255 / 26%) var(--to)
+  );
+}
+
+.range-slider.dp-rel-slider::-moz-range-progress {
+  background: none;
+}
+
 .dragged {
   @apply !z-[9999999] !bg-primary-900 !shadow-lg !border-b-2 !border-solid !border-white;
 }
@@ -2385,113 +2426,6 @@ button .loader {
   .dp-winner-close {
     animation: none;
   }
-}
-
-/* ── Relations tab (diaspora / affinity) ── */
-.relations-tab {
-  --rel-pos: #f0bd3a;
-  --rel-pos-ink: #ffdb84;
-  --rel-pos-bg: rgba(240, 189, 58, 0.16);
-  --rel-pos-bd: rgba(240, 189, 58, 0.4);
-  --rel-neg: #6f9dff;
-  --rel-neg-ink: #b3c8ff;
-  --rel-neg-bg: rgba(111, 157, 255, 0.15);
-  --rel-neg-bd: rgba(111, 157, 255, 0.34);
-  --rel-warn-bg: rgba(255, 84, 104, 0.12);
-  --rel-warn-bd: rgba(255, 84, 104, 0.32);
-  --rel-warn-ink: #ffa6b1;
-}
-
-.rel-diverging {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 23px;
-}
-.rel-diverging.compact {
-  height: 20px;
-}
-.rel-diverging-track {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: linear-gradient(
-    90deg,
-    var(--rel-neg-bg),
-    transparent 42%,
-    transparent 58%,
-    var(--rel-pos-bg)
-  );
-  pointer-events: none;
-}
-.rel-diverging.compact .rel-diverging-track {
-  height: 7px;
-}
-.rel-diverging-notch {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 2px;
-  height: 11px;
-  margin-top: -5.5px;
-  transform: translateX(-50%);
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.22);
-  pointer-events: none;
-}
-.rel-diverging-fill {
-  position: absolute;
-  top: 50%;
-  height: 8px;
-  transform: translateY(-50%);
-  border-radius: 999px;
-  pointer-events: none;
-}
-.rel-diverging.compact .rel-diverging-fill {
-  height: 7px;
-}
-.rel-diverging-input {
-  -webkit-appearance: none;
-  appearance: none;
-  position: relative;
-  width: 100%;
-  height: 23px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-  outline: none;
-}
-.rel-diverging-input::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 17px;
-  width: 17px;
-  border-radius: 50%;
-  background: var(--rel-thumb, #fff);
-  border: 2.5px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-}
-.rel-diverging.compact .rel-diverging-input::-webkit-slider-thumb {
-  height: 14px;
-  width: 14px;
-}
-.rel-diverging-input::-moz-range-thumb {
-  height: 17px;
-  width: 17px;
-  border-radius: 50%;
-  background: var(--rel-thumb, #fff);
-  border: 2.5px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-}
-.rel-diverging.compact .rel-diverging-input::-moz-range-thumb {
-  height: 14px;
-  width: 14px;
-}
-.rel-diverging-input::-moz-range-track {
-  background: transparent;
 }
 
 /* A setting reached from What's new (.dp-set-row) */
@@ -9966,6 +9900,427 @@ button .loader {
       margin-top: 6px;
       padding-top: 16px;
       border-top: 1px solid var(--hair);
+    }
+  }
+
+  /* Relations (settings/relations/): Odds' layout with its own controls.
+     Friends are the accent, warmer the closer; rivals are dark. */
+  .dp-rel-sets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dp-rel-sets > .dp-capsel {
+    min-width: 0;
+    background: var(--p-750);
+  }
+
+  .dp-rel-sets > .dp-capsel:hover {
+    background: var(--p-700);
+  }
+
+  .dp-rel-sets > .dp-capsel > small {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dp-rel-wide,
+  .dp-rel-long {
+    display: none;
+  }
+
+  .dp-rel-note {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 80%);
+    text-wrap: pretty;
+  }
+
+  .dp-rel-link {
+    border-radius: 4px;
+    font-weight: 700;
+    color: color-mix(in oklch, var(--accent) 70%, white);
+  }
+
+  .dp-rel-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .dp-rel-top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-top: 12px;
+    background: var(--p-950);
+  }
+
+  .dp-rel-pickers {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .dp-rel-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+    column-gap: 7px;
+    align-items: center;
+  }
+
+  .dp-rel-head {
+    min-height: 42px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink-70);
+    border-bottom: 1px solid var(--hair-2);
+  }
+
+  .dp-rel-row {
+    min-height: 60px;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .dp-rel-name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    max-width: 100%;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .dp-rel-name.is-pair {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 4px 8px;
+    padding: 8px 0;
+  }
+
+  button.dp-rel-name:hover > span {
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 45%);
+    text-underline-offset: 3px;
+  }
+
+  .dp-rel-group {
+    padding: 20px 0 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-70);
+    border-bottom: 1px solid var(--hair-2);
+  }
+
+  .dp-rel-value {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    width: 100%;
+    min-height: 46px;
+    padding: 4px 9px;
+    border: 1px solid var(--hair);
+    border-radius: 9px;
+    background: rgb(0 0 0 / 28%);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+    transition: border-color 0.14s;
+  }
+
+  .dp-rel-value > i {
+    font-style: normal;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-rel-value.is-more {
+    background: color-mix(
+      in oklab,
+      var(--accent) calc(10% + var(--much) * 0.22%),
+      var(--p-900)
+    );
+  }
+
+  .dp-rel-value.is-less {
+    background: color-mix(
+      in oklab,
+      #000 calc(18% + var(--much) * 0.45%),
+      var(--p-900)
+    );
+  }
+
+  .dp-rel-value.is-none {
+    font-weight: 600;
+    color: rgb(255 255 255 / 75%);
+  }
+
+  .dp-rel-value:hover:enabled {
+    border-color: rgb(255 255 255 / 34%);
+  }
+
+  .dp-rel-value.is-open {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .dp-rel-value:disabled {
+    opacity: 0.5;
+  }
+
+  .dp-rel-value.is-compact {
+    align-items: center;
+    min-height: 44px;
+    padding: 0 2px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .dp-rel-value.is-compact > i {
+    font-weight: 700;
+  }
+
+  .dp-rel-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--p-950);
+  }
+
+  .dp-rel-editor {
+    display: grid;
+    gap: 18px;
+    margin: 8px 0 12px;
+    padding: 14px 14px 8px;
+    border: 1px solid var(--hair);
+    border-radius: 14px;
+    background: var(--p-900);
+  }
+
+  .dp-rel-editor-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 50px;
+    padding-top: 6px;
+    border-top: 1px solid var(--hair);
+  }
+
+  .dp-rel-bloc {
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .dp-rel-bloc-name {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 6px 8px;
+    align-items: center;
+    min-width: 0;
+    padding: 11px 0;
+    border-radius: 8px;
+    font-size: 14.5px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-align: left;
+  }
+
+  .dp-rel-bloc-name > svg {
+    color: var(--ink-70);
+    transition: transform 0.2s;
+  }
+
+  .dp-rel-bloc-name[aria-expanded='true'] > svg {
+    transform: rotate(90deg);
+  }
+
+  .dp-rel-flags {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-70);
+  }
+
+  .dp-rel-bloc.is-off .dp-rel-bloc-name {
+    opacity: 0.6;
+  }
+
+  /* Room for the dots and rings, which a scroll box would cut. */
+  .dp-rel-gridbox {
+    overflow-x: auto;
+    margin: -5px;
+    padding: 5px;
+  }
+
+  .dp-rel-matrix {
+    display: grid;
+    grid-template-columns:
+      fit-content(190px)
+      repeat(var(--members), minmax(44px, 1fr));
+    gap: 4px;
+    min-width: min-content;
+  }
+
+  .dp-rel-matrix-name {
+    position: sticky;
+    left: -5px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding-right: 7px;
+    background: var(--p-950);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .dp-rel-member {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    height: 40px;
+    padding-left: 9px;
+    border: 1px solid var(--hair-2);
+    border-radius: 10px;
+    background: rgb(255 255 255 / 6%);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .dp-rel-member > button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 100%;
+    border-radius: 10px;
+    color: rgb(255 255 255 / 75%);
+  }
+
+  .dp-rel-member > button:hover {
+    color: #fff;
+  }
+
+  .dp-rel-example {
+    margin-top: 26px;
+    padding-top: 14px;
+    border-top: 1px solid var(--hair-2);
+  }
+
+  .dp-rel-ballot {
+    display: grid;
+    gap: 4px 12px;
+    margin: 11px 0 10px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dp-rel-ballot > li {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* 320px: the flag over the name, so names aren't broken. */
+  @container dp-odds (width < 330px) {
+    .dp-rel-name:not(.is-pair) {
+      flex-direction: column;
+      gap: 1px;
+      align-items: flex-start;
+      font-size: 12.5px;
+    }
+  }
+
+  @container dp-odds (width >= 480px) {
+    .dp-rel-grid {
+      grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 158px));
+      column-gap: 10px;
+    }
+
+    .dp-rel-value:not(.is-compact) {
+      flex-direction: row;
+      gap: 4px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      font-size: 13px;
+    }
+
+    .dp-rel-long {
+      display: block;
+    }
+
+    .dp-rel-short {
+      display: none;
+    }
+
+    .dp-rel-ballot {
+      grid-auto-flow: column;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--half), auto);
+    }
+  }
+
+  @container dp-odds (width >= 700px) {
+    .dp-rel-narrow {
+      display: none;
+    }
+
+    .dp-rel-wide {
+      display: block;
+    }
+
+    .dp-rel-sets {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dp-rel-top {
+      padding-top: 14px;
+    }
+
+    .dp-rel-row {
+      min-height: 50px;
+    }
+
+    .dp-rel-name {
+      font-size: 14.5px;
+    }
+
+    .dp-rel-value:not(.is-compact) {
+      min-height: 36px;
+    }
+
+    .dp-rel-value.is-compact {
+      min-height: 40px;
+    }
+
+    .dp-rel-editor {
+      padding: 15px 16px 8px;
     }
   }
 

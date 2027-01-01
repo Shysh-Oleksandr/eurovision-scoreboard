@@ -16,6 +16,9 @@ interface SettingsModalState {
   openSetting: (settingId: string) => void;
   /** Opens it on Odds or Relations. */
   openTab: (tab: SettingsModalTab) => void;
+  /** Relations opens on its blocs (the search's "Voting blocs"), once. */
+  wantsBlocs: boolean;
+  setWantsBlocs: (wantsBlocs: boolean) => void;
   /**
    * Counts both jumps into General. Settings stays mounted between opens (search, scroll); a
    * jump starts General afresh instead.
@@ -30,6 +33,8 @@ export const useSettingsModalStore = create<SettingsModalState>((set) => ({
   isOpen: false,
   jumps: 0,
   target: null,
+  wantsBlocs: false,
+  setWantsBlocs: (wantsBlocs) => set({ wantsBlocs }),
   clearTarget: () => set({ target: null }),
   setOpen: (isOpen) => set({ isOpen }),
   openGroup: (group) => {

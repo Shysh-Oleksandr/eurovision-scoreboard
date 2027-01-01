@@ -8,6 +8,7 @@ export type SignInMode = 'signIn' | 'link';
 
 /** What the fan was about to do; the dialog's title says it. */
 export type SignInReason =
+  | 'bloc'
   | 'contest'
   | 'entries'
   | 'follow'

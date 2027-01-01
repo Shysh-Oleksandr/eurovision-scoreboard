@@ -1,255 +1,290 @@
 'use client';
-import { Flag, Info, Layers, Plus, Sparkles, Users } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 
-import { AddPairEditor } from './relations/AddPairEditor';
-import { CountryLens } from './relations/CountryLens';
-import { CreateBlocEditor } from './relations/CreateBlocEditor';
-import { CustomGroupCard } from './relations/CustomGroupCard';
-import { GroupCard } from './relations/GroupCard';
-import { MasterBlock } from './relations/MasterBlock';
-import { OverrideRow } from './relations/OverrideRow';
-import { PairListCard } from './relations/PairListCard';
+import OddsSlider from './odds/OddsSlider';
+import BlocList from './relations/BlocList';
+import ChangesTable from './relations/ChangesTable';
+import CountryTable from './relations/CountryTable';
+import ExampleVote from './relations/ExampleVote';
+import {
+  BuiltIn,
+  builtInOf,
+  builtInPatch,
+  changedVotes,
+  defaultsPatch,
+  firstCountry,
+  isChanged,
+} from './relations/model';
+import { RelationsProvider, useRelations } from './relations/RelationsContext';
 
-import Button from '@/components/common/Button';
-import { Option } from '@/components/common/customSelect/CustomSelect';
+import CaptionSelect from '@/components/common/CaptionSelect';
 import Segmented from '@/components/common/Segmented';
-import { cn } from '@/helpers/utils';
-import { useCountriesStore } from '@/state/countriesStore';
+import { SwitchRow } from '@/components/common/Switch';
+import { BaseCountry } from '@/models';
+import { playHaptic } from '@/native/haptics';
 import { useGeneralStore } from '@/state/generalStore';
-import { diasporaPresets } from '@/state/scoreboard/diaspora';
-import { useAuthStore } from '@/state/useAuthStore';
-import { getHostingCountryLogo } from '@/theme/hosting';
+import { DiasporaSettings } from '@/state/scoreboard/diaspora';
+import { useSettingsModalStore } from '@/state/settingsModalStore';
 
-const SectionHeader: React.FC<{
-  children: React.ReactNode;
-  sub?: string;
-  right?: React.ReactNode;
-}> = ({ children, sub, right }) => (
-  <div className="mb-2.5 flex items-center justify-between gap-2.5">
-    <div>
-      <div className="text-[11px] font-extrabold uppercase tracking-[0.11em] text-white/55">
-        {children}
-      </div>
-      {sub && <div className="mt-0.5 text-xs text-white/40">{sub}</div>}
-    </div>
-    {right}
-  </div>
-);
+type View = 'countries' | 'blocs' | 'changes';
 
-type Lens = 'blocs' | 'country';
+const BUILT_IN: BuiltIn[] = ['main', 'all', 'none'];
 
 interface RelationsSettingsProps {
-  onLoaded?: () => void;
+  participants: BaseCountry[];
 }
 
-const RelationsSettings: React.FC<RelationsSettingsProps> = ({ onLoaded }) => {
+/**
+ * Who votes for whom in random votes, laid out like Odds: a country's
+ * friends and rivals (or the blocs, or everything the fan changed) on the
+ * left, one column of controls on the right that stays put, folded above the
+ * list when narrow. Every relation in effect shows, whichever set it's from
+ * (docs/voting-simulation-engine-and-diaspora.md §5).
+ */
+const RelationsSettings: React.FC<RelationsSettingsProps> = ({
+  participants,
+}) => (
+  <RelationsProvider participants={participants}>
+    <RelationsView />
+  </RelationsProvider>
+);
+
+const RelationsView: React.FC = () => {
   const t = useTranslations('settings.relations');
-  const diaspora = useGeneralStore((s) => s.settings.diaspora);
+  const id = useId();
+  const { diaspora, now, base, entries } = useRelations();
   const setDiaspora = useGeneralStore((s) => s.setDiaspora);
-  const shouldUse2026WhiteHeartFlags = useGeneralStore(
-    (s) => s.settings.shouldUse2026WhiteHeartFlags,
+  const [view, setView] = useState<View>('countries');
+  const [code, setCode] = useState(() =>
+    firstCountry(
+      now,
+      entries.map((c) => c.code),
+    ),
   );
-  const isLoggedIn = useAuthStore((s) => !!s.user);
-  // Built-in names: relations aren't this contest's.
-  const getCanonicalCountries = useCountriesStore(
-    (s) => s.getCanonicalCountries,
+  const [isSliderOpen, setSliderOpen] = useState(false);
+  const [liveStrength, setLiveStrength] = useState(diaspora.strength);
+  const [last, setLast] = useState<{
+    message: string;
+    before: DiasporaSettings;
+  } | null>(null);
+  /** Bumped when many values change at once: the list sorts again. */
+  const [orderKey, setOrderKey] = useState(0);
+  const { enabled, strength } = diaspora;
+  const builtIn = builtInOf(diaspora);
+  const changes = changedVotes(diaspora.overrides, base).length;
+
+  useEffect(() => setLiveStrength(strength), [strength]);
+
+  // Settings stays mounted while closed: the Undo is for this visit only.
+  useEffect(
+    () => () => {
+      setLast(null);
+      setSliderOpen(false);
+    },
+    [],
   );
 
-  const [showAdd, setShowAdd] = useState(false);
-  const [lens, setLens] = useState<Lens>('blocs');
-  const [creating, setCreating] = useState(false);
-
-  const customGroups = diaspora.customGroups ?? [];
+  // The search's "Voting blocs", also when this tab was open before.
+  const wantsBlocs = useSettingsModalStore((s) => s.wantsBlocs);
 
   useEffect(() => {
-    onLoaded?.();
-  }, [onLoaded]);
+    if (!wantsBlocs) return;
+    setView('blocs');
+    useSettingsModalStore.getState().setWantsBlocs(false);
+  }, [wantsBlocs]);
 
-  const countryOptions: Option[] = useMemo(
-    () =>
-      getCanonicalCountries().map((c) => {
-        const { logo, isExisting } = getHostingCountryLogo(
-          c,
-          true,
-          shouldUse2026WhiteHeartFlags,
-        );
+  const runBulk = (message: string, patch: Partial<DiasporaSettings>) => {
+    setLast({ message, before: diaspora });
+    setDiaspora(patch);
+    setOrderKey((key) => key + 1);
+  };
 
-        return { label: c.name, value: c.code, imageUrl: logo, isExisting };
-      }),
-    [getCanonicalCountries, shouldUse2026WhiteHeartFlags],
+  const undo = () => {
+    if (!last) return;
+    const { before } = last;
+
+    // Blocs made or changed since stay.
+    setDiaspora({
+      strength: before.strength,
+      useBroadPreset: before.useBroadPreset,
+      useSpecialPairs: before.useSpecialPairs,
+      enabledGroupIds: before.enabledGroupIds,
+      overrides: before.overrides,
+    });
+    setLast(null);
+    setOrderKey((key) => key + 1);
+    playHaptic({ id: 'undo' });
+  };
+
+  const show = (next: View) => {
+    setView(next);
+    setLast(null);
+  };
+
+  const slider = (sliderId: string, labelled: boolean) => (
+    <OddsSlider
+      id={sliderId}
+      label={labelled ? t('effectOnVotes') : undefined}
+      ariaLabelledBy={labelled ? undefined : `${id}-caption`}
+      value={strength}
+      onChange={(value) => {
+        setDiaspora({ strength: value });
+        setLast(null);
+      }}
+      onLive={setLiveStrength}
+      minLabel={t('effectNone')}
+      maxLabel={t('effectStrong')}
+    />
   );
 
-  const { enabled } = diaspora;
-
   return (
-    <div className="relations-tab flex flex-col gap-3.5">
-      <MasterBlock diaspora={diaspora} setDiaspora={setDiaspora} />
-
-      <div
-        className={cn(
-          'flex flex-col gap-3.5 transition-opacity',
-          !enabled && 'pointer-events-none opacity-40',
-        )}
-      >
-        {/* Blocs / By-country lens */}
-        <div>
-          <SectionHeader
-            sub={lens === 'blocs' ? t('blocsSub') : undefined}
-            right={
-              <Segmented<Lens>
-                size="sm"
-                ariaLabel={t('lensByCountry')}
-                value={lens}
-                onChange={setLens}
-                options={[
-                  {
-                    value: 'blocs',
-                    label: t('lensBlocs'),
-                    icon: <Users size={15} />,
-                  },
-                  {
-                    value: 'country',
-                    label: t('lensByCountry'),
-                    icon: <Flag size={15} />,
-                  },
-                ]}
-              />
-            }
+    <div className="dp-odds dp-rel dp-flat">
+      <div className="dp-odds-layout">
+        <div className="dp-odds-side">
+          <SwitchRow
+            label={t('friendsAndRivals')}
+            hint={t(enabled ? 'intro' : 'introOff')}
+            isOn={enabled}
+            onChange={(isOn) => setDiaspora({ enabled: isOn })}
+          />
+          <div
+            inert={!enabled}
+            className={`flex flex-col gap-[10px] transition-opacity ${
+              enabled ? '' : 'opacity-40'
+            }`}
           >
-            {lens === 'blocs' ? t('lensBlocs') : t('lensByCountry')}
-          </SectionHeader>
-
-          {lens === 'blocs' ? (
-            <>
-              <div className="flex flex-col gap-2">
-                {diasporaPresets.groups.map((group) => (
-                  <GroupCard
-                    key={group.id}
-                    group={group}
-                    diaspora={diaspora}
-                    setDiaspora={setDiaspora}
+            <Segmented<'countries' | 'blocs'>
+              equal
+              ariaLabel={t('viewLabel')}
+              value={view === 'blocs' ? 'blocs' : 'countries'}
+              onChange={show}
+              options={[
+                { value: 'countries', label: t('countries') },
+                { value: 'blocs', label: t('blocs') },
+              ]}
+            />
+            <div className="dp-rel-wide pb-1 pt-1.5">
+              {slider(`${id}-effect`, true)}
+            </div>
+            <div className="dp-rel-sets">
+              <div className="dp-rel-narrow min-w-0">
+                <button
+                  type="button"
+                  aria-expanded={isSliderOpen}
+                  onClick={() => setSliderOpen((open) => !open)}
+                  className={`dp-act ${
+                    isSliderOpen ? 'is-on' : ''
+                  } flex h-[46px] w-full min-w-0 items-center gap-2 rounded-xl pl-3 pr-2.5 text-left normal-case`}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span
+                      id={`${id}-caption`}
+                      className="block truncate text-[11.5px] font-semibold leading-[1.15] text-white/75"
+                    >
+                      {t('effectOnVotes')}
+                    </span>
+                    <span className="block text-[14px] font-bold leading-[1.35] tabular-nums">
+                      {liveStrength}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`size-4 flex-none text-white/70 transition-transform ${
+                      isSliderOpen ? 'rotate-180' : ''
+                    }`}
                   />
-                ))}
-                {customGroups.map((group) => (
-                  <CustomGroupCard
-                    key={group.id}
-                    group={group}
-                    countryOptions={countryOptions}
-                  />
-                ))}
+                </button>
               </div>
-
-              {/* Custom blocs are account-only (they sync to your profile), so
-                  creation is gated on being signed in. */}
-              <div className="mt-2">
-                {!isLoggedIn ? (
-                  <div className="flex items-center gap-2 rounded-lg border border-dashed border-white/10 px-3 py-2.5 text-[11.5px] text-white/40">
-                    <Info size={14} className="shrink-0 text-primary-700" />
-                    <span>{t('signInToCreateBlocs')}</span>
-                  </div>
-                ) : creating ? (
-                  <CreateBlocEditor
-                    countryOptions={countryOptions}
-                    onClose={() => setCreating(false)}
-                  />
+              <CaptionSelect<BuiltIn>
+                caption={t('builtIn')}
+                value={builtIn}
+                onChange={(choice) =>
+                  runBulk(t(`builtInDone.${choice}`), builtInPatch(choice))
+                }
+                options={BUILT_IN.map((choice) => ({
+                  value: choice,
+                  label: t(`builtInNames.${choice}`),
+                  description: t(`builtInHints.${choice}`),
+                }))}
+              />
+            </div>
+            {isSliderOpen && (
+              <div className="dp-rel-narrow dp-odds-pop rounded-[14px] px-3.5 pb-3 pt-4">
+                {slider(`${id}-effect-pop`, false)}
+              </div>
+            )}
+            {(last || isChanged(diaspora, changes)) && (
+              <p className="dp-rel-note flex flex-wrap gap-x-2.5">
+                {last ? (
+                  <>
+                    <span>{last.message}</span>
+                    <button
+                      type="button"
+                      onClick={undo}
+                      className="dp-rel-link"
+                    >
+                      {t('undo')}
+                    </button>
+                  </>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setCreating(true)}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 py-3 text-[13px] font-bold text-white/70 transition-colors hover:bg-white/5"
-                  >
-                    <Plus size={17} />
-                    {t('createBloc')}
-                  </button>
+                  <>
+                    {changes > 0 && (
+                      <>
+                        <span>{t('youChanged', { count: changes })}</span>
+                        {view !== 'changes' && (
+                          <button
+                            type="button"
+                            onClick={() => show('changes')}
+                            className="dp-rel-link"
+                          >
+                            {t('showChanges')}
+                          </button>
+                        )}
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        runBulk(t('defaultsDone'), defaultsPatch());
+                        if (view === 'changes') setView('countries');
+                      }}
+                      className="dp-rel-link"
+                    >
+                      {t('backToDefaults')}
+                    </button>
+                  </>
                 )}
-              </div>
-
-              {diaspora.useBroadPreset && (
-                <div className="mt-2 flex gap-2 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-[11.5px] text-white/50">
-                  <Info
-                    size={14}
-                    className="mt-0.5 shrink-0 text-primary-700"
-                  />
-                  <span>{t('broadOnNote')}</span>
-                </div>
-              )}
-            </>
-          ) : (
-            <CountryLens diaspora={diaspora} />
-          )}
-        </div>
-
-        {/* Curated pair sets */}
-        <div>
-          <SectionHeader>{t('curated')}</SectionHeader>
-          <div className="flex flex-col gap-2">
-            <PairListCard
-              Icon={Sparkles}
-              title={t('specialTitle')}
-              sub={t('specialSub')}
-              pairs={diasporaPresets.specialPairs}
-              on={diaspora.useSpecialPairs}
-              onToggle={() =>
-                setDiaspora({ useSpecialPairs: !diaspora.useSpecialPairs })
-              }
-            />
-            <PairListCard
-              Icon={Layers}
-              title={t('broadTitle')}
-              sub={t('broadSub')}
-              pairs={diasporaPresets.broadPreset.pairs}
-              on={diaspora.useBroadPreset}
-              onToggle={() =>
-                setDiaspora({ useBroadPreset: !diaspora.useBroadPreset })
-              }
-              searchable
-              alwaysInteractive
-            />
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Your pairs */}
-        <div>
-          <SectionHeader
-            right={
-              <Button
-                size="sm"
-                onClick={() => setShowAdd((s) => !s)}
-                label={t('addPair')}
-                Icon={
-                  <Plus
-                    size={18}
-                    className={cn(
-                      'transition-transform',
-                      showAdd && 'rotate-45',
-                    )}
-                  />
-                }
-              />
-            }
+        <div className="dp-odds-list min-w-0">
+          <div
+            inert={!enabled}
+            className={`transition-opacity ${enabled ? '' : 'opacity-40'}`}
           >
-            {t('yourPairs')}
-          </SectionHeader>
-          {showAdd && (
-            <div className="mb-2.5">
-              <AddPairEditor countryOptions={countryOptions} />
-            </div>
-          )}
-          {diaspora.overrides.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-xs text-white/40">
-              {t('noPairs')}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {diaspora.overrides.map((o) => (
-                <OverrideRow key={`${o.from}-${o.to}`} override={o} />
-              ))}
-            </div>
-          )}
+            {view === 'countries' && (
+              <CountryTable
+                code={code}
+                onCodeChange={setCode}
+                orderKey={`${orderKey}`}
+              />
+            )}
+            {view === 'blocs' && <BlocList />}
+            {view === 'changes' && (
+              <ChangesTable onClose={() => setView('countries')} />
+            )}
+          </div>
+          {view === 'countries' && <ExampleVote key={code} code={code} />}
         </div>
       </div>
+
+      <p aria-live="polite" className="sr-only">
+        {last?.message ?? ''}
+      </p>
     </div>
   );
 };
