@@ -107,7 +107,9 @@ export type JuryPointsReveal = 'individual' | 'grouped' | 'list';
 export type SettingsModalTab = 'General' | 'Odds' | 'Relations';
 
 /** GLOSSARY: Reveal style. `ladder` is the default. */
-export type FinalRevealStyle = 'ladder' | 'bar';
+export type FinalRevealStyle = 'ladder' | 'bar' | 'side';
+/** How the last points come in the side by side reveal. */
+export type FinalRevealPoints = 'count' | 'once';
 
 /**
  * Where the winner confetti takes its colours: the original multicolour mix,
@@ -207,6 +209,7 @@ export const DEFAULT_SETTINGS: Settings = {
   finalRevealAnimationSpeed: 1.0,
   finalRevealLinearAnimation: false,
   finalRevealStyle: 'ladder',
+  finalRevealPoints: 'count',
   overrideThemeFont: false,
   overrideThemeFontAlias: 'montserrat',
   enableKeyboardShortcuts: true,
@@ -423,6 +426,8 @@ export interface Settings {
   finalRevealLinearAnimation: boolean;
   /** How the final reveal is drawn (GLOSSARY: Reveal style). */
   finalRevealStyle: FinalRevealStyle;
+  /** Side by side only (GLOSSARY: Last points). */
+  finalRevealPoints: FinalRevealPoints;
   /** When true, ignore the active theme's font and use `overrideThemeFontAlias`. */
   overrideThemeFont: boolean;
   overrideThemeFontAlias: string;

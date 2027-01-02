@@ -2205,7 +2205,7 @@
       },
       "reveal": {
         "title": "Change how the winner is revealed",
-        "text": "The last country’s televote can come on a <b>{ladder}</b>, on a <b>{bar}</b> or right on the scoreboard. It works with every theme.",
+        "text": "The last country’s televote can come on a <b>{ladder}</b>, on a <b>{bar}</b>, with the last two <b>{side}</b>, or right on the scoreboard. It works with every theme.",
         "words": "final reveal split screen last two countries 2026 winner animation"
       },
       "real": {
@@ -2663,6 +2663,13 @@
       "finalLadderHint": "It climbs place by place",
       "finalBar": "Bar",
       "finalBarHint": "A bar fills up to the leader",
+      "finalSide": "Side by side",
+      "finalSideHint": "A split screen of the last two",
+      "lastPoints": "Last points",
+      "lastCount": "Count up",
+      "lastCountHint": "As at Junior Eurovision 2026.",
+      "lastOnce": "All at once",
+      "lastOnceHint": "As at Eurovision from 2016 to 2024.",
       "finalOffHint": "Points land on the scoreboard",
       "speed": "Speed",
       "evenPace": "Even pace, no surprises",

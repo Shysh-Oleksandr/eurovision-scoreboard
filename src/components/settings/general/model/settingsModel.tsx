@@ -305,6 +305,12 @@ export const CATEGORIES: Category[] = [
                 picture: () => <FinalRevealPicture way="bar" />,
               },
               {
+                value: 'side',
+                labelKey: 'settings.list.finalSide',
+                captionKey: 'settings.list.finalSideHint',
+                picture: () => <FinalRevealPicture way="side" />,
+              },
+              {
                 value: 'off',
                 labelKey: 'settings.list.off',
                 captionKey: 'settings.list.finalOffHint',
@@ -313,6 +319,25 @@ export const CATEGORIES: Category[] = [
             ],
             childrenWhen: isOn,
             children: [
+              {
+                kind: 'segmented',
+                id: 'finalRevealPoints',
+                applies: (s) => s.finalRevealStyle === 'side',
+                choice: keyChoice('finalRevealPoints'),
+                labelKey: 'settings.list.lastPoints',
+                options: () => [
+                  {
+                    value: 'count',
+                    labelKey: 'settings.list.lastCount',
+                    descKey: 'settings.list.lastCountHint',
+                  },
+                  {
+                    value: 'once',
+                    labelKey: 'settings.list.lastOnce',
+                    descKey: 'settings.list.lastOnceHint',
+                  },
+                ],
+              },
               {
                 kind: 'slider',
                 id: 'finalRevealAnimationSpeed',
@@ -327,6 +352,10 @@ export const CATEGORIES: Category[] = [
               {
                 kind: 'switch',
                 id: 'finalRevealLinearAnimation',
+                // All at once has no pace to even out.
+                applies: (s) =>
+                  s.finalRevealStyle !== 'side' ||
+                  s.finalRevealPoints === 'count',
                 settingKey: 'finalRevealLinearAnimation',
                 labelKey: 'settings.list.evenPace',
                 descKey: 'settings.list.evenPaceHint',

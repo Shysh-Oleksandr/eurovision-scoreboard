@@ -2205,7 +2205,7 @@
       },
       "reveal": {
         "title": "Changer la révélation du gagnant",
-        "text": "Le télévote du dernier pays peut arriver sur une <b>{ladder}</b>, sur une <b>{bar}</b> ou directement au tableau. Ça marche avec tous les thèmes.",
+        "text": "Le télévote du dernier pays peut arriver sur une <b>{ladder}</b>, sur une <b>{bar}</b>, avec les deux derniers (<b>{side}</b>) ou directement au tableau. Ça marche avec tous les thèmes.",
         "words": "révélation finale écran partagé deux derniers pays 2026 vainqueur animation"
       },
       "real": {
@@ -2663,6 +2663,13 @@
       "finalLadderHint": "Il monte place par place",
       "finalBar": "Barre",
       "finalBarHint": "Une barre se remplit jusqu’au premier",
+      "finalSide": "Côte à côte",
+      "finalSideHint": "Les deux derniers en écran partagé",
+      "lastPoints": "Derniers points",
+      "lastCount": "En comptant",
+      "lastCountHint": "Comme à l’Eurovision Junior 2026.",
+      "lastOnce": "D’un coup",
+      "lastOnceHint": "Comme à l’Eurovision de 2016 à 2024.",
       "finalOffHint": "Les points arrivent sur le tableau",
       "speed": "Vitesse",
       "evenPace": "Rythme régulier, sans surprises",

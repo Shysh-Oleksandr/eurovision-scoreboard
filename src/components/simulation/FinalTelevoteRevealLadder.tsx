@@ -33,6 +33,10 @@ import {
 } from './finalTelevoteReveal/ladder/useLadderLayout';
 import { useLadderRevealAnimation } from './finalTelevoteReveal/ladder/useLadderRevealAnimation';
 import { useLadderStyles } from './finalTelevoteReveal/ladder/useLadderStyles';
+import {
+  RevealSnapshot,
+  takeRevealSnapshot,
+} from './finalTelevoteReveal/snapshot';
 import { FinalTelevoteRevealProps } from './finalTelevoteReveal/types';
 
 import {
@@ -43,60 +47,21 @@ import { Country } from '@/models';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
-import {
-  FinalRevealPlaces,
-  getFinalRevealPlaces,
-} from '@/state/scoreboard/finalRevealPlaces';
-import { buildStageTiebreak } from '@/state/scoreboard/tiebreak';
-import { useScoreboardStore } from '@/state/scoreboardStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
-interface LadderSnapshot {
-  places: FinalRevealPlaces;
-  leader: Country;
-  last: Country;
+interface LadderSnapshot extends RevealSnapshot {
   shortCodes: Record<string, string>;
 }
 
-/**
- * The standings as the reveal starts. Everyone but the last country is
- * final, so this never changes while the panel is up. Mounted after the last
- * country's televote already landed (a remount mid-reveal), it counts from
- * before that televote.
- */
 const takeSnapshot = (lastCode: string): LadderSnapshot | null => {
-  const state = useScoreboardStore.getState();
-  const stage = state.getCurrentStage();
-  const lastNow = stage?.countries.find((c) => c.code === lastCode);
+  const snapshot = takeRevealSnapshot(lastCode);
 
-  if (!stage || !lastNow) return null;
-
-  const last = lastNow.isVotingFinished
-    ? {
-        ...lastNow,
-        points: lastNow.points - lastNow.televotePoints,
-        televotePoints: 0,
-      }
-    : lastNow;
-  const countries = stage.countries.map((c) =>
-    c.code === lastCode ? last : c,
-  );
-  const places = getFinalRevealPlaces(
-    countries,
-    lastCode,
-    stage.runningOrder,
-    buildStageTiebreak(stage.votingMode, state.predefinedVotes[stage.id]),
-  );
-  const leader = countries.find((c) => c.code === places?.leaderCode);
-
-  if (!places || !leader) return null;
+  if (!snapshot) return null;
 
   return {
-    places,
-    leader,
-    last,
+    ...snapshot,
     shortCodes: getShortCodes(
-      stage.countries,
+      snapshot.countries,
       getChosenShortCodes(useCountriesStore.getState().customCountries),
     ),
   };

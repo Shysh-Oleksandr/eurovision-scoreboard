@@ -207,9 +207,9 @@ const BoardHeader = ({
 
   const isRevealRunning =
     revealActive && isVotingOver && !revealAnimationComplete;
-  // The ladder style names the leader and the winner on its own tags, so it
-  // gets no teaser (and the winner stays hidden until it lands).
-  const isTeaserShown = isRevealRunning && revealStyle !== 'ladder';
+  // The other styles name the leader and the winner themselves, so they get
+  // no teaser here (and the winner stays hidden until it lands).
+  const isTeaserShown = isRevealRunning && revealStyle === 'bar';
 
   let displayText: React.ReactNode;
 

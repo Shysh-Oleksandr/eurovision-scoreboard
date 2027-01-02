@@ -70,6 +70,7 @@ export const SYNCED_SETTINGS_KEYS = [
   'finalRevealAnimationSpeed',
   'finalRevealLinearAnimation',
   'finalRevealStyle',
+  'finalRevealPoints',
   // audio
   'disableAllThemeAudio',
   'officialThemeSound',

@@ -870,6 +870,7 @@ const BoardStage = ({
           {showRevealPanel && revealData ? (
             <FinalReveal
               style={revealData.style}
+              points={revealData.points}
               leaderCountryCode={revealData.leaderCode}
               lastCountryCode={revealData.lastCode}
               pointsNeeded={revealData.pointsNeeded}

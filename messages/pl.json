@@ -2205,7 +2205,7 @@
       },
       "reveal": {
         "title": "Zmiana sposobu ogłoszenia zwycięzcy",
-        "text": "Televoting ostatniego kraju może pojawić się jako <b>{ladder}</b>, <b>{bar}</b> albo od razu na tablicy. Działa to z każdym motywem.",
+        "text": "Televoting ostatniego kraju może pojawić się jako <b>{ladder}</b>, <b>{bar}</b>, <b>{side}</b> albo od razu na tablicy. Działa to z każdym motywem.",
         "words": "finałowe ujawnienie ostatnie głosowanie podzielony ekran dwa kraje 2026 animacja"
       },
       "real": {
@@ -2663,6 +2663,13 @@
       "finalLadderHint": "Wspina się miejsce po miejscu",
       "finalBar": "Pasek",
       "finalBarHint": "Pasek rośnie do lidera",
+      "finalSide": "Obok siebie",
+      "finalSideHint": "Ostatnia dwójka na podzielonym ekranie",
+      "lastPoints": "Ostatnie punkty",
+      "lastCount": "Odliczanie w górę",
+      "lastCountHint": "Jak na Eurowizji Junior 2026.",
+      "lastOnce": "Naraz",
+      "lastOnceHint": "Jak na Eurowizji od 2016 do 2024.",
       "finalOffHint": "Punkty trafiają na tablicę",
       "speed": "Szybkość",
       "evenPace": "Równe tempo, bez niespodzianek",

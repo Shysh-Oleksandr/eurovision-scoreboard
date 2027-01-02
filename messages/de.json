@@ -2205,7 +2205,7 @@
       },
       "reveal": {
         "title": "Ändern, wie der Sieger enthüllt wird",
-        "text": "Das Televoting des letzten Landes kann auf einer <b>{ladder}</b>, auf einem <b>{bar}</b> oder direkt auf der Anzeigetafel kommen. Das geht mit jedem Theme.",
+        "text": "Das Televoting des letzten Landes kann auf einer <b>{ladder}</b>, auf einem <b>{bar}</b>, mit den letzten zwei (<b>{side}</b>) oder direkt auf der Anzeigetafel kommen. Das geht mit jedem Theme.",
         "words": "finale enthüllung geteilter bildschirm split screen letzte zwei länder 2026 gewinner animation"
       },
       "real": {
@@ -2663,6 +2663,13 @@
       "finalLadderHint": "Es steigt Platz für Platz",
       "finalBar": "Balken",
       "finalBarHint": "Ein Balken füllt sich bis zum Führenden",
+      "finalSide": "Nebeneinander",
+      "finalSideHint": "Die letzten zwei im geteilten Bildschirm",
+      "lastPoints": "Letzte Punkte",
+      "lastCount": "Hochzählen",
+      "lastCountHint": "Wie beim Junior Eurovision 2026.",
+      "lastOnce": "Auf einmal",
+      "lastOnceHint": "Wie beim Eurovision von 2016 bis 2024.",
       "finalOffHint": "Punkte erscheinen auf der Anzeigetafel",
       "speed": "Tempo",
       "evenPace": "Gleichmäßig, ohne Überraschungen",

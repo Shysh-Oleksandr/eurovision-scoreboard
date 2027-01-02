@@ -87,6 +87,7 @@ export const HELP_GROUPS: HelpGroup[] = [
         names: {
           ladder: 'settings.list.finalLadder',
           bar: 'settings.list.finalBar',
+          side: 'settings.list.finalSide',
         },
         setting: 'enableFinalReveal',
       },

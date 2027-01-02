@@ -117,7 +117,9 @@ export const ItemNode: React.FC<ItemNodeProps> = ({ item, env }) => {
     (s) => item.needs?.isMet(s.settings) ?? true,
   );
 
-  if ((item.when && !item.when(env)) || !isNeedMet) return null;
+  const applies = useGeneralStore((s) => item.applies?.(s.settings) ?? true);
+
+  if (!applies || !isNeedMet || (item.when && !item.when(env))) return null;
 
   const children =
     showsChildren &&

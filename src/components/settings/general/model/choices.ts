@@ -70,6 +70,7 @@ export const finalRevealChoice = mergedChoice(
   {
     ladder: { enableFinalReveal: true, finalRevealStyle: 'ladder' },
     bar: { enableFinalReveal: true, finalRevealStyle: 'bar' },
+    side: { enableFinalReveal: true, finalRevealStyle: 'side' },
     off: { enableFinalReveal: false },
   },
 );

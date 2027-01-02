@@ -218,14 +218,19 @@ const Simulation = () => {
 
       if (!info) return;
 
+      const { finalRevealStyle, finalRevealPoints } =
+        useGeneralStore.getState().settings;
+
       setRevealData({
         leaderCode: info.leaderCode,
         lastCode: info.lastCode,
         pointsNeeded: info.pointsNeeded,
+        // Anything else an account saved is the default style.
         style:
-          useGeneralStore.getState().settings.finalRevealStyle === 'bar'
-            ? 'bar'
+          finalRevealStyle === 'bar' || finalRevealStyle === 'side'
+            ? finalRevealStyle
             : 'ladder',
+        points: finalRevealPoints === 'once' ? 'once' : 'count',
       });
     }, Math.max(REVEAL_TRIGGER_DELAY_MS, getTelevoteAnimationLeftMs()));
 
@@ -337,6 +342,7 @@ const Simulation = () => {
                 {showRevealPanel && revealData ? (
                   <FinalReveal
                     style={revealData.style}
+                    points={revealData.points}
                     leaderCountryCode={revealData.leaderCode}
                     lastCountryCode={revealData.lastCode}
                     pointsNeeded={revealData.pointsNeeded}

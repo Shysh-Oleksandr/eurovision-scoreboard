@@ -2205,7 +2205,7 @@
       },
       "reveal": {
         "title": "Cambiare come si scopre il vincitore",
-        "text": "Il televoto dell’ultimo paese può arrivare su una <b>{ladder}</b>, su una <b>{bar}</b> o direttamente sul tabellone. Funziona con tutti i temi.",
+        "text": "Il televoto dell’ultimo paese può arrivare su una <b>{ladder}</b>, su una <b>{bar}</b>, con gli ultimi due (<b>{side}</b>) o direttamente sul tabellone. Funziona con tutti i temi.",
         "words": "rivelazione finale schermo diviso ultimi due paesi 2026 animazione"
       },
       "real": {
@@ -2663,6 +2663,13 @@
       "finalLadderHint": "Sale posto dopo posto",
       "finalBar": "Barra",
       "finalBarHint": "Una barra si riempie fino al primo",
+      "finalSide": "Fianco a fianco",
+      "finalSideHint": "Gli ultimi due a schermo diviso",
+      "lastPoints": "Ultimi punti",
+      "lastCount": "Contando",
+      "lastCountHint": "Come al Junior Eurovision 2026.",
+      "lastOnce": "Tutti insieme",
+      "lastOnceHint": "Come all’Eurovision dal 2016 al 2024.",
       "finalOffHint": "I punti arrivano sul tabellone",
       "speed": "Velocità",
       "evenPace": "Ritmo costante, senza sorprese",

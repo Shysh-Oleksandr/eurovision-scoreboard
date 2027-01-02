@@ -1,5 +1,5 @@
 import { BaseCountry, Country, EventStage } from '../../models';
-import type { FinalRevealStyle } from '../generalStore';
+import type { FinalRevealPoints, FinalRevealStyle } from '../generalStore';
 
 import type { TypedTelevoteByStage } from './typedTelevote';
 
@@ -32,6 +32,8 @@ export type RevealData = {
    * header agree even if the setting changes mid-reveal.
    */
   style: FinalRevealStyle;
+  /** Side by side: how the last points come, fixed as the style is. */
+  points?: FinalRevealPoints;
 };
 
 // Televote award for the last Grand Final country that has been buffered (not yet

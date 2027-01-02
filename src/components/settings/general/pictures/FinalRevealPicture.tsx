@@ -94,13 +94,74 @@ const Bar: React.FC = () => (
   </>
 );
 
+/** The last two next to each other, their totals in the inner corners. */
+const Side: React.FC = () => {
+  const corners = useCorners();
+
+  return (
+    <>
+      {(
+        [
+          { x: 5, code: 'SE', name: 'SWE', points: 342, totalX: 44 },
+          { x: 83, code: 'FI', name: 'FIN', points: 287, totalX: 0 },
+        ] as const
+      ).map(({ x, code, name, points, totalX }) => (
+        <g key={code}>
+          <svg x={x} y={8} width={72} height={54} viewBox="0 0 72 54">
+            <image
+              href={`/flags/${code.toLowerCase()}.svg`}
+              x={-4}
+              width={81}
+              height={54}
+              preserveAspectRatio="xMidYMid slice"
+            />
+            <rect
+              x={totalX}
+              y={34}
+              width={28}
+              height={20}
+              className="fill-countryItem-juryLastPointsBg"
+            />
+            <BoardText
+              x={totalX + 14}
+              y={45.6}
+              size={11}
+              className="fill-countryItem-juryLastPointsText"
+              middle
+            >
+              {points}
+            </BoardText>
+          </svg>
+          <rect
+            x={x}
+            y={66}
+            width={72}
+            height={15}
+            rx={corners(15)}
+            className="fill-countryItem-juryBg"
+          />
+          <BoardText
+            x={x + 6}
+            y={75.8}
+            size={8.5}
+            className="fill-countryItem-juryCountryText"
+          >
+            {name}
+          </BoardText>
+        </g>
+      ))}
+    </>
+  );
+};
+
 /** How the last country gets its televote. */
 export const FinalRevealPicture: React.FC<{
-  way: 'ladder' | 'bar' | 'off';
+  way: 'ladder' | 'bar' | 'side' | 'off';
 }> = ({ way }) => (
   <Picture>
     {way === 'ladder' && <Ladder />}
     {way === 'bar' && <Bar />}
+    {way === 'side' && <Side />}
     {way === 'off' && <PictureBoard last={{ 1: 151 }} />}
   </Picture>
 );
