@@ -2281,8 +2281,8 @@
       },
       "image": {
         "title": "Share the result as an image",
-        "text": "Press <b>{share}</b> in the results or in <more></more>. For posters, top tens and other pictures, go to <b>{graphics}</b>.",
-        "words": "picture download screenshot export scoreboard post instagram"
+        "text": "Press <b>{share}</b> in the results or in <more></more>. For posters, top tens and other pictures, go to <b>{graphics}</b>. To make one for every country at once, open a design about one and press <b>{all}</b>.",
+        "words": "picture download screenshot export scoreboard post instagram all countries at once"
       },
       "stats": {
         "title": "See who voted for whom",
@@ -3624,6 +3624,110 @@
       "remove": "Remove",
       "cantEdit": "This photo can’t be edited here. You can change it for another one.",
       "notSaved": "The photo couldn’t be saved. Try again, or try another one."
+    },
+    "all": {
+      "title": "Make all",
+      "start": "Make all {count}",
+      "who": "Who’s in it",
+      "scope": {
+        "contest": "Whole contest, {count} from A to Z",
+        "ordered": "{name}, {count} in running order",
+        "stage": "{name}, {count} from A to Z",
+        "qualified": "Qualified from {name}, {count}"
+      },
+      "ticked": "{on} of {all}",
+      "gap": {
+        "photo": "{count} without a photo",
+        "song": "{count} without a song",
+        "number": "{count} without a number"
+      },
+      "make": "Make {count, plural, =1 {# picture} other {# pictures}}",
+      "makeOther": "Make the other {count}",
+      "makeAgain": "Make {count} again",
+      "backToPictures": "Back to the {count, plural, =1 {picture} other {# pictures}}",
+      "stop": "Stop",
+      "progress": "{made} of {all}",
+      "madeOf": "{made} of {all} made",
+      "pictures": "{count, plural, =1 {# picture} other {# pictures}}",
+      "picturesChanged": "{count, plural, =1 {# picture} other {# pictures}}, {changed} changed",
+      "pausesApp": "It pauses when you leave the app.",
+      "pausesTab": "It pauses while this tab is hidden.",
+      "backToList": "Back to the list",
+      "change": "Change",
+      "changed": "Changed",
+      "notMade": "Couldn’t be made",
+      "tryAgain": "Try again",
+      "saveOne": "Save this picture",
+      "failed": {
+        "photo": "{name}’s photo couldn’t be opened.",
+        "flag": "{name}’s flag couldn’t be loaded.",
+        "picture": "A picture in {name}’s design couldn’t be loaded.",
+        "other": "{name}’s picture couldn’t be made.",
+        "many": "{count} pictures couldn’t be made. They’re marked below.",
+        "flags": "{count} flags couldn’t be loaded. Check your connection, then try again."
+      },
+      "news": {
+        "done": "{count, plural, =1 {# picture is} other {# pictures are}} ready.",
+        "stopped": "Stopped. {made} of {all} made.",
+        "failed": "{made} of {all} made, {failed} couldn’t be."
+      },
+      "save": "Save {count}",
+      "saveAll": "Save all {count}",
+      "download": "Download {count}",
+      "downloadAll": "Download all {count}",
+      "saveOther": "Save the other {count}",
+      "shareAll": "Share them all",
+      "saving": "Saving {count} of {all}",
+      "saved": "{count, plural, =1 {Saved} other {All # saved}}",
+      "shared": "{count, plural, =1 {# picture} other {# pictures}} shared",
+      "savedOf": "{count} of {all} saved",
+      "inGallery": "In your gallery, in the album DouzePoints.",
+      "inPhotos": "In Photos.",
+      "phoneFull": "Your phone is full. Make room, then save the other {count}.",
+      "notSaved": "The pictures couldn’t be saved. Try again.",
+      "photos": {
+        "each": "A photo for each",
+        "same": "The same for all",
+        "addMany": "Add photos",
+        "hint": "Photos go in from the top, or by the country in their file name.",
+        "hintNames": "Photos go in from the top, or by the name in their file name.",
+        "makers": "The maker’s photo stays on {name} only.",
+        "added": "{count, plural, =1 {# photo} other {# photos}} added.",
+        "left": "{count, plural, =1 {# had} other {# had}} no row left.",
+        "add": "Add a photo for {name}",
+        "change": "Change the photo of {name}",
+        "edit": "Edit photo",
+        "swap": "Swap with…",
+        "swapWith": "Swap {name}’s photo with…",
+        "swapHere": "Swap with {name}",
+        "how": {
+          "fromTop": "They went in from the top.",
+          "byName": "All of them were found by their file name.",
+          "mixed": "{byName, plural, =1 {# was} other {# were}} found by their file name, {rest} went in from the top."
+        },
+        "hintTouch": "Tick the photos in this order: they go in from the top."
+      },
+      "byCountry": "By country",
+      "says": "{names} {count, plural, =1 {says} other {say}} “{message}”.",
+      "say": "{count} say “{message}”.",
+      "othersIn": "The others are confirmed.",
+      "everyoneIn": "Everyone is confirmed.",
+      "possibleWinners": "One for every possible winner. Post the right one after the final.",
+      "allSay": "{count, plural, =1 {It says} other {All # say}} “{words}”",
+      "startedAgain": "The list is as it was at first.",
+      "undo": "Undo",
+      "undone": "Back",
+      "leave": {
+        "title": "Leave without saving?",
+        "text": "{count, plural, =1 {The picture goes.} other {The # pictures go.}}",
+        "photosStay": "Your photos and changes stay on this device, so you can make them again.",
+        "again": "You can make them again any time.",
+        "notKept": "This device has no room for your photos and changes, so they go too.",
+        "keep": "Keep them",
+        "leave": "Leave"
+      },
+      "restNotSaved": "The other {count} couldn’t be saved. Try again.",
+      "zipOnPhone": "Open {file} in your downloads."
     }
   },
   "moderation": {

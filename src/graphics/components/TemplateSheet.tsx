@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   Copy,
   Download,
+  Images,
   PencilLine,
   RotateCcw,
   Share2,
@@ -15,6 +16,7 @@ import { useTranslations } from 'next-intl';
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -44,7 +46,18 @@ import {
 } from '../model/elements';
 import { newElementId } from '../model/serialize';
 import { asShown, ShownAs } from '../model/shownAs';
+import AllFoot from '../page/all/AllFoot';
+import AllList from '../page/all/AllList';
+import { AllNews } from '../page/all/AllNews';
+import AllPictures from '../page/all/AllPictures';
+import { pictureFile } from '../page/all/pictureNames';
+import RowPhotoWindow from '../page/all/RowPhotoWindow';
+import { useLeaveGuard } from '../page/all/useLeaveGuard';
+import { AllRow, useMakeAll } from '../page/all/useMakeAll';
+import { useRowPhotos } from '../page/all/useRowPhotos';
+import { useSaveAll } from '../page/all/useSaveAll';
 import { SlotEntry, toSlotEntry } from '../page/CountriesField';
+import { DesignSource, fillDesign } from '../page/designFor';
 import DesignForm, {
   DesignFormHandle,
   OneCountryField,
@@ -72,16 +85,12 @@ import {
   useGraphicsStudioStore,
 } from '../state/graphicsStudioStore';
 import {
-  applyCountryFill,
   copiedCountry,
   countryPartsOf,
-  fillCountry,
   FillEntry,
   filledTexts,
-  fillSlots,
   savedCountries,
 } from '../templates/countryParts';
-import { applyTemplateField } from '../templates/fields';
 import { formFieldsOf } from '../templates/formFields';
 import { originOf } from '../templates/own/madeFrom';
 
@@ -93,6 +102,7 @@ import Modal from '@/components/common/Modal/Modal';
 import { IconButton } from '@/graphics/editor/ui/controls';
 import { useThemeName } from '@/graphics/editor/useEditorContext';
 import { toast } from '@/helpers/toast';
+import { useBackHandler } from '@/hooks/useBackHandler';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { openProfileContent } from '@/state/profileContentRequestStore';
@@ -100,6 +110,7 @@ import { useAuthStore } from '@/state/useAuthStore';
 
 import '@/graphics/editor/editor.css';
 import '@/graphics/page/designPage.css';
+import '@/graphics/page/all/makeAll.css';
 
 type Result =
   | { kind: 'idle' }
@@ -180,6 +191,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const tc = useTranslations('common');
   const tp = useTranslations('graphics.page');
   const to = useTranslations('graphics.own');
+  const ta = useTranslations('graphics.all');
   const phone = !useMediaQuery('(min-width: 576px)');
   // The form beside the picture, once both have room.
   const wide = useMediaQuery('(min-width: 840px)');
@@ -222,25 +234,29 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     () => picked && (findFillEntry(fill.groups, picked.code) ?? picked),
     [picked, fill.groups],
   );
-  const design = useMemo(() => {
-    let out = base;
-
-    // Ours are built for the picked country already.
-    if (entry && oneCountry && !own) {
-      out = applyCountryFill(
-        out,
-        fillCountry(out, oneCountry, entry, fill.own),
-      );
-    }
-    if (slotEntries && slotParts) {
-      out = applyCountryFill(out, fillSlots(out, slotParts, slotEntries));
-    }
-    values.forEach((value, path) => {
-      out = applyTemplateField(out, path, value);
-    });
-
-    return out;
-  }, [base, values, entry, oneCountry, own, slotEntries, slotParts, fill.own]);
+  const drawn = useMemo<DesignSource>(
+    () =>
+      own
+        ? { kind: 'own', own: own.own, input: own.input }
+        : {
+            kind: 'saved',
+            design: request.design,
+            country: oneCountry,
+            names: fill.own,
+          },
+    [own, request.design, oneCountry, fill.own],
+  );
+  const design = useMemo(
+    () =>
+      fillDesign(
+        drawn,
+        base,
+        entry,
+        values,
+        slotEntries && slotParts && { parts: slotParts, entries: slotEntries },
+      ),
+    [drawn, base, entry, values, slotEntries, slotParts],
+  );
   const remember = own?.remember;
   const setField = useCallback(
     (path: string, value: unknown) => {
@@ -315,12 +331,92 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const themeName = useThemeName(design);
   const [result, setResult] = useState<Result>({ kind: 'idle' });
   const nodeRef = useRef<HTMLDivElement | null>(null);
+  const keepsPhotoRef = useRef<(src: string) => boolean>(() => false);
+  const pagePhotos = usePagePhotos({
+    design,
+    values,
+    onField: setField,
+    nodeRef,
+    photoPlace: own?.photoPlace,
+    isKept: (src) => keepsPhotoRef.current(src),
+  });
+  const measuredRef = useRef<{ width: number; height: number } | null>(null);
+  const fields = useMemo(
+    () =>
+      own
+        ? ownFields(own, (label, n) => to(`field.${label}`, { n }))
+        : formFieldsOf(base),
+    [own, base, to],
+  );
+  const { fellBack, ensure } = usePictureFallback(own);
+  const title =
+    request.source.kind === 'builtin'
+      ? tg(`templates.${request.source.templateId}.name`)
+      : (request.source.kind === 'cloud' && request.source.record.name) ||
+        design.name;
+  const markUsedRef = useRef<() => void>(() => {});
+  const all = useMakeAll({
+    source: drawn,
+    requestId: request,
+    designKey:
+      request.source.kind === 'own'
+        ? `own:${request.source.id}`
+        : request.source.kind === 'cloud'
+        ? request.source.record._id
+        : null,
+    name: request.source.kind === 'cloud' ? request.source.record.name : '',
+    kind:
+      own?.own.kind ??
+      (request.source.kind === 'cloud'
+        ? request.source.record.kind
+        : undefined),
+    base,
+    parts: oneCountry,
+    fields,
+    values,
+    setValues,
+    onScreen: isCountryEmpty
+      ? null
+      : (own ? own.entry : entry)?.code ?? oneCountry?.home.code ?? null,
+    nodeRef,
+    measured: () => measuredRef.current,
+    photos: pagePhotos,
+    ensurePicture: ensure,
+    scale: SCALE,
+    isWide: wide,
+    onMade: () => markUsedRef.current(),
+  });
+  const rowPhotos = useRowPhotos({
+    all,
+    placeOf: pagePhotos.placeOf,
+    isInForm: (src) => [...values.values()].includes(src),
+  });
+
+  keepsPhotoRef.current = (src) =>
+    Object.values(all.choices.photos).some((photo) => photo.src === src);
+  const saving = useSaveAll(
+    `${title}, ${fill.contestName}`,
+    all.status !== 'idle',
+  );
+  const isAllOpen = all.view !== 'form';
+  const unsaved = all.unsavedCount(saving.isSaved);
+  const { leave, question } = useLeaveGuard({
+    count: unsaved,
+    hasPhotos: Object.keys(all.choices.photos).length > 0,
+    isKept: all.isKept,
+    onAsk: all.stop,
+    layer: request.layer,
+  });
+
+  // Esc and Android's Back leave the list, not the page.
+  useBackHandler(isAllOpen, all.back, { closesOnEscape: true });
   // Changed texts shrink to fit their boxes; the editor gets these sizes.
   const fitsRef = useRef(new Map<string, number>());
+  const shownBase = all.drawn?.base ?? base;
   const textFit = useMemo(() => {
     const saved = new Map<string, string>();
 
-    walkElements(base.elements, (el) => {
+    walkElements(shownBase.elements, (el) => {
       if (el.type === 'text') saved.set(el.id, el.text);
     });
     fitsRef.current = new Map();
@@ -330,7 +426,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       onFit: (id: string, fit: TextFitResult) =>
         void fitsRef.current.set(id, fit.size),
     };
-  }, [base]);
+  }, [shownBase]);
   // What it shows where it only says what to follow (model/shownAs.ts).
   const colorsRef = useRef<DesignColors | null>(null);
   const sizesRef = useRef(new Map<string, number>());
@@ -345,15 +441,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const keepSize = useCallback((id: string, size: number) => {
     sizesRef.current.set(id, size);
   }, []);
-  const pagePhotos = usePagePhotos({
-    design,
-    values,
-    onField: setField,
-    nodeRef,
-    photoPlace: own?.photoPlace,
-  });
   const resultRef = useRef<HTMLElement | null>(null);
-  const measuredRef = useRef<{ width: number; height: number } | null>(null);
   const engineRef = useRef<ExportEngine>('snapdom');
   const busyRef = useRef(false);
 
@@ -367,9 +455,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   // Reactions made here show at once (the lists are patched separately).
   const [counts, setCounts] = useState<DesignCounts>(() => countsOf(cloud));
   const usedReportedRef = useRef(false);
-  const markUsedRef = useRef<() => void>(() => {});
   const topRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<DesignFormHandle>(null);
+  const formPaneRef = useRef<HTMLDivElement>(null);
+  /** Where the form was when the list took its place. */
+  const formTopRef = useRef<number | null>(null);
   const [focusedField, setFocusedField] = useState<string | null>(null);
   // A phone's keyboard takes the footer's place and most of the picture's.
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
@@ -378,6 +468,18 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     setScroller(node);
   }, []);
   const typing = useKeyboardRoom(scroller, !wide);
+
+  // Back in the form: where it was, with the focus on what opened the list.
+  useLayoutEffect(() => {
+    if (isAllOpen || formTopRef.current === null) return;
+    const pane = wide ? formPaneRef.current : topRef.current;
+
+    pane?.scrollTo({ top: formTopRef.current });
+    pane
+      ?.querySelector<HTMLElement>('[data-field="all"] button')
+      ?.focus({ preventScroll: true });
+    formTopRef.current = null;
+  }, [isAllOpen, wide]);
 
   // The field being typed in stays between the picture and the keyboard.
   useEffect(() => {
@@ -402,19 +504,6 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request]);
 
-  const fields = useMemo(
-    () =>
-      own
-        ? ownFields(own, (label, n) => to(`field.${label}`, { n }))
-        : formFieldsOf(base),
-    [own, base, to],
-  );
-  const title =
-    source.kind === 'builtin'
-      ? tg(`templates.${source.templateId}.name`)
-      : cloud?.name ?? design.name;
-
-  const { fellBack, ensure } = usePictureFallback(own);
   const generate = useCallback(
     async (engine?: ExportEngine) => {
       const node = nodeRef.current;
@@ -516,11 +605,15 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
 
   const openOther = (record: NonNullable<typeof cloud>) => {
     try {
-      openSheet({
-        design: parseDesign(record.design),
-        source: { kind: 'cloud', record },
-        layer: request.layer,
-      });
+      const other = parseDesign(record.design);
+
+      leave(() =>
+        openSheet({
+          design: other,
+          source: { kind: 'cloud', record },
+          layer: request.layer,
+        }),
+      );
     } catch (err) {
       console.error('Unreadable design', err);
       toast.error(tg('toast.unreadable'));
@@ -592,10 +685,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
 
   // Back to the place it was opened from; a link opens on Community.
   const backTab = galleryOpen ? galleryTab : 'community';
-  const backToGallery = () => {
-    onClose();
-    setGalleryOpen(true, backTab);
-  };
+  const backToGallery = () =>
+    leave(() => {
+      onClose();
+      setGalleryOpen(true, backTab);
+    });
 
   const backLabel =
     backTab === 'community' ? tl('community') : tl(`library.${backTab}`);
@@ -625,7 +719,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           !wide && by && <p>{tp('by', { name: by })}</p>
         )}
       </div>
-      <IconButton label={t('close')} onClick={onClose}>
+      <IconButton label={t('close')} onClick={() => leave(onClose)}>
         <X className="size-[18px]" />
       </IconButton>
     </div>
@@ -740,21 +834,28 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     <TextFitContext.Provider value={textFit}>
       <ShrinkFitContext.Provider value={keepSize}>
         <DesignPicture
-          design={design}
+          design={all.drawn?.design ?? design}
+          isSmall={isAllOpen && (!wide || all.view === 'pictures')}
           onColors={keepColors}
           nodeRef={nodeRef}
           frame={wide ? 'stage' : 'band'}
           scroller={scroller}
           typing={typing}
-          layer={(zoom) => (
-            <PictureTargets
-              nodeRef={nodeRef}
-              zoom={zoom}
-              targets={targets}
-              focused={focusedField}
-              onPress={(field) => formRef.current?.focusField(field)}
-            />
-          )}
+          layer={(zoom) =>
+            isAllOpen ? (
+              all.cover && (
+                <img className="gfx-all-cover" src={all.cover} alt="" />
+              )
+            ) : (
+              <PictureTargets
+                nodeRef={nodeRef}
+                zoom={zoom}
+                targets={targets}
+                focused={focusedField}
+                onPress={(field) => formRef.current?.focusField(field)}
+              />
+            )
+          }
           onMeasured={(size) => {
             measuredRef.current = size;
           }}
@@ -781,12 +882,15 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
         origin && {
           name: to(`name.${origin.id}`),
           onOpen: () =>
-            openSheet({
-              // Built again for its own page; the id is what tells them apart.
-              design: { ...request.design, id: newElementId('design') },
-              source: { kind: 'own', id: origin.id },
-              layer: request.layer,
-            }),
+            leave(() =>
+              openSheet({
+                // Built again for its own page; the id is what tells them
+                // apart.
+                design: { ...request.design, id: newElementId('design') },
+                source: { kind: 'own', id: origin.id },
+                layer: request.layer,
+              }),
+            ),
         }
       }
       signedIn={!!user}
@@ -808,6 +912,36 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       onSeeAll={seeAllByCreator}
     />
   );
+  const openAll = () => {
+    formTopRef.current =
+      (wide ? formPaneRef.current : topRef.current)?.scrollTop ?? 0;
+    setFocusedField(null);
+    all.open();
+  };
+  const fileOf = (row: AllRow) => pictureFile(row.name);
+  const pictures = (
+    <AllPictures
+      all={all}
+      saving={saving}
+      isWide={wide}
+      canvas={all.drawn?.design.canvas ?? design.canvas}
+      onSaveOne={async (row) => {
+        if (
+          row.picture &&
+          (await downloadImage(row.picture.blob, fileOf(row), messages))
+        ) {
+          saving.noteSaved(row);
+        }
+      }}
+      onShareOne={(row) =>
+        row.picture &&
+        shareImage(row.picture.blob, fileOf(row), title, messages)
+      }
+    />
+  );
+  const list = (
+    <AllList all={all} photos={rowPhotos} onFocusField={setFocusedField} />
+  );
   const form = (fields.length > 0 || country || slots) && (
     <DesignForm
       // "More by" opens another design in place.
@@ -816,7 +950,26 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       base={base}
       design={design}
       fill={fill}
-      country={country}
+      country={
+        country && all.isOffered
+          ? {
+              ...country,
+              action: (
+                <div data-field="all">
+                  <Button
+                    variant="surface"
+                    size="md"
+                    className="gfx-all-start"
+                    Icon={<Images className="size-4" />}
+                    onClick={openAll}
+                  >
+                    {ta('start', { count: all.startCount })}
+                  </Button>
+                </div>
+              ),
+            }
+          : country
+      }
       slots={slots}
       onField={setField}
       onClear={clearFields}
@@ -840,7 +993,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   return (
     <Modal
       isOpen
-      onClose={onClose}
+      onClose={() => leave(onClose)}
       // Fills the viewport height (minus a gutter); the picture and the form
       // scroll between the header and the footer.
       containerClassName="!max-w-[1040px] 2cols:flex 2cols:flex-col 2cols:h-[calc(100dvh-48px)]"
@@ -849,14 +1002,18 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       overlayClassName={request.layer === 'profile' ? '!z-[1105]' : '!z-[1003]'}
       topContent={header}
       bottomContent={
-        typing ? undefined : (
+        typing ? undefined : isAllOpen ? (
+          <div className="gfx-page-foot">
+            <AllFoot all={all} saving={saving} />
+          </div>
+        ) : (
           <div className="gfx-page-foot">
             {!phone && (
               <Button
                 variant="surface"
                 size="xl"
                 Icon={<PencilLine className="size-4" />}
-                onClick={openInEditor}
+                onClick={() => leave(openInEditor)}
               >
                 {t('openInEditor')}
               </Button>
@@ -881,7 +1038,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
                 size="xl"
                 title={t('openInEditor')}
                 Icon={<PencilLine className="size-[18px]" />}
-                onClick={openInEditor}
+                onClick={() => leave(openInEditor)}
               />
             )}
           </div>
@@ -895,31 +1052,61 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
               <div className="gfx-page-pane narrow-scrollbar" ref={topRef}>
                 {inaccessible}
                 {picture}
-                {caption}
-                {resultCard}
-                {post}
-                {more}
+                {all.view === 'pictures' ? (
+                  pictures
+                ) : (
+                  <>
+                    {caption}
+                    {!isAllOpen && resultCard}
+                    {post}
+                    {more}
+                  </>
+                )}
               </div>
-              <div className="gfx-page-pane narrow-scrollbar">{form}</div>
+              <div
+                ref={formPaneRef}
+                className={`gfx-page-pane narrow-scrollbar${
+                  all.status === 'idle' ? '' : ' is-still'
+                }`}
+                // While they're made, nothing may change what they're made of.
+                inert={all.status !== 'idle'}
+              >
+                {isAllOpen ? list : form}
+              </div>
             </>
           ) : (
             <div className="gfx-page-scroll" ref={holdScroller}>
               {picture}
-              <div className="gfx-page-body">
-                {inaccessible}
-                {resultCard}
-                {form}
-                <div className="gfx-page-about">
-                  {post}
-                  {caption}
-                </div>
-                {more}
+              <div
+                className={`gfx-page-body${
+                  all.view === 'pictures' ? ' is-pictures' : ''
+                }`}
+              >
+                {all.view === 'pictures' ? (
+                  pictures
+                ) : all.view === 'list' ? (
+                  list
+                ) : (
+                  <>
+                    {inaccessible}
+                    {resultCard}
+                    {form}
+                    <div className="gfx-page-about">
+                      {post}
+                      {caption}
+                    </div>
+                    {more}
+                  </>
+                )}
               </div>
             </div>
           )}
           <span className="sr-only" aria-live="polite">
             {result.kind === 'done' ? tx('generated') : ''}
           </span>
+          {isAllOpen && <AllNews all={all} />}
+          <RowPhotoWindow photos={rowPhotos} />
+          {question}
         </div>
       </DesignDataProvider>
     </Modal>

@@ -2281,8 +2281,8 @@
       },
       "image": {
         "title": "Partilhar o resultado como imagem",
-        "text": "Carrega em <b>{share}</b> nos resultados ou em <more></more>. Para cartazes, top 10 e outras imagens, vai a <b>{graphics}</b>.",
-        "words": "foto transferir captura exportar marcador publicar instagram"
+        "text": "Carrega em <b>{share}</b> nos resultados ou em <more></more>. Para cartazes, top 10 e outras imagens, vai a <b>{graphics}</b>. Para fazer uma por cada país de uma vez, abre um design sobre um país e carrega em <b>{all}</b>.",
+        "words": "foto transferir captura exportar marcador publicar instagram todos os países"
       },
       "stats": {
         "title": "Ver quem votou em quem",
@@ -3624,6 +3624,110 @@
       "remove": "Remover",
       "cantEdit": "Esta foto não pode ser editada aqui. Pode trocá-la por outra.",
       "notSaved": "Não foi possível guardar a foto. Tente de novo ou tente outra."
+    },
+    "all": {
+      "title": "Criar todas",
+      "start": "Criar as {count}",
+      "who": "Quem está incluído",
+      "scope": {
+        "contest": "Todo o concurso, {count} de A a Z",
+        "ordered": "{name}, {count} por ordem de atuação",
+        "stage": "{name}, {count} de A a Z",
+        "qualified": "Apurados de {name}, {count}"
+      },
+      "ticked": "{on} de {all}",
+      "gap": {
+        "photo": "{count} sem foto",
+        "song": "{count} sem canção",
+        "number": "{count} sem número"
+      },
+      "make": "Criar {count, plural, =1 {# imagem} other {# imagens}}",
+      "makeOther": "Criar as outras {count}",
+      "makeAgain": "Criar {count} de novo",
+      "backToPictures": "Voltar {count, plural, =1 {à imagem} other {às # imagens}}",
+      "stop": "Parar",
+      "progress": "{made} de {all}",
+      "madeOf": "{made} de {all} criadas",
+      "pictures": "{count, plural, =1 {# imagem} other {# imagens}}",
+      "picturesChanged": "{count, plural, =1 {# imagem} other {# imagens}}, {changed} com alterações",
+      "pausesApp": "Fica em pausa quando sai da app.",
+      "pausesTab": "Fica em pausa enquanto este separador está oculto.",
+      "backToList": "Voltar à lista",
+      "change": "Alterar",
+      "changed": "Alterada",
+      "notMade": "Não foi criada",
+      "tryAgain": "Tentar de novo",
+      "saveOne": "Guardar esta imagem",
+      "failed": {
+        "photo": "{name}: não foi possível abrir a foto.",
+        "flag": "{name}: não foi possível carregar a bandeira.",
+        "picture": "{name}: não foi possível carregar uma imagem do design.",
+        "other": "{name}: não foi possível criar a imagem.",
+        "many": "Não foi possível criar {count} imagens. Estão assinaladas abaixo.",
+        "flags": "Não foi possível carregar {count} bandeiras. Verifique a ligação e tente de novo."
+      },
+      "news": {
+        "done": "{count, plural, =1 {# imagem pronta} other {# imagens prontas}}.",
+        "stopped": "Parado. {made} de {all} criadas.",
+        "failed": "{made} de {all} criadas, {failed} sem sucesso."
+      },
+      "save": "Guardar {count}",
+      "saveAll": "Guardar as {count}",
+      "download": "Descarregar {count}",
+      "downloadAll": "Descarregar as {count}",
+      "saveOther": "Guardar as outras {count}",
+      "shareAll": "Partilhar todas",
+      "saving": "A guardar {count} de {all}",
+      "saved": "{count, plural, =1 {Guardada} other {As # guardadas}}",
+      "shared": "{count, plural, =1 {# imagem partilhada} other {# imagens partilhadas}}",
+      "savedOf": "{count} de {all} guardadas",
+      "inGallery": "Na sua galeria, no álbum DouzePoints.",
+      "inPhotos": "Em Fotografias.",
+      "phoneFull": "O seu telemóvel está cheio. Arranje espaço e guarde as outras {count}.",
+      "notSaved": "Não foi possível guardar as imagens. Tente de novo.",
+      "photos": {
+        "each": "Uma foto para cada um",
+        "same": "A mesma para todos",
+        "addMany": "Adicionar fotos",
+        "hint": "As fotos entram a partir de cima, ou pelo país no nome do ficheiro.",
+        "hintNames": "As fotos entram a partir de cima, ou pelo nome no nome do ficheiro.",
+        "makers": "A foto do design fica só aqui: {name}.",
+        "added": "{count, plural, =1 {# foto adicionada.} other {# fotos adicionadas.}}",
+        "left": "{count, plural, =1 {# ficou} other {# ficaram}} sem lugar.",
+        "add": "Adicionar foto: {name}",
+        "change": "Alterar a foto: {name}",
+        "edit": "Editar foto",
+        "swap": "Trocar com…",
+        "swapWith": "{name}: trocar a foto com…",
+        "swapHere": "Trocar com {name}",
+        "how": {
+          "fromTop": "Entraram a partir de cima.",
+          "byName": "Todas reconhecidas pelo nome do ficheiro.",
+          "mixed": "{byName} pelo nome do ficheiro, {rest} a partir de cima."
+        },
+        "hintTouch": "Selecione as fotos por esta ordem: entram a partir de cima."
+      },
+      "byCountry": "Conforme o país",
+      "says": "“{message}”: {names}.",
+      "say": "“{message}”: {count}.",
+      "othersIn": "Os outros estão confirmados.",
+      "everyoneIn": "Todos estão confirmados.",
+      "possibleWinners": "Uma para cada possível vencedor. Publique a certa depois da final.",
+      "allSay": "{count, plural, =1 {Diz} other {As # dizem}} “{words}”",
+      "startedAgain": "A lista está como no início.",
+      "undo": "Anular",
+      "undone": "Reposta",
+      "leave": {
+        "title": "Sair sem guardar?",
+        "text": "{count, plural, =1 {A imagem perde-se.} other {As # imagens perdem-se.}}",
+        "photosStay": "As suas fotos e alterações ficam neste dispositivo, por isso pode criá-las de novo.",
+        "again": "Pode criá-las de novo quando quiser.",
+        "notKept": "Este dispositivo não tem espaço para as suas fotos e alterações, por isso também se perdem.",
+        "keep": "Ficar com elas",
+        "leave": "Sair"
+      },
+      "restNotSaved": "Não foi possível guardar as outras {count}. Tente de novo.",
+      "zipOnPhone": "Abra {file} nas suas transferências."
     }
   },
   "moderation": {

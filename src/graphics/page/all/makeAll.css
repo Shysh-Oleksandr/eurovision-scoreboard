@@ -1,0 +1,508 @@
+/* ==========================================================================
+   "Make all 26" on a design's page (docs/design/screens/graphics.md): the list
+   in the form's place and the finished pictures under the large one. Loaded
+   after page/designPage.css.
+   ========================================================================== */
+
+.gfx-all-start {
+  width: 100%;
+  justify-content: center;
+  margin: 2px 0 4px;
+}
+
+/* ---------------- the list ---------------- */
+.gfx-all-top {
+  position: sticky;
+  top: var(--gfx-pic-h, 0px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  margin: -14px -14px 0;
+  padding: 6px 14px;
+  background: var(--p-950);
+}
+
+.gfx-page-pane .gfx-all-top {
+  top: -20px;
+  margin: -20px -20px 0;
+  padding: 12px 20px 6px;
+  min-height: 62px;
+}
+
+.gfx-all-top .gfx-back {
+  min-height: 44px;
+  padding-right: 12px;
+  color: var(--ink-70);
+}
+
+.gfx-all-restart {
+  margin-left: auto;
+}
+
+.gfx-all-top[data-restart='icon'] .gfx-all-restart {
+  width: var(--dp-btn-h);
+  padding: 0;
+  justify-content: center;
+}
+
+.gfx-all-top[data-restart='icon'] .gfx-all-restart > span > span {
+  display: none;
+}
+
+.gfx-all-top > .dp-act {
+  white-space: nowrap;
+}
+
+.gfx-all-top[data-fit-measuring] > * {
+  flex: none;
+}
+
+.gfx-all-set {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.gfx-all-say {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 80%);
+  text-wrap: pretty;
+}
+
+.gfx-all-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 2px;
+}
+
+.gfx-all-head .dp-tick {
+  flex: 1 0 auto;
+  padding-left: 10px;
+  white-space: nowrap;
+}
+
+.gfx-all-gap {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgb(255 255 255 / 80%);
+  text-align: right;
+  text-wrap: balance;
+}
+
+.gfx-all-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gfx-all-row {
+  border-radius: 12px;
+  scroll-margin: calc(var(--gfx-pic-h, 0px) + 60px) 0 12px;
+}
+
+.gfx-all-row:not(.is-open) {
+  content-visibility: auto;
+  contain-intrinsic-height: 56px;
+}
+
+.gfx-all-line {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+}
+
+.gfx-all-row .dp-tick {
+  align-self: stretch;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 8px 0 10px;
+}
+
+.gfx-all-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 6px 4px 2px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.gfx-all-main > img {
+  flex: none;
+  width: 36px;
+  height: 25px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.gfx-all-main b {
+  overflow-wrap: anywhere;
+}
+
+.gfx-all-num {
+  flex: none;
+  min-width: 19px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-70);
+}
+
+.gfx-all-row.is-off .gfx-all-main {
+  opacity: 0.5;
+}
+
+.gfx-all-row.is-open {
+  background: rgb(255 255 255 / 8%);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.gfx-all-open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 10px 10px;
+}
+
+.gfx-all-state {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  color: var(--accent);
+}
+
+.gfx-all-state.is-bad {
+  color: var(--badge-red-ink);
+}
+
+/* A country's news: what it says, at the row's end and as tall as the row. */
+.gfx-all-msg {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  gap: 4px;
+  max-width: 45%;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: right;
+  color: var(--ink-70);
+}
+
+.gfx-all-msg > svg {
+  flex: none;
+}
+
+.gfx-all-msg.is-set {
+  color: var(--accent);
+}
+
+.gfx-all-msg[aria-expanded='true'] {
+  background: rgb(255 255 255 / 8%);
+}
+
+/* A row's photo, as large as the form's. */
+.gfx-all-ph {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 62px;
+  height: 44px;
+  margin-right: 6px;
+  border: 1px dashed rgb(255 255 255 / 34%);
+  border-radius: 7px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 6%);
+  color: var(--ink-70);
+}
+
+.gfx-all-ph.has {
+  border: 0;
+}
+
+.gfx-all-ph > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gfx-all-ph.is-target {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.gfx-all-swap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 45%);
+  color: #fff;
+}
+
+.gfx-all-top.is-swapping > b {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.gfx-all-problem {
+  padding: 0 10px 10px;
+}
+
+/* Their words line up with the fields over them. */
+.gfx-all-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -2px 0 0 -10px;
+}
+
+@media (pointer: coarse) {
+  .gfx-all-acts .dp-act {
+    min-height: 44px;
+  }
+}
+
+/* The last finished picture, over the one that's being drawn. */
+.gfx-all-cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+/* ---------------- making them, and what's made ---------------- */
+.gfx-page-body.is-pictures {
+  gap: 10px;
+}
+
+.gfx-all-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.gfx-all-strip > b {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.gfx-all-strip .gfx-all-back {
+  margin: 0 -6px 0 -14px;
+}
+
+.gfx-all-run {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gfx-all-run h3 {
+  margin: 0;
+  font-size: 17.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.gfx-all-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 30%);
+  overflow: hidden;
+}
+
+.gfx-all-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 0.25s;
+}
+
+.gfx-all-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--hair-2);
+  border-radius: 12px;
+  background: var(--p-900);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.gfx-all-note > span {
+  flex: 1;
+  text-wrap: pretty;
+}
+
+.gfx-all-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gfx-all-grid[data-shape='portrait'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (width >= 576px) {
+  .gfx-all-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .gfx-all-grid[data-shape='portrait'] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.gfx-all-tile {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.gfx-all-tile:focus-visible {
+  outline: none;
+}
+
+.gfx-all-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 6%);
+}
+
+.gfx-all-pic > .is-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gfx-all-pic > .is-flag {
+  width: 36px;
+  height: 25px;
+  border-radius: 4px;
+  object-fit: cover;
+  opacity: 0.35;
+}
+
+.gfx-all-tile[aria-current='true'] .gfx-all-pic,
+.gfx-all-tile:focus-visible .gfx-all-pic {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gfx-all-tile.is-old .is-picture {
+  opacity: 0.35;
+}
+
+.gfx-all-again {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.gfx-all-name {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.gfx-all-name > span {
+  color: var(--ink-70);
+  font-variant-numeric: tabular-nums;
+}
+
+/* While they're made, the list beside them waits. */
+.gfx-page-pane.is-still {
+  opacity: 0.55;
+}
+
+/* The main button gets more room than what's beside it. */
+.gfx-page-foot > .dp-act + .gfx-all-go {
+  flex: 1.7;
+}
+
+@media (width < 576px) {
+  .gfx-all-start,
+  .gfx-all-strip .dp-act,
+  .gfx-all-note .dp-act,
+  .gfx-all-top .dp-act {
+    height: 44px;
+    --dp-btn-h: 44px;
+  }
+}
+
+@media (hover: hover) {
+  .gfx-all-main:hover,
+  .gfx-all-msg:hover {
+    background: rgb(255 255 255 / 6%);
+  }
+
+  .gfx-all-row:hover .gfx-all-swap {
+    background: rgb(0 0 0 / 60%);
+  }
+
+  .gfx-all-ph:not(.has):hover {
+    border-color: rgb(255 255 255 / 60%);
+    color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gfx-all-bar > i {
+    transition: none;
+  }
+}

@@ -16,6 +16,7 @@ import type {
   OwnShape,
 } from '../../templates/own/types';
 import { pictureWords } from '../../templates/own/words';
+import type { OwnBuildInput } from '../designFor';
 import { findFillEntry } from '../fillEntries';
 import type { PhotoPlaceOf } from '../photo/usePagePhotos';
 import type { FillData } from '../useFillGroups';
@@ -104,6 +105,8 @@ export interface OwnPage {
   pick: (entry: FillEntry) => void;
   /** As built from the contest and the choices, before anything typed. */
   design: Design;
+  /** What it's built from, for another entry (../designFor.ts). */
+  input: OwnBuildInput;
   /** Where a photo goes, also before there is one. */
   photoPlace: PhotoPlaceOf;
   isChanged: boolean;
@@ -163,23 +166,16 @@ export function useOwnDesign(
   const source = useOwnSource(own?.hasData ? data : undefined, facts);
   const lang = choices?.english ? 'en' : locale;
   const name = own ? t(`name.${own.id}`) : '';
-  const input = useMemo<OwnInput | null>(
+  const shared = useMemo<OwnBuildInput | null>(
     () =>
       choices
-        ? {
-            facts,
-            choices,
-            entry,
-            photos,
-            typed,
-            lists,
-            source,
-            words: pictureWords(lang),
-            lang,
-            name,
-          }
+        ? { facts, choices, source, words: pictureWords(lang), lang, name }
         : null,
-    [facts, choices, entry, photos, typed, lists, source, lang, name],
+    [facts, choices, source, lang, name],
+  );
+  const input = useMemo<OwnInput | null>(
+    () => shared && { ...shared, entry, photos, typed, lists },
+    [shared, entry, photos, typed, lists],
   );
   const design = useMemo(
     () => (own && input ? own.build(input) : null),
@@ -227,7 +223,7 @@ export function useOwnDesign(
 
   return useMemo(
     () =>
-      own && choices && design
+      own && choices && shared && design
         ? {
             own,
             facts,
@@ -236,6 +232,7 @@ export function useOwnDesign(
             entry,
             pick,
             design,
+            input: shared,
             photoPlace,
             isChanged: edits !== NO_EDITS || (isTop && !!savedTop),
             reset,
@@ -251,6 +248,7 @@ export function useOwnDesign(
       entry,
       pick,
       design,
+      shared,
       photoPlace,
       edits,
       isTop,

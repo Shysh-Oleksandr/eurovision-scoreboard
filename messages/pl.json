@@ -2281,8 +2281,8 @@
       },
       "image": {
         "title": "Udostępnianie wyniku jako obrazu",
-        "text": "Naciśnij <b>{share}</b> przy wynikach albo w <more></more>. Plakaty, top 10 i inne obrazy zrobisz w sekcji <b>{graphics}</b>.",
-        "words": "zdjęcie pobierz zrzut ekranu eksport tablica instagram"
+        "text": "Naciśnij <b>{share}</b> przy wynikach albo w <more></more>. Plakaty, top 10 i inne obrazy zrobisz w sekcji <b>{graphics}</b>. Aby zrobić po jednym dla każdego kraju naraz, otwórz projekt o kraju i naciśnij <b>{all}</b>.",
+        "words": "zdjęcie pobierz zrzut ekranu eksport tablica instagram wszystkie kraje naraz"
       },
       "stats": {
         "title": "Kto na kogo głosował",
@@ -3624,6 +3624,110 @@
       "remove": "Usuń",
       "cantEdit": "Tego zdjęcia nie można tu edytować. Możesz je zmienić na inne.",
       "notSaved": "Nie udało się zapisać zdjęcia. Spróbuj ponownie lub wybierz inne."
+    },
+    "all": {
+      "title": "Utwórz wszystkie",
+      "start": "Utwórz wszystkie ({count})",
+      "who": "Kto się znajdzie",
+      "scope": {
+        "contest": "Cały konkurs, {count} od A do Z",
+        "ordered": "{name}, {count} w kolejności startowej",
+        "stage": "{name}, {count} od A do Z",
+        "qualified": "Awans z: {name}, {count}"
+      },
+      "ticked": "{on} z {all}",
+      "gap": {
+        "photo": "{count} bez zdjęcia",
+        "song": "{count} bez piosenki",
+        "number": "{count} bez numeru"
+      },
+      "make": "Utwórz {count, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}}",
+      "makeOther": "Utwórz pozostałe ({count})",
+      "makeAgain": "Utwórz ponownie ({count})",
+      "backToPictures": "Wróć do {count, plural, =1 {obrazu} other {# obrazów}}",
+      "stop": "Zatrzymaj",
+      "progress": "{made} z {all}",
+      "madeOf": "Gotowe: {made} z {all}",
+      "pictures": "{count, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}}",
+      "picturesChanged": "{count, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}}, zmienione: {changed}",
+      "pausesApp": "Zatrzymuje się, gdy opuszczasz aplikację.",
+      "pausesTab": "Zatrzymuje się, gdy ta karta jest niewidoczna.",
+      "backToList": "Wróć do listy",
+      "change": "Zmień",
+      "changed": "Zmieniono",
+      "notMade": "Nie utworzono",
+      "tryAgain": "Spróbuj ponownie",
+      "saveOne": "Zapisz ten obraz",
+      "failed": {
+        "photo": "{name}: nie udało się otworzyć zdjęcia.",
+        "flag": "{name}: nie udało się wczytać flagi.",
+        "picture": "{name}: nie udało się wczytać obrazu z projektu.",
+        "other": "{name}: nie udało się utworzyć obrazu.",
+        "many": "Nie udało się utworzyć: {count}. Są oznaczone poniżej.",
+        "flags": "Nie udało się wczytać flag: {count}. Sprawdź połączenie i spróbuj ponownie."
+      },
+      "news": {
+        "done": "Gotowe: {count, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}}.",
+        "stopped": "Zatrzymano. Gotowe: {made} z {all}.",
+        "failed": "Gotowe: {made} z {all}, nieudane: {failed}."
+      },
+      "save": "Zapisz {count}",
+      "saveAll": "Zapisz wszystkie ({count})",
+      "download": "Pobierz {count}",
+      "downloadAll": "Pobierz wszystkie ({count})",
+      "saveOther": "Zapisz pozostałe ({count})",
+      "shareAll": "Udostępnij wszystkie",
+      "saving": "Zapisywanie: {count} z {all}",
+      "saved": "{count, plural, =1 {Zapisano} other {Zapisano wszystkie (#)}}",
+      "shared": "Udostępniono: {count}",
+      "savedOf": "Zapisano {count} z {all}",
+      "inGallery": "W galerii, w albumie DouzePoints.",
+      "inPhotos": "W Zdjęciach.",
+      "phoneFull": "Telefon jest pełny. Zwolnij miejsce, a potem zapisz pozostałe ({count}).",
+      "notSaved": "Nie udało się zapisać obrazów. Spróbuj ponownie.",
+      "photos": {
+        "each": "Zdjęcie dla każdego",
+        "same": "Jedno dla wszystkich",
+        "addMany": "Dodaj zdjęcia",
+        "hint": "Zdjęcia trafiają po kolei od góry albo według kraju w nazwie pliku.",
+        "hintNames": "Zdjęcia trafiają po kolei od góry albo według imienia w nazwie pliku.",
+        "makers": "Zdjęcie z projektu zostaje tylko tutaj: {name}.",
+        "added": "Dodano {count, plural, one {# zdjęcie} few {# zdjęcia} many {# zdjęć} other {# zdjęcia}}.",
+        "left": "Zabrakło miejsca: {count}.",
+        "add": "Dodaj zdjęcie: {name}",
+        "change": "Zmień zdjęcie: {name}",
+        "edit": "Edytuj zdjęcie",
+        "swap": "Zamień z…",
+        "swapWith": "{name}: zamień zdjęcie z…",
+        "swapHere": "Zamień: {name}",
+        "how": {
+          "fromTop": "Trafiły po kolei od góry.",
+          "byName": "Wszystkie rozpoznano po nazwie pliku.",
+          "mixed": "Po nazwie pliku: {byName}, po kolei od góry: {rest}."
+        },
+        "hintTouch": "Zaznaczaj zdjęcia w tej kolejności: trafiają po kolei od góry."
+      },
+      "byCountry": "Zależnie od kraju",
+      "says": "„{message}”: {names}.",
+      "say": "„{message}”: {count}.",
+      "othersIn": "Pozostałe są potwierdzone.",
+      "everyoneIn": "Wszystkie są potwierdzone.",
+      "possibleWinners": "Po jednym na każdą możliwą wygraną. Właściwy opublikuj po finale.",
+      "allSay": "{count, plural, =1 {Napis} other {Na wszystkich (#)}}: „{words}”",
+      "startedAgain": "Lista jest jak na początku.",
+      "undo": "Cofnij",
+      "undone": "Przywrócono",
+      "leave": {
+        "title": "Wyjść bez zapisywania?",
+        "text": "{count, plural, one {Obraz przepadnie.} few {# obrazy przepadną.} many {# obrazów przepadnie.} other {# obrazu przepadnie.}}",
+        "photosStay": "Twoje zdjęcia i zmiany zostają na tym urządzeniu, więc możesz utworzyć je ponownie.",
+        "again": "Możesz utworzyć je ponownie w każdej chwili.",
+        "notKept": "Na tym urządzeniu nie ma miejsca na Twoje zdjęcia i zmiany, więc też przepadną.",
+        "keep": "Zostaw",
+        "leave": "Wyjdź"
+      },
+      "restNotSaved": "Nie udało się zapisać pozostałych ({count}). Spróbuj ponownie.",
+      "zipOnPhone": "Otwórz {file} w pobranych plikach."
     }
   },
   "moderation": {

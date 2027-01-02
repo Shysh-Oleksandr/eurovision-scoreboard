@@ -2281,8 +2281,8 @@
       },
       "image": {
         "title": "Das Ergebnis als Bild teilen",
-        "text": "Drücke auf <b>{share}</b> beim Ergebnis oder in <more></more>. Für Poster, Top Tens und andere Bilder gibt es <b>{graphics}</b>.",
-        "words": "foto herunterladen screenshot export anzeigetafel posten instagram"
+        "text": "Drücke auf <b>{share}</b> beim Ergebnis oder in <more></more>. Für Poster, Top Tens und andere Bilder gibt es <b>{graphics}</b>. Eins für jedes Land auf einmal: Öffne ein Design über ein Land und drücke auf <b>{all}</b>.",
+        "words": "foto herunterladen screenshot export anzeigetafel posten instagram alle länder auf einmal"
       },
       "stats": {
         "title": "Sehen, wer für wen gestimmt hat",
@@ -3624,6 +3624,110 @@
       "remove": "Entfernen",
       "cantEdit": "Dieses Foto lässt sich hier nicht bearbeiten. Du kannst es durch ein anderes ersetzen.",
       "notSaved": "Das Foto ließ sich nicht speichern. Versuch es noch einmal oder nimm ein anderes."
+    },
+    "all": {
+      "title": "Alle erzeugen",
+      "start": "Alle {count} erzeugen",
+      "who": "Wer dabei ist",
+      "scope": {
+        "contest": "Ganzer Wettbewerb, {count} von A bis Z",
+        "ordered": "{name}, {count} in Startreihenfolge",
+        "stage": "{name}, {count} von A bis Z",
+        "qualified": "Qualifiziert aus {name}, {count}"
+      },
+      "ticked": "{on} von {all}",
+      "gap": {
+        "photo": "{count} ohne Foto",
+        "song": "{count} ohne Song",
+        "number": "{count} ohne Nummer"
+      },
+      "make": "{count, plural, =1 {# Bild} other {# Bilder}} erzeugen",
+      "makeOther": "Die anderen {count} erzeugen",
+      "makeAgain": "{count} neu erzeugen",
+      "backToPictures": "Zurück {count, plural, =1 {zum Bild} other {zu den # Bildern}}",
+      "stop": "Anhalten",
+      "progress": "{made} von {all}",
+      "madeOf": "{made} von {all} fertig",
+      "pictures": "{count, plural, =1 {# Bild} other {# Bilder}}",
+      "picturesChanged": "{count, plural, =1 {# Bild} other {# Bilder}}, {changed} geändert",
+      "pausesApp": "Pausiert, wenn du die App verlässt.",
+      "pausesTab": "Pausiert, solange dieser Tab nicht zu sehen ist.",
+      "backToList": "Zurück zur Liste",
+      "change": "Ändern",
+      "changed": "Geändert",
+      "notMade": "Nicht erzeugt",
+      "tryAgain": "Erneut versuchen",
+      "saveOne": "Dieses Bild speichern",
+      "failed": {
+        "photo": "{name}: Das Foto ließ sich nicht öffnen.",
+        "flag": "{name}: Die Flagge ließ sich nicht laden.",
+        "picture": "{name}: Ein Bild im Design ließ sich nicht laden.",
+        "other": "{name}: Das Bild ließ sich nicht erzeugen.",
+        "many": "{count} Bilder ließen sich nicht erzeugen. Sie sind unten markiert.",
+        "flags": "{count} Flaggen ließen sich nicht laden. Prüf deine Verbindung und versuch es noch einmal."
+      },
+      "news": {
+        "done": "{count, plural, =1 {# Bild ist} other {# Bilder sind}} fertig.",
+        "stopped": "Angehalten. {made} von {all} fertig.",
+        "failed": "{made} von {all} fertig, {failed} nicht erzeugt."
+      },
+      "save": "{count} speichern",
+      "saveAll": "Alle {count} speichern",
+      "download": "{count} herunterladen",
+      "downloadAll": "Alle {count} herunterladen",
+      "saveOther": "Die anderen {count} speichern",
+      "shareAll": "Alle teilen",
+      "saving": "{count} von {all} gespeichert",
+      "saved": "{count, plural, =1 {Gespeichert} other {Alle # gespeichert}}",
+      "shared": "{count, plural, =1 {# Bild} other {# Bilder}} geteilt",
+      "savedOf": "{count} von {all} gespeichert",
+      "inGallery": "In deiner Galerie, im Album DouzePoints.",
+      "inPhotos": "In Fotos.",
+      "phoneFull": "Dein Handy ist voll. Schaffe Platz und speichere dann die anderen {count}.",
+      "notSaved": "Die Bilder ließen sich nicht speichern. Versuch es noch einmal.",
+      "photos": {
+        "each": "Für jeden ein Foto",
+        "same": "Für alle dasselbe",
+        "addMany": "Fotos hinzufügen",
+        "hint": "Fotos kommen von oben nach unten hinein, oder nach dem Land im Dateinamen.",
+        "hintNames": "Fotos kommen von oben nach unten hinein, oder nach dem Namen im Dateinamen.",
+        "makers": "Das Foto aus dem Design bleibt nur hier: {name}.",
+        "added": "{count, plural, =1 {# Foto} other {# Fotos}} hinzugefügt.",
+        "left": "{count, plural, =1 {# hatte} other {# hatten}} keinen Platz mehr.",
+        "add": "Foto hinzufügen: {name}",
+        "change": "Foto ändern: {name}",
+        "edit": "Foto bearbeiten",
+        "swap": "Tauschen mit …",
+        "swapWith": "{name}: Foto tauschen mit …",
+        "swapHere": "Tauschen mit {name}",
+        "how": {
+          "fromTop": "Sie kamen von oben nach unten hinein.",
+          "byName": "Alle wurden am Dateinamen erkannt.",
+          "mixed": "{byName} am Dateinamen erkannt, {rest} von oben nach unten."
+        },
+        "hintTouch": "Wähle die Fotos in dieser Reihenfolge: Sie kommen von oben nach unten hinein."
+      },
+      "byCountry": "Je nach Land",
+      "says": "„{message}“: {names}.",
+      "say": "„{message}“: {count}.",
+      "othersIn": "Die anderen sind dabei.",
+      "everyoneIn": "Alle sind dabei.",
+      "possibleWinners": "Eins für jeden möglichen Sieg. Poste das richtige nach dem Finale.",
+      "allSay": "{count, plural, =1 {Darauf steht} other {Auf allen # steht}}: „{words}“",
+      "startedAgain": "Die Liste ist wieder wie am Anfang.",
+      "undo": "Rückgängig",
+      "undone": "Wieder da",
+      "leave": {
+        "title": "Ohne Speichern gehen?",
+        "text": "{count, plural, =1 {Das Bild geht} other {Die # Bilder gehen}} verloren.",
+        "photosStay": "Deine Fotos und Änderungen bleiben auf diesem Gerät, du kannst sie also neu erzeugen.",
+        "again": "Du kannst sie jederzeit neu erzeugen.",
+        "notKept": "Auf diesem Gerät ist kein Platz für deine Fotos und Änderungen, sie gehen also auch verloren.",
+        "keep": "Behalten",
+        "leave": "Gehen"
+      },
+      "restNotSaved": "Die anderen {count} ließen sich nicht speichern. Versuch es noch einmal.",
+      "zipOnPhone": "Öffne {file} in deinen Downloads."
     }
   },
   "moderation": {

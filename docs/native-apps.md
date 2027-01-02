@@ -330,6 +330,13 @@ renders that language; switching POSTs to `/api/locale` and calls
   `@capacitor/share` opens the system sheet on it. Android's WebView has no
   Web Share API, so this path is required there. Dismissing the sheet is
   not an error.
+- **Many files** (`saveFiles()`, `shareFiles()`: Graphics' "Make all"). iOS:
+  every file is written to `cache/exports/` first, which is emptied once, then
+  one sheet opens with all of them ("Save 26 Images"); `activityType` says
+  whether they went to Photos. Android: `MediaSaver` one after another, with a
+  count; the first one that isn't taken ends it, and what's saved is
+  remembered. Android 9 and older get the sheet. Only one file at a time is held
+  as base64.
 - **Copy image** buttons are hidden in the apps: async clipboard image
   writes are unreliable in the WebViews, and the share sheet has Copy.
 - Verified 2026-10-09 on the Android 14 emulator: saving a share image

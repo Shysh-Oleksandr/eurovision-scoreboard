@@ -150,6 +150,7 @@ export const HELP_GROUPS: HelpGroup[] = [
         names: {
           share: 'simulation.header.share',
           graphics: 'graphics.widget.title',
+          all: 'graphics.all.title',
         },
       },
       {

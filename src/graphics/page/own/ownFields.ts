@@ -1,10 +1,10 @@
 import { useMemo, useRef } from 'react';
 
-import { EMPTY_PHOTO } from '../../model/assetRefs';
 import { walkElements } from '../../model/design';
 import { formFieldsOf, FormField } from '../../templates/formFields';
-import type { OwnInput, OwnLabel } from '../../templates/own/types';
+import type { OwnLabel } from '../../templates/own/types';
 
+import { OwnValues, readValues } from './readValues';
 import type { OwnPage } from './useOwnDesign';
 
 /** "name-2" → 2. */
@@ -50,37 +50,6 @@ export function ownFields(
 
   return [...photos, ...rest];
 }
-
-const TYPED = /^el\.(points|song|artist|name-\d)\.text$/;
-const PHOTO = /^el\.(photo[\w-]*)\.src$/;
-
-/** What the typed values change in how ours are built. */
-type OwnValues = Pick<OwnInput, 'photos' | 'typed' | 'lists'>;
-
-const readValues = (values: ReadonlyMap<string, unknown>): OwnValues => {
-  const photos: Record<string, string> = {};
-  const typed: Record<string, string> = {};
-
-  values.forEach((value, path) => {
-    const id = PHOTO.exec(path)?.[1];
-
-    if (id && typeof value === 'string' && value !== EMPTY_PHOTO) {
-      photos[id] = value;
-    }
-    const textId = TYPED.exec(path)?.[1];
-
-    if (textId) typed[textId] = String(value ?? '');
-  });
-
-  return {
-    photos,
-    typed,
-    lists: {
-      statuses: values.get('el.who.statuses') as OwnInput['lists']['statuses'],
-      extra: values.get('el.who.extra') as OwnInput['lists']['extra'],
-    },
-  };
-};
 
 /** The pictures and lists among them, the same object while they are. */
 export function useOwnValues(values: ReadonlyMap<string, unknown>): OwnValues {

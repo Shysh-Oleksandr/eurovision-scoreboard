@@ -62,6 +62,9 @@ exposed as a form), and for designs about countries the **Country field**
 | `model/designColors.ts`, `render/useDesignColors.ts` | colours that follow the country and the theme (§13) |
 | `model/shownAs.ts`, `editor/shownAsStore.ts` | writing what's shown into the document for older apps (§13) |
 | `page/photo/` | the photo window: framing, cutting, black and white (§15) |
+| `page/designFor.ts` | the one place that turns an entry into the design that's drawn: for a single picture and for each of many (§16) |
+| `page/all/` | "Make all 26": the list, making the pictures, saving them together (§16) |
+| `storage/allLists.ts` | what was set in the last three lists (§16) |
 | `templates/editor.ts` | built-in starters (Blank, Results, Running order, Stats) with their `templateFields`, and `toEditableDesign` for "Open in editor" |
 | `templates/fields.ts` | what can be a field: candidates per element, control derivation, `applyTemplateField` (see §9) |
 | `templates/countryNames.ts`, `countryParts.ts` | the Country field: which texts, flags and pictures belong to an entry, and filling them (§9) |
@@ -1024,3 +1027,70 @@ WebKit's exports ignore CSS filters. The original stays while the page is open,
 so another shape of the design gets the same photo cut again. An empty place is
 an image element with `EMPTY_PHOTO`, a see-through pixel, over what shows
 instead.
+
+## 16. A picture for everyone ("Make all 26", `page/all/`)
+
+Under Country, a design's page offers to make its picture for everyone in the
+open contest. A list takes the form's place (who's in it, a tick each, and in
+an open row what's that entry's own), and the finished pictures stand in a grid
+under the large one. In the interface there's no word for a set: "26 pictures".
+
+**Offered** (`canMakeAll.ts`) on fans' designs that name their country, and on
+four of ours: `news`, `winner`, `song`, `recap`. Not on copies of those about
+one host, nor with fewer than two entries. Only the open contest counts, never
+the sample one.
+
+**Who's in it** (`scopes.ts`): the whole contest, each stage, and who went on
+from one that's over. Numbers and points are the chosen stage's. It opens with
+the stage on the board, else with everyone; a winner's design with the final,
+but only once all its entries are known: until then anyone can still win.
+
+**What's whose** (`rows.ts`). An entry's own are its photo and the texts Country
+fills, and for A country's news its message. Everything else is the form's and
+shared. `carryIn` / `carryOut` move the form's own changes to the country on
+screen and back. `designFor(source, entry, values, choices)` builds both the
+single picture and each of these, so they can't differ. A fan's design keeps
+what its maker saved for the maker's own country, here too.
+
+**One node for all pictures.** They're drawn in the page's own `DesignPicture`,
+which is never mounted again between two: WebKit keeps the pixels of every photo
+a discarded `<img>` has shown, 25 MB each, which took the iOS simulator from 222
+to 1,220 MB over 26 recaps. So: no `key` that changes with the entry on anything
+around a photo, no full-size photo or finished picture in a list or a tile
+(`smallCopy`), and a picture shown large is the live node again. Two more things
+kept memory, found with the app's own list (60 recaps with photos: 1,170 MB,
+since then about 300 MB): `fetch` of a data URL in WebKit, which keeps the address
+(`dataUrlToBlob` decodes it instead), and snapdom's caches of the photos it drew
+(`forgetDrawnPictures` after each).
+
+**Making them.** `PictureRunner` (`runner.ts`) knows nothing of React: a queue,
+stop, failures, and waiting while the page is out of sight. `makePicture.ts`
+loads the entry's photo, puts the entry into the node with `flushSync`, waits
+until nothing in it changes for a few frames (counted in frames, because a
+hidden page has none), and calls `exportNode`. A picture that lacks its flag, photo or
+background fails, and the others go on. Flags that fell back to something else
+say so (`FELL_BACK` in `FlagElement`) and load again with `retryFlags`. The
+theme's picture is the exception (`usePictureFallback`).
+
+**Out of date** is worked out, not remembered: each picture keeps the design it
+was made from as a string (`key`). Another one now means "Changed", and taking
+the change back makes it current again.
+
+**Photos** (`useRowPhotos.ts`): "A photo for each" or "The same for all", by the
+design's type. Many at once: `matchPhotos` finds rows by file name (name,
+country, code, artist), the rest fill the empty rows from the top. They're cut to
+the place without the window, one at a time, the upper part in view. Swapping:
+dragged with a mouse, or "Swap with…", which turns the list itself into what to
+pick from.
+
+**Saving** (`useSaveAll.ts`, `saveFiles` in `helpers/fileActions.ts`): one zip in
+browsers (`helpers/storedZip.ts`, stored, with the checksums worked out while the
+pictures were made), the share sheet on iPhones and iPads, the gallery in the
+Android app. One download after another was tried in Chrome on Android: two of 26
+were lost without a word. `pictureNames.ts`
+has the names: "06 Greece.png".
+
+**On the device** (`storage/allLists.ts`): ticks, photos, texts and messages of
+the last three lists, in the `appAssets` store, so no database upgrade. The
+sweep of unused images leaves their photos alone. Finished pictures go with the
+page; `useLeaveGuard` asks first.
