@@ -2,6 +2,8 @@
 import { localAssetIds } from '../model/assetRefs';
 import { Design, designSchema, parseDesign } from '../model/design';
 
+import { keptAssetIds } from './allLists';
+
 import {
   getDB,
   GRAPHICS_ASSETS_STORE_NAME,
@@ -163,7 +165,8 @@ export async function sweepUnreferencedAssets(): Promise<number> {
     const all = (await db.getAll(
       GRAPHICS_DESIGNS_STORE_NAME,
     )) as DesignRecord[];
-    const used = new Set<string>();
+    // The photos of "Make all" too, which no draft has.
+    const used = new Set<string>(await keptAssetIds());
 
     all.forEach((rec) => {
       const parsed = designSchema.safeParse(rec.design);

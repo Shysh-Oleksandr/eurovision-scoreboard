@@ -20,6 +20,7 @@ import type { DesignKind } from '../../templates/designKind';
 import type { FormField } from '../../templates/formFields';
 import type { NewsMessage } from '../../templates/own/types';
 import { designFor, DesignSource, FieldValues } from '../designFor';
+import { useContestKey } from '../own/useOwnDesign';
 import type { PagePhotos } from '../photo/usePagePhotos';
 
 import { canMakeAll } from './canMakeAll';
@@ -52,6 +53,7 @@ import {
 } from './rows';
 import { FailReason, MadePicture, PictureRunner } from './runner';
 import type { Scope } from './scopes';
+import { useKeptList } from './useKeptList';
 import { useScopes } from './useScopes';
 
 /** What stands in the page's place for the form. */
@@ -74,6 +76,8 @@ interface Options {
   source: DesignSource;
   /** Another one: another design was opened in this page's place. */
   requestId: unknown;
+  /** Which design it is, also the next time it's opened. */
+  designKey: string | null;
   /** The design's name and type, as far as they're known. */
   name: string;
   kind: DesignKind | undefined;
@@ -147,9 +151,15 @@ export interface MakeAll {
   choices: AllChoices;
   update: (change: (choices: AllChoices) => AllChoices) => void;
   isChanged: boolean;
-  startAgain: () => void;
+  /** Forgets what's set; returns what brings it back. */
+  startAgain: () => () => void;
+  /** What's set here is on the device the next time. */
+  isKept: boolean;
+  noteUnstored: () => void;
   status: 'idle' | 'running' | 'stopping';
   wasStopped: boolean;
+  /** Finished, whether ticked now or not, and not saved as they are. */
+  unsavedCount: (isSaved: (row: AllRow) => boolean) => number;
   /** Made once, so there's something to see in the grid. */
   hasPictures: boolean;
   make: (codes: readonly string[]) => void;
@@ -194,6 +204,7 @@ const keyOfDesign = (design: Design) =>
 export function useMakeAll({
   source,
   requestId,
+  designKey,
   name,
   kind,
   base,
@@ -219,13 +230,48 @@ export function useMakeAll({
   );
   const { scopes, opening } = useScopes(type === 'winner');
   const [view, setView] = useState<AllView>('form');
-  const [choices, setChoices] = useState(NO_CHOICES);
   const [selected, setSelected] = useState<string | null>(null);
   const [drawing, setDrawing] = useState<string | null>(null);
   const [openRow, setOpenRow] = useState<string | null>(null);
   const [edits, setEdits] = useState(0);
+  const latest = useRef<{
+    build: (code: string) => { drawn: { design: Design } } | null;
+    keyOf: (code: string) => string;
+    photoId: string | null;
+    scale: number;
+    measured: Options['measured'];
+  } | null>(null);
+  const [runner] = useState(
+    () =>
+      new PictureRunner({
+        keyOf: (code) => latest.current!.keyOf(code),
+        make: (code) => {
+          const now = latest.current!;
+
+          return makePicture({
+            design: now.build(code)!.drawn.design,
+            photoId: now.photoId,
+            scale: now.scale,
+            // In the page before the next line runs: never the one before.
+            show: () => flushSync(() => setDrawing(code)),
+            getNode: () => nodeRef.current,
+            measured: () => latest.current!.measured(),
+          });
+        },
+        untilVisible,
+      }),
+  );
+  const { status, wasStopped, made, failed } = useSyncExternalStore(
+    runner.subscribe,
+    runner.getState,
+    runner.getState,
+  );
   const carried = useRef<Carried>({});
   const isOffered = canMakeAll(base, ownId, formParts, opening?.entries ?? []);
+  const contestKey = useContestKey();
+  const { choices, setChoices, isKept, noteUnstored } = useKeptList(
+    isOffered && designKey ? `${designKey} ${contestKey}` : null,
+  );
   const isOpen = isOffered && view !== 'form';
   const scope = scopes.find((s) => s.id === choices.scope) ?? opening;
   const entries = useMemo(() => scope?.entries ?? [], [scope]);
@@ -285,12 +331,14 @@ export function useMakeAll({
       },
     [values, parts, photoId, isEach, makersCode, choices, sayingOf],
   );
+  // Finished pictures are looked after also while the form is back.
+  const isInUse = isOpen || (isOffered && made.size > 0);
   const shared = useMemo(
     () =>
-      parts && isOpen
+      parts && isInUse
         ? sharedValues({ form: values, parts, photoId, isEach })
         : null,
-    [values, parts, photoId, isEach, isOpen],
+    [values, parts, photoId, isEach, isInUse],
   );
   const byCode = useMemo(
     () => new Map(entries.map((e) => [e.code, e])),
@@ -354,34 +402,7 @@ export function useMakeAll({
   const drawn = isOpen && shown ? build(shown)?.drawn ?? null : null;
 
   /* ---------------- making them ---------------- */
-  const latest = useRef({ build, keyOf, photoId, scale, measured, nodeRef });
-
-  latest.current = { build, keyOf, photoId, scale, measured, nodeRef };
-  const [runner] = useState(
-    () =>
-      new PictureRunner({
-        keyOf: (code) => latest.current.keyOf(code),
-        make: (code) => {
-          const now = latest.current;
-
-          return makePicture({
-            design: now.build(code)!.drawn.design,
-            photoId: now.photoId,
-            scale: now.scale,
-            // In the page before the next line runs: never the one before.
-            show: () => flushSync(() => setDrawing(code)),
-            getNode: () => latest.current.nodeRef.current,
-            measured: () => latest.current.measured(),
-          });
-        },
-        untilVisible,
-      }),
-  );
-  const { status, wasStopped, made, failed } = useSyncExternalStore(
-    runner.subscribe,
-    runner.getState,
-    runner.getState,
-  );
+  latest.current = { build, keyOf, photoId, scale, measured };
   const release = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -407,7 +428,6 @@ export function useMakeAll({
     runner.enter();
     carried.current = {};
     setView('form');
-    setChoices(NO_CHOICES);
     setSelected(null);
     setDrawing(null);
     setOpenRow(null);
@@ -416,7 +436,7 @@ export function useMakeAll({
   const names = useMemo(() => pictureNames(entries), [entries]);
   const rows = useMemo(
     (): AllRow[] =>
-      isOpen
+      isInUse
         ? entries.map((entry): AllRow => {
             const { code } = entry;
             const picture = made.get(code);
@@ -440,7 +460,7 @@ export function useMakeAll({
             };
           })
         : [],
-    [isOpen, entries, made, failed, keyOf, names, choices.off],
+    [isInUse, entries, made, failed, keyOf, names, choices.off],
   );
   const gaps = useMemo<Gaps>(
     () =>
@@ -469,7 +489,7 @@ export function useMakeAll({
       await Promise.all(
         codes.flatMap((code) => {
           const flags: Promise<boolean>[] = [];
-          const design = latest.current.build(code)?.drawn.design;
+          const design = latest.current?.build(code)?.drawn.design;
 
           walkElements(design?.elements ?? [], (el) => {
             if (el.type === 'flag' && !el.follow) {
@@ -555,12 +575,12 @@ export function useMakeAll({
   };
   const update = useCallback(
     (change: (choices: AllChoices) => AllChoices) => setChoices(change),
-    [],
+    [setChoices],
   );
   const tick = useCallback(
     (codes: readonly string[], isOn: boolean) =>
       setChoices((c) => setTick(c, codes, isOn)),
-    [],
+    [setChoices],
   );
 
   return {
@@ -623,11 +643,17 @@ export function useMakeAll({
     update,
     isChanged: isChanged(choices),
     startAgain: () => {
-      setChoices(NO_CHOICES);
+      setChoices({ ...NO_CHOICES });
       setOpenRow(null);
+
+      return () => setChoices(choices);
     },
+    isKept,
+    noteUnstored,
     status,
     wasStopped,
+    unsavedCount: (isSaved) =>
+      rows.filter((row) => row.status === 'ready' && !isSaved(row)).length,
     hasPictures: made.size > 0 || failed.size > 0,
     make,
     stop: () => runner.stop(),

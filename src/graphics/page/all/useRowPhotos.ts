@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-import { dropImage, loadAsset, storeImage } from '../../assets/localAssets';
+import { dropImage, holdImage, loadAsset } from '../../assets/localAssets';
 import { assetIdFromSrc, isAssetSrc } from '../../model/assetRefs';
 import { MAX_PHOTO_BYTES } from '../../model/presets';
 import { holdAssets } from '../../storage/designsDb';
@@ -83,6 +83,15 @@ export function useRowPhotos({ all, placeOf, isInForm }: Options): RowPhotos {
     });
   }, [choices.photos]);
 
+  // What was said about adding them is over once the list is left.
+  const isAway = all.view === 'form';
+
+  useEffect(() => {
+    if (!isAway) return;
+    setAdded(null);
+    setTrouble({});
+  }, [isAway]);
+
   const of = (code: string) =>
     photoOf({ choices, makersCode }, makersPhoto, code);
   /** Lets a stored photo go, unless another row or the form shows it. */
@@ -131,7 +140,10 @@ export function useRowPhotos({ all, placeOf, isInForm }: Options): RowPhotos {
       );
       const thumb = await smallCopy(cut, THUMB_WIDTH);
 
-      put(code, { src: await storeImage(cut, file.name), thumb });
+      const { src, isStored } = await holdImage(cut, file.name);
+
+      if (!isStored) all.noteUnstored();
+      put(code, { src, thumb });
       setTroubleOf(code, null);
 
       return true;
@@ -275,7 +287,10 @@ export function useRowPhotos({ all, placeOf, isInForm }: Options): RowPhotos {
         );
         const thumb = await smallCopy(cut, THUMB_WIDTH);
 
-        put(draft.code, { src: await storeImage(cut, draft.code), thumb });
+        const { src, isStored } = await holdImage(cut, draft.code);
+
+        if (!isStored) all.noteUnstored();
+        put(draft.code, { src, thumb });
 
         return true;
       } catch (err) {

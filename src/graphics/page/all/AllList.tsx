@@ -27,8 +27,10 @@ import AnchoredMenu from '@/components/common/AnchoredMenu';
 import Button from '@/components/common/Button';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
 import Segmented from '@/components/common/Segmented';
+import { toastWithAction } from '@/components/common/ToastBody';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useBackHandler } from '@/hooks/useBackHandler';
+import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
 import { playHaptic } from '@/native/haptics';
 import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 
@@ -56,6 +58,9 @@ const Tick: React.FC<{
     {children && <span>{children}</span>}
   </label>
 );
+
+/** Start again keeps its words while they fit beside Add photos. */
+const TOP_STEPS = [{ restart: 'words' }, { restart: 'icon' }] as const;
 
 const songLine = ({ entry: { artist, song } }: AllRow) =>
   [artist, song].filter(Boolean).join(' – ');
@@ -168,6 +173,8 @@ const AllList: React.FC<Props> = ({ all, onFocusField, photos }) => {
   const locale = useLocale();
   const rootRef = useRef<HTMLElement>(null);
   const filesRef = useRef<HTMLInputElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const topStep = TOP_STEPS[useFitStep(topRef, TOP_STEPS)];
   /** Whose photo looks for another row: the list itself is what to pick from. */
   const [swapping, setSwapping] = useState<string | null>(null);
   const { rows, scope, scopes, openRow, drawn, parts, gaps, edits } = all;
@@ -285,6 +292,18 @@ const AllList: React.FC<Props> = ({ all, onFocusField, photos }) => {
         : []),
     ].join(' ');
   };
+  const startAgain = () => {
+    const undo = all.startAgain();
+
+    // Its photos can't be found again, so it can be taken back.
+    toastWithAction({
+      type: 'info',
+      message: t('startedAgain'),
+      action: t('undo'),
+      doneLabel: t('undone'),
+      onAction: undo,
+    });
+  };
   const winnerLine = useMemo(() => {
     if (!all.isWinner) return null;
     if (!all.hasResult) return t('possibleWinners');
@@ -319,11 +338,28 @@ const AllList: React.FC<Props> = ({ all, onFocusField, photos }) => {
           </Button>
         </div>
       ) : (
-        <div className="gfx-all-top">
+        <div
+          ref={topRef}
+          className="gfx-all-top"
+          {...fitStepAttributes(topStep)}
+        >
           <button type="button" className="gfx-back" onClick={all.toForm}>
             <ChevronLeft className="size-4" />
             {tp('list.back')}
           </button>
+          {all.isChanged && (
+            <Button
+              variant="quiet"
+              size="md"
+              className="gfx-all-restart"
+              title={tp('startAgain')}
+              aria-label={tp('startAgain')}
+              Icon={<RotateCcw className="size-4" />}
+              onClick={startAgain}
+            >
+              <span>{tp('startAgain')}</span>
+            </Button>
+          )}
           {isEach && (
             <Button
               variant="surface"

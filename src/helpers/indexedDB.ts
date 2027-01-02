@@ -2,7 +2,8 @@
 import { openDB } from 'idb';
 
 const DB_NAME = 'DouzePoints';
-const ASSETS_STORE_NAME = 'appAssets';
+
+export const ASSETS_STORE_NAME = 'appAssets';
 const PRESETS_STORE_NAME = 'presets';
 
 /** Graphics studio drafts (`DesignRecord`, keyed by id) and uploaded images. */

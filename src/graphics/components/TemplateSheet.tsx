@@ -52,6 +52,7 @@ import { AllNews } from '../page/all/AllNews';
 import AllPictures from '../page/all/AllPictures';
 import { pictureFile } from '../page/all/pictureNames';
 import RowPhotoWindow from '../page/all/RowPhotoWindow';
+import { useLeaveGuard } from '../page/all/useLeaveGuard';
 import { AllRow, useMakeAll } from '../page/all/useMakeAll';
 import { useRowPhotos } from '../page/all/useRowPhotos';
 import { useSaveAll } from '../page/all/useSaveAll';
@@ -357,6 +358,12 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const all = useMakeAll({
     source: drawn,
     requestId: request,
+    designKey:
+      request.source.kind === 'own'
+        ? `own:${request.source.id}`
+        : request.source.kind === 'cloud'
+        ? request.source.record._id
+        : null,
     name: request.source.kind === 'cloud' ? request.source.record.name : '',
     kind:
       own?.own.kind ??
@@ -389,6 +396,14 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     Object.values(all.choices.photos).some((photo) => photo.src === src);
   const saving = useSaveAll(`${title}, ${fill.contestName}`);
   const isAllOpen = all.view !== 'form';
+  const unsaved = all.unsavedCount(saving.isSaved);
+  const { leave, question } = useLeaveGuard({
+    count: unsaved,
+    hasPhotos: Object.keys(all.choices.photos).length > 0,
+    isKept: all.isKept,
+    onAsk: all.stop,
+    layer: request.layer,
+  });
 
   // Esc and Android's Back leave the list, not the page.
   useBackHandler(isAllOpen, all.back, { closesOnEscape: true });
@@ -587,11 +602,15 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
 
   const openOther = (record: NonNullable<typeof cloud>) => {
     try {
-      openSheet({
-        design: parseDesign(record.design),
-        source: { kind: 'cloud', record },
-        layer: request.layer,
-      });
+      const other = parseDesign(record.design);
+
+      leave(() =>
+        openSheet({
+          design: other,
+          source: { kind: 'cloud', record },
+          layer: request.layer,
+        }),
+      );
     } catch (err) {
       console.error('Unreadable design', err);
       toast.error(tg('toast.unreadable'));
@@ -663,10 +682,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
 
   // Back to the place it was opened from; a link opens on Community.
   const backTab = galleryOpen ? galleryTab : 'community';
-  const backToGallery = () => {
-    onClose();
-    setGalleryOpen(true, backTab);
-  };
+  const backToGallery = () =>
+    leave(() => {
+      onClose();
+      setGalleryOpen(true, backTab);
+    });
 
   const backLabel =
     backTab === 'community' ? tl('community') : tl(`library.${backTab}`);
@@ -696,7 +716,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           !wide && by && <p>{tp('by', { name: by })}</p>
         )}
       </div>
-      <IconButton label={t('close')} onClick={onClose}>
+      <IconButton label={t('close')} onClick={() => leave(onClose)}>
         <X className="size-[18px]" />
       </IconButton>
     </div>
@@ -855,12 +875,15 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
         origin && {
           name: to(`name.${origin.id}`),
           onOpen: () =>
-            openSheet({
-              // Built again for its own page; the id is what tells them apart.
-              design: { ...request.design, id: newElementId('design') },
-              source: { kind: 'own', id: origin.id },
-              layer: request.layer,
-            }),
+            leave(() =>
+              openSheet({
+                // Built again for its own page; the id is what tells them
+                // apart.
+                design: { ...request.design, id: newElementId('design') },
+                source: { kind: 'own', id: origin.id },
+                layer: request.layer,
+              }),
+            ),
         }
       }
       signedIn={!!user}
@@ -963,7 +986,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   return (
     <Modal
       isOpen
-      onClose={onClose}
+      onClose={() => leave(onClose)}
       // Fills the viewport height (minus a gutter); the picture and the form
       // scroll between the header and the footer.
       containerClassName="!max-w-[1040px] 2cols:flex 2cols:flex-col 2cols:h-[calc(100dvh-48px)]"
@@ -983,7 +1006,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
                 variant="surface"
                 size="xl"
                 Icon={<PencilLine className="size-4" />}
-                onClick={openInEditor}
+                onClick={() => leave(openInEditor)}
               >
                 {t('openInEditor')}
               </Button>
@@ -1008,7 +1031,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
                 size="xl"
                 title={t('openInEditor')}
                 Icon={<PencilLine className="size-[18px]" />}
-                onClick={openInEditor}
+                onClick={() => leave(openInEditor)}
               />
             )}
           </div>
@@ -1076,6 +1099,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           </span>
           {isAllOpen && <AllNews all={all} />}
           <RowPhotoWindow photos={rowPhotos} />
+          {question}
         </div>
       </DesignDataProvider>
     </Modal>

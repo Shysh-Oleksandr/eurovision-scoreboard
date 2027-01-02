@@ -3688,7 +3688,19 @@
       "othersIn": "The others are confirmed.",
       "everyoneIn": "Everyone is confirmed.",
       "possibleWinners": "One for every possible winner. Post the right one after the final.",
-      "allSay": "{count, plural, =1 {It says} other {All # say}} “{words}”"
+      "allSay": "{count, plural, =1 {It says} other {All # say}} “{words}”",
+      "startedAgain": "The list is as it was at first.",
+      "undo": "Undo",
+      "undone": "Back",
+      "leave": {
+        "title": "Leave without saving?",
+        "text": "{count, plural, =1 {The picture goes.} other {The # pictures go.}}",
+        "photosStay": "Your photos and changes stay on this device, so you can make them again.",
+        "again": "You can make them again any time.",
+        "notKept": "This device has no room for your photos and changes, so they go too.",
+        "keep": "Keep them",
+        "leave": "Leave"
+      }
     }
   },
   "moderation": {

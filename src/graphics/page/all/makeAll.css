@@ -38,6 +38,24 @@
   color: var(--ink-70);
 }
 
+.gfx-all-restart {
+  margin-left: auto;
+}
+
+.gfx-all-top[data-restart='icon'] .gfx-all-restart {
+  width: var(--dp-btn-h);
+  padding: 0;
+  justify-content: center;
+}
+
+.gfx-all-top[data-restart='icon'] .gfx-all-restart > span > span {
+  display: none;
+}
+
+.gfx-all-top[data-fit-measuring] > * {
+  flex: none;
+}
+
 .gfx-all-set {
   display: flex;
   flex-direction: column;
