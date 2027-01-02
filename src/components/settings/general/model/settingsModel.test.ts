@@ -59,6 +59,26 @@ describe('general settings model', () => {
     expect(item.choice.get(picked)).toBe(value);
   });
 
+  it('offers only what the side by side reveal can use', () => {
+    const shown = (patch: Partial<Settings>) =>
+      ['finalRevealPoints', 'finalRevealLinearAnimation'].filter((id) =>
+        allItems
+          .find((item) => item.id === id)
+          ?.needs?.isMet({ ...DEFAULT_SETTINGS, ...patch }),
+      );
+
+    expect(shown({ finalRevealStyle: 'bar' })).toEqual([
+      'finalRevealLinearAnimation',
+    ]);
+    expect(shown({ finalRevealStyle: 'side' })).toEqual([
+      'finalRevealPoints',
+      'finalRevealLinearAnimation',
+    ]);
+    expect(
+      shown({ finalRevealStyle: 'side', finalRevealPoints: 'once' }),
+    ).toEqual(['finalRevealPoints']);
+  });
+
   it('shows what accounts saved before settings were merged', () => {
     const get = (id: string, saved: Partial<Settings>) => {
       const item = allItems.find((i) => i.id === id);
@@ -115,7 +135,9 @@ describe('general settings model', () => {
   });
 
   it('leaves out what only matters for televote totals', () => {
-    const needing = allItems.filter((item) => item.needs);
+    const needing = allItems.filter(
+      (item) => item.needs?.id === 'televoteGiving',
+    );
 
     expect(needing.map(({ id }) => id)).toEqual([
       'revealTelevoteLowestToHighest',

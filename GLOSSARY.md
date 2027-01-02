@@ -175,9 +175,16 @@ _Avoid_: final televote reveal panel, winner reveal, showdown
 
 **Reveal style**:
 How the final reveal is drawn: **Ladder** (the last country climbs a column
-of places towards the leader) or **Bar** (the last country's points fill a
-bar towards the leader's mark). Ladder is the default.
-_Avoid_: gauge, reveal variant, reveal mode
+of places towards the leader), **Bar** (the last country's points fill a
+bar towards the leader's mark) or **Side by side** (the two next to each
+other, only their numbers to compare). Ladder is the default.
+_Avoid_: gauge, split screen as its name (the qualifiers have one), reveal
+variant, reveal mode
+
+**Last points**:
+The last country's televote in the final reveal. Side by side they **count
+up** or come **all at once**, after a pause.
+_Avoid_: final points, instant reveal
 
 **Winner popup style**:
 How the winner popup shows the winner: **Raised flag** (a waving flag on a

@@ -142,6 +142,12 @@ by the theme and never restyled here, only sized.
   round it like their rows. The names stay below the bar and the flags at the
   outer edges, so the points travelling along it cover neither. The winner
   gets its card's colours swapped on a WINNER tag; the other card darkens.
+- **The final reveal side by side** is two board rows with their flags above
+  them: the flag at 3:2, waving, never cropped; the total in the points box's
+  colours in its inner corner, under it on phones. Waiting, lit and finished
+  are the row's own three looks. The winner gets a WINNER tag and a light
+  around its box in the 12 points colours, the only ornament; the other box
+  darkens. Junior 2026's frames aren't copied: a theme brings the year.
 - **Controls side by side are one height**: a select drawn as a button
   (the stage select) matches the button next to it (46px in the column and
   sheet, 35px in the stripe); a label that needs two lines wraps inside it.

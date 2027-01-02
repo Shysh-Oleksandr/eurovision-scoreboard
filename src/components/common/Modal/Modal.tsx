@@ -10,6 +10,8 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 
+import { NestedModalsContext, useNestedModals } from './nestedModals';
+
 import { ModalSnowCap } from '@/components/effects/snow/ModalSnowCap';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
@@ -70,7 +72,8 @@ interface ModalProps {
   /**
    * After the first open, keep the content mounted while closed (hidden in an
    * `<Activity>`: no effects, low-priority updates) so a modal that is
-   * reopened often doesn't rebuild its whole tree each time.
+   * reopened often doesn't rebuild its whole tree each time. Hidden only once
+   * the modals opened from inside are gone too (`nestedModals.ts`).
    */
   keepMounted?: boolean;
   /**
@@ -149,6 +152,7 @@ const Modal: React.FC<ModalProps> = ({
   const [isMounted, setIsMounted] = useState(false);
   const [hasBeenMounted, setHasBeenMounted] = useState(false);
   const [isActive, setIsActive] = useState(false);
+  const nested = useNestedModals({ isOpen, isMounted, onClose });
   const scrollMemoryRef = useScrollMemory(isMounted);
   const overlayRef = isDialog
     ? setOverlay
@@ -159,7 +163,7 @@ const Modal: React.FC<ModalProps> = ({
   // Android back closes the modal like a backdrop tap; one without `onClose`
   // swallows the press so it can't close whatever is underneath.
   // Esc does the same on the website.
-  useBackHandler(isActive, () => onClose?.(), { closesOnEscape: true });
+  useBackHandler(isActive, nested.close, { closesOnEscape: true });
   useModalFocus({ isOpen, isActive, panel, returnFocusTo });
   useKeyboardHeight(overlay, isDialog && isActive);
   // The theme's background video pauses under any open modal.
@@ -240,7 +244,7 @@ const Modal: React.FC<ModalProps> = ({
       style={{ pointerEvents: isActive ? 'auto' : 'none' }}
       // Counted by the crash watch (`readContext`): trees kept after a close.
       data-kept-modal={
-        keepMounted ? (isMounted ? 'open' : 'hidden') : undefined
+        keepMounted ? (nested.isShown ? 'open' : 'hidden') : undefined
       }
     >
       <div
@@ -300,13 +304,15 @@ const Modal: React.FC<ModalProps> = ({
   // Use portal to render modal at document body level to avoid nesting issues
   return createPortal(
     <SurfaceThemeProvider dataTheme={dataTheme}>
-      {keepMounted ? (
-        <Activity mode={isMounted ? 'visible' : 'hidden'}>
-          {modalContent}
-        </Activity>
-      ) : (
-        modalContent
-      )}
+      <NestedModalsContext.Provider value={nested.register}>
+        {keepMounted ? (
+          <Activity mode={nested.isShown ? 'visible' : 'hidden'}>
+            {modalContent}
+          </Activity>
+        ) : (
+          modalContent
+        )}
+      </NestedModalsContext.Provider>
     </SurfaceThemeProvider>,
     document.body,
   );

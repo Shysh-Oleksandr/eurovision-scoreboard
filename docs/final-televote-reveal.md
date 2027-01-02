@@ -410,10 +410,10 @@ without one; the cards have the plain flag. `handleFlagError` is the fallback ch
 
 ## Ladder style (the default since 2026-11-18)
 
-The final reveal has two **reveal styles** (GLOSSARY: Reveal style), picked with the synced
-setting `finalRevealStyle: 'ladder' | 'bar'` (default `'ladder'`, Settings → The show →
-"Final reveal": Ladder, Bar or Off, as pictures; Off is `enableFinalReveal: false`).
-**Bar** is everything above.
+The final reveal has three **reveal styles** (GLOSSARY: Reveal style), picked with the synced
+setting `finalRevealStyle: 'ladder' | 'bar' | 'side'` (default `'ladder'`, Settings → The show →
+"Final reveal": Ladder, Bar, Side by side or Off, as pictures; Off is `enableFinalReveal: false`).
+**Bar** is everything above, **Side by side** is at the end.
 **Ladder** recreates the ESC Asia 2026 broadcast graphic: a column of places in the middle,
 the leader's pill docked at place 1 on the left, the last country's pill on the right. The
 last country's pill climbs the places while its televote counts up, and takes place 1 if it
@@ -581,10 +581,82 @@ website only (never in the native apps).
 - The tags sit in an `overflow: hidden` mask whose bottom is the pill's top edge; hidden
   means pushed a little further than the mask so no hairline shows.
 - **No teaser.** `revealData.style` is fixed when the reveal starts (`Simulation.tsx`), so
-  the panel (`FinalReveal`) and the header always agree. For the ladder, `BoardHeader`
+  the panel (`FinalReveal`) and the header always agree. For the ladder and side by
+  side, `BoardHeader`
   (classic layout) shows nothing while the reveal runs instead of "The winner of … is…": the ladder's own
   CURRENT LEADER / WINNER tags say it. The winner modal gating and the controls' folding
   are shared with the Bar style.
 - The ladder imports `planRevealPath` / `evaluateRevealPath` / `revealPathDuration` from
   the Bar's `revealPath.ts`. Changing that API, or the meaning of mark units, changes the
   ladder too (`ladderPacing.test.ts` covers the contract).
+
+---
+
+## Side by side (since 2027-01-02)
+
+The leader and the last country next to each other, as on TV. Fans asked for two
+reveals that are the same picture (requests E10 and R27), so it's one style with a
+setting for how the **last points** come (`finalRevealPoints`, synced, shown only for
+this style):
+
+- **`count`, "Count up"** (default): as at Junior Eurovision 2026.
+- **`once`, "All at once"**: as at Eurovision 2016–2024. There the hosts fill the
+  silence; here the last country's row lights up for 2.5 s under "The winner of … is…",
+  then everything lands in one step.
+
+Trigger, points held back, resets, winner gating and the controls stepping aside are
+shared with the other styles. `revealData` carries the style and the way from the start.
+Spec, grilling log and the clip: `.scratch/side-by-side-reveal/`; mock:
+`.impeccable/mocks/side-by-side.html`.
+
+### Files
+
+| File | Responsibility |
+|------|----------------|
+| `src/components/simulation/FinalRevealSideBySide.tsx` | The panel: what each side shows in each phase. |
+| `finalTelevoteReveal/snapshot.ts` | `takeRevealSnapshot`: the standings at mount, shared with the Ladder. |
+| `finalTelevoteReveal/sideBySide/timeline.ts` (+ test) | The whole reveal as functions of the seconds since the points (`planSideTimeline`, `SIDE_TIMING`). |
+| `sideBySide/useSideAnimation.ts` | The clock, the numbers, sound and haptics, the store wiring. |
+| `sideBySide/layout.ts` (+ test), `useSideLayout.ts` | Sizes from the room there is. |
+| `sideBySide/useSideStyles.ts` | The theme's row colours for the three states. |
+| `sideBySide/SidePanel.tsx`, `WavingFlag.tsx`, `useFitText.ts` | One side, its flag, its name's size. |
+| `.dp-side-*` in `styles.css` | The look and every movement but the numbers. |
+
+### Motion
+
+- **Nothing before `outcomeAt` depends on the result.** The count is the climb of the
+  other styles (`planRevealPath`); the pause has one length. `isWinner` stays `null`
+  until the verdict, so no render can tell either. The tests compare a win and a loss.
+- The phases are `waiting`, `lit` (all at once), `points`, `verdict`. React follows the
+  phase; the two numbers are written into the page from the one clock.
+- **A win counted up** runs on to the total in 0.8–2.4 s, as on the Ladder. **A loss**
+  holds (`verdictHold`), then goes back to its waiting colours.
+- **The light** around the winner's box is two SVG halves with CSS dash animations: the
+  12 points colour draws itself, `douzePointsBlock1` and `2` run ahead of it.
+- "Even pace" reaches the mark in 9 s, which is Junior 2026's own speed (51 points in 5 s).
+  Speed divides the climb, the pause and the verdict's delay.
+- Sound: `finalReveal` starts with the count (or the pause) and stops when the result is
+  certain. Haptics: the others' cues; the heartbeat is steady in the pause.
+
+### Layout
+
+- **Wide** (a side of 260px or more): the flag fills the box at 3:2, the total in its
+  lower inner corner. **Narrow** (phones): the total is under the flag. A flag cropped to
+  a tall box lost Malta's cross and Australia's stars, so the flag is never cropped.
+- The height comes from the window, like the Ladder's. Phones keep the most room the
+  controls have taken, and a place that still fits is kept, so nothing moves when the
+  sheet leaves or the results arrive. The classic layout gets only the height it needs.
+- The label's line and the televote's box keep their places while empty.
+- A televote-only final has one number. With one shared flag (docs/shared-flag.md) the
+  artist is on a name card and the song in the row.
+
+### The flags
+
+`FlagCloth` from the winner popup, 11% bigger than its box so the edges never show, over
+the plain image. It's stretched while the panel grows and woven anew once that ends.
+
+- Still with reduced motion and on weak devices (`useIsLowPerfDevice`).
+- Small flags draw every second frame with coarser strips: two full ones halved the frame
+  rate of a phone at 6× CPU slowdown.
+- They stop while something covers the board (`useIsBackgroundVideoCovered`): the winner
+  popup has a flag of its own.

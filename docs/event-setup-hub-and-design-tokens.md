@@ -424,7 +424,14 @@ of long tasks rebuilding stages, tiles and drag-and-drop) to ~220ms (~165ms,
 mostly effects reconnecting and layout). `Activity` comes from the React
 canary bundled with Next.js; `src/types/react-activity.d.ts` declares it
 until @types/react catches up, and Vitest's plain React has no `Activity`, so
-tests must not render a `keepMounted` modal.
+tests must not render a `keepMounted` modal (`Modal.test.tsx` stubs it).
+
+Modals opened from inside (the Calendar's, Trivia, the libraries) are
+portaled to `<body>` but stay children of the hub in React. Hiding the hub
+under an open one used to freeze it on screen: effects disconnected, so ✕ and
+Esc did nothing. `Modal` now keeps its tree shown until they're gone, and
+Esc / Android's back on it goes to the innermost open one
+(`common/Modal/nestedModals.ts`).
 
 While hidden, the hub still receives store updates (at idle priority), so
 keep its selectors narrow: e.g. `useContestField` reads

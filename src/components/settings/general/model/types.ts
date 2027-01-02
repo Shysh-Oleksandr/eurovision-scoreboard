@@ -46,8 +46,6 @@ interface ItemBase {
   /** One line under the name, always in sight. */
   descKey?: string;
   when?: SettingsPredicate;
-  /** Under another setting: whether it has anything to do right now. */
-  applies?: (settings: Settings) => boolean;
   /** Another setting's choice without which this one does nothing. */
   needs?: SettingNeed;
   /**

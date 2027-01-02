@@ -68,14 +68,16 @@ const Panel = ({
   const radius = layout ? cornerOf(layout, roundedCountryContainer) : 0;
   const frame = useMemo<Frame | null>(() => {
     if (!layout) return null;
-    const isNarrow = layout.arrangement === 'narrow';
+    const stroke =
+      layout.arrangement === 'narrow' ? 4 : Math.max(3, 5.2 * layout.k);
 
     return {
       width: layout.side,
       height: layout.flag + layout.total,
       radius,
-      out: isNarrow ? 2.5 : Math.max(2, 3.2 * layout.k),
-      stroke: isNarrow ? 4 : Math.max(3, 5.2 * layout.k),
+      // Touching the box: a gap would show as a dark line.
+      out: stroke / 2 - 0.3,
+      stroke,
     };
   }, [layout, radius]);
 

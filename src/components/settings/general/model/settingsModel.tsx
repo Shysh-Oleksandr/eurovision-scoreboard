@@ -84,6 +84,23 @@ const TELEVOTE_TOTALS: SettingNeed = {
     resolveTelevoteGiving(settings.televoteGiving) === 'total',
 };
 
+const SIDE_BY_SIDE: SettingNeed = {
+  id: 'enableFinalReveal',
+  labelKey: 'settings.list.finalReveal',
+  optionKey: 'settings.list.finalSide',
+  isMet: (settings) => settings.finalRevealStyle === 'side',
+};
+
+/** All at once has no pace to even out. The other styles always count. */
+const COUNTED_POINTS: SettingNeed = {
+  id: 'finalRevealPoints',
+  labelKey: 'settings.list.lastPoints',
+  optionKey: 'settings.list.lastCount',
+  isMet: (settings) =>
+    settings.finalRevealStyle !== 'side' ||
+    settings.finalRevealPoints === 'count',
+};
+
 export const CATEGORIES: Category[] = [
   {
     id: 'show',
@@ -322,7 +339,7 @@ export const CATEGORIES: Category[] = [
               {
                 kind: 'segmented',
                 id: 'finalRevealPoints',
-                applies: (s) => s.finalRevealStyle === 'side',
+                needs: SIDE_BY_SIDE,
                 choice: keyChoice('finalRevealPoints'),
                 labelKey: 'settings.list.lastPoints',
                 options: () => [
@@ -352,10 +369,7 @@ export const CATEGORIES: Category[] = [
               {
                 kind: 'switch',
                 id: 'finalRevealLinearAnimation',
-                // All at once has no pace to even out.
-                applies: (s) =>
-                  s.finalRevealStyle !== 'side' ||
-                  s.finalRevealPoints === 'count',
+                needs: COUNTED_POINTS,
                 settingKey: 'finalRevealLinearAnimation',
                 labelKey: 'settings.list.evenPace',
                 descKey: 'settings.list.evenPaceHint',

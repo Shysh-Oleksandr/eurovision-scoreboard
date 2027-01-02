@@ -127,6 +127,7 @@ timeline each one tracks.
 | `revealBeat` (via `createHapticHeartbeat`) | `useRevealAnimation` phase 2a, through the climb's beats and a loss's verdict hold | 1 |
 | `revealCross` at the crossing, then `revealWinnerFlash` 1 s later; `revealFall` at a loss's verdict (after the hold, never at the stop), then `revealHold` 0.45 s later | `useRevealAnimation` timeline labels | 3 / 2 |
 | Ladder style: `revealBeat` on every beat of the chip's heartbeat (`closeness` = its intensity); `revealClimb` each time the pill moves up a place (firmer near first place); `revealCross` at the swap, `revealWinnerFlash` as it settles 0.49 s later; `revealHold` with the leader's WINNER tag when nobody overtakes | `useLadderRevealAnimation` (beat loop, `moveLast`, `swap`, `resolveNoWin`) | 1 / 1 / 3 / 2 |
+| Side by side: the Bar's cues; the heartbeat is steady in the pause of All at once | `useSideAnimation` | as the Bar's |
 | `winnerFireworks` | `useSimulationHaptics`, on the confetti's gate | 3 |
 | `winnerReveal` (its second tap as the flag stands up or the row lands) | `WinnerModal` open | 3 |
 

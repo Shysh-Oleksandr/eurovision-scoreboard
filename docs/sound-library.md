@@ -95,7 +95,7 @@ so on its row. Files go up after the theme is saved, then their delays.
 | Televote points | a televote number lands, whatever it is: its animation has no sound of its own (docs/televote-animation.md) | voting actions |
 | Split screen, qualifier picked | Pick qualifiers | `QualifierParts`, voting actions |
 | Semi-final over | 1 s after a stage that isn't the last | `notifyThemeSoundStageFinished` |
-| Final televote reveal | the climb, to the result | both `use…RevealAnimation` hooks |
+| Final televote reveal | the climb, to the result (side by side, all at once: the pause) | both `use…RevealAnimation` hooks, `useSideAnimation` |
 | Winner | the winner is shown (`celebrationOpen`, as the confetti and the haptic), once | `useShowSound` |
 
 `src/theme/sound/moments.ts` watches the stores of what has a screen of its

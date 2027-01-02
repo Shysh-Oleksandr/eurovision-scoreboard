@@ -421,6 +421,57 @@ const WEBSITE_UPDATES: UpdateItem[] = [
         text: 'Every country can now give its televote 1 to 12, like a jury, with the same intros and animations. Choose it for every show, or for one stage in its setup.',
         setting: 'televoteGiving',
       },
+      {
+        title: 'The last two, side by side',
+        text: 'A new final reveal puts the last two countries next to each other on a split screen. The last points count up (JESC 2026 style) or come all at once (older ESC edition styles).',
+        setting: 'enableFinalReveal',
+      },
+      {
+        title: 'Animated televote points',
+        text: 'When a country gets its televote points, its row now plays the theme’s 12 points animation, like in the jury vote.',
+        setting: 'animateTelevotePoints',
+      },
+      {
+        title: 'Simpler settings',
+        text: 'They follow the order of a show, with pictures to choose from and every explanation in sight. A contest’s name, year and host are now in its card’s ⋯ menu, under "Edit details".',
+      },
+      {
+        title: 'Friends and rivals',
+        text: 'Open Relations in Settings and pick a country to see who it votes for and who votes for it. Change any of it and see what that does to the points.',
+      },
+      {
+        title: 'Help instead of the Guide',
+        text: 'Short answers to what fans ask most, with buttons that take you there. The search finds settings too. Open it from the setup or the show’s ⋯ menu.',
+      },
+    ],
+    also: [
+      {
+        text: 'When you set the votes yourself, totals update as you type, and both Rank and Totals follow friends and rivals',
+        setting: 'enablePredefinedVotes',
+      },
+      {
+        text: 'Stats images are easier to read on a phone, and you can share the 12 points and Votes tabs too',
+      },
+      {
+        text: 'Open "Results and records" on a fan’s profile to see their public contests, countries and records',
+      },
+      {
+        text: 'The Calendar has a Month tab with official events and the ones you saved',
+      },
+      {
+        text: 'The Country leaderboard has a search, and tapping a country opens its page in History',
+      },
+      {
+        text: 'The final reveal’s Bar style is redrawn in the scoreboard’s colours',
+        setting: 'enableFinalReveal',
+      },
+      {
+        text: 'Restart and Start ask first when a show is in progress, so you don’t lose its votes by accident',
+      },
+      {
+        text: 'On phones, two-column scoreboards with small flags have higher rows',
+      },
+      { text: 'Bug fixes & small improvements' },
     ],
   },
   {

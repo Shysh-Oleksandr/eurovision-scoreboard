@@ -54,10 +54,13 @@ const halfOf = ({ width, height, radius, out }: Frame, sign: 1 | -1) => {
   const bottom = height + out;
   const sweep = sign > 0 ? 1 : 0;
 
+  // The halves overlap a little, or a seam shows where they meet.
+  const middle = width / 2 - sign;
+
   return [
-    `M${width / 2} ${-out}H${x - sign * r}`,
+    `M${middle} ${-out}H${x - sign * r}`,
     `A${r} ${r} 0 0 ${sweep} ${x} ${r - out}V${bottom - r}`,
-    `A${r} ${r} 0 0 ${sweep} ${x - sign * r} ${bottom}H${width / 2}`,
+    `A${r} ${r} 0 0 ${sweep} ${x - sign * r} ${bottom}H${middle}`,
   ].join('');
 };
 
