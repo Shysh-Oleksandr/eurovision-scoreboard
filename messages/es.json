@@ -2273,8 +2273,8 @@
       },
       "image": {
         "title": "Compartir el resultado como imagen",
-        "text": "Pulsa <b>{share}</b> en los resultados o en <more></more>. Para pósteres, top 10 y otras imágenes, usa <b>{graphics}</b>.",
-        "words": "foto descargar captura exportar marcador publicar instagram"
+        "text": "Pulsa <b>{share}</b> en los resultados o en <more></more>. Para pósteres, top 10 y otras imágenes, usa <b>{graphics}</b>. Para hacer una por cada país a la vez, abre un diseño sobre un país y pulsa <b>{all}</b>.",
+        "words": "foto descargar captura exportar marcador publicar instagram todos los países a la vez"
       },
       "stats": {
         "title": "Ver quién votó a quién",

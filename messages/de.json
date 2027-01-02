@@ -2273,8 +2273,8 @@
       },
       "image": {
         "title": "Das Ergebnis als Bild teilen",
-        "text": "Drücke auf <b>{share}</b> beim Ergebnis oder in <more></more>. Für Poster, Top Tens und andere Bilder gibt es <b>{graphics}</b>.",
-        "words": "foto herunterladen screenshot export anzeigetafel posten instagram"
+        "text": "Drücke auf <b>{share}</b> beim Ergebnis oder in <more></more>. Für Poster, Top Tens und andere Bilder gibt es <b>{graphics}</b>. Eins für jedes Land auf einmal: Öffne ein Design über ein Land und drücke auf <b>{all}</b>.",
+        "words": "foto herunterladen screenshot export anzeigetafel posten instagram alle länder auf einmal"
       },
       "stats": {
         "title": "Sehen, wer für wen gestimmt hat",

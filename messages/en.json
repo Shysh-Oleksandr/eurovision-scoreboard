@@ -2273,8 +2273,8 @@
       },
       "image": {
         "title": "Share the result as an image",
-        "text": "Press <b>{share}</b> in the results or in <more></more>. For posters, top tens and other pictures, go to <b>{graphics}</b>.",
-        "words": "picture download screenshot export scoreboard post instagram"
+        "text": "Press <b>{share}</b> in the results or in <more></more>. For posters, top tens and other pictures, go to <b>{graphics}</b>. To make one for every country at once, open a design about one and press <b>{all}</b>.",
+        "words": "picture download screenshot export scoreboard post instagram all countries at once"
       },
       "stats": {
         "title": "See who voted for whom",

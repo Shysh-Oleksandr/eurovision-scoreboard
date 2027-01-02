@@ -565,6 +565,15 @@ _Avoid_: country selector, entry field
 An element of a design the Country field fills.
 _Avoid_: slot, placeholder
 
+**Make all**:
+Making a design's picture for everyone in the open contest at once. In the
+interface the pictures are just "26 pictures".
+_Avoid_: set, series, batch
+
+**Shared** (Make all):
+What every picture has in common: everything the form has but an entry's own
+photo, texts and message.
+
 **Open contest**:
 The contest in the app now, also while it's still being set up. Never the
 sample rows shown while nothing is running.

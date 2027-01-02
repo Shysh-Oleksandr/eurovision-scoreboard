@@ -2273,8 +2273,8 @@
       },
       "image": {
         "title": "Condividere il risultato come immagine",
-        "text": "Premi <b>{share}</b> nei risultati o in <more></more>. Per poster, top 10 e altre immagini vai in <b>{graphics}</b>.",
-        "words": "foto scaricare screenshot esportare tabellone pubblicare instagram"
+        "text": "Premi <b>{share}</b> nei risultati o in <more></more>. Per poster, top 10 e altre immagini vai in <b>{graphics}</b>. Per farne una per ogni paese in una volta, apri un design su un paese e premi <b>{all}</b>.",
+        "words": "foto scaricare screenshot esportare tabellone pubblicare instagram tutti i paesi"
       },
       "stats": {
         "title": "Vedere chi ha votato per chi",

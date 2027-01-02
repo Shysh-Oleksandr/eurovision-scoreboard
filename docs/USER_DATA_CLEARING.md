@@ -56,6 +56,14 @@ out keeps them: they open only for the account that made them, and go after
 30 days. Deleting the account (`useAuthStore.deleteAccount`) deletes its
 drafts from this device.
 
+### Graphics' "Make all" lists
+
+Ticks, photos, texts and messages of the last three lists are this device's, not
+an account's (IndexedDB `appAssets`, key `graphics-all-lists`, photos in
+`graphicsAssets`): signing out keeps them. "Reset the app" empties only
+localStorage, where the lists keep a mark of the same name; without it they're
+forgotten, and the next sweep takes their photos.
+
 ## Adding New User-Specific Data
 
 When you add new user-owned data in the future, follow these steps:

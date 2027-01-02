@@ -2273,8 +2273,8 @@
       },
       "image": {
         "title": "Udostępnianie wyniku jako obrazu",
-        "text": "Naciśnij <b>{share}</b> przy wynikach albo w <more></more>. Plakaty, top 10 i inne obrazy zrobisz w sekcji <b>{graphics}</b>.",
-        "words": "zdjęcie pobierz zrzut ekranu eksport tablica instagram"
+        "text": "Naciśnij <b>{share}</b> przy wynikach albo w <more></more>. Plakaty, top 10 i inne obrazy zrobisz w sekcji <b>{graphics}</b>. Aby zrobić po jednym dla każdego kraju naraz, otwórz projekt o kraju i naciśnij <b>{all}</b>.",
+        "words": "zdjęcie pobierz zrzut ekranu eksport tablica instagram wszystkie kraje naraz"
       },
       "stats": {
         "title": "Kto na kogo głosował",

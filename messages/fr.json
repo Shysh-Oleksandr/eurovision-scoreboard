@@ -2273,8 +2273,8 @@
       },
       "image": {
         "title": "Partager le résultat en image",
-        "text": "Appuie sur <b>{share}</b> dans les résultats ou dans <more></more>. Pour des affiches, des top 10 et d’autres images, va dans <b>{graphics}</b>.",
-        "words": "photo télécharger capture exporter tableau publier instagram"
+        "text": "Appuie sur <b>{share}</b> dans les résultats ou dans <more></more>. Pour des affiches, des top 10 et d’autres images, va dans <b>{graphics}</b>. Pour en faire une par pays d’un coup, ouvre un design sur un pays et appuie sur <b>{all}</b>.",
+        "words": "photo télécharger capture exporter tableau publier instagram tous les pays"
       },
       "stats": {
         "title": "Voir qui a voté pour qui",

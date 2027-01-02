@@ -2273,8 +2273,8 @@
       },
       "image": {
         "title": "Partilhar o resultado como imagem",
-        "text": "Carrega em <b>{share}</b> nos resultados ou em <more></more>. Para cartazes, top 10 e outras imagens, vai a <b>{graphics}</b>.",
-        "words": "foto transferir captura exportar marcador publicar instagram"
+        "text": "Carrega em <b>{share}</b> nos resultados ou em <more></more>. Para cartazes, top 10 e outras imagens, vai a <b>{graphics}</b>. Para fazer uma por cada país de uma vez, abre um design sobre um país e carrega em <b>{all}</b>.",
+        "words": "foto transferir captura exportar marcador publicar instagram todos os países"
       },
       "stats": {
         "title": "Ver quem votou em quem",
@@ -3627,7 +3627,7 @@
       "madeOf": "{made} de {all} criadas",
       "pictures": "{count, plural, =1 {# imagem} other {# imagens}}",
       "picturesChanged": "{count, plural, =1 {# imagem} other {# imagens}}, {changed} com alterações",
-      "pausesApp": "Fica em pausa quando sais da app.",
+      "pausesApp": "Fica em pausa quando sai da app.",
       "pausesTab": "Fica em pausa enquanto este separador está oculto.",
       "backToList": "Voltar à lista",
       "change": "Alterar",
@@ -3657,10 +3657,10 @@
       "saved": "{count, plural, =1 {Guardada} other {As # guardadas}}",
       "shared": "{count, plural, =1 {# imagem partilhada} other {# imagens partilhadas}}",
       "savedOf": "{count} de {all} guardadas",
-      "inGallery": "Na tua galeria, no álbum DouzePoints.",
+      "inGallery": "Na sua galeria, no álbum DouzePoints.",
       "inPhotos": "Em Fotografias.",
-      "phoneFull": "O teu telemóvel está cheio. Arranja espaço e guarda as outras {count}.",
-      "notSaved": "Não foi possível guardar as imagens. Tenta de novo.",
+      "phoneFull": "O seu telemóvel está cheio. Arranje espaço e guarde as outras {count}.",
+      "notSaved": "Não foi possível guardar as imagens. Tente de novo.",
       "photos": {
         "each": "Uma foto para cada um",
         "same": "A mesma para todos",
@@ -3687,7 +3687,7 @@
       "say": "“{message}”: {count}.",
       "othersIn": "Os outros estão confirmados.",
       "everyoneIn": "Todos estão confirmados.",
-      "possibleWinners": "Uma para cada possível vencedor. Publica a certa depois da final.",
+      "possibleWinners": "Uma para cada possível vencedor. Publique a certa depois da final.",
       "allSay": "{count, plural, =1 {Diz} other {As # dizem}} “{words}”",
       "startedAgain": "A lista está como no início.",
       "undo": "Anular",
@@ -3695,9 +3695,9 @@
       "leave": {
         "title": "Sair sem guardar?",
         "text": "{count, plural, =1 {A imagem perde-se.} other {As # imagens perdem-se.}}",
-        "photosStay": "As tuas fotos e alterações ficam neste dispositivo, por isso podes criá-las de novo.",
-        "again": "Podes criá-las de novo quando quiseres.",
-        "notKept": "Este dispositivo não tem espaço para as tuas fotos e alterações, por isso também se perdem.",
+        "photosStay": "As suas fotos e alterações ficam neste dispositivo, por isso pode criá-las de novo.",
+        "again": "Pode criá-las de novo quando quiser.",
+        "notKept": "Este dispositivo não tem espaço para as suas fotos e alterações, por isso também se perdem.",
         "keep": "Ficar com elas",
         "leave": "Sair"
       }

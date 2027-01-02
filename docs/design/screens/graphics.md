@@ -78,6 +78,32 @@ phones. The post and More by follow the picture.
 - Generate is the one accent fill. Start again is quiet, and only there after
   a change.
 
+## Make all 26 (`graphics/page/all/`, `.gfx-all-*`)
+
+Mock: `.impeccable/mocks/graphics-all.html`.
+
+- **The button** stands right under Country's line, across the column, and is
+  quieter than Generate. It counts who it starts with.
+- **The list takes the form's place**, as the country list does: Back and Add
+  photos stay in view, then what's chosen for all, then one tick for everyone
+  with the gaps beside it in plain words. Gaps never look like errors.
+- **A row** is 56px: tick, number, flag, name over "Artist – Song", and at its end
+  its photo or its message. The tick and the row are two buttons. No flags where
+  everyone has the same one. The open row has the accent's line around it and
+  the form's own fields in it.
+- **A photo's place** is as large as the form's (62 × 44): dashed with a plus
+  while it's empty, just the photo when there is one.
+- **Swapping uses the list**, not a window: the bar on top asks "Swap Spain's
+  photo with…", every other photo shows two arrows, a press on a row does it.
+- **One loud button:** Make, then Save, then Done. What's second stands beside it
+  as a surface button and gets less room.
+- **The pictures:** the one that's shown stays on top with its name, Change,
+  Share and Save; under it a grid in the picture's own shape, two columns on a
+  phone (three for tall ones), four and six on a computer. Not made yet: the flag
+  on a quiet tile. Changed: dimmed, with the word on it.
+- **While they're made** the picture on top is the one being drawn. The count and
+  the bar move, everything else waits, Stop is the only button.
+
 ## Our designs (`templates/own/`)
 
 Spec and mock: `.scratch/graphics-v2/templates-spec.md`.
