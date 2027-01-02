@@ -208,11 +208,13 @@ export interface SavedFile {
 }
 
 /**
- * How many files at once are saved here: a computer gets one zip, an iPhone's
- * or iPad's share sheet takes them all ("Save 26 Images"), Android's gallery
- * gets one after the other, and its browsers download them one by one.
+ * How many files at once are saved here: a browser gets one zip, an iPhone's
+ * or iPad's share sheet takes them all ("Save 26 Images"), and the Android
+ * app's gallery gets one after the other. Android's browsers get the zip too:
+ * Chrome lost two of 26 downloads in a row without a word, and it shares at
+ * most ten files.
  */
-export type SaveManyWay = 'zip' | 'sheet' | 'gallery' | 'downloads';
+export type SaveManyWay = 'zip' | 'sheet' | 'gallery';
 
 const asFiles = (files: readonly SavedFile[]) =>
   files.map(({ name, blob }) => new File([blob], name, { type: blob.type }));
@@ -225,14 +227,9 @@ export async function saveManyWay(
 
     return Capacitor.getPlatform() === 'android' ? 'gallery' : 'sheet';
   }
-  const platform = detectDevicePlatform(
-    navigator.userAgent,
-    navigator.maxTouchPoints,
-  );
 
-  if (platform === 'android') return 'downloads';
-
-  return platform === 'ios' && navigator.canShare?.({ files: asFiles(files) })
+  return detectDevicePlatform(navigator.userAgent, navigator.maxTouchPoints) ===
+    'ios' && navigator.canShare?.({ files: asFiles(files) })
     ? 'sheet'
     : 'zip';
 }
@@ -244,7 +241,6 @@ export async function saveManyWay(
  */
 export type SaveManyResult =
   | { kind: 'zip'; fileName: string }
-  | { kind: 'downloaded'; saved: number }
   | {
       kind: 'gallery';
       folder: string;
@@ -255,9 +251,6 @@ export type SaveManyResult =
   /** `toPhotos`: iOS says they went to Photos; elsewhere nobody knows. */
   | { kind: 'shared'; toPhotos?: boolean }
   | { kind: 'cancelled' };
-
-/** Between two downloads: browsers drop the ones that come too fast. */
-const DOWNLOAD_GAP_MS = 350;
 
 /**
  * Saves many files together. Call it from a press: a browser opens no share
@@ -298,26 +291,9 @@ export async function saveFiles(
       kind: (await shareFiles(files)) === 'shared' ? 'shared' : 'cancelled',
     };
   }
-  if (way === 'zip') {
-    await saveFile(storedZip(files), zipName);
+  await saveFile(storedZip(files), zipName);
 
-    return { kind: 'zip', fileName: zipName };
-  }
-  let saved = 0;
-
-  for (const { name, blob } of files) {
-    if (shouldStop?.()) break;
-    // eslint-disable-next-line no-await-in-loop
-    await saveFile(blob, name);
-    saved += 1;
-    onSaved?.(saved);
-    // eslint-disable-next-line no-await-in-loop
-    await new Promise((resolve) => {
-      setTimeout(resolve, DOWNLOAD_GAP_MS);
-    });
-  }
-
-  return { kind: 'downloaded', saved };
+  return { kind: 'zip', fileName: zipName };
 }
 
 /** Shares many files in one sheet. */

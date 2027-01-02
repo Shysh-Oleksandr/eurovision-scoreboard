@@ -154,7 +154,7 @@ const AllPictures: React.FC<Props> = ({
   const savedWhere = () => {
     switch (end?.kind) {
       case 'zip':
-        return end.fileName;
+        return isTouch ? t('zipOnPhone', { file: end.fileName }) : end.fileName;
       case 'gallery':
         return t('inGallery');
       case 'shared':

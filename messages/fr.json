@@ -3702,7 +3702,8 @@
         "keep": "Les garder",
         "leave": "Quitter"
       },
-      "restNotSaved": "Les {count} autres n’ont pas pu être enregistrées. Réessayez."
+      "restNotSaved": "Les {count} autres n’ont pas pu être enregistrées. Réessayez.",
+      "zipOnPhone": "Ouvrez {file} dans vos téléchargements."
     }
   },
   "moderation": {

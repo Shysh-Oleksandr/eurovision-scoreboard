@@ -3702,7 +3702,8 @@
         "keep": "Behalten",
         "leave": "Gehen"
       },
-      "restNotSaved": "Die anderen {count} ließen sich nicht speichern. Versuch es noch einmal."
+      "restNotSaved": "Die anderen {count} ließen sich nicht speichern. Versuch es noch einmal.",
+      "zipOnPhone": "Öffne {file} in deinen Downloads."
     }
   },
   "moderation": {

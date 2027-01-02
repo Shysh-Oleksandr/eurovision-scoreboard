@@ -1082,10 +1082,11 @@ the place without the window, one at a time, the upper part in view. Swapping:
 dragged with a mouse, or "Swap with…", which turns the list itself into what to
 pick from.
 
-**Saving** (`useSaveAll.ts`, `saveFiles` in `helpers/fileActions.ts`): one zip on
-a computer (`helpers/storedZip.ts`, stored, with the checksums worked out while
-the pictures were made), the share sheet on iPhones and iPads, the gallery in the
-Android app, one download after another in Android's browsers. `pictureNames.ts`
+**Saving** (`useSaveAll.ts`, `saveFiles` in `helpers/fileActions.ts`): one zip in
+browsers (`helpers/storedZip.ts`, stored, with the checksums worked out while the
+pictures were made), the share sheet on iPhones and iPads, the gallery in the
+Android app. One download after another was tried in Chrome on Android: two of 26
+were lost without a word. `pictureNames.ts`
 has the names: "06 Greece.png".
 
 **On the device** (`storage/allLists.ts`): ticks, photos, texts and messages of

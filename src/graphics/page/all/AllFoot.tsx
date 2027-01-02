@@ -102,7 +102,7 @@ const AllFoot: React.FC<Props> = ({ all, saving }) => {
   const isRest =
     way === 'gallery' && unsaved.length > 0 && unsaved.length < ready.length;
   const toSave = isRest ? unsaved : ready;
-  const isDownload = way === 'zip' || way === 'downloads';
+  const isDownload = way === 'zip';
   const label = isRest
     ? t('saveOther', { count: toSave.length })
     : toSave.length === rows.length

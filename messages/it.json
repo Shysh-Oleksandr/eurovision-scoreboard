@@ -3702,7 +3702,8 @@
         "keep": "Tienile",
         "leave": "Esci"
       },
-      "restNotSaved": "Impossibile salvare le altre {count}. Riprova."
+      "restNotSaved": "Impossibile salvare le altre {count}. Riprova.",
+      "zipOnPhone": "Apri {file} nei tuoi download."
     }
   },
   "moderation": {

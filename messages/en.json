@@ -3702,7 +3702,8 @@
         "keep": "Keep them",
         "leave": "Leave"
       },
-      "restNotSaved": "The other {count} couldn’t be saved. Try again."
+      "restNotSaved": "The other {count} couldn’t be saved. Try again.",
+      "zipOnPhone": "Open {file} in your downloads."
     }
   },
   "moderation": {

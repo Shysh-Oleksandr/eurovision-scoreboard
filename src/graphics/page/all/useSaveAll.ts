@@ -16,7 +16,6 @@ import { askForReviewSoon } from '@/native/review';
 /** How saving them together ended, until something else happens. */
 export type SaveEnd =
   | { kind: 'zip'; fileName: string }
-  | { kind: 'downloaded' }
   | { kind: 'gallery' }
   | { kind: 'shared'; toPhotos?: boolean }
   /** Some are saved, and the phone took no more. */
@@ -123,12 +122,11 @@ export function useSaveAll(
           case 'cancelled':
             return;
           case 'gallery':
-          case 'downloaded':
             note(rows.slice(0, result.saved));
-            if (result.kind === 'gallery' && result.failed) {
+            if (result.failed) {
               setEnd({ kind: 'partly', isFull: result.isFull });
             } else if (result.saved === rows.length) {
-              setEnd({ kind: result.kind });
+              setEnd({ kind: 'gallery' });
             }
             break;
           default:

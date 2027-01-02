@@ -3702,7 +3702,8 @@
         "keep": "Zostaw",
         "leave": "Wyjdź"
       },
-      "restNotSaved": "Nie udało się zapisać pozostałych ({count}). Spróbuj ponownie."
+      "restNotSaved": "Nie udało się zapisać pozostałych ({count}). Spróbuj ponownie.",
+      "zipOnPhone": "Otwórz {file} w pobranych plikach."
     }
   },
   "moderation": {
