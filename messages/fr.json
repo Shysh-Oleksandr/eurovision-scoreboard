@@ -3701,7 +3701,8 @@
         "notKept": "Cet appareil n’a pas de place pour vos photos et modifications : elles seront perdues aussi.",
         "keep": "Les garder",
         "leave": "Quitter"
-      }
+      },
+      "restNotSaved": "Les {count} autres n’ont pas pu être enregistrées. Réessayez."
     }
   },
   "moderation": {

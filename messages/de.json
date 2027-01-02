@@ -3701,7 +3701,8 @@
         "notKept": "Auf diesem Gerät ist kein Platz für deine Fotos und Änderungen, sie gehen also auch verloren.",
         "keep": "Behalten",
         "leave": "Gehen"
-      }
+      },
+      "restNotSaved": "Die anderen {count} ließen sich nicht speichern. Versuch es noch einmal."
     }
   },
   "moderation": {

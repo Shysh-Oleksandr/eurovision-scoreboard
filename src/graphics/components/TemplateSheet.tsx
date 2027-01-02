@@ -394,7 +394,10 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
 
   keepsPhotoRef.current = (src) =>
     Object.values(all.choices.photos).some((photo) => photo.src === src);
-  const saving = useSaveAll(`${title}, ${fill.contestName}`);
+  const saving = useSaveAll(
+    `${title}, ${fill.contestName}`,
+    all.status !== 'idle',
+  );
   const isAllOpen = all.view !== 'form';
   const unsaved = all.unsavedCount(saving.isSaved);
   const { leave, question } = useLeaveGuard({

@@ -20,7 +20,7 @@ export type SaveEnd =
   | { kind: 'gallery' }
   | { kind: 'shared'; toPhotos?: boolean }
   /** Some are saved, and the phone took no more. */
-  | { kind: 'partly'; saved: number }
+  | { kind: 'partly'; isFull: boolean }
   | { kind: 'failed' };
 
 export interface SaveAll {
@@ -50,7 +50,11 @@ const filesOf = (rows: readonly AllRow[]): SavedFile[] =>
   );
 
 /** Saves the finished pictures together, wherever the app runs. */
-export function useSaveAll(title: string): SaveAll {
+export function useSaveAll(
+  title: string,
+  /** More are being made: what was said about the last ones is over. */
+  isMaking: boolean,
+): SaveAll {
   /** Code → what its saved picture was made from. */
   const [saved, setSaved] = useState<ReadonlyMap<string, string>>(new Map());
   const [isBusy, setIsBusy] = useState(false);
@@ -66,6 +70,10 @@ export function useSaveAll(title: string): SaveAll {
 
     saveManyWay([{ name: 'a.png', blob: sample, crc: 0 }]).then(setWay);
   }, []);
+
+  useEffect(() => {
+    if (isMaking) setEnd(null);
+  }, [isMaking]);
 
   const isSaved = ({ entry, picture }: AllRow) =>
     !!picture && saved.get(entry.code) === picture.key;
@@ -118,7 +126,7 @@ export function useSaveAll(title: string): SaveAll {
           case 'downloaded':
             note(rows.slice(0, result.saved));
             if (result.kind === 'gallery' && result.failed) {
-              setEnd({ kind: 'partly', saved: result.saved });
+              setEnd({ kind: 'partly', isFull: result.isFull });
             } else if (result.saved === rows.length) {
               setEnd({ kind: result.kind });
             }

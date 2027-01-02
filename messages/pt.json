@@ -3701,7 +3701,8 @@
         "notKept": "Este dispositivo não tem espaço para as suas fotos e alterações, por isso também se perdem.",
         "keep": "Ficar com elas",
         "leave": "Sair"
-      }
+      },
+      "restNotSaved": "Não foi possível guardar as outras {count}. Tente de novo."
     }
   },
   "moderation": {

@@ -3701,7 +3701,8 @@
         "notKept": "Na tym urządzeniu nie ma miejsca na Twoje zdjęcia i zmiany, więc też przepadną.",
         "keep": "Zostaw",
         "leave": "Wyjdź"
-      }
+      },
+      "restNotSaved": "Nie udało się zapisać pozostałych ({count}). Spróbuj ponownie."
     }
   },
   "moderation": {

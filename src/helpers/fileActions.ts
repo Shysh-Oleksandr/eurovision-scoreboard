@@ -239,12 +239,19 @@ export async function saveManyWay(
 
 /**
  * `saved` of them are where they belong; fewer than asked for when it was
- * stopped, or when the phone wouldn't take more (`failed`).
+ * stopped, or when the phone wouldn't take more (`failed`; `isFull` when it
+ * has no room).
  */
 export type SaveManyResult =
   | { kind: 'zip'; fileName: string }
   | { kind: 'downloaded'; saved: number }
-  | { kind: 'gallery'; folder: string; saved: number; failed: boolean }
+  | {
+      kind: 'gallery';
+      folder: string;
+      saved: number;
+      failed: boolean;
+      isFull: boolean;
+    }
   /** `toPhotos`: iOS says they went to Photos; elsewhere nobody knows. */
   | { kind: 'shared'; toPhotos?: boolean }
   | { kind: 'cancelled' };

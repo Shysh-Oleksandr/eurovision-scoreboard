@@ -3701,7 +3701,8 @@
         "notKept": "This device has no room for your photos and changes, so they go too.",
         "keep": "Keep them",
         "leave": "Leave"
-      }
+      },
+      "restNotSaved": "The other {count} couldn’t be saved. Try again."
     }
   },
   "moderation": {

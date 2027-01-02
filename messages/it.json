@@ -3701,7 +3701,8 @@
         "notKept": "Su questo dispositivo non c’è spazio per le tue foto e modifiche, quindi andranno perse anche quelle.",
         "keep": "Tienile",
         "leave": "Esci"
-      }
+      },
+      "restNotSaved": "Impossibile salvare le altre {count}. Riprova."
     }
   },
   "moderation": {

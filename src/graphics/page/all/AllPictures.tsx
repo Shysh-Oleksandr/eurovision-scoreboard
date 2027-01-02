@@ -132,6 +132,7 @@ const AllPictures: React.FC<Props> = ({
     : old
     ? t('picturesChanged', { count: rows.length, changed: old })
     : t('pictures', { count: rows.length });
+  const savedNow = rows.filter(saving.isSaved).length;
   const savedTitle = () => {
     if (savedCount !== null) {
       return t('saving', { count: savedCount, all: saving.total });
@@ -141,13 +142,13 @@ const AllPictures: React.FC<Props> = ({
       case 'failed':
         return null;
       case 'partly':
-        return t('savedOf', { count: end.saved, all: saving.total });
+        return t('savedOf', { count: savedNow, all: ready });
       case 'shared':
         return end.toPhotos
-          ? t('saved', { count: saving.total })
-          : t('shared', { count: saving.total });
+          ? t('saved', { count: savedNow })
+          : t('shared', { count: savedNow });
       default:
-        return t('saved', { count: saving.total });
+        return t('saved', { count: savedNow });
     }
   };
   const savedWhere = () => {
@@ -232,13 +233,15 @@ const AllPictures: React.FC<Props> = ({
         {(end?.kind === 'partly' || end?.kind === 'failed') && (
           <div className="gfx-all-note" role="alert">
             <span>
-              {t(end.kind === 'partly' ? 'phoneFull' : 'notSaved', {
-                count: saving.total - (end.kind === 'partly' ? end.saved : 0),
-              })}
+              {end.kind === 'failed'
+                ? t('notSaved')
+                : t(end.isFull ? 'phoneFull' : 'restNotSaved', {
+                    count: ready - savedNow,
+                  })}
             </span>
           </div>
         )}
-        {!isBusy && failed.length > 0 && (
+        {!isBusy && savedCount === null && failed.length > 0 && (
           <div className="gfx-all-note">
             <span>
               {failed.length === 1

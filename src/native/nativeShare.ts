@@ -220,7 +220,13 @@ export async function saveFilesNatively(
     shouldStop,
   }: { onSaved?: (count: number) => void; shouldStop?: () => boolean },
 ): Promise<
-  | { kind: 'gallery'; folder: string; saved: number; failed: boolean }
+  | {
+      kind: 'gallery';
+      folder: string;
+      saved: number;
+      failed: boolean;
+      isFull: boolean;
+    }
   | { kind: 'shared' }
   | { kind: 'cancelled' }
 > {
@@ -251,14 +257,22 @@ export async function saveFilesNatively(
       console.error('Save failed:', error);
       noteCrumb(`save:failed after ${saved}`);
 
-      return { kind: 'gallery', folder, saved, failed: true };
+      return {
+        kind: 'gallery',
+        folder,
+        saved,
+        failed: true,
+        // "Could not write the file": seen with a full phone (ENOSPC). A file
+        // that couldn't even be created is something else.
+        isFull: /write/i.test(String((error as Error)?.message)),
+      };
     }
     saved += 1;
     onSaved?.(saved);
   }
   noteCrumb(`save:done ${saved}`);
 
-  return { kind: 'gallery', folder, saved, failed: false };
+  return { kind: 'gallery', folder, saved, failed: false, isFull: false };
 }
 
 /** Shares a link. Resolves `false` when the user dismissed the sheet. */
