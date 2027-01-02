@@ -88,6 +88,7 @@ export type StoppedFit = {
   phase: 'rows' | 'names' | 'done';
   rowHeight?: number;
   flagWidth?: number;
+  flagHeight?: number;
   rowGap?: number;
 };
 

@@ -9,6 +9,7 @@ import { useQualifiers } from './useQualifiers';
 import { useBoardLayoutOverride } from '@/components/board/BoardLayoutContext';
 import { useReorderCountries } from '@/hooks/useReorderCountries';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { rowShapeClass } from '@/theme/rowsTogether';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 /** Never leave the board hidden if the host never reports it ready. */
@@ -28,7 +29,7 @@ const QualifierBoard = () => {
   const layout = useBoardLayoutOverride();
   const columns = layout?.columns ?? 2;
   const appearReady = layout?.appearReady ?? true;
-  const { roundedCountryContainer } = useThemeSpecifics();
+  const { roundedCountryContainer, rowsTogether } = useThemeSpecifics();
   const startCounter = useScoreboardStore((state) => state.startCounter);
   const pickQualifier = useScoreboardStore((state) => state.pickQualifier);
   const q = useQualifiers();
@@ -101,9 +102,10 @@ const QualifierBoard = () => {
       <div
         ref={containerRef}
         data-cols={columns}
-        className={`container-wrapping-flipper ${
-          roundedCountryContainer ? 'rounded-design' : ''
-        }`}
+        className={`container-wrapping-flipper ${rowShapeClass({
+          roundedCountryContainer,
+          rowsTogether,
+        })}`}
       >
         <div className={roundedCountryContainer ? 'gap-y-[1px]' : ''}>
           {ordered.map((country) => (

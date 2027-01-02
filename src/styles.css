@@ -1131,6 +1131,70 @@ html .dp-toast-out {
 }
 
 /*
+ * Straight rows without gaps (`areRowsTogether`, docs/
+ * theme-animations-and-specifics.md §12): on any container of
+ * `CountryItemBase` rows. The line between two rows is the row's own text
+ * colour, mostly see-through: light on dark rows, dark on light ones. A
+ * border and not a 1px box, which the board's zoom draws unevenly.
+ */
+.rows-together .dp-scoreboard-font > [data-place-number],
+.rows-together .dp-scoreboard-font > [data-douze-anchor='row'] {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.rows-together .dp-scoreboard-font > [data-place-number]::after,
+.rows-together .dp-scoreboard-font > [data-douze-anchor='row']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  /* Over the points, under the 12 points animations. */
+  z-index: 21;
+  border-bottom: 1px solid
+    color-mix(in srgb, currentcolor var(--rows-line, 22%), transparent);
+  pointer-events: none;
+}
+
+/* The last row of a column has nothing under it. The board's grid goes row by
+   row; the lists go column by column and mark theirs. */
+.rows-together[data-cols='1'] > :not([role='list']) > :last-child > *::after,
+.rows-together[data-cols='2']
+  > :not([role='list'])
+  > :nth-last-child(-n + 2)
+  > *::after,
+.rows-together[data-cols='3']
+  > :not([role='list'])
+  > :nth-last-child(-n + 3)
+  > *::after,
+.rows-together [data-column-end] [data-place-number]::after,
+.rows-together [data-column-end] [data-douze-anchor='row']::after {
+  display: none;
+}
+
+/* An outline is drawn over the rows it touches, not under their lines. */
+.rows-together .dp-scoreboard-font[data-outlined],
+.rows-together > .dp-te-row[data-outlined] {
+  z-index: 22;
+}
+
+/* `togetherColumnGap` has the same numbers. */
+.container-wrapping-flipper.rows-together[class] > div {
+  row-gap: 0;
+  column-gap: 4px;
+}
+
+.container-wrapping-flipper.rows-together[data-places] > div {
+  column-gap: 7px;
+}
+
+@media (min-width: 1024px) {
+  .container-wrapping-flipper.rows-together[data-places] > div {
+    column-gap: 10px;
+  }
+}
+
+/*
  * The Android app: a layer per row (`Board`). The FLIP moves write 2D
  * transforms from JS, so without one every frame of a move redraws the
  * board's tiles, about 30 fps on a mid-range phone (docs/
@@ -1216,8 +1280,9 @@ html .dp-toast-out {
    as the flags keep their shape (--sim-flag-w, measured); the rest becomes
    spacing between rows. The place badge grows with its row, in both
    directions, so a round one stays a circle (`min-width` beats its inline
-   width; a wider tablet badge keeps its width). */
-.dp-sim-board[data-tall] .container-wrapping-flipper > div {
+   width; a wider tablet badge keeps its width). Not where rows touch: names
+   need that width more. */
+.dp-sim-board[data-tall] .container-wrapping-flipper:not(.rows-together) > div {
   row-gap: var(--sim-row-gap, 1px);
 }
 
@@ -1235,7 +1300,7 @@ html .dp-toast-out {
 }
 
 .dp-sim-board[data-tall]
-  .container-wrapping-flipper
+  .container-wrapping-flipper:not(.rows-together)
   > div
   > .dp-scoreboard-font
   > div:first-child {
@@ -1770,7 +1835,7 @@ html .dp-toast-out {
   flex-shrink: 0;
   width: var(--sim-flag-w, auto);
   max-width: none;
-  height: 100%;
+  height: var(--sim-flag-h, 100%);
 }
 
 /* A design being exported (graphics/export/exportNode.ts, `holdForExport`):

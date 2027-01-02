@@ -195,6 +195,7 @@ export const CountryQualificationItem: React.FC<
           : undefined
       }
       country={country}
+      data-outlined={highlighted ? '' : undefined}
       containerClassName={`flex items-center rounded-md overflow-hidden ${
         roundedCountryContainer
           ? `!rounded-full !bg-transparent ${ROUNDED_GLOW_CLASS}`

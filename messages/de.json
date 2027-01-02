@@ -1873,6 +1873,7 @@
         "rows": {
           "shape": "Zeilenform",
           "straight": "Gerade",
+          "together": "Gerade, ohne Lücken",
           "rounded": "Abgerundet",
           "flag": "Flaggenform",
           "flags": {

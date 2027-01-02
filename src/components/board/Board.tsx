@@ -23,6 +23,7 @@ import {
   selectIsTelevotePlaying,
   useTelevoteAnimationStore,
 } from '@/televoteAnimation/store';
+import { rowShapeClass } from '@/theme/rowsTogether';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 const FLIP_SPRING = { damping: 5, stiffness: 25, overshootClamping: true };
@@ -30,6 +31,9 @@ const FLIP_SPRING = { damping: 5, stiffness: 25, overshootClamping: true };
 const Board = (): JSX.Element => {
   const scoreboardMobileLayout = useGeneralStore(
     (state) => state.presentationSettings.scoreboardMobileLayout,
+  );
+  const alwaysShowRankings = useGeneralStore(
+    (state) => state.settings.alwaysShowRankings,
   );
   // A host layout (the column simulation view) picks the column count itself.
   const layoutOverride = useBoardLayoutOverride();
@@ -48,6 +52,7 @@ const Board = (): JSX.Element => {
   const {
     boardAnimationMode: defaultBoardAnimationMode,
     roundedCountryContainer,
+    rowsTogether,
     pointsContainerShape,
     douzePointsAnimationMode,
     douzeOptions,
@@ -182,12 +187,14 @@ const Board = (): JSX.Element => {
       <div
         ref={containerRef}
         data-cols={layoutOverride?.columns}
+        data-places={alwaysShowRankings || showPlace ? '' : undefined}
         // Android's WebView redraws the board for every frame of a move
         // unless each row has its own layer (styles.css).
         data-row-layers={nativePlatform() === 'android' ? '' : undefined}
-        className={`container-wrapping-flipper ${
-          roundedCountryContainer ? 'rounded-design' : ''
-        } will-change-all ${
+        className={`container-wrapping-flipper ${rowShapeClass({
+          roundedCountryContainer,
+          rowsTogether,
+        })} will-change-all ${
           !layoutOverride &&
           scoreboardMobileLayout === ScoreboardMobileLayout.TWO_COLUMN
             ? 'two-column'

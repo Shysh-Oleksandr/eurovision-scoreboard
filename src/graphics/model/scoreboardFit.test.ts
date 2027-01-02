@@ -21,6 +21,23 @@ describe('fitScoreboard', () => {
     );
   });
 
+  it('counts rows that touch without their gaps', () => {
+    const together = { hasPlaces: true };
+    const fit = fitScoreboard(26, LANDSCAPE.w, LANDSCAPE.h, false, together);
+
+    // The rows alone: 13 of 42px against 13 of 48px.
+    expect(gridHeight(26, 2, 'xl', false, together)).toBe(546);
+    expect(gridHeight(26, 2, 'xl')).toBe(624);
+    expect(
+      gridHeight(26, fit.columns, fit.itemSize, false, together),
+    ).toBeLessThanOrEqual(LANDSCAPE.h + 1);
+    // Nine rows of the largest size in three columns fit only without gaps.
+    expect(fitScoreboard(25, LANDSCAPE.w, LANDSCAPE.h).itemSize).toBe('xl');
+    expect(fitScoreboard(25, 1200, LANDSCAPE.h, false, together).itemSize).toBe(
+      '2xl',
+    );
+  });
+
   it('uses one big centred column for a handful of rows', () => {
     const fit = fitScoreboard(6, LANDSCAPE.w, LANDSCAPE.h);
 

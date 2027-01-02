@@ -33,6 +33,15 @@ export const useDraftEdits = () => {
             ? d
             : { ...d, options: { ...d.options, [key]: value } },
         ),
+      /** Several options as one step: one choice that stands for them all. */
+      setOptions: (options: Partial<ThemeOptions>) =>
+        edit((d) => {
+          const keys = Object.keys(options) as ThemeOptionKey[];
+
+          return keys.every((key) => d.options[key] === options[key])
+            ? d
+            : { ...d, options: { ...d.options, ...options } };
+        }),
       /** Replaces what the slot has; nothing given empties it. */
       setBackground: (
         slot: BackgroundSlot,

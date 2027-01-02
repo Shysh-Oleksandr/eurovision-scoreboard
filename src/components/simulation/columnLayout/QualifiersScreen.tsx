@@ -34,6 +34,12 @@ import {
 } from '@/qualifiersScreen/store';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import {
+  isColumnEnd,
+  rowShapeClass,
+  togetherColumnGap,
+} from '@/theme/rowsTogether';
+import { areRowsTogether } from '@/theme/themeSpecifics';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 interface QualifiersScreenProps extends BoardScreenProps {
@@ -105,7 +111,7 @@ const Screen = ({
   const t = useTranslations('simulation');
   const screenRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const { douzePointsAnimationMode, roundedCountryContainer } =
+  const { douzePointsAnimationMode, roundedCountryContainer, rowsTogether } =
     useThemeSpecifics();
   const fullNames = useGeneralStore(
     (state) => state.settings.alwaysShowFullCountryNames,
@@ -126,6 +132,10 @@ const Screen = ({
     boardColumns,
   } = stage;
   const look = getLook(stage);
+  const together = areRowsTogether({ rowsTogether, roundedCountryContainer });
+  const columnGap = together
+    ? togetherColumnGap(false)
+    : QUALIFIERS_COLUMN_GAP[isDesktop ? 'desktop' : 'phone'];
   const { groups, title } = qualifiers;
 
   // The entries as they are now: they stand still whatever comes next.
@@ -190,6 +200,8 @@ const Screen = ({
           rowHeight: row.offsetHeight,
           wantedWidth: measureWantedWidth(screen),
           phone: !isDesktop,
+          columnGap,
+          together,
         }),
       );
     };
@@ -210,6 +222,7 @@ const Screen = ({
     boardRef,
     chromeZoom,
     boardColumns,
+    together,
   ]);
 
   const columns = fit?.columns ?? 1;
@@ -250,7 +263,6 @@ const Screen = ({
     () => ({ columns, appearReady: true, shortCodes }),
     [columns, shortCodes],
   );
-  const columnGap = QUALIFIERS_COLUMN_GAP[isDesktop ? 'desktop' : 'phone'];
   const close = leaving ? undefined : closeQualifiersScreen;
 
   return (
@@ -300,9 +312,10 @@ const Screen = ({
                 </h3>
               )}
               <div
-                className={`container-wrapping-flipper ${
-                  roundedCountryContainer ? 'rounded-design' : ''
-                }`}
+                className={`container-wrapping-flipper ${rowShapeClass({
+                  roundedCountryContainer,
+                  rowsTogether,
+                })}`}
                 data-cols={columns}
                 style={fit ? { zoom: fit.zoom } : undefined}
               >
@@ -327,6 +340,11 @@ const Screen = ({
                       key={country.code}
                       role="listitem"
                       data-list-row=""
+                      data-column-end={isColumnEnd(
+                        index,
+                        rows[groupIndex].length,
+                        fit && Math.ceil(rows[groupIndex].length / fit.columns),
+                      )}
                       className="min-w-0"
                     >
                       <CountryItem

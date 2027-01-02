@@ -23,6 +23,10 @@ export interface QualifiersFitInput {
   /** The width at which the longest name isn't cut. */
   wantedWidth: number;
   phone: boolean;
+  /** Between two columns, in the rows' own px. */
+  columnGap?: number;
+  /** The theme's rows touch (`areRowsTogether`). */
+  together?: boolean;
 }
 
 export const QUALIFIERS_COLUMN_GAP = { desktop: 16, phone: 6 };
@@ -43,9 +47,11 @@ export const fitQualifiers = ({
   rowHeight,
   wantedWidth,
   phone,
+  columnGap = QUALIFIERS_COLUMN_GAP[phone ? 'phone' : 'desktop'],
+  together = false,
 }: QualifiersFitInput): QualifiersFit => {
   const device = phone ? 'phone' : 'desktop';
-  const gap = Math.round(rowHeight * (phone ? 0.3 : 0.22));
+  const gap = together ? 0 : Math.round(rowHeight * (phone ? 0.3 : 0.22));
   /** The zoom at which every row is in view. */
   const fits = (columns: number) => {
     const rows = groups.reduce(
@@ -70,8 +76,7 @@ export const fitQualifiers = ({
     }
   }
 
-  const room =
-    (widthPx / zoom - (columns - 1) * QUALIFIERS_COLUMN_GAP[device]) / columns;
+  const room = (widthPx / zoom - (columns - 1) * columnGap) / columns;
 
   if (phone) return { columns, zoom, rowWidth: room, gap };
 

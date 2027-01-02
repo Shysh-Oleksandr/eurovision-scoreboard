@@ -1873,6 +1873,7 @@
         "rows": {
           "shape": "Forma de la fila",
           "straight": "Recta",
+          "together": "Recta, sin espacios",
           "rounded": "Redondeada",
           "flag": "Forma de la bandera",
           "flags": {

@@ -2,14 +2,18 @@ import React, { useMemo, useRef } from 'react';
 
 import { type RowLook, useFittedScale } from '../editor/RowPicture';
 import { previewBoardRows } from '../preview/previewBoardRows';
+import { rowSteps } from '../preview/PreviewRows';
 import { previewFontStyle } from '../preview/PreviewScene';
 import ThemePreviewCountryItemUI from '../ThemePreviewCountryItemUI';
 
 import { useAuthStore } from '@/state/useAuthStore';
+import { rowShapeClass } from '@/theme/rowsTogether';
 import type { BoardAnimationMode } from '@/theme/types';
 
 const WIDTH = 390;
 const HEIGHT = 117;
+/** The step between two rows in `SPOTS`. */
+const STEP = 41;
 
 interface RowSpot {
   /** Yours, or one of the two it passes. */
@@ -61,7 +65,7 @@ const MovePicture: React.FC<MovePictureProps> = ({ look, mode }) => {
       style={{ ...fontStyle, height: Math.ceil(HEIGHT * scale) }}
     >
       <span
-        className="dp-te-pic-row"
+        className={`dp-te-pic-row ${rowShapeClass(look)}`}
         style={{ zoom: scale, width: WIDTH, height: HEIGHT }}
       >
         {SPOTS[mode].map(({ who, place, top, opacity }) => {
@@ -72,7 +76,7 @@ const MovePicture: React.FC<MovePictureProps> = ({ look, mode }) => {
             <span
               key={`${who}-${place}`}
               className="absolute inset-x-0 block"
-              style={{ top, opacity }}
+              style={{ top: (top * rowSteps(look).step) / STEP, opacity }}
             >
               <ThemePreviewCountryItemUI
                 index={place}

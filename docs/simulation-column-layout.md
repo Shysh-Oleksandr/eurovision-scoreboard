@@ -253,6 +253,11 @@ wide modes it is centred). Header, column and stripe get a
 milder chrome zoom on big screens (1 up to ~1700px wide / 960px tall, 1.5 at
 2560×1440).
 
+Rows that touch (`areRowsTogether`, theme-animations-and-specifics.md §12) are
+14% shorter with nothing else changed. So the board may be scaled that much more
+(`TOGETHER_ZOOM`), and a column may be 7px narrower: the place number touches its
+row, so the name keeps its room. At 1440×900 a row is 47px instead of 44.
+
 Two things break under `zoom` and are handled:
 
 - **FLIP moves.** react-flip-toolkit measures rows with `getBoundingClientRect`
@@ -282,6 +287,13 @@ only when the line-up, the space or the fonts change (never on awards):
    row transitions off).
    A tap in the spacing or on a place badge goes to the nearest row
    (`onBoardSpacingClick`), so each row's tap area is the full pitch (~44px).
+   **Rows that touch** never spread apart: what they can't take stays under the
+   board. Without height to spare a row takes over the gap it had (31.5px), so
+   the list is as long and as easy to tap as with gaps. With the big flag,
+   two-column rows stop at 32px, and so does the tap area: a wider flag turned
+   names into codes. A small or round flag holds no row back (`flagHeight`
+   keeps a small one's shape), so those rows grow to 44px. The place number
+   doesn't widen with its row: names need it more.
 2. **Names** (at the final sizes): names keep the theme's size. In two
    columns (`data-names="wrap"`) a long name may take two lines; if one is
    still cut off (a long single word: on a phone under ~600px two columns

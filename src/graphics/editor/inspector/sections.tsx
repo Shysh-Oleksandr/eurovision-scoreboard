@@ -15,6 +15,7 @@ import React, { useMemo } from 'react';
 import { BRANDING_DEFAULTS } from '../../elements/BrandingElement';
 import { LEAD } from '../../elements/PlainRowsElement';
 import { useStatsSource } from '../../elements/StatsElement';
+import { type BoardRows, boardRowsOf } from '../../model/boardRows';
 import {
   BrandingElement,
   DesignElement,
@@ -29,6 +30,7 @@ import {
   StatsElement,
   TextElement,
 } from '../../model/design';
+import { designThemeToScope } from '../../model/designTheme';
 import {
   collectScoreboards,
   countDesignDataReaders,
@@ -79,6 +81,8 @@ import ThemeSection from './ThemeSection';
 import Button from '@/components/common/Button';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useCountriesStore } from '@/state/countriesStore';
+import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
+import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 export interface InspectorSection {
   id: string;
@@ -789,9 +793,40 @@ const LookRows: React.FC<{
   }
 };
 
+/** How the board's rows stand in the design's own theme. */
+const useBoardRows = (el: ScoreboardModel): BoardRows => {
+  const { countries, songOf } = useDesignData();
+  const theme = useEditorStore((s) => s.design.theme);
+  const active = useThemeSpecifics();
+
+  return useMemo(
+    () =>
+      boardRowsOf(
+        el,
+        countries,
+        songOf,
+        theme
+          ? resolveThemeSpecificsForGeneralState(designThemeToScope(theme))
+          : active,
+      ),
+    [el, countries, songOf, theme, active],
+  );
+};
+
 /** Columns and row size an auto-fit scoreboard resolves to in `box`. */
-const resolvedFit = (el: ScoreboardModel, box: ElementBox, rows: number) =>
-  fitScoreboard(rows, box.w, rowsHeightIn(el.h ?? box.h, el.paddingY));
+const resolvedFit = (
+  el: ScoreboardModel,
+  box: ElementBox,
+  rows: number,
+  { withCaption, together }: BoardRows,
+) =>
+  fitScoreboard(
+    rows,
+    box.w,
+    rowsHeightIn(el.h ?? box.h, el.paddingY),
+    withCaption,
+    together ? { hasPlaces: el.showRankings } : null,
+  );
 
 const ScoreboardRows: React.FC<{
   el: ScoreboardModel;
@@ -800,6 +835,7 @@ const ScoreboardRows: React.FC<{
   const t = useTranslations('graphics.inspector.scoreboard');
   const update = useEditorStore((s) => s.updateElement);
   const { countries, nextStageLabels } = useDesignData();
+  const boardRows = useBoardRows(el);
   const hasNextStages = !!nextStageLabels;
   const total = countries.length;
   const shown = el.limit > 0 ? Math.min(el.limit, total) : total;
@@ -867,7 +903,12 @@ const ScoreboardRows: React.FC<{
               return;
             }
             // Keep what is on screen: freeze the fitted columns and size.
-            const { columns, itemSize } = resolvedFit(el, box, shown);
+            const { columns, itemSize } = resolvedFit(
+              el,
+              box,
+              shown,
+              boardRows,
+            );
 
             set({
               fit,
@@ -981,10 +1022,11 @@ const ScoreboardSize: React.FC<{
   const update = useEditorStore((s) => s.updateElement);
   const canvasWidth = useEditorStore((s) => s.design.canvas.width);
   const { countries } = useDesignData();
+  const boardRows = useBoardRows(el);
   const total = countries.length;
   const shown = el.limit > 0 ? Math.min(el.limit, total) : total;
   const auto = el.fit === 'auto';
-  const fit = resolvedFit(el, box, shown);
+  const fit = resolvedFit(el, box, shown, boardRows);
 
   return (
     <Note

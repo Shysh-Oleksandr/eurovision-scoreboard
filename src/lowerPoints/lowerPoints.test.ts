@@ -152,6 +152,25 @@ describe('fitLowerPointsList', () => {
     expect(fit.zoom / desktop.boardZoom).toBeGreaterThan(1.3);
   });
 
+  it('has no gaps where the theme’s rows touch', () => {
+    const fit = fitLowerPointsList({ ...desktop, count: 9, together: true });
+
+    expect(fit.gap).toBe(0);
+    expect(fit.zoom).toBeGreaterThanOrEqual(
+      fitLowerPointsList({ ...desktop, count: 9 }).zoom,
+    );
+
+    const two = fitLowerPointsList({
+      ...desktop,
+      count: 25,
+      together: true,
+      columnGap: 4,
+    });
+
+    expect(two.columns).toBe(2);
+    expect((two.rowWidth * 2 + 4) * two.zoom).toBeLessThanOrEqual(958.01);
+  });
+
   it('takes two columns only when one doesn’t fit', () => {
     expect(fitLowerPointsList({ ...desktop, count: 12 }).columns).toBe(1);
     expect(fitLowerPointsList({ ...desktop, count: 15 }).columns).toBe(2);

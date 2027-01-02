@@ -429,6 +429,10 @@ const WEBSITE_UPDATES: UpdateItem[] = [
         text: 'Each animation is a picture on your own country’s row. Tap one to play it, then change its colours, speed and parts.',
       },
       {
+        title: 'Rows without gaps',
+        text: 'Themes can have a scoreboard whose rows touch, as in the 2011–2014 shows. In the theme editor, open Rows and choose "Straight, no gaps".',
+      },
+      {
         title: 'Undo, and drafts',
         text: 'Every change to a theme can be undone. Close the editor halfway and your draft waits on your device for 30 days, pictures included.',
       },

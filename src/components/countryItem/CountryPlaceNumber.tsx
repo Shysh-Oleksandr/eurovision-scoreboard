@@ -177,6 +177,7 @@ const CountryPlaceNumber = ({
 
   return (
     <div
+      data-place-number=""
       className={`flex flex-none items-center justify-center rounded-sm ${
         roundedCountryContainer ? '!rounded-full' : ''
       } ${placeColors.className} relative ${currentSize.container}`}

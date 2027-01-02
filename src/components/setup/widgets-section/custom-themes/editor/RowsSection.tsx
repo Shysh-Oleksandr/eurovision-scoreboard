@@ -4,6 +4,7 @@ import React from 'react';
 import EditorToggle from './EditorToggle';
 import { usePreviewLook } from './PreviewLook';
 import RowPicture from './RowPicture';
+import RowShapePicture from './RowShapePicture';
 import SectionGroup from './SectionGroup';
 import { useDraftEdits } from './useDraftEdits';
 
@@ -23,6 +24,20 @@ const FLAG_SHAPES: FlagShape[] = [
   'none',
 ];
 
+/** One choice for two options, so rounded rows never touch. */
+const SHAPES = {
+  straight: { roundedCountryContainer: false, rowsTogether: false },
+  together: { roundedCountryContainer: false, rowsTogether: true },
+  rounded: { roundedCountryContainer: true, rowsTogether: false },
+} as const;
+const ROW_SHAPES = ['straight', 'together', 'rounded'] as const;
+
+const shapeOf = (isRounded: boolean, rowsTogether: boolean) => {
+  if (isRounded) return 'rounded';
+
+  return rowsTogether ? 'together' : 'straight';
+};
+
 /** Each picture changes one option and leaves the last points out of it. */
 const BESIDE = { lastPointsPosition: 'total' } as const;
 const NO_FLAG = { ...BESIDE, flagShape: 'none' } as const;
@@ -31,12 +46,14 @@ const NO_FLAG = { ...BESIDE, flagShape: 'none' } as const;
 const RowsSection: React.FC = () => {
   const look = usePreviewLook();
   const t = useTranslations('widgets.themes.editor.rows');
-  const { setOption } = useDraftEdits();
+  const { setOption, setOptions } = useDraftEdits();
   const {
     roundedCountryContainer: isRounded,
+    rowsTogether,
     flagShape,
     pointsContainerShape,
   } = look;
+  const shape = shapeOf(isRounded, rowsTogether);
   const canCoverFlag = canShowLastPointsOverFlag(flagShape, isRounded);
   /** "Over the flag" is drawn with a row that can do it. */
   const covered = canCoverFlag
@@ -51,25 +68,13 @@ const RowsSection: React.FC = () => {
       <SectionGroup title={t('shape')}>
         <ChoiceTiles
           ariaLabel={t('shape')}
-          columns={[2, 2]}
-          value={isRounded ? 'rounded' : 'straight'}
-          onChange={(value) =>
-            setOption('roundedCountryContainer', value === 'rounded')
-          }
-          choices={(['straight', 'rounded'] as const).map((value) => ({
+          columns={[3, 3]}
+          value={shape}
+          onChange={(value) => setOptions(SHAPES[value])}
+          choices={ROW_SHAPES.map((value) => ({
             value,
             label: t(value),
-            picture: (
-              <RowPicture
-                look={look}
-                change={{
-                  ...BESIDE,
-                  roundedCountryContainer: value === 'rounded',
-                }}
-                width={330}
-                show="whole"
-              />
-            ),
+            picture: <RowShapePicture look={look} change={SHAPES[value]} />,
           }))}
         />
       </SectionGroup>

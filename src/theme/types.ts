@@ -47,6 +47,11 @@ export interface ThemeSpecifics {
   isJuryPointsPanelRounded: boolean;
   usePointsCountUpAnimation: boolean;
   roundedCountryContainer: boolean;
+  /**
+   * Straight rows that touch, with a thin line between them (ESC 2011–2014).
+   * Rounded rows win over it: ask `areRowsTogether`, never this alone.
+   */
+  rowsTogether: boolean;
   /** Default UI font for built-in themes; see `normalizeFontAlias` in fontAliases.ts */
   fontAlias?: string;
   /** Built-in font for scoreboard surfaces only; absent means "same as `fontAlias`". */

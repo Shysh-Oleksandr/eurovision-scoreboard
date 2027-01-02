@@ -4,11 +4,12 @@ import { useFittedScale } from '../editor/RowPicture';
 
 import { previewBoardRows, shownCodes } from './previewBoardRows';
 import PreviewRow from './PreviewRow';
-import { MIN_ZOOM, ROW_WIDTH } from './PreviewRows';
+import { MIN_ZOOM, ROW_WIDTH, rowSteps } from './PreviewRows';
 import PreviewScene, { type ThemePreviewLook } from './PreviewScene';
 
 import VotingPointsInfo from '@/components/controlsPanel/VotingPointsInfo';
 import { useAuthStore } from '@/state/useAuthStore';
+import { rowShapeClass } from '@/theme/rowsTogether';
 
 interface ThemePreviewBoardProps {
   look: ThemePreviewLook;
@@ -41,7 +42,10 @@ const ThemePreviewBoard: React.FC<ThemePreviewBoardProps> = ({
     <PreviewScene look={look} className={`px-3 py-3.5 ${className}`}>
       <div ref={ref}>
         <div style={{ zoom }}>
-          <div className="flex flex-col gap-[5px]">
+          <div
+            className={`flex flex-col ${rowShapeClass(look)}`}
+            style={{ gap: rowSteps(look).gap && 5 }}
+          >
             {rows.map(
               (row, place) =>
                 shown.has(row.code) && (

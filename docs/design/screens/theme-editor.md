@@ -16,7 +16,8 @@ interface colour and stays in the app's font. docs/theme-editor.md.
   that one thing changed, the name under it in 12.5px. 6% white fill; the chosen
   one is `--p-750` with a 1px accent border. Tiles never move by themselves: an
   animation's is a still. What can't be picked is dimmed, with the reason under
-  the group's title. No drawn icons, no selects.
+  the group's title. No drawn icons, no selects. Row shape shows three rows, all
+  three tiles at one height.
 - **On/off options** are buttons with a check in a box (`EditorToggle`).
 - **Colors** come twice. "Colors in this theme": each different colour once, as a
   38px swatch; changing one changes it everywhere. "Part by part": a line per

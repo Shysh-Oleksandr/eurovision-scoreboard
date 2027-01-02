@@ -1873,6 +1873,7 @@
         "rows": {
           "shape": "Row shape",
           "straight": "Straight",
+          "together": "Straight, no gaps",
           "rounded": "Rounded",
           "flag": "Flag shape",
           "flags": {

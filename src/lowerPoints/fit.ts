@@ -23,6 +23,10 @@ export interface ListFitInput {
   /** The board's zoom beside it: its rows' size on screen. */
   boardZoom: number;
   phone: boolean;
+  /** Between two columns, in the list's own px. */
+  columnGap?: number;
+  /** The theme's rows touch (`areRowsTogether`). */
+  together?: boolean;
 }
 
 export const LIST_COLUMN_GAP = 22;
@@ -41,11 +45,14 @@ export const fitLowerPointsList = ({
   rowHeight,
   boardZoom,
   phone,
+  columnGap = phone ? 6 : LIST_COLUMN_GAP,
+  together = false,
 }: ListFitInput): ListFit => {
   const largest = boardZoom * (phone ? MAX_PHONE_GROWTH : MAX_GROWTH);
   // Nine rows and fewer have room to breathe; longer lists sit closer, like
   // the board's rows.
-  const gap = Math.round(rowHeight * (count > 9 ? 0.15 : phone ? 0.32 : 0.2));
+  const spacing = count > 9 ? 0.15 : phone ? 0.32 : 0.2;
+  const gap = together ? 0 : Math.round(rowHeight * spacing);
   const zoomFor = (rows: number) =>
     heightPx / (rows * rowHeight + (rows - 1) * gap);
   // A phone's row is as wide as the screen, whatever its size.
@@ -69,9 +76,8 @@ export const fitLowerPointsList = ({
     phone ? boardZoom : largest,
     phone
       ? Infinity
-      : Math.max(boardZoom, widthPx / (2 * MIN_ROW_WIDTH + LIST_COLUMN_GAP)),
+      : Math.max(boardZoom, widthPx / (2 * MIN_ROW_WIDTH + columnGap)),
   );
-  const columnGap = phone ? 6 : LIST_COLUMN_GAP;
 
   return {
     columns: 2,

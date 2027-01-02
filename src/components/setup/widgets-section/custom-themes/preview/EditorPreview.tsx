@@ -24,12 +24,7 @@ import {
   shownCodes,
   VIEW_LABEL_KEY,
 } from './previewBoardRows';
-import PreviewRows, {
-  MIN_ZOOM,
-  ROW_GAP,
-  ROW_STEP,
-  ROW_WIDTH,
-} from './PreviewRows';
+import PreviewRows, { MIN_ZOOM, ROW_WIDTH, rowSteps } from './PreviewRows';
 import PreviewScene from './PreviewScene';
 import { usePreviewSounds } from './usePreviewSounds';
 import { PREVIEW_POINTS, usePreviewVote } from './usePreviewVote';
@@ -161,6 +156,7 @@ PreviewViews.displayName = 'PreviewViews';
 const fitBoard = (
   { width, height }: { width: number; height: number },
   isPhone: boolean,
+  { gap, step }: ReturnType<typeof rowSteps>,
 ) => {
   const zoom = Math.min(
     isPhone ? PHONE_ZOOM : 1,
@@ -175,7 +171,7 @@ const fitBoard = (
     zoom,
     count: Math.min(
       PREVIEW_ROW_COUNT,
-      Math.max(PHONE_ROWS, Math.floor((room + ROW_GAP) / ROW_STEP)),
+      Math.max(PHONE_ROWS, Math.floor((room + gap) / step)),
     ),
   };
 };
@@ -227,7 +223,7 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  const { zoom, count: fitting } = fitBoard(room, isPhone);
+  const { zoom, count: fitting } = fitBoard(room, isPhone, rowSteps(look));
   const hasStrip = view === 'jury' && (!isPhone || hasStripOnPhone);
   const count = isPhone && hasStrip ? fitting - 1 : fitting;
   const rows = useMemo(() => previewBoardRows(view, country), [view, country]);

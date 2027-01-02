@@ -23,6 +23,7 @@ export type RowLook = Pick<
   | 'lastPointsPosition'
   | 'flagShape'
   | 'roundedCountryContainer'
+  | 'rowsTogether'
 >;
 
 /** The same object until the row would look different. */
@@ -35,6 +36,7 @@ export const useRowLook = ({
   lastPointsPosition,
   flagShape,
   roundedCountryContainer,
+  rowsTogether,
 }: RowLook): RowLook =>
   useMemo(
     () => ({
@@ -46,6 +48,7 @@ export const useRowLook = ({
       lastPointsPosition,
       flagShape,
       roundedCountryContainer,
+      rowsTogether,
     }),
     [
       baseThemeYear,
@@ -56,6 +59,7 @@ export const useRowLook = ({
       lastPointsPosition,
       flagShape,
       roundedCountryContainer,
+      rowsTogether,
     ],
   );
 
