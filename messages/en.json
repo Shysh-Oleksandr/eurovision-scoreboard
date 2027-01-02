@@ -3681,7 +3681,14 @@
           "byName": "All of them were found by their file name.",
           "mixed": "{byName, plural, =1 {# was} other {# were}} found by their file name, {rest} went in from the top."
         }
-      }
+      },
+      "byCountry": "By country",
+      "says": "{names} {count, plural, =1 {says} other {say}} “{message}”.",
+      "say": "{count} say “{message}”.",
+      "othersIn": "The others are confirmed.",
+      "everyoneIn": "Everyone is confirmed.",
+      "possibleWinners": "One for every possible winner. Post the right one after the final.",
+      "allSay": "{count, plural, =1 {It says} other {All # say}} “{words}”"
     }
   },
   "moderation": {

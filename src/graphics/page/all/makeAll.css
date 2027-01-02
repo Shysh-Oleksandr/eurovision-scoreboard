@@ -169,6 +169,35 @@
   color: var(--badge-red-ink);
 }
 
+/* A country's news: what it says, at the row's end and as tall as the row. */
+.gfx-all-msg {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  gap: 4px;
+  max-width: 45%;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: right;
+  color: var(--ink-70);
+}
+
+.gfx-all-msg > svg {
+  flex: none;
+}
+
+.gfx-all-msg.is-set {
+  color: var(--accent);
+}
+
+.gfx-all-msg[aria-expanded='true'] {
+  background: rgb(255 255 255 / 8%);
+}
+
 /* A row's photo, as large as the form's. */
 .gfx-all-ph {
   position: relative;
@@ -425,7 +454,8 @@
 }
 
 @media (hover: hover) {
-  .gfx-all-main:hover {
+  .gfx-all-main:hover,
+  .gfx-all-msg:hover {
     background: rgb(255 255 255 / 6%);
   }
 

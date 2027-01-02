@@ -8,13 +8,13 @@ export const MESSAGES_CATALOG: Record<
   SupportedLocale,
   { url: string; hash: string }
 > = {
-  en: { url: '/messages/en.abdb2e5b1c.json', hash: 'abdb2e5b1c' },
-  es: { url: '/messages/es.cc9e364404.json', hash: 'cc9e364404' },
-  fr: { url: '/messages/fr.f9cd740466.json', hash: 'f9cd740466' },
-  uk: { url: '/messages/uk.106425a888.json', hash: '106425a888' },
-  de: { url: '/messages/de.0763a17f49.json', hash: '0763a17f49' },
-  pl: { url: '/messages/pl.7266981058.json', hash: '7266981058' },
-  it: { url: '/messages/it.08103bfeb2.json', hash: '08103bfeb2' },
-  gr: { url: '/messages/gr.ff409b2aa4.json', hash: 'ff409b2aa4' },
-  pt: { url: '/messages/pt.c179da6ad3.json', hash: 'c179da6ad3' },
+  en: { url: '/messages/en.e10a396a9f.json', hash: 'e10a396a9f' },
+  es: { url: '/messages/es.58e064816c.json', hash: '58e064816c' },
+  fr: { url: '/messages/fr.dff0e17c53.json', hash: 'dff0e17c53' },
+  uk: { url: '/messages/uk.3c053dd727.json', hash: '3c053dd727' },
+  de: { url: '/messages/de.f4d955d018.json', hash: 'f4d955d018' },
+  pl: { url: '/messages/pl.9e556f5895.json', hash: '9e556f5895' },
+  it: { url: '/messages/it.ee728d4e6c.json', hash: 'ee728d4e6c' },
+  gr: { url: '/messages/gr.d3cb51e229.json', hash: 'd3cb51e229' },
+  pt: { url: '/messages/pt.4be7e88f1b.json', hash: '4be7e88f1b' },
 };

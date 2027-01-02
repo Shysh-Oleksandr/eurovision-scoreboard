@@ -18,12 +18,20 @@ import type { FillEntry } from '../../templates/countryParts';
 import { suggestKind } from '../../templates/designKind';
 import type { DesignKind } from '../../templates/designKind';
 import type { FormField } from '../../templates/formFields';
+import type { NewsMessage } from '../../templates/own/types';
 import { designFor, DesignSource, FieldValues } from '../designFor';
 import type { PagePhotos } from '../photo/usePagePhotos';
 
 import { canMakeAll } from './canMakeAll';
 import { keepAwake, untilVisible } from './keepAwake';
 import { makePicture } from './makePicture';
+import {
+  knownMessages,
+  MessageMode,
+  messageOf,
+  openingMode,
+  setRowMessage,
+} from './messages';
 import { PictureName, pictureNames } from './pictureNames';
 import {
   AllChoices,
@@ -126,6 +134,16 @@ export interface MakeAll {
   /** Whose photo a fan's design has, and what that is. */
   makersCode: string | null;
   makersPhoto: string | undefined;
+  /** A country's news: what it says; null for other designs. */
+  message: {
+    mode: MessageMode;
+    setMode: (mode: MessageMode) => void;
+    of: (code: string) => NewsMessage;
+    setOf: (code: string, message: NewsMessage) => void;
+  } | null;
+  /** About who won, and whether that's known. */
+  isWinner: boolean;
+  hasResult: boolean;
   choices: AllChoices;
   update: (change: (choices: AllChoices) => AllChoices) => void;
   isChanged: boolean;
@@ -137,6 +155,9 @@ export interface MakeAll {
   make: (codes: readonly string[]) => void;
   stop: () => void;
 }
+
+/** The text of A country's news. */
+const MESSAGE_PATH = 'el.message.text';
 
 /** Types whose photo is of the one they're about. */
 const PHOTO_EACH: ReadonlySet<DesignKind> = new Set([
@@ -234,10 +255,35 @@ export function useMakeAll({
     return el?.type === 'image' ? el.src : undefined;
   }, [source, photoId]);
 
+  // Words typed in the form stand for all: there's nothing to choose then.
+  const news =
+    source.kind === 'own' && ownId === 'news' && !values.has(MESSAGE_PATH)
+      ? source.input
+      : null;
+  const known = useMemo(() => news && knownMessages(news.facts), [news]);
+  const mode =
+    choices.message ??
+    openingMode(!!news?.facts.edition, news?.choices.message ?? 'in');
+  const { messages } = choices;
+  const sayingOf = useMemo(
+    () =>
+      known
+        ? (code: string) => messageOf({ messages }, mode, known, code)
+        : undefined,
+    [known, messages, mode],
+  );
   const sources = useMemo<RowSources | null>(
     () =>
-      parts && { form: values, parts, photoId, isEach, makersCode, choices },
-    [values, parts, photoId, isEach, makersCode, choices],
+      parts && {
+        form: values,
+        parts,
+        photoId,
+        isEach,
+        makersCode,
+        choices,
+        messageOf: sayingOf,
+      },
+    [values, parts, photoId, isEach, makersCode, choices, sayingOf],
   );
   const shared = useMemo(
     () =>
@@ -560,6 +606,19 @@ export function useMakeAll({
       setChoices((c) => ({ ...c, photoMode: each ? 'each' : 'same' })),
     makersCode,
     makersPhoto,
+    message:
+      known && sayingOf
+        ? {
+            mode,
+            setMode: (next) =>
+              setChoices((c) => ({ ...c, message: next, messages: {} })),
+            of: sayingOf,
+            setOf: (code, next) =>
+              setChoices((c) => setRowMessage(c, mode, known, code, next)),
+          }
+        : null,
+    isWinner: type === 'winner',
+    hasResult: entries.some((e) => e.final !== undefined),
     choices,
     update,
     isChanged: isChanged(choices),
