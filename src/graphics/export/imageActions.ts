@@ -26,8 +26,23 @@ export const slugify = (s: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'design';
 
-export const dataUrlToBlob = async (dataUrl: string): Promise<Blob> =>
-  (await fetch(dataUrl)).blob();
+const BASE64 = /^data:([^;,]+);base64,/;
+
+/**
+ * Decoded here and not with `fetch`: WebKit keeps the address of everything
+ * it fetched, and a picture's is the whole picture (7 MB each, 60 in a row).
+ */
+export const dataUrlToBlob = async (dataUrl: string): Promise<Blob> => {
+  const head = BASE64.exec(dataUrl);
+
+  if (!head) return (await fetch(dataUrl)).blob();
+  const text = atob(dataUrl.slice(head[0].length));
+  const bytes = new Uint8Array(text.length);
+
+  for (let i = 0; i < text.length; i += 1) bytes[i] = text.charCodeAt(i);
+
+  return new Blob([bytes], { type: head[1] });
+};
 
 /** Resolves whether it's saved. */
 export async function downloadImage(

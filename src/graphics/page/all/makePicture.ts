@@ -1,6 +1,10 @@
 import { loadAsset } from '../../assets/localAssets';
 import { FELL_BACK } from '../../elements/FlagElement';
-import { exportNode, isImageReadable } from '../../export/exportNode';
+import {
+  exportNode,
+  forgetDrawnPictures,
+  isImageReadable,
+} from '../../export/exportNode';
 import { dataUrlToBlob } from '../../export/imageActions';
 import {
   isEmptyPhoto,
@@ -194,6 +198,7 @@ export async function makePicture(
 
     if (reason) throw new PictureError(reason);
   }
+  await forgetDrawnPictures();
   const blob = await dataUrlToBlob(out.dataUrl);
 
   return {

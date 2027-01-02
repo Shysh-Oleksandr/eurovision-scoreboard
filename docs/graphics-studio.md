@@ -1056,7 +1056,11 @@ which is never mounted again between two: WebKit keeps the pixels of every photo
 a discarded `<img>` has shown, 25 MB each, which took the iOS simulator from 222
 to 1,220 MB over 26 recaps. So: no `key` that changes with the entry on anything
 around a photo, no full-size photo or finished picture in a list or a tile
-(`smallCopy`), and a picture shown large is the live node again.
+(`smallCopy`), and a picture shown large is the live node again. Two more things
+kept memory, found with the app's own list (60 recaps with photos: 1,170 MB,
+since then about 300 MB): `fetch` of a data URL in WebKit, which keeps the address
+(`dataUrlToBlob` decodes it instead), and snapdom's caches of the photos it drew
+(`forgetDrawnPictures` after each).
 
 **Making them.** `PictureRunner` (`runner.ts`) knows nothing of React: a queue,
 stop, failures, and waiting while the page is out of sight. `makePicture.ts`

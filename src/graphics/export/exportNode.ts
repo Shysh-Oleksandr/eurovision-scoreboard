@@ -302,6 +302,25 @@ async function captureHtmlToImage(
 
 export const loadEngine = () => import('@zumer/snapdom');
 
+/**
+ * snapdom keeps the last 50–150 pictures it drew, each with a copy of its own:
+ * hundreds of MB once every export has another photo. Empties that; the next
+ * export is the same without it. Between two exports only.
+ */
+export async function forgetDrawnPictures(): Promise<void> {
+  const { snapdom } = await loadEngine();
+  const nothing = document.createElement('div');
+
+  nothing.style.cssText = 'position:fixed;width:1px;height:1px';
+  document.body.append(nothing);
+  try {
+    // The option empties its caches before it draws.
+    await snapdom(nothing, { cache: 'disabled' });
+  } finally {
+    nothing.remove();
+  }
+}
+
 async function captureSnapdom(
   node: HTMLElement,
   width: number,
