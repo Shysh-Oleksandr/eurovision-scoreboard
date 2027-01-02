@@ -8,6 +8,7 @@ import {
 import { api } from './client';
 import { queryKeys } from './queryKeys';
 
+import { orEmpty } from '@/helpers/orEmpty';
 import type {
   Contest,
   ContestGroupSummary,
@@ -192,6 +193,7 @@ export function useContestGroupsQuery(enabled = true) {
 
       return data as ContestGroup[];
     },
+    select: orEmpty,
     enabled,
   });
 }

@@ -2,6 +2,7 @@ import { Country, EventStage, StageVotingMode } from '../../models';
 
 import { handleStageEnd } from './helpers';
 import { distributeQualifiers } from './qualification';
+import { TypedTelevote, TypedTelevoteByStage } from './typedTelevote';
 import { StageVotes, Vote } from './types';
 import {
   filterVotersByChannel,
@@ -62,6 +63,7 @@ const sumBallots = (
 const countVotes = (
   stage: EventStage,
   votes: Partial<StageVotes>,
+  typedTelevote?: TypedTelevote,
 ): Country[] => {
   const mode = stage.votingMode;
   const jury =
@@ -81,7 +83,8 @@ const countVotes = (
   return stage.countries.map((country) => {
     const juryPoints = country.juryPoints + (jury[country.code] ?? 0);
     const televotePoints =
-      country.televotePoints + (televote[country.code] ?? 0);
+      country.televotePoints +
+      (typedTelevote?.[country.code] ?? televote[country.code] ?? 0);
 
     return {
       ...country,
@@ -108,10 +111,13 @@ export const simulateStages = (
     fromStageId,
     votesFor,
     prepareStage = (stage) => stage,
+    typedTelevote = {},
   }: {
     fromStageId: string;
     votesFor: VotesForStage;
     prepareStage?: PrepareStage;
+    /** A replay's televotes given as totals, not by ballots. */
+    typedTelevote?: TypedTelevoteByStage;
   },
 ): SimulationResult => {
   let current = stages;
@@ -132,7 +138,11 @@ export const simulateStages = (
 
     votesByStage[stage.id] = votes;
 
-    const ended = handleStageEnd(countVotes(stage, votes), stage, votes);
+    const ended = handleStageEnd(
+      countVotes(stage, votes, typedTelevote[stage.id]),
+      stage,
+      votes,
+    );
 
     winner = ended.winnerCountry;
     current = current.map((s, i) =>

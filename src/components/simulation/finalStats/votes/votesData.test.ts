@@ -28,7 +28,12 @@ const final = (overrides: Partial<EventStage> = {}): EventStage => ({
   name: 'Grand Final',
   order: 2,
   votingMode: StageVotingMode.JURY_AND_TELEVOTE,
-  countries: [country('se', 30), country('no', 20), country('fi', 5)],
+  // The televote as its ballots add up (else they're left out).
+  countries: [
+    { ...country('se', 30), televotePoints: 20 },
+    { ...country('no', 20), televotePoints: 8 },
+    { ...country('fi', 5), televotePoints: 5 },
+  ],
   isOver: true,
   isJuryVoting: false,
   isLastStage: true,

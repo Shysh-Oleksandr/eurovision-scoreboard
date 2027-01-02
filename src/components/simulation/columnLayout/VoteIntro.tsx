@@ -6,6 +6,7 @@ import type { BoardScreenProps } from './boardScreen';
 import { raiseLayer, readIntroPlace } from './introPlace';
 
 import { prefersReducedMotion } from '@/lowerPoints/entrances';
+import { noteIntroPlayed } from '@/native/crashWatch/crumbs';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
@@ -92,6 +93,7 @@ const IntroScreen = ({
     };
 
     build();
+    noteIntroPlayed();
     window.addEventListener('resize', build);
 
     return () => {

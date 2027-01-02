@@ -53,7 +53,9 @@ except Voting data, which offers no Share.
   "Got none:" line. Pointing at or tapping any country lights it
   everywhere, the chip in an accent tint. A channel whose ballots don't
   add up to the board (a televote typed in by hand) says so instead of
-  listing anything.
+  listing anything. Breakdown and Votes, and their share images, then show
+  the jury's points alone with one line saying why; where only the televote
+  would be left, just the note.
   A "12 points / All scores" switch beside the stage swaps the rows for
   the countback (`ScoreTableView`, `scoreTableData.ts`): the Breakdown's
   matrix with a Countries column (how many gave it points) and one column

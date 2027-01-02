@@ -196,6 +196,7 @@ export const DEFAULT_SETTINGS: Settings = {
   splitPointsSystem: false,
   allowMultiplePointsToSameEntry: false,
   hideVotingHints: false,
+  animateTelevotePoints: true,
   showContenders: true,
   enableFinalReveal: true,
   finalRevealAnimationSpeed: 1.0,
@@ -406,6 +407,8 @@ export interface Settings {
   hideVotingHints: boolean;
   splitPointsSystem: boolean;
   allowMultiplePointsToSameEntry: boolean;
+  /** The theme's 12 points animation for televote points (docs/televote-animation.md). */
+  animateTelevotePoints: boolean;
   /** "Who can still win?" near the end of a final's televote (docs/contenders.md). */
   showContenders: boolean;
   enableFinalReveal: boolean;

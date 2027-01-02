@@ -14,6 +14,7 @@ import {
 } from '@/state/scoreboard/predefinitionActions';
 import { simulateStages } from '@/state/scoreboard/simulate';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
+import { withTypedTelevote } from '@/state/scoreboard/typedTelevote';
 import {
   partializeUndoable,
   useScoreboardStore,
@@ -71,7 +72,8 @@ const runTheRestInTheEngine = () => {
   // As Continue does before the next stage's setup: qualifiers in.
   if (!next.isPreparedForNextStage) state.prepareForNextStage();
 
-  const { eventStages, predefinedVotes, isReplayingSavedVotes } = store();
+  const { eventStages, predefinedVotes, typedTelevote, isReplayingSavedVotes } =
+    store();
   const startIndex = eventStages.findIndex((s) => s.id === next.id);
   const votes = { ...predefinedVotes };
 
@@ -86,14 +88,15 @@ const runTheRestInTheEngine = () => {
     votesFor: (stage) => drawStageVotes(stage),
     // The voters and running order it would start with after Continue.
     prepareStage: readyStage,
+    typedTelevote,
   });
   const last = result.stages[result.stages.length - 1];
   const countryPoints = { ...store().countryPoints };
 
   result.stages.slice(startIndex).forEach((stage) => {
-    countryPoints[stage.id] = tallyCountryPoints(
-      stage,
-      result.predefinedVotes[stage.id] ?? {},
+    countryPoints[stage.id] = withTypedTelevote(
+      tallyCountryPoints(stage, result.predefinedVotes[stage.id] ?? {}),
+      typedTelevote[stage.id],
     );
   });
 

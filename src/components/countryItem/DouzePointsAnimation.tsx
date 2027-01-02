@@ -47,6 +47,8 @@ type DouzePointsAnimationProps = {
   /** The row's name element; the overlay name copies its width (same truncation). */
   sourceNameRef?: React.RefObject<HTMLHeadingElement | null>;
   isThemePreview?: boolean;
+  /** Televote points: any number plays, without the 12's sound and haptic. */
+  isTelevote?: boolean;
   douzePointsAnimationModeOverride?: DouzePointsAnimationMode;
   /** The theme editor's options (null: none); otherwise the theme's. */
   douzeOptionsOverride?: DouzeOptions | null;
@@ -84,6 +86,7 @@ type BaseVariantProps = {
   sourceNameRef?: React.RefObject<HTMLHeadingElement | null>;
   heartsFillColor?: string;
   isThemePreview?: boolean;
+  isTelevote?: boolean;
   /** How much longer than built it runs (1 / the options' speed). */
   durationScale: number;
   /** Colour from the row's flag ("Flag colors") instead of the theme's. */
@@ -166,6 +169,7 @@ const HeartsGridAnimation: React.FC<BaseVariantProps> = ({
   sourceNameRef,
   heartsFillColor,
   isThemePreview = false,
+  isTelevote = false,
   durationScale,
   useFlagColors,
   entryColors,
@@ -272,12 +276,14 @@ const HeartsGridAnimation: React.FC<BaseVariantProps> = ({
     if (douzePointsSoundPlayedRef.current) return;
 
     douzePointsSoundPlayedRef.current = true;
+    // Televote points have their own sound and haptic.
+    if (isTelevote) return;
     playThemeSound('douzePoints', { skip: isThemePreview });
     // The hearts bloom. The 12 itself was felt at the award (votingActions);
     // in teleport themes the overlay waits for the row's move, so this lands
     // ~2 s later, with the hearts.
     if (!isThemePreview) playHaptic({ id: 'douzeBloom', variant: 'hearts' });
-  }, [isThemePreview]);
+  }, [isThemePreview, isTelevote]);
 
   // The choreography itself is CSS (.douze-heart-animated in styles.css) so
   // the per-frame work runs on the compositor; this only derives the
@@ -435,6 +441,7 @@ const DouzePointsAnimation: React.FC<DouzePointsAnimationProps> = ({
   nameClassName,
   sourceNameRef,
   isThemePreview = false,
+  isTelevote = false,
   douzePointsAnimationModeOverride,
   douzeOptionsOverride,
   entryColors,
@@ -484,6 +491,7 @@ const DouzePointsAnimation: React.FC<DouzePointsAnimationProps> = ({
 
   const isDouzePoints =
     isThemePreview ||
+    isTelevote ||
     pointsSystem.some(
       (point) => point.showDouzePoints && point.value === pointsAmount,
     );
@@ -506,6 +514,7 @@ const DouzePointsAnimation: React.FC<DouzePointsAnimationProps> = ({
       sourceNameRef={sourceNameRef}
       heartsFillColor={heartsFillColor}
       isThemePreview={isThemePreview}
+      isTelevote={isTelevote}
       durationScale={douzeDurationScale(options)}
       useFlagColors={options?.colors === 'flag'}
       entryColors={entryColors}

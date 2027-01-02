@@ -155,6 +155,8 @@ layers made and dropped at each move).
 
 ### 5. Douze Points animations
 
+Televote points play them too, one country at a time: [televote-animation.md](./televote-animation.md).
+
 Three variants, controlled by `ThemeSpecifics.douzePointsAnimationMode`:
 
 - `'parallelograms'`: original overlay with moving parallelograms.

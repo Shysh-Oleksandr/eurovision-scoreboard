@@ -16,6 +16,7 @@ import { useGeneralStore } from '@/state/generalStore';
 import { useQuickResultStore } from '@/state/quickResultStore';
 import type { ScoreboardState } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { getTelevoteAnimationLeftMs } from '@/televoteAnimation/store';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 
 /*
@@ -188,7 +189,11 @@ const openAfterTheBoard = () => {
         ),
       )
     : 0;
-  const firstMs = Math.max(BOARD_FIRST_MS, douzeMs);
+  const firstMs = Math.max(
+    BOARD_FIRST_MS,
+    douzeMs,
+    getTelevoteAnimationLeftMs(),
+  );
 
   stopWait();
   watchStage();

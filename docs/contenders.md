@@ -49,7 +49,8 @@ the words are "to lead", not "to win".
 1. **On its way:** 2.6 s, for the points to count up and the row to move
    (`getTelevoteSettleMs`; at least 1.6 s in a fast presentation). A
    country's televote points stay on the board, so there's no clearing to wait
-   for.
+   for. Longer when the theme's animation for them is
+   (docs/televote-animation.md §5).
 2. **Up:** 4 s and 0.1 s a row after they're in, in a presentation at the
    slider's pace and at least 2.5 s. Then they go as they came.
 3. A tap, Space or Random closes it and gives nothing; Undo only takes it

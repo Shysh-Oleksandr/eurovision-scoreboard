@@ -76,6 +76,11 @@ export type SessionLoad = {
   /** Modals kept mounted after a close (`keepMounted`), and the open ones. */
   keptModals: number;
   keptModalsOpen: number;
+  /**
+   * Title cards drawn since the launch, each on a canvas of its own (ticket
+   * 17). Absent in records from before 2027-01-02.
+   */
+  intros?: number;
   /** Device pixel ratio. */
   dpr: number;
   /** The settings that change what is drawn (see `index.ts`). */

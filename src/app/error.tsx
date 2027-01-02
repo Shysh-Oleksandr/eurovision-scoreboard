@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { api } from '@/api/client';
 import type { CreateErrorInput } from '@/api/errors';
 import type { ErrorWithComponentStack } from '@/components/common/ComponentStackBoundary';
+import { readFitPasses } from '@/components/simulation/columnLayout/fitLoopGuard';
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
 import {
   CHUNK_RELOAD_KEY,
@@ -97,6 +98,8 @@ function summarizeGeneral() {
     theme: state.customTheme || state.themeYear,
     // [ms before the last write, store, changed keys], oldest first.
     recentStoreUpdates: storeTrail.read(),
+    // The phone board's last fit passes, newest last.
+    fitPasses: readFitPasses(),
   };
 }
 

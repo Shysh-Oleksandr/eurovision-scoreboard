@@ -10,8 +10,9 @@ import { getShortCodes } from '@/data/countries/shortCodes';
 import type { StatsSource } from '@/graphics/render/DesignDataContext';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useChosenShortCodes } from '@/hooks/useChosenShortCodes';
-import { StageVotingType } from '@/models';
+import { StageVotingMode, StageVotingType } from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
+import { isTelevoteTotalsOnly } from '@/state/scoreboard/boardBallots';
 
 /**
  * Every voter × every entry, as in the window: codes under the voters' flags,
@@ -81,6 +82,15 @@ const BreakdownImage: React.FC<{ stats: StatsSource; limit?: number }> = ({
       votes,
     ],
   );
+  // A televote typed in as totals has no cells: say so under the table.
+  const note =
+    selectedVoteType === StageVotingType.JURY ||
+    !isTelevoteTotalsOnly(selectedStage, votes)
+      ? null
+      : selectedVoteType === StageVotingType.TELEVOTE ||
+        selectedStage?.votingMode === StageVotingMode.TELEVOTE_ONLY
+      ? t('topPoints.noBallots')
+      : t('televoteTotalsOnly');
   const rows = limit ? rankedCountries.slice(0, limit) : rankedCountries;
 
   return (
@@ -148,6 +158,7 @@ const BreakdownImage: React.FC<{ stats: StatsSource; limit?: number }> = ({
           })}
         </div>
       ))}
+      {note && <div className="dp-simg-note">{note}</div>}
     </div>
   );
 };

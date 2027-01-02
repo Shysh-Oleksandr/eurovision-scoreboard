@@ -47,6 +47,11 @@ import {
   buildStageTiebreak,
   createTiebreakComparator,
 } from '@/state/scoreboard/tiebreak';
+import {
+  readTypedTelevote,
+  TypedTelevoteByStage,
+  withTypedTelevote,
+} from '@/state/scoreboard/typedTelevote';
 import type { StageVotes } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { Contest } from '@/types/contest';
@@ -302,6 +307,43 @@ const calculateCountryPointsByStage = (
       });
     }
     byStage[stage.id] = pointsByCountry;
+  }
+
+  return byStage;
+};
+
+/**
+ * The televotes a loaded contest gives as totals instead of by its ballots:
+ * watched again, the ones typed in when it was played; resumed mid-replay,
+ * the ones that replay had left.
+ */
+const readSavedTypedTelevote = (
+  snapshot: ContestSnapshot,
+  stages: EventStage[],
+  votes: Record<string, Partial<StageVotes>>,
+  {
+    isPresentationMode,
+    isResume,
+  }: { isPresentationMode: boolean; isResume: boolean },
+): TypedTelevoteByStage => {
+  const saved = snapshot.simulation?.results.typedTelevote ?? {};
+
+  if (isResume) return saved;
+  if (!isPresentationMode) return {};
+
+  const byStage: TypedTelevoteByStage = {};
+
+  for (const stage of stages) {
+    const state = snapshot.simulation?.countriesStateByStage?.[stage.id] ?? [];
+    const typed = readTypedTelevote(
+      stage,
+      state.map((c) => ({ ...c, televotePoints: c.televotePoints ?? 0 })),
+      votes[stage.id],
+    );
+    // A replay saved before this stage ended: what it had left still counts.
+    const left = stage.isOver ? undefined : saved[stage.id];
+
+    if (typed || left) byStage[stage.id] = { ...left, ...typed };
   }
 
   return byStage;
@@ -898,6 +940,10 @@ export function buildContestSnapshotFromStores() {
           : {}),
         ...(scoreboard.isReplayingSavedVotes
           ? { replayingSavedVotes: true }
+          : {}),
+        ...(scoreboard.isReplayingSavedVotes &&
+        Object.keys(scoreboard.typedTelevote).length > 0
+          ? { typedTelevote: scoreboard.typedTelevote }
           : {}),
       },
       countriesStateByStage,
@@ -1595,9 +1641,19 @@ export async function applyContestSnapshotToStores(
       }
     });
 
-    const countryPoints = calculateCountryPointsByStage(
+    const typedTelevote = readSavedTypedTelevote(
+      snapshot,
       scoreboardStages,
       decodedPredefinedVotes,
+      { isPresentationMode, isResume },
+    );
+    const countryPoints = Object.fromEntries(
+      Object.entries(
+        calculateCountryPointsByStage(scoreboardStages, decodedPredefinedVotes),
+      ).map(([stageId, points]) => [
+        stageId,
+        withTypedTelevote(points, typedTelevote[stageId]),
+      ]),
     );
 
     // A contest saved before the ballots broke ties may have another winner
@@ -1679,6 +1735,7 @@ export async function applyContestSnapshotToStores(
       isReplayingSavedVotes:
         isPresentationMode ||
         (isResume && !!snapshot.simulation!.results.replayingSavedVotes),
+      typedTelevote,
       // A contest is never the real show; `startRealShow` sets it after this.
       realShow: null,
       // But its votes may be one's, saved: they keep the marker on a re-save
@@ -1710,6 +1767,7 @@ export async function applyContestSnapshotToStores(
       winnerCountry: null,
       showQualificationResults: false,
       isReplayingSavedVotes: false,
+      typedTelevote: {},
       realShow: null,
       holdsRealShowVotes: false,
     } as any);

@@ -98,12 +98,14 @@ export const SpeedSlider = ({ className = '' }: { className?: string }) => {
 
 /** Grouping and the pause after douze points: only meaningful in jury rounds. */
 const usePresentationGroupingFlags = () => {
-  const { isPickQualifiersMode, enableJuryScaleReveal } = useGeneralStore(
-    useShallow((state) => ({
-      isPickQualifiersMode: state.settings.isPickQualifiersMode,
-      enableJuryScaleReveal: state.settings.enableJuryScaleReveal,
-    })),
-  );
+  const { isPickQualifiersMode, enableJuryScaleReveal, animateTelevotePoints } =
+    useGeneralStore(
+      useShallow((state) => ({
+        animateTelevotePoints: state.settings.animateTelevotePoints,
+        isPickQualifiersMode: state.settings.isPickQualifiersMode,
+        enableJuryScaleReveal: state.settings.enableJuryScaleReveal,
+      })),
+    );
   const { isPickingQualifiers, isJuryVoting } = useScoreboardStore(
     useShallow((state) => {
       const stage = state.getCurrentStage();
@@ -120,6 +122,10 @@ const usePresentationGroupingFlags = () => {
 
   return {
     withJuryOptions,
+    // A 12's animation, or a country's televote points'.
+    withPause:
+      withJuryOptions ||
+      (!isJuryVoting && !isPickingQualifiers && animateTelevotePoints),
     // The scale countdown reveals one value across the whole board at a
     // time, so grouping means nothing there; the douze pause still applies.
     withGrouping: withJuryOptions && !enableJuryScaleReveal,
@@ -133,7 +139,7 @@ export const PresentationOptions = ({
 }) => {
   const t = useTranslations('simulation');
   const checkboxId = useId();
-  const { withJuryOptions, withGrouping } = usePresentationGroupingFlags();
+  const { withPause, withGrouping } = usePresentationGroupingFlags();
   // Also before a stage that's televote only, unlike the jury's options.
   const hasScreen = useBoardScreensStore((state) => state.hasScreen);
   const isFresh = useScoreboardStore((state) =>
@@ -251,7 +257,7 @@ export const PresentationOptions = ({
           />
         </div>
       )}
-      {withJuryOptions && (
+      {withPause && (
         <label
           htmlFor={checkboxId}
           className="flex cursor-pointer items-center gap-2.5 text-[13.5px] font-semibold text-white"
@@ -277,18 +283,18 @@ export const PresentationOptions = ({
 
 /**
  * Present (the accent CTA) + the options gear next to it. While presenting,
- * the same spot holds Pause, and the gear only the jury options (the speed
- * is out in the open then).
+ * the same spot holds Pause, and the gear only what fits the round (the
+ * speed is out in the open then).
  */
 export const PresentRow = ({
   size = 'lg',
   isPresenting = false,
-  withJuryOptions = true,
+  withOptions = true,
 }: {
   size?: 'md' | 'lg';
   isPresenting?: boolean;
-  /** Presenting: the gear has nothing to offer in a televote round. */
-  withJuryOptions?: boolean;
+  /** Presenting: whether the gear has anything to offer in this round. */
+  withOptions?: boolean;
 }) => {
   const t = useTranslations('simulation');
   const setPresentationSettings = useGeneralStore(
@@ -296,7 +302,7 @@ export const PresentRow = ({
   );
   const gearRef = useRef<HTMLDivElement>(null);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const showGear = !isPresenting || withJuryOptions;
+  const showGear = !isPresenting || withOptions;
 
   return (
     <div className="flex gap-2">

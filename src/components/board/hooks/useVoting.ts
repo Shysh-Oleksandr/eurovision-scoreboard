@@ -7,6 +7,7 @@ import { useScoreboardStore } from '../../../state/scoreboardStore';
 
 import { useResultsStore } from '@/resultsSoFar/store';
 import { useGeneralStore } from '@/state/generalStore';
+import { useHoldsNextCountry } from '@/televoteAnimation/store';
 
 export const useVoting = () => {
   const giveJuryPoints = useScoreboardStore((state) => state.giveJuryPoints);
@@ -56,6 +57,8 @@ export const useVoting = () => {
   useScoreboardStore((state) => state.votingCountryIndex);
   // The televote waits after the last jury: nobody's turn yet.
   const isStop = useResultsStore((state) => state.phase === 'stop');
+  // Or a presentation is still on the country before.
+  const holdsNext = useHoldsNextCountry();
 
   const { countriesWithPointsLength, wasTheFirstPointsAwarded } =
     useMemo(() => {
@@ -111,7 +114,7 @@ export const useVoting = () => {
   );
 
   return {
-    votingCountry: isStop ? undefined : getVotingCountry(),
+    votingCountry: isStop || holdsNext ? undefined : getVotingCountry(),
     wasTheFirstPointsAwarded,
     hasCountryFinishedVoting,
     onClick,

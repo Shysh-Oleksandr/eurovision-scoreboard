@@ -114,7 +114,7 @@ timeline each one tracks.
 | `points` (graded by value) | `giveJuryPoints` (also predefined and presentation awards) | 0 |
 | `pointsFlurry` (ends with the douze hit when it includes one) | grouped points, `giveRandomJuryPoints`, the list of lower points as it opens (its points then land without one) | 1 / 2 |
 | `douzeHit` | the 12's award, same call sites | 2 |
-| `douzeBloom` `hearts` / `sweep` | `HeartsGridAnimation` mount / `useAnimatePoints` parallelograms | 2 |
+| `douzeBloom` `hearts` / `sweep` | `HeartsGridAnimation` mount / `useAnimatePoints` parallelograms; not for televote points, which have `televote` | 2 |
 | `climb` (ticks per place, double tap for the lead, a rise for the douze) | `useBoardAnimations`: the teleport timeline's start, or the FLIP move | 1 / 2 |
 | `televote` (longer for a bigger share of the maximum) | `giveTelevotePoints` (not for the final reveal's buffered award) | 1 |
 | `nulPoints` | `giveTelevotePoints` with 0 | 1 |

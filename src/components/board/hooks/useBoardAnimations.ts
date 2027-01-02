@@ -199,6 +199,11 @@ export const useBoardAnimations = (
   hostAppearReady?: boolean,
   /** How long the board waits before moving after a 12 (the douze mode's). */
   douzeMoveDelayMs = 1000,
+  /**
+   * A country's televote points play the 12's animation
+   * (docs/televote-animation.md): the board waits for it as after a 12.
+   */
+  isTelevotePlaying = false,
 ) => {
   const winnerCountry = useScoreboardStore((state) => state.winnerCountry);
   const getCurrentStage = useScoreboardStore((state) => state.getCurrentStage);
@@ -237,6 +242,15 @@ export const useBoardAnimations = (
   );
   const boardItemAnimationModeRef = useRef(boardItemAnimationMode);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  /**
+   * The move `timeoutRef` waits to make for televote points. The next points
+   * make it at once (`run`): typed quickly, every country would start the
+   * wait over and hold the rows before it back.
+   */
+  const pendingTelevoteMoveRef = useRef<{
+    order: string[];
+    run: () => void;
+  } | null>(null);
   const teleportTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const displayOrderRef = useRef(displayOrder);
   const animationRunIdRef = useRef(0);
@@ -247,6 +261,8 @@ export const useBoardAnimations = (
     hasDouzePointsAnimation: boolean;
     shouldAnimateByCode: Record<string, boolean>;
     pointsAwardedAt: number;
+    /** From the points: their animation plays before the row moves. */
+    moveDelayMs: number;
   } | null>(null);
 
   const { id: currentStageId, isOver: isVotingOver } = getCurrentStage() || {};
@@ -275,6 +291,8 @@ export const useBoardAnimations = (
   );
 
   const flipMoveDelay = useMemo(() => {
+    // Also for the stage's last country.
+    if (isTelevotePlaying) return douzeMoveDelayMs;
     if (!wasTheFirstPointsAwarded || isVotingOver) return 0;
 
     return isDouzePointsAwarded ? douzeMoveDelayMs : 500;
@@ -283,6 +301,7 @@ export const useBoardAnimations = (
     wasTheFirstPointsAwarded,
     isVotingOver,
     douzeMoveDelayMs,
+    isTelevotePlaying,
   ]);
 
   useEffect(() => {
@@ -294,9 +313,30 @@ export const useBoardAnimations = (
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
+    pendingTelevoteMoveRef.current = null;
     teleportTimelineRef.current?.kill();
     teleportTimelineRef.current = null;
   }, []);
+
+  /** Moves the board in `delayMs`, or with the next points (`isTelevote`). */
+  const scheduleMove = useCallback(
+    (
+      order: string[],
+      move: () => void,
+      delayMs: number,
+      isTelevote: boolean,
+    ) => {
+      const run = () => {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        pendingTelevoteMoveRef.current = null;
+        move();
+      };
+
+      timeoutRef.current = setTimeout(run, delayMs);
+      pendingTelevoteMoveRef.current = isTelevote ? { order, run } : null;
+    },
+    [],
+  );
 
   /** Registry of item root nodes, keyed by country code (stable callbacks so
    *  memoized items don't re-render from ref identity churn). */
@@ -369,17 +409,22 @@ export const useBoardAnimations = (
             const queuedDelay = Math.max(
               TELEPORT_START_DELAY_MS,
               countUpRemaining,
+              queuedUpdate.moveDelayMs - elapsed,
             );
 
-            timeoutRef.current = setTimeout(() => {
-              runTeleportSequence(
-                queuedUpdate.order,
-                nextRunId,
-                completedOrder,
-                queuedUpdate.hasDouzePointsAnimation,
-                queuedUpdate.shouldAnimateByCode,
-              );
-            }, queuedDelay);
+            scheduleMove(
+              queuedUpdate.order,
+              () =>
+                runTeleportSequence(
+                  queuedUpdate.order,
+                  nextRunId,
+                  completedOrder,
+                  queuedUpdate.hasDouzePointsAnimation,
+                  queuedUpdate.shouldAnimateByCode,
+                ),
+              queuedDelay,
+              queuedUpdate.moveDelayMs > 0,
+            );
 
             return;
           }
@@ -568,6 +613,7 @@ export const useBoardAnimations = (
     [
       clearAllTeleportItemStyles,
       handleBoardTeleportAnimationComplete,
+      scheduleMove,
       setBoardTeleportAnimationRunning,
     ],
   );
@@ -578,7 +624,6 @@ export const useBoardAnimations = (
     const landingDelay = isDouzePointsAwarded ? null : getLandingDelayMs();
     const moveDelay = flipMoveDelay && (landingDelay ?? flipMoveDelay);
     const newOrder = sortedCountries.map((c) => c.code);
-    const currentOrder = displayOrderRef.current;
     const nextPointsByCode = getPointsByCode(sortedCountries);
     const previousPointsByCode = previousPointsByCodeRef.current;
     const shouldAnimateByCode: Record<string, boolean> = {};
@@ -590,6 +635,29 @@ export const useBoardAnimations = (
       shouldAnimateByCode[country.code] = country.points > previousPoints;
     });
     previousPointsByCodeRef.current = nextPointsByCode;
+
+    const pendingMove = pendingTelevoteMoveRef.current;
+
+    if (pendingMove) {
+      const isUndone = sortedCountries.some(
+        ({ code, points }) => points < (previousPointsByCode[code] ?? points),
+      );
+
+      if (isUndone) {
+        // The points it was for are gone: nothing to move.
+        animationRunIdRef.current += 1;
+        isTeleportCycleRunningRef.current = false;
+        clearPendingAnimations();
+        setBoardTeleportAnimationRunning(false);
+      } else if (!areOrdersEqual(pendingMove.order, newOrder)) {
+        pendingMove.run();
+      } else if (boardItemAnimationMode === 'flip') {
+        // The same move, already on its way.
+        return;
+      }
+    }
+
+    const currentOrder = displayOrderRef.current;
 
     // Host layouts: a new entrance (another stage, a restart, the
     // non-qualifiers shown) or a new line-up is not a move. The rows take
@@ -638,16 +706,22 @@ export const useBoardAnimations = (
         isDouzePointsAwarded,
       );
 
-      timeoutRef.current = setTimeout(() => {
-        const isMoveFelt = !!climbCue && isBoardMoveHapticAllowed();
+      scheduleMove(
+        newOrder,
+        () => {
+          const isMoveFelt = !!climbCue && isBoardMoveHapticAllowed();
 
-        // Before the rows move, while they're still at their old places.
-        if (isMoveFelt && climbCue.lead) {
-          sweepSnowForNewLeader(itemNodesRef.current, currentOrder, newOrder);
-        }
-        setDisplayOrder(newOrder);
-        if (isMoveFelt) playHaptic(climbCue);
-      }, moveDelay);
+          // Before the rows move, while they're still at their old places.
+          if (isMoveFelt && climbCue.lead) {
+            sweepSnowForNewLeader(itemNodesRef.current, currentOrder, newOrder);
+          }
+          displayOrderRef.current = newOrder;
+          setDisplayOrder(newOrder);
+          if (isMoveFelt) playHaptic(climbCue);
+        },
+        moveDelay,
+        isTelevotePlaying,
+      );
 
       return;
     }
@@ -658,6 +732,7 @@ export const useBoardAnimations = (
         hasDouzePointsAnimation: isDouzePointsAwarded,
         shouldAnimateByCode,
         pointsAwardedAt: Date.now(),
+        moveDelayMs: isTelevotePlaying ? moveDelay : 0,
       };
 
       return;
@@ -671,15 +746,19 @@ export const useBoardAnimations = (
     isTeleportCycleRunningRef.current = true;
     queuedTeleportUpdateRef.current = null;
     setBoardTeleportAnimationRunning(true);
-    timeoutRef.current = setTimeout(() => {
-      runTeleportSequence(
-        newOrder,
-        runId,
-        previousOrder,
-        isDouzePointsAwarded,
-        shouldAnimateByCode,
-      );
-    }, moveDelay);
+    scheduleMove(
+      newOrder,
+      () =>
+        runTeleportSequence(
+          newOrder,
+          runId,
+          previousOrder,
+          isDouzePointsAwarded,
+          shouldAnimateByCode,
+        ),
+      moveDelay,
+      isTelevotePlaying,
+    );
   }, [
     sortedCountries,
     hasHost,
@@ -690,7 +769,9 @@ export const useBoardAnimations = (
     clearPendingAnimations,
     handleBoardTeleportAnimationComplete,
     isDouzePointsAwarded,
+    isTelevotePlaying,
     runTeleportSequence,
+    scheduleMove,
     setBoardTeleportAnimationRunning,
     shouldResetLastPointsAfterTeleport,
   ]);
@@ -892,14 +973,41 @@ export const useBoardAnimations = (
   const [delayedSortedCountries, setDelayedSortedCountries] =
     useState(sortedCountries);
 
+  /** Places waiting for the rows of televote points, as the move does. */
+  const pendingPlacesRef = useRef<{ rows: Country[]; dueAt: number } | null>(
+    null,
+  );
+
   useEffect(() => {
+    const pending = pendingPlacesRef.current;
+    // The rows also change without moving (a 12 elsewhere is done).
+    const isSameOrder =
+      !!pending &&
+      pending.rows.length === sortedCountries.length &&
+      pending.rows.every(({ code }, i) => code === sortedCountries[i].code);
+
+    pendingPlacesRef.current = null;
+    if (pending && !isSameOrder) setDelayedSortedCountries(pending.rows);
+
     if (alwaysShowRankings && wasTheFirstPointsAwarded) {
       const landingDelay = isDouzePointsAwarded ? null : getLandingDelayMs();
       const delay =
-        flipMoveDelay === 0 ? 0 : (landingDelay ?? flipMoveDelay) + 200;
+        pending && isSameOrder
+          ? Math.max(0, pending.dueAt - Date.now())
+          : flipMoveDelay === 0
+          ? 0
+          : (landingDelay ?? flipMoveDelay) + 200;
       const timer = setTimeout(() => {
+        pendingPlacesRef.current = null;
         setDelayedSortedCountries(sortedCountries);
       }, delay);
+
+      if (isTelevotePlaying) {
+        pendingPlacesRef.current = {
+          rows: sortedCountries,
+          dueAt: Date.now() + delay,
+        };
+      }
 
       return () => clearTimeout(timer);
     }
@@ -910,6 +1018,7 @@ export const useBoardAnimations = (
     wasTheFirstPointsAwarded,
     flipMoveDelay,
     isDouzePointsAwarded,
+    isTelevotePlaying,
   ]);
 
   const shouldUseFlipAnimationForCountry = useCallback(

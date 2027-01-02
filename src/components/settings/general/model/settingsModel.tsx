@@ -237,6 +237,13 @@ export const CATEGORIES: Category[] = [
           },
           {
             kind: 'switch',
+            id: 'animateTelevotePoints',
+            settingKey: 'animateTelevotePoints',
+            labelKey: 'settings.list.animateTelevote',
+            descKey: 'settings.list.animateTelevoteHint',
+          },
+          {
+            kind: 'switch',
             id: 'showContenders',
             settingKey: 'showContenders',
             labelKey: 'settings.list.contenders',

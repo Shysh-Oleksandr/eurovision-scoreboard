@@ -1,6 +1,8 @@
 import { BaseCountry, Country, EventStage } from '../../models';
 import type { FinalRevealStyle } from '../generalStore';
 
+import type { TypedTelevoteByStage } from './typedTelevote';
+
 import type { WhatIf } from '@/data/history/realShowSnapshot';
 
 /** A real show being replayed, and its what-if (`realShowSnapshot.ts`). */
@@ -144,6 +146,12 @@ export type ScoreboardState = {
   showAllParticipants: boolean;
   televotingProgress: number;
   predefinedVotes: Record<string, Partial<StageVotes>>;
+  /**
+   * A contest watched again: the televote of the stages whose points were
+   * typed in, given instead of what their ballots add up to
+   * (`typedTelevote.ts`). Empty outside a replay.
+   */
+  typedTelevote: TypedTelevoteByStage;
   manualShareTotals: ManualShareTotalsByStage;
   countryPoints: Record<string, Record<string, CountryPoints>>; // stageId -> countryCode -> CountryPoints
   lastPointsResetTimerId: NodeJS.Timeout | null;

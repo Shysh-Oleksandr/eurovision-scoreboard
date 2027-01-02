@@ -66,12 +66,14 @@ const PresentationPanel = (): JSX.Element | null => {
     presentationSettings,
     isPickQualifiersMode,
     enableJuryScaleReveal,
+    animateTelevotePoints,
     setPresentationSettings,
   } = useGeneralStore(
     useShallow((s) => ({
       presentationSettings: s.presentationSettings,
       isPickQualifiersMode: s.settings.isPickQualifiersMode,
       enableJuryScaleReveal: s.settings.enableJuryScaleReveal,
+      animateTelevotePoints: s.settings.animateTelevotePoints,
       setPresentationSettings: s.setPresentationSettings,
     })),
   );
@@ -106,6 +108,9 @@ const PresentationPanel = (): JSX.Element | null => {
   const isNotQualifierModeStage = !isPickingQualifiers;
 
   const withPointsGrouping = stageIsJuryVoting && isNotQualifierModeStage;
+  // A 12's animation, or a country's televote points'.
+  const withPause =
+    withPointsGrouping || (isNotQualifierModeStage && animateTelevotePoints);
 
   usePresentationLoop();
 
@@ -162,12 +167,12 @@ const PresentationPanel = (): JSX.Element | null => {
             setPresentationSettings({ isPresenting: !isPresenting });
           }}
         />
-        {withPointsGrouping && (
+        {withPause && (
           <div className="flex flex-col gap-1">
             {/* Grouping is meaningless during the scale countdown — the whole
                 board is revealed one points value at a time — but the pause
                 after animated points still applies to the douze phase. */}
-            {!enableJuryScaleReveal && (
+            {withPointsGrouping && !enableJuryScaleReveal && (
               <>
                 <h4 className="text-base font-medium text-white">
                   {t('simulation.presentation.pointsGrouping.title')}

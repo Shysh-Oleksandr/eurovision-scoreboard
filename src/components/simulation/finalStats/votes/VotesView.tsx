@@ -26,7 +26,7 @@ import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useEntrySong } from '@/hooks/useEntrySongs';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
-import { Country, EventStage, VotingCountry } from '@/models';
+import { Country, EventStage, StageVotingMode, VotingCountry } from '@/models';
 import { playHaptic } from '@/native/haptics';
 import { IS_NATIVE_APP } from '@/native/platform';
 import { useGeneralStore } from '@/state/generalStore';
@@ -113,6 +113,7 @@ const VotesView: React.FC<VotesViewProps> = ({
   onShownChange,
 }) => {
   const t = useTranslations('simulation.finalStats.votes');
+  const tStats = useTranslations('simulation.finalStats');
   const statusText = useStatusText();
   const minimalisticFlags = useGeneralStore(
     (state) => state.settings.enableMinimalisticFlags,
@@ -240,6 +241,12 @@ const VotesView: React.FC<VotesViewProps> = ({
   }, [fullscreen]);
 
   if (!center) return null;
+  if (
+    data.televoteTotalsOnly &&
+    stage.votingMode === StageVotingMode.TELEVOTE_ONLY
+  ) {
+    return <p className="dp-top-note">{tStats('topPoints.noBallots')}</p>;
+  }
 
   const status = statusText(center.status);
   const sub =
@@ -288,6 +295,9 @@ const VotesView: React.FC<VotesViewProps> = ({
                   </>
                 )}
             </p>
+            {data.televoteTotalsOnly && (
+              <p className="dp-votes-sub">{tStats('televoteTotalsOnly')}</p>
+            )}
             {/* The key goes while the list is open (so is the toggle). */}
             {data.split && links.length > 0 && !pickerOpen && (
               <p className="dp-votes-legend">

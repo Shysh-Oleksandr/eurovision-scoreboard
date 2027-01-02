@@ -32,6 +32,7 @@ export const partializeUndoable = (state: ScoreboardState) => {
     winnerCountry,
     showQualificationResults,
     predefinedVotes,
+    typedTelevote,
     countryPoints,
     qualificationOrder,
     juryScaleReveal,
@@ -46,6 +47,7 @@ export const partializeUndoable = (state: ScoreboardState) => {
     winnerCountry,
     showQualificationResults,
     predefinedVotes,
+    typedTelevote,
     countryPoints,
     qualificationOrder,
     // Undo must roll the reveal cursor back together with the points it
@@ -96,6 +98,7 @@ export const useScoreboardStore = create<ScoreboardState>()(
             // A replay reloaded mid-show must keep its votes at the next
             // stage, not draw new ones.
             isReplayingSavedVotes: state.isReplayingSavedVotes,
+            typedTelevote: state.typedTelevote,
             realShow: state.realShow,
             holdsRealShowVotes: state.holdsRealShowVotes,
             countryPoints: state.countryPoints,

@@ -149,6 +149,9 @@ beforeEach(() => {
     enablePredefinedVotes: false,
     isPickQualifiersMode: false,
     revealTelevoteLowestToHighest: false,
+    // Its own waits: televote points that play are in
+    // televoteAnimation/store.test.ts.
+    animateTelevotePoints: false,
     showContenders: true,
     // A new leader holds the results up: votePopups/store.test.ts.
     votePopups: 'off',

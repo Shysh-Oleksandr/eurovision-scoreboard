@@ -298,10 +298,16 @@ export const buildBands: BuildScene = (stage) => {
 
   /** The rings, and the names over them as far as `at` lets them show. */
   const drawAt = (at: number, by?: TakenOver) => {
+    paint.begin();
+
     const { ctx } = paint;
 
-    paint.begin();
-    if (!ctx) return;
+    if (!ctx) {
+      // No canvas to write it on: the name itself, as it was measured.
+      nameEl.style.visibility = at < EXIT && !by ? '' : 'hidden';
+
+      return;
+    }
 
     ctx.save();
     if (by) {
@@ -380,6 +386,7 @@ export const buildBands: BuildScene = (stage) => {
       mask.releaseAll();
       fade.clear();
       paint.release();
+      name.release();
       layer.replaceChildren();
     },
     giveWay: (by) => {

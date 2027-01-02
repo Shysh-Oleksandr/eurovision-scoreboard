@@ -66,6 +66,15 @@ export class FlagCloth {
       );
   }
 
+  /** Gives its memory back now, not when it's collected (iPhones run out). */
+  release() {
+    [this.source, this.ctx?.canvas].forEach((canvas) => {
+      if (!canvas) return;
+      canvas.width = 0;
+      canvas.height = 0;
+    });
+  }
+
   /**
    * `amplitude`: the wave's height in px. `lag`: how far the free end trails
    * behind a moving pole, in px (down when positive).

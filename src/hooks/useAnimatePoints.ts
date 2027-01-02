@@ -80,6 +80,7 @@ function clearLastPointsGsapStyles(
 const useAnimatePoints = ({
   shouldShowLastPoints,
   isDouzePoints,
+  isTelevote = false,
   douzePointsRefs,
   douzePointsAnimationModeOverride,
   douzeOptionsOverride,
@@ -89,6 +90,8 @@ const useAnimatePoints = ({
 }: {
   shouldShowLastPoints: boolean;
   isDouzePoints: boolean;
+  /** Televote points: without the 12's sound and haptic. */
+  isTelevote?: boolean;
   douzePointsRefs: {
     containerRef: React.RefObject<HTMLDivElement | null>;
     parallelogramBlueRef: React.RefObject<HTMLDivElement | null>;
@@ -144,7 +147,10 @@ const useAnimatePoints = ({
       }
 
       if (isDouzePoints) {
-        if (!douzePointsSoundPlayedForParallelogramsRef.current) {
+        if (
+          !isTelevote &&
+          !douzePointsSoundPlayedForParallelogramsRef.current
+        ) {
           playThemeSound('douzePoints', { skip: isThemePreview });
           if (!isThemePreview) {
             playHaptic({ id: 'douzeBloom', variant: 'sweep' });
@@ -202,6 +208,7 @@ const useAnimatePoints = ({
     {
       dependencies: [
         isDouzePoints,
+        isTelevote,
         douzePointsRefs,
         resolvedDouzePointsAnimationMode,
         isThemePreview,

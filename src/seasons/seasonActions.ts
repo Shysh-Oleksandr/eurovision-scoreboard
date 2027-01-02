@@ -1278,6 +1278,7 @@ export const runMainContestAgain = async () => {
     winnerCountry: null,
     showQualificationResults: false,
     isReplayingSavedVotes: false,
+    typedTelevote: {},
     realShow: null,
   });
   useScoreboardStore.temporal.getState().clear();

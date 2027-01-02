@@ -89,7 +89,9 @@ The reveal panel triggers only when **all** of these are true (see `lastPendingC
 
 ### Timing
 
-- When the condition becomes true, a **`REVEAL_TRIGGER_DELAY_MS` (3500 ms)** timer starts.
+- When the condition becomes true, a **`REVEAL_TRIGGER_DELAY_MS` (3500 ms)** timer starts, or a
+  longer one while the next-to-last country's points are still animated
+  ([televote-animation.md](./televote-animation.md) §5).
   This lets the board settle before swapping (and lets the user watch the **next-to-last**
   country's points reveal). The condition is re-checked inside the timeout before committing,
   and the timer is cleared on cleanup if the condition changes.
@@ -125,6 +127,30 @@ last country while the panel is already up).
   and simply ends voting (no reveal), matching its "skip the drama" purpose.
 - The buffer is idempotent: once set, repeat awards to the same country are no-ops, so spamming
   "Random" can neither double-apply nor lose the reveal.
+
+### Points typed in, watched again
+
+Typed points have no ballots behind them: the board's totals are saved
+(`countriesStateByStage`), and the ballots drawn before the show stay beside
+them. Loading the contest to watch it again compares the two per stage
+(`readTypedTelevote`, `state/scoreboard/typedTelevote.ts`). Where they differ,
+the store's `typedTelevote` holds the saved points, and `countryPoints` has
+them too.
+
+- **Who reads it:** `getTelevoteTotals` (one at a time and all at random), the
+  lowest-to-highest order through `countryPoints`, and Quick result's engine
+  (`simulateStages`). Anything new that gives a televote has to as well, not
+  `predefinedVotes` alone.
+- Only entries that had their points count, so a stage saved halfway goes on
+  with its ballots.
+- Tapping another country (lowest to highest, or picking qualifiers) swaps the
+  two totals (`swapTypedTelevote`).
+- It's persisted, undoable, and saved in `simulation.results.typedTelevote`
+  while a replay runs. A new Start, leaving, or changed votes for the stage
+  clear it.
+- The stats leave such a televote out (`shownBallots`, `isTelevoteTotalsOnly`
+  in `boardBallots.ts`). The tie-break still gets every ballot and checks each
+  entry itself.
 
 ### Two-flag state
 

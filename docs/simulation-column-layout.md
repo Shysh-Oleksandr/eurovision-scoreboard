@@ -80,7 +80,9 @@ SimulationColumnLayout          usePresentationLoop(), the Share shortcut
   capped at `MAX_HOLD_MS`), and while the results so far after its vote are
   on their way or up (docs/results-so-far.md), and in a presentation until the
   next one's intro starts (docs/vote-intro.md), and while a new leader is
-  about to show. That popup then has the voter's place for a while
+  about to show. In a presentation's televote it keeps the country whose
+  points are still animated (docs/televote-animation.md §4). A new leader's
+  popup has the voter's place for a while
   (`VotePopup`, docs/vote-popups.md). Before the first vote the flag parade
   shows its entries there (`useVoterInfo`'s phase `parade`,
   docs/flag-parade.md). Display only: controls, hints, shortcuts and the
@@ -341,23 +343,33 @@ the fit in a loop.
 
 Each phase is a layout effect that sets state, so passes that keep restarting
 each other never let the frame end, and React stops at 50 nested updates
-(error #185, the error page). One such crash came from an iPhone with a
-393 × 267 window on 2026-11-15, cause unknown. `fitLoopGuard.ts` caps the
-passes at 16 per animation frame for one line-up (a normal fit needs at most
-six): past that,
-the fit settles (`settleAfterStop`) on the last finished layout if it was for
-the same stage and rows, else on the step it was trying at the natural row
-size, and runs again 400 ms later, up to twice for the same line-up and space
-(the key's last part counts the retries). Until 2026-12-30 the count was for
-all line-ups together, so a Quick result in Pick qualifiers mode, which runs
-every stage left on the board within one frame, set it off without any loop.
-All line-ups together now stop at 40, still under React's 50, and that isn't
-reported. The old fallback gave the new stage the previous one's row sizes: a Second Chance
+(error #185, the error page). `fitLoopGuard.ts` (`createPassBudget`) answers
+each pass:
+
+- `later`, from the 11th pass in one frame, all line-ups together: the effect
+  sets **no state** and runs again in the next frame. Only that ends React's
+  run of commits. Until 2027-01-02 a loop was only settled, which sets state
+  too: when settling changed the space the board gets, the fit started over in
+  the same run, and three iPhones landed on the crash page (ticket 01;
+  `phoneColumnFit.test.tsx` loops the real hook like that). React also counts
+  everyone else's commits in the run, hence 10 and not just under 50.
+- `loop`, after 16 passes for one line-up, over the frames it was put off to (a
+  normal fit needs at most six): the fit settles (`settleAfterStop`) on the last
+  finished layout if it was for the same stage and rows, else on the step it was
+  trying at the natural row size, and runs again 400 ms later, up to twice for
+  the same line-up and space (the key's last part counts the retries).
+- `rest`, when a settled loop starts over at once: no state, again after 400 ms.
+
+A Quick result in Pick qualifiers mode runs every stage left on the board within
+one frame. That's no loop: each line-up has its own count, and the stage that
+stays is fitted in the next frame.
+The old fallback gave the new stage the previous one's row sizes: a Second Chance
 of ten drawn with a heat of six's row height (ticket 13). The page posts
 `Board fit loop stopped (phone)` to `/errors` once, with the key, the fit
 state, the board's top, the visual viewport and the last 20 passes
 (`passes`: ms before the stop, phase, step and key, newest last), the space
 kept under the board and whether the page was visible, which show what cycles.
+The crash page's report has the last passes too (`generalInfo.fitPasses`).
 
 The sheet's peek must keep its height through a vote, since it is the board's
 space: `VotingHint` keeps its line while the list of lower points or the

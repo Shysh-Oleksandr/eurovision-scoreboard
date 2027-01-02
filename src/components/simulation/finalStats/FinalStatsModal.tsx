@@ -51,6 +51,7 @@ import { IS_NATIVE_APP } from '@/native/platform';
 import { SharedFlagScope } from '@/sharedFlag/SharedFlagScope';
 import { useCountriesStore } from '@/state/countriesStore';
 import { isJurorCode } from '@/state/jurors';
+import { shownBallots } from '@/state/scoreboard/boardBallots';
 import {
   getEffectiveVoterChannels,
   getVoterChannelMode,
@@ -395,7 +396,7 @@ const FinalStatsModal: React.FC<FinalStatsModalProps> = ({
     const voters = getStageVotingCountries(selectedStageId, {
       channel: 'all',
     });
-    const votes = predefinedVotes[selectedStageId];
+    const votes = shownBallots(selectedStage, predefinedVotes[selectedStageId]);
 
     const getParticipantTotal = (
       code: string,

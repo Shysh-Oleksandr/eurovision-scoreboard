@@ -10,6 +10,7 @@ import { api, type UploadProgress } from './client';
 import { queryKeys } from './queryKeys';
 
 import type { DouzeOptions } from '@/douze/options';
+import { orEmpty } from '@/helpers/orEmpty';
 import type { ThemeSoundEventId } from '@/theme/themeSoundEvents';
 import {
   FlagShape,
@@ -310,6 +311,7 @@ export function useThemeGroupsQuery(enabled = true) {
 
       return data as ThemeGroup[];
     },
+    select: orEmpty,
     enabled,
   });
 }

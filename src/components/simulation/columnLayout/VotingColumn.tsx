@@ -173,6 +173,9 @@ const VotingColumn = ({
   const presentationModeEnabled = useGeneralStore(
     (state) => state.settings.presentationModeEnabled,
   );
+  const animateTelevotePoints = useGeneralStore(
+    (state) => state.settings.animateTelevotePoints,
+  );
 
   const hasChoice = useQualifierChoice() !== null;
 
@@ -200,7 +203,10 @@ const VotingColumn = ({
       <>
         <SpeedSlider />
         <div className="h-px bg-hair" />
-        <PresentRow isPresenting withJuryOptions={voter.phase === 'jury'} />
+        <PresentRow
+          isPresenting
+          withOptions={voter.phase === 'jury' || animateTelevotePoints}
+        />
       </>
     );
   } else if (voter.atStop) {

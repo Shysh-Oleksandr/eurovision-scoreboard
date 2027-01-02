@@ -1,5 +1,4 @@
 import type { EventStage } from '@/models';
-import { useGeneralStore } from '@/state/generalStore';
 import { playSound } from '@/theme/sound/player';
 import type { ThemeSoundEventId } from '@/theme/themeSoundEvents';
 
@@ -23,32 +22,12 @@ export function playThemeSound(
   if (!options?.skip) playSound(event);
 }
 
-/** True if this point value is the animated “douze” tier in the active televote points system. */
-export function isVotingPointsValueDouzeTier(points: number): boolean {
-  if (points <= 0) return false;
-  const { pointsSystem, televotePointsSystem, settings } =
-    useGeneralStore.getState();
-  const effectiveSystem = settings.splitPointsSystem
-    ? televotePointsSystem
-    : pointsSystem;
-
-  return effectiveSystem.some((p) => p.value === points && p.showDouzePoints);
-}
-
-/** Jury / combined-style point lines only; not televote reveal. */
+/** Jury points, except a 12 alone: its animation plays the 12's sound. */
 export function playThemeSoundPointsAwardedIfNonDouze(
   isDouzeOnly: boolean,
 ): void {
   if (isDouzeOnly) return;
   playThemeSound('pointsAwarded');
-}
-
-/** Televote point reveal (per country or bulk finish); skip when value is the douze tier. */
-export function playThemeSoundTelevoteRevealIfNonDouze(
-  isDouzeOnly: boolean,
-): void {
-  if (isDouzeOnly) return;
-  playThemeSound('televotePointsReveal');
 }
 
 /**

@@ -128,6 +128,9 @@ beforeEach(() => {
   useGeneralStore.getState().setSettings({
     enablePredefinedVotes: false,
     isPickQualifiersMode: false,
+    // Its own waits: televote points that play are in
+    // televoteAnimation/store.test.ts.
+    animateTelevotePoints: false,
     showQualificationModal: true,
     votePopups: 'off',
     voteIntro: 'off',

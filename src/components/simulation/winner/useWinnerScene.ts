@@ -153,6 +153,7 @@ export const useWinnerScene = (
 
       if (image && clothSize !== `${flag.width}`) {
         clothSize = `${flag.width}`;
+        cloth?.release();
         cloth = new FlagCloth(canvas, image, flag.width, flag.height, {
           onPole: popupStyle === 'flag',
           pixelRatio: isLowPerfRef.current
@@ -265,6 +266,7 @@ export const useWinnerScene = (
       loader.onload = null;
       loader.onerror = null;
       releaseBoardRowRef.current?.();
+      cloth?.release();
     };
     // `refs` holds stable refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps

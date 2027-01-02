@@ -92,7 +92,7 @@ so on its row. Files go up after the theme is saved, then their delays.
 | 12 points | the animation starts | `DouzeRowOverlay`, `DouzePointsAnimation`, `useAnimatePoints` |
 | New leader | its popup opens | `moments.ts` |
 | Jury vote over | the last jury is done and a televote follows: with the stop's screen, or once the points have cleared | `moments.ts` |
-| Televote points | a televote number lands | voting actions |
+| Televote points | a televote number lands, whatever it is: its animation has no sound of its own (docs/televote-animation.md) | voting actions |
 | Split screen, qualifier picked | Pick qualifiers | `QualifierParts`, voting actions |
 | Semi-final over | 1 s after a stage that isn't the last | `notifyThemeSoundStageFinished` |
 | Final televote reveal | the climb, to the result | both `use…RevealAnimation` hooks |

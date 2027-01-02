@@ -1,3 +1,4 @@
+import isDeepEqual from 'fast-deep-equal';
 import { StateCreator } from 'zustand';
 
 import { EventStage, VotingCountry } from '../../models';
@@ -13,6 +14,7 @@ import {
   resolveStagePickQualifiers,
   resolveStagePointsSystem,
 } from './stageOverrides';
+import { TypedTelevoteByStage, withTypedTelevote } from './typedTelevote';
 import {
   CountryPoints,
   ManualShareTotalsRow,
@@ -179,9 +181,21 @@ const storeCountryPoints = (
   set((state) => ({
     countryPoints: {
       ...state.countryPoints,
-      [stage.id]: tallyCountryPoints(stage, votes),
+      [stage.id]: withTypedTelevote(
+        tallyCountryPoints(stage, votes),
+        state.typedTelevote[stage.id],
+      ),
     },
   }));
+
+const withoutStage = (typed: TypedTelevoteByStage, stageId: string) => {
+  if (!typed[stageId]) return typed;
+  const rest = { ...typed };
+
+  delete rest[stageId];
+
+  return rest;
+};
 
 export type PredefinitionActions = {
   predefineVotesForStage: (
@@ -221,6 +235,9 @@ export const createPredefinitionActions: StateCreator<
             ...state.predefinedVotes,
             [stage.id]: predefinedVotes,
           },
+      typedTelevote: resetOtherStages
+        ? {}
+        : withoutStage(state.typedTelevote, stage.id),
     }));
 
     storeCountryPoints(stage, predefinedVotes, set);
@@ -240,6 +257,11 @@ export const createPredefinitionActions: StateCreator<
             ...state.predefinedVotes,
             [stage.id]: votes,
           },
+      // Saved as they came, the votes of a contest watched again keep its
+      // typed televote; changed, they decide the stage.
+      typedTelevote: isDeepEqual(votes, state.predefinedVotes[stage.id])
+        ? state.typedTelevote
+        : withoutStage(state.typedTelevote, stage.id),
     }));
 
     storeCountryPoints(stage, votes, set);

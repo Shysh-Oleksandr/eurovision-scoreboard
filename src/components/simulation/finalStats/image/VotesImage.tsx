@@ -25,6 +25,7 @@ import {
   getFlagPathForImageGeneration,
 } from '@/helpers/getFlagPath';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
+import { StageVotingMode } from '@/models';
 import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 
@@ -51,6 +52,7 @@ const VotesImage: React.FC<{
   direction?: VotesDirection;
 }> = ({ stats, country, direction: wanted = 'received' }) => {
   const t = useTranslations('simulation.finalStats.votes');
+  const tStats = useTranslations('simulation.finalStats');
   const statusText = useStatusText();
   const sharedFlag = useSharedFlag();
   const { songOf } = useDesignData();
@@ -95,6 +97,10 @@ const VotesImage: React.FC<{
   const showPills = data.split && !layout.crowded;
   const status = statusText(center.status);
   const song = songOf?.(center.code);
+  // A televote-only stage typed in as totals: no points to draw at all.
+  const noBallots =
+    data.televoteTotalsOnly &&
+    stats.selectedStage?.votingMode === StageVotingMode.TELEVOTE_ONLY;
   let line = t('subNone', { status });
 
   if (direction === 'given') {
@@ -168,7 +174,12 @@ const VotesImage: React.FC<{
             <EntrySongText entry={song} songClassName="font-bold text-white" />
           </div>
         )}
-        <div className="dp-simg-votes-line">{line}</div>
+        {!noBallots && <div className="dp-simg-votes-line">{line}</div>}
+        {data.televoteTotalsOnly && !noBallots && (
+          <div className="dp-simg-votes-line">
+            {tStats('televoteTotalsOnly')}
+          </div>
+        )}
         {data.split && links.length > 0 && (
           <div className="dp-simg-votes-key">
             <span className="dp-votes-pill is-jury is-static">
@@ -232,7 +243,7 @@ const VotesImage: React.FC<{
         {disc(
           center,
           { x: layout.cx, y: layout.cy, d: layout.center },
-          direction === 'received'
+          direction === 'received' && !noBallots
             ? String(toFixedIfDecimalFloat(totals.total))
             : '',
           true,
@@ -264,7 +275,9 @@ const VotesImage: React.FC<{
           )}
         {links.length === 0 && (
           <div className="dp-simg-votes-none">
-            {direction === 'received'
+            {noBallots
+              ? tStats('topPoints.noBallots')
+              : direction === 'received'
               ? t('nulPoints')
               : t('gaveNothing', { country: center.name })}
           </div>

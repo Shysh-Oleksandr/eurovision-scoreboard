@@ -54,6 +54,7 @@ import { buildContestSnapshotFromStores } from '@/helpers/contestSnapshot';
 import { getFlagPath, handleFlagError } from '@/helpers/getFlagPath';
 import { useEffectOnce } from '@/hooks/useEffectOnce';
 import { BaseCountry, CountryAssignmentGroup } from '@/models';
+import { noteCrumb, notePainted } from '@/native/crashWatch/crumbs';
 import { playHaptic } from '@/native/haptics';
 import { leaveSeason } from '@/seasons/seasonActions';
 import { isSeasonOpen } from '@/seasons/seasonStore';
@@ -264,6 +265,12 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
   const hostingCountryOptions = useHostingCountryOptions();
 
   useEffectOnce(onLoaded);
+
+  // iPhones die around here (ticket 16): which step it is.
+  useEffect(() => {
+    noteCrumb('nextyear:open');
+    notePainted('nextyear:open painted');
+  }, []);
 
   const ownContestId = ownContest?._id;
 
@@ -629,6 +636,7 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
     }
 
     setSubmitting(true);
+    noteCrumb('nextyear:start');
 
     try {
       let groupId = groupValue === NEW_GROUP ? '' : groupValue;
@@ -642,6 +650,7 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
 
         // Copied from the contest just saved, when it has one by now.
         lastLogo = scoreboardLogoOf(null, saved) ?? lastLogo;
+        noteCrumb('nextyear:saved');
 
         showContestSavedToast(
           tDialog('savedToast', {
@@ -685,6 +694,7 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
       // Next year is a contest of its own: an open season is left, saved.
       if (isSeasonOpen()) await leaveSeason();
 
+      noteCrumb('nextyear:apply');
       applyNextYear({
         plan,
         year: String(nextYear),
@@ -694,6 +704,8 @@ const NextYearModal: React.FC<NextYearModalProps> = ({
         songs,
         logo: keepsLogo ? lastLogo : null,
       });
+      noteCrumb('nextyear:applied');
+      notePainted('nextyear:hub painted');
       onClose();
     } catch (error) {
       toastContestSaveError(error, t);

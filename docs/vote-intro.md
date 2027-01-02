@@ -110,6 +110,11 @@ longer.
   cut off along straight lines (2026-12-28). A canvas shows a frame whole or not
   at all. CSS masks only go on small parts (the number, the song: `createPart`)
   and on the board, and stay on until the scene is cleared.
+- **A canvas can fail.** When the browser can't give it its memory, Firefox
+  throws on every call, and from a layout effect that took the whole page down
+  (2026-12-29). `begin()` catches it, and `paint.ctx` is null from then on, so
+  read it after `begin()`. Bands then shows the name as page text. Every canvas
+  gives its memory back in `clear()` (`release`), the name's shadow too.
 - **Reduced motion:** the look at rest (`STILL_AT`), fading in and out.
 
 ## 5. Adding a look

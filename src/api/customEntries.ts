@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
 import { queryKeys } from './queryKeys';
 
+import { orEmpty } from '@/helpers/orEmpty';
 import { shrinkFlagImage } from '@/helpers/shrinkFlagImage';
 import type { CustomEntry, CustomEntryGroup } from '@/types/customEntry';
 
@@ -51,6 +52,7 @@ export function useMyCustomEntriesQuery(enabled = true) {
 
       return data as CustomEntry[];
     },
+    select: orEmpty,
     enabled,
   });
 }
@@ -137,6 +139,7 @@ export function useCustomEntryGroupsQuery(enabled = true) {
 
       return data as CustomEntryGroup[];
     },
+    select: orEmpty,
     enabled,
   });
 }

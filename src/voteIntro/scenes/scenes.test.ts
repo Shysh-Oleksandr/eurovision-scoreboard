@@ -141,6 +141,42 @@ describe.each([...VOTE_INTRO_LOOKS])('%s', (look) => {
   });
 });
 
+/* Firefox, once it couldn't give a canvas its memory (ticket 18). */
+describe.each([...VOTE_INTRO_LOOKS])('%s, with a failed canvas', (look) => {
+  const { totalMs } = LOOK_TIMES[look];
+
+  it('still shows the name, and leaves the board as it was', () => {
+    const fail = () => {
+      throw new DOMException('Canvas is already in error state.');
+    };
+    // The fake one of `beforeAll`, put back below.
+    const getContext = vi.mocked(HTMLCanvasElement.prototype.getContext);
+    const working = getContext.getMockImplementation()!;
+
+    getContext.mockImplementation((() => ({
+      setTransform: fail,
+      clearRect: fail,
+      drawImage: fail,
+    })) as never);
+
+    try {
+      const { layer, board, rows, scene } = build(look);
+      const name = layer.querySelector<HTMLElement>('.dp-vote-intro-name')!;
+
+      scene.timeline.time(1);
+      expect(name.style.visibility).not.toBe('hidden');
+      scene.timeline.time(totalMs / 1000);
+      scene.clear();
+      expect(
+        (board.getAttribute('style') || '') +
+          (rows.getAttribute('style') || ''),
+      ).toBe('');
+    } finally {
+      getContext.mockImplementation(working);
+    }
+  });
+});
+
 /*
  * The flag parade's cards (docs/flag-parade.md §4–5): more words, and one
  * card over the last.

@@ -31,7 +31,7 @@ export const getLeaderMs = (stepMs: number | null) => {
 };
 
 /** The rows' own move, once it starts (`useBoardAnimations`, `Board`). */
-const MOVE_MS = { teleport: 1050, flip: 800 };
+export const BOARD_MOVE_MS = { teleport: 1050, flip: 800 };
 /**
  * Lower values land without a big animation: the board moves after half a
  * second, or a little later when they come from their list
@@ -57,7 +57,8 @@ export const getSettleMs = (
         douzeOptions,
         boardAnimationMode,
       )
-    : LANDED_MS) + MOVE_MS[boardAnimationMode === 'flip' ? 'flip' : 'teleport'];
+    : LANDED_MS) +
+  BOARD_MOVE_MS[boardAnimationMode === 'flip' ? 'flip' : 'teleport'];
 
 /** Presses that came in quickly queue the board's moves: no longer than this. */
 export const MAX_SETTLE_WAIT_MS = 5000;

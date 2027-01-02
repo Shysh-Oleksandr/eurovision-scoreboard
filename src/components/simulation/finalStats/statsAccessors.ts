@@ -5,6 +5,7 @@ import {
   StageVotingMode,
   StageVotingType,
 } from '@/models';
+import { shownBallots } from '@/state/scoreboard/boardBallots';
 import { createStageComparator } from '@/state/scoreboard/helpers';
 import type { StageVotes } from '@/state/scoreboard/types';
 
@@ -122,12 +123,14 @@ export function buildStatsAccessors(
     })
     .map((country, index) => ({ ...country, rank: index + 1 }));
 
+  // The cells leave out a televote typed in as totals: nobody gave it.
+  const ballots = shownBallots(stage, votes);
   const fromVoter = (
     participantCode: string,
     voterCode: string,
     type: 'jury' | 'televote' | 'combined',
   ) => {
-    const list = votes?.[type]?.[voterCode];
+    const list = ballots?.[type]?.[voterCode];
 
     if (!list) return 0;
     const total = list

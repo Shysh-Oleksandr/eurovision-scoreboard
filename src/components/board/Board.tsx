@@ -19,6 +19,10 @@ import { getDouzeMoveDelayMs } from '@/douze/registry';
 import { MIN_COUNTRIES_FOR_3_COLUMNS } from '@/hooks/useReorderCountries';
 import { nativePlatform } from '@/native/platform';
 import { ScoreboardMobileLayout, useGeneralStore } from '@/state/generalStore';
+import {
+  selectIsTelevotePlaying,
+  useTelevoteAnimationStore,
+} from '@/televoteAnimation/store';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 const FLIP_SPRING = { damping: 5, stiffness: 25, overshootClamping: true };
@@ -75,6 +79,8 @@ const Board = (): JSX.Element => {
     return sortedCountries.some((country) => country.showDouzePointsAnimation);
   }, [sortedCountries]);
 
+  const isTelevotePlaying = useTelevoteAnimationStore(selectIsTelevotePlaying);
+
   const boardItemAnimationMode = useMemo(() => {
     if (winnerCountry && isLastSimulationAnimationFinished) {
       return 'flip';
@@ -108,6 +114,7 @@ const Board = (): JSX.Element => {
       douzeOptions,
       boardItemAnimationMode,
     ),
+    isTelevotePlaying,
   );
 
   const onFlipStart = useBoardMountCrumbs(

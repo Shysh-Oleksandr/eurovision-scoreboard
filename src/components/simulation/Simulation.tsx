@@ -38,6 +38,11 @@ import { getFinalRevealInfo } from '@/state/scoreboard/helpers';
 import { isJuryScaleRevealActive } from '@/state/scoreboard/juryScaleReveal';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import {
+  getTelevoteAnimationLeftMs,
+  selectIsTelevotePlaying,
+  useTelevoteAnimationStore,
+} from '@/televoteAnimation/store';
 
 const QualificationResultsModal = dynamic(importQualificationResultsModal, {
   ssr: false,
@@ -222,7 +227,7 @@ const Simulation = () => {
             ? 'bar'
             : 'ladder',
       });
-    }, REVEAL_TRIGGER_DELAY_MS);
+    }, Math.max(REVEAL_TRIGGER_DELAY_MS, getTelevoteAnimationLeftMs()));
 
     return () => {
       if (triggerTimerRef.current) {
@@ -243,7 +248,11 @@ const Simulation = () => {
   // ─────────────────────────────────────────────────────────────────────────
 
   // Same gate as the winner modal and the confetti below.
-  const celebrationOpen = isRevealAnimationComplete || revealData === null;
+  // The winner waits for the last country's televote points too
+  // (docs/televote-animation.md §5).
+  const isTelevotePlaying = useTelevoteAnimationStore(selectIsTelevotePlaying);
+  const celebrationOpen =
+    isRevealAnimationComplete || (revealData === null && !isTelevotePlaying);
 
   useSimulationHaptics(celebrationOpen);
   useShowSound(eventStages.length > 0, celebrationOpen);
@@ -295,8 +304,7 @@ const Simulation = () => {
           onBackToScoreboard={handleBackToScoreboard}
         />
         {celebrationModals}
-        {showWinnerConfetti &&
-          (isRevealAnimationComplete || !showRevealPanel) && <WinnerConfetti />}
+        {showWinnerConfetti && celebrationOpen && <WinnerConfetti />}
       </BoardSharedFlagScope>
     );
   }
@@ -351,8 +359,7 @@ const Simulation = () => {
         </div>
       </div>
 
-      {showWinnerConfetti &&
-        (isRevealAnimationComplete || !showRevealPanel) && <WinnerConfetti />}
+      {showWinnerConfetti && celebrationOpen && <WinnerConfetti />}
     </BoardSharedFlagScope>
   );
 };

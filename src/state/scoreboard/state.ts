@@ -24,6 +24,7 @@ export const initialScoreboardState: Partial<ScoreboardState> = {
     [StageId.SF2]: {},
     [StageId.GF]: {},
   },
+  typedTelevote: {},
   manualShareTotals: {},
   countryPoints: {
     [StageId.SF1]: {},

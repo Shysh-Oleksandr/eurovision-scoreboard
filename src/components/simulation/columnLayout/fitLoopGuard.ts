@@ -8,56 +8,71 @@
  */
 
 /**
- * Passes allowed per frame for one line-up. A normal fit takes at most two
- * per step, three steps, so this only stops a loop, well before React's 50.
+ * Passes allowed in a row for one line-up. A normal fit takes at most two
+ * per step, three steps, so this only stops a loop.
  */
-export const MAX_FIT_PASSES_PER_FRAME = 16;
+export const MAX_FIT_PASSES = 16;
 /**
- * And for all line-ups together. A Quick result in Pick qualifiers mode runs
- * every stage left on the board within a frame, each with a fit of its own:
- * not a loop, but React counts those passes too.
+ * Passes in one frame, all line-ups together; the rest go on in the next.
+ * Settling a loop isn't enough: it sets state too, and when that changes the
+ * space the board gets, the fit starts over in the same run of commits until
+ * React gives up (three iPhones, 2026-12-30 and 31). React also counts
+ * everyone else's commits in that run, so this stays well below its 50.
  */
-export const MAX_FRAME_PASSES = 40;
+export const MAX_FRAME_PASSES = 10;
 
 /**
- * `run`: go ahead. `loop`: this line-up used up its passes. `busy`: many
- * line-ups did together, so none of them loops.
+ * `run`: go ahead. `later`: set no state, try again in the next frame.
+ * `loop`: this line-up used up its passes, settle. `rest`: it did before and
+ * is at it again, set no state and try again after a pause.
  */
-export type PassVerdict = 'run' | 'loop' | 'busy';
+export type PassVerdict = 'run' | 'later' | 'loop' | 'rest';
 
 /**
- * Counts passes in the current frame, per line-up. `spend()` answers whether
- * one more may run; the counts start over at the next animation frame.
+ * Counts passes, per frame and per line-up. `spend()` answers whether one
+ * more may run. A line-up's count goes on over the frames it was put off to,
+ * and starts over after a frame that put nothing off.
  */
-export function createFramePassBudget(
-  limit = MAX_FIT_PASSES_PER_FRAME,
+export function createPassBudget(
+  limit = MAX_FIT_PASSES,
   frameLimit = MAX_FRAME_PASSES,
   nextFrame: (callback: () => void) => void = (callback) =>
     window.requestAnimationFrame(callback),
 ) {
   const used = new Map<string, number>();
   let total = 0;
-  let resetScheduled = false;
+  let putOff = false;
+  let isFrameAsked = false;
+
+  const askFrame = () => {
+    if (isFrameAsked) return;
+    isFrameAsked = true;
+    nextFrame(() => {
+      isFrameAsked = false;
+      total = 0;
+      if (putOff) askFrame();
+      else used.clear();
+      putOff = false;
+    });
+  };
 
   return {
     spend(lineupKey: string): PassVerdict {
-      if (!resetScheduled) {
-        resetScheduled = true;
-        nextFrame(() => {
-          used.clear();
-          total = 0;
-          resetScheduled = false;
-        });
-      }
+      askFrame();
 
       const passes = (used.get(lineupKey) ?? 0) + 1;
+
+      if (passes > limit + 1) return 'rest';
+      if (total >= frameLimit) {
+        putOff = true;
+
+        return 'later';
+      }
 
       used.set(lineupKey, passes);
       total += 1;
 
-      if (passes > limit) return 'loop';
-
-      return total > frameLimit ? 'busy' : 'run';
+      return passes > limit ? 'loop' : 'run';
     },
   };
 }
@@ -111,6 +126,21 @@ export function passLabel(fit: StoppedFit, key: string): string {
 export function describePasses(passes: FitPass[], now: number): string[] {
   return passes.map(({ at, label }) => `${Math.round(at - now)}ms ${label}`);
 }
+
+/**
+ * The newest passes, kept for the crash page too: React's #185 names only
+ * the update that crossed its limit.
+ */
+const trail: FitPass[] = [];
+const MAX_TRAIL = 20;
+
+export function noteFitPass(label: string): void {
+  trail.push({ at: performance.now(), label });
+  if (trail.length > MAX_TRAIL) trail.shift();
+}
+
+export const readFitPasses = (): string[] =>
+  describePasses(trail, performance.now());
 
 let reported = false;
 

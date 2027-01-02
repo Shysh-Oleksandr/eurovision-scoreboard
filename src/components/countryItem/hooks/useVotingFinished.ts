@@ -5,9 +5,15 @@ import { ANIMATION_DURATION } from '../../../data/data';
 const useVotingFinished = (
   isVotingFinished: boolean,
   isVotingOver: boolean,
+  /** How long the points box stays after the points (read as they land). */
+  holdMs = ANIMATION_DURATION,
 ) => {
   const timerId = useRef<NodeJS.Timeout | null>(null);
   const [isFinished, setIsFinished] = useState(isVotingOver);
+
+  const holdMsRef = useRef(holdMs);
+
+  holdMsRef.current = holdMs;
 
   const clearTimer = useCallback(() => {
     if (timerId.current) {
@@ -20,7 +26,7 @@ const useVotingFinished = (
     if (isVotingFinished && !timerId.current) {
       timerId.current = setTimeout(() => {
         setIsFinished(true);
-      }, ANIMATION_DURATION);
+      }, holdMsRef.current);
     }
 
     if (!isVotingFinished) {

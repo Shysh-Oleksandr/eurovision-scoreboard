@@ -12,12 +12,12 @@ import { useShallow } from 'zustand/shallow';
 import FinalReveal from '../FinalReveal';
 
 import {
-  createFramePassBudget,
-  describePasses,
+  createPassBudget,
   FIT_RETRY_MS,
-  FitPass,
   MAX_FIT_RETRIES,
+  noteFitPass,
   passLabel,
+  readFitPasses,
   reportFitLoop,
   settleAfterStop,
 } from './fitLoopGuard';
@@ -202,7 +202,7 @@ interface PhoneFit extends PhoneRows {
  * award. Names are styled from the board's `data-names`, never per row, so
  * rows remounted by a new entrance need no re-measuring.
  */
-const usePhoneColumnFit = (
+export const usePhoneColumnFit = (
   ref: React.RefObject<HTMLDivElement | null>,
   enabled: boolean,
   lineupKey: string,
@@ -298,12 +298,22 @@ const usePhoneColumnFit = (
     setFit({ key, step: 0, phase: 'rows' });
   }
 
-  // The layout the last finished fit chose, and a cap on passes per frame
-  // (./fitLoopGuard.ts): passes that keep restarting each other settle on
-  // that layout instead of crashing the app.
+  // The layout the last finished fit chose, and a cap on passes
+  // (./fitLoopGuard.ts): many in one frame go on in the next, and ones that
+  // keep restarting each other settle on that layout.
   const lastDone = useRef<typeof fit | null>(null);
-  const [passBudget] = useState(() => createFramePassBudget());
-  const passes = useRef<FitPass[]>([]);
+  const [passBudget] = useState(() => createPassBudget());
+  // Counts up when a pass that was put off may run.
+  const [resumed, setResumed] = useState(0);
+  const cancelResume = useRef<(() => void) | null>(null);
+
+  useEffect(
+    () => () => {
+      cancelResume.current?.();
+      cancelResume.current = null;
+    },
+    [],
+  );
 
   // A stop's retry, a moment later, once the switch that looped is over.
   useEffect(() => {
@@ -323,27 +333,43 @@ const usePhoneColumnFit = (
     if (fit.phase === 'done') lastDone.current = fit;
     if (!enabled || !el || fit.phase === 'done' || fit.key !== key) return;
 
-    passes.current = [
-      ...passes.current.slice(-19),
-      { at: performance.now(), label: passLabel(fit, key) },
-    ];
-
     const verdict = passBudget.spend(lineupKey);
 
-    if (verdict !== 'run') {
-      // Many stages in one frame (a Quick result) is no loop to report.
-      if (verdict === 'loop') {
-        reportFitLoop({
-          key,
-          fit,
-          lastDone: lastDone.current,
-          boardTop: Math.round(el.getBoundingClientRect().top),
-          bottomReserve: Math.round(bottomReserve),
-          // The passes before the stop, newest last (ticket 13).
-          passes: describePasses(passes.current, performance.now()),
-          retry,
-        });
+    // No state set here: that would go on with React's run of commits.
+    if (verdict === 'later' || verdict === 'rest') {
+      cancelResume.current?.();
+
+      const resume = () => {
+        cancelResume.current = null;
+        setResumed((value) => value + 1);
+      };
+
+      if (verdict === 'later') {
+        const id = requestAnimationFrame(resume);
+
+        cancelResume.current = () => cancelAnimationFrame(id);
+      } else {
+        const id = window.setTimeout(resume, FIT_RETRY_MS);
+
+        cancelResume.current = () => window.clearTimeout(id);
       }
+
+      return;
+    }
+
+    noteFitPass(passLabel(fit, key));
+
+    if (verdict === 'loop') {
+      reportFitLoop({
+        key,
+        fit,
+        lastDone: lastDone.current,
+        boardTop: Math.round(el.getBoundingClientRect().top),
+        bottomReserve: Math.round(bottomReserve),
+        // The passes before the stop, newest last (ticket 13).
+        passes: readFitPasses(),
+        retry,
+      });
       if (retries.current.base !== baseKey) {
         retries.current = { base: baseKey, left: MAX_FIT_RETRIES };
       }
@@ -422,6 +448,7 @@ const usePhoneColumnFit = (
     ref,
     space.height,
     passBudget,
+    resumed,
   ]);
 
   const step = STEPS[order[Math.min(fit.step, lastStep)]];

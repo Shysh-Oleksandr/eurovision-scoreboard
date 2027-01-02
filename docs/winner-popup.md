@@ -27,7 +27,7 @@ the headline and the total is already on the board.
 
 | File | What |
 | --- | --- |
-| `simulation/WinnerModal.tsx` | When it opens (3 s, once per winner), its words, its buttons, the haptic, what runs after it closes. |
+| `simulation/WinnerModal.tsx` | When it opens (3 s, once per winner; after the last country's televote animation), its words, its buttons, the haptic, what runs after it closes. |
 | `simulation/winner/WinnerPopup.tsx` | The dialog: layers, close button, Escape, Android back, focus. Also used by the settings' preview (`over="settings"`). |
 | `simulation/winner/useWinnerScene.ts` | Measures the words, places everything, plays the scene, borrows the board's row. |
 | `simulation/winner/layout.ts` | `fitWinner`: where everything rests (pure, tested). |

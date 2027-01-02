@@ -209,6 +209,11 @@ export interface ContestSnapshot {
         byHand?: true;
       };
       replayingSavedVotes?: true;
+      /**
+       * A replay's televotes given as the totals typed in, for the stages
+       * left (`state/scoreboard/typedTelevote.ts`).
+       */
+      typedTelevote?: Record<string, Record<string, number>>;
     };
     countriesStateByStage: Record<string, CountriesStateItem[]>;
   };

@@ -38,6 +38,7 @@ import {
   roundedGlowStyle,
   splitRoundedCountryItemSurfaceClasses,
 } from '@/components/countryItem/utils/roundedCountryItemGlow';
+import { ANIMATION_DURATION } from '@/data/data';
 import DouzeRowOverlay from '@/douze/DouzeRowOverlay';
 import { getDouzeSpec } from '@/douze/registry';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
@@ -47,6 +48,7 @@ import { useResultsStore } from '@/resultsSoFar/store';
 import EntryLine, { sharedFlagStart } from '@/sharedFlag/EntryLine';
 import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { ScoreboardMobileLayout, useGeneralStore } from '@/state/generalStore';
+import { useTelevoteAnimationStore } from '@/televoteAnimation/store';
 import { resolveLastPointsPosition } from '@/theme/themeSpecifics';
 import { ItemState } from '@/theme/types';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
@@ -152,21 +154,35 @@ const CountryItem = ({
     }),
   );
 
+  // Televote points play the 12's animation too (docs/televote-animation.md).
+  // Not on rows outside the board, which show the same country.
+  const televoteAward = useTelevoteAnimationStore((state) =>
+    listRow ? undefined : state.awards[country.code],
+  );
+  const isAnimated = televoteAward
+    ? televoteAward.isUp
+    : !!country.showDouzePointsAnimation;
+
+  // The animation can draw on the points box: it stays until the end.
   const isVotingFinished = useVotingFinished(
     !!country.isVotingFinished,
     !!isVotingOver,
+    Math.max(ANIMATION_DURATION, televoteAward?.playMs ?? 0),
   );
 
   const {
     shouldRender: showDouzePointsAnimationHook,
     points: douzePoints,
     runId: douzeRunId,
+    isTelevote,
   } = useDouzePointsAnimation(
-    !!country.showDouzePointsAnimation,
+    isAnimated,
     country.code,
-    country.lastReceivedPoints,
+    televoteAward?.points ?? country.lastReceivedPoints,
     false,
     country.points,
+    undefined,
+    !!televoteAward,
   );
 
   const douzePointsContainerRef = useRef<HTMLDivElement>(null);
@@ -233,7 +249,8 @@ const CountryItem = ({
   const { lastPointsContainerRef, lastPointsTextRef } = useAnimatePoints({
     shouldShowLastPoints:
       country.lastReceivedPoints !== null && !isVotingFinished,
-    isDouzePoints: !!country.showDouzePointsAnimation,
+    isDouzePoints: isAnimated,
+    isTelevote,
     douzePointsRefs,
     lastPointsAnimation: lastPointsAnimationFor(
       // In the list the points stay over the flag (2017 flips back to it).
@@ -407,6 +424,7 @@ const CountryItem = ({
               parallelogramYellowRef: douzePointsParallelogramYellowRef,
             }}
             pointsAmount={douzePoints ?? 0}
+            isTelevote={isTelevote}
             overrides={overrides}
             countryName={shortCode ?? country.name}
             flagClassName={flagShape !== 'none' ? flagClassName : undefined}
@@ -424,8 +442,9 @@ const CountryItem = ({
                 mode={douzePointsAnimationMode}
                 options={douzeOptions}
                 pointsAmount={douzePoints ?? 0}
+                isTelevote={isTelevote}
                 entryColors={entryColors}
-                rowMoves={douzeMoves}
+                rowMoves={televoteAward?.moves ?? douzeMoves}
               />
             )
           : undefined

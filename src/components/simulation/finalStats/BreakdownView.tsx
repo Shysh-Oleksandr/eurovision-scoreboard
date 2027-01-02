@@ -15,8 +15,15 @@ import { stageHasSplit } from './statsRankings';
 import { getShortCodes } from '@/data/countries/shortCodes';
 import { toFixedIfDecimalFloat } from '@/helpers/toFixedIfDecimal';
 import { useChosenShortCodes } from '@/hooks/useChosenShortCodes';
-import { Country, EventStage, StageVotingType, VotingCountry } from '@/models';
+import {
+  Country,
+  EventStage,
+  StageVotingMode,
+  StageVotingType,
+  VotingCountry,
+} from '@/models';
 import { useCountriesStore } from '@/state/countriesStore';
+import { isTelevoteTotalsOnly } from '@/state/scoreboard/boardBallots';
 import type { StageVotes } from '@/state/scoreboard/types';
 
 interface BreakdownViewProps {
@@ -88,7 +95,12 @@ const BreakdownView = ({
     [stage, votes],
   );
 
-  const hasSplit = stageHasSplit(stage, votes);
+  // A televote typed in as totals: nobody is known to have given it.
+  const televoteTotalsOnly = useMemo(
+    () => isTelevoteTotalsOnly(stage, votes),
+    [stage, votes],
+  );
+  const hasSplit = stageHasSplit(stage, votes) && !televoteTotalsOnly;
   const matrix = useMemo(
     () =>
       buildMatrix({
@@ -319,16 +331,29 @@ const BreakdownView = ({
     return null;
   })();
 
+  if (
+    televoteTotalsOnly &&
+    (voteType === StageVotingType.TELEVOTE ||
+      stage.votingMode === StageVotingMode.TELEVOTE_ONLY)
+  ) {
+    return <p className="dp-top-note">{t('topPoints.noBallots')}</p>;
+  }
+
   return (
     <div className="flex flex-col h-full min-h-0">
       <div className="flex items-center gap-3 px-3 2cols:px-4 pb-2 min-h-[40px] 2cols:min-h-[30px]">
         <p className="m-0 min-w-0 flex-1 text-[12.5px] 2cols:text-[13px] font-semibold leading-[1.35] text-white/75 line-clamp-2">
-          {readout ?? (
-            <>
-              <span className="dp-stats-hint-hover">{t('cellHintHover')}</span>
-              <span className="dp-stats-hint-tap">{t('cellHintTap')}</span>
-            </>
-          )}
+          {readout ??
+            (televoteTotalsOnly && voteType === 'Total' ? (
+              t('televoteTotalsOnly')
+            ) : (
+              <>
+                <span className="dp-stats-hint-hover">
+                  {t('cellHintHover')}
+                </span>
+                <span className="dp-stats-hint-tap">{t('cellHintTap')}</span>
+              </>
+            ))}
         </p>
         {top > 0 && (
           <span

@@ -39,9 +39,7 @@ vi.mock('@/native/haptics', () => ({ playHaptic: vi.fn() }));
 vi.mock('@/theme/playThemeSound', () => ({
   playThemeSound: vi.fn(),
   notifyThemeSoundStageFinished: vi.fn(),
-  isVotingPointsValueDouzeTier: vi.fn(() => false),
   playThemeSoundPointsAwardedIfNonDouze: vi.fn(),
-  playThemeSoundTelevoteRevealIfNonDouze: vi.fn(),
 }));
 
 /*

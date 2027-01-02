@@ -110,6 +110,11 @@ Near the end of a final's televote, the leader and everyone who can still pass
 it, on a screen of their own. In code: contenders.
 _Avoid_: finalists, favourites (that's the odds), top 4
 
+**Televote animation**:
+The theme's 12 points animation on a country's row as it gets its televote
+points. Fans see it in settings as "Animate televote points".
+_Avoid_: douze for the televote
+
 **Popups during the vote**:
 "New leader" and "12 points from …": the theme's board row under a title in
 the voter's place for about three seconds.

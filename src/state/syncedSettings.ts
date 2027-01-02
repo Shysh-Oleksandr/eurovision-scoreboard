@@ -64,6 +64,7 @@ export const SYNCED_SETTINGS_KEYS = [
   'calendarOfficialInRow',
   'overrideThemeFont',
   'overrideThemeFontAlias',
+  'animateTelevotePoints',
   'showContenders',
   'enableFinalReveal',
   'finalRevealAnimationSpeed',

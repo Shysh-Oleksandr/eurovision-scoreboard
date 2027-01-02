@@ -56,6 +56,7 @@ export const createEventActions: StateCreator<
     // votes cleared below from being drawn again.
     set({
       isReplayingSavedVotes: false,
+      typedTelevote: {},
       realShow: null,
       holdsRealShowVotes: false,
     });
@@ -307,6 +308,7 @@ export const createEventActions: StateCreator<
       // Leaving the event ends any saved-contest replay; a subsequent fresh
       // simulation must be free to generate its own votes.
       isReplayingSavedVotes: false,
+      typedTelevote: {},
       realShow: null,
       holdsRealShowVotes: false,
       isLastSimulationAnimationFinished: true,

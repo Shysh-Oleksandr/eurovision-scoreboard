@@ -11,8 +11,11 @@ import type { Circle, IntroStage } from './types';
 const MAX_PIXELS = 8e6;
 
 export interface Paint {
-  /** Null where there's no canvas (tests). */
-  ctx: CanvasRenderingContext2D | null;
+  /**
+   * Null where there's no canvas: in tests, and once the browser couldn't
+   * give it its memory. Read it after `begin`.
+   */
+  readonly ctx: CanvasRenderingContext2D | null;
   /** Clears it, and measures in the layer's px from here on. */
   begin: () => void;
   /** Gives its memory back now, not when it's collected. */
@@ -33,15 +36,23 @@ export const createPaint = ({ layer, width, height }: IntroStage): Paint => {
   canvas.style.height = `${height}px`;
   layer.append(canvas);
 
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d');
 
   return {
-    ctx,
+    get ctx() {
+      return ctx;
+    },
     begin: () => {
       if (!ctx) return;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      try {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      } catch {
+        // Firefox throws on every call once a canvas has failed, and from a
+        // layout effect that took the whole page down (2026-12-29).
+        ctx = null;
+      }
     },
     release: () => {
       canvas.width = 0;
@@ -95,6 +106,8 @@ export interface PaintedName {
       shadow?: boolean;
     },
   ) => void;
+  /** Gives its shadow's memory back, as `Paint.release`. */
+  release: () => void;
 }
 
 /**
@@ -183,6 +196,12 @@ export const paintName = (el: HTMLElement): PaintedName => {
       ctx.fillStyle = color;
       write(ctx);
       ctx.restore();
+    },
+    release: () => {
+      if (!shadow) return;
+      shadow.width = 0;
+      shadow.height = 0;
+      shadow = null;
     },
   };
 };

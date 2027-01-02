@@ -19,6 +19,11 @@ type Props = {
   options?: DouzeOptions | null;
   /** The points just received (a 12 only counts if the points system says so). */
   pointsAmount: number;
+  /**
+   * Televote points: any number plays, without the 12's sound and haptic
+   * (docs/televote-animation.md).
+   */
+  isTelevote?: boolean;
   /** A custom entry's chosen colours, used in place of its flag's. */
   entryColors?: readonly string[] | null;
   /**
@@ -40,6 +45,7 @@ const DouzeRowOverlay: React.FC<Props> = ({
   mode,
   options,
   pointsAmount,
+  isTelevote = false,
   entryColors,
   rowMoves = false,
   isThemePreview = false,
@@ -64,18 +70,19 @@ const DouzeRowOverlay: React.FC<Props> = ({
   const pointsSystem = stageJuryOverride ?? globalPointsSystem;
   const isDouzePoints =
     isThemePreview ||
+    isTelevote ||
     pointsSystem.some(
       (point) => point.showDouzePoints && point.value === pointsAmount,
     );
   const playedRef = useRef(false);
 
   useEffect(() => {
-    if (!spec || !isDouzePoints || playedRef.current) return;
+    if (!spec || !isDouzePoints || isTelevote || playedRef.current) return;
 
     playedRef.current = true;
     playThemeSound('douzePoints', { skip: isThemePreview });
     if (!isThemePreview) playHaptic({ id: 'douzeBloom', variant: 'sweep' });
-  }, [spec, isDouzePoints, isThemePreview]);
+  }, [spec, isDouzePoints, isTelevote, isThemePreview]);
 
   if (!spec || !isDouzePoints) return null;
 

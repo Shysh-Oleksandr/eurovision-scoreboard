@@ -14,7 +14,8 @@ What it shares with the other screens in the board's place is in
 
 ## 1. When it opens
 
-By itself 3 s after the last points: the final board is seen first. Later when
+By itself 3 s after the last points: the final board is seen first. Televote
+points that are still animated come first (docs/televote-animation.md §5). Later when
 rows are still teleporting, and after a last 12's animation (3.2 s, longer
 when the theme slows its 12 down).
 

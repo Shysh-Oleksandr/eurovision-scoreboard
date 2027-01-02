@@ -1,64 +1,66 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  createFramePassBudget,
+  createPassBudget,
   describePasses,
   passLabel,
   settleAfterStop,
 } from './fitLoopGuard';
 
-describe('createFramePassBudget', () => {
-  it('allows the limit per frame, then none until the next frame', () => {
-    const frames: (() => void)[] = [];
-    const budget = createFramePassBudget(3, 40, (callback) =>
-      frames.push(callback),
-    );
+/** A budget whose frames the test runs by hand. */
+const withFrames = (limit: number, frameLimit: number) => {
+  const frames: (() => void)[] = [];
+  const budget = createPassBudget(limit, frameLimit, (callback) =>
+    frames.push(callback),
+  );
+  const spend = (times: number, lineup = 'GF|25') =>
+    Array.from({ length: times }, () => budget.spend(lineup));
+  const nextFrame = () => frames.splice(0).forEach((callback) => callback());
 
-    expect([1, 2, 3, 4, 5].map(() => budget.spend('GF|25'))).toEqual([
-      'run',
-      'run',
-      'run',
-      'loop',
-      'loop',
-    ]);
-    // One reset per frame, however many passes asked.
-    expect(frames).toHaveLength(1);
+  return { frames, spend, nextFrame };
+};
 
-    frames.shift()!();
-    expect(budget.spend('GF|25')).toBe('run');
-    expect(frames).toHaveLength(1);
+describe('createPassBudget', () => {
+  it('runs a normal fit, and a second one in the same frame', () => {
+    const { spend } = withFrames(16, 10);
+
+    expect(new Set(spend(10))).toEqual(new Set(['run']));
   });
 
-  it('lets a Quick result fit every heat in one frame', () => {
-    const budget = createFramePassBudget(undefined, undefined, () => {});
+  it('puts the rest off to the next frame', () => {
+    const { frames, spend, nextFrame } = withFrames(16, 3);
+
+    expect(spend(5)).toEqual(['run', 'run', 'run', 'later', 'later']);
+    // One per frame, however many passes asked.
+    expect(frames).toHaveLength(1);
+
+    nextFrame();
+    expect(spend(1)).toEqual(['run']);
+  });
+
+  it('counts a loop over the frames it was put off to, and stops it once', () => {
+    const { spend, nextFrame } = withFrames(5, 3);
+
+    expect(spend(4)).toEqual(['run', 'run', 'run', 'later']);
+    nextFrame();
+    expect(spend(5)).toEqual(['run', 'run', 'loop', 'rest', 'rest']);
+
+    // A frame that put nothing off: the next fit starts fresh.
+    nextFrame();
+    nextFrame();
+    expect(spend(1)).toEqual(['run']);
+  });
+
+  it("doesn't call a Quick result's heats in one frame a loop", () => {
+    const { spend, nextFrame } = withFrames(16, 10);
     // The 2026-12-29 report: two passes each, one frame.
     const stages = ['F|14', 'F|0', 'H1|6', 'H2|6', 'H3|6', 'H4|6', 'H5|6'];
-    const verdicts = [...stages, 'SC|10', 'FQ|5'].flatMap((stage) => [
-      budget.spend(stage),
-      budget.spend(stage),
-    ]);
+    const verdicts = [...stages, 'SC|10'].flatMap((stage) => spend(2, stage));
 
-    expect(new Set(verdicts)).toEqual(new Set(['run']));
-  });
-
-  it('still stops two line-ups that restart each other', () => {
-    const budget = createFramePassBudget(3, 40, () => {});
-    const verdicts = Array.from({ length: 8 }, (_, index) =>
-      budget.spend(index % 2 ? 'SC|10' : 'H5|6'),
-    );
-
-    expect(verdicts.slice(0, 6)).toEqual(Array(6).fill('run'));
-    expect(verdicts.slice(6)).toEqual(['loop', 'loop']);
-  });
-
-  it("stops before React's 50 without calling it a loop", () => {
-    const budget = createFramePassBudget(16, 40, () => {});
-    const verdicts = Array.from({ length: 41 }, (_, index) =>
-      budget.spend(`S${Math.floor(index / 5)}`),
-    );
-
-    expect(verdicts[39]).toBe('run');
-    expect(verdicts[40]).toBe('busy');
+    expect(verdicts).not.toContain('loop');
+    nextFrame();
+    // The one that stays on the board.
+    expect(spend(3, 'SC|10')).toEqual(['run', 'run', 'run']);
   });
 });
 

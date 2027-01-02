@@ -36,6 +36,7 @@ import { createStageComparator } from '@/state/scoreboard/helpers';
 import { isJuryTogether } from '@/state/scoreboard/juryAnnouncement';
 import type { ScoreboardState } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { getTelevoteAnimationLeftMs } from '@/televoteAnimation/store';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 import {
   afterNewLeader,
@@ -394,7 +395,10 @@ const openAfterMove = () => {
   const settleMs = getTelevoteSettleMs(getPresentationStepMs());
   const sinceMs = Date.now() - televotePointsAt;
 
-  timer.set(Math.max(0, settleMs - sinceMs), () => {
+  // The theme's animation for the points can take longer than the move.
+  const waitMs = Math.max(0, settleMs - sinceMs, getTelevoteAnimationLeftMs());
+
+  timer.set(waitMs, () => {
     const isMoving = () =>
       useScoreboardStore.getState().isBoardTeleportAnimationRunning;
     const openSoon = () => {

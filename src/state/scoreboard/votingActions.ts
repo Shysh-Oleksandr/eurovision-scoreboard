@@ -24,6 +24,7 @@ import { getJuryPointsGroup } from './juryPointsGroup';
 import { getQualifiersAmount as getStageQualifiersAmount } from './qualifiersAmount';
 import { resolveStagePointsSystem } from './stageOverrides';
 import type { StageVotesLike } from './tiebreak';
+import { swapTypedTelevote, withTypedTelevote } from './typedTelevote';
 import {
   ScoreboardState,
   SplitScreenQualifierCandidate,
@@ -39,12 +40,11 @@ import {
 import { ANIMATION_DURATION } from '@/data/data';
 import { getOpenPlacesInActiveSection } from '@/helpers/qualifierTargetResolution';
 import { playHaptic } from '@/native/haptics';
+import { startTelevoteAnimation } from '@/televoteAnimation/store';
 import {
-  isVotingPointsValueDouzeTier,
   notifyThemeSoundStageFinished,
   playThemeSound,
   playThemeSoundPointsAwardedIfNonDouze,
-  playThemeSoundTelevoteRevealIfNonDouze,
 } from '@/theme/playThemeSound';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 
@@ -190,6 +190,34 @@ const recalculateCountryPoints = (
   }
 
   return pointsByCountry;
+};
+
+/**
+ * What each entry gets from the stage's televote: its ballots added up, or
+ * the points typed in when the contest was played (`typedTelevote.ts`).
+ * Null without either.
+ */
+const getTelevoteTotals = (
+  state: ScoreboardState,
+  stage: EventStage,
+): Record<string, number> | null => {
+  const ballots = state.predefinedVotes[stage.id]?.televote;
+  const typed = state.typedTelevote[stage.id];
+
+  if (!ballots && !typed) return null;
+
+  const totals: Record<string, number> = {};
+  const votingCountries = useCountriesStore
+    .getState()
+    .getStageVotingCountries(undefined, { channel: 'televote' });
+
+  for (const voter of votingCountries) {
+    for (const vote of ballots?.[voter.code] ?? []) {
+      totals[vote.countryCode] = (totals[vote.countryCode] ?? 0) + vote.points;
+    }
+  }
+
+  return { ...totals, ...typed };
 };
 
 const SPLIT_SCREEN_MAX_EXPOSURE = 3;
@@ -1089,6 +1117,28 @@ export const createVotingActions: StateCreator<
     );
     const isVotingFinished = isVotingOver(lastCountryIndexByPoints);
 
+    // The final reveal is the last country's own animation.
+    if (!options?.fromFinalReveal) {
+      const compare = createStageComparator(
+        currentStage,
+        state.predefinedVotes[currentStage.id],
+      );
+      const placeIn = (countries: Country[]) =>
+        [...countries]
+          .sort(compare)
+          .findIndex((country) => country.code === countryCode);
+
+      startTelevoteAnimation({
+        stageId: currentStage.id,
+        code: countryCode,
+        points: votingPoints ?? 0,
+        televotePoints:
+          updatedCountries.find((country) => country.code === countryCode)
+            ?.televotePoints ?? 0,
+        moves: placeIn(currentStage.countries) !== placeIn(updatedCountries),
+      });
+    }
+
     let winnerCountry: Country | null = null;
     let showQualificationResults = false;
 
@@ -1104,11 +1154,7 @@ export const createVotingActions: StateCreator<
       ));
     }
 
-    if ((votingPoints ?? 0) > 0) {
-      playThemeSoundTelevoteRevealIfNonDouze(
-        isVotingPointsValueDouzeTier(votingPoints ?? 0),
-      );
-    }
+    if ((votingPoints ?? 0) > 0) playThemeSound('televotePointsReveal');
     // The final reveal plays its own cues over its animation.
     if (!options?.fromFinalReveal) {
       hapticTelevoteAward(votingPoints ?? 0, currentStage);
@@ -1219,27 +1265,11 @@ export const createVotingActions: StateCreator<
 
     if (!votingCountry) return;
 
-    const predefinedTelevoteVotes =
-      state.predefinedVotes[currentStage.id]?.televote;
+    const televoteTotals = getTelevoteTotals(state, currentStage);
 
-    if (!predefinedTelevoteVotes) return;
+    if (!televoteTotals) return;
 
-    const votingCountries = useCountriesStore
-      .getState()
-      .getStageVotingCountries(undefined, { channel: 'televote' });
-    let totalPoints = 0;
-
-    for (const vc of votingCountries) {
-      const votesFromVoter = predefinedTelevoteVotes[vc.code];
-
-      if (votesFromVoter) {
-        const pointsFromVoter = votesFromVoter
-          .filter((v) => v.countryCode === votingCountry.code)
-          .reduce((sum, v) => sum + v.points, 0);
-
-        totalPoints += pointsFromVoter;
-      }
-    }
+    const totalPoints = televoteTotals[votingCountry.code] ?? 0;
 
     const isFirstTelevoteCountry =
       currentStage.countries.filter((country) => country.isVotingFinished)
@@ -1270,8 +1300,26 @@ export const createVotingActions: StateCreator<
     // If the clicked country is not the next lowest country, we need to swap votes
     if (countryCode !== nextLowestCountry.country?.code) {
       const predefinedVotes = state.predefinedVotes[currentStage.id];
+      const typed = state.typedTelevote[currentStage.id];
 
-      if (predefinedVotes) {
+      if (typed) {
+        // No ballots behind these points: the two totals change places.
+        const points = state.countryPoints[currentStage.id] ?? {};
+        const swapped = swapTypedTelevote(
+          typed,
+          points,
+          countryCode,
+          nextLowestCountry.country.code,
+        );
+
+        set((s) => ({
+          typedTelevote: { ...s.typedTelevote, [currentStage.id]: swapped },
+          countryPoints: {
+            ...s.countryPoints,
+            [currentStage.id]: withTypedTelevote(points, swapped),
+          },
+        }));
+      } else if (predefinedVotes) {
         // Swap votes between the clicked country and the next lowest country
         const updatedPredefinedVotes = swapVotesBetweenCountries(
           predefinedVotes,
@@ -1706,32 +1754,15 @@ export const createVotingActions: StateCreator<
 
     if (!currentStage) return;
 
-    const predefinedTelevoteVotes =
-      state.predefinedVotes[currentStage.id]?.televote;
+    const televoteTotals = getTelevoteTotals(state, currentStage);
 
-    if (!predefinedTelevoteVotes) return;
+    if (!televoteTotals) return;
 
     playHaptic({ id: 'votingRush' });
 
     const countriesToVote = currentStage.countries.filter(
       (country) => !country.isVotingFinished,
     );
-
-    const televoteTotals: Record<string, number> = {};
-    const votingCountries = useCountriesStore
-      .getState()
-      .getStageVotingCountries(undefined, { channel: 'televote' });
-
-    for (const votingCountry of votingCountries) {
-      const votes = predefinedTelevoteVotes[votingCountry.code];
-
-      if (votes) {
-        for (const vote of votes) {
-          televoteTotals[vote.countryCode] =
-            (televoteTotals[vote.countryCode] || 0) + vote.points;
-        }
-      }
-    }
 
     const updatedCountries = currentStage.countries.map((country) => {
       const countryToVote = countriesToVote.find(
@@ -1755,13 +1786,7 @@ export const createVotingActions: StateCreator<
       (c) => (c.lastReceivedPoints ?? 0) > 0,
     );
 
-    if (televoteAwarded.length > 0) {
-      const allDouze = televoteAwarded.every((c) =>
-        isVotingPointsValueDouzeTier(c.lastReceivedPoints!),
-      );
-
-      playThemeSoundTelevoteRevealIfNonDouze(allDouze);
-    }
+    if (televoteAwarded.length > 0) playThemeSound('televotePointsReveal');
 
     const {
       winnerCountry,
@@ -2005,14 +2030,32 @@ export const createVotingActions: StateCreator<
           lowestQualifyingCountry.code,
         );
 
+        const typed = state.typedTelevote[currentStage.id];
+        const swappedTyped =
+          typed &&
+          swapTypedTelevote(
+            typed,
+            stageCountryPoints,
+            countryCode,
+            lowestQualifyingCountry.code,
+          );
+
         // Recalculate country points after the swap
-        const recalculatedCountryPoints = recalculateCountryPoints(
-          currentStage,
-          updatedPredefinedVotes,
+        const recalculatedCountryPoints = withTypedTelevote(
+          recalculateCountryPoints(currentStage, updatedPredefinedVotes),
+          swappedTyped,
         );
 
         // Update the countryPoints in the store
         set((s) => ({
+          ...(swappedTyped
+            ? {
+                typedTelevote: {
+                  ...s.typedTelevote,
+                  [currentStage.id]: swappedTyped,
+                },
+              }
+            : {}),
           countryPoints: {
             ...s.countryPoints,
             [currentStage.id]: recalculatedCountryPoints,

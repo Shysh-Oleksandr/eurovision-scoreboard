@@ -1164,7 +1164,10 @@ apps. Each launch keeps `dp:app-session` in localStorage:
   and the settings that change what is drawn (modal blur, winter modes,
   background video, display size; since 2026-12-24 also the board's
   animation, the douze mode, a custom background image, the page's font
-  faces and the safe relaunch mode, ticket 11). The `overlays:` and `stage:` crumbs end
+  faces and the safe relaunch mode, ticket 11; since 2027-01-02 the title cards
+  drawn since the launch, `intros`, and what comes up once per voter in a
+  presentation: `presentation`, `voteIntro`, `flagParade`, `juryReveal`,
+  `resultsSoFar`, ticket 17). The `overlays:` and `stage:` crumbs end
   with ` h<heapMB> i<images> d<domNodes> k<keptModals>` (no `h` on iOS), and a
   stage change is sampled again 2 s later, once its board has mounted. The
   record keeps `peakHeapMB` next to `peakDomNodes`;
@@ -1185,7 +1188,10 @@ apps. Each launch keeps `dp:app-session` in localStorage:
   capped and ` cap<level>` on a lowered device, `export:done <size> <KB>
   <ms>`, `export:failed`)
   and files handed to the system (`nativeShare.ts`: `share:file <KB>`,
-  `share:sheet`, `share:done|cancelled|failed`, `save:file`). Added
+  `share:sheet`, `share:done|cancelled|failed`, `save:file`), and Next year's
+  steps (`NextYearModal`, ticket 16: `nextyear:open`, `nextyear:open painted`,
+  `nextyear:start`, `nextyear:saved`, `nextyear:apply`, `nextyear:applied`,
+  `nextyear:hub painted`; "painted" is two frames later). Added
   2026-11-17: every iOS report from 1.3 died on the winner screen with two
   overlays open, mostly right after the app came back to the screen, which
   looks like sharing the results image.

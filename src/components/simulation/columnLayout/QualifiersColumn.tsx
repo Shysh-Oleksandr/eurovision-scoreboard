@@ -74,7 +74,7 @@ const QualifiersColumn = ({
       <>
         <SpeedSlider />
         <div className="h-px bg-hair" />
-        <PresentRow isPresenting withJuryOptions={false} />
+        <PresentRow isPresenting withOptions={false} />
       </>
     );
   } else if (presentationModeEnabled || hasChoice) {

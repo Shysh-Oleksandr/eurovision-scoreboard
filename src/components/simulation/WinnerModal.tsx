@@ -33,6 +33,7 @@ import {
   watchQuickResult,
 } from '@/state/quickResultStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { getTelevoteAnimationLeftMs } from '@/televoteAnimation/store';
 import { useCoversBackgroundVideo } from '@/theme/backgroundVideo/covers';
 
 const OPEN_DELAY_MS = 3000;
@@ -109,7 +110,11 @@ const WinnerModal = () => {
       // The flag is there by the time the popup opens.
       new Image().src = getFlagPath(winnerCountry, 'big-rectangle');
 
-      const timer = setTimeout(() => setShowModal(true), OPEN_DELAY_MS);
+      const timer = setTimeout(
+        () => setShowModal(true),
+        // The last country's televote points are still playing.
+        Math.max(OPEN_DELAY_MS, getTelevoteAnimationLeftMs()),
+      );
 
       return () => clearTimeout(timer);
     }

@@ -16,6 +16,7 @@ import {
 import { CARD_IN_S } from '@/flagParade/timings';
 import { prefersReducedMotion } from '@/lowerPoints/entrances';
 import type { VotingCountry } from '@/models';
+import { noteIntroPlayed } from '@/native/crashWatch/crumbs';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 import { getVoterColors, preloadVoter } from '@/voteIntro/colors';
@@ -218,7 +219,10 @@ const ParadeScreen = ({
   }, []);
 
   useLayoutEffect(() => {
-    if (!leaving) show(index);
+    if (!leaving) {
+      show(index);
+      noteIntroPlayed();
+    }
     // A card once: what the board's fit changes later isn't its.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);

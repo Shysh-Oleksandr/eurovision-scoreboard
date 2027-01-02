@@ -43,7 +43,7 @@ import {
   type SessionRecord,
   type SessionState,
 } from './core';
-import { noteCrumb, setCrumbSink } from './crumbs';
+import { noteCrumb, readIntrosPlayed, setCrumbSink } from './crumbs';
 
 import { raiseExportCapLevel } from '@/graphics/export/exportSize';
 import { openOverlayCount } from '@/hooks/useBackHandler';
@@ -151,6 +151,7 @@ function readLoad(): SessionLoad {
     keptModals: kept.length,
     keptModalsOpen: document.querySelectorAll('[data-kept-modal="open"]')
       .length,
+    intros: readIntrosPlayed(),
     dpr: Math.round(window.devicePixelRatio * 100) / 100,
     settings: {
       blur: settings.blurModalBackground,
@@ -166,6 +167,12 @@ function readLoad(): SessionLoad {
       customBg: !!customTheme?.backgroundImageUrl,
       fonts: document.fonts?.size ?? 0,
       safe: useSafeLaunchStore.getState().mode,
+      // What comes up once per voter in a presentation (ticket 17).
+      presentation: settings.presentationModeEnabled,
+      voteIntro: settings.voteIntro,
+      flagParade: settings.flagParade,
+      juryReveal: settings.juryPointsReveal,
+      resultsSoFar: settings.resultsSoFar,
     },
   };
 }

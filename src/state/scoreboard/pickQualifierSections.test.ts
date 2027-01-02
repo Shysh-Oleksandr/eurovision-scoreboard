@@ -10,9 +10,7 @@ import { createVotingActions } from './votingActions';
 vi.mock('@/theme/playThemeSound', () => ({
   playThemeSound: vi.fn(),
   notifyThemeSoundStageFinished: vi.fn(),
-  isVotingPointsValueDouzeTier: vi.fn(() => false),
   playThemeSoundPointsAwardedIfNonDouze: vi.fn(),
-  playThemeSoundTelevoteRevealIfNonDouze: vi.fn(),
 }));
 vi.mock('@/native/haptics', () => ({ playHaptic: vi.fn() }));
 
@@ -96,6 +94,7 @@ const makeStore = (): TestStore =>
           ),
         },
         predefinedVotes: { sf1: juryVotes() },
+        typedTelevote: {},
         qualificationOrder: {},
         splitScreenQualifierCandidates: [],
         splitScreenQualifierShownCountByStage: {},

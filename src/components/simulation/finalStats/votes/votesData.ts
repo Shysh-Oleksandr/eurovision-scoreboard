@@ -6,6 +6,10 @@ import {
   StageVotingMode,
   VotingCountry,
 } from '@/models';
+import {
+  isTelevoteTotalsOnly,
+  shownBallots,
+} from '@/state/scoreboard/boardBallots';
 import type { StageVotes, Vote } from '@/state/scoreboard/types';
 
 /** Which way the points flow, seen from the country in the middle. */
@@ -54,6 +58,8 @@ export interface VotesStageData {
   votersOnly: VotesCountry[];
   /** Jury and televote are separate channels: the ring shows both pills. */
   split: boolean;
+  /** The televote was typed in as totals: nobody is known to have given it. */
+  televoteTotalsOnly: boolean;
   /** The biggest points one voter gave one entry: the size scale's top. */
   maxLink: number;
   received: (code: string) => VotesLink[];
@@ -164,7 +170,11 @@ export function buildVotesStageData({
     seen.has(voter.code) ? false : (seen.add(voter.code), true),
   );
   const channels = countedChannels(stage.votingMode);
-  const split = stage.votingMode === StageVotingMode.JURY_AND_TELEVOTE;
+  const televoteTotalsOnly = isTelevoteTotalsOnly(stage, votes);
+  const shown = shownBallots(stage, votes);
+  const split =
+    stage.votingMode === StageVotingMode.JURY_AND_TELEVOTE &&
+    !televoteTotalsOnly;
 
   // voter → entry → points per channel
   const cells = new Map<string, Map<string, Cell>>();
@@ -187,7 +197,7 @@ export function buildVotesStageData({
   };
 
   channels.forEach((channel) => {
-    const ballots: Record<string, Vote[]> | undefined = votes?.[channel];
+    const ballots: Record<string, Vote[]> | undefined = shown?.[channel];
 
     if (!ballots) return;
 
@@ -289,6 +299,7 @@ export function buildVotesStageData({
     entries,
     votersOnly,
     split,
+    televoteTotalsOnly,
     maxLink,
     received,
     given,

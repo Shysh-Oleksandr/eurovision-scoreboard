@@ -6,6 +6,7 @@ import type { VoterInfo } from './useVoterInfo';
 import { useLowerPointsListStore } from '@/lowerPoints/store';
 import { useResultsStore } from '@/resultsSoFar/store';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { useHoldsNextCountry } from '@/televoteAnimation/store';
 import { useAwaitsVoteIntro, useVoteIntroStore } from '@/voteIntro/store';
 import { useVotePopupsStore } from '@/votePopups/store';
 
@@ -20,17 +21,21 @@ const voterKey = (voter: VoterInfo) =>
  * finished, while the 12 it gave is still playing, the results after its vote
  * are on their way or up (docs/results-so-far.md), a new leader is about to
  * show in its place (docs/vote-popups.md), or a presentation hasn't
- * introduced the next one yet (docs/vote-intro.md). Only jury to jury and only
- * forwards (not a new stage, an undo, or the hand-over to the televote).
+ * introduced the next one yet (docs/vote-intro.md). In a presentation's
+ * televote, the country whose points are still playing
+ * (docs/televote-animation.md). Never from one to the other and only forwards
+ * (not a new stage, an undo, or the hand-over to the televote).
  */
 export const pickHeldVoter = (
   previous: VoterInfo,
   next: VoterInfo,
   isBusy: boolean,
+  holdsNextCountry = false,
 ): VoterInfo | null =>
-  isBusy &&
-  previous.phase === 'jury' &&
-  next.phase === 'jury' &&
+  ((isBusy && previous.phase === 'jury' && next.phase === 'jury') ||
+    (holdsNextCountry &&
+      previous.phase === 'televote' &&
+      next.phase === 'televote')) &&
   !next.atStop &&
   next.index > previous.index
     ? previous
@@ -57,6 +62,7 @@ export const useShownVoter = (voter: VoterInfo): VoterInfo => {
   // A new leader on the way comes before the next jury (docs/vote-popups.md).
   // Once it's up it covers the hand-over.
   const isNewLeaderDue = useVotePopupsStore((state) => state.isDue);
+  const holdsNextCountry = useHoldsNextCountry();
   const isBusy = isDouzePlaying || isResultsUp || awaitsIntro || isNewLeaderDue;
   // The next jury's intro or list is up: that jury is speaking.
   const isListOpen = useLowerPointsListStore((state) => state.list !== null);
@@ -68,8 +74,11 @@ export const useShownVoter = (voter: VoterInfo): VoterInfo => {
   // Derived state: decide on each change of voter whether to hold the last.
   if (voterKey(voter) !== voterKey(previous)) {
     setPrevious(voter);
-    setHeld(pickHeldVoter(previous, voter, isBusy));
-  } else if (held && (!isBusy || isNextUp)) {
+    setHeld(pickHeldVoter(previous, voter, isBusy, holdsNextCountry));
+  } else if (
+    held &&
+    (held.phase === 'televote' ? !holdsNextCountry : !isBusy || isNextUp)
+  ) {
     setHeld(null);
   }
 

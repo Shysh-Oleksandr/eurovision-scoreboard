@@ -35,12 +35,16 @@ import { isJuryTogetherPhase } from '@/state/scoreboard/juryAnnouncement';
 import { isJuryScaleRevealActive } from '@/state/scoreboard/juryScaleReveal';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { getTelevoteAnimationLeftMs } from '@/televoteAnimation/store';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 import { cancelVoteIntro, openVoteIntro } from '@/voteIntro/store';
 import { afterNewLeader, isNewLeaderBusy } from '@/votePopups/store';
 
 export { MAX_SPEED_SECONDS, MIN_SPEED_SECONDS };
+
+/** The next country lights up once the last one is done, then gets its points. */
+const NEXT_COUNTRY_MS = 500;
 
 /**
  * Whether the scale-countdown reveal owns this stage's jury vote. Read from the
@@ -318,7 +322,15 @@ export const usePresentationLoop = () => {
         : scoreboardState
             .getCurrentStage()
             ?.countries?.some((c) => c.showDouzePointsAnimation);
-      const nextDelay = getNextDelayMs(!!awardedAnimated);
+      // Televote points wait for as long as their animation needs, not the
+      // 12's fixed pause: it's every step (docs/televote-animation.md §4).
+      const televoteLeftMs = pauseAfterAnimatedPoints
+        ? getTelevoteAnimationLeftMs()
+        : 0;
+      const nextDelay = Math.max(
+        getNextDelayMs(!!awardedAnimated),
+        televoteLeftMs && televoteLeftMs + NEXT_COUNTRY_MS,
+      );
 
       timeoutRef.current = setTimeout(runOnce, nextDelay);
     };

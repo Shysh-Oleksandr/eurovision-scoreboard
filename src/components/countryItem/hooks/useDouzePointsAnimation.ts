@@ -5,6 +5,7 @@ import { type DouzeOptions, douzeDurationScale } from '@/douze/options';
 import { doesDouzeStartBeforeMove, getDouzeSpec } from '@/douze/registry';
 import { noteCrumb } from '@/native/crashWatch/crumbs';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import { hideTelevoteAnimation } from '@/televoteAnimation/store';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 /** The last award a row saw, and how many 12s it has shown. */
@@ -42,6 +43,8 @@ const useDouzePointsAnimation = (
   awardKey?: number,
   /** The theme editor's animation options (null: none); otherwise the theme's. */
   douzeOptionsOverride?: DouzeOptions | null,
+  /** For televote points, not a 12 (docs/televote-animation.md). */
+  isTelevote = false,
 ) => {
   const hideDouzePointsAnimation = useScoreboardStore(
     (state) => state.hideDouzePointsAnimation,
@@ -49,6 +52,8 @@ const useDouzePointsAnimation = (
 
   const [shouldRender, setShouldRender] = useState(false);
   const [animationPoints, setAnimationPoints] = useState<number | null>(null);
+  // Kept with the points: the overlay stays up after the award is gone.
+  const [isTelevoteRun, setIsTelevoteRun] = useState(false);
   /**
    * `id` is bumped by every new 12. The overlay is keyed by it, so a country
    * that gets 12 again before the previous overlay unmounted (the next jury,
@@ -116,6 +121,7 @@ const useDouzePointsAnimation = (
   if (showsNow && (!shouldRender || animationPoints !== initialPoints)) {
     setShouldRender(true);
     setAnimationPoints(initialPoints);
+    setIsTelevoteRun(isTelevote);
   }
 
   // Timers only: taking the overlay down waits for the animation anyway.
@@ -126,7 +132,8 @@ const useDouzePointsAnimation = (
 
     if (showsNow) {
       timerRef.current = setTimeout(() => {
-        hideDouzePointsAnimation(countryCode);
+        if (isTelevote) hideTelevoteAnimation(countryCode);
+        else hideDouzePointsAnimation(countryCode);
       }, ANIMATION_DURATION * slow);
     } else if (shouldRender) {
       timerRef.current = setTimeout(() => {
@@ -150,9 +157,15 @@ const useDouzePointsAnimation = (
     awardKey,
     slow,
     specMs,
+    isTelevote,
   ]);
 
-  return { shouldRender, points: animationPoints, runId };
+  return {
+    shouldRender,
+    points: animationPoints,
+    runId,
+    isTelevote: isTelevoteRun,
+  };
 };
 
 export default useDouzePointsAnimation;

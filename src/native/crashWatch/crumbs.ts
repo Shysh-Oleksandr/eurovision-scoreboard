@@ -30,6 +30,24 @@ export function noteCrumb(label: string): void {
   }
 }
 
+/** Notes that the screen has been drawn: a crumb two frames from now. */
+export function notePainted(label: string): void {
+  requestAnimationFrame(() => requestAnimationFrame(() => noteCrumb(label)));
+}
+
+let introsPlayed = 0;
+
+/**
+ * Counts a title card (the intro before a vote, a card of the flag parade)
+ * for the report's load. Not a crumb: between a show's 12s, one per voter
+ * would push out everything else.
+ */
+export function noteIntroPlayed(): void {
+  introsPlayed += 1;
+}
+
+export const readIntrosPlayed = (): number => introsPlayed;
+
 /** Where crumbs go: this launch's session record (`./index.ts`). */
 export function setCrumbSink(next: ((label: string) => void) | null): void {
   sink = next;
