@@ -872,6 +872,7 @@ const BoardStage = ({
       data-names={isDesktop ? undefined : phoneStep.names}
       data-picks={qualifiers ? '' : undefined}
       data-tall={rowHeight ? '' : undefined}
+      data-small-flags={phoneStep.flagHeight ? '' : undefined}
       data-relayout={relayout ? '' : undefined}
       style={
         rowHeight

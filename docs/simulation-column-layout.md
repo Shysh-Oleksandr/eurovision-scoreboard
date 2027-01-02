@@ -277,10 +277,19 @@ only when the line-up, the space or the fonts change (never on awards):
    screen height, otherwise two (Auto). Then the rows grow into the height left over
    (`data-tall`, `--sim-row-h`, max 44px), but only as far as the flag keeps
    the shape the theme gives it: a flag may widen by 6px at most
-   (`--sim-flag-w`), so on a 390px phone two-column rows stop at about 34px.
+   (`--sim-flag-w`), so on a 390px phone two-column rows stop at 32px with the
+   big flag and 36px with the square one.
+   **A small or round flag** is lower than its row, so it holds no row back:
+   those rows are always at least as high as the big flag's (about 43px at
+   390×844, 35px at 360×740). A small flag grows with its row by the same 6px
+   at most and keeps its shape (`flagHeight`, `--sim-flag-h`). In two columns
+   its place badge doesn't widen with the row (`data-small-flags`: 28px, a
+   rounded theme's circle 22px), or names that fit would be cut or turn into
+   codes.
    Height the rows can't take becomes even spacing between them
    (`--sim-row-gap`, max 6px). The
-   place badge grows with its row, both ways (`min-width`); a rounded
+   place badge grows with its row, both ways (`min-width`), except beside small
+   flags; a rounded
    theme's badge is always a circle on phones (`aspect-ratio`, over the
    classic tablet width that made it a pill). Rows are measured at rest (the host
    renders `data-relayout` until the fit is done, which switches the theme's
@@ -291,8 +300,7 @@ only when the line-up, the space or the fonts change (never on awards):
    board. Without height to spare a row takes over the gap it had (31.5px), so
    the list is as long and as easy to tap as with gaps. With the big flag,
    two-column rows stop at 32px, and so does the tap area: a wider flag turned
-   names into codes. A small or round flag holds no row back (`flagHeight`
-   keeps a small one's shape), so those rows grow to 44px. The place number
+   names into codes. With a small or round flag they grow to 44px. The place number
    doesn't widen with its row: names need it more.
 2. **Names** (at the final sizes): names keep the theme's size. In two
    columns (`data-names="wrap"`) a long name may take two lines; if one is

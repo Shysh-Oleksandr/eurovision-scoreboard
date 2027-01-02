@@ -1319,6 +1319,26 @@ html .dp-toast-out {
   aspect-ratio: 1;
 }
 
+/* Small flags (--sim-flag-h) let two-column rows grow taller than others. The
+   place badge doesn't widen with them there: names need that width more. A
+   circle keeps the size it had in the low rows these flags used to give. */
+.dp-sim-board[data-small-flags]
+  .container-wrapping-flipper[data-cols='2']
+  > div
+  > .dp-scoreboard-font
+  > div:first-child {
+  min-width: 0;
+}
+
+.dp-sim-board[data-small-flags]
+  .container-wrapping-flipper[data-cols='2']
+  > div
+  > .dp-scoreboard-font
+  > div:first-child[class~='!rounded-full'] {
+  align-self: center;
+  height: 22px;
+}
+
 /* A pill row in a see-through colour (docs/rounded-country-layout-and-2026-theme.md
    §3): the points start under the name strip's round end, and showed through
    it as a wedge. They're cut to that end's curve, which reaches `--strip-over`

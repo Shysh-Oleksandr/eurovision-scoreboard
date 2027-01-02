@@ -27,7 +27,7 @@ export interface PhoneRows {
   rowHeight?: number;
   /** Flag width that keeps the flag's shape at that row height. */
   flagWidth?: number;
-  /** A small flag's height in a row that touches the next; else the row's. */
+  /** A small flag's height, lower than its row; else the row's. */
   flagHeight?: number;
   /** Spacing between rows for the height the rows don't take. */
   rowGap?: number;
@@ -68,7 +68,7 @@ export const fitPhoneRows = (
 
   // Flags keep the shape the theme gives them: they may widen a little with
   // the row (the names need that width more), so the row stops growing where
-  // the flag would turn into a cropped slice.
+  // a flag as high as the row would turn into a cropped slice.
   const flag = firstRow.querySelector<HTMLImageElement>(
     'img:not(.rounded-full)',
   );
@@ -77,7 +77,7 @@ export const fitPhoneRows = (
     const ratio = flag.offsetWidth / flag.offsetHeight;
     const widest = flag.offsetWidth + MAX_FLAG_GROWTH;
 
-    if (together && flag.offsetHeight < firstRow.offsetHeight - 2) {
+    if (flag.offsetHeight < firstRow.offsetHeight - 2) {
       // A small flag has room around it, so it holds no row back. It grows
       // with the row, and keeps its shape.
       flagWidth = Math.min(

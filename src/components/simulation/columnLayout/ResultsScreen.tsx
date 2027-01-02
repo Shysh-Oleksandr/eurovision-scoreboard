@@ -332,6 +332,7 @@ const PhoneEveryone = ({ countries, place, titlePx, onFitted }: RowsProps) => {
         className="dp-sim-board w-full"
         data-names={names ?? 'wrap'}
         data-tall={sizes?.rowHeight ? '' : undefined}
+        data-small-flags={sizes?.flagHeight ? '' : undefined}
         style={
           {
             zoom: sizes?.zoom,
