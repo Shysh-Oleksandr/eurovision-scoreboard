@@ -27,6 +27,7 @@ import type { FormField } from '../templates/formFields';
 import CountriesField, { SlotEntry, toSlotEntry } from './CountriesField';
 import CountryButton from './CountryButton';
 import CountryList from './CountryList';
+import CountryTexts, { FormText } from './CountryTexts';
 import { findFillEntry } from './fillEntries';
 import { fillNoteOf } from './fillNote';
 import { joinWords } from './joinWords';
@@ -51,6 +52,8 @@ export interface OneCountryField {
   isEmpty?: boolean;
   /** The line under Country, when it isn't about what Country fills. */
   note?: string;
+  /** Under that line: making all of them. */
+  action?: React.ReactNode;
 }
 
 /** The countries of a design with several flags, in reading order. */
@@ -103,7 +106,6 @@ type ListFor =
   /** Who takes this place of a ranking. */
   | { kind: 'rank'; index: number };
 
-const textPath = (id: string) => `el.${id}.text`;
 const scrollBehavior = (): ScrollBehavior =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ? 'auto'
@@ -377,21 +379,11 @@ const DesignForm: React.FC<Props> = ({
     );
   }
 
-  const textOf = (id: string, name?: string, placeholder?: string) => (
-    <div key={id} className="gfx-form-f" data-field={textPath(id)}>
-      <TextControl
-        field={{ name, saved: getFieldValue(base, textPath(id)) }}
-        value={String(getFieldValue(design, textPath(id)) ?? '')}
-        onValue={(v) => onField(textPath(id), v)}
-        placeholder={placeholder}
-      />
-    </div>
-  );
+  const texts = { base, design, onField };
 
   const countryField = () => {
     if (!country) return null;
     const { parts, picked } = country;
-    const [firstName, ...names] = parts.names ?? [];
     const flag = findElement(base.elements, parts.flags?.[0] ?? '')?.el;
     const home: FillEntry = {
       ...parts.home,
@@ -412,7 +404,6 @@ const DesignForm: React.FC<Props> = ({
       note.parts.map((part) => t(`part.${part}`)),
       locale,
     );
-    const none = t('none');
 
     return (
       <div className="gfx-form-country">
@@ -435,25 +426,8 @@ const DesignForm: React.FC<Props> = ({
               })}
           </FieldHint>
         </div>
-        {parts.place && textOf(parts.place, t('heading'), none)}
-        {parts.number && firstName ? (
-          <div className="gfx-form-two">
-            {textOf(parts.number, t('number'), none)}
-            {textOf(firstName, t('name'), none)}
-          </div>
-        ) : (
-          <>
-            {parts.number && textOf(parts.number, t('number'), none)}
-            {firstName && textOf(firstName, t('name'), none)}
-          </>
-        )}
-        {names.map((id, i) => textOf(id, t('nameN', { n: i + 2 }), none))}
-        {(parts.nameIn ?? []).map((id) => textOf(id))}
-        {parts.pair && textOf(parts.pair, t('artistAndSong'), none)}
-        {parts.song && textOf(parts.song, t('song'), none)}
-        {parts.artist && textOf(parts.artist, t('artist'), none)}
-        {parts.points && textOf(parts.points, t('points'), none)}
-        {parts.lead && textOf(parts.lead, t('lead'), none)}
+        {country.action}
+        <CountryTexts parts={parts} {...texts} />
       </div>
     );
   };
@@ -495,7 +469,14 @@ const DesignForm: React.FC<Props> = ({
                   }
                 />
               </div>
-              {name && textOf(name, t('name'), t('none'))}
+              {name && (
+                <FormText
+                  id={name}
+                  name={t('name')}
+                  placeholder={t('none')}
+                  {...texts}
+                />
+              )}
             </div>
           ) : null;
         })}

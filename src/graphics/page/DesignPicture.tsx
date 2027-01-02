@@ -32,9 +32,11 @@ interface Props {
   scroller?: HTMLElement | null;
   /** `band`: the keyboard is open. */
   typing?: boolean;
+  /** What's under it matters more: the list, or the finished pictures. */
+  isSmall?: boolean;
 }
 
-const STAGE = { x: 16, y: 36, max: 504 };
+const STAGE = { x: 16, y: 36, max: 504, small: 270 };
 /** How low the picture gets over the form, and with the keyboard open. */
 const SMALL = 230;
 const SMALLEST = 150;
@@ -51,10 +53,12 @@ const DesignPicture: React.FC<Props> = ({
   layer,
   scroller,
   typing = false,
+  isSmall = false,
 }) => {
   const boxRef = useRef<HTMLDivElement>(null);
   const scaledRef = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState<Size | null>(null);
+  const [isTall, setIsTall] = useState(false);
   const [measured, setMeasured] = useState<Size | null>(null);
   const { autoSize } = design.canvas;
   const w = autoSize && measured ? measured.width : design.canvas.width;
@@ -73,11 +77,15 @@ const DesignPicture: React.FC<Props> = ({
       if (innerWidth !== tallest.width || innerHeight > tallest.height) {
         tallest = { width: innerWidth, height: innerHeight };
       }
+      setIsTall(tallest.height >= LOW_WINDOW);
       const width = el.clientWidth - (frame === 'stage' ? STAGE.x : 0);
       const height =
         frame === 'band'
-          ? Math.round(tallest.height / 2)
-          : Math.max(220, Math.min(STAGE.max, innerHeight - 330));
+          ? Math.min(Math.round(tallest.height / 2), isSmall ? SMALL : Infinity)
+          : Math.max(
+              220,
+              Math.min(isSmall ? STAGE.small : STAGE.max, innerHeight - 330),
+            );
 
       setRoom((prev) =>
         prev?.width === width && prev.height === height
@@ -95,7 +103,7 @@ const DesignPicture: React.FC<Props> = ({
       observer.disconnect();
       window.removeEventListener('resize', read);
     };
-  }, [frame]);
+  }, [frame, isSmall]);
 
   const handleMeasured = useCallback(
     (size: Size) => {
@@ -110,7 +118,7 @@ const DesignPicture: React.FC<Props> = ({
   );
   const zoom = room ? Math.min(room.width / w, room.height / h, 1) : 0.3;
   const height = h * zoom + (frame === 'stage' ? STAGE.y : 0);
-  const stays = frame === 'band' && !!room && room.height * 2 >= LOW_WINDOW;
+  const stays = frame === 'band' && isTall;
   const low = stays ? Math.min(height, typing ? SMALLEST : SMALL) : height;
 
   // Scrolling makes the picture smaller by scaling what's laid out once. Its

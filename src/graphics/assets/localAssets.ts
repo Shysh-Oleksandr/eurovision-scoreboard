@@ -103,34 +103,28 @@ export function dropImage(src: string): void {
 export function useLocalAssetUrl(src: string): string | null {
   const isAsset = isAssetSrc(src);
   const id = isAsset ? assetIdFromSrc(src) : '';
-  const [url, setUrl] = useState<string | null>(() =>
-    isAsset ? cache.get(id) ?? null : src,
+  // The one it was loaded for: another source never shows the last one's.
+  const [loaded, setLoaded] = useState<{ id: string; url: string } | null>(
+    null,
   );
 
+  const url = isAsset
+    ? cache.get(id) ?? (loaded?.id === id ? loaded.url : null)
+    : src;
+  const isMissing = url === null;
+
   useEffect(() => {
-    if (!isAsset) {
-      setUrl(src);
-
-      return undefined;
-    }
-    const cached = cache.get(id);
-
-    if (cached) {
-      setUrl(cached);
-
-      return undefined;
-    }
+    if (!isMissing) return undefined;
     let cancelled = false;
 
-    setUrl(null);
-    loadAsset(id).then((resolved) => {
-      if (!cancelled) setUrl(resolved);
+    loadAsset(id).then((found) => {
+      if (!cancelled && found) setLoaded({ id, url: found });
     });
 
     return () => {
       cancelled = true;
     };
-  }, [src, isAsset, id]);
+  }, [isMissing, id]);
 
   return url;
 }

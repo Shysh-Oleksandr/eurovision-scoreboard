@@ -3,7 +3,8 @@ import { toast } from '@/helpers/toast';
 import { askForReviewSoon } from '@/native/review';
 
 /**
- * Download / Web Share / clipboard for a generated image data URL. Shared by
+ * Download / Web Share / clipboard for a generated image (a data URL or a
+ * Blob; copying takes the data URL). Shared by
  * the editor's export dialog and the template sheet. Toast copy comes from
  * the caller so each surface keeps its own namespace. In the native apps
  * both download and share open the system share sheet (`fileActions`).
@@ -28,34 +29,40 @@ export const slugify = (s: string): string =>
 export const dataUrlToBlob = async (dataUrl: string): Promise<Blob> =>
   (await fetch(dataUrl)).blob();
 
+/** Resolves whether it's saved. */
 export async function downloadImage(
-  dataUrl: string,
+  image: string | Blob,
   fileName: string,
   messages: ImageActionMessages,
-): Promise<void> {
+): Promise<boolean> {
   try {
-    const result = await saveFile(dataUrl, fileName);
+    const result = await saveFile(image, fileName);
 
     if (result.kind === 'downloaded') {
       toast.success(messages.downloaded(fileName));
     } else if (result.kind === 'saved') {
       toast.success(messages.saved(result.folder));
     }
-    if (result.kind !== 'cancelled') askForReviewSoon('image-shared');
+    if (result.kind === 'cancelled') return false;
+    askForReviewSoon('image-shared');
+
+    return true;
   } catch (err) {
     console.error('Save failed:', err);
     toast.error(messages.shareFailed);
+
+    return false;
   }
 }
 
 export async function shareImage(
-  dataUrl: string,
+  image: string | Blob,
   fileName: string,
   title: string,
   messages: ImageActionMessages,
 ): Promise<void> {
   try {
-    const result = await shareFile({ data: dataUrl, fileName, title });
+    const result = await shareFile({ data: image, fileName, title });
 
     if (result === 'unsupported') toast.error(messages.shareUnsupported);
     if (result === 'shared') askForReviewSoon('image-shared');

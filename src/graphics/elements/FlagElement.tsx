@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 
 import { FlagElement as FlagElementModel } from '../model/design';
 import { useFirstPlace } from '../render/useFirstPlace';
@@ -33,19 +33,55 @@ const flagCountry = (el: FlagElementModel): BaseCountry | string =>
     ? ({ code: el.countryCode, name: '', flag: el.flag } as BaseCountry)
     : el.countryCode;
 
+/** Counts up when flags that couldn't be loaded should be asked for again. */
+let tries = 0;
+const waiting = new Set<() => void>();
+const onRetry = (listener: () => void) => {
+  waiting.add(listener);
+
+  return () => void waiting.delete(listener);
+};
+const useTries = () =>
+  useSyncExternalStore(
+    onRetry,
+    () => tries,
+    () => tries,
+  );
+
+/** Flags that fell back to something else (offline) load again. */
+export const retryFlags = (): void => {
+  tries += 1;
+  waiting.forEach((listener) => listener());
+};
+
+/**
+ * A flag is drawn with something else than its own picture: the globe, or the
+ * flag cut to a heart where there's an official one. `handleFlagError` marks
+ * the first, `HeartFlag` the second.
+ */
+export const FELL_BACK = '[data-fallback-stage], [data-heart-fell-back]';
+
 const FlagImg: React.FC<{
   country: BaseCountry | string;
   style: React.CSSProperties;
-}> = ({ country, style }) => (
-  <img
-    src={getFlagPathForImageGeneration(country, 'big-rectangle')}
-    onError={(e) => handleFlagError(e.currentTarget, country, 'big-rectangle')}
-    alt={typeof country === 'string' ? country : country.code}
-    draggable={false}
-    className="block w-full h-full object-cover"
-    style={style}
-  />
-);
+}> = ({ country, style }) => {
+  const src = getFlagPathForImageGeneration(country, 'big-rectangle');
+
+  return (
+    <img
+      // `handleFlagError` changes the image itself: another flag starts anew.
+      key={`${src} ${useTries()}`}
+      src={src}
+      onError={(e) =>
+        handleFlagError(e.currentTarget, country, 'big-rectangle')
+      }
+      alt={typeof country === 'string' ? country : country.code}
+      draggable={false}
+      className="block w-full h-full object-cover"
+      style={style}
+    />
+  );
+};
 
 const CLASSIC_HEART = {
   aspect: HEART_ASPECT,
@@ -77,12 +113,13 @@ const HeartFlag: React.FC<{ el: FlagElementModel }> = ({ el }) => {
       ? getHostingLogoByCountryCode(country, el.use2026WhiteHeart)
       : null;
   const [failed, setFailed] = useState<string | null>(null);
+  const attempt = `${official} ${useTries()}`;
 
-  if (official && failed !== official) {
+  if (official && failed !== attempt) {
     return (
       <img
         src={official}
-        onError={() => setFailed(official)}
+        onError={() => setFailed(attempt)}
         alt={el.countryCode}
         draggable={false}
         className="block w-full h-full object-contain"
@@ -91,7 +128,10 @@ const HeartFlag: React.FC<{ el: FlagElementModel }> = ({ el }) => {
   }
 
   return (
-    <div className="w-full h-full flex items-center justify-center">
+    <div
+      className="w-full h-full flex items-center justify-center"
+      data-heart-fell-back={official ? '' : undefined}
+    >
       <div
         className="relative flex-none"
         style={heartBox(el.w, el.h, heart.aspect)}
@@ -106,6 +146,17 @@ const HeartFlag: React.FC<{ el: FlagElementModel }> = ({ el }) => {
         </svg>
       </div>
     </div>
+  );
+};
+
+/** The picture a flag element is drawn with. */
+export const flagPicture = (el: FlagElementModel): string => {
+  const country = flagCountry(el);
+
+  return (
+    (el.shape === 'heart' && typeof country === 'string'
+      ? getHostingLogoByCountryCode(country, el.use2026WhiteHeart)
+      : null) ?? getFlagPathForImageGeneration(country, 'big-rectangle')
   );
 };
 

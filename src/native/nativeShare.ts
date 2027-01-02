@@ -46,6 +46,55 @@ const toBase64 = (data: string | Blob): Promise<string> =>
 const isCancel = (error: unknown) =>
   /cancel/i.test(String((error as Error)?.message ?? error));
 
+/** Earlier exports are no longer needed once their sheet has closed. */
+async function emptyExports(): Promise<void> {
+  const { Directory, Filesystem } = await import('@capacitor/filesystem');
+
+  await Filesystem.rmdir({
+    path: EXPORT_DIR,
+    directory: Directory.Cache,
+    recursive: true,
+  }).catch(() => undefined);
+}
+
+async function writeExport(fileName: string, data: string): Promise<string> {
+  const { Directory, Filesystem } = await import('@capacitor/filesystem');
+  const { uri } = await Filesystem.writeFile({
+    path: `${EXPORT_DIR}/${safeFileName(fileName)}`,
+    data,
+    directory: Directory.Cache,
+    recursive: true,
+  });
+
+  return uri;
+}
+
+/** What iOS calls "Save Image". */
+const TO_PHOTOS = 'com.apple.UIKit.activity.SaveToCameraRoll';
+
+/** Opens the sheet; null when the user dismissed it, else where it went. */
+async function openSheet(options: {
+  title?: string;
+  text?: string;
+  url?: string;
+  files: string[];
+}): Promise<{ activity?: string } | null> {
+  const { Share } = await import('@capacitor/share');
+
+  try {
+    noteCrumb('share:sheet');
+    const { activityType } = await Share.share(options);
+
+    noteCrumb('share:done');
+
+    return { activity: activityType };
+  } catch (error) {
+    noteCrumb(isCancel(error) ? 'share:cancelled' : 'share:failed');
+    if (isCancel(error)) return null;
+    throw error;
+  }
+}
+
 /**
  * Writes the file to the cache and shares it. Resolves `false` when the user
  * dismissed the sheet; throws on real failures.
@@ -53,44 +102,57 @@ const isCancel = (error: unknown) =>
 export async function shareFileNatively(
   file: NativeShareFile,
 ): Promise<boolean> {
-  const { Directory, Filesystem } = await import('@capacitor/filesystem');
-  const { Share } = await import('@capacitor/share');
-
-  // Earlier exports are no longer needed once their sheet has closed.
-  await Filesystem.rmdir({
-    path: EXPORT_DIR,
-    directory: Directory.Cache,
-    recursive: true,
-  }).catch(() => undefined);
+  await emptyExports();
 
   const data = await toBase64(file.data);
 
   // The apps' crash reports: the sheet often hands over to another app.
   noteCrumb(`share:file ${Math.round((data.length * 3) / 4 / 1024)}KB`);
 
-  const { uri } = await Filesystem.writeFile({
-    path: `${EXPORT_DIR}/${safeFileName(file.fileName)}`,
-    data,
-    directory: Directory.Cache,
-    recursive: true,
+  const sent = await openSheet({
+    title: file.title,
+    text: file.text,
+    url: file.url,
+    files: [await writeExport(file.fileName, data)],
   });
 
-  try {
-    noteCrumb('share:sheet');
-    await Share.share({
-      title: file.title,
-      text: file.text,
-      url: file.url,
-      files: [uri],
-    });
-    noteCrumb('share:done');
+  return !!sent;
+}
 
-    return true;
-  } catch (error) {
-    noteCrumb(isCancel(error) ? 'share:cancelled' : 'share:failed');
-    if (isCancel(error)) return false;
-    throw error;
+/** One of many files for one sheet, or for the gallery. */
+interface NativeFile {
+  name: string;
+  blob: Blob;
+}
+
+const noteMany = (what: string, files: readonly NativeFile[]) =>
+  noteCrumb(
+    `${what} ${files.length}, ${Math.round(
+      files.reduce((sum, { blob }) => sum + blob.size, 0) / 1024 / 1024,
+    )}MB`,
+  );
+
+/**
+ * Many files in one sheet: the folder is emptied once, before the first, and
+ * only one file at a time is held as text.
+ */
+export async function shareFilesNatively(
+  files: readonly NativeFile[],
+): Promise<'photos' | 'shared' | 'cancelled'> {
+  noteMany('share:files', files);
+  await emptyExports();
+  const uris: string[] = [];
+
+  for (const { name, blob } of files) {
+    // eslint-disable-next-line no-await-in-loop
+    uris.push(await writeExport(name, await blobToBase64(blob)));
   }
+
+  const sent = await openSheet({ files: uris });
+
+  if (!sent) return 'cancelled';
+
+  return sent.activity === TO_PHOTOS ? 'photos' : 'shared';
 }
 
 interface MediaSaverPlugin {
@@ -100,6 +162,9 @@ interface MediaSaverPlugin {
     mimeType: string;
   }): Promise<{ uri: string; folder: string }>;
 }
+
+const isUnavailable = (error: unknown) =>
+  (error as { code?: string })?.code === 'UNAVAILABLE';
 
 const mimeTypeOf = (data: string | Blob): string =>
   (typeof data === 'string' ? /^data:([^;,]+)/.exec(data)?.[1] : data.type) ||
@@ -134,13 +199,66 @@ export async function saveFileNatively(
       return { kind: 'saved', folder };
     } catch (error) {
       // Android 9 and older: no MediaStore without a storage permission.
-      if ((error as { code?: string })?.code !== 'UNAVAILABLE') throw error;
+      if (!isUnavailable(error)) throw error;
     }
   }
 
   return (await shareFileNatively(file))
     ? { kind: 'shared' }
     : { kind: 'cancelled' };
+}
+
+/**
+ * Saves files one after the other: to the gallery on Android 10+, all in one
+ * share sheet on older ones. Stops at the first that isn't taken, which is
+ * what a full phone does: `failed`, with how many are saved.
+ */
+export async function saveFilesNatively(
+  files: readonly NativeFile[],
+  {
+    onSaved,
+    shouldStop,
+  }: { onSaved?: (count: number) => void; shouldStop?: () => boolean },
+): Promise<
+  | { kind: 'gallery'; folder: string; saved: number; failed: boolean }
+  | { kind: 'shared' }
+  | { kind: 'cancelled' }
+> {
+  const { registerPlugin } = await import('@capacitor/core');
+  const MediaSaver = registerPlugin<MediaSaverPlugin>('MediaSaver');
+  let saved = 0;
+  let folder = '';
+
+  noteMany('save:files', files);
+  for (const { name, blob } of files) {
+    if (shouldStop?.()) break;
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      ({ folder } = await MediaSaver.save({
+        // eslint-disable-next-line no-await-in-loop
+        data: await blobToBase64(blob),
+        fileName: safeFileName(name),
+        mimeType: mimeTypeOf(blob),
+      }));
+    } catch (error) {
+      // Android 9 and older: no MediaStore without a storage permission.
+      if (saved === 0 && isUnavailable(error)) {
+        // eslint-disable-next-line no-await-in-loop
+        const result = await shareFilesNatively(files);
+
+        return { kind: result === 'cancelled' ? result : 'shared' };
+      }
+      console.error('Save failed:', error);
+      noteCrumb(`save:failed after ${saved}`);
+
+      return { kind: 'gallery', folder, saved, failed: true };
+    }
+    saved += 1;
+    onSaved?.(saved);
+  }
+  noteCrumb(`save:done ${saved}`);
+
+  return { kind: 'gallery', folder, saved, failed: false };
 }
 
 /** Shares a link. Resolves `false` when the user dismissed the sheet. */
