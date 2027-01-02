@@ -113,18 +113,6 @@ export function rowInput(
   };
 }
 
-/** What a row's place for a photo shows. */
-export const hasPhoto = (
-  { choices, makersCode }: Pick<RowSources, 'choices' | 'makersCode'>,
-  /** What a fan's design has there. */
-  makersPhoto: string | undefined,
-  code: string,
-): boolean => {
-  const photo = choices.photos[code]?.src;
-
-  return !isEmptyPhoto(photo ?? (code === makersCode ? makersPhoto : ''));
-};
-
 export interface Gaps {
   photo: number;
   song: number;
@@ -170,7 +158,7 @@ export function gapsOf(
     photo:
       photoId && isEach
         ? ticked.filter(
-            (e) => !hasPhoto({ choices, makersCode }, makersPhoto, e.code),
+            (e) => !photoOf({ choices, makersCode }, makersPhoto, e.code),
           ).length
         : 0,
     song: count(songIds, (e) => !!(e.artist || e.song)),
@@ -231,6 +219,63 @@ export const setRowPhoto = (
     ? { ...choices.photos, [code]: photo }
     : without(choices.photos, code),
 });
+
+/** The photo a row has: its own, or its maker's, which has no small copy. */
+export const photoOf = (
+  { choices, makersCode }: Pick<RowSources, 'choices' | 'makersCode'>,
+  makersPhoto: string | undefined,
+  code: string,
+): RowPhoto | null => {
+  const photo =
+    choices.photos[code] ??
+    (code === makersCode && makersPhoto
+      ? { src: makersPhoto, thumb: '' }
+      : null);
+
+  return photo && !isEmptyPhoto(photo.src) ? photo : null;
+};
+
+/** No photo in a row; the maker's would be back without saying so. */
+const emptied = (
+  choices: AllChoices,
+  makersCode: string | null,
+  code: string,
+) =>
+  setRowPhoto(
+    choices,
+    code,
+    code === makersCode ? { src: EMPTY_PHOTO, thumb: '' } : null,
+  );
+
+/** Puts a photo into a row, or takes the one there away (null). */
+export const changePhoto = (
+  choices: AllChoices,
+  makersCode: string | null,
+  code: string,
+  photo: RowPhoto | null,
+): AllChoices =>
+  photo
+    ? setRowPhoto(choices, code, photo)
+    : emptied(choices, makersCode, code);
+
+/** Two rows change photos; one without gives its empty place. */
+export const swapPhotos = (
+  choices: AllChoices,
+  makersCode: string | null,
+  makersPhoto: string | undefined,
+  a: string,
+  b: string,
+): AllChoices => {
+  const of = (code: string) =>
+    photoOf({ choices, makersCode }, makersPhoto, code);
+
+  return changePhoto(
+    changePhoto(choices, makersCode, a, of(b)),
+    makersCode,
+    b,
+    of(a),
+  );
+};
 
 /** Something is set that Start again would take back. */
 export const isChanged = ({

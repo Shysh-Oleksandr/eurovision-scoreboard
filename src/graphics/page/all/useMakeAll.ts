@@ -11,7 +11,6 @@ import { flushSync } from 'react-dom';
 
 import { flagPicture, retryFlags } from '../../elements/FlagElement';
 import { isImageReadable } from '../../export/exportNode';
-import { EMPTY_PHOTO } from '../../model/assetRefs';
 import { Design, OneCountryParts, walkElements } from '../../model/design';
 import { findElement } from '../../model/elements';
 import { countryPartsOf } from '../../templates/countryParts';
@@ -37,10 +36,8 @@ import {
   NO_CHOICES,
   ownTextPaths,
   photoPath,
-  RowPhoto,
   rowInput,
   RowSources,
-  setRowPhoto,
   setRowText,
   setTick,
   sharedValues,
@@ -130,7 +127,6 @@ export interface MakeAll {
   makersCode: string | null;
   makersPhoto: string | undefined;
   choices: AllChoices;
-  setPhoto: (code: string, photo: RowPhoto | null) => void;
   update: (change: (choices: AllChoices) => AllChoices) => void;
   isChanged: boolean;
   startAgain: () => void;
@@ -520,19 +516,6 @@ export function useMakeAll({
       setChoices((c) => setTick(c, codes, isOn)),
     [],
   );
-  const setPhoto = useCallback(
-    (code: string, photo: RowPhoto | null) =>
-      setChoices((c) =>
-        setRowPhoto(
-          c,
-          code,
-          // Without one of its own the maker's would be back.
-          photo ??
-            (code === makersCode ? { src: EMPTY_PHOTO, thumb: '' } : null),
-        ),
-      ),
-    [makersCode],
-  );
 
   return {
     isOffered,
@@ -578,7 +561,6 @@ export function useMakeAll({
     makersCode,
     makersPhoto,
     choices,
-    setPhoto,
     update,
     isChanged: isChanged(choices),
     startAgain: () => {

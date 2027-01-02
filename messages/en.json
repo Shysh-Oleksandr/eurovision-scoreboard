@@ -3660,7 +3660,28 @@
       "inGallery": "In your gallery, in the album DouzePoints.",
       "inPhotos": "In Photos.",
       "phoneFull": "Your phone is full. Make room, then save the other {count}.",
-      "notSaved": "The pictures couldn’t be saved. Try again."
+      "notSaved": "The pictures couldn’t be saved. Try again.",
+      "photos": {
+        "each": "A photo for each",
+        "same": "The same for all",
+        "addMany": "Add photos",
+        "hint": "Photos go in from the top, or by the country in their file name.",
+        "hintNames": "Photos go in from the top, or by the name in their file name.",
+        "makers": "The maker’s photo stays on {name} only.",
+        "added": "{count, plural, =1 {# photo} other {# photos}} added.",
+        "left": "{count, plural, =1 {# had} other {# had}} no row left.",
+        "add": "Add a photo for {name}",
+        "change": "Change the photo of {name}",
+        "edit": "Edit photo",
+        "swap": "Swap with…",
+        "swapWith": "Swap {name}’s photo with…",
+        "swapHere": "Swap with {name}",
+        "how": {
+          "fromTop": "They went in from the top.",
+          "byName": "All of them were found by their file name.",
+          "mixed": "{byName, plural, =1 {# was} other {# were}} found by their file name, {rest} went in from the top."
+        }
+      }
     }
   },
   "moderation": {

@@ -48,6 +48,8 @@ interface Options {
   /** The node the design is drawn in. */
   nodeRef: React.RefObject<HTMLElement | null>;
   photoPlace?: PhotoPlaceOf;
+  /** Shown somewhere else too (a row of "Make all"): it isn't deleted. */
+  isKept?: (src: string) => boolean;
 }
 
 const SRC_PATH = /^el\.(.+)\.src$/;
@@ -78,6 +80,9 @@ export function usePagePhotos(options: Options): PagePhotos {
   const shown = useRef(new Set<string>());
   const isGone = useRef(false);
 
+  const drop = (src: string) => {
+    if (!latest.current.isKept?.(src)) dropImage(src);
+  };
   const photos = useMemo<PagePhotos>(() => {
     const close = (picture: PhotoPicture) => {
       if ([...edits.current.values()].some((e) => e.picture === picture)) {
@@ -112,7 +117,7 @@ export function usePagePhotos(options: Options): PagePhotos {
         shown.current.add(assetIdFromSrc(src));
         edits.current.set(path, { ...edit, src });
         if (last) {
-          dropImage(last.src);
+          drop(last.src);
           if (last.picture !== picture) close(last.picture);
         }
 
@@ -146,7 +151,7 @@ export function usePagePhotos(options: Options): PagePhotos {
         return measured.current.get(elementId) ?? SQUARE;
       },
       clear: () => {
-        edits.current.forEach((e) => dropImage(e.src));
+        edits.current.forEach((e) => drop(e.src));
         edits.current.clear();
         measured.current.clear();
         opened.current.forEach(closePhoto);
@@ -210,7 +215,7 @@ export function usePagePhotos(options: Options): PagePhotos {
           edit.src = src;
           shown.current.add(assetIdFromSrc(src));
           latest.current.onField(path, src);
-          dropImage(last);
+          drop(last);
         })
         // The old one stays, cropped by the place.
         .catch((err) => console.error('Photo not cut again', err));

@@ -51,7 +51,9 @@ import AllList from '../page/all/AllList';
 import { AllNews } from '../page/all/AllNews';
 import AllPictures from '../page/all/AllPictures';
 import { pictureFile } from '../page/all/pictureNames';
+import RowPhotoWindow from '../page/all/RowPhotoWindow';
 import { AllRow, useMakeAll } from '../page/all/useMakeAll';
+import { useRowPhotos } from '../page/all/useRowPhotos';
 import { useSaveAll } from '../page/all/useSaveAll';
 import { SlotEntry, toSlotEntry } from '../page/CountriesField';
 import { DesignSource, fillDesign } from '../page/designFor';
@@ -328,12 +330,14 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
   const themeName = useThemeName(design);
   const [result, setResult] = useState<Result>({ kind: 'idle' });
   const nodeRef = useRef<HTMLDivElement | null>(null);
+  const keepsPhotoRef = useRef<(src: string) => boolean>(() => false);
   const pagePhotos = usePagePhotos({
     design,
     values,
     onField: setField,
     nodeRef,
     photoPlace: own?.photoPlace,
+    isKept: (src) => keepsPhotoRef.current(src),
   });
   const measuredRef = useRef<{ width: number; height: number } | null>(null);
   const fields = useMemo(
@@ -375,6 +379,14 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
     isWide: wide,
     onMade: () => markUsedRef.current(),
   });
+  const rowPhotos = useRowPhotos({
+    all,
+    placeOf: pagePhotos.placeOf,
+    isInForm: (src) => [...values.values()].includes(src),
+  });
+
+  keepsPhotoRef.current = (src) =>
+    Object.values(all.choices.photos).some((photo) => photo.src === src);
   const saving = useSaveAll(`${title}, ${fill.contestName}`);
   const isAllOpen = all.view !== 'form';
 
@@ -897,7 +909,9 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
       }
     />
   );
-  const list = <AllList all={all} onFocusField={setFocusedField} />;
+  const list = (
+    <AllList all={all} photos={rowPhotos} onFocusField={setFocusedField} />
+  );
   const form = (fields.length > 0 || country || slots) && (
     <DesignForm
       // "More by" opens another design in place.
@@ -1061,6 +1075,7 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
             {result.kind === 'done' ? tx('generated') : ''}
           </span>
           {isAllOpen && <AllNews all={all} />}
+          <RowPhotoWindow photos={rowPhotos} />
         </div>
       </DesignDataProvider>
     </Modal>

@@ -1,16 +1,28 @@
 'use client';
-import { Check, ChevronLeft, RotateCcw, TriangleAlert } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  Images,
+  RotateCcw,
+  TriangleAlert,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { isEmptyPhoto } from '../../model/assetRefs';
 import { toBoardCountry } from '../CountryButton';
 import CountryTexts from '../CountryTexts';
 
 import { labelOf } from './pictureNames';
+import { PHOTO_TYPES, PhotoActions, PhotoProblem, PhotoSpot } from './RowPhoto';
 import type { AllRow, MakeAll } from './useMakeAll';
+import type { RowPhotos } from './useRowPhotos';
 
+import Button from '@/components/common/Button';
 import CustomSelect from '@/components/common/customSelect/CustomSelect';
+import Segmented from '@/components/common/Segmented';
 import { getFlagPath } from '@/helpers/getFlagPath';
+import { useBackHandler } from '@/hooks/useBackHandler';
 import { playHaptic } from '@/native/haptics';
 import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 
@@ -52,6 +64,8 @@ interface RowProps {
   onPress: (code: string) => void;
   /** At the row's end: its photo, or its message. */
   end?: React.ReactNode;
+  /** Under the line: what went wrong. */
+  problem?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -63,6 +77,7 @@ const Row: React.FC<RowProps> = ({
   onTick,
   onPress,
   end,
+  problem,
   children,
 }) => {
   const t = useTranslations('graphics.all');
@@ -122,6 +137,7 @@ const Row: React.FC<RowProps> = ({
           </span>
         )}
       </div>
+      {problem}
       {isOpen && <div className="gfx-all-open">{children}</div>}
     </li>
   );
@@ -130,30 +146,22 @@ const Row: React.FC<RowProps> = ({
 interface Props {
   all: MakeAll;
   onFocusField: (field: string | null) => void;
-  /** Beside Back, once there's something to do for all. */
-  actions?: React.ReactNode;
-  /** Under "Who's in it": what's chosen for all. */
-  choices?: React.ReactNode;
-  endOf?: (row: AllRow) => React.ReactNode;
-  /** Under an open row's texts. */
-  underTexts?: (row: AllRow) => React.ReactNode;
+  photos: RowPhotos;
 }
 
 /**
  * Everyone a picture is made for, in the form's place: who's in it, a tick
  * each, and what's an entry's own in its row.
  */
-const AllList: React.FC<Props> = ({
-  all,
-  onFocusField,
-  actions,
-  choices,
-  endOf,
-  underTexts,
-}) => {
+const AllList: React.FC<Props> = ({ all, onFocusField, photos }) => {
   const t = useTranslations('graphics.all');
   const tp = useTranslations('graphics.page');
+  const to = useTranslations('graphics.all.photos');
+  const tc = useTranslations('common');
   const rootRef = useRef<HTMLElement>(null);
+  const filesRef = useRef<HTMLInputElement>(null);
+  /** Whose photo looks for another row: the list itself is what to pick from. */
+  const [swapping, setSwapping] = useState<string | null>(null);
   const { rows, scope, scopes, openRow, drawn, parts, gaps, edits } = all;
   const on = rows.filter((row) => row.isOn).length;
   const hasFlags = useMemo(
@@ -203,6 +211,44 @@ const AllList: React.FC<Props> = ({
         return t(hasOrder ? 'scope.ordered' : 'scope.stage', { name, count });
     }
   };
+  const { isEach, photoId, makersCode, makersPhoto } = all;
+  const from = isEach
+    ? rows.find((row) => row.entry.code === swapping)
+    : undefined;
+  const swapWith = (code: string) => {
+    if (from) photos.swap(from.entry.code, code);
+    setSwapping(null);
+    if (from) all.show(from.entry.code);
+  };
+  const maker = rows.find((row) => row.entry.code === makersCode);
+  /** One line about the photos: what just happened, else what's good to know. */
+  const photoWords = () => {
+    if (!isEach) return null;
+    const { added } = photos;
+
+    if (added) {
+      const { count, byName } = added;
+      const how =
+        byName === 0 ? 'fromTop' : byName === count ? 'byName' : 'mixed';
+
+      return [
+        to('added', { count }),
+        ...(count ? [to(`how.${how}`, { byName, rest: count - byName })] : []),
+        ...(added.left ? [to('left', { count: added.left })] : []),
+      ].join(' ');
+    }
+    if (maker && !isEmptyPhoto(makersPhoto)) {
+      return to('makers', { name: maker.entry.name });
+    }
+
+    return rows.some((row) => photos.of(row.entry.code))
+      ? null
+      : to(hasFlags ? 'hint' : 'hintNames');
+  };
+  const said = photoWords();
+
+  useBackHandler(!!from, () => setSwapping(null), { closesOnEscape: true });
+
   const gapWords = (['photo', 'song', 'number'] as const)
     .filter((gap) => gaps[gap] > 0)
     .map((gap) => t(`gap.${gap}`, { count: gaps[gap] }))
@@ -220,13 +266,46 @@ const AllList: React.FC<Props> = ({
       }
       onBlur={() => onFocusField(null)}
     >
-      <div className="gfx-all-top">
-        <button type="button" className="gfx-back" onClick={all.toForm}>
-          <ChevronLeft className="size-4" />
-          {tp('list.back')}
-        </button>
-        {actions}
-      </div>
+      {from ? (
+        <div className="gfx-all-top is-swapping">
+          <b role="status">{to('swapWith', { name: from.name.name })}</b>
+          <Button variant="quiet" size="md" onClick={() => setSwapping(null)}>
+            {tc('cancel')}
+          </Button>
+        </div>
+      ) : (
+        <div className="gfx-all-top">
+          <button type="button" className="gfx-back" onClick={all.toForm}>
+            <ChevronLeft className="size-4" />
+            {tp('list.back')}
+          </button>
+          {isEach && (
+            <Button
+              variant="surface"
+              size="md"
+              Icon={<Images className="size-4" />}
+              onClick={() => filesRef.current?.click()}
+            >
+              {to('addMany')}
+            </Button>
+          )}
+          <input
+            ref={filesRef}
+            type="file"
+            accept={PHOTO_TYPES}
+            multiple
+            className="hidden"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+
+              e.target.value = '';
+              if (files.length) void photos.addMany(files);
+            }}
+          />
+        </div>
+      )}
       <div className="gfx-all-set">
         <CustomSelect
           label={t('who')}
@@ -235,7 +314,23 @@ const AllList: React.FC<Props> = ({
           value={scope?.id ?? ''}
           onChange={all.setScope}
         />
-        {choices}
+        {photoId && (
+          <Segmented
+            wrap
+            value={isEach ? 'each' : 'same'}
+            ariaLabel={tp('photo')}
+            options={(['each', 'same'] as const).map((value) => ({
+              value,
+              label: to(value),
+            }))}
+            onChange={(value) => all.setEach(value === 'each')}
+          />
+        )}
+        {said && (
+          <p className="gfx-all-say" role={photos.added ? 'status' : undefined}>
+            {said}
+          </p>
+        )}
       </div>
       <div className="gfx-all-head">
         <Tick
@@ -266,10 +361,27 @@ const AllList: React.FC<Props> = ({
               isOpen={openRow === code}
               onTick={all.tick}
               onPress={(pressed) => {
+                if (from) {
+                  swapWith(pressed);
+
+                  return;
+                }
                 all.show(pressed);
                 all.setOpenRow(openRow === pressed ? null : pressed);
               }}
-              end={endOf?.(row)}
+              problem={isEach && <PhotoProblem code={code} photos={photos} />}
+              end={
+                isEach && (
+                  <PhotoSpot
+                    row={row}
+                    photos={photos}
+                    onSwapHere={
+                      from && from !== row ? () => swapWith(code) : undefined
+                    }
+                    onChange={() => all.show(code)}
+                  />
+                )
+              }
             >
               {drawn && parts && (
                 <CountryTexts
@@ -279,7 +391,13 @@ const AllList: React.FC<Props> = ({
                   onField={all.setText}
                 />
               )}
-              {underTexts?.(row)}
+              {isEach && (
+                <PhotoActions
+                  code={code}
+                  photos={photos}
+                  onSwap={() => setSwapping(code)}
+                />
+              )}
             </Row>
           );
         })}
