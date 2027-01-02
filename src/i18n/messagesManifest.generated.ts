@@ -9,12 +9,12 @@ export const MESSAGES_CATALOG: Record<
   { url: string; hash: string }
 > = {
   en: { url: '/messages/en.4b3d0682ec.json', hash: '4b3d0682ec' },
-  es: { url: '/messages/es.f5e8ec9f4d.json', hash: 'f5e8ec9f4d' },
-  fr: { url: '/messages/fr.c0452fdbe2.json', hash: 'c0452fdbe2' },
-  uk: { url: '/messages/uk.23046d81ae.json', hash: '23046d81ae' },
-  de: { url: '/messages/de.2f483a201c.json', hash: '2f483a201c' },
-  pl: { url: '/messages/pl.408a800e1c.json', hash: '408a800e1c' },
-  it: { url: '/messages/it.8e71b23c08.json', hash: '8e71b23c08' },
-  gr: { url: '/messages/gr.6933011300.json', hash: '6933011300' },
-  pt: { url: '/messages/pt.1598b5c480.json', hash: '1598b5c480' },
+  es: { url: '/messages/es.ab0f4aecd4.json', hash: 'ab0f4aecd4' },
+  fr: { url: '/messages/fr.c06c8a6cf2.json', hash: 'c06c8a6cf2' },
+  uk: { url: '/messages/uk.787084cb3a.json', hash: '787084cb3a' },
+  de: { url: '/messages/de.6a76d4cf27.json', hash: '6a76d4cf27' },
+  pl: { url: '/messages/pl.5cdda238a7.json', hash: '5cdda238a7' },
+  it: { url: '/messages/it.4d01f97a6d.json', hash: '4d01f97a6d' },
+  gr: { url: '/messages/gr.2901856c83.json', hash: '2901856c83' },
+  pt: { url: '/messages/pt.6ee5b5f819.json', hash: '6ee5b5f819' },
 };
