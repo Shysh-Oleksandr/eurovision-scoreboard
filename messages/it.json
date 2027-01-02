@@ -3640,7 +3640,8 @@
         "flag": "{name}: impossibile caricare la bandiera.",
         "picture": "{name}: impossibile caricare un’immagine del design.",
         "other": "{name}: impossibile creare l’immagine.",
-        "many": "Impossibile creare {count} immagini. Sono segnate qui sotto."
+        "many": "Impossibile creare {count} immagini. Sono segnate qui sotto.",
+        "flags": "Impossibile caricare {count} bandiere. Controlla la connessione, poi riprova."
       },
       "news": {
         "done": "{count, plural, =1 {# immagine pronta} other {# immagini pronte}}.",

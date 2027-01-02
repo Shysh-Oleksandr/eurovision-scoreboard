@@ -3640,7 +3640,8 @@
         "flag": "{name}: não foi possível carregar a bandeira.",
         "picture": "{name}: não foi possível carregar uma imagem do design.",
         "other": "{name}: não foi possível criar a imagem.",
-        "many": "Não foi possível criar {count} imagens. Estão assinaladas abaixo."
+        "many": "Não foi possível criar {count} imagens. Estão assinaladas abaixo.",
+        "flags": "Não foi possível carregar {count} bandeiras. Verifique a ligação e tente de novo."
       },
       "news": {
         "done": "{count, plural, =1 {# imagem pronta} other {# imagens prontas}}.",

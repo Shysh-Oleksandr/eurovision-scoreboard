@@ -245,7 +245,12 @@ const AllPictures: React.FC<Props> = ({
                 ? t(`failed.${failed[0].reason ?? 'other'}`, {
                     name: failed[0].name.name,
                   })
-                : t('failed.many', { count: failed.length })}
+                : t(
+                    failed.every((row) => row.reason === 'flag')
+                      ? 'failed.flags'
+                      : 'failed.many',
+                    { count: failed.length },
+                  )}
             </span>
             <Button variant="surface" size="md" onClick={again}>
               {t('tryAgain')}

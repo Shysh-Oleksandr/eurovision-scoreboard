@@ -52,8 +52,11 @@ const AllFoot: React.FC<Props> = ({ all, saving }) => {
       {label}
     </Button>
   );
+  const failed = codesOf('failed');
   const next =
-    !ready.length && !old.length
+    failed.length > 0 && failed.length === rows.length
+      ? make(t('tryAgain'), failed)
+      : !ready.length && !old.length
       ? make(t('make', { count: missing.length }), missing)
       : missing.length
       ? make(t('makeOther', { count: todo.length }), todo)

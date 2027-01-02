@@ -3640,7 +3640,8 @@
         "flag": "{name}: Die Flagge ließ sich nicht laden.",
         "picture": "{name}: Ein Bild im Design ließ sich nicht laden.",
         "other": "{name}: Das Bild ließ sich nicht erzeugen.",
-        "many": "{count} Bilder ließen sich nicht erzeugen. Sie sind unten markiert."
+        "many": "{count} Bilder ließen sich nicht erzeugen. Sie sind unten markiert.",
+        "flags": "{count} Flaggen ließen sich nicht laden. Prüf deine Verbindung und versuch es noch einmal."
       },
       "news": {
         "done": "{count, plural, =1 {# Bild ist} other {# Bilder sind}} fertig.",

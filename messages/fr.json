@@ -3640,7 +3640,8 @@
         "flag": "{name} : le drapeau n’a pas pu être chargé.",
         "picture": "{name} : une image du design n’a pas pu être chargée.",
         "other": "{name} : l’image n’a pas pu être créée.",
-        "many": "{count} images n’ont pas pu être créées. Elles sont signalées ci-dessous."
+        "many": "{count} images n’ont pas pu être créées. Elles sont signalées ci-dessous.",
+        "flags": "{count} drapeaux n’ont pas pu être chargés. Vérifiez votre connexion, puis réessayez."
       },
       "news": {
         "done": "{count, plural, =1 {# image est prête} other {# images sont prêtes}}.",

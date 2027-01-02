@@ -3640,7 +3640,8 @@
         "flag": "{name}: nie udało się wczytać flagi.",
         "picture": "{name}: nie udało się wczytać obrazu z projektu.",
         "other": "{name}: nie udało się utworzyć obrazu.",
-        "many": "Nie udało się utworzyć: {count}. Są oznaczone poniżej."
+        "many": "Nie udało się utworzyć: {count}. Są oznaczone poniżej.",
+        "flags": "Nie udało się wczytać flag: {count}. Sprawdź połączenie i spróbuj ponownie."
       },
       "news": {
         "done": "Gotowe: {count, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}}.",

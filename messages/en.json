@@ -3640,7 +3640,8 @@
         "flag": "{name}’s flag couldn’t be loaded.",
         "picture": "A picture in {name}’s design couldn’t be loaded.",
         "other": "{name}’s picture couldn’t be made.",
-        "many": "{count} pictures couldn’t be made. They’re marked below."
+        "many": "{count} pictures couldn’t be made. They’re marked below.",
+        "flags": "{count} flags couldn’t be loaded. Check your connection, then try again."
       },
       "news": {
         "done": "{count, plural, =1 {# picture is} other {# pictures are}} ready.",
