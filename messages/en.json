@@ -3681,7 +3681,8 @@
           "fromTop": "They went in from the top.",
           "byName": "All of them were found by their file name.",
           "mixed": "{byName, plural, =1 {# was} other {# were}} found by their file name, {rest} went in from the top."
-        }
+        },
+        "hintTouch": "Tick the photos in this order: they go in from the top."
       },
       "byCountry": "By country",
       "says": "{names} {count, plural, =1 {says} other {say}} “{message}”.",

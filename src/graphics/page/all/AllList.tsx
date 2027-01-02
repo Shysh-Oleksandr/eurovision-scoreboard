@@ -31,6 +31,7 @@ import { toastWithAction } from '@/components/common/ToastBody';
 import { getFlagPath } from '@/helpers/getFlagPath';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { fitStepAttributes, useFitStep } from '@/hooks/useFitStep';
+import { useTouchDevice } from '@/hooks/useTouchDevice';
 import { playHaptic } from '@/native/haptics';
 import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
 
@@ -172,6 +173,7 @@ const AllList: React.FC<Props> = ({ all, onFocusField, photos }) => {
   const tc = useTranslations('common');
   const tw = useTranslations('graphics.own');
   const locale = useLocale();
+  const isTouch = useTouchDevice();
   const rootRef = useRef<HTMLElement>(null);
   const filesRef = useRef<HTMLInputElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
@@ -266,7 +268,8 @@ const AllList: React.FC<Props> = ({ all, onFocusField, photos }) => {
 
     return rows.some((row) => photos.of(row.entry.code))
       ? null
-      : to(hasFlags ? 'hint' : 'hintNames');
+      : // A phone's photos have no names, but come in the order they're ticked.
+        to(isTouch ? 'hintTouch' : hasFlags ? 'hint' : 'hintNames');
   };
   const said = photoWords();
 

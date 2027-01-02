@@ -3681,7 +3681,8 @@
           "fromTop": "Sie kamen von oben nach unten hinein.",
           "byName": "Alle wurden am Dateinamen erkannt.",
           "mixed": "{byName} am Dateinamen erkannt, {rest} von oben nach unten."
-        }
+        },
+        "hintTouch": "Wähle die Fotos in dieser Reihenfolge: Sie kommen von oben nach unten hinein."
       },
       "byCountry": "Je nach Land",
       "says": "„{message}“: {names}.",

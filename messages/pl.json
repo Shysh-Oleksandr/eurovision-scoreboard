@@ -3681,7 +3681,8 @@
           "fromTop": "Trafiły po kolei od góry.",
           "byName": "Wszystkie rozpoznano po nazwie pliku.",
           "mixed": "Po nazwie pliku: {byName}, po kolei od góry: {rest}."
-        }
+        },
+        "hintTouch": "Zaznaczaj zdjęcia w tej kolejności: trafiają po kolei od góry."
       },
       "byCountry": "Zależnie od kraju",
       "says": "„{message}”: {names}.",

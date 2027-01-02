@@ -3681,7 +3681,8 @@
           "fromTop": "Inserite dall’alto.",
           "byName": "Tutte riconosciute dal nome del file.",
           "mixed": "{byName} dal nome del file, {rest} dall’alto."
-        }
+        },
+        "hintTouch": "Seleziona le foto in quest’ordine: si inseriscono dall’alto."
       },
       "byCountry": "In base al paese",
       "says": "“{message}”: {names}.",

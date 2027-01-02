@@ -3681,7 +3681,8 @@
           "fromTop": "Entraron desde arriba.",
           "byName": "Todas se reconocieron por el nombre del archivo.",
           "mixed": "{byName} por el nombre del archivo, {rest} desde arriba."
-        }
+        },
+        "hintTouch": "Marca las fotos en este orden: entran desde arriba."
       },
       "byCountry": "Según el país",
       "says": "“{message}”: {names}.",

@@ -3681,7 +3681,8 @@
           "fromTop": "Entraram a partir de cima.",
           "byName": "Todas reconhecidas pelo nome do ficheiro.",
           "mixed": "{byName} pelo nome do ficheiro, {rest} a partir de cima."
-        }
+        },
+        "hintTouch": "Selecione as fotos por esta ordem: entram a partir de cima."
       },
       "byCountry": "Conforme o país",
       "says": "“{message}”: {names}.",

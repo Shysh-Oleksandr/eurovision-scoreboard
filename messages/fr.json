@@ -3681,7 +3681,8 @@
           "fromTop": "Placées à partir du haut.",
           "byName": "Toutes reconnues à leur nom de fichier.",
           "mixed": "{byName} par nom de fichier, {rest} à partir du haut."
-        }
+        },
+        "hintTouch": "Cochez les photos dans cet ordre : elles se placent à partir du haut."
       },
       "byCountry": "Selon le pays",
       "says": "« {message} » : {names}.",
