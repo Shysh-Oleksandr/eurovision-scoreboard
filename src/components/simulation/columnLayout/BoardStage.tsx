@@ -24,7 +24,7 @@ import {
 import FlagParade from './FlagParade';
 import LowerPointsList from './LowerPointsList';
 import { allNamesFit, measureNames, namesReadWell } from './nameFit';
-import { fitPhoneRows, PhoneRows } from './phoneRows';
+import { fitPhoneRows, leastTogetherHeight, PhoneRows } from './phoneRows';
 import QualifierBoard from './QualifierBoard';
 import QualifiersScreen from './QualifiersScreen';
 import ResultsScreen from './ResultsScreen';
@@ -45,6 +45,13 @@ import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { useGeneralStore } from '@/state/generalStore';
 import type { RevealData } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import {
+  PLACE_GAP,
+  TOGETHER_ZOOM,
+  togetherColumnGap,
+} from '@/theme/rowsTogether';
+import { areRowsTogether } from '@/theme/themeSpecifics';
+import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 /** Narrowest column (in the board's own px) at which names still read well. */
 const MIN_COLUMN_WIDTH = 360;
@@ -207,6 +214,8 @@ export const usePhoneColumnFit = (
   enabled: boolean,
   lineupKey: string,
   bottomReserve: number,
+  /** The theme's rows touch (`areRowsTogether`). */
+  together = false,
 ): PhoneFit => {
   const phoneColumns = useSimViewStore((state) => state.phoneColumns);
   const fullNames = useGeneralStore(
@@ -288,6 +297,7 @@ export const usePhoneColumnFit = (
     phase: 'rows' | 'names' | 'done';
     rowHeight?: number;
     flagWidth?: number;
+    flagHeight?: number;
     rowGap?: number;
   }>({ key: '', step: 0, phase: 'rows' });
 
@@ -394,7 +404,11 @@ export const usePhoneColumnFit = (
       // One column only while the whole board fits the screen (one column
       // after all takes whatever height it needs).
       if (stepId === 'one' && fit.step < lastStep) {
-        if (board.offsetHeight > space.height) {
+        const natural = together
+          ? board.children.length * leastTogetherHeight()
+          : board.offsetHeight;
+
+        if (natural > space.height) {
           setFit({ ...fit, step: fit.step + 1 });
 
           return;
@@ -409,6 +423,7 @@ export const usePhoneColumnFit = (
         ),
         Math.ceil(board.children.length / columns),
         space.height,
+        together,
       );
 
       setFit({ ...fit, phase: 'names', ...rows });
@@ -449,6 +464,7 @@ export const usePhoneColumnFit = (
     space.height,
     passBudget,
     resumed,
+    together,
   ]);
 
   const step = STEPS[order[Math.min(fit.step, lastStep)]];
@@ -459,6 +475,7 @@ export const usePhoneColumnFit = (
     names: step.names,
     rowHeight: applied ? fit.rowHeight : undefined,
     flagWidth: applied ? fit.flagWidth : undefined,
+    flagHeight: applied ? fit.flagHeight : undefined,
     rowGap: applied ? fit.rowGap : undefined,
     settled: fit.phase === 'done' && fit.key === key,
   };
@@ -585,12 +602,19 @@ const BoardStage = ({
   // The reveal replaces the rows: fit them again when they come back.
   // Rows without a flag leave the names more room (docs/shared-flag.md).
   const hasSharedFlag = useSharedFlag() !== null;
-  const lineupKey = `${stageId}|${countriesCount}|${showAllParticipants}|${showRevealPanel}|${hasSharedFlag}`;
+  const together = areRowsTogether(useThemeSpecifics());
+  // Pick qualifiers has none. Ones that only come at the end don't count: the
+  // board keeps its size.
+  const hasPlaces =
+    useGeneralStore((state) => state.settings.alwaysShowRankings) &&
+    !qualifiers;
+  const lineupKey = `${stageId}|${countriesCount}|${showAllParticipants}|${showRevealPanel}|${hasSharedFlag}|${together}`;
   const phoneStep = usePhoneColumnFit(
     hostRef,
     !isDesktop,
     lineupKey,
     bottomReserve,
+    together,
   );
 
   let columns: BoardLayoutOverride['columns'] = 2;
@@ -650,11 +674,15 @@ const BoardStage = ({
           host.getBoundingClientRect().top -
           bottomReserve) *
         HEIGHT_FILL;
-      const minColumn = compact ? COMPACT_MIN_COLUMN_WIDTH : MIN_COLUMN_WIDTH;
-      const minWidth = columns * minColumn + (columns - 1) * COLUMN_GAP;
-      const maxWidth = columns * MAX_COLUMN_WIDTH + (columns - 1) * COLUMN_GAP;
+      // Rows that touch leave a name as much room in a narrower column.
+      const columnGap = together ? togetherColumnGap(hasPlaces) : COLUMN_GAP;
+      const minColumn =
+        (compact ? COMPACT_MIN_COLUMN_WIDTH : MIN_COLUMN_WIDTH) -
+        (together && hasPlaces ? PLACE_GAP : 0);
+      const minWidth = columns * minColumn + (columns - 1) * columnGap;
+      const maxWidth = columns * MAX_COLUMN_WIDTH + (columns - 1) * columnGap;
       const next = Math.min(
-        MAX_ZOOM_OVER_CHROME * chromeZoom,
+        MAX_ZOOM_OVER_CHROME * chromeZoom * (together ? TOGETHER_ZOOM : 1),
         Math.max(
           compact ? COMPACT_MIN_ZOOM : 1,
           Math.min(availableHeight / naturalHeight, hostWidth / minWidth),
@@ -679,7 +707,16 @@ const BoardStage = ({
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [isDesktop, compact, chromeZoom, columns, bottomReserve, revealData]);
+  }, [
+    isDesktop,
+    compact,
+    chromeZoom,
+    columns,
+    bottomReserve,
+    revealData,
+    together,
+    hasPlaces,
+  ]);
 
   // Keep FLIP moves right under the zoom (rows mount per stage).
   useEffect(() => {
@@ -835,12 +872,16 @@ const BoardStage = ({
       data-names={isDesktop ? undefined : phoneStep.names}
       data-picks={qualifiers ? '' : undefined}
       data-tall={rowHeight ? '' : undefined}
+      data-small-flags={phoneStep.flagHeight ? '' : undefined}
       data-relayout={relayout ? '' : undefined}
       style={
         rowHeight
           ? ({
               '--sim-row-h': `${rowHeight}px`,
               '--sim-flag-w': flagWidth ? `${flagWidth}px` : undefined,
+              '--sim-flag-h': phoneStep.flagHeight
+                ? `${phoneStep.flagHeight}px`
+                : undefined,
               '--sim-row-gap': rowGap ? `${rowGap}px` : undefined,
             } as React.CSSProperties)
           : undefined

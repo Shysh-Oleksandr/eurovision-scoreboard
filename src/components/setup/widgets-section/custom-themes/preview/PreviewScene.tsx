@@ -28,6 +28,7 @@ export interface ThemePreviewLook {
   isJuryPointsPanelRounded: boolean;
   usePointsCountUpAnimation: boolean;
   roundedCountryContainer: boolean;
+  rowsTogether: boolean;
   boardAnimationMode: BoardAnimationMode;
   douzePointsAnimationMode: DouzePointsAnimationMode;
   douzeOptions: DouzeOptions | null;

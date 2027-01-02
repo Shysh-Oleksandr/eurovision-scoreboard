@@ -122,7 +122,9 @@ formats too and never writes a value nobody changed. Give it a `key` per field.
 ## 5. Rows and Animations
 
 A choice is a `ChoiceTiles` group; each picture is `RowPicture`: the board's row
-with one option changed.
+with one option changed. Row shape's (`RowShapePicture`) has three rows, as one
+can't show a gap, and sets two options in one step (`setOptions`): rounded rows
+never touch. `rowSteps` is the distance between rows in every preview.
 
 A 12 points animation's tile is a still: `heldAtMs` holds the real animation at
 the moment in `animations/douzeStills.ts`. Its options come from

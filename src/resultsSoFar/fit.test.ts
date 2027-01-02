@@ -34,6 +34,21 @@ describe('the size of the rows', () => {
     expect(fitResults({ ...desktop, count: 3 }).zoom).toBe(five.zoom);
   });
 
+  it('has no gaps where the theme’s rows touch', () => {
+    const together = { ...desktop, together: true, columnGap: 10 };
+
+    expect(fitResults(together)).toMatchObject({ gap: 0, columns: 1 });
+
+    const everyone = { count: 26, isEveryone: true };
+    const fit = fitResults({ ...together, ...everyone });
+
+    expect(fit.gap).toBe(0);
+    expect(fit.zoom).toBeGreaterThanOrEqual(
+      fitResults({ ...desktop, ...everyone }).zoom,
+    );
+    expect((fit.rowWidth * 2 + 10) * fit.zoom).toBeLessThanOrEqual(960.01);
+  });
+
   it('leaves room for something beside the rows', () => {
     const plain = fitResults({ ...desktop, count: 4 });
     const beside = fitResults({ ...desktop, count: 4, asideWidth: 78 });

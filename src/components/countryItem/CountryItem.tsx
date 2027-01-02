@@ -363,6 +363,8 @@ const CountryItem = ({
       index={index}
       rootRef={rootRef}
       data-douze-playing={showDouzePointsAnimationHook ? '' : undefined}
+      // Its outline lies over the rows it touches (`.rows-together`).
+      data-outlined={isActive ? '' : undefined}
       className={isVotingOver ? '' : 'md:~md/xl:~w-[14rem]/[26rem]'}
       containerClassName={`${buttonClassName} flex-1 min-w-0 overflow-hidden ${
         roundedCountryContainer

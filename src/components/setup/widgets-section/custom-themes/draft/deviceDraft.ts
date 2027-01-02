@@ -152,7 +152,16 @@ export const fromDeviceDraft = (
 export const isThemeChangedSince = (
   { start }: DeviceDraft,
   fresh: ThemeDraft,
-) => isDirty({ ...fresh, ...start }, fresh);
+) =>
+  isDirty(
+    {
+      ...fresh,
+      ...start,
+      // An option the editor got since isn't a change.
+      options: { ...fresh.options, ...start.options },
+    },
+    fresh,
+  );
 
 const isExpired = ({ writtenAt }: DeviceDraft) =>
   Date.now() - writtenAt > DRAFT_DAYS * 86_400_000;

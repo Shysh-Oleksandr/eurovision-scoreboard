@@ -5,9 +5,20 @@ import PreviewRow from './PreviewRow';
 import type { ThemePreviewLook } from './PreviewScene';
 import type { PreviewVote } from './usePreviewVote';
 
-/** A row and the gap under it, in the board's own px. */
-export const ROW_STEP = 41;
-export const ROW_GAP = 6;
+import { rowShapeClass } from '@/theme/rowsTogether';
+import { areRowsTogether } from '@/theme/themeSpecifics';
+
+const ROW_HEIGHT = 35;
+
+/** The gap under a row, and both together, in the board's own px. */
+export const rowSteps = (
+  look: Pick<ThemePreviewLook, 'rowsTogether' | 'roundedCountryContainer'>,
+) => {
+  const gap = areRowsTogether(look) ? 0 : 6;
+
+  return { gap, step: ROW_HEIGHT + gap };
+};
+
 /**
  * The narrowest a row gets before the board is drawn smaller instead: a
  * board's column on a computer. Names are cut here only where they are there.
@@ -39,42 +50,49 @@ const PreviewRows: React.FC<PreviewRowsProps> = ({
   places,
   className = '',
   onClick,
-}) => (
-  <div
-    className={`dp-te-rows ${className}`}
-    onClick={onClick}
-    data-live={vote.given ? '' : undefined}
-    data-fading={vote.isFading ? '' : undefined}
-    style={{ height: slots.length * ROW_STEP - ROW_GAP }}
-  >
-    {rows.map((row) => {
-      if (!shown.has(row.code)) return null;
+}) => {
+  const { gap, step } = rowSteps(look);
 
-      const { isMine = false } = row;
+  return (
+    <div
+      className={`dp-te-rows ${rowShapeClass(look)} ${className}`}
+      onClick={onClick}
+      data-live={vote.given ? '' : undefined}
+      data-fading={vote.isFading ? '' : undefined}
+      style={{ height: slots.length * step - gap }}
+    >
+      {rows.map((row) => {
+        if (!shown.has(row.code)) return null;
 
-      return (
-        <div
-          key={`${view}-${row.code}${isMine ? `-${vote.run}` : ''}`}
-          className="dp-te-row"
-          data-code={row.code}
-          data-mine={isMine && vote.given ? '' : undefined}
-          data-climb={isMine ? vote.climb ?? undefined : undefined}
-          style={{
-            transform: `translateY(${slots.indexOf(row.code) * ROW_STEP}px)`,
-          }}
-        >
-          <PreviewRow
-            look={look}
-            row={row}
-            place={places.indexOf(row.code)}
-            given={isMine ? vote.given : null}
-            isDouze={isMine && vote.isDouze}
-            moves={isMine && vote.moves}
-          />
-        </div>
-      );
-    })}
-  </div>
-);
+        const { isMine = false } = row;
+        const slot = slots.indexOf(row.code);
+
+        return (
+          <div
+            key={`${view}-${row.code}${isMine ? `-${vote.run}` : ''}`}
+            className="dp-te-row"
+            data-code={row.code}
+            data-mine={isMine && vote.given ? '' : undefined}
+            data-column-end={slot === slots.length - 1 ? '' : undefined}
+            data-outlined={row.state === 'televoteActive' ? '' : undefined}
+            data-climb={isMine ? vote.climb ?? undefined : undefined}
+            style={{
+              transform: `translateY(${slot * step}px)`,
+            }}
+          >
+            <PreviewRow
+              look={look}
+              row={row}
+              place={places.indexOf(row.code)}
+              given={isMine ? vote.given : null}
+              isDouze={isMine && vote.isDouze}
+              moves={isMine && vote.moves}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 export default PreviewRows;

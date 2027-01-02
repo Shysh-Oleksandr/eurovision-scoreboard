@@ -1879,6 +1879,7 @@
         "rows": {
           "shape": "Forme des lignes",
           "straight": "Droite",
+          "together": "Droite, sans espace",
           "rounded": "Arrondie",
           "flag": "Forme du drapeau",
           "flags": {

@@ -28,6 +28,7 @@ export interface ThemeContentInput {
   flagShape?: string;
   usePointsCountUpAnimation?: boolean;
   roundedCountryContainer?: boolean;
+  rowsTogether?: boolean;
   boardAnimationMode?: string;
   douzePointsAnimationMode?: string;
   voteIntroLook?: string;
@@ -109,6 +110,10 @@ export const themeContentFingerprint = (input: ThemeContentInput): string =>
       ? { lastPointsPosition: input.lastPointsPosition }
       : {}),
     ...(input.voteIntroLook ? { voteIntroLook: input.voteIntroLook } : {}),
+    // `false` counts: it undoes a base theme's own.
+    ...(typeof input.rowsTogether === 'boolean'
+      ? { rowsTogether: input.rowsTogether }
+      : {}),
   });
 
 /**

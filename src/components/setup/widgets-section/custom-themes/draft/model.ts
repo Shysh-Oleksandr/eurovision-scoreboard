@@ -33,6 +33,7 @@ export const THEME_OPTION_KEYS = [
   'isJuryPointsPanelRounded',
   'usePointsCountUpAnimation',
   'roundedCountryContainer',
+  'rowsTogether',
   'boardAnimationMode',
   'douzePointsAnimationMode',
   'voteIntroLook',

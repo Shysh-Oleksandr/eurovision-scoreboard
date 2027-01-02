@@ -33,6 +33,12 @@ import {
 } from '@/resultsSoFar/store';
 import { useGeneralStore } from '@/state/generalStore';
 import { useScoreboardStore } from '@/state/scoreboardStore';
+import {
+  isColumnEnd,
+  rowShapeClass,
+  togetherColumnGap,
+} from '@/theme/rowsTogether';
+import { areRowsTogether } from '@/theme/themeSpecifics';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 interface ResultsScreenProps extends BoardScreenProps {
@@ -64,6 +70,7 @@ const ResultsRow = ({
   index: number;
   listRow?: 'results' | 'contender';
   'data-list-row'?: string;
+  'data-column-end'?: string;
   role?: string;
 }) => (
   <CountryItem
@@ -78,9 +85,9 @@ const ResultsRow = ({
 );
 
 const useFlipperClass = () =>
-  `container-wrapping-flipper pointer-events-none ${
-    useThemeSpecifics().roundedCountryContainer ? 'rounded-design' : ''
-  }`;
+  `container-wrapping-flipper pointer-events-none ${rowShapeClass(
+    useThemeSpecifics(),
+  )}`;
 
 /** Beside a contender's row, in the row's own px. */
 const NEEDS_WIDTH = 78;
@@ -126,6 +133,10 @@ const ScaledRows = ({
   const flipperClass = useFlipperClass();
   const { isDesktop, boardZoom, boardColumns } = stage;
   const isContenders = results.kind === 'contenders';
+  const together = areRowsTogether(useThemeSpecifics());
+  const columnGap = together
+    ? togetherColumnGap(true, !isDesktop)
+    : RESULTS_COLUMN_GAP;
 
   useLayoutEffect(() => {
     const row = ref.current?.querySelector<HTMLElement>(
@@ -147,6 +158,8 @@ const ScaledRows = ({
         rowHeight: row.offsetHeight,
         phone: !isDesktop,
         asideWidth: isContenders ? NEEDS_WIDTH : 0,
+        columnGap,
+        together,
       }),
     );
     onFitted();
@@ -160,6 +173,8 @@ const ScaledRows = ({
     isDesktop,
     isContenders,
     onFitted,
+    columnGap,
+    together,
   ]);
 
   const columns = fit?.columns ?? 1;
@@ -184,7 +199,7 @@ const ScaledRows = ({
                   gridAutoFlow: 'column',
                   gridTemplateRows: `repeat(${fit.rowsPerColumn}, auto)`,
                   gridTemplateColumns: `repeat(${columns}, ${fit.rowWidth}px)`,
-                  columnGap: RESULTS_COLUMN_GAP,
+                  columnGap,
                   rowGap: fit.gap,
                 }
               : undefined
@@ -195,6 +210,11 @@ const ScaledRows = ({
               key={country.code}
               role="listitem"
               data-list-row=""
+              data-column-end={isColumnEnd(
+                index,
+                countries.length,
+                fit?.rowsPerColumn,
+              )}
               className={
                 isContenders ? 'flex min-w-0 items-stretch' : 'min-w-0'
               }
@@ -221,7 +241,7 @@ const ScaledRows = ({
   );
 };
 
-/** Rows never touch: about the margin the board's own phone rows have. */
+/** With gaps: about the margin the board's own phone rows have. */
 const PHONE_ROW_SPACING = 3;
 const PHONE_LAYOUT: BoardLayoutOverride = { columns: 2, appearReady: true };
 
@@ -243,6 +263,8 @@ const PhoneEveryone = ({ countries, place, titlePx, onFitted }: RowsProps) => {
   const shortCodes = useEventShortCodes(names === 'code');
   const flipperClass = useFlipperClass();
   const rowsPerColumn = Math.ceil(countries.length / 2);
+  const together = areRowsTogether(useThemeSpecifics());
+  const spacing = together ? 0 : PHONE_ROW_SPACING;
 
   // The place changed (the phone turned): from the natural rows again.
   const [measured, setMeasured] = useState(place);
@@ -261,19 +283,22 @@ const PhoneEveryone = ({ countries, place, titlePx, onFitted }: RowsProps) => {
     if (!place || !host || !board) return;
 
     if (!sizes) {
-      const height =
-        place.roomPx - titlePx - (rowsPerColumn - 1) * PHONE_ROW_SPACING;
+      const height = place.roomPx - titlePx - (rowsPerColumn - 1) * spacing;
       const rows = fitPhoneRows(
         board,
         board.querySelector<HTMLElement>(`${SCREEN_ROWS} > button`),
         rowsPerColumn,
         height,
+        together,
       );
+      const natural = together
+        ? rowsPerColumn * (rows.rowHeight ?? 0)
+        : board.offsetHeight;
 
       // A short phone: smaller rows rather than some of them out of sight.
       setSizes({
         ...rows,
-        zoom: rows.rowHeight ? 1 : Math.min(1, height / board.offsetHeight),
+        zoom: rows.rowHeight && !together ? 1 : Math.min(1, height / natural),
       });
     } else if (!names) {
       setNames(
@@ -282,7 +307,17 @@ const PhoneEveryone = ({ countries, place, titlePx, onFitted }: RowsProps) => {
     } else {
       onFitted();
     }
-  }, [place, titlePx, sizes, names, fullNames, rowsPerColumn, onFitted]);
+  }, [
+    place,
+    titlePx,
+    sizes,
+    names,
+    fullNames,
+    rowsPerColumn,
+    onFitted,
+    spacing,
+    together,
+  ]);
 
   const layout = useMemo<BoardLayoutOverride>(
     () => (shortCodes ? { ...PHONE_LAYOUT, shortCodes } : PHONE_LAYOUT),
@@ -297,24 +332,24 @@ const PhoneEveryone = ({ countries, place, titlePx, onFitted }: RowsProps) => {
         className="dp-sim-board w-full"
         data-names={names ?? 'wrap'}
         data-tall={sizes?.rowHeight ? '' : undefined}
+        data-small-flags={sizes?.flagHeight ? '' : undefined}
         style={
           {
             zoom: sizes?.zoom,
             '--sim-row-h': sizes?.rowHeight && `${sizes.rowHeight}px`,
             '--sim-flag-w': sizes?.flagWidth && `${sizes.flagWidth}px`,
+            '--sim-flag-h': sizes?.flagHeight && `${sizes.flagHeight}px`,
           } as React.CSSProperties
         }
       >
-        <div className={flipperClass} data-cols={2}>
+        <div className={flipperClass} data-cols={2} data-places="">
           <div
             role="list"
             style={{
               gridAutoFlow: 'column',
               gridTemplateRows: `repeat(${rowsPerColumn}, auto)`,
               // Not before the rows are measured without it.
-              rowGap: sizes
-                ? (sizes.rowGap ?? 0) + PHONE_ROW_SPACING
-                : undefined,
+              rowGap: sizes ? (sizes.rowGap ?? 0) + spacing : undefined,
             }}
           >
             {countries.map((country, index) => (
@@ -323,6 +358,11 @@ const PhoneEveryone = ({ countries, place, titlePx, onFitted }: RowsProps) => {
                 country={country}
                 index={index}
                 data-list-row=""
+                data-column-end={isColumnEnd(
+                  index,
+                  countries.length,
+                  rowsPerColumn,
+                )}
                 role="listitem"
               />
             ))}

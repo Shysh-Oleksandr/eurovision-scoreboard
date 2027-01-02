@@ -1,5 +1,7 @@
 import { ITEM_SIZES, ItemSize } from './design';
 
+import { togetherColumnGap } from '@/theme/rowsTogether';
+
 /**
  * Auto-fit for scoreboard elements (`fit: 'auto'`): pick the row size and
  * column count that show every row in the space the element has, like the
@@ -13,6 +15,8 @@ import { ITEM_SIZES, ItemSize } from './design';
 export const ROOT_PX = 14;
 
 interface SizeMetrics {
+  /** Row height alone: the pitch of rows that touch. */
+  height: number;
   /** Row height + bottom margin. */
   pitch: number;
   /** What a line with the artist and song adds under a row (`showSongs`). */
@@ -46,6 +50,7 @@ const songPitch = (size: ItemSize) =>
 
 export const SIZE_METRICS: Record<ItemSize, SizeMetrics> = {
   sm: {
+    height: rem(1.75),
     pitch: rem(2),
     songPitch: songPitch('sm'),
     gap: rem(0.5),
@@ -53,6 +58,7 @@ export const SIZE_METRICS: Record<ItemSize, SizeMetrics> = {
     maxWidth: rem(20),
   },
   md: {
+    height: rem(2),
     pitch: rem(2.25),
     songPitch: songPitch('md'),
     gap: rem(0.75),
@@ -60,6 +66,7 @@ export const SIZE_METRICS: Record<ItemSize, SizeMetrics> = {
     maxWidth: rem(22),
   },
   lg: {
+    height: rem(2.5),
     pitch: rem(2.5) + 6,
     songPitch: songPitch('lg'),
     gap: rem(1.25),
@@ -67,6 +74,7 @@ export const SIZE_METRICS: Record<ItemSize, SizeMetrics> = {
     maxWidth: rem(26),
   },
   xl: {
+    height: rem(3),
     pitch: rem(3) + 6,
     songPitch: songPitch('xl'),
     gap: rem(1.25),
@@ -74,6 +82,7 @@ export const SIZE_METRICS: Record<ItemSize, SizeMetrics> = {
     maxWidth: rem(30),
   },
   '2xl': {
+    height: rem(3.5),
     pitch: rem(4),
     songPitch: songPitch('2xl'),
     gap: rem(1.25),
@@ -94,38 +103,60 @@ export interface ScoreboardFit {
   width?: number;
 }
 
+/** Rows that touch (`areRowsTogether`), and whether they have place numbers. */
+export interface TogetherRows {
+  hasPlaces: boolean;
+}
+
+/** From one row to the next, and from one column to the next. */
+const spacingOf = (size: ItemSize, together: TogetherRows | null) => {
+  const { height, pitch, gap } = SIZE_METRICS[size];
+
+  return together
+    ? { pitch: height, gap: togetherColumnGap(together.hasPlaces) }
+    : { pitch, gap };
+};
+
 /** Rendered height of a grid (rows only, no margins / padding). */
 export const gridHeight = (
   count: number,
   columns: number,
   size: ItemSize,
   songs = false,
+  together: TogetherRows | null = null,
 ) =>
   Math.ceil(count / columns) *
-  (SIZE_METRICS[size].pitch + (songs ? SIZE_METRICS[size].songPitch : 0));
+  (spacingOf(size, together).pitch +
+    (songs ? SIZE_METRICS[size].songPitch : 0));
 
-const columnWidth = (width: number, columns: number, size: ItemSize) =>
-  (width - SIZE_METRICS[size].gap * (columns - 1)) / columns;
+const columnWidth = (
+  width: number,
+  columns: number,
+  size: ItemSize,
+  together: TogetherRows | null,
+) => (width - spacingOf(size, together).gap * (columns - 1)) / columns;
 
 /**
  * Largest row size first, then the fewest columns whose rows fit `height`
  * and whose columns are at least `minWidth` wide. When nothing fits, the
  * smallest size with as many columns as the width allows (rows overflow).
  * `height` is the space for the rows themselves; `songs`: the rows carry
- * their artist and song line.
+ * their artist and song line; `together`: they touch.
  */
 export function fitScoreboard(
   count: number,
   width: number,
   height: number,
   songs = false,
+  together: TogetherRows | null = null,
 ): ScoreboardFit {
   const sizes = [...ITEM_SIZES].reverse();
   const n = Math.max(1, count);
   // Fractional row pitches vs. integer box sizes: allow a pixel of slack.
   const tolerance = 1;
   const widthFor = (columns: number, size: ItemSize) => {
-    const { gap, maxWidth } = SIZE_METRICS[size];
+    const { maxWidth } = SIZE_METRICS[size];
+    const { gap } = spacingOf(size, together);
     const capped = columns * maxWidth + gap * (columns - 1);
 
     return capped < width ? capped : undefined;
@@ -133,10 +164,13 @@ export function fitScoreboard(
 
   for (const size of sizes) {
     for (let columns = 1; columns <= MAX_COLUMNS; columns += 1) {
-      if (columnWidth(width, columns, size) < SIZE_METRICS[size].minWidth) {
+      if (
+        columnWidth(width, columns, size, together) <
+        SIZE_METRICS[size].minWidth
+      ) {
         break;
       }
-      if (gridHeight(n, columns, size, songs) <= height + tolerance) {
+      if (gridHeight(n, columns, size, songs, together) <= height + tolerance) {
         return { columns, itemSize: size, width: widthFor(columns, size) };
       }
     }
@@ -146,7 +180,7 @@ export function fitScoreboard(
 
   while (
     columns < MAX_COLUMNS &&
-    columnWidth(width, columns + 1, 'sm') >= SIZE_METRICS.sm.minWidth
+    columnWidth(width, columns + 1, 'sm', together) >= SIZE_METRICS.sm.minWidth
   ) {
     columns += 1;
   }

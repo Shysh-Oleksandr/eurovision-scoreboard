@@ -7,6 +7,7 @@ import React, {
   useState,
 } from 'react';
 
+import { boardRowsOf } from '../model/boardRows';
 import {
   ItemSize,
   ScoreboardElement as ScoreboardElementModel,
@@ -25,7 +26,8 @@ import ShareCountryItem from '@/components/simulation/share/ShareCountryItem';
 import type { EntrySong } from '@/data/countries/entrySongs';
 import { useReorderCountries } from '@/hooks/useReorderCountries';
 import { SharedFlagScope } from '@/sharedFlag/SharedFlagScope';
-import { sharesOneFlag } from '@/sharedFlag/sharesOneFlag';
+import { ROWS_TOGETHER_CLASS, togetherColumnGap } from '@/theme/rowsTogether';
+import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 const COLUMN_CLASS: Record<number, string> = {
   1: 'grid-cols-1',
@@ -85,14 +87,11 @@ const BoardRows: React.FC<{ el: ScoreboardElementModel }> = ({ el }) => {
     [countries, el.limit],
   );
   // Songs take a line under every row, as soon as one shown row has one.
-  const withSongs =
-    !!el.showSongs &&
-    !!songOf &&
-    limited.some((country) => !!songOf(country.code));
-  // One flag for every row: it goes, and the song sits inside the row, so
-  // the rows are no taller (docs/shared-flag.md).
-  const isShared = useMemo(() => sharesOneFlag(ranked), [ranked]);
-  const withCaption = withSongs && !isShared;
+  const specifics = useThemeSpecifics();
+  const { withSongs, withCaption, together } = useMemo(
+    () => boardRowsOf(el, countries, songOf, specifics),
+    [el, countries, songOf, specifics],
+  );
   const auto = el.fit === 'auto';
   const hasHeight = el.h !== undefined;
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -144,9 +143,18 @@ const BoardRows: React.FC<{ el: ScoreboardElementModel }> = ({ el }) => {
             area.w,
             rowsHeightIn(area.h, el.paddingY),
             withCaption,
+            together ? { hasPlaces: el.showRankings } : null,
           )
         : null,
-    [auto, area, limited.length, el.paddingY, withCaption],
+    [
+      auto,
+      area,
+      limited.length,
+      el.paddingY,
+      el.showRankings,
+      withCaption,
+      together,
+    ],
   );
   const columns = fit?.columns ?? el.columns;
   const itemSize = fit?.itemSize ?? el.itemSize;
@@ -165,14 +173,15 @@ const BoardRows: React.FC<{ el: ScoreboardElementModel }> = ({ el }) => {
       data-fit-pending={auto && !measured ? '' : undefined}
       className={`grid my-4 relative w-full mx-auto ${
         COLUMN_CLASS[columns] ?? 'grid-cols-2'
-      } ${GAP_CLASS[itemSize]}`}
+      } ${together ? ROWS_TOGETHER_CLASS : GAP_CLASS[itemSize]}`}
       style={{
+        columnGap: together ? togetherColumnGap(el.showRankings) : undefined,
         paddingTop: `${el.paddingY}px`,
         paddingBottom: `${el.paddingY}px`,
         maxWidth: fit?.width !== undefined ? `${fit.width}px` : undefined,
       }}
     >
-      {reordered.map((country) => (
+      {reordered.map((country, at) => (
         <ShareCountryItem
           key={`${country.code}-${rankOf.get(country) ?? 0}`}
           country={country}
@@ -183,6 +192,8 @@ const BoardRows: React.FC<{ el: ScoreboardElementModel }> = ({ el }) => {
           }
           showRankings={el.showRankings}
           size={itemSize}
+          // Row by row: the last ones are the columns' ends.
+          isColumnEnd={at >= reordered.length - columns}
           shortCountryNames={el.shortNames}
           isVotingOver={uniform ? false : isVotingOver}
           withConsistentCountryStatus={uniform}

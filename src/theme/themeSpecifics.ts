@@ -23,6 +23,7 @@ export const DEFAULT_THEME_SPECIFICS: ThemeSpecifics = {
   isJuryPointsPanelRounded: false,
   usePointsCountUpAnimation: true,
   roundedCountryContainer: false,
+  rowsTogether: false,
 };
 
 const BOARD_ANIMATION_MODES = ['flip', 'teleport'] as const;
@@ -60,6 +61,16 @@ export const resolveLastPointsPosition = ({
   canShowLastPointsOverFlag(flagShape, roundedCountryContainer)
     ? lastPointsPosition
     : 'total';
+
+/**
+ * Whether the theme's scoreboard rows touch (docs/theme-animations-and-specifics.md
+ * §12). Pills can't: a theme with both options has pills.
+ */
+export const areRowsTogether = ({
+  rowsTogether,
+  roundedCountryContainer,
+}: Pick<ThemeSpecifics, 'rowsTogether' | 'roundedCountryContainer'>) =>
+  rowsTogether && !roundedCountryContainer;
 
 /**
  * Douze animations a theme may use, in the custom-theme editor's order: by
@@ -152,6 +163,10 @@ const sanitizeThemeSpecifics = (
     sanitized.roundedCountryContainer = specifics.roundedCountryContainer;
   }
 
+  if (typeof specifics.rowsTogether === 'boolean') {
+    sanitized.rowsTogether = specifics.rowsTogether;
+  }
+
   if (specifics.fontAlias) {
     sanitized.fontAlias = normalizeFontAlias(specifics.fontAlias);
   }
@@ -190,6 +205,7 @@ const mapLegacyCustomThemeSpecifics = (
     isJuryPointsPanelRounded: customTheme.isJuryPointsPanelRounded,
     usePointsCountUpAnimation: customTheme.usePointsCountUpAnimation,
     roundedCountryContainer: customTheme.roundedCountryContainer,
+    rowsTogether: customTheme.rowsTogether,
     fontAlias: customTheme.fontAlias,
     scoreboardFontAlias: customTheme.scoreboardFontAlias,
     douzeOptions: customTheme.douzeOptions ?? undefined,

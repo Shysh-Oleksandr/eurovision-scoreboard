@@ -48,6 +48,7 @@ export type CreateThemeInput = {
   flagShape?: FlagShape;
   usePointsCountUpAnimation?: boolean;
   roundedCountryContainer?: boolean;
+  rowsTogether?: boolean;
   boardAnimationMode?: BoardAnimationMode;
   douzePointsAnimationMode?: DouzePointsAnimationMode;
   voteIntroLook?: VoteIntroLook;
@@ -85,6 +86,7 @@ export type UpdateThemeInput = {
   flagShape?: FlagShape | null;
   usePointsCountUpAnimation?: boolean | null;
   roundedCountryContainer?: boolean | null;
+  rowsTogether?: boolean | null;
   boardAnimationMode?: BoardAnimationMode | null;
   douzePointsAnimationMode?: DouzePointsAnimationMode | null;
   voteIntroLook?: VoteIntroLook | null;

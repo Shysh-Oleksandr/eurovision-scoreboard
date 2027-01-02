@@ -543,7 +543,8 @@ store. The Data panel says the rows are a sample.
 columns whose rows fit the height and whose columns stay wide enough for a
 long name; a few rows get one centred column capped at a readable width.
 Row pitches and gaps there mirror `ShareCountryItem` and the grid classes
-(rem at the 14px root) — keep them in sync. The space comes from the DOM:
+(rem at the 14px root) — keep them in sync. `boardRowsOf` says whether the rows
+touch and carry songs, for the picture and the editor's panel alike. The space comes from the DOM:
 a free element's box (`h`, so its resize mode is `all`), or in flow what a
 fixed-height stack leaves after its other children (content-sized canvases
 fall back to the stored values). The element renders `data-fit-pending`

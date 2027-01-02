@@ -40,6 +40,8 @@ type Props = {
   shortCountryNames?: boolean;
   isVotingOver?: boolean;
   withConsistentCountryStatus?: boolean;
+  /** The last row of its column: where rows touch, no line under it. */
+  isColumnEnd?: boolean;
   /**
    * A line under the row (the artist and song). Every row of a grid gets
    * one when any does (`withCaption`), so rows stay aligned across columns;
@@ -59,6 +61,7 @@ const ShareCountryItem: React.FC<Props> = ({
   shortCountryNames = false,
   isVotingOver = false,
   withConsistentCountryStatus = false,
+  isColumnEnd = false,
   withCaption = false,
   caption,
 }) => {
@@ -298,6 +301,7 @@ const ShareCountryItem: React.FC<Props> = ({
       country={country}
       index={index}
       className="flex relative"
+      data-column-end={isColumnEnd ? '' : undefined}
       containerClassName={`${buttonClassName}${
         showRoundedShareLayout
           ? ` !bg-transparent flex-1 min-w-0 overflow-hidden ${

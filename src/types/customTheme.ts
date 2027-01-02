@@ -63,6 +63,7 @@ export interface CustomTheme {
   flagShape?: FlagShape;
   usePointsCountUpAnimation?: boolean;
   roundedCountryContainer?: boolean;
+  rowsTogether?: boolean;
   boardAnimationMode?: BoardAnimationMode;
   douzePointsAnimationMode?: DouzePointsAnimationMode;
   voteIntroLook?: VoteIntroLook;

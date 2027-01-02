@@ -32,13 +32,28 @@ import {
 } from '@/lowerPoints/store';
 import { Country } from '@/models';
 import { useScoreboardStore } from '@/state/scoreboardStore';
-import { resolveLastPointsPosition } from '@/theme/themeSpecifics';
+import {
+  isColumnEnd,
+  rowShapeClass,
+  togetherColumnGap,
+} from '@/theme/rowsTogether';
+import {
+  areRowsTogether,
+  resolveLastPointsPosition,
+} from '@/theme/themeSpecifics';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 interface ListScreenProps extends BoardScreenProps {
   list: OpenList;
   leaving: boolean;
 }
+
+/** The list has no place numbers. */
+const listColumnGap = (together: boolean, isDesktop: boolean) => {
+  if (together) return togetherColumnGap(false);
+
+  return isDesktop ? LIST_COLUMN_GAP : 6;
+};
 
 const ListScreen = ({ list, leaving, ...stage }: ListScreenProps) => {
   const { isDesktop, compact, wide, boardZoom, bottomReserve, boardRef } =
@@ -47,6 +62,8 @@ const ListScreen = ({ list, leaving, ...stage }: ListScreenProps) => {
   const screenRef = useRef<HTMLDivElement>(null);
   const themeSpecifics = useThemeSpecifics();
   const { roundedCountryContainer, douzePointsAnimationMode } = themeSpecifics;
+  const together = areRowsTogether(themeSpecifics);
+  const columnGap = listColumnGap(together, isDesktop);
   // Names end before the points box, which lies over a square row.
   const pointsBesideName =
     !roundedCountryContainer &&
@@ -104,6 +121,8 @@ const ListScreen = ({ list, leaving, ...stage }: ListScreenProps) => {
           rowHeight: row.offsetHeight,
           boardZoom,
           phone: !isDesktop,
+          columnGap,
+          together,
         }),
       );
     };
@@ -114,7 +133,16 @@ const ListScreen = ({ list, leaving, ...stage }: ListScreenProps) => {
     return () => window.removeEventListener('resize', measure);
     // `stage` is these props.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, isDesktop, compact, wide, boardZoom, bottomReserve, boardRef]);
+  }, [
+    rows,
+    isDesktop,
+    compact,
+    wide,
+    boardZoom,
+    bottomReserve,
+    boardRef,
+    together,
+  ]);
 
   useScreenEntrance(
     screenRef,
@@ -145,9 +173,9 @@ const ListScreen = ({ list, leaving, ...stage }: ListScreenProps) => {
     >
       <BoardLayoutContext.Provider value={layout}>
         <div
-          className={`container-wrapping-flipper pointer-events-none ${
-            roundedCountryContainer ? 'rounded-design' : ''
-          }`}
+          className={`container-wrapping-flipper pointer-events-none ${rowShapeClass(
+            themeSpecifics,
+          )}`}
           data-cols={columns}
           data-points-beside={pointsBesideName ? '' : undefined}
           style={fit ? { zoom: fit.zoom } : undefined}
@@ -160,7 +188,7 @@ const ListScreen = ({ list, leaving, ...stage }: ListScreenProps) => {
                     gridAutoFlow: 'column',
                     gridTemplateRows: `repeat(${fit.rowsPerColumn}, auto)`,
                     gridTemplateColumns: `repeat(${columns}, ${fit.rowWidth}px)`,
-                    columnGap: isDesktop ? LIST_COLUMN_GAP : 6,
+                    columnGap,
                     rowGap: fit.gap,
                   }
                 : undefined
@@ -171,6 +199,11 @@ const ListScreen = ({ list, leaving, ...stage }: ListScreenProps) => {
                 key={id}
                 role="listitem"
                 data-list-row=""
+                data-column-end={isColumnEnd(
+                  index,
+                  rows.length,
+                  fit?.rowsPerColumn,
+                )}
                 className="min-w-0"
               >
                 <CountryItem

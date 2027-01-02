@@ -154,6 +154,25 @@ describe('the size', () => {
     expect(desktop([40]).columns).toBe(2);
   });
 
+  it('has no gaps where the theme’s rows touch', () => {
+    const fit = fitQualifiers({
+      groups: [10, 5],
+      boardColumns: 2,
+      boardZoom: 1.25,
+      widthPx: 958,
+      heightPx: 717,
+      rowHeight: 36,
+      wantedWidth: 250,
+      phone: false,
+      together: true,
+      columnGap: 4,
+    });
+
+    expect(fit.gap).toBe(0);
+    expect(fit.zoom).toBeGreaterThanOrEqual(desktop([10, 5]).zoom);
+    expect(height([10, 5], fit)).toBeLessThanOrEqual(717.01);
+  });
+
   it('a row is as wide as the longest name needs, within limits', () => {
     expect(desktop([10]).rowWidth).toBe(310);
 

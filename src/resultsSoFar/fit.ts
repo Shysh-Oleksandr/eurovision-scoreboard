@@ -29,6 +29,10 @@ export interface ResultsFitInput {
   phone: boolean;
   /** Beside each row, in its own px: what a contender needs. */
   asideWidth?: number;
+  /** Between two columns, in the rows' own px. */
+  columnGap?: number;
+  /** The theme's rows touch (`areRowsTogether`). */
+  together?: boolean;
 }
 
 export const RESULTS_COLUMN_GAP = 16;
@@ -53,13 +57,15 @@ export const fitResults = ({
   rowHeight,
   phone,
   asideWidth = 0,
+  columnGap = RESULTS_COLUMN_GAP,
+  together = false,
 }: ResultsFitInput): ResultsFit => {
   const columns = isEveryone ? boardColumns : 1;
   const rowsPerColumn = Math.max(1, Math.ceil(count / columns));
-  const gap = Math.round(rowHeight * (phone ? 0.3 : 0.2));
+  const gap = together ? 0 : Math.round(rowHeight * (phone ? 0.3 : 0.2));
   const fits =
     heightPx / (rowsPerColumn * rowHeight + (rowsPerColumn - 1) * gap);
-  const gaps = (columns - 1) * RESULTS_COLUMN_GAP;
+  const gaps = (columns - 1) * columnGap;
 
   if (isEveryone) {
     const zoom = Math.min(boardZoom, fits);

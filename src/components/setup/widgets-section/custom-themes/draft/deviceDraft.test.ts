@@ -124,6 +124,15 @@ describe('a draft on the device', () => {
     expect(isThemeChangedSince(stored, { ...start(), hue: 12 })).toBe(true);
   });
 
+  it("doesn't take an option added since for a change", async () => {
+    const stored = await toDeviceDraft('me', 't1', changed(), start());
+    const before = structuredClone(stored);
+
+    Reflect.deleteProperty(before.start.options, 'rowsTogether');
+    expect(isThemeChangedSince(before, start())).toBe(false);
+    expect(isThemeChangedSince(before, { ...start(), hue: 12 })).toBe(true);
+  });
+
   it("isn't read by another account, nor after 30 days", async () => {
     const stored = await toDeviceDraft('me', 'new', changed(), start());
 

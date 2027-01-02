@@ -20,6 +20,7 @@ Shared type in `src/theme/types.ts`:
   - `isJuryPointsPanelRounded: boolean`
   - `usePointsCountUpAnimation: boolean`
   - `roundedCountryContainer: boolean` — pill country row, points track, panel glow (see [rounded-country-layout-and-2026-theme.md](./rounded-country-layout-and-2026-theme.md))
+  - `rowsTogether: boolean` — straight rows without gaps (§12)
   - `fontAlias?: string` — interface font (e.g. Gotham on 2026)
   - `scoreboardFontAlias?: string` — built-in font for scoreboard surfaces only; absent means "same as `fontAlias`" (custom uploaded fonts live on the theme as `fontId` / `scoreboardFontId`, see [custom-fonts-and-font-library.md](./custom-fonts-and-font-library.md))
 
@@ -39,6 +40,7 @@ Shared type in `src/theme/types.ts`:
 - `isJuryPointsPanelRounded: false`
 - `usePointsCountUpAnimation: true`
 - `roundedCountryContainer: false`
+- `rowsTogether: false`
 
 **Rounded pill layout (2026+):** See [rounded-country-layout-and-2026-theme.md](./rounded-country-layout-and-2026-theme.md) for country row structure, points section breakpoints, televote glow, side panels, qualification UI, and a year-cloning checklist.
 
@@ -449,3 +451,20 @@ The ESC 2016–2019 boards show the points a row was just given in a box **over 
 - Their totals take the gradient's end colour, so the total box disappears into the row as it does on the broadcast.
 - The four keys are the "Got points" line of the editor's Colors table.
 
+### 12. Rows without gaps
+
+On the 2011–2014 broadcasts the scoreboard's rows touch. `ThemeSpecifics.rowsTogether` does that on straight rows. Off by default, and no built-in theme has it on.
+
+**Ask `areRowsTogether`** (`themeSpecifics.ts`), never the field: a theme that has rounded rows too has pills. The editor offers both as one choice, so this only happens with a theme made elsewhere.
+
+**How it's drawn.** `rowShapeClass(specifics)` (`src/theme/rowsTogether.ts`) gives a container of `CountryItemBase` rows its class: `rounded-design`, `rows-together` or none. `.rows-together` in `styles.css` is the whole look:
+- The row and its place number (`data-place-number`) lose their margin, shadow and rounded corners.
+- A line under each, over the flag and the points: the row's own text colour at 22% (`currentcolor`), so it's light on dark rows and dark on light ones. It's a border: a 1px box comes out uneven under the board's zoom. At `z-index: 21` it's over the points and under the 12 points animations.
+- No line under a column's last row. The board fills its grid row by row, so CSS finds them by the column count; a list that fills column by column marks them with `data-column-end` (`isColumnEnd`).
+- `data-outlined` (the row getting its televote, a split screen's candidate) lifts a row over its neighbours, or they would cut its outline.
+
+**Distances.** Columns stand 10px apart with place numbers and 4px without, 7px and 4px on phones. Closer, a total is right beside the next column's place ("78 14"). The numbers are in `styles.css` and in `togetherColumnGap`, which the fits use.
+
+**Where.** The board, Pick qualifiers' board, the screens in the board's place (each `fit.ts` takes `together` and `columnGap`), share images and the Graphics board look (`boardRowsOf`: not with a line of songs under each row), the theme editor and theme cards. How the board uses the room: [simulation-column-layout.md](./simulation-column-layout.md) §4. Setup, History, Trivia and the final televote reveal don't change.
+
+**On custom themes** it's stored like `lastPointsPosition`, and counts in both fingerprints when it's set, `false` too: that undoes a base theme's own. Graphics designs keep a copy of their theme, field by field (`toCustomThemeSnapshot`): a new option has to be added there. Older apps ignore it and show the gaps.

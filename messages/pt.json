@@ -1879,6 +1879,7 @@
         "rows": {
           "shape": "Forma da linha",
           "straight": "Reta",
+          "together": "Reta, sem espaços",
           "rounded": "Arredondada",
           "flag": "Forma da bandeira",
           "flags": {

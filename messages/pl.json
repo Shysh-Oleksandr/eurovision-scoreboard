@@ -1879,6 +1879,7 @@
         "rows": {
           "shape": "Kształt wiersza",
           "straight": "Prosty",
+          "together": "Prosty, bez odstępów",
           "rounded": "Zaokrąglony",
           "flag": "Kształt flagi",
           "flags": {
