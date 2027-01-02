@@ -20,7 +20,8 @@ describe('Vote randomly (classic layout)', () => {
     useSimViewStore.setState({ quickRandom: 'next' });
     useGeneralStore.getState().setSettings({ juryPointsReveal: 'individual' });
     useScoreboardStore.setState({
-      getCurrentStage: () => ({ id: 'GF', isJuryVoting: true } as never),
+      eventStages: [{ id: 'GF', isJuryVoting: true } as never],
+      currentStageId: 'GF',
       giveRandomJuryPoints: vi.fn(),
     });
   });

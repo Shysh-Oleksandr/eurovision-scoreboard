@@ -840,6 +840,8 @@
       "addCountry": "Add {name}",
       "predefined": "Predefined votes for this stage",
       "predefinedHint": "Set the votes by hand before the stage starts.",
+      "televoteByCountry": "Televote country by country",
+      "televoteByCountryHint": "Every country gives its televote like a jury.",
       "predefinedFollowsOn": "On in Settings; this stage follows it.",
       "predefinedFollowsOff": "Off in Settings; this stage follows it.",
       "predefinedOwnOn": "On for this stage only; off in Settings.",
@@ -917,6 +919,7 @@
     "juryVoting": "Jury voting",
     "voting": "Voting",
     "ordinalOfCountries": "<span>{index, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}</span> of <span>{length}</span> countries",
+    "ordinalOfTelevotes": "<span>{index, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}</span> of <span>{length}</span> televotes",
     "enterTelevotePoints": "Enter televote points",
     "totalTelevotePointsCannotExceed": "Total televote points cannot exceed {count}",
     "maxPossibleTelevotePoints": "The maximum possible number of points is {count}",
@@ -969,6 +972,7 @@
     "voteIntro": {
       "title": "Intro before each vote",
       "skip": "Skip the intro",
+      "televote": "Televote",
       "options": {
         "off": "Off",
         "presentations": "In presentations",
@@ -1006,6 +1010,7 @@
       "title": "Results so far",
       "show": "Show results so far",
       "after": "Results after {voted} of {total} {kind, select, jurors {jurors} countries {countries} other {voters}}",
+      "afterTelevotes": "Results after {voted} of {total} televotes",
       "afterAll": "Results after all {kind, select, jurors {jurors} countries {juries} other {voters}}",
       "inTheLead": "In the lead",
       "options": {
@@ -1200,6 +1205,7 @@
       "thisVote": "This vote",
       "thisCountry": "This country",
       "allJuries": "All juries",
+      "allTelevotes": "All televotes",
       "allVoters": "All voters",
       "allCountries": "All countries",
       "present": "Present",
@@ -2179,7 +2185,7 @@
       },
       "points": {
         "title": "Give the points yourself",
-        "text": "In the jury vote, choose a country on the scoreboard and it gets the next points. In the televote, type how many points each country gets. To decide every vote before the show, turn on <b>{ownVotes}</b>.",
+        "text": "In the jury vote, choose a country on the scoreboard and it gets the next points. In the televote, type how many points each country gets. With <b>{byCountry}</b> in Settings, every country gives its televote like a jury. To decide every vote before the show, turn on <b>{ownVotes}</b>.",
         "words": "manual by hand predefined votes totals breakdown spreadsheet excel import tap give"
       },
       "odds": {
@@ -2602,6 +2608,7 @@
       "nothing": "No settings match “{query}”",
       "partOf": "Part of “{setting}”.",
       "partOfOff": "Part of “{setting}”, which is off.",
+      "onlyWith": "Only with “{option}” in “{setting}”.",
       "open": "Open",
       "odds": "Each country’s odds",
       "oddsHint": "How likely it is to get points from juries and viewers.",
@@ -2634,6 +2641,11 @@
       "juryScaleHint": "All the 1s, then all the 2s, as at Junior 2024",
       "votePopupsHint": "They take the voter’s place for about three seconds.",
       "resultsSoFarHint": "Shows the leaders now and then, and everyone after the last jury.",
+      "televoteGiving": "How the televote is given",
+      "televoteTotal": "One total each",
+      "televoteTotalHint": "Every entry gets all its televote points at once.",
+      "televoteByCountry": "Country by country",
+      "televoteByCountryHint": "Every country gives its points like a jury. Intro, jury points, popups and results so far work here too.",
       "televoteOrder": "Who gets televote points first",
       "televoteOrderJury": "Lowest with the juries",
       "televoteOrderJuryHint": "As at Eurovision since 2019.",

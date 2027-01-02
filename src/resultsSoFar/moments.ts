@@ -1,5 +1,6 @@
 import type { EventStage } from '@/models';
 import type { ScoreboardState } from '@/state/scoreboard/types';
+import type { VoteChannel } from '@/state/scoreboard/voterChannels';
 
 /*
  * When "Results so far" shows and how much of the board it holds
@@ -46,13 +47,14 @@ export const getResultsSize = (setting: ResultsSoFar) => SIZES[setting];
 export const getSizeByHand = (setting: ResultsSoFar): number =>
   getResultsSize(setting) ?? getResultsSize(DEFAULT_RESULTS_SO_FAR)!;
 
-/** Whether they can be asked for: from the jury vote's first points on. */
+/** Whether they can be asked for: from the vote's first points on. */
 export const canShowByHand = (
   stage: EventStage | null | undefined,
+  channel: VoteChannel | null,
   { viewedStageId }: Pick<ScoreboardState, 'viewedStageId'>,
 ): boolean =>
-  !!stage?.isJuryVoting &&
-  !stage.isOver &&
+  !!stage &&
+  channel !== null &&
   (!viewedStageId || viewedStageId === stage.id) &&
   stage.countries.some(({ points }) => !!points);
 

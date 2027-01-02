@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { readBallotChannel } from '@/state/scoreboard/ballotRound';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 /*
@@ -50,6 +51,7 @@ const readVote = () => {
     stage?.id,
     stage?.isJuryVoting,
     stage?.isOver,
+    readBallotChannel(state),
     state.votingCountryIndex,
     state.votingPointsIndex,
     // The televote revealed from the lowest points up can stay on one index.

@@ -48,6 +48,7 @@ import { useResultsStore } from '@/resultsSoFar/store';
 import EntryLine, { sharedFlagStart } from '@/sharedFlag/EntryLine';
 import { useSharedFlag } from '@/sharedFlag/SharedFlagScope';
 import { ScoreboardMobileLayout, useGeneralStore } from '@/state/generalStore';
+import { useBallotChannel } from '@/state/scoreboard/ballotRound';
 import { useTelevoteAnimationStore } from '@/televoteAnimation/store';
 import { resolveLastPointsPosition } from '@/theme/themeSpecifics';
 import { ItemState } from '@/theme/types';
@@ -132,9 +133,13 @@ const CountryItem = ({
   const { roundedCountryContainer } = useThemeSpecifics();
   const isFinishedRow = listRow === 'qualifier' && !roundedCountryContainer;
 
+  // The televote country by country looks like the jury vote, but for the
+  // colour of its points (docs/televote-by-country.md).
+  const ballotChannel = useBallotChannel();
+
   // One shallow-compared primitive selector so memoized items only re-render
   // when the phase actually flips, not on every store write.
-  const { isJuryVoting, isVotingOver } = useScoreboardStore(
+  const { isJuryVoting, isVotingOver, isTelevotePoints } = useScoreboardStore(
     useShallow((state) => {
       // The last jury's list fades out after its points ended the round, and
       // the results after all juries show once it's over.
@@ -142,14 +147,17 @@ const CountryItem = ({
         return {
           isJuryVoting: !isFinishedRow && listRow !== 'contender',
           isVotingOver: false,
+          isTelevotePoints: ballotChannel === 'televote',
         };
       }
 
       const currentStage = state.getCurrentStage();
 
       return {
-        isJuryVoting: !!currentStage?.isJuryVoting || isStop,
+        isJuryVoting: ballotChannel !== null || isStop,
         isVotingOver: !!currentStage?.isOver,
+        // Not before its first points: the last jury's may still be there.
+        isTelevotePoints: !!currentStage?.televoteByCountry,
       };
     }),
   );
@@ -222,6 +230,7 @@ const CountryItem = ({
     isCountryVotingFinished: !!country.isVotingFinished,
     isActive,
     isUnqualified: shouldShowAsNonQualified,
+    isTelevotePoints,
     votingColors,
   });
 

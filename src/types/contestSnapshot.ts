@@ -104,6 +104,8 @@ export interface ContestSnapshot {
         pickQualifiers?: boolean;
         /** The jury announces all at once (docs/jurors.md); unset: juror by juror. */
         juryAnnouncement?: 'each' | 'together';
+        /** The televote country by country (unset: Settings'). */
+        televoteByCountry?: boolean;
         odds?: {
           // [code, juryOdds, televoteOdds] for each of the stage's countries
           countryOdds?: Array<[string, number, number]>;
@@ -180,6 +182,8 @@ export interface ContestSnapshot {
       voterChannels?: Record<string, 'both' | 'jury' | 'televote'>;
       isOver: boolean;
       isJuryVoting: boolean;
+      /** Its televote started country by country (docs/televote-by-country.md). */
+      televoteByCountry?: true;
       /** Entries taken out of the stage before it started (docs/withdrawals.md). */
       withdrawals?: StageWithdrawal[];
     }>;

@@ -1,10 +1,9 @@
 import { StateCreator } from 'zustand';
 
 import { Country, EventStage } from '../../models';
-import { useGeneralStore } from '../generalStore';
 
+import { readBallotChannel, readBallotPoints } from './ballotRound';
 import { isFinalStage } from './qualifiersAmount';
-import { resolveStagePointsSystem } from './stageOverrides';
 import { ScoreboardState } from './types';
 
 type Getters = {
@@ -22,11 +21,8 @@ export const createGetters: StateCreator<
 > = (_set, get) => ({
   getVotingPoints: () => {
     const { votingPointsIndex } = get();
-    const currentStage = get().getCurrentStage();
-    const { pointsSystem } = resolveStagePointsSystem(
-      currentStage,
-      useGeneralStore.getState(),
-    );
+    const state = get();
+    const { pointsSystem } = readBallotPoints(readBallotChannel(state), state);
 
     if (votingPointsIndex > pointsSystem.length - 1)
       return pointsSystem[pointsSystem.length - 1]?.value ?? 0;

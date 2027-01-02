@@ -2,10 +2,15 @@ import { canShowByHand } from './moments';
 import { openResultsByHand, skipResults } from './store';
 
 import { hasBoardScreen, useBoardScreensStore } from '@/boardScreens/store';
-import { contendersOf } from '@/contenders/current';
+import { contendersOf, readBallotsLeft } from '@/contenders/current';
 import { canShowContendersByHand } from '@/contenders/rules';
 import { isDouzeComing, isLowerPointsListOpen } from '@/lowerPoints/store';
 import { useGeneralStore } from '@/state/generalStore';
+import {
+  getVoterIndex,
+  readBallotChannel,
+  useBallotChannel,
+} from '@/state/scoreboard/ballotRound';
 import type { ScoreboardState } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { isVoteIntroUp } from '@/voteIntro/store';
@@ -23,10 +28,15 @@ type Askable = 'during' | 'contenders';
 const getAskable = (state: ScoreboardState): Askable | null => {
   const stage = state.getCurrentStage();
 
-  if (canShowByHand(stage, state)) return 'during';
+  // Near the end of a televote given country by country both could show.
+  if (
+    canShowContendersByHand(stage, state, contendersOf, readBallotsLeft(state))
+  ) {
+    return 'contenders';
+  }
 
-  return canShowContendersByHand(stage, state, contendersOf)
-    ? 'contenders'
+  return canShowByHand(stage, readBallotChannel(state), state)
+    ? 'during'
     : null;
 };
 
@@ -58,8 +68,10 @@ const isGivingVote = (): boolean => {
   );
 };
 
-const openAfterVote = () => {
+const openAfterVote = (kind: Askable) => {
   const asked = useScoreboardStore.getState();
+  const channel = readBallotChannel(asked);
+  const voter = getVoterIndex(asked, channel);
 
   stopWaiting = useScoreboardStore.subscribe((state) => {
     const isSameShow =
@@ -67,20 +79,14 @@ const openAfterVote = () => {
       state.viewedStageId === asked.viewedStageId &&
       state.startCounter === asked.startCounter &&
       state.restartCounter === asked.restartCounter &&
-      // After the last jury the stop shows them.
-      !!state.getCurrentStage()?.isJuryVoting;
+      // After the last jury the stop shows them, after the last voter it's over.
+      readBallotChannel(state) === channel;
+    const voted = getVoterIndex(state, channel);
 
-    if (isSameShow && state.votingCountryIndex === asked.votingCountryIndex) {
-      return;
-    }
+    if (isSameShow && voted === voter) return;
 
     dropAskedResults();
-    if (
-      isSameShow &&
-      state.votingCountryIndex === asked.votingCountryIndex + 1
-    ) {
-      openResultsByHand();
-    }
+    if (isSameShow && voted === voter + 1) openResultsByHand(kind);
   });
 };
 
@@ -92,13 +98,17 @@ export const toggleResultsByHand = () => {
 
   if (!hasBoardScreen() || !askable) return;
 
-  if (askable === 'during' && isGivingVote()) openAfterVote();
+  if (readBallotChannel() && isGivingVote()) openAfterVote(askable);
   else openResultsByHand(askable);
 };
 
 /** What can be asked for now: the results so far, who can still win, nothing. */
 export const useAskableResults = (): Askable | null => {
   const hasScreen = useBoardScreensStore((state) => state.hasScreen);
+
+  // The choice of how the televote is given counts too.
+  useBallotChannel();
+
   const askable = useScoreboardStore(getAskable);
 
   return hasScreen ? askable : null;

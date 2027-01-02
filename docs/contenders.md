@@ -36,6 +36,14 @@ with 3 or 4 countries left; `rules.test.ts` runs them all.
 | Televote from the lowest points up | yes |
 | Pick qualifiers, the classic layout | no: no board to stand in for |
 
+**Country by country** (docs/televote-by-country.md) nobody waits for the
+televote: everyone gets points until the last voter. Four or fewer can win with
+11 to 26 voters left, far too early. So there it comes once at a set time, before
+the last 5 voters (`isBallotContendersMoment`), if two to ten entries can still
+win and there are 8 televoters or more. `contendersOf` counts only the voters
+left. By hand it's offered from the last ten voters on. On the real finals: 2016
+(three), 2019, 2021 and 2024 (two each); the other six are decided by then.
+
 It isn't in any action: `watchForContenders` sees it from the stage, so
 presentations, Random and typed points all have it, and so does a replay.
 

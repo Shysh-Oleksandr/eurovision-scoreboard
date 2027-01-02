@@ -100,9 +100,19 @@ How the intro and the flag parade's cards are drawn: Bands or Heart. Every theme
 pick one for all of them ("Intro style" in the interface).
 _Avoid_: animation, theme
 
+**Televote country by country**:
+A televote where every country gives its own 1 to 12, voter by voter, as the
+juries do. "Country by country" in settings.
+_Avoid_: televote ballots, split televote, detailed televote
+
+**Televote totals**:
+The usual televote: each entry gets all its points as one number. "One total
+each" in settings.
+_Avoid_: normal televote, combined televote
+
 **Results so far**:
 The first places (or everyone) on a screen of their own in the board's place,
-now and then during the jury vote.
+now and then during the jury vote, or a televote country by country.
 _Avoid_: recap (that's the year recap, and Eurovision's song clips), standings
 
 **Who can still win?**:

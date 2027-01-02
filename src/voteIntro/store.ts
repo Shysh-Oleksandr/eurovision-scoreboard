@@ -16,14 +16,20 @@ import {
   watchVote,
 } from '@/boardScreens/store';
 import { hasLowerPointsList } from '@/lowerPoints/store';
+import { StageVotingMode } from '@/models';
 import type { EventStage, VotingCountry } from '@/models';
 import { playHaptic } from '@/native/haptics';
 import { dropResultsDuring } from '@/resultsSoFar/store';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
-import { isJuryTogether } from '@/state/scoreboard/juryAnnouncement';
+import {
+  readBallotChannel,
+  useBallotChannel,
+} from '@/state/scoreboard/ballotRound';
+import { isJuryTogetherPhase } from '@/state/scoreboard/juryAnnouncement';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import type { ScoreboardState } from '@/state/scoreboard/types';
+import type { VoteChannel } from '@/state/scoreboard/voterChannels';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
 
@@ -44,6 +50,8 @@ export interface OpenIntro {
   speed: number;
   /** What it uncovers: the voter's list of lower points, or the board. */
   toList: boolean;
+  /** The voter's second turn: "Televote" stands under the name. */
+  isSecondRound: boolean;
 }
 
 interface VoteIntroState {
@@ -148,16 +156,17 @@ export const skipVoteIntro = (): boolean => {
 const getSetting = () =>
   resolveVoteIntro(useGeneralStore.getState().settings.voteIntro);
 
-/** A jury round with one voter at a time, and nothing given by this one. */
+/** A round with one voter at a time, and nothing given by this one. */
 const isVoteStart = (
   state: Pick<ScoreboardState, 'votingPointsIndex' | 'viewedStageId'>,
   stage: EventStage | undefined,
+  channel: VoteChannel | null,
 ): boolean =>
-  !!stage?.isJuryVoting &&
-  !stage.isOver &&
+  !!stage &&
+  channel !== null &&
   state.votingPointsIndex === 0 &&
   (!state.viewedStageId || state.viewedStageId === stage.id) &&
-  !isJuryTogether(stage);
+  !isJuryTogetherPhase(stage);
 
 /**
  * Plays the intro of the voter whose turn it is. False when there's none:
@@ -185,8 +194,9 @@ export const openVoteIntro = ({
   const state = useScoreboardStore.getState();
   const stage = state.getCurrentStage();
   const voter = useCountriesStore.getState().getVotingCountry();
+  const channel = readBallotChannel(state);
 
-  if (!voter || !isVoteStart(state, stage)) return false;
+  if (!voter || !isVoteStart(state, stage, channel)) return false;
   if (resolveStagePickQualifiers(stage, general.settings)) return false;
 
   const look = pickVoteIntroLook(
@@ -207,6 +217,9 @@ export const openVoteIntro = ({
       speed,
       toList:
         general.settings.juryPointsReveal === 'list' && hasLowerPointsList(),
+      isSecondRound:
+        channel === 'televote' &&
+        stage?.votingMode === StageVotingMode.JURY_AND_TELEVOTE,
     },
   });
   playHaptic({ id: 'snap' });
@@ -235,8 +248,9 @@ export const useAwaitsVoteIntro = (): boolean => {
   );
   const hasScreen = useBoardScreensStore((state) => state.hasScreen);
   const isDue = useVoteIntroStore((state) => !state.intro && !state.introduced);
+  const channel = useBallotChannel();
   const startsVote = useScoreboardStore((state) =>
-    isVoteStart(state, state.getCurrentStage()),
+    isVoteStart(state, state.getCurrentStage(), channel),
   );
 
   return presentsWithIntro && hasScreen && isDue && startsVote;

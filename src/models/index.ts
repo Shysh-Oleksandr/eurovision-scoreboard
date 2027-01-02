@@ -189,6 +189,11 @@ export interface StageOverrides {
    * ballot at once, then the televote (`together`, docs/jurors.md).
    */
   juryAnnouncement?: JuryAnnouncement;
+  /**
+   * The televote is given country by country instead of as totals; unset
+   * follows Settings (docs/televote-by-country.md).
+   */
+  televoteByCountry?: boolean;
   odds?: StageOddsOverride;
 }
 
@@ -210,6 +215,11 @@ export interface EventStage {
   voterChannels?: VoterChannels;
   isOver: boolean;
   isJuryVoting: boolean;
+  /**
+   * Its televote started country by country and goes on so, whatever the
+   * choice is by now. Written with its first points.
+   */
+  televoteByCountry?: true;
   isLastStage?: boolean;
   qualifiesTo?: QualifierTarget[]; // Which stages this stage qualifies to and how many
   isPreparedForNextStage?: boolean; // is set to true when user opens predefinition modal; needed to call prepareForNextStage only once

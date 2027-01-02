@@ -47,6 +47,10 @@ import {
 } from '@/data/countries/entrySongs';
 import { cleanJurors } from '@/state/jurors';
 import { safeLocalStorage } from '@/state/safeLocalStorage';
+import {
+  getVoterIndex,
+  readBallotChannel,
+} from '@/state/scoreboard/ballotRound';
 import { clampJurySize } from '@/state/scoreboard/jurySize';
 import {
   filterVotersByChannel,
@@ -494,6 +498,11 @@ export const useCountriesStore = create<CountriesState>()(
 
             const resolvedChannel =
               channel ?? getStagePhaseChannel(relevantStage);
+            // The round on the board: whose turn it is goes by these.
+            const isTelevoteRound =
+              !channel &&
+              relevantStageId === currentStageId &&
+              readBallotChannel() === 'televote';
             const voters = filterVotersByChannel(
               relevantStage.votingCountries || [],
               resolvedChannel,
@@ -503,37 +512,38 @@ export const useCountriesStore = create<CountriesState>()(
             // A combined stage calls only voters with a ballot: a contest
             // saved before every voter gave one (the Rest of the World)
             // would otherwise stall on them (docs/combined-voting.md).
-            const combined = predefinedVotes?.[relevantStage.id]?.combined;
+            // The televote country by country does the same.
+            const votes = predefinedVotes?.[relevantStage.id];
+            const ballots =
+              resolvedChannel === 'combined'
+                ? votes?.combined
+                : isTelevoteRound
+                ? votes?.televote
+                : undefined;
 
-            if (
-              resolvedChannel !== 'combined' ||
-              !combined ||
-              Object.keys(combined).length === 0
-            ) {
-              return voters;
-            }
+            if (!ballots || Object.keys(ballots).length === 0) return voters;
 
             return voters.filter(
-              (voter) => (combined[voter.code]?.length ?? 0) > 0,
+              (voter) => (ballots[voter.code]?.length ?? 0) > 0,
             );
           },
 
           getVotingCountry: () => {
             const { getStageVotingCountries } = get();
 
-            const { votingCountryIndex, getCurrentStage } =
-              useScoreboardStore.getState();
-
-            const currentStage = getCurrentStage();
+            const state = useScoreboardStore.getState();
+            const currentStage = state.getCurrentStage();
 
             // Nobody's turn once the stage is over. The index can still point
             // at an entry: a stage without a televote ends on its number of
             // voters, and Eurovision 1956 has 7 voters for 14 entries.
             if (currentStage?.isOver) return undefined;
 
-            return currentStage?.isJuryVoting
-              ? getStageVotingCountries()[votingCountryIndex]
-              : currentStage?.countries[votingCountryIndex];
+            const channel = readBallotChannel(state);
+
+            return channel
+              ? getStageVotingCountries()[getVoterIndex(state, channel)]
+              : currentStage?.countries[state.votingCountryIndex];
           },
 
           getVotingCountriesLength: () => {

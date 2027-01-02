@@ -48,6 +48,12 @@ by the theme and never restyled here, only sized.
 - **Televote count** ("Awarded: n / x") is secondary: a quiet "265 / 1044"
   inside the field everywhere; its share is the round's progress line. An
   over-the-limit error floats above the stripe rather than growing it.
+- **The televote country by country** (docs/televote-by-country.md) is the jury
+  vote again: same rows, window, strip and screens. Only three small things say
+  which round it is: "Televote" under the name in the intro, "11th of 36
+  televotes" under the flag, and the theme's own televote colour on the points
+  just given. Count televotes rather than adding a word before the count: a
+  phone cuts "Televote, 11th of 36 countries" off.
 - **Real votes label:** while a real show replays, the header's contest
   line says so in words, in its own font and colour: "Eurovision 2008, real
   votes". A what-if names what it changed instead ("Eurovision 2023, juries

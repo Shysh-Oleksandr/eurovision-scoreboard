@@ -840,6 +840,8 @@
       "addCountry": "Adicionar {name}",
       "predefined": "Votos predefinidos para esta fase",
       "predefinedHint": "Defina os votos à mão antes de a fase começar.",
+      "televoteByCountry": "Televoto país a país",
+      "televoteByCountryHint": "Cada país dá o seu televoto como um júri.",
       "predefinedFollowsOn": "Ativado nas Definições; esta fase segue-as.",
       "predefinedFollowsOff": "Desativado nas Definições; esta fase segue-as.",
       "predefinedOwnOn": "Ativado só nesta fase; desativado nas Definições.",
@@ -917,6 +919,7 @@
     "juryVoting": "Votação do júri",
     "voting": "Votação",
     "ordinalOfCountries": "<span>{index, selectordinal, one {#º} two {#º} few {#º} other {#º}}</span> de <span>{length}</span> países",
+    "ordinalOfTelevotes": "<span>{index, selectordinal, one {#º} two {#º} few {#º} other {#º}}</span> de <span>{length}</span> televotos",
     "enterTelevotePoints": "Insira os pontos do televoto",
     "totalTelevotePointsCannotExceed": "O total de pontos do televoto não pode exceder {count}",
     "maxPossibleTelevotePoints": "O número máximo possível de pontos é {count}",
@@ -969,6 +972,7 @@
     "voteIntro": {
       "title": "Intro antes de cada voto",
       "skip": "Saltar a intro",
+      "televote": "Televoto",
       "options": {
         "off": "Não",
         "presentations": "Nas apresentações",
@@ -1006,6 +1010,7 @@
       "title": "Resultados parciais",
       "show": "Mostrar resultados parciais",
       "after": "Resultados após {voted} de {total} {kind, select, jurors {jurados} countries {países} other {votantes}}",
+      "afterTelevotes": "Resultados após {voted} de {total} televotos",
       "afterAll": "Resultados após todos os {kind, select, jurors {jurados} countries {júris} other {votantes}}",
       "inTheLead": "Na frente",
       "options": {
@@ -1200,6 +1205,7 @@
       "thisVote": "Este voto",
       "thisCountry": "Este país",
       "allJuries": "Todos os júris",
+      "allTelevotes": "Todos os televotos",
       "allVoters": "Todos os votantes",
       "allCountries": "Todos os países",
       "present": "Apresentar",
@@ -2179,7 +2185,7 @@
       },
       "points": {
         "title": "Dar os pontos tu",
-        "text": "No voto dos júris, escolhe um país no marcador e ele recebe os pontos seguintes. No televoto, escreve quantos pontos recebe cada país. Para decidir todos os votos antes da gala, ativa <b>{ownVotes}</b>.",
+        "text": "No voto dos júris, escolhe um país no marcador e ele recebe os pontos seguintes. No televoto, escreve quantos pontos recebe cada país. Com <b>{byCountry}</b> nas Definições, cada país dá o seu televoto como um júri. Para decidir todos os votos antes da gala, ativa <b>{ownVotes}</b>.",
         "words": "manual à mão votos predefinidos totais tabela excel importar"
       },
       "odds": {
@@ -2602,6 +2608,7 @@
       "nothing": "Nenhuma definição corresponde a «{query}»",
       "partOf": "Faz parte de «{setting}».",
       "partOfOff": "Faz parte de «{setting}», que está desativado.",
+      "onlyWith": "Só com «{option}» em «{setting}».",
       "open": "Abrir",
       "odds": "Odds de cada país",
       "oddsHint": "A probabilidade de receber pontos dos júris e do público.",
@@ -2634,6 +2641,11 @@
       "juryScaleHint": "Todos os 1, depois todos os 2, como no Júnior 2024",
       "votePopupsHint": "Ocupam o lugar do votante durante cerca de três segundos.",
       "resultsSoFarHint": "Mostra os líderes de vez em quando, e todos após o último júri.",
+      "televoteGiving": "Como é dado o televoto",
+      "televoteTotal": "Um total cada",
+      "televoteTotalHint": "Cada canção recebe todos os pontos do televoto de uma vez.",
+      "televoteByCountry": "País a país",
+      "televoteByCountryHint": "Cada país dá os seus pontos como um júri. A intro, os pontos do júri, os popups e os resultados parciais também valem aqui.",
       "televoteOrder": "Quem recebe primeiro os pontos do televoto",
       "televoteOrderJury": "Último nos júris",
       "televoteOrderJuryHint": "Como na Eurovisão desde 2019.",

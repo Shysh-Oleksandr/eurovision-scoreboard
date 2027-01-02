@@ -51,6 +51,10 @@ import {
 } from '@/resultsSoFar/moments';
 import type { ShortcutOverrides } from '@/shortcuts/actions';
 import { safeLocalStorage } from '@/state/safeLocalStorage';
+import {
+  DEFAULT_TELEVOTE_GIVING,
+  TelevoteGiving,
+} from '@/state/scoreboard/televoteGiving';
 import { useAuthStore } from '@/state/useAuthStore';
 import { applyDocumentFonts } from '@/theme/customFonts';
 import { normalizeFontAlias } from '@/theme/fontAliases';
@@ -162,6 +166,7 @@ export const DEFAULT_SETTINGS: Settings = {
   enableSplitScreenForLastQualifier: false,
   splitScreenCandidatesCount: 3,
   revealTelevoteLowestToHighest: false,
+  televoteGiving: DEFAULT_TELEVOTE_GIVING,
   presentationModeEnabled: true,
   useGroupedJuryPoints: false,
   juryPointsReveal: 'list',
@@ -322,6 +327,8 @@ export interface Settings {
   enableSplitScreenForLastQualifier: boolean;
   splitScreenCandidatesCount: number;
   revealTelevoteLowestToHighest: boolean;
+  /** One total per entry, or country by country (docs/televote-by-country.md). */
+  televoteGiving: TelevoteGiving;
   presentationModeEnabled: boolean;
   /**
    * Read by app versions up to 1.4 only; `juryPointsReveal` took over. A new

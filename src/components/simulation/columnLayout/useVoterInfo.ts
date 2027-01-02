@@ -8,13 +8,20 @@ import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { VoterKind, voterKindOf } from '@/state/jurors';
 import {
+  useBallotChannel,
+  useVoterIndex,
+} from '@/state/scoreboard/ballotRound';
+import {
   isJuryTogether,
   isJuryTogetherPhase,
 } from '@/state/scoreboard/juryAnnouncement';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 export type VoterPhase =
-  /** A jury (or combined) voter gives the points system to the board. */
+  /**
+   * A voter gives the points system to the board: a jury, a combined voter,
+   * or a country's televote (`isTelevote`).
+   */
   | 'jury'
   /** One country's televote points are entered, lowest jury score first. */
   | 'televote'
@@ -42,6 +49,10 @@ export interface VoterInfo {
   /** The jury value given next, or the televote value being revealed. */
   points: number;
   isCombined: boolean;
+  /** The voters give their televote (docs/televote-by-country.md). */
+  isTelevote: boolean;
+  /** They gave their jury's points before: the words say which these are. */
+  isSecondRound: boolean;
   /** Who the round's voters are: the caption says jurors or voters when some are jurors. */
   voterKind: VoterKind;
   /**
@@ -58,10 +69,8 @@ export interface VoterInfo {
  */
 export const useVoterInfo = (): VoterInfo => {
   const {
-    isJuryVoting,
     votingMode,
     stageCountriesLength,
-    votingCountryIndex,
     televotingProgress,
     votingPoints,
     currentRevealTelevotePoints,
@@ -71,10 +80,8 @@ export const useVoterInfo = (): VoterInfo => {
       const stage = state.getCurrentStage();
 
       return {
-        isJuryVoting: !!stage?.isJuryVoting,
         votingMode: stage?.votingMode,
         stageCountriesLength: stage?.countries.length ?? 0,
-        votingCountryIndex: state.votingCountryIndex,
         televotingProgress: state.televotingProgress,
         votingPoints: state.getVotingPoints(),
         currentRevealTelevotePoints: state.currentRevealTelevotePoints,
@@ -82,6 +89,8 @@ export const useVoterInfo = (): VoterInfo => {
       };
     }),
   );
+  const channel = useBallotChannel();
+  const voterIndex = useVoterIndex();
   const revealTelevoteLowestToHighest = useGeneralStore(
     (state) => state.settings.revealTelevoteLowestToHighest,
   );
@@ -105,6 +114,9 @@ export const useVoterInfo = (): VoterInfo => {
   // Read imperatively; the subscriptions above (index, phase) keep it fresh.
   const votingCountry = getVotingCountry();
   const isCombined = votingMode === StageVotingMode.COMBINED;
+  const isTelevote = channel === 'televote';
+  const isSecondRound =
+    isTelevote && votingMode === StageVotingMode.JURY_AND_TELEVOTE;
 
   if (paradeCard) {
     const { entry, index, total } = paradeCard;
@@ -118,6 +130,8 @@ export const useVoterInfo = (): VoterInfo => {
       progress: index / total,
       points: 0,
       isCombined,
+      isTelevote: false,
+      isSecondRound: false,
       voterKind: 'countries',
       together: false,
       juryVoters: [],
@@ -140,28 +154,32 @@ export const useVoterInfo = (): VoterInfo => {
       progress: 1,
       points: 0,
       isCombined: false,
+      isTelevote: false,
+      isSecondRound: false,
       voterKind: voterKindOf(juryVoters),
       together,
       juryVoters: together ? juryVoters : [],
     };
   }
 
-  if (isJuryVoting) {
+  if (channel) {
     const total = getVotingCountriesLength();
-    const juryVoters = getStageVotingCountries();
+    const voters = getStageVotingCountries();
 
     return {
       phase: 'jury',
       country: votingCountry,
       atStop,
-      index: votingCountryIndex + 1,
+      index: voterIndex + 1,
       total,
-      progress: total ? Math.min(votingCountryIndex / total, 1) : 0,
+      progress: total ? Math.min(voterIndex / total, 1) : 0,
       points: pointsAfterList ?? votingPoints,
       isCombined,
-      voterKind: voterKindOf(juryVoters),
+      isTelevote,
+      isSecondRound,
+      voterKind: voterKindOf(voters),
       together: juryTogether,
-      juryVoters: juryTogether ? juryVoters : [],
+      juryVoters: juryTogether ? voters : [],
     };
   }
 
@@ -176,6 +194,8 @@ export const useVoterInfo = (): VoterInfo => {
       : 0,
     points: currentRevealTelevotePoints ?? 0,
     isCombined,
+    isTelevote: false,
+    isSecondRound: false,
     // The televote goes through the entries.
     voterKind: 'countries',
     together: false,

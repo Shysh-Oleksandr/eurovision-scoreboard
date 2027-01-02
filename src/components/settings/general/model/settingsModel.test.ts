@@ -114,6 +114,29 @@ describe('general settings model', () => {
     expect(findSetting(CATEGORIES, 'nothing')).toBeNull();
   });
 
+  it('leaves out what only matters for televote totals', () => {
+    const needing = allItems.filter((item) => item.needs);
+
+    expect(needing.map(({ id }) => id)).toEqual([
+      'revealTelevoteLowestToHighest',
+      'shouldLimitManualTelevotePoints',
+      'animateTelevotePoints',
+      'enableFinalReveal',
+    ]);
+    needing.forEach(({ needs }) => {
+      expect(resolveKey(needs!.labelKey)).toEqual(expect.any(String));
+      expect(resolveKey(needs!.optionKey)).toEqual(expect.any(String));
+      expect(needs!.isMet(DEFAULT_SETTINGS)).toBe(true);
+      expect(
+        needs!.isMet({ ...DEFAULT_SETTINGS, televoteGiving: 'country' }),
+      ).toBe(false);
+    });
+    // A link to one of them lands on what hides it.
+    expect(findSetting(CATEGORIES, 'finalRevealStyle')?.needs).toBe(
+      'televoteGiving',
+    );
+  });
+
   it('references only messages that exist', () => {
     const keys = [
       ...CATEGORIES.flatMap((c) => [

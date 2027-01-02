@@ -98,6 +98,9 @@ in nine languages.
   something looks** (Jury points, Final reveal, Winner). Off comes last.
 - **Pictures** (`pictures/`) are small drawings in the theme's jury colours and
   row shape, on a darkened page. They show the difference, not the screen.
+- **A setting another choice makes useless goes** (`needs`), wherever it stands:
+  with the televote country by country there's no final reveal to pick. The
+  search still finds it and says which option it needs.
 - **Settings of a setting** sit under it, indented, only while they do
   something. Rare ones wait behind a line ("Amount, length and speed").
 - **Preview** plays what's picked, over the window, next to the choice.

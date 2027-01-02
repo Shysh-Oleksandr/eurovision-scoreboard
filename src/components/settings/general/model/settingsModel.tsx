@@ -43,7 +43,7 @@ import {
   televoteOrderChoice,
   winnerChoice,
 } from './choices';
-import { Category, ChoiceOption } from './types';
+import { Category, ChoiceOption, SettingNeed } from './types';
 
 import {
   CONFETTI_AMOUNT_RANGE,
@@ -55,6 +55,7 @@ import { FLAG_PARADE_OPTIONS } from '@/flagParade/settings';
 import { DISPLAY_SIZES } from '@/native/displaySize';
 import { RESULTS_SO_FAR_OPTIONS } from '@/resultsSoFar/moments';
 import { applyHistoricalNames } from '@/state/historicalNames';
+import { resolveTelevoteGiving } from '@/state/scoreboard/televoteGiving';
 import { getInterfaceFontSelectOptions } from '@/theme/fontAliases';
 import { VOTE_INTRO_LOOK_OPTIONS, VOTE_INTRO_OPTIONS } from '@/voteIntro/looks';
 import { VOTE_POPUPS_OPTIONS } from '@/votePopups/settings';
@@ -74,6 +75,15 @@ const isOn = (value: string) => value !== 'off';
  * it. Message keys are full paths. A setting that needs a line of
  * explanation has it in sight (`descKey`), never behind an icon.
  */
+/** Country by country there are no totals to order, limit or reveal. */
+const TELEVOTE_TOTALS: SettingNeed = {
+  id: 'televoteGiving',
+  labelKey: 'settings.list.televoteGiving',
+  optionKey: 'settings.list.televoteTotal',
+  isMet: (settings) =>
+    resolveTelevoteGiving(settings.televoteGiving) === 'total',
+};
+
 export const CATEGORIES: Category[] = [
   {
     id: 'show',
@@ -212,35 +222,59 @@ export const CATEGORIES: Category[] = [
         items: [
           {
             kind: 'segmented',
-            id: 'revealTelevoteLowestToHighest',
-            choice: televoteOrderChoice,
-            labelKey: 'settings.list.televoteOrder',
+            id: 'televoteGiving',
+            choice: keyChoice('televoteGiving'),
+            labelKey: 'settings.list.televoteGiving',
             options: () => [
               {
-                value: 'jury',
-                labelKey: 'settings.list.televoteOrderJury',
-                descKey: 'settings.list.televoteOrderJuryHint',
+                value: 'total',
+                labelKey: 'settings.list.televoteTotal',
+                descKey: 'settings.list.televoteTotalHint',
               },
               {
-                value: 'lowest',
-                labelKey: 'settings.list.televoteOrderLowest',
-                descKey: 'settings.list.televoteOrderLowestHint',
+                value: 'country',
+                labelKey: 'settings.list.televoteByCountry',
+                descKey: 'settings.list.televoteByCountryHint',
               },
             ],
-          },
-          {
-            kind: 'switch',
-            id: 'shouldLimitManualTelevotePoints',
-            settingKey: 'shouldLimitManualTelevotePoints',
-            labelKey: 'settings.list.limitTelevote',
-            descKey: 'settings.list.limitTelevoteHint',
-          },
-          {
-            kind: 'switch',
-            id: 'animateTelevotePoints',
-            settingKey: 'animateTelevotePoints',
-            labelKey: 'settings.list.animateTelevote',
-            descKey: 'settings.list.animateTelevoteHint',
+            childrenWhen: (value) => value !== 'country',
+            children: [
+              {
+                kind: 'segmented',
+                id: 'revealTelevoteLowestToHighest',
+                needs: TELEVOTE_TOTALS,
+                choice: televoteOrderChoice,
+                labelKey: 'settings.list.televoteOrder',
+                options: () => [
+                  {
+                    value: 'jury',
+                    labelKey: 'settings.list.televoteOrderJury',
+                    descKey: 'settings.list.televoteOrderJuryHint',
+                  },
+                  {
+                    value: 'lowest',
+                    labelKey: 'settings.list.televoteOrderLowest',
+                    descKey: 'settings.list.televoteOrderLowestHint',
+                  },
+                ],
+              },
+              {
+                kind: 'switch',
+                id: 'shouldLimitManualTelevotePoints',
+                needs: TELEVOTE_TOTALS,
+                settingKey: 'shouldLimitManualTelevotePoints',
+                labelKey: 'settings.list.limitTelevote',
+                descKey: 'settings.list.limitTelevoteHint',
+              },
+              {
+                kind: 'switch',
+                id: 'animateTelevotePoints',
+                needs: TELEVOTE_TOTALS,
+                settingKey: 'animateTelevotePoints',
+                labelKey: 'settings.list.animateTelevote',
+                descKey: 'settings.list.animateTelevoteHint',
+              },
+            ],
           },
           {
             kind: 'switch',
@@ -252,6 +286,7 @@ export const CATEGORIES: Category[] = [
           {
             kind: 'tiles',
             id: 'enableFinalReveal',
+            needs: TELEVOTE_TOTALS,
             aliases: ['finalRevealStyle'],
             choice: finalRevealChoice,
             labelKey: 'settings.list.finalReveal',

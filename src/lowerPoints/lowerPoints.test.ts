@@ -48,6 +48,7 @@ const build = (
 ) =>
   buildLowerPointsList({
     stage: stage(),
+    channel: 'jury',
     ballot: ballotOf(pointsSystem),
     pointsSystem,
     votingPointsIndex: 0,
@@ -116,7 +117,7 @@ describe('buildLowerPointsList', () => {
     expect(build(system([12, 1, 2, 3]))).toBeNull();
     expect(build(ESC, { votingPointsIndex: 2 })).toBeNull();
     expect(build(ESC, { ballot: undefined })).toBeNull();
-    expect(build(ESC, { stage: stage({ isJuryVoting: false }) })).toBeNull();
+    expect(build(ESC, { channel: null })).toBeNull();
     expect(build(ESC, { stage: stage({ isOver: true }) })).toBeNull();
     expect(
       build(ESC, {

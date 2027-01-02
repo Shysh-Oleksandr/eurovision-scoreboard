@@ -127,7 +127,11 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
         },
         {
           id: 'all',
-          label: voter.isCombined ? t('allVoters') : t('allJuries'),
+          label: voter.isCombined
+            ? t('allVoters')
+            : voter.isTelevote
+            ? t('allTelevotes')
+            : t('allJuries'),
           run: finishAll,
         },
       ];
@@ -154,6 +158,7 @@ export const useRandomActions = (voter: VoterInfo): RandomAction[] => {
     voter.points,
     voter.country?.name,
     voter.isCombined,
+    voter.isTelevote,
     voter.phase,
     voter.together,
     finishJuryVotingRandomly,

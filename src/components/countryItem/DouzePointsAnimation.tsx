@@ -21,7 +21,7 @@ import { getDouzeOptionsSupport, getDouzeSpec } from '@/douze/registry';
 import { useRowFlagColors } from '@/douze/useRowFlagColors';
 import { playHaptic } from '@/native/haptics';
 import { useGeneralStore } from '@/state/generalStore';
-import { useScoreboardStore } from '@/state/scoreboardStore';
+import { useGivenPointsSystem } from '@/state/scoreboard/ballotRound';
 import { playThemeSound } from '@/theme/playThemeSound';
 import { DEFAULT_THEME_SPECIFICS } from '@/theme/themeSpecifics';
 import { DouzePointsAnimationMode } from '@/theme/types';
@@ -447,13 +447,7 @@ const DouzePointsAnimation: React.FC<DouzePointsAnimationProps> = ({
   entryColors,
   heldAtMs,
 }) => {
-  const globalPointsSystem = useGeneralStore((state) => state.pointsSystem);
-  const stageJuryOverride = useScoreboardStore((state) => {
-    if (isThemePreview) return undefined;
-
-    return state.getCurrentStage()?.overrides?.pointsSystem?.pointsSystem;
-  });
-  const pointsSystem = stageJuryOverride ?? globalPointsSystem;
+  const pointsSystem = useGivenPointsSystem();
   const themeYear = useGeneralStore(
     (state) => state.customTheme?.baseThemeYear ?? state.themeYear,
   );

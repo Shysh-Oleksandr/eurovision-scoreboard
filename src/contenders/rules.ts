@@ -21,6 +21,21 @@ const MIN_ENTRIES = 8;
 /** Asked for by hand: with more still waiting it would be the whole board. */
 const MAX_WAITING_BY_HAND = 9;
 
+/** Country by country they show before this many voters, the last ones… */
+export const LAST_VOTERS = 5;
+/** …of at least this many. */
+const MIN_VOTERS = 8;
+/** Asked for by hand: from here on. */
+const LAST_VOTERS_BY_HAND = 10;
+/** More than this don't fit, and then it's too early to say. */
+const MAX_BALLOT_CONTENDERS = 10;
+
+/** A televote given country by country: who still has to vote. */
+export interface BallotsLeft {
+  voters: number;
+  left: number;
+}
+
 export interface Contender {
   code: string;
   points: number;
@@ -97,17 +112,47 @@ export const hasContenders = (stage: EventStage): boolean =>
   isFinalStage(stage) &&
   countWaiting(stage) >= 2;
 
+/** Somebody can still pass the leader, and there aren't too many to show. */
+const fits = ({ length }: Contender[]) =>
+  length >= 2 && length <= MAX_BALLOT_CONTENDERS;
+
+/**
+ * Country by country everyone goes on getting points, so they come once at a
+ * set time: before the last voters, if it isn't decided by then.
+ * `before` and `now` are the round around one voter's last points.
+ */
+export const isBallotContendersMoment = (
+  stage: EventStage,
+  before: BallotsLeft | null,
+  now: BallotsLeft | null,
+  contendersOf: (stage: EventStage) => Contender[],
+): boolean =>
+  !!before &&
+  !!now &&
+  now.voters >= MIN_VOTERS &&
+  now.left === LAST_VOTERS &&
+  before.left === LAST_VOTERS + 1 &&
+  hasContenders(stage) &&
+  fits(contendersOf(stage));
+
 /** Whether they can be asked for: near the end, and nobody has won yet. */
 export const canShowContendersByHand = (
   stage: EventStage | null | undefined,
   { viewedStageId }: Pick<ScoreboardState, 'viewedStageId'>,
   contendersOf: (stage: EventStage) => Contender[],
-): boolean =>
-  !!stage &&
-  (!viewedStageId || viewedStageId === stage.id) &&
-  hasContenders(stage) &&
-  countWaiting(stage) <= MAX_WAITING_BY_HAND &&
-  contendersOf(stage).length >= 2;
+  ballots: BallotsLeft | null = null,
+): boolean => {
+  if (!stage || (viewedStageId && viewedStageId !== stage.id)) return false;
+  if (!hasContenders(stage)) return false;
+  if (ballots) {
+    return ballots.left <= LAST_VOTERS_BY_HAND && fits(contendersOf(stage));
+  }
+
+  return (
+    countWaiting(stage) <= MAX_WAITING_BY_HAND &&
+    contendersOf(stage).length >= 2
+  );
+};
 
 /**
  * The points that brought it down to a few: `before` and `after` are the

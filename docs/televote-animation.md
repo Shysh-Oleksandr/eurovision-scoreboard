@@ -24,6 +24,9 @@ already knows how long to wait.
 | The last country with the reveal off or skipped | yes, on the board |
 | The classic layout | yes, it has the same rows |
 
+A televote given country by country (docs/televote-by-country.md) has no totals:
+its 12s are the jury vote's, with the 12's own flag, sound and haptic.
+
 It's only a view in a store of its own: never saved, never in the undo history,
 gone after a reload. It looks at the scoreboard while something plays and drops
 a country whose points are gone (undo, restart, leaving, loading), or all of

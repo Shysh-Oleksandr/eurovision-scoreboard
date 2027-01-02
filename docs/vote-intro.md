@@ -16,6 +16,10 @@ spokesperson with a name or photo isn't part of it.
 
 ## 1. When it plays
 
+A voter who gives its jury's points and later its televote (docs/televote-by-
+country.md) has two; the second says "Televote" under the name
+(`isSecondRound`).
+
 It's the first step of a voter's vote, the first voter included, and only
 while that voter has given nothing (`votingPointsIndex` 0).
 

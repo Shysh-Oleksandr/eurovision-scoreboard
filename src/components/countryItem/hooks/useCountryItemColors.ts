@@ -9,6 +9,8 @@ type Props = {
   isCountryVotingFinished: boolean;
   isActive: boolean;
   isUnqualified: boolean;
+  /** The points just given are the televote's, country by country. */
+  isTelevotePoints?: boolean;
   /** The jury's voting country: its total in the voting colours. */
   votingColors?: VotingCountryColors | null;
 };
@@ -19,6 +21,7 @@ export const useCountryItemColors = ({
   isCountryVotingFinished,
   isActive,
   isUnqualified,
+  isTelevotePoints = false,
   votingColors = null,
 }: Props) => {
   const pointsBgClass = useMemo(() => {
@@ -66,10 +69,11 @@ export const useCountryItemColors = ({
   ]);
 
   let lastPointsBgClass: string;
+
   if (isUnqualified) {
     lastPointsBgClass =
       'bg-countryItem-unqualifiedLastPointsBg text-countryItem-unqualifiedLastPointsBg';
-  } else if (isJuryVoting) {
+  } else if (isJuryVoting && !isTelevotePoints) {
     lastPointsBgClass =
       'bg-countryItem-juryLastPointsBg text-countryItem-juryLastPointsBg';
   } else if (isActive) {
@@ -84,9 +88,10 @@ export const useCountryItemColors = ({
   }
 
   let lastPointsTextClass: string;
+
   if (isUnqualified) {
     lastPointsTextClass = 'text-countryItem-unqualifiedLastPointsText';
-  } else if (isJuryVoting) {
+  } else if (isJuryVoting && !isTelevotePoints) {
     lastPointsTextClass = 'text-countryItem-juryLastPointsText';
   } else if (isActive) {
     lastPointsTextClass = 'text-countryItem-televoteActiveLastPointsText';

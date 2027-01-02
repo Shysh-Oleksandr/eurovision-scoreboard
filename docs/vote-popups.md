@@ -41,7 +41,8 @@ No action knows about them: `onBoardChanged` reads the board before and after
 | All juries, All at once, Quick result | no |
 | Combined, jury only | not after the last voter: the winner follows |
 | The last jury before a televote | yes, then the stop. Not with Results so far off: the window is the televote's at once |
-| Televote | no: the window already shows who has just got points |
+| Televote as totals | no: the window already shows who has just got points |
+| Televote country by country | yes, the first seventh of its voters skipped again |
 | JESC 2024 reveal, Pick qualifiers, the classic layout | no (`hasBoardScreen`) |
 
 ## 2. The sequence (`store.ts`)

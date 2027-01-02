@@ -85,7 +85,8 @@ scrolls on its own.
   keeps its labels: Jury and Televote columns with the stats' swatches and
   the counts in the headers, 44px check buttons, the last channel locked.
   No channel empty: the error bar above the footer offers both fixes in place.
-- **General** is the stage editor's voting well with its hint, then pressed
+- **General** is the stage editor's voting well with its hint, the televote
+  country by country right under it (it says how that mode's televote runs), then pressed
   toggles with a check (`StageToggle`) whose hint says whether the stage
   follows Settings, then Points with "Same as Settings." or "Only this
   stage. Use Settings' points", a preset well, and each points system as a

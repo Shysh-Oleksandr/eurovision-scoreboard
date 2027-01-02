@@ -12,12 +12,16 @@ import {
 
 import { getStepMs } from '@/boardScreens/pace';
 import { useBoardScreensStore, watchVote } from '@/boardScreens/store';
-import { EventStage, StageVotingMode } from '@/models';
+import { EventStage } from '@/models';
 import { resolveResultsSoFar } from '@/resultsSoFar/moments';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
-import { isJuryTogether } from '@/state/scoreboard/juryAnnouncement';
-import { resolveStagePointsSystem } from '@/state/scoreboard/stageOverrides';
+import {
+  getVoterIndex,
+  readBallotChannel,
+  readBallotPoints,
+} from '@/state/scoreboard/ballotRound';
+import { isJuryTogetherPhase } from '@/state/scoreboard/juryAnnouncement';
 import type { ScoreboardState } from '@/state/scoreboard/types';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { resolveThemeSpecificsForGeneralState } from '@/theme/themeSpecifics';
@@ -189,47 +193,50 @@ const onBoardChanged = (state: ScoreboardState, before: ScoreboardState) => {
   const setting = getSetting();
   const stage = currentStage(state);
   const previous = currentStage(before);
+  // Whose ballot these points were from.
+  const channel = readBallotChannel(before);
 
   if (
+    !channel ||
     setting === 'off' ||
     !stage ||
     previous?.id !== stage.id ||
-    !previous.isJuryVoting ||
-    // The last voter of a jury-only or combined stage: the winner follows.
+    // The round's last voter when nobody votes after it: the winner follows.
     stage.isOver ||
     previous.votingCountries !== stage.votingCountries ||
     (state.viewedStageId && state.viewedStageId !== stage.id) ||
-    isJuryTogether(stage)
+    isJuryTogetherPhase(previous)
   ) {
     return;
   }
 
   const general = useGeneralStore.getState();
-  const isCombined = stage.votingMode === StageVotingMode.COMBINED;
+  // The juries' even when their last points have just ended their round.
   const voters = useCountriesStore
     .getState()
     .getStageVotingCountries(
       stage.id,
-      isCombined ? undefined : { channel: 'jury' },
+      channel === 'jury' ? { channel } : undefined,
     );
-  const index = before.votingCountryIndex;
+  const index = getVoterIndex(before, channel);
+  const isSameRound = readBallotChannel(state) === channel;
   const voter = voters[index];
   // The last jury: only with the stop before the televote, or the window is
   // the televote's right away.
-  const isVoterDone = stage.isJuryVoting
-    ? state.votingCountryIndex === index + 1
+  const isVoterDone = isSameRound
+    ? getVoterIndex(state, channel) === index + 1
     : index === voters.length - 1 &&
       resolveResultsSoFar(general.settings.resultsSoFar) !== 'off';
   const isSameVoter =
-    stage.isJuryVoting &&
-    state.votingCountryIndex === index &&
+    isSameRound &&
+    getVoterIndex(state, channel) === index &&
     state.votingPointsIndex > before.votingPointsIndex;
 
   if (!voter || (!isVoterDone && !isSameVoter)) return;
 
   const stageVotes = state.predefinedVotes[stage.id];
-  const ballot = stageVotes?.[isCombined ? 'combined' : 'jury']?.[voter.code];
-  const { pointsSystem } = resolveStagePointsSystem(stage, general);
+  const ballot = stageVotes?.[channel]?.[voter.code];
+  const { pointsSystem } = readBallotPoints(channel, state);
   const topIndex =
     setting === 'leaderAndDouze' ? getTopValueIndex(pointsSystem) : -1;
   const isTopGiven =
@@ -245,6 +252,7 @@ const onBoardChanged = (state: ScoreboardState, before: ScoreboardState) => {
         ballot,
         voted: index + 1,
         voters: voters.length,
+        isTelevote: channel === 'televote',
       })
     : null;
 

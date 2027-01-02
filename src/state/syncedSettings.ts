@@ -81,6 +81,7 @@ export const SYNCED_SETTINGS_KEYS = [
   'enableSplitScreenForLastQualifier',
   'splitScreenCandidatesCount',
   'revealTelevoteLowestToHighest',
+  'televoteGiving',
   'shouldLimitManualTelevotePoints',
   'useGroupedJuryPoints',
   'juryPointsReveal',

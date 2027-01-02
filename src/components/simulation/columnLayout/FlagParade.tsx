@@ -17,6 +17,7 @@ import { CARD_IN_S } from '@/flagParade/timings';
 import { prefersReducedMotion } from '@/lowerPoints/entrances';
 import type { VotingCountry } from '@/models';
 import { noteIntroPlayed } from '@/native/crashWatch/crumbs';
+import { useBallotChannel } from '@/state/scoreboard/ballotRound';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 import { getVoterColors, preloadVoter } from '@/voteIntro/colors';
@@ -84,9 +85,7 @@ const ParadeScreen = ({
   const lastRef = useRef<Card | null>(null);
   const [box, setBox] = useState<React.CSSProperties>({});
   const { uppercaseEntryName } = useThemeSpecifics();
-  const isJuryVoting = useScoreboardStore(
-    (state) => !!state.getCurrentStage()?.isJuryVoting,
-  );
+  const isBallotRound = useBallotChannel() !== null;
   const reduced = prefersReducedMotion();
   const exitS = LOOK_TIMES[parade.look].exitMs / 1000;
   // The board's own size changes while it's up (a phone turned).
@@ -264,7 +263,7 @@ const ParadeScreen = ({
           showPlaceAnimation
           index={0}
           points={0}
-          isJuryVoting={isJuryVoting}
+          isJuryVoting={isBallotRound}
         />
       </div>
       {/* The board's rows are buttons, unseen or not: this takes the tap. */}

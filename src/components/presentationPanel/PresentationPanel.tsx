@@ -23,6 +23,7 @@ import {
   ScoreboardMobileLayout,
   useGeneralStore,
 } from '@/state/generalStore';
+import { useBallotChannel } from '@/state/scoreboard/ballotRound';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { useQualifiedCountriesPanelGlowStyle } from '@/theme/useQualifiedCountriesPanelGlowStyle';
@@ -78,18 +79,12 @@ const PresentationPanel = (): JSX.Element | null => {
     })),
   );
 
-  const { isPickingQualifiers, stageIsJuryVoting } = useScoreboardStore(
-    useShallow((state) => {
-      const stage = state.getCurrentStage();
-
-      return {
-        isPickingQualifiers: resolveStagePickQualifiers(stage, {
-          isPickQualifiersMode,
-        }),
-        stageIsJuryVoting: stage?.isJuryVoting,
-      };
+  const isPickingQualifiers = useScoreboardStore((state) =>
+    resolveStagePickQualifiers(state.getCurrentStage(), {
+      isPickQualifiersMode,
     }),
   );
+  const isBallotRound = useBallotChannel() !== null;
 
   const { isPresenting, pauseAfterAnimatedPoints, presentationSpeedSeconds } =
     presentationSettings;
@@ -107,7 +102,7 @@ const PresentationPanel = (): JSX.Element | null => {
 
   const isNotQualifierModeStage = !isPickingQualifiers;
 
-  const withPointsGrouping = stageIsJuryVoting && isNotQualifierModeStage;
+  const withPointsGrouping = isBallotRound && isNotQualifierModeStage;
   // A 12's animation, or a country's televote points'.
   const withPause =
     withPointsGrouping || (isNotQualifierModeStage && animateTelevotePoints);

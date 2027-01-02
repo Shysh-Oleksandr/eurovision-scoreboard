@@ -82,6 +82,19 @@ const readCombineBy = (saved: unknown): { combineBy?: 'points' } =>
     : {};
 
 /** A stage's withdrawals for `simulation.stages` (docs/withdrawals.md), only when it has any. */
+/** A televote that started country by country goes on so once it's loaded. */
+const televoteStartPayload = (stage: Pick<EventStage, 'televoteByCountry'>) =>
+  stage.televoteByCountry ? { televoteByCountry: true as const } : {};
+
+/** Watched again it starts over, the way it's chosen now. */
+const readTelevoteStart = (
+  stage: { televoteByCountry?: unknown },
+  isPresentationMode: boolean,
+) =>
+  stage.televoteByCountry === true && !isPresentationMode
+    ? { televoteByCountry: true as const }
+    : {};
+
 const withdrawalsPayload = (stage: Pick<EventStage, 'withdrawals'>) =>
   stage.withdrawals && stage.withdrawals.length > 0
     ? { withdrawals: stage.withdrawals }
@@ -416,6 +429,10 @@ const buildStageOverridesFromSnapshot = (
     result.juryAnnouncement = 'together';
   }
 
+  if (typeof raw.televoteByCountry === 'boolean') {
+    result.televoteByCountry = raw.televoteByCountry;
+  }
+
   return Object.keys(result).length > 0 ? result : undefined;
 };
 
@@ -690,6 +707,10 @@ export function buildContestSnapshotFromStores() {
       overridesPayload.juryAnnouncement = 'together';
     }
 
+    if (stage.overrides?.televoteByCountry !== undefined) {
+      overridesPayload.televoteByCountry = stage.overrides.televoteByCountry;
+    }
+
     const stageOverridesPayload =
       Object.keys(overridesPayload).length > 0
         ? { overrides: overridesPayload }
@@ -882,6 +903,7 @@ export function buildContestSnapshotFromStores() {
             : { isSameAsSetupWithoutParticipants: true, participants }),
           isOver: !!stage.isOver,
           isJuryVoting: !!stage.isJuryVoting,
+          ...televoteStartPayload(stage),
           ...withdrawalsPayload(stage),
         };
       }
@@ -901,6 +923,7 @@ export function buildContestSnapshotFromStores() {
           : {}),
         isOver: !!stage.isOver,
         isJuryVoting: !!stage.isJuryVoting,
+        ...televoteStartPayload(stage),
         ...withdrawalsPayload(stage),
       };
     });
@@ -1585,6 +1608,7 @@ export async function applyContestSnapshotToStores(
               : {}),
             isOver: isPresentationMode ? false : (s as any).isOver, // Runtime state
             isJuryVoting: (s as any).isJuryVoting, // Runtime state
+            ...readTelevoteStart(s, isPresentationMode),
             isLastStage: idx === arr.length - 1,
             countries,
             runningOrder: participantsOrder ?? setupStage.participants,
@@ -1620,6 +1644,7 @@ export async function applyContestSnapshotToStores(
             s.isJuryVoting !== undefined
               ? s.isJuryVoting
               : (s.votingMode || DEFAULT_VOTING_MODE) !== 'TELEVOTE_ONLY', // Preserve runtime state or fallback to default
+          ...readTelevoteStart(s, isPresentationMode),
           isLastStage: idx === arr.length - 1,
           countries,
           runningOrder: simStage.participants ?? countries.map((c) => c.code),

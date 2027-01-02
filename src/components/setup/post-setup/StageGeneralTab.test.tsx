@@ -40,6 +40,9 @@ const renderTab = (
     pickQualifiers?: boolean;
     globalPickQualifiers?: boolean;
     onPickQualifiersChange?: (v: boolean | undefined) => void;
+    televoteByCountry?: boolean;
+    globalTelevoteByCountry?: boolean;
+    onTelevoteByCountryChange?: (v: boolean | undefined) => void;
   } = {},
 ) =>
   render(
@@ -55,6 +58,9 @@ const renderTab = (
         enablePredefinedVotes={undefined}
         globalEnablePredefinedVotes={false}
         onEnablePredefinedVotesChange={vi.fn()}
+        televoteByCountry={pick.televoteByCountry}
+        globalTelevoteByCountry={pick.globalTelevoteByCountry ?? false}
+        onTelevoteByCountryChange={pick.onTelevoteByCountryChange ?? vi.fn()}
         canPickQualifiers={pick.canPickQualifiers ?? false}
         pickQualifiers={pick.pickQualifiers}
         globalPickQualifiers={pick.globalPickQualifiers ?? false}
@@ -64,6 +70,44 @@ const renderTab = (
   );
 
 afterEach(cleanup);
+
+describe('the televote country by country', () => {
+  const { televoteByCountry: label, pickQualifiersOwnOn } =
+    messages.setup.stageSetup;
+  const toggle = () => screen.queryByRole('button', { name: label });
+
+  it.each([
+    [StageVotingMode.JURY_AND_TELEVOTE, true],
+    [StageVotingMode.TELEVOTE_ONLY, true],
+    [StageVotingMode.JURY_ONLY, false],
+    [StageVotingMode.COMBINED, false],
+  ])('%s: %s', (mode, isThere) => {
+    renderTab(mode);
+    expect(!!toggle()).toBe(isThere);
+  });
+
+  it('is the stage’s own only where it differs from Settings', () => {
+    const onChange = vi.fn();
+
+    renderTab(StageVotingMode.TELEVOTE_ONLY, 'ranks', vi.fn(), {
+      onTelevoteByCountryChange: onChange,
+    });
+    fireEvent.click(toggle()!);
+    expect(onChange).toHaveBeenLastCalledWith(true);
+    cleanup();
+
+    renderTab(StageVotingMode.TELEVOTE_ONLY, 'ranks', vi.fn(), {
+      televoteByCountry: true,
+      onTelevoteByCountryChange: onChange,
+    });
+    expect(toggle()!.getAttribute('aria-pressed')).toBe('true');
+    expect(
+      screen.getByText(pickQualifiersOwnOn, { exact: false }),
+    ).toBeTruthy();
+    fireEvent.click(toggle()!);
+    expect(onChange).toHaveBeenLastCalledWith(undefined);
+  });
+});
 
 describe('StageGeneralTab on a combined stage', () => {
   it('asks how votes combine, with the hint of the method picked', () => {

@@ -8,8 +8,7 @@ import { getDouzeSpec } from './registry';
 
 import { useIsLowPerfDevice } from '@/hooks/useIsLowPerfDevice';
 import { playHaptic } from '@/native/haptics';
-import { useGeneralStore } from '@/state/generalStore';
-import { useScoreboardStore } from '@/state/scoreboardStore';
+import { useGivenPointsSystem } from '@/state/scoreboard/ballotRound';
 import { playThemeSound } from '@/theme/playThemeSound';
 import type { DouzePointsAnimationMode } from '@/theme/types';
 
@@ -61,13 +60,7 @@ const DouzeRowOverlay: React.FC<Props> = ({
   // moved it, the row is where it belongs and the prop turns false.
   const [movesRow] = useState(rowMoves);
   const isLowPerfDevice = useIsLowPerfDevice();
-  const globalPointsSystem = useGeneralStore((state) => state.pointsSystem);
-  const stageJuryOverride = useScoreboardStore((state) =>
-    isThemePreview
-      ? undefined
-      : state.getCurrentStage()?.overrides?.pointsSystem?.pointsSystem,
-  );
-  const pointsSystem = stageJuryOverride ?? globalPointsSystem;
+  const pointsSystem = useGivenPointsSystem();
   const isDouzePoints =
     isThemePreview ||
     isTelevote ||

@@ -370,7 +370,7 @@ const Results = ({
   const [place, setPlace] = useState<BoardPlace | null>(null);
   const [titlePx, setTitlePx] = useState(0);
   const [fitted, setFitted] = useState(false);
-  const { isEveryone, kind, voted, voters, voterKind } = results;
+  const { isEveryone, kind, voted, voters, voterKind, isSecondRound } = results;
   const { isDesktop, compact, wide, boardZoom, bottomReserve, boardRef } =
     stage;
   const look = titleLook(stage, isEveryone);
@@ -452,7 +452,9 @@ const Results = ({
   else if (kind === 'stop')
     title = t('resultsSoFar.afterAll', { kind: voterKind });
   else if (voted !== null) {
-    title = t('resultsSoFar.after', { voted, total: voters, kind: voterKind });
+    title = isSecondRound
+      ? t('resultsSoFar.afterTelevotes', { voted, total: voters })
+      : t('resultsSoFar.after', { voted, total: voters, kind: voterKind });
   }
 
   return (

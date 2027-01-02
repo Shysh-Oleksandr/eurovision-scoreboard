@@ -17,11 +17,21 @@ const ResultRow: React.FC<{ match: SearchMatch; query: string }> = ({
   const parentWorks = useGeneralStore(
     (s) => !parent || hasActiveChildren(parent, s.settings),
   );
-  const context = parent?.labelKey
+  const isNeedMet = useGeneralStore(
+    (s) => item.needs?.isMet(s.settings) ?? true,
+  );
+  let context = parent?.labelKey
     ? t(parentWorks ? 'settings.search.partOf' : 'settings.search.partOfOff', {
         setting: t(parent.labelKey),
       })
     : undefined;
+
+  if (item.needs && !isNeedMet) {
+    context = t('settings.search.onlyWith', {
+      option: t(item.needs.optionKey),
+      setting: t(item.needs.labelKey),
+    });
+  }
 
   return (
     <div className="dp-set-row">

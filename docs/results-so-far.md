@@ -35,6 +35,9 @@ compares the voter before and after. A tapped 12, Random's next value and All
 juries don't, so they never bring it up. Whoever gives points that way asks for
 it ("Asked for" in §3).
 
+A televote given country by country (docs/televote-by-country.md) has them too,
+by the same rule and by hand, and the title counts televotes.
+
 **The stop**, after the last jury, comes however the points were given. It
 isn't in any action: `watchForTheStop` sees the stage's `isJuryVoting` go off
 with a televote to come and the same voters (a loaded contest brings its own).

@@ -29,6 +29,14 @@ type NumberSettingKey = {
   [K in keyof Settings]: Settings[K] extends number ? K : never;
 }[keyof Settings];
 
+/** The setting, and the option it has to be on. */
+export interface SettingNeed {
+  id: string;
+  labelKey: string;
+  optionKey: string;
+  isMet: (settings: Settings) => boolean;
+}
+
 interface ItemBase {
   /** What links open (`useSettingJump`): never renamed, see `aliases`. */
   id: string;
@@ -38,6 +46,8 @@ interface ItemBase {
   /** One line under the name, always in sight. */
   descKey?: string;
   when?: SettingsPredicate;
+  /** Another setting's choice without which this one does nothing. */
+  needs?: SettingNeed;
   /**
    * Settings of this setting, under it: while a switch is on, or while
    * `childrenWhen` accepts a choice's value.

@@ -72,7 +72,10 @@ const ShareCountryItem: React.FC<Props> = ({
 
   const currentStage =
     eventStages.find((s) => s.id === viewedStageId) || getCurrentStage();
-  const isJuryVoting = !!currentStage?.isJuryVoting;
+  // The televote country by country has the jury vote's rows.
+  const isJuryVoting =
+    !!currentStage?.isJuryVoting ||
+    (!!currentStage?.televoteByCountry && !currentStage.isOver);
 
   const buttonColors = useMemo(() => {
     if (withConsistentCountryStatus) {

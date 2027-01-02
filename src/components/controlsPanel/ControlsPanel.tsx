@@ -10,27 +10,25 @@ import CountryInfo from './CountryInfo';
 import VotingButtons from './VotingButtons';
 import VotingPointsInfo from './VotingPointsInfo';
 
+import {
+  useBallotChannel,
+  useVoterIndex,
+} from '@/state/scoreboard/ballotRound';
 import { useQualifiedCountriesPanelGlowStyle } from '@/theme/useQualifiedCountriesPanelGlowStyle';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 
 const ControlsPanel = (): JSX.Element | null => {
   const t = useTranslations('simulation');
 
-  const votingCountryIndex = useScoreboardStore(
-    (state) => state.votingCountryIndex,
-  );
+  const channel = useBallotChannel();
+  const voterIndex = useVoterIndex();
   // Subscribe to the exact stage fields this panel renders from, so the
   // memoized panel re-renders at phase transitions but not on every award.
-  const {
-    isJuryVoting,
-    isOver: isVotingOver,
-    votingMode,
-  } = useScoreboardStore(
+  const { isOver: isVotingOver, votingMode } = useScoreboardStore(
     useShallow((state) => {
       const stage = state.getCurrentStage();
 
       return {
-        isJuryVoting: stage?.isJuryVoting,
         isOver: stage?.isOver,
         votingMode: stage?.votingMode,
       };
@@ -53,7 +51,7 @@ const ControlsPanel = (): JSX.Element | null => {
 
   if (votingMode === StageVotingMode.COMBINED) {
     votingTitle = t('voting');
-  } else if (isJuryVoting) {
+  } else if (channel === 'jury') {
     votingTitle = t('juryVoting');
   }
 
@@ -75,12 +73,10 @@ const ControlsPanel = (): JSX.Element | null => {
         } relative`}
         style={roundedPanelGlowStyle}
       >
-        {isJuryVoting && (
-          <CountryInfo votingCountryIndex={votingCountryIndex} />
-        )}
+        {channel && <CountryInfo votingCountryIndex={voterIndex} />}
         <VotingButtons />
       </div>
-      {isJuryVoting && (
+      {channel && (
         <VotingPointsInfo
           juryActivePointsUnderline={juryActivePointsUnderline}
           isRounded={isJuryPointsPanelRounded}

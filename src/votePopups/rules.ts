@@ -43,6 +43,7 @@ export const getNewLeader = ({
   ballot,
   voted,
   voters,
+  isTelevote = false,
 }: {
   stage: RankedStage;
   stageVotes: StageVotesLike;
@@ -50,9 +51,12 @@ export const getNewLeader = ({
   /** How many voters are done, this one included. */
   voted: number;
   voters: number;
+  /** The ballot is the voter's televote, not its jury's. */
+  isTelevote?: boolean;
 }): string | null => {
   if (!ballot || voted <= getSkippedVoters(voters)) return null;
 
+  const pointsField = isTelevote ? 'televotePoints' : 'juryPoints';
   const given = new Map<string, number>();
 
   ballot.forEach(({ countryCode, points }) => {
@@ -67,7 +71,7 @@ export const getNewLeader = ({
       : {
           ...country,
           points: round(country.points - points),
-          juryPoints: round(country.juryPoints - points),
+          [pointsField]: round(country[pointsField] - points),
         };
   });
   const leader = getLeader(stage.countries, stage, stageVotes);

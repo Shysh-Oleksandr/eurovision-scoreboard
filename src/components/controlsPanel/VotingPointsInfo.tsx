@@ -7,6 +7,7 @@ import { getSpecialBackgroundStyle } from '@/components/countryItem/utils/gradie
 import { PREDEFINED_SYSTEMS_MAP } from '@/data/data';
 import { useLowerPointsListStore } from '@/lowerPoints/store';
 import { useGeneralStore } from '@/state/generalStore';
+import { useBallotPointsSystem } from '@/state/scoreboard/ballotRound';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 
 type VotingPointsInfoProps = {
@@ -36,12 +37,7 @@ const VotingPointsInfo: React.FC<VotingPointsInfoProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const underlinesRef = useRef<Record<number, HTMLDivElement | null>>({});
 
-  const _pointsSystem = useGeneralStore((state) => state.pointsSystem);
-  const stageJuryOverride = useScoreboardStore((state) => {
-    if (customVotingPointsIndex) return undefined;
-
-    return state.getCurrentStage()?.overrides?.pointsSystem?.pointsSystem;
-  });
+  const ballotPointsSystem = useBallotPointsSystem();
   const boardPointsIndex = useScoreboardStore(
     (state) => state.votingPointsIndex,
   );
@@ -61,7 +57,7 @@ const VotingPointsInfo: React.FC<VotingPointsInfoProps> = ({
 
   const pointsSystem = customVotingPointsIndex
     ? PREDEFINED_SYSTEMS_MAP.default
-    : stageJuryOverride ?? _pointsSystem;
+    : ballotPointsSystem;
   const votingPointsIndex =
     activeIndex ?? customVotingPointsIndex ?? _votingPointsIndex;
 

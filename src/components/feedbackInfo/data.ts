@@ -414,6 +414,16 @@ const OLD_WHATS_NEW = [
 
 const WEBSITE_UPDATES: UpdateItem[] = [
   {
+    date: '2027-01-02',
+    features: [
+      {
+        title: 'Televote country by country',
+        text: 'Every country can now give its televote 1 to 12, like a jury, with the same intros and animations. Choose it for every show, or for one stage in its setup.',
+        setting: 'televoteGiving',
+      },
+    ],
+  },
+  {
     date: '2026-12-31',
     features: [
       {

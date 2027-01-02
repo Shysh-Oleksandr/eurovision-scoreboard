@@ -123,8 +123,14 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
   const openEditor = useGraphicsStudioStore((state) => state.openEditor);
 
   const currentStage = eventStages.find((stage) => stage.id === currentStageId);
-  const { name, isOver, isJuryVoting, votingMode, countries } =
-    currentStage || {};
+  const {
+    name,
+    isOver,
+    isJuryVoting,
+    televoteByCountry,
+    votingMode,
+    countries,
+  } = currentStage || {};
   // The final sends nobody on, whatever its id (a national final's is `F`).
   const isFinal = !!currentStage && isFinalStage(currentStage);
 
@@ -153,7 +159,12 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
       ) {
         subtitle = 'Jury results';
       } else {
-        subtitle = `${televotingProgress} of ${countries?.length} televotes revealed`;
+        // Voters' televotes country by country, else entries' totals.
+        const count = televoteByCountry
+          ? getVotingCountriesLength()
+          : countries?.length;
+
+        subtitle = `${televotingProgress} of ${count} televotes revealed`;
       }
     }
 
@@ -167,6 +178,7 @@ const ShareResultsModal: React.FC<ShareResultsModalProps> = ({
     name,
     isOver,
     isJuryVoting,
+    televoteByCountry,
     votingMode,
     televotingProgress,
     votingCountryIndex,

@@ -9,6 +9,10 @@ import { prefersReducedMotion } from '@/lowerPoints/entrances';
 import { noteIntroPlayed } from '@/native/crashWatch/crumbs';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
+import {
+  useBallotChannel,
+  useVoterIndex,
+} from '@/state/scoreboard/ballotRound';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import useThemeSpecifics from '@/theme/useThemeSpecifics';
 import { getVoterColors, preloadVoter } from '@/voteIntro/colors';
@@ -40,7 +44,7 @@ const IntroScreen = ({
   const [box, setBox] = useState<React.CSSProperties>({});
   const { uppercaseEntryName } = useThemeSpecifics();
   const reduced = prefersReducedMotion();
-  const { look, speed, toList, voter } = intro;
+  const { look, speed, toList, voter, isSecondRound } = intro;
 
   // Before paint: where the board is, then the scene, from its start or, after
   // a resize, from where it was.
@@ -76,6 +80,10 @@ const IntroScreen = ({
         voter,
         uppercase: uppercaseEntryName,
         colors: getVoterColors(voter),
+        // The flag parade's second line: which of its two votes it is.
+        ...(isSecondRound && {
+          card: { number: null, artist: t('televote') },
+        }),
         board,
         getNext: () =>
           toList
@@ -160,21 +168,19 @@ const usePreload = () => {
   const isOn = useGeneralStore(
     (state) => resolveVoteIntro(state.settings.voteIntro) !== 'off',
   );
-  const index = useScoreboardStore((state) => state.votingCountryIndex);
+  const index = useVoterIndex();
+  const isBallotRound = useBallotChannel() !== null;
   const stageId = useScoreboardStore((state) => state.currentStageId);
 
   useEffect(() => {
-    if (!isOn) return;
+    if (!isOn || !isBallotRound) return;
 
-    const { getCurrentStage } = useScoreboardStore.getState();
-
-    if (!getCurrentStage()?.isJuryVoting) return;
     useCountriesStore
       .getState()
       .getStageVotingCountries()
       .slice(index, index + 2)
       .forEach((voter) => void preloadVoter(voter));
-  }, [isOn, index, stageId]);
+  }, [isOn, isBallotRound, index, stageId]);
 };
 
 /**

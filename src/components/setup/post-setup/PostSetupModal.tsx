@@ -51,6 +51,7 @@ import { stageCombineBy } from '@/state/scoreboard/combinedBallot';
 import { createCountriesComparator } from '@/state/scoreboard/helpers';
 import { rederiveCombinedVotes } from '@/state/scoreboard/predefinitionActions';
 import { getQualifiersAmount } from '@/state/scoreboard/qualifiersAmount';
+import { resolveTelevoteGiving } from '@/state/scoreboard/televoteGiving';
 import {
   filterVotersByChannel,
   normalizeVoterChannels,
@@ -115,6 +116,9 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
   const [localPickQualifiers, setLocalPickQualifiers] = useState<
     boolean | undefined
   >(stage.overrides?.pickQualifiers);
+  const [localTelevoteByCountry, setLocalTelevoteByCountry] = useState<
+    boolean | undefined
+  >(stage.overrides?.televoteByCountry);
   const [localJuryAnnouncement, setLocalJuryAnnouncement] =
     useState<JuryAnnouncement>(stage.overrides?.juryAnnouncement ?? 'each');
   const juryAnnouncementOffered = useJurorsOffered();
@@ -128,6 +132,7 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
     setLocalCombineBy(stageCombineBy(stage));
     setLocalEnablePredefined(stage.overrides?.enablePredefinedVotes);
     setLocalPickQualifiers(stage.overrides?.pickQualifiers);
+    setLocalTelevoteByCountry(stage.overrides?.televoteByCountry);
     setLocalJuryAnnouncement(stage.overrides?.juryAnnouncement ?? 'each');
   }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -146,6 +151,10 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
   );
   const globalPickQualifiers = useGeneralStore(
     (state) => state.settings.isPickQualifiersMode,
+  );
+  const globalTelevoteByCountry = useGeneralStore(
+    (state) =>
+      resolveTelevoteGiving(state.settings.televoteGiving) === 'country',
   );
   // Only a stage that sends entries on can have its qualifiers picked.
   const canPickQualifiers = getQualifiersAmount(stage.qualifiesTo) > 0;
@@ -256,6 +265,7 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
       localVotingMode === StageVotingMode.COMBINED ? localCombineBy : null,
       localEnablePredefined ?? null,
       localPickQualifiers ?? null,
+      localTelevoteByCountry ?? null,
       getOverride() ?? null,
       getOddsOverride() ?? null,
     ]);
@@ -395,6 +405,9 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
           if (localPickQualifiers !== undefined)
             result.pickQualifiers = localPickQualifiers;
 
+          if (localTelevoteByCountry !== undefined)
+            result.televoteByCountry = localTelevoteByCountry;
+
           // All at once (docs/jurors.md); juror by juror is the default.
           if (localJuryAnnouncement === 'together')
             result.juryAnnouncement = 'together';
@@ -492,6 +505,7 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
       localEnablePredefined,
       globalEnablePredefined,
       localPickQualifiers,
+      localTelevoteByCountry,
       localJuryAnnouncement,
       configuredEventStages,
       eventStages,
@@ -615,6 +629,12 @@ const PostSetupModal: React.FC<PostSetupModalProps> = ({
                 onEnablePredefinedVotesChange={(value) => {
                   touch();
                   setLocalEnablePredefined(value);
+                }}
+                televoteByCountry={localTelevoteByCountry}
+                globalTelevoteByCountry={globalTelevoteByCountry}
+                onTelevoteByCountryChange={(value) => {
+                  touch();
+                  setLocalTelevoteByCountry(value);
                 }}
                 canPickQualifiers={canPickQualifiers}
                 pickQualifiers={localPickQualifiers}

@@ -14,7 +14,9 @@ import { useVotePopupsStore } from '@/votePopups/store';
 export const MAX_HOLD_MS = 10_000;
 
 const voterKey = (voter: VoterInfo) =>
-  `${voter.phase}|${voter.index}|${voter.points}|${voter.country?.code ?? ''}`;
+  `${voter.phase}|${voter.isTelevote}|${voter.index}|${voter.points}|${
+    voter.country?.code ?? ''
+  }`;
 
 /**
  * The jury to keep on screen when the next one takes over: the one that just
@@ -32,7 +34,10 @@ export const pickHeldVoter = (
   isBusy: boolean,
   holdsNextCountry = false,
 ): VoterInfo | null =>
-  ((isBusy && previous.phase === 'jury' && next.phase === 'jury') ||
+  ((isBusy &&
+    previous.phase === 'jury' &&
+    next.phase === 'jury' &&
+    previous.isTelevote === next.isTelevote) ||
     (holdsNextCountry &&
       previous.phase === 'televote' &&
       next.phase === 'televote')) &&
@@ -57,7 +62,9 @@ export const useShownVoter = (voter: VoterInfo): VoterInfo => {
         .getCurrentStage()
         ?.countries.some((country) => country.showDouzePointsAnimation),
   );
-  const isResultsUp = useResultsStore((state) => state.phase === 'during');
+  const isResultsUp = useResultsStore(
+    (state) => state.phase === 'during' || state.phase === 'contenders',
+  );
   const awaitsIntro = useAwaitsVoteIntro();
   // A new leader on the way comes before the next jury (docs/vote-popups.md).
   // Once it's up it covers the hand-over.

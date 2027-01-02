@@ -31,6 +31,7 @@ import {
   useResultsStore,
 } from '@/resultsSoFar/store';
 import { useGeneralStore } from '@/state/generalStore';
+import { readBallotChannel } from '@/state/scoreboard/ballotRound';
 import { isJuryTogetherPhase } from '@/state/scoreboard/juryAnnouncement';
 import { isJuryScaleRevealActive } from '@/state/scoreboard/juryScaleReveal';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
@@ -268,7 +269,7 @@ export const usePresentationLoop = () => {
         useScoreboardStore
           .getState()
           .finishJuryVotingRandomly({ together: true });
-      } else if (latestStage.isJuryVoting) {
+      } else if (readBallotChannel()) {
         // The voter's intro first (docs/vote-intro.md), then the vote.
         // Taken away by an undo, it's the step to come again.
         if (

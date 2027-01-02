@@ -16,15 +16,15 @@ import {
   watchVote,
 } from '@/boardScreens/store';
 import { createPausableTimer } from '@/boardScreens/timer';
-import { StageVotingMode } from '@/models';
 import { dropResultsDuring, giveWithResults } from '@/resultsSoFar/store';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
-import { ensureScoreboardEngine } from '@/state/scoreboard/engineLoader';
 import {
-  resolveStagePickQualifiers,
-  resolveStagePointsSystem,
-} from '@/state/scoreboard/stageOverrides';
+  readBallotChannel,
+  readBallotPoints,
+} from '@/state/scoreboard/ballotRound';
+import { ensureScoreboardEngine } from '@/state/scoreboard/engineLoader';
+import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { hapticJuryAwards } from '@/state/scoreboard/votingHaptics';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { playThemeSoundPointsAwardedIfNonDouze } from '@/theme/playThemeSound';
@@ -106,10 +106,7 @@ export const getLandingDelayMs = (): number | null =>
 
 const nextValueIsSpecial = () => {
   const state = useScoreboardStore.getState();
-  const { pointsSystem } = resolveStagePointsSystem(
-    state.getCurrentStage(),
-    useGeneralStore.getState(),
-  );
+  const { pointsSystem } = readBallotPoints(readBallotChannel(state), state);
 
   return !!pointsSystem[state.votingPointsIndex]?.showDouzePoints;
 };
@@ -177,16 +174,14 @@ const readList = (): LowerPointsListContent | null => {
   if (resolveStagePickQualifiers(stage, general.settings)) return null;
 
   const voter = useCountriesStore.getState().getVotingCountry();
-  const votes = state.predefinedVotes[stage.id];
-  const ballots =
-    stage.votingMode === StageVotingMode.COMBINED
-      ? votes?.combined
-      : votes?.jury;
+  const channel = readBallotChannel(state);
+  const ballots = channel && state.predefinedVotes[stage.id]?.[channel];
 
   return buildLowerPointsList({
     stage,
+    channel,
     ballot: voter && ballots?.[voter.code],
-    pointsSystem: resolveStagePointsSystem(stage, general).pointsSystem,
+    pointsSystem: readBallotPoints(channel, state).pointsSystem,
     votingPointsIndex: state.votingPointsIndex,
   });
 };
@@ -210,10 +205,7 @@ export const openLowerPointsList = (timings: ListTimings): boolean => {
   openedCount += 1;
 
   const general = useGeneralStore.getState();
-  const { pointsSystem } = resolveStagePointsSystem(
-    useScoreboardStore.getState().getCurrentStage(),
-    general,
-  );
+  const { pointsSystem } = readBallotPoints(readBallotChannel());
   const entrance = getListEntrance(
     resolveThemeSpecificsForGeneralState(general).douzePointsAnimationMode,
   );

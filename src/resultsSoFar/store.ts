@@ -22,8 +22,11 @@ import {
   watchVote,
 } from '@/boardScreens/store';
 import { createPausableTimer } from '@/boardScreens/timer';
-import { contendersOf } from '@/contenders/current';
-import { isContendersMoment } from '@/contenders/rules';
+import { contendersOf, readBallotsLeft } from '@/contenders/current';
+import {
+  isBallotContendersMoment,
+  isContendersMoment,
+} from '@/contenders/rules';
 import { douzeDurationScale } from '@/douze/options';
 import { getExit, getListEntrance } from '@/lowerPoints/entrances';
 import { LIST_LEAD_MS } from '@/lowerPoints/timings';
@@ -32,6 +35,10 @@ import { playHaptic } from '@/native/haptics';
 import { useCountriesStore } from '@/state/countriesStore';
 import { useGeneralStore } from '@/state/generalStore';
 import { VoterKind, voterKindOf } from '@/state/jurors';
+import {
+  getVoterIndex,
+  readBallotChannel,
+} from '@/state/scoreboard/ballotRound';
 import { createStageComparator } from '@/state/scoreboard/helpers';
 import { isJuryTogether } from '@/state/scoreboard/juryAnnouncement';
 import type { ScoreboardState } from '@/state/scoreboard/types';
@@ -78,6 +85,8 @@ export interface OpenResults {
   voted: number | null;
   voters: number;
   voterKind: VoterKind;
+  /** They count televotes: each voter has given its jury's before. */
+  isSecondRound: boolean;
   timings: ResultsTimings;
 }
 
@@ -207,7 +216,9 @@ const endByThemselves = () => {
 
 /** The next vote starts: results that haven't come up yet don't. */
 export const dropResultsDuring = () => {
-  if (store.getState().phase === 'during') endResults();
+  const { phase } = store.getState();
+
+  if (phase === 'during' || phase === 'contenders') endResults();
 };
 
 /** Random or Space while they're up only closes them. True if they were. */
@@ -248,6 +259,7 @@ const buildContenders = (stage: EventStage): OpenResults => {
     voted: null,
     voters: 0,
     voterKind: 'countries',
+    isSecondRound: false,
     timings: resultsTimings('contenders', rows.length, getPresentationStepMs()),
   };
 };
@@ -263,13 +275,13 @@ const buildResults = (kind: ResultsKind): OpenResults | null => {
   if (stage && kind === 'contenders') return buildContenders(stage);
   if (!stage || size === null) return null;
 
+  const channel = readBallotChannel(state);
+  // At the stop the televote may be the round already.
   const voters = useCountriesStore
     .getState()
     .getStageVotingCountries(
       undefined,
-      stage.votingMode === StageVotingMode.COMBINED
-        ? undefined
-        : { channel: 'jury' },
+      kind === 'stop' ? { channel: 'jury' } : undefined,
     );
   const rows = sortEntries(state, stage)
     .slice(0, size)
@@ -280,7 +292,7 @@ const buildResults = (kind: ResultsKind): OpenResults | null => {
   let voted: number | null = voters.length;
 
   if (kind === 'during') {
-    voted = state.votingPointsIndex > 0 ? null : state.votingCountryIndex;
+    voted = state.votingPointsIndex > 0 ? null : getVoterIndex(state, channel);
   }
 
   return {
@@ -291,6 +303,10 @@ const buildResults = (kind: ResultsKind): OpenResults | null => {
     voted,
     voters: voters.length,
     voterKind: voterKindOf(voters),
+    isSecondRound:
+      kind === 'during' &&
+      channel === 'televote' &&
+      stage.votingMode === StageVotingMode.JURY_AND_TELEVOTE,
     timings: resultsTimings(kind, rows.length, getPresentationStepMs()),
   };
 };
@@ -433,7 +449,8 @@ const arm = (
   isByHand = byHand;
   store.setState({ phase: kind, open: null, going: null, leaderCode });
   stopWatching = watchVote(endResults);
-  if (kind === 'contenders') openAfterMove();
+  // Country by country each vote ends as a jury's does.
+  if (kind === 'contenders' && readBallotChannel() === null) openAfterMove();
   else openAtRest();
 };
 
@@ -451,15 +468,18 @@ export const openResultsByHand = (
 export const giveWithResults = (give: () => void) => {
   const before = useScoreboardStore.getState();
   const stageId = before.currentStageId;
-  const voter = before.votingCountryIndex;
+  const channel = readBallotChannel(before);
+  const voter = getVoterIndex(before, channel);
 
   give();
 
   const after = useScoreboardStore.getState();
+  const voted = getVoterIndex(after, channel);
   const isNextVoter =
     after.currentStageId === stageId &&
-    !!after.getCurrentStage()?.isJuryVoting &&
-    after.votingCountryIndex === voter + 1;
+    channel !== null &&
+    readBallotChannel(after) === channel &&
+    voted === voter + 1;
 
   if (
     isNextVoter &&
@@ -468,7 +488,7 @@ export const giveWithResults = (give: () => void) => {
     hasBoardScreen() &&
     getResultsSize(getSetting()) !== null &&
     isResultsMoment(
-      after.votingCountryIndex,
+      voted,
       useCountriesStore.getState().getVotingCountriesLength(),
     )
   ) {
@@ -538,7 +558,13 @@ const watchForContenders = () =>
       previous?.id === stage.id &&
       !previous.isJuryVoting &&
       previous.votingCountries === stage.votingCountries &&
-      isContendersMoment(previous, stage, contendersOf)
+      (isContendersMoment(previous, stage, contendersOf) ||
+        isBallotContendersMoment(
+          stage,
+          readBallotsLeft(before),
+          readBallotsLeft(state),
+          contendersOf,
+        ))
     ) {
       arm('contenders');
     }

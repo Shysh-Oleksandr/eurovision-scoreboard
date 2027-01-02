@@ -1,12 +1,14 @@
 import { useCallback, useMemo } from 'react';
 
-import { useShallow } from 'zustand/shallow';
-
 import { useCountriesStore } from '../../../state/countriesStore';
 import { useScoreboardStore } from '../../../state/scoreboardStore';
 
 import { useResultsStore } from '@/resultsSoFar/store';
 import { useGeneralStore } from '@/state/generalStore';
+import {
+  useBallotChannel,
+  useBallotPointsSystem,
+} from '@/state/scoreboard/ballotRound';
 import { useHoldsNextCountry } from '@/televoteAnimation/store';
 
 export const useVoting = () => {
@@ -21,7 +23,9 @@ export const useVoting = () => {
   const currentRevealTelevotePoints = useScoreboardStore(
     (state) => state.currentRevealTelevotePoints,
   );
-  const globalPointsSystem = useGeneralStore((state) => state.pointsSystem);
+  // Whoever gives points now gives them by a tap on a row.
+  const isBallotRound = useBallotChannel() !== null;
+  const { length: MAX_COUNTRY_WITH_POINTS } = useBallotPointsSystem();
   const revealTelevoteLowestToHighest = useGeneralStore(
     (state) => state.settings.revealTelevoteLowestToHighest,
   );
@@ -34,8 +38,6 @@ export const useVoting = () => {
 
   const allowMultiplePointsToSameEntry =
     stagePointsOverride?.allowMultiplePointsToSameEntry ?? globalAllowMultiple;
-  const MAX_COUNTRY_WITH_POINTS =
-    stagePointsOverride?.pointsSystem.length ?? globalPointsSystem.length;
 
   // Reactive narrow reads: the countries array reference changes only when an
   // award actually lands, so voting state stays fresh without a board-wide
@@ -43,18 +45,12 @@ export const useVoting = () => {
   // because `getVotingCountry()` below reads it imperatively — without this,
   // its freshness would silently depend on every index write also changing
   // the countries array reference.
-  const { countries, isJuryVoting } = useScoreboardStore(
-    useShallow((state) => {
-      const currentStage = state.getCurrentStage();
-
-      return {
-        countries: currentStage?.countries,
-        isJuryVoting: currentStage?.isJuryVoting,
-      };
-    }),
+  const countries = useScoreboardStore(
+    (state) => state.getCurrentStage()?.countries,
   );
 
   useScoreboardStore((state) => state.votingCountryIndex);
+  useScoreboardStore((state) => state.televotingProgress);
   // The televote waits after the last jury: nobody's turn yet.
   const isStop = useResultsStore((state) => state.phase === 'stop');
   // Or a presentation is still on the country before.
@@ -84,28 +80,28 @@ export const useVoting = () => {
     () =>
       !allowMultiplePointsToSameEntry &&
       countriesWithPointsLength === MAX_COUNTRY_WITH_POINTS &&
-      isJuryVoting,
+      isBallotRound,
     [
       allowMultiplePointsToSameEntry,
       MAX_COUNTRY_WITH_POINTS,
       countriesWithPointsLength,
-      isJuryVoting,
+      isBallotRound,
     ],
   );
 
   const onClick = useCallback(
     (countryCode: string) => {
-      if (revealTelevoteLowestToHighest && !isJuryVoting) {
+      if (revealTelevoteLowestToHighest && !isBallotRound) {
         // In reveal mode, route through action that also swaps predefined votes if needed
         giveManualTelevotePointsInRevealMode(countryCode);
       } else {
-        // Normal mode - give jury points
+        // The voter's next value: a jury's or a country's televote
         giveJuryPoints(countryCode);
       }
     },
     [
       revealTelevoteLowestToHighest,
-      isJuryVoting,
+      isBallotRound,
       currentRevealTelevotePoints,
       giveManualTelevotePointsInRevealMode,
       giveTelevotePoints,

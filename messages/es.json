@@ -840,6 +840,8 @@
       "addCountry": "Añadir {name}",
       "predefined": "Votos predefinidos para esta etapa",
       "predefinedHint": "Fija los votos a mano antes de que empiece la etapa.",
+      "televoteByCountry": "Televoto país por país",
+      "televoteByCountryHint": "Cada país da su televoto como un jurado.",
       "predefinedFollowsOn": "Activado en Ajustes; esta etapa lo sigue.",
       "predefinedFollowsOff": "Desactivado en Ajustes; esta etapa lo sigue.",
       "predefinedOwnOn": "Activado solo en esta etapa; desactivado en Ajustes.",
@@ -917,6 +919,7 @@
     "juryVoting": "Votación del jurado",
     "voting": "Votación",
     "ordinalOfCountries": "<span>{index, selectordinal, one {#º} two {#º} few {#º} other {#º}}</span> de <span>{length}</span> países",
+    "ordinalOfTelevotes": "<span>{index, selectordinal, one {#º} two {#º} few {#º} other {#º}}</span> de <span>{length}</span> televotos",
     "enterTelevotePoints": "Introduce los puntos del televoto",
     "totalTelevotePointsCannotExceed": "Los puntos totales del televoto no pueden superar {count}",
     "maxPossibleTelevotePoints": "El número máximo de puntos posibles es {count}",
@@ -969,6 +972,7 @@
     "voteIntro": {
       "title": "Intro antes de cada voto",
       "skip": "Saltar la intro",
+      "televote": "Televoto",
       "options": {
         "off": "No",
         "presentations": "En las presentaciones",
@@ -1006,6 +1010,7 @@
       "title": "Resultados parciales",
       "show": "Mostrar resultados parciales",
       "after": "Resultados tras {voted} de {total} {kind, select, jurors {miembros del jurado} countries {países} other {votantes}}",
+      "afterTelevotes": "Resultados tras {voted} de {total} televotos",
       "afterAll": "Resultados tras todos los {kind, select, jurors {miembros del jurado} countries {jurados} other {votantes}}",
       "inTheLead": "En cabeza",
       "options": {
@@ -1200,6 +1205,7 @@
       "thisVote": "Este voto",
       "thisCountry": "Este país",
       "allJuries": "Todos los jurados",
+      "allTelevotes": "Todos los televotos",
       "allVoters": "Todos los votantes",
       "allCountries": "Todos los países",
       "present": "Presentar",
@@ -2179,7 +2185,7 @@
       },
       "points": {
         "title": "Dar los puntos tú",
-        "text": "En el voto del jurado, elige un país en el marcador y recibe los siguientes puntos. En el televoto, escribe cuántos puntos recibe cada país. Para decidir todos los votos antes de la gala, activa <b>{ownVotes}</b>.",
+        "text": "En el voto del jurado, elige un país en el marcador y recibe los siguientes puntos. En el televoto, escribe cuántos puntos recibe cada país. Con <b>{byCountry}</b> en Ajustes, cada país da su televoto como un jurado. Para decidir todos los votos antes de la gala, activa <b>{ownVotes}</b>.",
         "words": "manual a mano votos predefinidos totales tabla excel importar"
       },
       "odds": {
@@ -2602,6 +2608,7 @@
       "nothing": "Ningún ajuste coincide con «{query}»",
       "partOf": "Parte de «{setting}».",
       "partOfOff": "Parte de «{setting}», que está desactivado.",
+      "onlyWith": "Solo con «{option}» en «{setting}».",
       "open": "Abrir",
       "odds": "Probabilidades de cada país",
       "oddsHint": "Lo probable que es que reciba puntos del jurado y del público.",
@@ -2634,6 +2641,11 @@
       "juryScaleHint": "Todos los 1, luego todos los 2, como en Junior 2024",
       "votePopupsHint": "Ocupan el lugar del votante unos tres segundos.",
       "resultsSoFarHint": "Muestra a los líderes de vez en cuando, y a todos tras el último jurado.",
+      "televoteGiving": "Cómo se da el televoto",
+      "televoteTotal": "Un total cada uno",
+      "televoteTotalHint": "Cada candidatura recibe todos sus puntos del televoto a la vez.",
+      "televoteByCountry": "País por país",
+      "televoteByCountryHint": "Cada país da sus puntos como un jurado. La intro, los puntos del jurado, los popups y los resultados parciales también valen aquí.",
       "televoteOrder": "Quién recibe antes los puntos del televoto",
       "televoteOrderJury": "Último del jurado",
       "televoteOrderJuryHint": "Como en Eurovisión desde 2019.",

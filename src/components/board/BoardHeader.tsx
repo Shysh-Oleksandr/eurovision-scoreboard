@@ -10,6 +10,7 @@ import { useScoreboardStore } from '../../state/scoreboardStore';
 import Button from '../common/Button';
 
 import { useSimViewStore } from '@/components/simulation/columnLayout/simViewStore';
+import { useBallotChannel } from '@/state/scoreboard/ballotRound';
 import { getWinnerCountry } from '@/state/scoreboard/helpers';
 
 type Props = {
@@ -75,11 +76,10 @@ const BoardHeader = ({
   const getVotingCountry = useCountriesStore((state) => state.getVotingCountry);
 
   const currentStage = getCurrentStage();
-  const {
-    isJuryVoting,
-    isOver: isVotingOver,
-    id: currentStageId,
-  } = currentStage || {};
+  const channel = useBallotChannel();
+  // Somebody gives points: a jury, or a country its televote.
+  const isJuryVoting = channel !== null;
+  const { isOver: isVotingOver, id: currentStageId } = currentStage || {};
 
   const votingCountry = getVotingCountry();
 

@@ -840,6 +840,8 @@
       "addCountry": "Dodaj: {name}",
       "predefined": "Ustalone z góry głosy dla tego etapu",
       "predefinedHint": "Ustaw głosy ręcznie przed rozpoczęciem etapu.",
+      "televoteByCountry": "Televote kraj po kraju",
+      "televoteByCountryHint": "Każdy kraj daje swoje televote jak jury.",
       "predefinedFollowsOn": "Włączone w Ustawieniach; ten etap się do nich stosuje.",
       "predefinedFollowsOff": "Wyłączone w Ustawieniach; ten etap się do nich stosuje.",
       "predefinedOwnOn": "Włączone tylko dla tego etapu; w Ustawieniach wyłączone.",
@@ -917,6 +919,7 @@
     "juryVoting": "Głosowanie jury",
     "voting": "Głosowanie",
     "ordinalOfCountries": "<span>{index, selectordinal, one {#} two {#} few {#} other {#}}</span> z <span>{length}</span> krajów",
+    "ordinalOfTelevotes": "<span>{index, selectordinal, one {#} two {#} few {#} other {#}}</span> z <span>{length}</span> głosów televote",
     "enterTelevotePoints": "Wprowadź punkty televote",
     "totalTelevotePointsCannotExceed": "Łączna liczba punktów televote nie może przekroczyć {count}",
     "maxPossibleTelevotePoints": "Maksymalna liczba punktów to {count}",
@@ -969,6 +972,7 @@
     "voteIntro": {
       "title": "Intro przed każdym głosem",
       "skip": "Pomiń intro",
+      "televote": "Televote",
       "options": {
         "off": "Wyłączone",
         "presentations": "W prezentacjach",
@@ -1006,6 +1010,7 @@
       "title": "Dotychczasowe wyniki",
       "show": "Pokaż dotychczasowe wyniki",
       "after": "Wyniki po głosach {voted} z {total} {kind, select, jurors {jurorów} countries {krajów} other {głosujących}}",
+      "afterTelevotes": "Wyniki po głosach televote: {voted} z {total}",
       "afterAll": "Wyniki po głosach wszystkich {kind, select, jurors {jurorów} countries {jury} other {głosujących}}",
       "inTheLead": "Na prowadzeniu",
       "options": {
@@ -1200,6 +1205,7 @@
       "thisVote": "To głosowanie",
       "thisCountry": "Ten kraj",
       "allJuries": "Wszystkie jury",
+      "allTelevotes": "Wszystkie televote",
       "allVoters": "Wszyscy głosujący",
       "allCountries": "Wszystkie kraje",
       "present": "Prezentuj",
@@ -2179,7 +2185,7 @@
       },
       "points": {
         "title": "Przyznawanie punktów samodzielnie",
-        "text": "W głosowaniu jury wybierz kraj na tablicy, a dostanie kolejne punkty. W televotingu wpisz, ile punktów dostaje każdy kraj. Aby ustalić wszystkie głosy przed koncertem, włącz <b>{ownVotes}</b>.",
+        "text": "W głosowaniu jury wybierz kraj na tablicy, a dostanie kolejne punkty. W televotingu wpisz, ile punktów dostaje każdy kraj. Z opcją <b>{byCountry}</b> w Ustawieniach każdy kraj daje swój televoting jak jury. Aby ustalić wszystkie głosy przed koncertem, włącz <b>{ownVotes}</b>.",
         "words": "ręcznie własne głosy sumy tabela excel import"
       },
       "odds": {
@@ -2602,6 +2608,7 @@
       "nothing": "Żadne ustawienie nie pasuje do „{query}”",
       "partOf": "Część ustawienia „{setting}”.",
       "partOfOff": "Część ustawienia „{setting}”, które jest wyłączone.",
+      "onlyWith": "Tylko z „{option}” w „{setting}”.",
       "open": "Otwórz",
       "odds": "Szanse każdego kraju",
       "oddsHint": "Jak łatwo dostaje punkty od jury i widzów.",
@@ -2634,6 +2641,11 @@
       "juryScaleHint": "Wszystkie 1, potem wszystkie 2, jak na Junior 2024",
       "votePopupsHint": "Zajmują miejsce głosującego na około trzy sekundy.",
       "resultsSoFarHint": "Co jakiś czas pokazuje liderów, a po ostatnim jury wszystkich.",
+      "televoteGiving": "Jak przyznawane jest televote",
+      "televoteTotal": "Jedna suma",
+      "televoteTotalHint": "Każdy utwór dostaje wszystkie punkty televote naraz.",
+      "televoteByCountry": "Kraj po kraju",
+      "televoteByCountryHint": "Każdy kraj daje punkty jak jury. Intro, punkty jury, popupy i dotychczasowe wyniki działają też tutaj.",
       "televoteOrder": "Kto pierwszy dostaje punkty televote",
       "televoteOrderJury": "Ostatni u jury",
       "televoteOrderJuryHint": "Jak na Eurowizji od 2019.",

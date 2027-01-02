@@ -67,6 +67,9 @@ Winner modal / confetti are deferred until the reveal animation finishes.
 
 ---
 
+Not for a televote given country by country (docs/televote-by-country.md): there
+everyone gets points until the last voter, so there's no last country.
+
 ## Detection & lifecycle (`Simulation.tsx`)
 
 ### Conditions to show the reveal

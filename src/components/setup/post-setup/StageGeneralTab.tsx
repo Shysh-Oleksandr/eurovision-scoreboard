@@ -9,6 +9,7 @@ import StageToggle from './general/StageToggle';
 import { PointsSystemController } from '@/components/settings/pointsSystem/useGlobalPointsSystemController';
 import CombineBySelect from '@/components/setup/event-stage/CombineBySelect';
 import { CombineBy, JuryAnnouncement, StageVotingMode } from '@/models';
+import { hasTelevoteRound } from '@/state/scoreboard/televoteGiving';
 
 const VOTING_MODES = [
   StageVotingMode.JURY_AND_TELEVOTE,
@@ -37,6 +38,10 @@ interface StageGeneralTabProps {
   enablePredefinedVotes: boolean | undefined;
   globalEnablePredefinedVotes: boolean;
   onEnablePredefinedVotesChange: (v: boolean | undefined) => void;
+  /** The televote country by country (docs/televote-by-country.md). */
+  televoteByCountry: boolean | undefined;
+  globalTelevoteByCountry: boolean;
+  onTelevoteByCountryChange: (v: boolean | undefined) => void;
   /** The stage sends entries on, so its qualifiers can be picked. */
   canPickQualifiers: boolean;
   pickQualifiers: boolean | undefined;
@@ -67,6 +72,9 @@ const StageGeneralTab: React.FC<StageGeneralTabProps> = ({
   enablePredefinedVotes,
   globalEnablePredefinedVotes,
   onEnablePredefinedVotesChange,
+  televoteByCountry,
+  globalTelevoteByCountry,
+  onTelevoteByCountryChange,
   canPickQualifiers,
   pickQualifiers,
   globalPickQualifiers,
@@ -82,6 +90,7 @@ const StageGeneralTab: React.FC<StageGeneralTabProps> = ({
   const votingHintId = `${ids}-voting-hint`;
   const predefinedHintId = `${ids}-predefined-hint`;
   const pickHintId = `${ids}-pick-hint`;
+  const byCountryHintId = `${ids}-by-country-hint`;
   const announceId = `${ids}-announce`;
   const announceHintId = `${ids}-announce-hint`;
   const showsAnnouncement =
@@ -107,6 +116,14 @@ const StageGeneralTab: React.FC<StageGeneralTabProps> = ({
           ? 'stageSetup.predefinedFollowsOn'
           : 'stageSetup.predefinedFollowsOff',
       );
+
+  const effectiveByCountry = televoteByCountry ?? globalTelevoteByCountry;
+  // The words are about the switch, whichever it is.
+  const byCountryStatus = t(
+    `stageSetup.pickQualifiers${
+      televoteByCountry === undefined ? 'Follows' : 'Own'
+    }${effectiveByCountry ? 'On' : 'Off'}`,
+  );
 
   const ownPick = pickQualifiers !== undefined;
   const effectivePick = pickQualifiers ?? globalPickQualifiers;
@@ -171,6 +188,25 @@ const StageGeneralTab: React.FC<StageGeneralTabProps> = ({
           />
         )}
       </div>
+
+      {/* How the mode's televote runs, so right under the mode. */}
+      {hasTelevoteRound(votingMode) && (
+        <div className="mt-3.5">
+          <StageToggle
+            label={t('stageSetup.televoteByCountry')}
+            pressed={effectiveByCountry}
+            describedBy={byCountryHintId}
+            onChange={(next) =>
+              onTelevoteByCountryChange(
+                next !== globalTelevoteByCountry ? next : undefined,
+              )
+            }
+          />
+          <p id={byCountryHintId} className="dp-ss-hint">
+            {t('stageSetup.televoteByCountryHint')} {byCountryStatus}
+          </p>
+        </div>
+      )}
 
       <div className="mt-3.5">
         <StageToggle

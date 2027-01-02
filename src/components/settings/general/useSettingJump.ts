@@ -9,7 +9,7 @@ import { useSettingsModalStore } from '@/state/settingsModalStore';
  * Opens the group of the setting a link asked for (`openSetting`), scrolls to
  * its row, moves focus there and rings it for a moment
  * (`.dp-set-row[data-found]`). A setting under one that's off isn't there:
- * the one over it is shown instead.
+ * the one over it is shown instead, or the one it needs (`needs`).
  */
 export function useSettingJump(
   rootRef: RefObject<HTMLElement | null>,
@@ -26,8 +26,9 @@ export function useSettingJump(
 
     // After the group is on the page and the panel's own scroll reset.
     const frame = requestAnimationFrame(() => {
-      const row = found?.path
+      const row = [...(found?.path ?? [])]
         .reverse()
+        .concat(found?.needs ?? [])
         .map((id) =>
           rootRef.current?.querySelector<HTMLElement>(`[data-setting="${id}"]`),
         )

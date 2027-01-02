@@ -60,7 +60,10 @@ export const HELP_GROUPS: HelpGroup[] = [
       },
       {
         id: 'points',
-        names: { ownVotes: 'settings.list.ownVotes' },
+        names: {
+          byCountry: 'settings.list.televoteByCountry',
+          ownVotes: 'settings.list.ownVotes',
+        },
         setting: 'enablePredefinedVotes',
       },
       { id: 'odds', names: { randomness: 'settings.odds.randomnessLevel' } },

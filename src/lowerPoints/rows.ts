@@ -1,7 +1,8 @@
 import type { Country, EventStage, PointsItem } from '@/models';
-import { isJuryTogether } from '@/state/scoreboard/juryAnnouncement';
+import { isJuryTogetherPhase } from '@/state/scoreboard/juryAnnouncement';
 import { getJuryPointsGroup } from '@/state/scoreboard/juryPointsGroup';
 import type { Vote } from '@/state/scoreboard/types';
+import type { VoteChannel } from '@/state/scoreboard/voterChannels';
 
 /*
  * What the list of lower points shows (docs/lower-points-list.md): a voter's
@@ -32,6 +33,7 @@ export const MIN_LIST_ROWS = 3;
 
 export const buildLowerPointsList = ({
   stage,
+  channel,
   ballot,
   pointsSystem,
   votingPointsIndex,
@@ -42,14 +44,16 @@ export const buildLowerPointsList = ({
         'countries' | 'isJuryVoting' | 'isOver' | 'overrides' | 'votingMode'
       >
     | undefined;
+  /** Whose ballots are given now; none with totals. */
+  channel: VoteChannel | null;
   /** The voter's own votes, or none when they aren't drawn yet. */
   ballot: Vote[] | undefined;
   pointsSystem: PointsItem[];
   votingPointsIndex: number;
 }): LowerPointsListContent | null => {
   // Only a vote that hasn't started, from a voter who announces alone.
-  if (!stage?.isJuryVoting || stage.isOver || !ballot) return null;
-  if (votingPointsIndex !== 0 || isJuryTogether(stage)) return null;
+  if (!stage || stage.isOver || !channel || !ballot) return null;
+  if (votingPointsIndex !== 0 || isJuryTogetherPhase(stage)) return null;
 
   const { endIndex } = getJuryPointsGroup(pointsSystem, 0);
 

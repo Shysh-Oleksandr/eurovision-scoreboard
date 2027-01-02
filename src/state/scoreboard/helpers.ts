@@ -4,6 +4,7 @@ import { Country, EventStage, StageVotingMode } from '../../models';
 
 import { getFinalRevealPlaces } from './finalRevealPlaces';
 import { getQualifiersAmount } from './qualifiersAmount';
+import { hasTelevoteRound } from './televoteGiving';
 import {
   buildStageTiebreak,
   createTiebreakComparator,
@@ -164,6 +165,8 @@ export const getFinalRevealInfo = (
   if (!stage || !stage.isLastStage || stage.isJuryVoting || stage.isOver) {
     return null;
   }
+  // Country by country everyone gets points until the last voter.
+  if (stage.televoteByCountry) return null;
   if (
     stage.votingMode !== StageVotingMode.TELEVOTE_ONLY &&
     stage.votingMode !== StageVotingMode.JURY_AND_TELEVOTE
@@ -235,9 +238,10 @@ export const handleStageEnd = (
     updatedCountries = updatedCountries.map((country) => ({
       ...country,
       isVotingFinished: true,
+      // The last voter's 12 still plays; totals have none.
       showDouzePointsAnimation:
-        currentStage.votingMode === StageVotingMode.TELEVOTE_ONLY ||
-        currentStage.votingMode === StageVotingMode.JURY_AND_TELEVOTE
+        hasTelevoteRound(currentStage.votingMode) &&
+        !currentStage.televoteByCountry
           ? false
           : country.showDouzePointsAnimation,
     }));

@@ -162,7 +162,7 @@ interface VoterWindowProps {
 
 export const useOrdinalCaption = (
   voter: Pick<VoterInfo, 'index' | 'total' | 'voterKind' | 'isLeader'> &
-    Partial<Pick<VoterInfo, 'phase'>>,
+    Partial<Pick<VoterInfo, 'phase' | 'isSecondRound'>>,
 ) => {
   const t = useTranslations('simulation');
 
@@ -173,12 +173,13 @@ export const useOrdinalCaption = (
     return t('flagParade.count', { index: voter.index, total: voter.total });
   }
 
-  const key =
-    voter.voterKind === 'jurors'
-      ? 'ordinalOfJurors'
-      : voter.voterKind === 'voters'
-      ? 'ordinalOfVoters'
-      : 'ordinalOfCountries';
+  const key = voter.isSecondRound
+    ? 'ordinalOfTelevotes'
+    : voter.voterKind === 'jurors'
+    ? 'ordinalOfJurors'
+    : voter.voterKind === 'voters'
+    ? 'ordinalOfVoters'
+    : 'ordinalOfCountries';
 
   return t.rich(key, {
     index: voter.index,

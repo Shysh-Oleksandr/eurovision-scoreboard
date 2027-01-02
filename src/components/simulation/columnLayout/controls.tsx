@@ -25,6 +25,7 @@ import { endResults } from '@/resultsSoFar/store';
 import type { ShortcutId } from '@/shortcuts/actions';
 import { ShortcutHint, useAriaKeyShortcuts } from '@/shortcuts/hints';
 import { JuryPointsReveal, useGeneralStore } from '@/state/generalStore';
+import { useBallotChannel } from '@/state/scoreboard/ballotRound';
 import { resolveStagePickQualifiers } from '@/state/scoreboard/stageOverrides';
 import { useScoreboardStore } from '@/state/scoreboardStore';
 import { VOTE_INTRO_OPTIONS, VoteIntro } from '@/voteIntro/looks';
@@ -106,29 +107,25 @@ const usePresentationGroupingFlags = () => {
         enableJuryScaleReveal: state.settings.enableJuryScaleReveal,
       })),
     );
-  const { isPickingQualifiers, isJuryVoting } = useScoreboardStore(
-    useShallow((state) => {
-      const stage = state.getCurrentStage();
-
-      return {
-        isPickingQualifiers: resolveStagePickQualifiers(stage, {
-          isPickQualifiersMode,
-        }),
-        isJuryVoting: !!stage?.isJuryVoting,
-      };
+  const isPickingQualifiers = useScoreboardStore((state) =>
+    resolveStagePickQualifiers(state.getCurrentStage(), {
+      isPickQualifiersMode,
     }),
   );
-  const withJuryOptions = isJuryVoting && !isPickingQualifiers;
+  const channel = useBallotChannel();
+  const withJuryOptions = channel !== null && !isPickingQualifiers;
 
   return {
     withJuryOptions,
     // A 12's animation, or a country's televote points'.
     withPause:
       withJuryOptions ||
-      (!isJuryVoting && !isPickingQualifiers && animateTelevotePoints),
+      (!channel && !isPickingQualifiers && animateTelevotePoints),
     // The scale countdown reveals one value across the whole board at a
     // time, so grouping means nothing there; the douze pause still applies.
-    withGrouping: withJuryOptions && !enableJuryScaleReveal,
+    // It's the juries' alone: the televote after it has the usual options.
+    withGrouping:
+      withJuryOptions && !(enableJuryScaleReveal && channel !== 'televote'),
   };
 };
 

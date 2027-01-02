@@ -10,6 +10,7 @@ import TelevoteInput from './TelevoteInput';
 
 import { useSimViewStore } from '@/components/simulation/columnLayout/simViewStore';
 import { useGeneralStore } from '@/state/generalStore';
+import { useBallotChannel } from '@/state/scoreboard/ballotRound';
 
 const VotingButtons = () => {
   const t = useTranslations('simulation');
@@ -22,19 +23,17 @@ const VotingButtons = () => {
     finishJuryVotingRandomly,
     finishTelevoteVotingRandomly,
     giveRandomJuryPoints,
-    getCurrentStage,
     givePredefinedJuryPointsGrouped,
   } = useScoreboardStore(
     useShallow((state) => ({
       finishJuryVotingRandomly: state.finishJuryVotingRandomly,
       finishTelevoteVotingRandomly: state.finishTelevoteVotingRandomly,
       giveRandomJuryPoints: state.giveRandomJuryPoints,
-      getCurrentStage: state.getCurrentStage,
       givePredefinedJuryPointsGrouped: state.givePredefinedJuryPointsGrouped,
     })),
   );
 
-  const isJuryVoting = !!getCurrentStage()?.isJuryVoting;
+  const isBallotRound = useBallotChannel() !== null;
 
   const setQuickRandom = useSimViewStore((state) => state.setQuickRandom);
 
@@ -56,18 +55,18 @@ const VotingButtons = () => {
   ]);
 
   const finishRandomly = useCallback(() => {
-    if (isJuryVoting) {
+    if (isBallotRound) {
       finishJuryVotingRandomly();
 
       return;
     }
 
     finishTelevoteVotingRandomly();
-  }, [isJuryVoting, finishJuryVotingRandomly, finishTelevoteVotingRandomly]);
+  }, [isBallotRound, finishJuryVotingRandomly, finishTelevoteVotingRandomly]);
 
   return (
     <div className="w-full pt-1 lg:pb-4 pb-3 rounded-md rounded-t-none">
-      {isJuryVoting ? (
+      {isBallotRound ? (
         <div className="lg:px-4 px-3">
           <Button
             variant="primary"

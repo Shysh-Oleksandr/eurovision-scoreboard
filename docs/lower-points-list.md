@@ -23,7 +23,8 @@ from the same helper (`state/scoreboard/juryPointsGroup.ts`).
 
 - the vote has already started (the rest goes straight to the board);
 - fewer than `MIN_LIST_ROWS` (3) values come before the special one;
-- the stage's jury announces all at once, or it isn't the jury's round.
+- the stage's jury announces all at once, or nobody gives a ballot (a televote
+  country by country does: docs/televote-by-country.md).
 
 With no special value, the list is the whole vote. Several points for one
 entry add up to one row ("Points to the same entry more than once", the ten

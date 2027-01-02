@@ -9,6 +9,11 @@ import {
 import { useCountriesStore } from '../countriesStore';
 import { useGeneralStore } from '../generalStore';
 
+import {
+  getVoterIndex,
+  readBallotChannel,
+  readBallotPoints,
+} from './ballotRound';
 import { withoutHalves } from './combinedBallot';
 import {
   createStageComparator,
@@ -22,7 +27,6 @@ import {
 } from './helpers';
 import { getJuryPointsGroup } from './juryPointsGroup';
 import { getQualifiersAmount as getStageQualifiersAmount } from './qualifiersAmount';
-import { resolveStagePointsSystem } from './stageOverrides';
 import type { StageVotesLike } from './tiebreak';
 import { swapTypedTelevote, withTypedTelevote } from './typedTelevote';
 import {
@@ -595,6 +599,59 @@ const assignPointsToCountry = (
   };
 };
 
+/**
+ * The round the points go into (`ballotRound.ts`): whose ballots, whose turn,
+ * and where its points and its progress are kept. Null when nobody gives a
+ * ballot now.
+ */
+const readRound = (state: ScoreboardState) => {
+  const currentStage = state.getCurrentStage();
+  const channel = readBallotChannel(state);
+
+  if (!currentStage || !channel) return null;
+
+  const isTelevote = channel === 'televote';
+  // From its first points on the televote stays country by country.
+  const started = isTelevote ? { televoteByCountry: true as const } : {};
+  const voters = useCountriesStore.getState().getStageVotingCountries();
+  const voterIndex = getVoterIndex(state, channel);
+  const pointsField = isTelevote ? 'televotePoints' : 'juryPoints';
+
+  return {
+    channel,
+    isTelevote,
+    stage: { ...currentStage, ...started } as EventStage,
+    ...readBallotPoints(channel, state),
+    ballots: state.predefinedVotes[currentStage.id]?.[channel],
+    voters,
+    voterIndex,
+    /** Nobody votes after this round. */
+    endsStage:
+      isTelevote ||
+      currentStage.votingMode !== StageVotingMode.JURY_AND_TELEVOTE,
+    /** The fields that say whose turn it is. */
+    turnOf: (index: number): Partial<ScoreboardState> =>
+      isTelevote
+        ? { televotingProgress: index }
+        : { votingCountryIndex: index },
+    /** The same once the round has ended the stage. */
+    overAt: (index: number): Partial<ScoreboardState> =>
+      isTelevote
+        ? { televotingProgress: index, votingCountryIndex: -1 }
+        : { votingCountryIndex: index },
+    award: (country: Country, points: number): Country => ({
+      ...country,
+      [pointsField]: country[pointsField] + points,
+      points: country.points + points,
+    }),
+    /** Everyone has their televote, as after totals. */
+    finished: (countries: Country[]): Country[] =>
+      isTelevote
+        ? countries.map((country) => ({ ...country, isVotingFinished: true }))
+        : countries,
+  };
+};
+
 export const createVotingActions: StateCreator<
   ScoreboardState,
   [['zustand/devtools', never]],
@@ -603,16 +660,15 @@ export const createVotingActions: StateCreator<
 > = (set, get) => ({
   giveJuryPoints: (countryCode: string) => {
     const state = get();
-    const countriesStore = useCountriesStore.getState();
-    const currentStage = state.getCurrentStage();
-    const { pointsSystem, allowMultiplePointsToSameEntry } =
-      resolveStagePointsSystem(currentStage, useGeneralStore.getState());
+    const round = readRound(state);
+
+    if (!round) return;
+
+    const { channel, pointsSystem, allowMultiplePointsToSameEntry } = round;
+    const currentStage = round.stage;
     const votingPointsItem = pointsSystem[state.votingPointsIndex];
     const votingPoints = votingPointsItem.value;
-
-    if (!currentStage) return;
-
-    const votingCountry = countriesStore.getVotingCountry();
+    const votingCountry = round.voters[round.voterIndex];
     let newPredefinedJuryVotes: Record<string, Vote[]> | undefined;
 
     const isCombinedVoting =
@@ -629,13 +685,10 @@ export const createVotingActions: StateCreator<
     ): Partial<StageVotes> =>
       isCombinedVoting
         ? { ...withoutHalves(stageVotes), combined: ballots }
-        : { ...stageVotes, jury: ballots };
-    const predefinedVotesForStage =
-      state.predefinedVotes[currentStage.id][
-        isCombinedVoting ? 'combined' : 'jury'
-      ];
+        : { ...stageVotes, [channel]: ballots };
+    const predefinedVotesForStage = round.ballots;
 
-    if (votingCountry && currentStage && predefinedVotesForStage) {
+    if (votingCountry && predefinedVotesForStage) {
       const votesForCountry = predefinedVotesForStage[votingCountry.code];
 
       if (votesForCountry) {
@@ -697,10 +750,8 @@ export const createVotingActions: StateCreator<
       ? isNextVotingCountry
       : countriesWithPoints.length === pointsSystem.length;
 
-    const nextVotingCountryIndex =
-      state.votingCountryIndex + (isNextVotingCountry ? 1 : 0);
-    const isJuryVotingOver =
-      nextVotingCountryIndex === countriesStore.getVotingCountriesLength();
+    const nextVoterIndex = round.voterIndex + (isNextVotingCountry ? 1 : 0);
+    const isRoundOver = nextVoterIndex === round.voters.length;
 
     if (isNextVotingCountry) {
       if (isTeleportBoardAnimationEnabled()) {
@@ -743,9 +794,7 @@ export const createVotingActions: StateCreator<
 
         if (country.code === countryCode) {
           return {
-            ...baseCountry,
-            juryPoints: baseCountry.juryPoints + votingPoints,
-            points: baseCountry.points + votingPoints,
+            ...round.award(baseCountry, votingPoints),
             lastReceivedPoints:
               (baseCountry.lastReceivedPoints ?? 0) + votingPoints,
             showDouzePointsAnimation: votingPointsItem.showDouzePoints,
@@ -756,16 +805,12 @@ export const createVotingActions: StateCreator<
       }),
     );
 
-    if (
-      isJuryVotingOver &&
-      (currentStage.votingMode === StageVotingMode.JURY_ONLY ||
-        currentStage.votingMode === StageVotingMode.COMBINED)
-    ) {
+    if (isRoundOver && round.endsStage) {
       // The ballots with this award in them: they break ties on the stage.
       const stageVotes = state.predefinedVotes[currentStage.id];
       const { winnerCountry, showQualificationResults, countries } =
         handleStageEnd(
-          updatedCountries,
+          round.finished(updatedCountries),
           currentStage,
           newPredefinedJuryVotes
             ? withPickedBallot(stageVotes, newPredefinedJuryVotes)
@@ -781,11 +826,11 @@ export const createVotingActions: StateCreator<
       notifyThemeSoundStageFinished(currentStage);
 
       set((s) => ({
-        votingCountryIndex: nextVotingCountryIndex,
+        ...round.overAt(nextVoterIndex),
         eventStages: s.eventStages.map((stage) => {
           if (stage.id === s.currentStageId) {
             return {
-              ...stage,
+              ...currentStage,
               countries,
               isOver: true,
               isJuryVoting: false,
@@ -822,20 +867,22 @@ export const createVotingActions: StateCreator<
 
     set((s) => ({
       votingPointsIndex: isNextVotingCountry ? 0 : s.votingPointsIndex + 1,
-      votingCountryIndex: isJuryVotingOver
-        ? getLastCountryIndexByPoints(
-            updatedCountries,
-            getLastCountryCodeByPoints(
-              getRemainingCountries(updatedCountries, countryCode),
-              currentStage.runningOrder,
+      ...(isRoundOver
+        ? {
+            votingCountryIndex: getLastCountryIndexByPoints(
+              updatedCountries,
+              getLastCountryCodeByPoints(
+                getRemainingCountries(updatedCountries, countryCode),
+                currentStage.runningOrder,
+              ),
             ),
-          )
-        : nextVotingCountryIndex,
+          }
+        : round.turnOf(nextVoterIndex)),
       eventStages: s.eventStages.map((stage) => {
         if (stage.id === s.currentStageId) {
           return {
-            ...stage,
-            isJuryVoting: !isJuryVotingOver,
+            ...currentStage,
+            isJuryVoting: !round.isTelevote && !isRoundOver,
             countries: updatedCountries,
           };
         }
@@ -860,29 +907,18 @@ export const createVotingActions: StateCreator<
 
   givePredefinedJuryPointsGrouped: (options) => {
     const state = get();
-    const countriesStore = useCountriesStore.getState();
-    const currentStage = state.getCurrentStage();
-    const { pointsSystem } = resolveStagePointsSystem(
-      currentStage,
-      useGeneralStore.getState(),
-    );
+    const round = readRound(state);
 
-    if (!currentStage) return;
+    if (!round) return;
 
-    const votingCountries = countriesStore.getStageVotingCountries();
-    const isJuryVotingOver =
-      state.votingCountryIndex === votingCountries.length - 1;
-    const votingCountryCode = votingCountries[state.votingCountryIndex]?.code;
+    const { pointsSystem, voters, voterIndex } = round;
+    const currentStage = round.stage;
+    const isLastVoter = voterIndex === voters.length - 1;
+    const votingCountryCode = voters[voterIndex]?.code;
 
     if (!votingCountryCode) return;
 
-    const isCombinedVoting =
-      currentStage.votingMode === StageVotingMode.COMBINED;
-
-    const predefinedVotesForCountry =
-      state.predefinedVotes[currentStage.id]?.[
-        isCombinedVoting ? 'combined' : 'jury'
-      ]?.[votingCountryCode];
+    const predefinedVotesForCountry = round.ballots?.[votingCountryCode];
 
     if (!predefinedVotesForCountry) return;
 
@@ -956,12 +992,10 @@ export const createVotingActions: StateCreator<
         );
 
         return {
-          ...country,
-          juryPoints: country.juryPoints + totalReceivedPoints,
-          points: country.points + totalReceivedPoints,
+          ...round.award(country, totalReceivedPoints),
           lastReceivedPoints: totalReceivedPoints,
           showDouzePointsAnimation,
-        } as Country;
+        };
       }),
     );
 
@@ -995,18 +1029,13 @@ export const createVotingActions: StateCreator<
       }
     }
 
-    const nextVotingCountryIndex =
-      state.votingCountryIndex + (isEndOfPointsSet ? 1 : 0);
+    const nextVoterIndex = voterIndex + (isEndOfPointsSet ? 1 : 0);
+    const isRoundOver = isEndOfPointsSet && isLastVoter;
 
-    if (
-      isEndOfPointsSet &&
-      isJuryVotingOver &&
-      (currentStage.votingMode === StageVotingMode.JURY_ONLY ||
-        currentStage.votingMode === StageVotingMode.COMBINED)
-    ) {
+    if (isRoundOver && round.endsStage) {
       const { winnerCountry, showQualificationResults, countries } =
         handleStageEnd(
-          updatedCountries,
+          round.finished(updatedCountries),
           currentStage,
           state.predefinedVotes[currentStage.id],
         );
@@ -1015,10 +1044,10 @@ export const createVotingActions: StateCreator<
 
       set({
         votingPointsIndex: 0,
-        votingCountryIndex: nextVotingCountryIndex,
+        ...round.overAt(nextVoterIndex),
         eventStages: state.eventStages.map((stage) =>
           stage.id === state.currentStageId
-            ? { ...stage, countries, isOver: true, isJuryVoting: false }
+            ? { ...currentStage, countries, isOver: true, isJuryVoting: false }
             : stage,
         ),
         shouldShowLastPoints: true,
@@ -1040,16 +1069,14 @@ export const createVotingActions: StateCreator<
 
     set({
       votingPointsIndex: isEndOfPointsSet ? 0 : endIndex + 1,
-      votingCountryIndex: isEndOfPointsSet
-        ? isJuryVotingOver
-          ? televoteCountryIndex
-          : nextVotingCountryIndex
-        : state.votingCountryIndex,
+      ...(isRoundOver
+        ? { votingCountryIndex: televoteCountryIndex }
+        : round.turnOf(nextVoterIndex)),
       eventStages: state.eventStages.map((stage) =>
         stage.id === state.currentStageId
           ? {
-              ...stage,
-              isJuryVoting: !(isEndOfPointsSet && isJuryVotingOver),
+              ...currentStage,
+              isJuryVoting: !round.isTelevote && !isRoundOver,
               countries: updatedCountries,
             }
           : stage,
@@ -1066,7 +1093,8 @@ export const createVotingActions: StateCreator<
     const state = get();
     const currentStage = state.getCurrentStage();
 
-    if (!currentStage) return;
+    // Country by country there are no totals to give.
+    if (!currentStage || readBallotChannel(state) === 'televote') return;
 
     // Final televote reveal guard: if this award would finish the last Grand
     // Final country while the reveal is eligible, buffer it instead of applying
@@ -1204,32 +1232,14 @@ export const createVotingActions: StateCreator<
 
   givePredefinedJuryPoint: () => {
     const state = get();
-    const currentStage = state.getCurrentStage();
-    const { pointsSystem } = resolveStagePointsSystem(
-      currentStage,
-      useGeneralStore.getState(),
-    );
+    const round = readRound(state);
+    const votingCountry = round?.voters[round.voterIndex];
+    const votesFromCountry =
+      votingCountry && round?.ballots?.[votingCountry.code];
 
-    if (!currentStage) return;
+    if (!round || !votesFromCountry) return;
 
-    const votingCountry = useCountriesStore.getState().getVotingCountry();
-
-    if (!votingCountry) return;
-
-    const predefinedVotesForStage = state.predefinedVotes[currentStage.id];
-
-    if (!predefinedVotesForStage) return;
-
-    const votes =
-      currentStage.votingMode === StageVotingMode.COMBINED
-        ? predefinedVotesForStage.combined
-        : predefinedVotesForStage.jury;
-
-    const votesFromCountry = votes?.[votingCountry.code];
-
-    if (!votesFromCountry) return;
-
-    const currentPoints = pointsSystem[state.votingPointsIndex];
+    const currentPoints = round.pointsSystem[state.votingPointsIndex];
 
     const vote = votesFromCountry.find((v) => v.pointsId === currentPoints.id);
 
@@ -1240,6 +1250,9 @@ export const createVotingActions: StateCreator<
 
   givePredefinedTelevotePoints: () => {
     const state = get();
+
+    if (readBallotChannel(state) === 'televote') return;
+
     const currentStage = state.getCurrentStage();
     const { revealTelevoteLowestToHighest } =
       useGeneralStore.getState().settings;
@@ -1353,27 +1366,14 @@ export const createVotingActions: StateCreator<
 
   giveRandomJuryPoints: () => {
     const state = get();
-    const countriesStore = useCountriesStore.getState();
-    const currentStage = state.getCurrentStage();
-    const { pointsSystem } = resolveStagePointsSystem(
-      currentStage,
-      useGeneralStore.getState(),
-    );
+    const round = readRound(state);
 
-    if (!currentStage) return;
-    const votingCountries = countriesStore.getStageVotingCountries();
+    if (!round) return;
 
-    const isJuryVotingOver =
-      state.votingCountryIndex === votingCountries.length - 1;
-    const votingCountryCode = votingCountries[state.votingCountryIndex]?.code;
-
-    const isCombinedVoting =
-      currentStage.votingMode === StageVotingMode.COMBINED;
-
-    const predefinedJuryVotes =
-      state.predefinedVotes[currentStage.id]?.[
-        isCombinedVoting ? 'combined' : 'jury'
-      ]?.[votingCountryCode];
+    const { pointsSystem, voters, voterIndex } = round;
+    const currentStage = round.stage;
+    const isRoundOver = voterIndex === voters.length - 1;
+    const predefinedJuryVotes = round.ballots?.[voters[voterIndex]?.code];
 
     if (!predefinedJuryVotes) return;
 
@@ -1433,9 +1433,7 @@ export const createVotingActions: StateCreator<
         );
 
         return {
-          ...country,
-          juryPoints: country.juryPoints + totalReceivedPoints,
-          points: country.points + totalReceivedPoints,
+          ...round.award(country, totalReceivedPoints),
           lastReceivedPoints: totalPoints,
           showDouzePointsAnimation,
         };
@@ -1459,14 +1457,10 @@ export const createVotingActions: StateCreator<
       set({ lastPointsResetTimerId: timerId });
     }
 
-    if (
-      isJuryVotingOver &&
-      (currentStage.votingMode === StageVotingMode.JURY_ONLY ||
-        currentStage.votingMode === StageVotingMode.COMBINED)
-    ) {
+    if (isRoundOver && round.endsStage) {
       const { winnerCountry, showQualificationResults, countries } =
         handleStageEnd(
-          updatedCountries,
+          round.finished(updatedCountries),
           currentStage,
           state.predefinedVotes[currentStage.id],
         );
@@ -1475,11 +1469,11 @@ export const createVotingActions: StateCreator<
 
       set({
         votingPointsIndex: 0,
-        votingCountryIndex: state.votingCountryIndex + 1,
+        ...round.overAt(voterIndex + 1),
         eventStages: state.eventStages.map((stage) => {
           if (stage.id === state.currentStageId) {
             return {
-              ...stage,
+              ...currentStage,
               countries,
               isOver: true,
               isJuryVoting: false,
@@ -1507,14 +1501,14 @@ export const createVotingActions: StateCreator<
 
     set({
       votingPointsIndex: 0,
-      votingCountryIndex: isJuryVotingOver
-        ? televoteCountryIndex
-        : state.votingCountryIndex + 1,
+      ...(isRoundOver
+        ? { votingCountryIndex: televoteCountryIndex }
+        : round.turnOf(voterIndex + 1)),
       eventStages: state.eventStages.map((stage) => {
         if (stage.id === state.currentStageId) {
           return {
-            ...stage,
-            isJuryVoting: !isJuryVotingOver,
+            ...currentStage,
+            isJuryVoting: !round.isTelevote && !isRoundOver,
             countries: updatedCountries,
           };
         }
@@ -1527,28 +1521,18 @@ export const createVotingActions: StateCreator<
 
   finishJuryVotingRandomly: (options) => {
     const state = get();
-    const countriesStore = useCountriesStore.getState();
-    const currentStage = state.getCurrentStage();
-    const { pointsSystem } = resolveStagePointsSystem(
-      currentStage,
-      useGeneralStore.getState(),
-    );
+    const round = readRound(state);
 
-    if (!currentStage) return;
+    if (!round?.ballots) return;
 
-    const predefinedJuryVotes =
-      state.predefinedVotes[currentStage.id]?.[
-        currentStage.votingMode === StageVotingMode.COMBINED
-          ? 'combined'
-          : 'jury'
-      ];
-
-    if (!predefinedJuryVotes) return;
+    const { pointsSystem, voterIndex } = round;
+    const currentStage = round.stage;
+    const predefinedJuryVotes = round.ballots;
 
     playHaptic({ id: 'votingRush' });
 
-    const votingCountries = countriesStore.getStageVotingCountries();
-    let countriesLeft = votingCountries.length - state.votingCountryIndex;
+    const votingCountries = round.voters;
+    let countriesLeft = votingCountries.length - voterIndex;
 
     let updatedCountries = [...currentStage.countries];
 
@@ -1558,12 +1542,12 @@ export const createVotingActions: StateCreator<
       const received = new Map<string, number>();
 
       votingCountries.forEach((voter, index) => {
-        if (index < state.votingCountryIndex) return;
+        if (index < voterIndex) return;
         const ballot = predefinedJuryVotes[voter.code];
 
         if (!ballot) return;
         const pointsToGive =
-          index === state.votingCountryIndex
+          index === voterIndex
             ? pointsSystem.slice(state.votingPointsIndex)
             : pointsSystem;
 
@@ -1584,9 +1568,7 @@ export const createVotingActions: StateCreator<
 
         return total
           ? {
-              ...country,
-              juryPoints: country.juryPoints + total,
-              points: country.points + total,
+              ...round.award(country, total),
               lastReceivedPoints: total,
               showDouzePointsAnimation: false,
             }
@@ -1612,8 +1594,7 @@ export const createVotingActions: StateCreator<
 
       const countriesWithRecentPoints: CountryWithPoints[] = [];
 
-      const isCurrentVotingCountry =
-        votingCountryIndex === state.votingCountryIndex;
+      const isCurrentVotingCountry = votingCountryIndex === voterIndex;
 
       const pointsToGive = isCurrentVotingCountry
         ? pointsSystem.slice(state.votingPointsIndex)
@@ -1652,9 +1633,7 @@ export const createVotingActions: StateCreator<
         );
 
         return {
-          ...country,
-          juryPoints: country.juryPoints + totalReceivedPoints,
-          points: country.points + totalReceivedPoints,
+          ...round.award(country, totalReceivedPoints),
           lastReceivedPoints: totalReceivedPoints,
           showDouzePointsAnimation,
         };
@@ -1694,14 +1673,10 @@ export const createVotingActions: StateCreator<
       set({ lastPointsResetTimerId: timerId });
     }
 
-    const isStageOver =
-      currentStage.votingMode === StageVotingMode.JURY_ONLY ||
-      currentStage.votingMode === StageVotingMode.COMBINED;
-
-    if (isStageOver) {
+    if (round.endsStage) {
       const { winnerCountry, showQualificationResults, countries } =
         handleStageEnd(
-          updatedCountries,
+          round.finished(updatedCountries),
           currentStage,
           state.predefinedVotes[currentStage.id],
         );
@@ -1710,10 +1685,10 @@ export const createVotingActions: StateCreator<
 
       set({
         votingPointsIndex: 0,
-        votingCountryIndex: votingCountries.length,
+        ...round.overAt(votingCountries.length),
         eventStages: state.eventStages.map((stage) =>
           stage.id === state.currentStageId
-            ? { ...stage, countries, isOver: true, isJuryVoting: false }
+            ? { ...currentStage, countries, isOver: true, isJuryVoting: false }
             : stage,
         ),
         shouldShowLastPoints: false,
@@ -1750,6 +1725,13 @@ export const createVotingActions: StateCreator<
 
   finishTelevoteVotingRandomly: () => {
     const state = get();
+
+    if (readBallotChannel(state) === 'televote') {
+      get().finishJuryVotingRandomly();
+
+      return;
+    }
+
     const currentStage = state.getCurrentStage();
 
     if (!currentStage) return;

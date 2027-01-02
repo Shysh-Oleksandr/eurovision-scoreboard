@@ -91,7 +91,8 @@ const watchJuryVote = () => {
 
       if (
         !isJuryVoteOver(state, stageId) ||
-        state.votingCountryIndex !== televoteAt
+        state.votingCountryIndex !== televoteAt ||
+        currentStage(state)?.televoteByCountry
       ) {
         // The televote has started, an undo, a Quick result.
         stopWaiting?.();
