@@ -147,6 +147,19 @@ describe('buildScopes', () => {
     expect(opens).toBe('stage:GF');
   });
 
+  it('an order of others is none', () => {
+    const { scopes } = build([
+      stage(
+        'GF',
+        everyone.map((x) => row(x.code)),
+        { runningOrder: ['FI'] },
+      ),
+    ]);
+
+    expect(scopes[0].hasOrder).toBe(false);
+    expect(scopes[0].entries[0].name).toBe('Albania');
+  });
+
   it('two entries of a name, a picture as flag, and a place missing', () => {
     const own = [c('custom-gr'), c('GR'), c('custom-at')];
     const { scopes } = build(

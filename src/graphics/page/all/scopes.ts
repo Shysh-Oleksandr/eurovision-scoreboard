@@ -79,12 +79,13 @@ export function buildScopes({
     .sort((a, b) => a.order - b.order)
     .filter((stage) => stage.countries.length > 0)
     .flatMap((stage): Scope[] => {
-      const hasOrder = !!stage.runningOrder?.length;
+      const entries = entriesOf(stage.countries, stage);
+      const hasOrder = entries.some((e) => e.number !== undefined);
       const scope: Scope = {
         id: stageId(stage.id),
         kind: 'stage',
         name: stage.name,
-        entries: entriesOf(stage.countries, stage),
+        entries,
         hasOrder,
       };
       const gone = wentOn(stages, stage, votes);

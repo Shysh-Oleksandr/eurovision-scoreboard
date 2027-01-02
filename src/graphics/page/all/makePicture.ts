@@ -37,8 +37,8 @@ export interface PictureJob {
 const MAX_FRAMES = 900;
 /** Nothing changed for this many frames: it's drawn. */
 const CALM_FRAMES = 2;
-/** Wide enough for a tile on a sharp screen. */
-const TILE_WIDTH = 480;
+/** Wide enough for a tile, and in the large one's place for a moment. */
+const TILE_WIDTH = 640;
 
 const nextFrame = () =>
   new Promise<void>((resolve) => {

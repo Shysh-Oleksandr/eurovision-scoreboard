@@ -839,7 +839,11 @@ const TemplateSheet: React.FC<Props> = ({ request, onClose }) => {
           scroller={scroller}
           typing={typing}
           layer={(zoom) =>
-            isAllOpen ? null : (
+            isAllOpen ? (
+              all.cover && (
+                <img className="gfx-all-cover" src={all.cover} alt="" />
+              )
+            ) : (
               <PictureTargets
                 nodeRef={nodeRef}
                 zoom={zoom}

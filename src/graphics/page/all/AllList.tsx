@@ -62,8 +62,9 @@ const Tick: React.FC<{
 /** Start again keeps its words while they fit beside Add photos. */
 const TOP_STEPS = [{ restart: 'words' }, { restart: 'icon' }] as const;
 
-const songLine = ({ entry: { artist, song } }: AllRow) =>
-  [artist, song].filter(Boolean).join(' – ');
+/** A national final's entries are called what their artists are. */
+const songLine = ({ entry: { name, artist, song } }: AllRow) =>
+  [artist === name ? '' : artist, song].filter(Boolean).join(' – ');
 
 interface RowProps {
   row: AllRow;

@@ -158,6 +158,11 @@ export interface MakeAll {
   noteUnstored: () => void;
   status: 'idle' | 'running' | 'stopping';
   wasStopped: boolean;
+  /**
+   * While they're made: the last finished one, over the node. An export shows
+   * the node in its full size, which would flash with every picture.
+   */
+  cover: string | null;
   /** Finished, whether ticked now or not, and not saved as they are. */
   unsavedCount: (isSaved: (row: AllRow) => boolean) => number;
   /** Made once, so there's something to see in the grid. */
@@ -261,11 +266,13 @@ export function useMakeAll({
         untilVisible,
       }),
   );
-  const { status, wasStopped, made, failed } = useSyncExternalStore(
-    runner.subscribe,
-    runner.getState,
-    runner.getState,
-  );
+  const {
+    status,
+    wasStopped,
+    latest: lastMade,
+    made,
+    failed,
+  } = useSyncExternalStore(runner.subscribe, runner.getState, runner.getState);
   const carried = useRef<Carried>({});
   const isOffered = canMakeAll(base, ownId, formParts, opening?.entries ?? []);
   const contestKey = useContestKey();
@@ -652,6 +659,7 @@ export function useMakeAll({
     noteUnstored,
     status,
     wasStopped,
+    cover: status === 'idle' ? null : lastMade?.thumb ?? null,
     unsavedCount: (isSaved) =>
       rows.filter((row) => row.status === 'ready' && !isSaved(row)).length,
     hasPictures: made.size > 0 || failed.size > 0,

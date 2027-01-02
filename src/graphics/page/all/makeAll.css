@@ -52,6 +52,10 @@
   display: none;
 }
 
+.gfx-all-top > .dp-act {
+  white-space: nowrap;
+}
+
 .gfx-all-top[data-fit-measuring] > * {
   flex: none;
 }
@@ -280,6 +284,16 @@
   .gfx-all-acts .dp-act {
     min-height: 44px;
   }
+}
+
+/* The last finished picture, over the one that's being drawn. */
+.gfx-all-cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
 }
 
 /* ---------------- making them, and what's made ---------------- */

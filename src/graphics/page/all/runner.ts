@@ -32,6 +32,8 @@ export interface RunnerState {
   wasStopped: boolean;
   /** Being made now. */
   current: string | null;
+  /** The last one that was finished. */
+  latest: MadePicture | null;
   made: ReadonlyMap<string, MadePicture>;
   failed: ReadonlyMap<string, FailedPicture>;
 }
@@ -54,6 +56,7 @@ const IDLE: RunnerState = {
   status: 'idle',
   wasStopped: false,
   current: null,
+  latest: null,
   made: new Map(),
   failed: new Map(),
 };
@@ -99,6 +102,7 @@ export class PictureRunner {
       status: 'running',
       wasStopped: false,
       current: codes[0],
+      latest: null,
       failed,
     });
     let left = codes.length;
@@ -124,7 +128,10 @@ export class PictureRunner {
       const picture = { ...(await this.work.make(code)), key };
 
       if (isLeft()) return;
-      this.set({ made: new Map(this.state.made).set(code, picture) });
+      this.set({
+        latest: picture,
+        made: new Map(this.state.made).set(code, picture),
+      });
     } catch (err) {
       if (isLeft()) return;
       console.error('Picture not made', code, err);

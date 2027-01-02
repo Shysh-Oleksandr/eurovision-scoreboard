@@ -441,6 +441,10 @@ const WEBSITE_UPDATES: UpdateItem[] = [
         text: 'In Graphics, open a design and pick a country: its flag, name, artist and song change together. It works in older designs too, and long names now fit.',
       },
       {
+        title: 'A picture for every country',
+        text: 'Under Country, press "Make all 26" and get one for everyone in your final. Add their photos all at once, then save them together.',
+      },
+      {
         title: 'Find designs by type',
         text: 'Community in Graphics has winner cards, results, postcards and more to choose from, and a row of our favourites on top.',
       },
